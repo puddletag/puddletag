@@ -77,6 +77,8 @@ RELEASED = {
          'shortcuts': '07a86dd26214269172fe04d65f11dcfc7f3d09416fb6952af265a23efe8600ff'},
     39: {'menus': '67176a480f27513da3cd6a97311f64e5b72549d34b3e4ec13a5ba9af305fec19',
          'shortcuts': '5f07f36dbda20afa417440e9db4867d1ad552a7e609ac2f71ac642f2d5470b2c'},
+    40: {'menus': '55a900782d24056b043b50a6f53ed4bf03c06145682b8d026b76354c70a0515b',
+         'shortcuts': '42ca40944f9d85b91533b6b9ac46e725ddfd9b7acc7790e1c69d376c2b23c833'},
 }
 
 # Synthetic hand edits, applied to a menus file of either version.
@@ -284,6 +286,12 @@ def test_menu_changed_by_you_and_the_new_version():
         put_select_all_after_save(menus)
 
     base, mine, new, expected = merged_menus(edit)
+    # The docs don't say which comes first where you and the new version both add; the new
+    # version's, as in test_list_merge's 'separator-added'. Open Folder in File Manager
+    # followed Play, which is gone, so it comes in after Save, where Select All went.
+    file_menu = expected['menu']['&File']
+    file_menu.remove('Open Folder in File &Manager')
+    file_menu.insert(file_menu.index('Select &All'), 'Open Folder in File &Manager')
 
     merged, notes = ls.merge_defaults(base, mine, new)
 

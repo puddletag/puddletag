@@ -5,9 +5,9 @@ menu items, by pressing them, in the saved user_shortcuts file and after a resta
 import os
 
 import pytest
-from PyQt6.QtCore import QEvent, QPoint, QRect, Qt
+from PyQt6.QtCore import QEvent, QPoint, Qt
 from PyQt6.QtGui import QKeyEvent
-from PyQt6.QtWidgets import QAbstractItemView, QApplication, QLabel, QLineEdit
+from PyQt6.QtWidgets import QAbstractItemView, QApplication, QLabel, QLineEdit, QToolButton
 
 from puddlestuff import constants, tagmodel
 from puddlestuff.puddleobjects import PuddleConfig
@@ -485,11 +485,10 @@ def test_x_shows_only_when_there_is_a_key(mainwin, user, qtbot):
     # The docs don't say; this is what puddletag does: the x is drawn in the editor of a
     # command with a key and not in an empty one. Save is "Save (Ctrl+S)" (menus.txt:25).
     def colours(editor):
-        size = editor.height() // 2
-        square = QRect(editor.width() - size - 4, size // 2, size, size)
-        image = editor.grab().toImage()
-        return {image.pixel(x, y) for x in range(square.left(), square.right() + 1)
-                for y in range(square.top(), square.bottom() + 1)}
+        # Qt's clear button, where the x is drawn: in a narrow column, the empty editor's
+        # placeholder text reaches into the editor's corner.
+        image = editor.findChild(QToolButton).grab().toImage()
+        return {image.pixel(x, y) for x in range(image.width()) for y in range(image.height())}
 
     window, table = shortcuts_page(user)
     editor = open_key_editor(user, qtbot, table, '&Save')
