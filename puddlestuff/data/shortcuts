@@ -1,6 +1,6 @@
 {
   "info": {
-    "version": "39"
+    "version": "40"
   },
   "shortcut13": {
     "name": "&Text File->Tag", 
@@ -142,6 +142,13 @@
     "command": "unloadSelected",
     "control": "table",
     "enabled": "filesselected"
+  },
+  "shortcut56": {
+    "name": "Open Folder in File &Manager",
+    "command": "openFolder",
+    "control": "table",
+    "enabled": "filesselected",
+    "tooltip": "Opens the selected file's folder in the desktop's file manager."
   },
   "shortcut36": {
     "name": "Paste &Onto Selection", 

@@ -19,6 +19,9 @@ announces each new release.
   colour you picked back to the theme's.
 - Windows → Reset Layout puts the tool windows back as puddletag first
   lays them out, with the toolbar at the top.
+- File → Open Folder in File Manager, also in the file list's
+  right-click menu, opens the selected file's folder in the desktop's
+  file manager (#424).
 
 ### Changed
 
