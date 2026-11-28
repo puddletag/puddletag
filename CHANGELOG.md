@@ -52,9 +52,14 @@ announces each new release.
   menu): the selected files go to the trash, where your file manager
   can restore them, instead of being deleted permanently (#223, #1105;
   started by WatDuhHekBro in #801). The question before it is asked
-  again, even if you had turned it off. This update resets customized
-  shortcuts and menus to the defaults. puddletag now needs Send2Trash
+  again, even if you had turned it off. puddletag now needs Send2Trash
   (`python3-send2trash` on Debian and Ubuntu).
+- A new version keeps the changes you made by hand to the menus and
+  shortcuts files (`~/.config/puddletag/menus` and `shortcuts`): what
+  you added, removed or changed stays, and the new version's commands
+  are added beside it. Your file as it was is kept as `menus.bak` or
+  `shortcuts.bak`, and the log (`puddletag.log`) says what was merged.
+  Before, a new version replaced both files with its defaults.
 - A Replace (or a function) whose result holds the value separator
   writes several values: " & " replaced with the separator in "Brandi
   Carlile & Dylan LeBlanc" gives two artists (#873).

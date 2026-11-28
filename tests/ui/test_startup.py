@@ -152,7 +152,6 @@ def key_set_by_hand_in_2_5_0(clean_profile):
     return config_file('shortcuts', shortcuts)
 
 
-@pytest.mark.xfail(strict=True, reason='a new version replaces the whole file, losing the hand edits')
 def test_menus_edited_by_hand_in_2_5_0_survive_the_upgrade(menus_edited_in_2_5_0, mainwin, user, loaded):
     # menus.txt: "When a new version of puddletag changes these files, it
     # keeps your changes: what you added, removed, moved or changed stays as
@@ -171,7 +170,6 @@ def test_menus_edited_by_hand_in_2_5_0_survive_the_upgrade(menus_edited_in_2_5_0
         assert json.load(f) == menus_edited_in_2_5_0
 
 
-@pytest.mark.xfail(strict=True, reason='a new version replaces the whole file, losing the hand edits')
 def test_keys_set_by_hand_in_2_5_0_survive_the_upgrade(key_set_by_hand_in_2_5_0, mainwin, user, loaded):
     # menus.txt: "When a new version of puddletag changes these files, it
     # keeps your changes: what you added, removed, moved or changed stays as

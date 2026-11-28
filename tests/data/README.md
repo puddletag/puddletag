@@ -32,10 +32,14 @@ page, so it's the length of the audio kept.
 `v33/shortcuts` and `v33/menus` are the default `shortcuts` and `menus` files
 of puddletag 2.3.0, 2.4.0 and 2.5.0 (version 33), copied from `puddlestuff/data/`
 of the source tree, without the spaces those files leave at the end of lines.
-Every user of those releases has them in their config dir, and a newer
-release has to replace them. `tests/ui/test_trash.py` writes them into the
-config dir before the window is built, as an existing user's profile has
-them, and checks that the File menu then offers Move to Trash.
+Every user of those releases has them in their config dir.
+`puddlestuff/data/menus-33` and `shortcuts-33` are the same files, which
+puddletag merges a user's copy against (`tests/unit/test_menus_merge.py`
+checks it). `tests/ui/test_trash.py` writes them into the config dir
+unchanged before the window is built, as an existing user's profile has them,
+and checks that the File menu then offers Move to Trash;
+`tests/ui/test_startup.py` and `tests/unit/test_menus_merge.py` write them
+with synthetic hand edits.
 
 # MusicBrainz responses
 

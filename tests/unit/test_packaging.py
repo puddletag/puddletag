@@ -6,8 +6,6 @@ import sys
 import zipfile
 from pathlib import Path
 
-import pytest
-
 ROOT = Path(__file__).parents[2]
 # What setup.py reads, or installs besides the package.
 SETUP_FILES = ['README.md', 'puddletag', 'puddletag.1', 'puddletag.desktop', 'puddletag.png',
@@ -36,7 +34,6 @@ def test_wheel_holds_every_bundled_plugin(tmp_path):
     assert sorted(expected - wheel_files(tmp_path)) == []
 
 
-@pytest.mark.xfail(strict=True, reason='the package has no defaults of older versions')
 def test_wheel_holds_the_defaults_of_older_versions(tmp_path):
     # A new version merges a user's menus and shortcuts against the defaults
     # their version shipped, which the package carries.

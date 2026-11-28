@@ -94,10 +94,16 @@ each action (`name`, `command`, `control`, the `enabled` signal, icon, tooltip)
 and `puddlestuff/data/menus` places actions by name. `connect_actions()` in
 `loadshortcuts.py` connects `command` to a function in `mainwin/funcs.py` when
 `control` is `mainwin`, or else to a method on the named control. Both files
-are copied into the user's config dir and only replaced when their `"version"`
-is below `loadshortcuts.__version__` (currently 34 in all three places). Bump
-all three together when changing them: existing users otherwise keep their
-stale copy, and a bump overwrites their customizations.
+are copied into the user's config dir. When their `"version"` is below
+`loadshortcuts.__version__` (currently 34 in all three places), `check_file`
+merges the user's copy into the new defaults, comparing it with the defaults of
+its own version, which the package keeps as `data/menus-<N>` and
+`data/shortcuts-<N>`. To change either file, first save both as they are as
+`data/menus-<old>` and `data/shortcuts-<old>`, then bump all three versions
+together and add the new hashes to `RELEASED` in
+`tests/unit/test_menus_merge.py`, which fails until you do. Never rename a menu
+title or a `shortcut<N>` key: the merge sees a removal and an addition, and the
+user's changes to it are lost.
 
 **Tag I/O (`puddlestuff/audioinfo/`).** One module per format family (`id3`,
 `vorbis`, `apev2`, `mp4`, `wma`) on top of mutagen, each registered through

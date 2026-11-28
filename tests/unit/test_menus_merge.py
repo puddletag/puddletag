@@ -19,11 +19,6 @@ from puddlestuff import loadshortcuts as ls
 DATA = Path(puddlestuff.__file__).parent / 'data'
 S = 'separator'
 V33 = Path(__file__).parents[1] / 'data' / 'v33'
-XF_BACKUP = 'a new version replaces the file without keeping a copy'
-XF_BASES = 'the package has no defaults of older versions'
-XF_MERGE = 'a new version replaces the whole file, losing the hand edits'
-XF_NEWER = 'a newer file is left without a word in the log'
-XF_VERSION = 'a version that is not a number stops the start'
 
 
 def shipped(name):
@@ -99,7 +94,6 @@ def merged_menus(edit):
 # --- the rules, called directly
 
 
-@pytest.mark.xfail(strict=True, reason=XF_MERGE)
 def test_file_left_alone_takes_the_new_defaults():
     # menus.txt: "When a new version of puddletag changes these files, it keeps your changes:
     # what you added, removed, moved or changed stays as you left it, and the new version's
@@ -113,7 +107,6 @@ def test_file_left_alone_takes_the_new_defaults():
     assert notes == []
 
 
-@pytest.mark.xfail(strict=True, reason=XF_MERGE)
 def test_list_changed_on_each_side():
     # menus.txt: "When a new version of puddletag changes these files, it keeps your changes:
     # what you added, removed, moved or changed stays as you left it, and the new version's
@@ -126,7 +119,6 @@ def test_list_changed_on_each_side():
     assert notes == []
 
 
-@pytest.mark.xfail(strict=True, reason=XF_MERGE)
 @pytest.mark.parametrize('base, mine, new, expected', [
     pytest.param(['a', 'b', 'c'], ['a', 'u', 'b', 'c'], ['a', 'b', 'c', 'n'], ['a', 'u', 'b', 'c', 'n'],
                  id='yours-added'),
@@ -161,7 +153,6 @@ def test_list_merge(base, mine, new, expected):
     assert notes == []
 
 
-@pytest.mark.xfail(strict=True, reason=XF_MERGE)
 def test_value_both_changed_keeps_yours():
     # menus.txt: "Where you and the new version changed the same thing, yours stays, except
     # that a command the new version removed goes." Synthetic values.
@@ -171,7 +162,6 @@ def test_value_both_changed_keeps_yours():
     assert notes == ["k: kept your 'U'; the new version has 'N'"]
 
 
-@pytest.mark.xfail(strict=True, reason=XF_MERGE)
 def test_entry_you_removed_stays_removed():
     # menus.txt: "When a new version of puddletag changes these files, it keeps your changes:
     # what you added, removed, moved or changed stays as you left it, and the new version's
@@ -182,7 +172,6 @@ def test_entry_you_removed_stays_removed():
     assert notes == ['k: kept your removal; the new version changed it']
 
 
-@pytest.mark.xfail(strict=True, reason=XF_MERGE)
 def test_entry_the_new_version_removed_goes():
     # menus.txt: "Where you and the new version changed the same thing, yours stays, except
     # that a command the new version removed goes." Synthetic entries.
@@ -192,7 +181,6 @@ def test_entry_the_new_version_removed_goes():
     assert notes == ['k: the new version removed it; your changes to it are only in the backup']
 
 
-@pytest.mark.xfail(strict=True, reason=XF_MERGE)
 @pytest.mark.parametrize('mine, new, expected, notes', [
     pytest.param('U', 'N', 'U', ["k: kept your 'U'; the new version has 'N'"], id='value'),
     pytest.param(['a', 'u'], ['a', 'n'], ['a', 'u', 'n'], [], id='list'),
@@ -206,7 +194,6 @@ def test_entries_both_added(mine, new, expected, notes):
     assert merge_notes == notes
 
 
-@pytest.mark.xfail(strict=True, reason=XF_MERGE)
 def test_command_both_added_under_one_name_keeps_both():
     # menus.txt: "When a new version of puddletag changes these files, it keeps your changes:
     # what you added, removed, moved or changed stays as you left it, and the new version's
@@ -221,7 +208,6 @@ def test_command_both_added_under_one_name_keeps_both():
     assert notes == ['shortcut2: the new version adds its own shortcut2; yours is now shortcut3']
 
 
-@pytest.mark.xfail(strict=True, reason=XF_MERGE)
 def test_entries_follow_the_new_order_then_yours():
     # The docs are silent: the merged file lists the new version's entries in its order, then
     # the ones you added, as the maintainer decided. Synthetic entries.
@@ -234,7 +220,6 @@ def test_entries_follow_the_new_order_then_yours():
     assert notes == []
 
 
-@pytest.mark.xfail(strict=True, reason=XF_MERGE)
 def test_key_turned_into_a_list_of_keys():
     # menus.txt: "When a new version of puddletag changes these files, it keeps your changes:
     # what you added, removed, moved or changed stays as you left it, and the new version's
@@ -247,7 +232,6 @@ def test_key_turned_into_a_list_of_keys():
     assert notes == []
 
 
-@pytest.mark.xfail(strict=True, reason=XF_MERGE)
 def test_command_added_to_the_toolbar():
     # menus.txt: "When a new version of puddletag changes these files, it keeps your changes:
     # what you added, removed, moved or changed stays as you left it, and the new version's
@@ -261,7 +245,6 @@ def test_command_added_to_the_toolbar():
     assert notes == []
 
 
-@pytest.mark.xfail(strict=True, reason=XF_MERGE)
 def test_command_removed_from_a_menu():
     # menus.txt: "When a new version of puddletag changes these files, it keeps your changes:
     # what you added, removed, moved or changed stays as you left it, and the new version's
@@ -276,7 +259,6 @@ def test_command_removed_from_a_menu():
     assert notes == []
 
 
-@pytest.mark.xfail(strict=True, reason=XF_MERGE)
 def test_menu_changed_by_you_and_the_new_version():
     # menus.txt: "When a new version of puddletag changes these files, it keeps your changes:
     # what you added, removed, moved or changed stays as you left it, and the new version's
@@ -294,7 +276,6 @@ def test_menu_changed_by_you_and_the_new_version():
     assert notes == []
 
 
-@pytest.mark.xfail(strict=True, reason=XF_MERGE)
 def test_command_you_removed_while_the_new_version_replaced_it():
     # menus.txt: "When a new version of puddletag changes these files, it keeps your changes:
     # what you added, removed, moved or changed stays as you left it, and the new version's
@@ -311,7 +292,6 @@ def test_command_you_removed_while_the_new_version_replaced_it():
     assert notes == []
 
 
-@pytest.mark.xfail(strict=True, reason=XF_MERGE)
 def test_key_changed_by_hand_is_kept():
     # menus.txt: "When a new version of puddletag changes these files, it keeps your changes:
     # what you added, removed, moved or changed stays as you left it, and the new version's
@@ -330,7 +310,6 @@ def test_key_changed_by_hand_is_kept():
     assert notes == []
 
 
-@pytest.mark.xfail(strict=True, reason=XF_MERGE)
 def test_tooltip_both_changed_keeps_yours():
     # menus.txt: "Where you and the new version changed the same thing, yours stays, except
     # that a command the new version removed goes." Version 33's shortcuts file with a
@@ -350,7 +329,6 @@ def test_tooltip_both_changed_keeps_yours():
     assert notes == [f"{key}/tooltip: kept your 'My playlists'; the new version has {tooltip!r}"]
 
 
-@pytest.mark.xfail(strict=True, reason=XF_MERGE)
 def test_key_of_a_renamed_command_is_kept():
     # menus.txt: "When a new version of puddletag changes these files, it keeps your changes:
     # what you added, removed, moved or changed stays as you left it, and the new version's
@@ -369,7 +347,6 @@ def test_key_of_a_renamed_command_is_kept():
     assert notes == []
 
 
-@pytest.mark.xfail(strict=True, reason=XF_MERGE)
 def test_command_you_removed_stays_removed():
     # menus.txt: "When a new version of puddletag changes these files, it keeps your changes:
     # what you added, removed, moved or changed stays as you left it, and the new version's
@@ -407,7 +384,6 @@ def test_untouched_file_is_replaced(clean_profile, capsys):
     assert f'Replacing version 33 config file {M} with newer version' in capsys.readouterr().out
 
 
-@pytest.mark.xfail(strict=True, reason=XF_MERGE)
 def test_hand_edited_file_is_merged(clean_profile, caplog):
     # menus.txt: "When a new version of puddletag changes these files, it keeps your changes:
     # what you added, removed, moved or changed stays as you left it, and the new version's
@@ -430,7 +406,6 @@ def test_hand_edited_file_is_merged(clean_profile, caplog):
     assert any(M + '.bak' in message for message in warnings(caplog))
 
 
-@pytest.mark.xfail(strict=True, reason=XF_MERGE)
 def test_both_files_are_merged_at_the_start(clean_profile):
     # menus.txt: "When a new version of puddletag changes these files, it keeps your changes:
     # what you added, removed, moved or changed stays as you left it, and the new version's
@@ -472,14 +447,14 @@ def test_file_of_this_version_is_left_alone(clean_profile):
     assert not os.path.exists(M + '.bak')
 
 
-@pytest.mark.xfail(strict=True, reason=XF_NEWER)
 def test_newer_file_is_left_alone(clean_profile, caplog):
     # The docs are silent: a file a newer puddletag wrote is left as it is, with a line in the
     # log, as the maintainer decided. This version's menus file with a synthetic version and
     # hand edit.
     M = ls.menu_path
+    newer = str(ls.__version__ + 1)
     menus = shipped('menus')
-    menus['info']['version'] = '35'
+    menus['info']['version'] = newer
     put_select_all_on_the_toolbar(menus)
     write(M, menus)
     before = Path(M).read_bytes()
@@ -488,10 +463,9 @@ def test_newer_file_is_left_alone(clean_profile, caplog):
 
     assert Path(M).read_bytes() == before
     assert not os.path.exists(M + '.bak')
-    assert any(M in message and '35' in message for message in warnings(caplog))
+    assert any(M in message and newer in message for message in warnings(caplog))
 
 
-@pytest.mark.xfail(strict=True, reason=XF_BACKUP)
 def test_unreadable_file_is_replaced_and_kept(clean_profile, caplog):
     # menus.txt: "A file puddletag can't read, or one from before puddletag 2.3.0, is replaced
     # with the new version's and kept as ``.bak`` too." Synthetic text cut off in the middle.
@@ -506,7 +480,6 @@ def test_unreadable_file_is_replaced_and_kept(clean_profile, caplog):
     assert any(M + '.bak' in message for message in warnings(caplog))
 
 
-@pytest.mark.xfail(strict=True, reason=XF_VERSION)
 @pytest.mark.parametrize('version', ['abc', [33], None])
 def test_version_that_is_not_a_number_is_replaced(clean_profile, version):
     # menus.txt: "A file puddletag can't read, or one from before puddletag 2.3.0, is replaced
@@ -523,7 +496,6 @@ def test_version_that_is_not_a_number_is_replaced(clean_profile, version):
     assert read(M + '.bak') == data
 
 
-@pytest.mark.xfail(strict=True, reason=XF_BACKUP)
 def test_version_without_defaults_to_merge_with_is_replaced(clean_profile, caplog):
     # menus.txt: "A file puddletag can't read, or one from before puddletag 2.3.0, is replaced
     # with the new version's and kept as ``.bak`` too." Version 33's menus file with a
@@ -541,7 +513,6 @@ def test_version_without_defaults_to_merge_with_is_replaced(clean_profile, caplo
     assert any(M + '.bak' in message for message in warnings(caplog))
 
 
-@pytest.mark.xfail(strict=True, reason=XF_BACKUP)
 def test_merge_puddletag_could_not_start_with_is_replaced(clean_profile, caplog):
     # menus.txt: "A file puddletag can't read, or one from before puddletag 2.3.0, is replaced
     # with the new version's and kept as ``.bak`` too." Version 33's menus file with a
@@ -558,7 +529,6 @@ def test_merge_puddletag_could_not_start_with_is_replaced(clean_profile, caplog)
     assert any(M + '.bak' in message for message in warnings(caplog))
 
 
-@pytest.mark.xfail(strict=True, reason=XF_BACKUP)
 def test_merge_that_fails_is_replaced(clean_profile, caplog, monkeypatch):
     # menus.txt: "A file puddletag can't read, or one from before puddletag 2.3.0, is replaced
     # with the new version's and kept as ``.bak`` too." Version 33's menus file with a
@@ -579,7 +549,6 @@ def test_merge_that_fails_is_replaced(clean_profile, caplog, monkeypatch):
     assert any(record.exc_info and record.exc_info[0] is RuntimeError for record in caplog.records)
 
 
-@pytest.mark.xfail(strict=True, reason=XF_MERGE)
 def test_merged_file_is_left_alone_at_the_next_start(clean_profile):
     # menus.txt: "When a new version of puddletag changes these files, it keeps your changes:
     # what you added, removed, moved or changed stays as you left it, and the new version's
@@ -598,7 +567,6 @@ def test_merged_file_is_left_alone_at_the_next_start(clean_profile):
     assert read(M + '.bak') == menus
 
 
-@pytest.mark.xfail(strict=True, reason=XF_MERGE)
 def test_linked_file_stays_a_link(clean_profile, tmp_path):
     # The docs are silent: a menus file that is a link to a file elsewhere stays a link, and
     # the file it points to is merged, as the maintainer decided. Version 33's menus file
@@ -619,7 +587,6 @@ def test_linked_file_stays_a_link(clean_profile, tmp_path):
     assert read(target) == expected
 
 
-@pytest.mark.xfail(strict=True, reason=XF_BACKUP)
 def test_file_stays_when_no_copy_can_be_kept(clean_profile, caplog):
     # The docs are silent: when no copy can be kept, the file stays as it is and the log says
     # why, as the maintainer decided. Version 33's menus file with a synthetic hand edit, and
@@ -639,7 +606,6 @@ def test_file_stays_when_no_copy_can_be_kept(clean_profile, caplog):
 # --- guards
 
 
-@pytest.mark.xfail(strict=True, reason=XF_BASES)
 def test_shipped_defaults_are_the_ones_released():
     assert sorted(RELEASED) == list(range(33, ls.__version__ + 1))
     for version, hashes in RELEASED.items():
