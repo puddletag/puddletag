@@ -218,7 +218,6 @@ def test_key_set_in_preferences_wins_over_the_menus_file(preferences_key, mainwi
     assert all_cells_selected(mainwin)
 
 
-@pytest.mark.xfail(strict=True, reason='the shipped menus name commands that do not exist')
 def test_shipped_menus_name_only_commands_the_window_has(mainwin):
     # menus.txt: "puddletag reads its menus, its toolbar and the File-View's
     # right-click menu from ``~/.config/puddletag/menus``, ..."

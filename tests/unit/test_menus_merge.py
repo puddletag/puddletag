@@ -62,6 +62,8 @@ RELEASED = {
          'shortcuts': 'f3a1e4898c2dd687f239fed3f497f3d80884cf742de6641fd1179594e5541e3e'},
     34: {'menus': '3b0b390544d8ec3e879ea1d4bf4c3bbbde4a15fb9aab3c7f8668b1d5568b52b3',
          'shortcuts': '64d8fa5b2af95fd0344e845e90160925d56d95270bd96afd95a664d17f952cc2'},
+    35: {'menus': '38eb5327fcd94125c0a15b7508bafe010f1d1e68ae9c0bcb379f28fe6c03ae55',
+         'shortcuts': '21131eb81e3cca5d7c44225580cb95ce99770064b5a6cbe9781fac0e212ea9ac'},
 }
 
 # Synthetic hand edits, applied to a menus file of either version.
@@ -404,6 +406,23 @@ def test_hand_edited_file_is_merged(clean_profile, caplog):
     assert next(iter(read(M))) == 'info'
     assert read(M + '.bak') == mine
     assert any(M + '.bak' in message for message in warnings(caplog))
+
+
+def test_version_34_file_edited_by_hand_is_merged(clean_profile):
+    # menus.txt: "When a new version of puddletag changes these files, it keeps your changes:
+    # what you added, removed, moved or changed stays as you left it, and the new version's
+    # new commands go in next to the entries they followed." Version 34's menus file with a
+    # synthetic hand edit.
+    M = ls.menu_path
+    mine = json.loads((DATA / 'menus-34').read_text(encoding='utf-8'))
+    put_select_all_on_the_toolbar(mine)
+    write(M, mine)
+    expected = shipped('menus')
+    put_select_all_on_the_toolbar(expected)
+
+    ls.check_file(M, 'data:./menus')
+
+    assert read(M) == expected
 
 
 def test_both_files_are_merged_at_the_start(clean_profile):

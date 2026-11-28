@@ -1,6 +1,6 @@
 {
   "info": {
-    "version": "34"
+    "version": "35"
   }, 
   "shortcuts": {
     "__dirpath/album/track": "Alt+Meta+1"
@@ -96,7 +96,6 @@
       "Stored Tags", 
       "Music Library", 
       "Logs", 
-      "Puddle Testing", 
       "Mass Tagging", 
       "separator", 
       "Functions", 
@@ -172,8 +171,7 @@
     ], 
     "&Tools": [
       "Autonumbering &Wizard...", 
-      "&Text File->Tag", 
-      "Field &Sort"
+      "&Text File->Tag"
     ]
   }
 }

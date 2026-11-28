@@ -95,7 +95,7 @@ and `puddlestuff/data/menus` places actions by name. `connect_actions()` in
 `loadshortcuts.py` connects `command` to a function in `mainwin/funcs.py` when
 `control` is `mainwin`, or else to a method on the named control. Both files
 are copied into the user's config dir. When their `"version"` is below
-`loadshortcuts.__version__` (currently 34 in all three places), `check_file`
+`loadshortcuts.__version__` (currently 35 in all three places), `check_file`
 merges the user's copy into the new defaults, comparing it with the defaults of
 its own version, which the package keeps as `data/menus-<N>` and
 `data/shortcuts-<N>`. To change either file, first save both as they are as
