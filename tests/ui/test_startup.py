@@ -198,7 +198,6 @@ def preferences_key(key_in_the_menus_file):
     PuddleConfig(os.path.join(constants.CONFIGDIR, 'user_shortcuts')).set('shortcuts', 'Select &All', 'Ctrl+Alt+B')
 
 
-@pytest.mark.xfail(strict=True, reason='keys in the menus file are not read')
 def test_key_in_the_menus_file_is_the_commands_key(key_in_the_menus_file, mainwin, user, loaded):
     # menus.txt: "Its ``shortcuts`` section can give a command a key, by the
     # command's name."
