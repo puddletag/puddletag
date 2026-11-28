@@ -1,22 +1,51 @@
-"""What puddletag does at startup with an unusual profile or system: a
-shortcuts file it can't read or that names what it lacks, and a filesystem
-whose encoding is ASCII. The docs don't describe these; the tests show what
-puddletag does, as the maintainer decided. Synthetic files.
+"""What puddletag does at startup with an unusual profile or system: menus
+and shortcuts files edited by hand under an older version, or that it
+can't read or that name what it lacks, keys set in the menus file, and a
+filesystem whose encoding is ASCII. menus.txt describes what an upgrade
+keeps and the keys in the menus file; the docs don't describe the rest,
+and the tests show what puddletag does, as the maintainer decided.
+Synthetic files; the older version's files are 2.5.0's own
+(tests/data/v33) with synthetic hand edits.
 """
 import json
+import os
 from pathlib import Path
 
 import pytest
+from PyQt6.QtCore import Qt
 from PyQt6.QtWidgets import QMessageBox
 
 import puddlestuff
 from puddlestuff import audioinfo, constants
 from puddlestuff import loadshortcuts as ls
+from puddlestuff.puddleobjects import PuddleConfig
 
 pytestmark = pytest.mark.ui
 
+Alt = Qt.KeyboardModifier.AltModifier
+Ctrl = Qt.KeyboardModifier.ControlModifier
+Key = Qt.Key
 Ok = QMessageBox.StandardButton.Ok
 SHIPPED = Path(puddlestuff.__file__).parent / 'data' / 'shortcuts'
+V33 = Path(__file__).parents[1] / 'data' / 'v33'
+
+
+def config_file(name, data):
+    """Writes data as the config folder's file called name, as a hand edit
+    leaves it."""
+    with open(os.path.join(constants.CONFIGDIR, name), 'w', encoding='utf-8') as f:
+        json.dump(data, f)
+    return data
+
+
+def version_33(name):
+    """The menus or shortcuts file that puddletag 2.3.0 to 2.5.0 installed."""
+    return json.loads((V33 / name).read_text(encoding='utf-8'))
+
+
+def all_cells_selected(mainwin):
+    model = mainwin._table.model()
+    return len(mainwin._table.selectionModel().selectedIndexes()) == model.rowCount() * model.columnCount()
 
 
 def shortcuts_with(name, **values):
@@ -99,3 +128,107 @@ def test_ascii_filesystem_warns_at_startup(ascii_filesystem, mainwin, dialogs):
     assert args[0] is mainwin
     assert args[1] == 'puddletag'
     assert '<b>ASCII</b>' in args[2]
+
+
+@pytest.fixture
+def menus_edited_in_2_5_0(clean_profile):
+    """A 2.5.0 user's menus with Play taken out of the File menu and Select
+    All put on the toolbar. Synthetic edits on the real file."""
+    menus = version_33('menus')
+    menus['menu']['&File'].remove('&Play')
+    menus['toolbar']['&Edit'].append('Select &All')
+    config_file('shortcuts', version_33('shortcuts'))
+    return config_file('menus', menus)
+
+
+@pytest.fixture
+def key_set_by_hand_in_2_5_0(clean_profile):
+    """A 2.5.0 user's shortcuts with Select All's key changed to Ctrl+Alt+A
+    by hand. A synthetic edit on the real file."""
+    shortcuts = version_33('shortcuts')
+    [entry] = [e for e in shortcuts.values() if isinstance(e, dict) and e.get('name') == 'Select &All']
+    entry['shortcut'] = 'Ctrl+Alt+A'
+    config_file('menus', version_33('menus'))
+    return config_file('shortcuts', shortcuts)
+
+
+@pytest.mark.xfail(strict=True, reason='a new version replaces the whole file, losing the hand edits')
+def test_menus_edited_by_hand_in_2_5_0_survive_the_upgrade(menus_edited_in_2_5_0, mainwin, user, loaded):
+    # menus.txt: "When a new version of puddletag changes these files, it
+    # keeps your changes: what you added, removed, moved or changed stays as
+    # you left it, and the new version's new commands go in next to the
+    # entries they followed."
+    # menus.txt: "Your file as it was is kept beside it as ``menus.bak`` or
+    # ``shortcuts.bak``, and the log (``~/.config/puddletag/puddletag.log``)
+    # says what was merged and which of your changes couldn't be kept."
+    file_menu = [a for a in mainwin.menuBar().actions() if a.text() == '&File'][0].menu()
+    texts = [action.text() for action in file_menu.actions()]
+    assert '&Play' not in texts
+    assert 'Move to &Trash' in texts and 'Remove from &List' in texts
+    user.click_toolbar('Select &All')
+    assert all_cells_selected(mainwin)
+    with open(ls.menu_path + '.bak', encoding='utf-8') as f:
+        assert json.load(f) == menus_edited_in_2_5_0
+
+
+@pytest.mark.xfail(strict=True, reason='a new version replaces the whole file, losing the hand edits')
+def test_keys_set_by_hand_in_2_5_0_survive_the_upgrade(key_set_by_hand_in_2_5_0, mainwin, user, loaded):
+    # menus.txt: "When a new version of puddletag changes these files, it
+    # keeps your changes: what you added, removed, moved or changed stays as
+    # you left it, and the new version's new commands go in next to the
+    # entries they followed."
+    user.click_cell(user.cell(0, 'title'))
+    user.press(Key.Key_A, Ctrl | Alt)
+    assert all_cells_selected(mainwin)
+    assert user.action('Move to &Trash').shortcut().toString() == 'Del'
+    with open(ls.shortcut_path + '.bak', encoding='utf-8') as f:
+        assert json.load(f) == key_set_by_hand_in_2_5_0
+
+
+@pytest.fixture
+def key_in_the_menus_file(clean_profile):
+    """This version's menus with a key for Select All in its shortcuts
+    section, as a hand edit leaves it. Synthetic."""
+    menus = json.loads((SHIPPED.parent / 'menus').read_text(encoding='utf-8'))
+    menus['shortcuts']['Select &All'] = 'Ctrl+Alt+A'
+    return config_file('menus', menus)
+
+
+@pytest.fixture
+def preferences_key(key_in_the_menus_file):
+    """Select All's key also set in Preferences → Shortcuts. Synthetic."""
+    PuddleConfig(os.path.join(constants.CONFIGDIR, 'user_shortcuts')).set('shortcuts', 'Select &All', 'Ctrl+Alt+B')
+
+
+@pytest.mark.xfail(strict=True, reason='keys in the menus file are not read')
+def test_key_in_the_menus_file_is_the_commands_key(key_in_the_menus_file, mainwin, user, loaded):
+    # menus.txt: "Its ``shortcuts`` section can give a command a key, by the
+    # command's name."
+    user.click_cell(user.cell(0, 'title'))
+    user.press(Key.Key_A, Ctrl | Alt)
+
+    assert all_cells_selected(mainwin)
+
+
+def test_key_set_in_preferences_wins_over_the_menus_file(preferences_key, mainwin, user, loaded):
+    # menus.txt: "A key set in Preferences (Shortcuts) wins over the one in
+    # these files."
+    assert user.action('Select &All').shortcut().toString() == 'Ctrl+Alt+B'
+
+    user.click_cell(user.cell(0, 'title'))
+    user.press(Key.Key_B, Ctrl | Alt)
+
+    assert all_cells_selected(mainwin)
+
+
+@pytest.mark.xfail(strict=True, reason='the shipped menus name commands that do not exist')
+def test_shipped_menus_name_only_commands_the_window_has(mainwin):
+    # menus.txt: "puddletag reads its menus, its toolbar and the File-View's
+    # right-click menu from ``~/.config/puddletag/menus``, ..."
+    from puddlestuff.puddletag import status
+    texts = {action.text() for action in status['actions']}
+    menus = json.loads((SHIPPED.parent / 'menus').read_text(encoding='utf-8'))
+    names = {name for section in ('menu', 'toolbar') for items in menus[section].values() for name in items}
+    names |= set(menus['table']['order'])
+    # Music Library's entry joins the Windows menu once a library loads.
+    assert sorted(names - texts - {'Music Library', 'separator', 'widget-patterncombo'}) == []
