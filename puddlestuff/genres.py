@@ -6,7 +6,7 @@ from PyQt6.QtWidgets import QHBoxLayout, QListWidgetItem, QWidget
 
 from . import audioinfo
 from .constants import CONFIGDIR
-from .puddleobjects import (ListButtons, ListBox)
+from .puddleobjects import (ListButtons, ListBox, write_atomic)
 
 
 def load_genres(filepath=None):
@@ -21,9 +21,7 @@ def load_genres(filepath=None):
 def save_genres(genres, filepath=None):
     if not filepath:
         filepath = os.path.join(CONFIGDIR, 'genres')
-    f = open(filepath, 'w')
-    f.write('\n'.join(genres))
-    f.close()
+    write_atomic(filepath, '\n'.join(genres))
 
 
 class Genres(QWidget):

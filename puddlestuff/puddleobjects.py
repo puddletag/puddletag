@@ -2,10 +2,13 @@
 Contains objects used throughout puddletag
 """
 
+import errno
 import json
 import logging
 import os
 import re
+import secrets
+import stat
 import time
 from bisect import bisect_left, insort_left  # for unique function.
 from collections import defaultdict
@@ -16,7 +19,7 @@ from io import StringIO
 from itertools import groupby  # for unique function.
 from typing import Any, Callable, Generator, List, NamedTuple, Optional, Tuple, Union
 
-from PyQt6.QtCore import QBuffer, QByteArray, QCollator, QDir, QEvent, QKeyCombination, QLocale, QMimeData, QObject, \
+from PyQt6.QtCore import QBuffer, QByteArray, QCollator, QDir, QEvent, QKeyCombination, QLocale, QLockFile, QMimeData, QObject, \
     QRectF, QSettings, QSize, QThread, QTimer, Qt, pyqtSignal
 from PyQt6.QtCore import QFile, QIODevice
 from PyQt6.QtGui import QAction, QIcon, QBrush, QPixmap, QImage, \
@@ -134,6 +137,56 @@ class CoverButton(QPushButton):
         return self._index
 
 
+# How long a save waits for another puddletag's save of the same file.
+LOCK_WAIT_MS = 5000
+
+
+def write_atomic(path, text, encoding=None):
+    """Writes text to path whole or not at all, through a new file beside
+    it that is then renamed over it: a save that fails, or is cut short,
+    leaves the old file as it was. text is a str, written with encoding
+    (None: the one open() uses, so each file keeps the encoding its
+    reader expects), or bytes. A symbolic link stays a link, and the file
+    it points to gets the text. The file keeps its permissions; a new file
+    gets those open() would give it. A file that can't be written to is
+    left alone: PermissionError, as open() raises."""
+    real = os.path.realpath(path)
+    try:
+        mode = stat.S_IMODE(os.stat(real).st_mode)
+    except FileNotFoundError:
+        mode = None
+    else:
+        if not os.access(real, os.W_OK):
+            raise PermissionError(errno.EACCES, os.strerror(errno.EACCES), path)
+    folder, name = os.path.split(real)
+    while True:
+        temp = os.path.join(folder, f'{name}.{secrets.token_hex(4)}.tmp')
+        try:
+            # 0o666 and the umask, as open() makes a new file.
+            fd = os.open(temp, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o666)
+            break
+        except FileExistsError:
+            pass
+    try:
+        if isinstance(text, bytes):
+            f = os.fdopen(fd, 'wb')
+        else:
+            f = os.fdopen(fd, 'w', encoding=encoding)
+        with f:
+            f.write(text)
+            f.flush()
+            os.fsync(f.fileno())
+        if mode is not None:
+            os.chmod(temp, mode)
+        os.replace(temp, real)
+    except BaseException:
+        try:
+            os.remove(temp)
+        except OSError:
+            pass
+        raise
+
+
 class DamagedConfig(NamedTuple):
     """A settings file PuddleConfig couldn't read."""
     path: str            # where it was
@@ -196,17 +249,19 @@ class PuddleConfig(object):
 
     def _keep_aside(self, prefix, reason):
         """Rename the damaged file so that nothing saves over it, and
-        record it. Returns False when another puddletag moved it first."""
+        record it. Returns False when another puddletag moved it first. A
+        link stays: the file it points to is renamed, beside itself."""
         filename = self.filename
+        real = os.path.realpath(filename) if os.path.islink(filename) else filename
         stamp = time.strftime('%Y%m%d-%H%M%S')
-        kept = f'{filename}.bad-{stamp}'
+        kept = f'{real}.bad-{stamp}'
         number = 2
         # os.rename replaces an existing target.
         while os.path.lexists(kept):
-            kept = f'{filename}.bad-{stamp}-{number}'
+            kept = f'{real}.bad-{stamp}-{number}'
             number += 1
         try:
-            os.rename(filename, kept)
+            os.rename(real, kept)
         except FileNotFoundError:
             return False
         except OSError as e:
@@ -297,28 +352,7 @@ class PuddleConfig(object):
         if not changes:
             return
 
-        merged = self._read()
-        if merged is None:
-            merged = deepcopy(self._ondisk)
-        for change in changes:
-            kind, section = change[:2]
-            if kind == 'remove_section':
-                merged.pop(section, None)
-            elif kind == 'add_section':
-                merged.setdefault(section, {})
-            elif kind == 'set_section':
-                merged[section] = deepcopy(change[2])
-            elif kind == 'set':
-                if not isinstance(merged.get(section), dict):
-                    merged[section] = {}
-                merged[section][change[2]] = deepcopy(change[3])
-            elif isinstance(merged.get(section), dict):
-                merged[section].pop(change[2], None)
-
         filename = self.filename
-        # Encode first and swap the file in whole, so a value json can't
-        # encode or a crash mid-write never leaves the config empty.
-        text = json.dumps(merged, indent=2)
         if not os.path.exists(filename):
             dirname = os.path.dirname(filename)
             try:
@@ -326,17 +360,37 @@ class PuddleConfig(object):
             except:
                 pass
 
-        temp = f'{filename}.tmp'
+        # Held from the read to the rename: another puddletag saving this
+        # file meanwhile waits, then reads what this one wrote.
+        lock = QLockFile(os.path.realpath(filename) + '.lock')
+        if not lock.tryLock(LOCK_WAIT_MS) and lock.error() == QLockFile.LockError.LockFailedError:
+            logging.warning(f'Saving {filename} without waiting any longer for another '
+                            f'puddletag, which has been saving it for {LOCK_WAIT_MS // 1000} seconds')
         try:
-            with open(temp, 'w') as f:
-                f.write(text)
-            os.replace(temp, filename)
-        except BaseException:
-            try:
-                os.remove(temp)
-            except OSError:
-                pass
-            raise
+            merged = self._read()
+            if merged is None:
+                merged = deepcopy(self._ondisk)
+            for change in changes:
+                kind, section = change[:2]
+                if kind == 'remove_section':
+                    merged.pop(section, None)
+                elif kind == 'add_section':
+                    merged.setdefault(section, {})
+                elif kind == 'set_section':
+                    merged[section] = deepcopy(change[2])
+                elif kind == 'set':
+                    if not isinstance(merged.get(section), dict):
+                        merged[section] = {}
+                    merged[section][change[2]] = deepcopy(change[3])
+                elif isinstance(merged.get(section), dict):
+                    merged[section].pop(change[2], None)
+
+            # Encode first, so a value json can't encode leaves the file
+            # as it is.
+            text = json.dumps(merged, indent=2)
+            write_atomic(filename, text)
+        finally:
+            lock.unlock()
 
         # Take on what the other writers saved, keeping the section dicts
         # callers may hold.
@@ -835,10 +889,7 @@ def gettaglist():
 def settaglist(tags):
     cparser = PuddleConfig()
     filename = os.path.join(cparser.savedir, 'usertags')
-    f = open(filename, 'w')
-    text = '\n'.join(sorted([z for z in tags if not z.startswith('__')]))
-    f.write(text)
-    f.close()
+    write_atomic(filename, '\n'.join(sorted([z for z in tags if not z.startswith('__')])))
 
 
 def action_files():
@@ -862,9 +913,7 @@ def action_files():
 
         for fileobj, filename in zip(files, filenames):
             filename = os.path.join(ACTIONDIR, filename.rsplit('/', maxsplit=1)[1])
-            f = open(filename, 'w')
-            f.write(fileobj.read())
-            f.close()
+            write_atomic(filename, fileobj.read())
         files = sorted(glob(os.path.join(ACTIONDIR, '*.action')))
 
     files = [z for z in order if z in files] + \

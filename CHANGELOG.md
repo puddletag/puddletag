@@ -384,7 +384,9 @@ announces each new release.
   `<name>.bad-<date>-<time>` and named in a message at start-up; before,
   just starting puddletag wrote an almost empty `puddletag.conf` over
   it. Saving a setting keeps what another running puddletag saved
-  meanwhile (#987).
+  meanwhile, even at the same moment, and every settings file, action
+  and profile is saved whole: a save cut short by a full disk or a crash
+  leaves the file as it was (#987).
 
 ### Security
 

@@ -462,8 +462,6 @@ def test_action_and_profile_files_are_kept(tmp_path, damaged):
     assert sorted(entry.path for entry in damaged) == [str(action), str(profile)]
 
 
-@pytest.mark.xfail(strict=True, reason="a setting another puddletag saves while this one saves is lost: "
-                   "both read the file before either writes it, and they share one temporary file")
 def test_two_puddletags_saving_at_once_keep_each_others_keys(tmp_path):
     # menus.txt: "Saving a setting keeps what another running puddletag
     # saved meanwhile." Two processes stand for two puddletags; the second
@@ -504,14 +502,13 @@ def test_lock_left_by_a_puddletag_that_was_killed_holds_no_save_up(tmp_path, cap
                 if record.levelname == 'WARNING' and str(path) in record.getMessage()]
 
 
-@pytest.mark.xfail(strict=True, reason="a save doesn't wait for another puddletag's save of the file")
 def test_save_waits_a_while_for_another_puddletags_then_saves(tmp_path, caplog, monkeypatch):
     # The docs are silent: a save waits a few seconds at most for another
     # puddletag's save of the same file, then saves anyway and says so in
     # the log, as the maintainer decided. A process holding the lock stands
     # for a puddletag stuck in the middle of a save; the wait is cut to 0.3
     # seconds. Synthetic.
-    monkeypatch.setattr(puddleobjects, 'LOCK_WAIT_MS', 300, raising=False)
+    monkeypatch.setattr(puddleobjects, 'LOCK_WAIT_MS', 300)
     path = tmp_path / 'puddletag.conf'
     holder = hold_lock(path)
     try:
@@ -558,7 +555,6 @@ def test_first_save_makes_the_folder(tmp_path):
     assert sorted(os.listdir(path.parent)) == ['puddletag.conf']
 
 
-@pytest.mark.xfail(strict=True, reason='a save replaces the link with a file and leaves the file it pointed to as it was')
 def test_linked_settings_file_stays_a_link(tmp_path):
     # menus.txt (saved whole): "A file that is a link stays a link, and the
     # file it points to is saved". Synthetic settings in a synthetic
@@ -579,7 +575,6 @@ def test_linked_settings_file_stays_a_link(tmp_path):
     assert sorted(os.listdir(target.parent)) == ['puddletag.conf']
 
 
-@pytest.mark.xfail(strict=True, reason='the link is renamed aside, not the damaged file it points to')
 def test_damaged_linked_file_is_kept_beside_the_file_it_points_to(tmp_path, damaged):
     # menus.txt: "One it can't read, cut short by a crash or broken by a
     # hand edit, is renamed with ``.bad-`` and the date and time added to
@@ -607,7 +602,6 @@ def test_damaged_linked_file_is_kept_beside_the_file_it_points_to(tmp_path, dama
     assert (entry.path, entry.kept) == (str(link), str(target.parent / kept))
 
 
-@pytest.mark.xfail(strict=True, reason='a save replaces a read-only settings file')
 @pytest.mark.skipif(os.geteuid() == 0, reason='root can write to a read-only file')
 def test_read_only_settings_file_is_left_alone(tmp_path):
     # menus.txt (saved whole): "a file without write permission is left as

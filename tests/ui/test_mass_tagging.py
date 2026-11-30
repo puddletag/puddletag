@@ -1465,7 +1465,6 @@ def test_ok_goes_on_past_a_file_it_cannot_remove(mainwin, user, qtbot, restart, 
 EARLIER = 1_000_000_000 * 10 ** 9
 
 
-@pytest.mark.xfail(strict=True, reason='OK deletes every profile file and writes them all again')
 def test_ok_leaves_the_file_of_a_profile_it_did_not_change(mainwin, user, qtbot):
     # tut5.txt: "Each profile can be edited, duplicated, removed or moved
     # with the buttons beside the list. Nothing is saved until you click

@@ -10,7 +10,7 @@ from . import genres, confirmations, audioinfo
 from .constants import TRANSDIR
 from .pluginloader import PluginConfig
 from .puddleobjects import (ListButtons, OKCancel, PuddleConfig, savewinsize, winsettings, get_languages,
-                            create_buddy)
+                            create_buddy, write_atomic)
 from .shortcutsettings import ActionEditorDialog
 from .translations import translate
 
@@ -352,8 +352,7 @@ class TagMappings(QWidget):
             if os.path.exists(filename):
                 os.remove(filename)
             return
-        with open(filename, 'w') as f:
-            f.write('\n'.join(','.join(row) for row in self._rows()))
+        write_atomic(filename, '\n'.join(','.join(row) for row in self._rows()))
 
     def duplicate(self):
         table = self._table

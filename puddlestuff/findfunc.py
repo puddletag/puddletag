@@ -643,16 +643,14 @@ def apply_macros(macros, audio, state, fields=None):
 
 
 def save_macro(filename, name, funcs):
-    with open(filename, 'w') as f:
-        f.write('{}')
+    """Saves the action in one write, replacing what the file held."""
     cparser = PuddleConfig(filename)
-    cparser.set('info', 'name', name)
-    set_value = lambda i, key, value: cparser.set('Func%d' % i, key, value)
+    cparser.data.clear()
+    cparser.data['info'] = {'name': name}
     for i, func in enumerate(funcs):
-        set_value(i, FIELDS, func.tag)
-        set_value(i, FUNC_NAME, func.function.__name__)
-        set_value(i, FUNC_MODULE, func.function.__module__)
-        set_value(i, ARGS, func.args)
+        cparser.data['Func%d' % i] = {FIELDS: func.tag, FUNC_NAME: func.function.__name__,
+                                      FUNC_MODULE: func.function.__module__, ARGS: func.args}
+    cparser.save()
 
 
 def tagtofilename(pattern, filename, addext=False, extension=None, state=None):

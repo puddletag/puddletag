@@ -98,7 +98,6 @@ def test_menus_file_stays_whole_on_a_full_disk(clean_profile, caplog):
     assert any(str(path) in record.getMessage() for record in caplog.records)
 
 
-@pytest.mark.xfail(strict=True, reason='the copy is written in place: a full disk cuts the older copy short')
 def test_backup_copy_stays_whole_on_a_full_disk(clean_profile):
     # menus.txt: "Your file as it was is kept beside it as ``menus.bak``".
     # menus.txt (saved whole): "a save that fails, on a full disk say, or
@@ -115,7 +114,6 @@ def test_backup_copy_stays_whole_on_a_full_disk(clean_profile):
     assert beside('menus') == ['menus', 'menus.bak']
 
 
-@pytest.mark.xfail(strict=True, reason='the field list is written in place: a full disk cuts it short')
 def test_field_list_stays_whole_on_a_full_disk(clean_profile):
     # menus.txt (saved whole): "a save that fails, on a full disk say, or
     # is cut short by a crash leaves the file as it was." The field list
@@ -132,7 +130,6 @@ def test_field_list_stays_whole_on_a_full_disk(clean_profile):
     assert beside('usertags') == ['usertags']
 
 
-@pytest.mark.xfail(strict=True, reason='the default actions are written in place: a full disk leaves one cut short')
 def test_default_actions_are_never_cut_short_on_a_full_disk(clean_profile):
     # menus.txt (saved whole): "a save that fails, on a full disk say, or
     # is cut short by a crash leaves the file as it was." A new profile's
@@ -146,7 +143,6 @@ def test_default_actions_are_never_cut_short_on_a_full_disk(clean_profile):
             == (Path(constants.DATADIR) / 'caseconversion.action').read_bytes())
 
 
-@pytest.mark.xfail(strict=True, reason="a save gives the file the umask's permissions instead of keeping its own")
 def test_save_keeps_the_files_permissions(tmp_path):
     # The docs are silent: a settings file keeps its permissions when it is
     # saved (a file made private stays private), as the maintainer decided.
@@ -168,11 +164,7 @@ NEW_FILES = {
 }
 
 
-@pytest.mark.parametrize('name', [
-    'genres',
-    pytest.param('menus', marks=pytest.mark.xfail(strict=True, reason='a new menus file is made 0644 whatever the umask')),
-    'puddletag.conf',
-])
+@pytest.mark.parametrize('name', ['genres', 'menus', 'puddletag.conf'])
 def test_new_file_gets_the_permissions_the_umask_gives(clean_profile, name):
     # The docs are silent: a settings file puddletag makes gets the
     # permissions the user's umask gives new files, as the maintainer
@@ -195,8 +187,6 @@ def make_action(name, fields, *args):
     return action
 
 
-@pytest.mark.xfail(strict=True, reason='the action is emptied first and then saved a key at a time: '
-                   'a full disk leaves part of the new action')
 def test_action_stays_whole_on_a_full_disk(tmp_path):
     # menus.txt (saved whole): "a save that fails, on a full disk say, or
     # is cut short by a crash leaves the file as it was." Synthetic
@@ -230,7 +220,6 @@ def test_action_saved_with_fewer_functions_holds_only_those(tmp_path):
         ('replace', ['__all'], ['_', ' ', False, False])]
 
 
-@pytest.mark.xfail(strict=True, reason='the genres file is written in place: a full disk cuts it short')
 def test_genres_file_stays_whole_on_a_full_disk(tmp_path):
     # preferences.txt: "The list is saved to **~/.config/puddletag/genres**
     # when puddletag quits." menus.txt (saved whole): "a save that fails,
@@ -278,7 +267,6 @@ def test_read_only_genres_file_is_left_alone(tmp_path):
     assert sorted(os.listdir(tmp_path)) == ['genres']
 
 
-@pytest.mark.xfail(strict=True, reason='the mappings file is written in place: a full disk cuts it short')
 def test_mappings_file_stays_whole_on_a_full_disk(clean_profile, qtbot, monkeypatch):
     # preferences.txt: "The mappings are saved to the **mappings** file in
     # puddletag's configuration folder only when they differ from the
@@ -309,8 +297,6 @@ def profiles_dialog(qtbot):
     return dialog
 
 
-@pytest.mark.xfail(strict=True, reason="OK deletes the profile's file and saves it again a key at a time: "
-                   "a full disk leaves part of it")
 def test_profile_stays_whole_on_a_full_disk(qtbot, tmp_path):
     # menus.txt (saved whole): "a save that fails, on a full disk say, or
     # is cut short by a crash leaves the file as it was." A synthetic
@@ -328,7 +314,6 @@ def test_profile_stays_whole_on_a_full_disk(qtbot, tmp_path):
     assert sorted(os.listdir(tmp_path)) == ['Alpha.mtp', 'order']
 
 
-@pytest.mark.xfail(strict=True, reason="OK deletes a renamed profile's old file before it writes the new one")
 def test_renamed_profile_is_kept_when_its_new_file_cannot_be_written(qtbot, tmp_path):
     # tut5.txt: "Nothing is saved until you click **OK**." menus.txt (saved
     # whole): "a save that fails, on a full disk say, or is cut short by a
@@ -350,7 +335,6 @@ def test_renamed_profile_is_kept_when_its_new_file_cannot_be_written(qtbot, tmp_
     assert sorted(os.listdir(tmp_path)) == ['Old.mtp', 'order']
 
 
-@pytest.mark.xfail(strict=True, reason='the order file is written in place: a full disk cuts it short')
 def test_profile_order_stays_whole_on_a_full_disk(qtbot, tmp_path):
     # menus.txt (saved whole): "a save that fails, on a full disk say, or
     # is cut short by a crash leaves the file as it was." Eleven synthetic

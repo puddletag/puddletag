@@ -104,22 +104,19 @@ def mtp_from_file(filename=CONFIG, tag_sources=None):
 
 
 def save_mtp(mtp, filename=CONFIG):
+    """Saves the profile in one write. A file that already holds the
+    profile as it is isn't written again."""
     cparser = PuddleConfig(filename)
-    info_section = 'info'
-
-    cparser.set(info_section, NAME, mtp.name)
-    for key in ['name', 'desc', 'file_pattern', 'fields',
-                'jfdi', 'leave_existing']:
-        cparser.set(info_section, key, getattr(mtp, key))
-
+    info = {key: getattr(mtp, key) for key in
+            ['name', 'desc', 'file_pattern', 'fields', 'jfdi', 'leave_existing']}
     for key in ['album_bound', 'track_bound']:
-        cparser.set(info_section, key, round(getattr(mtp, key) * 100))
-
-    cparser.set(info_section, 'numsources', len(mtp.profiles))
+        info[key] = round(getattr(mtp, key) * 100)
+    info['numsources'] = len(mtp.profiles)
+    cparser.data.clear()
+    cparser.data['info'] = info
     for num, tsp in enumerate(mtp.profiles):
-        section = 'config%s' % num
         name = tsp.tag_source.name if tsp.tag_source else (tsp.missing_source or '')
-        cparser.set(section, 'source', name)
-        cparser.set(section, 'if_no_result', tsp.if_no_result)
-        cparser.set(section, 'fields', ','.join(tsp.fields))
-        cparser.set(section, 'replace_fields', ','.join(tsp.replace_fields))
+        cparser.data['config%s' % num] = {
+            'source': name, 'if_no_result': tsp.if_no_result,
+            'fields': ','.join(tsp.fields), 'replace_fields': ','.join(tsp.replace_fields)}
+    cparser.save()

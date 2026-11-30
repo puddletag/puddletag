@@ -6,14 +6,12 @@ import json
 import logging
 import os
 import re
-import shutil
-import tempfile
 
 from PyQt6.QtGui import QAction
 from PyQt6.QtWidgets import QMenu, QMenuBar, QToolBar
 
 from .constants import CONFIGDIR
-from .puddleobjects import PuddleConfig, get_icon, open_resourcefile
+from .puddleobjects import PuddleConfig, get_icon, open_resourcefile, write_atomic
 from .translations import translate
 
 __version__ = 35
@@ -31,24 +29,12 @@ SHORTCUT_KEY = re.compile(r'shortcut(\d+)')
 
 
 def write_file(path, text):
-    """Writes text to path through a temporary file, so that the old file
-    stays whole if the write fails, and a link stays a link. Returns whether
-    it worked."""
-    real = os.path.realpath(path)
-    tmp = None
+    """Writes text to path whole (write_atomic); returns whether it
+    worked."""
     try:
-        fd, tmp = tempfile.mkstemp(dir=os.path.dirname(real))
-        with os.fdopen(fd, 'w', encoding='utf-8', newline='') as f:
-            f.write(text)
-        if os.path.exists(real):
-            shutil.copymode(real, tmp)
-        else:
-            os.chmod(tmp, 0o644)
-        os.replace(tmp, real)
+        write_atomic(path, text, encoding='utf-8')
     except OSError:
         logging.exception(f"Couldn't write {path}")
-        if tmp is not None and os.path.exists(tmp):
-            os.remove(tmp)
         return False
     return True
 
@@ -184,7 +170,8 @@ def check_merged(resource, merged):
 def keep_copy(path):
     """Copies path to path.bak; returns whether it worked."""
     try:
-        shutil.copyfile(path, path + '.bak')
+        with open(path, 'rb') as f:
+            write_atomic(path + '.bak', f.read())
     except OSError as e:
         logging.warning(f"Left {path} as it is: can't keep a copy of it ({e})")
         return False
