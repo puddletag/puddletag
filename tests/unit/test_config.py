@@ -1,9 +1,40 @@
-"""Saving the configuration file (puddlestuff/puddleobjects.py PuddleConfig)."""
+"""Reading and saving the configuration files (puddlestuff/puddleobjects.py
+PuddleConfig): a file puddletag can't read is kept under a new name
+instead of being saved over, and a save keeps what other writers saved
+meanwhile. Synthetic files."""
 import json
+import os
+import re
 
 import pytest
 
+from puddlestuff import puddleobjects
+from puddlestuff.findfunc import load_macro_info
+from puddlestuff.masstag.config import mtp_from_file
 from puddlestuff.puddleobjects import PuddleConfig
+
+KEPT = re.compile(r'puddletag\.conf\.bad-\d{8}-\d{6}(-\d+)?')
+TRUNCATED = b'{"main": {"lastfolder": "/x", "maximized": false}, "tags": {"a": 1'
+
+
+def kept_copies(folder):
+    """The names of the copies of puddletag.conf kept in folder, the
+    first one kept first."""
+    return sorted(name for name in os.listdir(folder) if KEPT.fullmatch(name))
+
+
+def on_disk(path):
+    with open(path, encoding='utf-8') as f:
+        return json.load(f)
+
+
+@pytest.fixture(autouse=True)
+def damaged(monkeypatch):
+    """The damaged files this test made, apart from those of the rest of
+    the session."""
+    found = []
+    monkeypatch.setattr(puddleobjects, 'damaged_configs', found, raising=False)
+    return found
 
 
 def test_failed_save_keeps_the_file(tmp_path):
@@ -17,3 +48,351 @@ def test_failed_save_keeps_the_file(tmp_path):
         config.set('main', 'x', object())
 
     assert json.loads(filename.read_text(encoding='utf-8'))['main']['before'] == 'kept'
+
+
+@pytest.mark.xfail(strict=True, reason='the damaged file is replaced by a new one holding only the new key')
+def test_damaged_file_is_kept_and_the_next_setting_saved_beside_it(tmp_path):
+    # menus.txt: "One it can't read, cut short by a crash or broken by a
+    # hand edit, is renamed with ``.bad-`` and the date and time added to
+    # its name (``puddletag.conf.bad-20261129-164500``), so nothing saves
+    # over it". The cut-off file is synthetic.
+    path = tmp_path / 'puddletag.conf'
+    path.write_bytes(TRUNCATED)
+    config = PuddleConfig(str(path))
+
+    config.set('main', 'new', 'v')
+
+    [kept] = kept_copies(tmp_path)
+    assert (tmp_path / kept).read_bytes() == TRUNCATED
+    assert on_disk(path) == {'main': {'new': 'v'}}
+
+
+@pytest.mark.xfail(strict=True, reason='no copy is kept and nothing is listed as damaged')
+@pytest.mark.parametrize('content', [
+    b'[1, 2]',
+    TRUNCATED,
+    '{"main": {"artist": "Café"}}'.encode('latin-1'),
+    b'null',
+    b'5',
+], ids=['list', 'not_json', 'not_utf8', 'null', 'number'])
+def test_file_that_cannot_be_read_is_kept(tmp_path, damaged, content):
+    # menus.txt: "One it can't read ... is renamed with ``.bad-`` and the
+    # date and time added to its name ... puddletag goes on without what
+    # the file held". The files are synthetic: a list, a cut-off file,
+    # Latin-1 text, null and a number where the settings object should be.
+    path = tmp_path / 'puddletag.conf'
+    path.write_bytes(content)
+
+    config = PuddleConfig(str(path))
+
+    assert config.sections() == []
+    assert not path.exists()
+    [kept] = kept_copies(tmp_path)
+    assert (tmp_path / kept).read_bytes() == content
+    [entry] = damaged
+    assert entry.path == str(path)
+    assert entry.kept == str(tmp_path / kept)
+    assert isinstance(entry.reason, str) and entry.reason
+
+
+@pytest.mark.xfail(strict=True, reason='the unreadable file is replaced and no copy is kept')
+@pytest.mark.skipif(os.geteuid() == 0, reason='root can read a file without read permission')
+def test_file_that_cannot_be_opened_is_kept(tmp_path, damaged):
+    # menus.txt: "One it can't read ... is renamed with ``.bad-`` and the
+    # date and time added to its name". The file without read permission
+    # (what `sudo puddletag` leaves) is synthetic. The docs are silent on
+    # a file that can't be opened, as the maintainer decided.
+    path = tmp_path / 'puddletag.conf'
+    path.write_text('{"main": {"k": "v"}}')
+    os.chmod(path, 0)
+    config = PuddleConfig(str(path))
+
+    config.set('main', 'new', 'v')
+
+    assert on_disk(path) == {'main': {'new': 'v'}}
+    [kept] = kept_copies(tmp_path)
+    os.chmod(tmp_path / kept, 0o600)
+    assert (tmp_path / kept).read_text() == '{"main": {"k": "v"}}'
+    assert len(damaged) == 1
+
+
+@pytest.mark.xfail(strict=True, reason='the error is only printed, not logged')
+def test_damaged_file_is_logged(tmp_path, caplog):
+    # menus.txt: "puddletag goes on without what the file held, writes
+    # what was wrong to its log". The cut-off file is synthetic.
+    path = tmp_path / 'puddletag.conf'
+    path.write_bytes(TRUNCATED)
+
+    config = PuddleConfig(str(path))
+
+    [kept] = kept_copies(tmp_path)
+    [record] = [record for record in caplog.records if str(path) in record.getMessage()
+                and record.levelname == 'WARNING']
+    assert str(tmp_path / kept) in record.getMessage()
+
+
+@pytest.mark.parametrize('content', [b'', b' \n'], ids=['empty', 'whitespace'])
+def test_empty_file_reads_as_no_settings(tmp_path, caplog, damaged, content):
+    # menus.txt: "An empty file counts as no settings." The
+    # whitespace-only file is synthetic; the docs are silent on it, as the
+    # maintainer decided.
+    path = tmp_path / 'puddletag.conf'
+    path.write_bytes(content)
+
+    config = PuddleConfig(str(path))
+
+    assert config.sections() == []
+    assert kept_copies(tmp_path) == []
+    assert damaged == []
+    assert path.read_bytes() == content
+    assert not [record for record in caplog.records if str(path) in record.getMessage()]
+
+
+@pytest.mark.xfail(strict=True, reason='the byte order mark makes the file damaged')
+def test_file_with_a_byte_order_mark_is_read(tmp_path):
+    # The docs are silent: a file with a UTF-8 byte order mark (an editor
+    # adds one) is read, as the maintainer decided. Synthetic.
+    path = tmp_path / 'puddletag.conf'
+    path.write_bytes(b'\xef\xbb\xbf{"main": {"k": "v"}}')
+
+    config = PuddleConfig(str(path))
+
+    assert config.get('main', 'k', '') == 'v'
+    assert kept_copies(tmp_path) == []
+
+
+def test_file_as_2_5_0_wrote_it_is_read_whole(tmp_path):
+    # 2.5.0 saved with json.dumps(settings, indent=2), the form read now.
+    # The docs are silent on files from an older version, as the
+    # maintainer decided. The settings are synthetic (the en dash checks
+    # non-ASCII text).
+    settings = {
+        'editor': {'patterns': ['%artist% – %title%']},
+        'main': {'lastfolder': '/music', 'maximized': False},
+        'table': {'fontsize': 12, 'sort_fields': ['artist', 'album']},
+    }
+    path = tmp_path / 'puddletag.conf'
+    path.write_text(json.dumps(settings, indent=2))
+
+    config = PuddleConfig(str(path))
+
+    assert config.get('editor', 'patterns', []) == ['%artist% – %title%']
+    assert config.get('main', 'lastfolder', '') == '/music'
+    assert config.get('main', 'maximized', True) is False
+    assert config.get('table', 'fontsize', 0) == 12
+    assert config.get('table', 'sort_fields', []) == ['artist', 'album']
+    assert kept_copies(tmp_path) == []
+    config.set('main', 'new', 'v')
+    expected = json.loads(json.dumps(settings))
+    expected['main']['new'] = 'v'
+    assert on_disk(path) == expected
+
+
+@pytest.mark.xfail(strict=True, reason='get() raises TypeError on a section that is not an object')
+def test_section_that_is_not_an_object_reads_as_missing(tmp_path):
+    # The docs are silent: a section that isn't an object reads as missing,
+    # the rest of the file is kept, and the first setting saved into it
+    # replaces it, as the maintainer decided. Synthetic.
+    path = tmp_path / 'puddletag.conf'
+    path.write_text(json.dumps({'main': 5, 'tags': {'cover_pattern': 'cover'}}))
+    config = PuddleConfig(str(path))
+
+    assert config.get('main', 'k', 'default') == 'default'
+    assert config.get('tags', 'cover_pattern', '') == 'cover'
+    assert kept_copies(tmp_path) == []
+    config.set('main', 'k', 'x')
+    assert on_disk(path) == {'main': {'k': 'x'}, 'tags': {'cover_pattern': 'cover'}}
+
+
+@pytest.mark.xfail(strict=True, reason='the second save writes only its own keys')
+def test_two_objects_keep_each_others_keys(tmp_path):
+    # menus.txt: "Saving a setting keeps what another running puddletag
+    # saved meanwhile." Two objects on one file stand for two puddletags.
+    path = tmp_path / 'puddletag.conf'
+    a = PuddleConfig(str(path))
+    b = PuddleConfig(str(path))
+
+    a.set('s', 'one', 1)
+    b.set('s', 'two', 2)
+
+    assert on_disk(path) == {'s': {'one': 1, 'two': 2}}
+
+
+@pytest.mark.xfail(strict=True, reason='the save writes back the old value of the key the other object changed')
+def test_value_another_object_saved_meanwhile_is_kept(tmp_path):
+    # menus.txt: "Saving a setting keeps what another running puddletag
+    # saved meanwhile." Synthetic settings.
+    path = tmp_path / 'puddletag.conf'
+    path.write_text(json.dumps({'s': {'j': 1, 'k': 'old'}}))
+    a = PuddleConfig(str(path))
+    b = PuddleConfig(str(path))
+
+    b.set('s', 'k', 'new')
+    a.set('s', 'j', 2)
+
+    assert on_disk(path) == {'s': {'j': 2, 'k': 'new'}}
+    assert a.get('s', 'k', '') == 'new'
+
+
+@pytest.mark.xfail(strict=True, reason='the section the first object removed comes back')
+def test_section_another_object_removed_stays_removed(tmp_path):
+    # menus.txt: "Saving a setting keeps what another running puddletag
+    # saved meanwhile." Edit Shortcuts clears the data and assigns the
+    # sections it keeps (action_shortcuts.applySettings); the sections are
+    # synthetic.
+    path = tmp_path / 'puddletag.conf'
+    path.write_text(json.dumps({'Shortcut0': {'filenames': [], 'name': 'A'},
+                                'Shortcut1': {'filenames': [], 'name': 'B'}}))
+    a = PuddleConfig(str(path))
+    b = PuddleConfig(str(path))
+
+    a.data.clear()
+    a.data['Shortcut0'] = {'filenames': [], 'name': 'A'}
+    a.save()
+    b.set('other', 'k', 1)
+
+    assert on_disk(path) == {'Shortcut0': {'filenames': [], 'name': 'A'}, 'other': {'k': 1}}
+
+
+def test_change_made_in_the_data_is_saved(tmp_path):
+    # The docs are silent: a setting written into the data and then saved
+    # reaches the file, as the maintainer decided (the Shortcuts page
+    # saves this way). Synthetic.
+    path = tmp_path / 'puddletag.conf'
+    config = PuddleConfig(str(path))
+
+    config.data['shortcuts']['Cut'] = 'Ctrl+X'
+    config.save()
+
+    assert on_disk(path) == {'shortcuts': {'Cut': 'Ctrl+X'}}
+
+
+def test_one_changed_to_true_is_saved(tmp_path):
+    # The docs are silent: a 1 set to True is a change and is saved (the
+    # launcher's migration of old check states does this), as the
+    # maintainer decided. Synthetic.
+    path = tmp_path / 'puddletag.conf'
+    path.write_text(json.dumps({'autonumbering': {'restart': 1}}))
+    config = PuddleConfig(str(path))
+
+    config.set('autonumbering', 'restart', True)
+
+    assert on_disk(path)['autonumbering']['restart'] is True
+
+
+@pytest.mark.xfail(strict=True, reason='the file is written again, indented')
+def test_setting_saved_again_unchanged_leaves_the_file(tmp_path):
+    # The docs are silent: a save that changes nothing writes nothing, as
+    # the maintainer decided. The compact file is synthetic.
+    path = tmp_path / 'puddletag.conf'
+    path.write_text(json.dumps({'main': {'k': 'v'}}))
+    before = path.read_bytes()
+    config = PuddleConfig(str(path))
+
+    config.set('main', 'k', 'v')
+
+    assert path.read_bytes() == before
+
+
+@pytest.mark.xfail(strict=True, reason='the file damaged after loading is replaced without a copy')
+def test_file_damaged_after_loading_is_kept_and_saved_whole(tmp_path, damaged):
+    # The docs are silent: a file found damaged when a setting is saved is
+    # kept aside as at start-up, and the settings the object holds are
+    # written whole, as the maintainer decided. Synthetic.
+    path = tmp_path / 'puddletag.conf'
+    path.write_text(json.dumps({'s': {'k': 1}}))
+    config = PuddleConfig(str(path))
+    path.write_bytes(b'{"s": {"k"')
+
+    config.set('s', 'j', 2)
+
+    [kept] = kept_copies(tmp_path)
+    assert (tmp_path / kept).read_bytes() == b'{"s": {"k"'
+    assert on_disk(path) == {'s': {'j': 2, 'k': 1}}
+    assert len(damaged) == 1
+
+
+@pytest.mark.xfail(strict=True, reason='every setting the object held is written back')
+def test_file_removed_after_loading_gets_only_the_changes(tmp_path):
+    # The docs are silent: a file deleted while puddletag runs gets only
+    # the settings changed after that, as the maintainer decided.
+    # Synthetic.
+    path = tmp_path / 'puddletag.conf'
+    path.write_text(json.dumps({'s': {'k': 1}}))
+    config = PuddleConfig(str(path))
+    os.remove(path)
+
+    config.set('s', 'j', 2)
+
+    assert on_disk(path) == {'s': {'j': 2}}
+
+
+@pytest.mark.xfail(strict=True, reason='no second copy is kept, so nothing tells the files apart')
+def test_two_damaged_files_in_one_second_get_their_own_names(tmp_path, monkeypatch):
+    # menus.txt: "One it can't read ... is renamed with ``.bad-`` and the
+    # date and time added to its name". The docs are silent on two in one
+    # second: the second gets -2 after it and the first copy is never
+    # overwritten, as the maintainer decided. Synthetic.
+    monkeypatch.setattr(puddleobjects.time, 'strftime', lambda *args: '20261129-120000')
+    path = tmp_path / 'puddletag.conf'
+    path.write_bytes(b'[1]')
+    PuddleConfig(str(path))
+    path.write_bytes(b'[2]')
+
+    PuddleConfig(str(path))
+
+    assert kept_copies(tmp_path) == ['puddletag.conf.bad-20261129-120000',
+                                     'puddletag.conf.bad-20261129-120000-2']
+    assert (tmp_path / 'puddletag.conf.bad-20261129-120000').read_bytes() == b'[1]'
+    assert (tmp_path / 'puddletag.conf.bad-20261129-120000-2').read_bytes() == b'[2]'
+
+
+@pytest.mark.xfail(strict=True, reason='the damaged file is not listed')
+@pytest.mark.skipif(os.geteuid() == 0, reason='root can write to a read-only folder')
+def test_damaged_file_in_a_folder_that_cannot_be_written_stays(tmp_path, damaged):
+    # The docs are silent: when the folder can't be written the file stays
+    # where it is, is listed as not kept, and saves fail as they do now,
+    # as the maintainer decided. Synthetic.
+    folder = tmp_path / 'conf'
+    folder.mkdir()
+    path = folder / 'puddletag.conf'
+    path.write_bytes(TRUNCATED)
+    os.chmod(folder, 0o500)
+    try:
+        config = PuddleConfig(str(path))
+
+        assert path.read_bytes() == TRUNCATED
+        [entry] = damaged
+        assert entry.kept is None
+        with pytest.raises(PermissionError):
+            config.set('main', 'new', 'v')
+        assert len(damaged) == 1
+        assert path.read_bytes() == TRUNCATED
+    finally:
+        os.chmod(folder, 0o700)
+
+
+@pytest.mark.xfail(strict=True, reason='the files are left under their names and nothing is listed')
+def test_action_and_profile_files_are_kept(tmp_path, damaged):
+    # menus.txt: "puddletag keeps its settings, actions and Mass Tagging
+    # profiles in files ... One it can't read, cut short by a crash or
+    # broken by a hand edit, is renamed with ``.bad-`` and the date and
+    # time added to its name". tut5.txt: "A profile whose file puddletag
+    # can't read isn't listed: the **Masstagging** window's log names the
+    # file instead." Synthetic files.
+    action = tmp_path / 'Broken.action'
+    profile = tmp_path / 'Broken.mtp'
+    action.write_bytes(TRUNCATED)
+    profile.write_bytes(TRUNCATED)
+
+    load_macro_info(str(action))
+    with pytest.raises(ValueError):
+        mtp_from_file(str(profile))
+
+    names = os.listdir(tmp_path)
+    assert 'Broken.action' not in names and 'Broken.mtp' not in names
+    for original in ('Broken.action', 'Broken.mtp'):
+        [kept] = [name for name in names
+                  if re.fullmatch(re.escape(original) + r'\.bad-\d{8}-\d{6}', name)]
+        assert (tmp_path / kept).read_bytes() == TRUNCATED
+    assert sorted(entry.path for entry in damaged) == [str(action), str(profile)]

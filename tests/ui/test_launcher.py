@@ -7,6 +7,7 @@ window is up and prints what it shows. Synthetic files and settings.
 """
 import json
 import os
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -20,10 +21,13 @@ pytestmark = pytest.mark.ui
 
 ROOT = Path(__file__).parents[2]
 LAUNCHER = str(ROOT / 'puddletag')
+SETTINGS_CUT_SHORT = '{"main": {"lastfolder": "/x", "maximized": false}, "tags": {"a": 1'
 
 # Runs the launcher as __main__ with QApplication.exec replaced: once the
 # window is up and holds ROWS rows, it prints what the window shows as one
-# JSON line and returns 0 instead of waiting for the user.
+# JSON line and returns 0 instead of waiting for the user. With WARNINGS
+# set, each QMessageBox.warning is printed as one WARNING JSON line and
+# answered OK.
 WRAPPER = '''import json, os, runpy, sys, time
 sys.path.insert(0, {root!r})
 from PyQt6.QtCore import Qt
@@ -60,6 +64,16 @@ if os.environ.get('SLOW_THREADS'):
         run_thread(self)
 
     PuddleThread.run = slow_run
+
+if os.environ.get('WARNINGS'):
+    from PyQt6.QtWidgets import QMessageBox
+
+    def warning(parent, title, text, *args, **kwargs):
+        print('WARNING ' + json.dumps({{'parent': type(parent).__name__, 'text': text,
+                                        'title': title}}), flush=True)
+        return QMessageBox.StandardButton.Ok
+
+    QMessageBox.warning = warning
 
 QApplication.exec = shown
 sys.argv = [{launcher!r}] + sys.argv[1:]
@@ -375,3 +389,30 @@ def test_report_a_problem_from_the_start_error_opens_the_report(tmp_path):
     assert review['title'] == 'ValueError: synthetic error'
     assert review['current'].startswith('puddletag showed this error:\n\n```\nTraceback (most recent call last):')
     assert code == 1
+
+
+@pytest.mark.xfail(strict=True, reason="a settings file puddletag can't read isn't kept, named or logged: "
+                   "the first setting saved replaces it")
+def test_settings_file_it_cannot_read_is_named_and_logged(tmp_path):
+    # menus.txt: "One it can't read, cut short by a crash or broken by a hand
+    # edit, is renamed with ``.bad-`` and the date and time added to its name
+    # (``puddletag.conf.bad-20261129-164500``), so nothing saves over it:
+    # puddletag goes on without what the file held, writes what was wrong to
+    # its log, and names the files it found while starting once its window
+    # is up." The docs are silent on the launcher's own first read of the
+    # file, before the window and the log exist: it still reaches the
+    # message and the log, as the maintainer decided. Synthetic file.
+    conf = Path(constants.CONFIGDIR) / 'puddletag.conf'
+    conf.write_text(SETTINGS_CUT_SHORT)
+    shown, stdout = start(tmp_path, env=dict(os.environ, WARNINGS='1'))
+    [warning] = [json.loads(line[len('WARNING '):]) for line in stdout.splitlines()
+                 if line.startswith('WARNING ')]
+    [kept] = [name for name in os.listdir(constants.CONFIGDIR)
+              if re.fullmatch(r'puddletag\.conf\.bad-\d{8}-\d{6}', name)]
+    kept = str(Path(constants.CONFIGDIR) / kept)
+
+    assert (warning['parent'], warning['title']) == ('MainWin', 'puddletag')
+    assert kept in warning['text']
+    assert Path(kept).read_text() == SETTINGS_CUT_SHORT
+    assert any(str(conf) in line and kept in line
+               for line in Path(constants.LOG_FILENAME).read_text().splitlines())

@@ -9,6 +9,7 @@ Synthetic files; the older version's files are 2.5.0's own
 """
 import json
 import os
+import re
 from pathlib import Path
 
 import pytest
@@ -228,3 +229,56 @@ def test_shipped_menus_name_only_commands_the_window_has(mainwin):
     names |= set(menus['table']['order'])
     # Music Library's entry joins the Windows menu once a library loads.
     assert sorted(names - texts - {'Music Library', 'separator', 'widget-patterncombo'}) == []
+
+
+SETTINGS_CUT_SHORT = '{"main": {"lastfolder": "/x", "maximized": false}, "tags": {"a": 1'
+
+
+def kept_copy(name):
+    """The copy of the config folder's file called name that puddletag
+    kept, renamed, when it couldn't read it."""
+    [kept] = [entry for entry in os.listdir(constants.CONFIGDIR)
+              if re.fullmatch(re.escape(name) + r'\.bad-\d{8}-\d{6}', entry)]
+    return os.path.join(constants.CONFIGDIR, kept)
+
+
+@pytest.fixture(params=['confirmations', 'puddletag.conf'])
+def damaged_settings(request, clean_profile, dialogs):
+    """A settings file cut off in the middle, as a crash during a save
+    leaves it, written before mainwin builds the window: puddletag.conf
+    is read first at start-up, confirmations near the end, after the
+    warning about an ASCII filesystem. Synthetic."""
+    with open(os.path.join(constants.CONFIGDIR, request.param), 'w') as f:
+        f.write(SETTINGS_CUT_SHORT)
+    dialogs.answer('QMessageBox.warning', Ok)
+    return request.param
+
+
+@pytest.mark.xfail(strict=True, reason="a settings file puddletag can't read isn't kept or named: "
+                   "the first setting saved replaces it and no warning shows")
+def test_settings_file_it_cannot_read_is_kept_and_named(damaged_settings, mainwin, dialogs):
+    # menus.txt: "One it can't read, cut short by a crash or broken by a hand
+    # edit, is renamed with ``.bad-`` and the date and time added to its name
+    # (``puddletag.conf.bad-20261129-164500``), so nothing saves over it:
+    # puddletag goes on without what the file held, writes what was wrong to
+    # its log, and names the files it found while starting once its window
+    # is up."
+    kept = kept_copy(damaged_settings)
+    [(name, args, kwargs)] = dialogs.calls
+
+    assert name == 'QMessageBox.warning'
+    assert args[0] is mainwin
+    assert args[1] == 'puddletag'
+    assert os.path.join(constants.CONFIGDIR, damaged_settings) in args[2]
+    assert kept in args[2]
+    assert Path(kept).read_text() == SETTINGS_CUT_SHORT
+
+
+@pytest.mark.xfail(strict=True, reason="a settings file puddletag can't read isn't kept or named: "
+                   "the first setting saved replaces it and no warning shows")
+def test_settings_file_it_cannot_read_is_named_once(damaged_settings, mainwin, dialogs, restart):
+    # The docs are silent: once the file is renamed, the next start finds
+    # nothing damaged and names nothing, as the maintainer decided.
+    restart()
+
+    assert [name for name, _, _ in dialogs.calls] == ['QMessageBox.warning']
