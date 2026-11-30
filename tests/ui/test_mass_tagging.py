@@ -1460,6 +1460,29 @@ def test_ok_goes_on_past_a_file_it_cannot_remove(mainwin, user, qtbot, restart, 
     assert os.path.join(folder, kept) in args[2]
 
 
+# A modification time long past, 2001-09-09, set on a file to tell whether
+# it is written again.
+EARLIER = 1_000_000_000 * 10 ** 9
+
+
+@pytest.mark.xfail(strict=True, reason='OK deletes every profile file and writes them all again')
+def test_ok_leaves_the_file_of_a_profile_it_did_not_change(mainwin, user, qtbot):
+    # tut5.txt: "Each profile can be edited, duplicated, removed or moved
+    # with the buttons beside the list. Nothing is saved until you click
+    # **OK**." The docs are silent on a profile OK finds as it was: its
+    # file isn't written again, as the maintainer decided. Synthetic
+    # profile.
+    window = open_mass_tagging(user, mainwin, qtbot)
+    create_profile(user, qtbot, window, 'Alpha', one)
+    path = os.path.join(CONFIGDIR, 'masstagging', 'Alpha.mtp')
+    os.utime(path, ns=(EARLIER, EARLIER))
+    profiles = open_profiles(user, qtbot, window)
+    ok(user, qtbot, profiles)
+
+    assert os.stat(path).st_mtime_ns == EARLIER
+    assert profile_files() == (['Alpha.mtp', 'order'], ['Alpha'])
+
+
 def two_sources_editor(user, qtbot, window):
     """A profile 'A' of two tag sources, open in its editor from Configure
     Profiles. Returns the editor and the dialog below it."""

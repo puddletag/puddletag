@@ -5,6 +5,10 @@ meanwhile. Synthetic files."""
 import json
 import os
 import re
+import stat
+import subprocess
+import sys
+from pathlib import Path
 
 import pytest
 
@@ -15,6 +19,72 @@ from puddlestuff.puddleobjects import PuddleConfig
 
 KEPT = re.compile(r'puddletag\.conf\.bad-\d{8}-\d{6}(-\d+)?')
 TRUNCATED = b'{"main": {"lastfolder": "/x", "maximized": false}, "tags": {"a": 1'
+ROOT = Path(__file__).parents[2]
+
+# Two puddletags saving puddletag.conf at once, as two processes. A stops
+# just before it renames its new file over puddletag.conf, and goes on once
+# B has saved, or is waiting to (inside QLockFile.tryLock). Each waits at
+# most 10 seconds for the other, so a deadlock fails the test instead of
+# hanging it. A prints what it waited for.
+TWO_SAVES = '''import os, sys, time
+sys.path.insert(0, {root!r})
+import puddlestuff.resource
+from PyQt6.QtCore import QLockFile
+from puddlestuff.puddleobjects import PuddleConfig
+
+role, path, flags = sys.argv[1:]
+
+
+def flag(name):
+    open(os.path.join(flags, name), 'w').close()
+
+
+def wait_for(*names):
+    deadline = time.monotonic() + 10
+    while time.monotonic() < deadline:
+        for name in names:
+            if os.path.exists(os.path.join(flags, name)):
+                return name
+        time.sleep(0.01)
+    return 'timeout'
+
+
+config = PuddleConfig(path)
+if role == 'a':
+    rename = os.replace
+
+    def replace(src, dst, *args, **kwargs):
+        if (os.path.realpath(dst) == os.path.realpath(path)
+                and not os.path.exists(os.path.join(flags, 'a-renaming'))):
+            flag('a-renaming')
+            print(wait_for('b-saved', 'b-waiting'), flush=True)
+        return rename(src, dst, *args, **kwargs)
+
+    os.replace = replace
+    wait_for('b-loaded')
+    config.set('s', 'a', 1)
+else:
+    try_lock = QLockFile.tryLock
+
+    def waiting(self, *args):
+        flag('b-waiting')
+        return try_lock(self, *args)
+
+    QLockFile.tryLock = waiting
+    flag('b-loaded')
+    wait_for('a-renaming')
+    config.set('s', 'b', 1)
+    flag('b-saved')
+'''.format(root=str(ROOT))
+
+# Holds the lock on the path given until it is killed, as a puddletag in
+# the middle of a save does; prints "locked" once it holds it.
+HOLD_LOCK = '''import sys, time
+from PyQt6.QtCore import QLockFile
+lock = QLockFile(sys.argv[1])
+print('locked' if lock.tryLock(0) else 'not locked', flush=True)
+time.sleep(60)
+'''
 
 
 def kept_copies(folder):
@@ -26,6 +96,15 @@ def kept_copies(folder):
 def on_disk(path):
     with open(path, encoding='utf-8') as f:
         return json.load(f)
+
+
+def hold_lock(path):
+    """A process holding the lock a save of path takes, from now until it
+    is killed."""
+    holder = subprocess.Popen([sys.executable, '-c', HOLD_LOCK, os.path.realpath(path) + '.lock'],
+                              stdout=subprocess.PIPE, text=True)
+    assert holder.stdout.readline() == 'locked\n'
+    return holder
 
 
 @pytest.fixture(autouse=True)
@@ -381,3 +460,166 @@ def test_action_and_profile_files_are_kept(tmp_path, damaged):
                   if re.fullmatch(re.escape(original) + r'\.bad-\d{8}-\d{6}', name)]
         assert (tmp_path / kept).read_bytes() == TRUNCATED
     assert sorted(entry.path for entry in damaged) == [str(action), str(profile)]
+
+
+@pytest.mark.xfail(strict=True, reason="a setting another puddletag saves while this one saves is lost: "
+                   "both read the file before either writes it, and they share one temporary file")
+def test_two_puddletags_saving_at_once_keep_each_others_keys(tmp_path):
+    # menus.txt: "Saving a setting keeps what another running puddletag
+    # saved meanwhile." Two processes stand for two puddletags; the second
+    # saves while the first is between reading the file and renaming its
+    # new one over it. Synthetic settings.
+    path = tmp_path / 'puddletag.conf'
+    path.write_text(json.dumps({'s': {'old': 0}}))
+    flags = tmp_path / 'flags'
+    flags.mkdir()
+    runs = {role: subprocess.Popen([sys.executable, '-c', TWO_SAVES, role, str(path), str(flags)],
+                                   stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+            for role in ('a', 'b')}
+    try:
+        out = {role: run.communicate(timeout=30) for role, run in runs.items()}
+    finally:
+        for run in runs.values():
+            run.kill()
+
+    assert on_disk(path) == {'s': {'a': 1, 'b': 1, 'old': 0}}
+    assert [runs['a'].returncode, runs['b'].returncode] == [0, 0], out
+    assert out['a'][0].strip() in ('b-saved', 'b-waiting'), out
+    assert sorted(os.listdir(tmp_path)) == ['flags', 'puddletag.conf']
+
+
+def test_lock_left_by_a_puddletag_that_was_killed_holds_no_save_up(tmp_path, caplog):
+    # The docs are silent: the lock a puddletag killed during a save leaves
+    # beside the file doesn't hold up the next save, as the maintainer
+    # decided. Synthetic.
+    path = tmp_path / 'puddletag.conf'
+    holder = hold_lock(path)
+    holder.kill()
+    holder.wait()
+
+    PuddleConfig(str(path)).set('s', 'k', 1)
+
+    assert on_disk(path) == {'s': {'k': 1}}
+    assert not [record for record in caplog.records
+                if record.levelname == 'WARNING' and str(path) in record.getMessage()]
+
+
+@pytest.mark.xfail(strict=True, reason="a save doesn't wait for another puddletag's save of the file")
+def test_save_waits_a_while_for_another_puddletags_then_saves(tmp_path, caplog, monkeypatch):
+    # The docs are silent: a save waits a few seconds at most for another
+    # puddletag's save of the same file, then saves anyway and says so in
+    # the log, as the maintainer decided. A process holding the lock stands
+    # for a puddletag stuck in the middle of a save; the wait is cut to 0.3
+    # seconds. Synthetic.
+    monkeypatch.setattr(puddleobjects, 'LOCK_WAIT_MS', 300, raising=False)
+    path = tmp_path / 'puddletag.conf'
+    holder = hold_lock(path)
+    try:
+        PuddleConfig(str(path)).set('s', 'k', 1)
+    finally:
+        holder.kill()
+        holder.wait()
+
+    assert on_disk(path) == {'s': {'k': 1}}
+    [record] = [record for record in caplog.records
+                if record.levelname == 'WARNING' and str(path) in record.getMessage()]
+
+
+@pytest.mark.skipif(os.geteuid() == 0, reason='root can write to a read-only folder')
+def test_save_in_a_folder_that_cannot_be_written_leaves_it_as_it_was(tmp_path):
+    # The docs are silent: in a folder puddletag can't write to, a save
+    # raises PermissionError and leaves the folder as it was, the file in
+    # it included, as the maintainer decided. Synthetic.
+    folder = tmp_path / 'conf'
+    folder.mkdir()
+    path = folder / 'puddletag.conf'
+    path.write_text(json.dumps({'s': {'k': 0}}))
+    config = PuddleConfig(str(path))
+    os.chmod(folder, 0o500)
+    try:
+        with pytest.raises(PermissionError):
+            config.set('s', 'k', 1)
+
+        assert on_disk(path) == {'s': {'k': 0}}
+        assert sorted(os.listdir(folder)) == ['puddletag.conf']
+    finally:
+        os.chmod(folder, 0o700)
+
+
+def test_first_save_makes_the_folder(tmp_path):
+    # The docs are silent: the first setting saved into a folder that
+    # isn't there yet makes the folder, and leaves nothing else in it.
+    # Synthetic.
+    path = tmp_path / 'new' / 'puddletag.conf'
+
+    PuddleConfig(str(path)).set('s', 'k', 1)
+
+    assert on_disk(path) == {'s': {'k': 1}}
+    assert sorted(os.listdir(path.parent)) == ['puddletag.conf']
+
+
+@pytest.mark.xfail(strict=True, reason='a save replaces the link with a file and leaves the file it pointed to as it was')
+def test_linked_settings_file_stays_a_link(tmp_path):
+    # menus.txt (saved whole): "A file that is a link stays a link, and the
+    # file it points to is saved". Synthetic settings in a synthetic
+    # dotfiles folder.
+    folder = Path(os.path.realpath(tmp_path))
+    target = folder / 'dotfiles' / 'puddletag.conf'
+    target.parent.mkdir()
+    target.write_text(json.dumps({'s': {'old': 0}}))
+    link = folder / 'conf' / 'puddletag.conf'
+    link.parent.mkdir()
+    os.symlink(target, link)
+
+    PuddleConfig(str(link)).set('s', 'k', 1)
+
+    assert os.path.islink(link)
+    assert on_disk(target) == {'s': {'k': 1, 'old': 0}}
+    assert sorted(os.listdir(link.parent)) == ['puddletag.conf']
+    assert sorted(os.listdir(target.parent)) == ['puddletag.conf']
+
+
+@pytest.mark.xfail(strict=True, reason='the link is renamed aside, not the damaged file it points to')
+def test_damaged_linked_file_is_kept_beside_the_file_it_points_to(tmp_path, damaged):
+    # menus.txt: "One it can't read, cut short by a crash or broken by a
+    # hand edit, is renamed with ``.bad-`` and the date and time added to
+    # its name (``puddletag.conf.bad-20261129-164500``), so nothing saves
+    # over it". menus.txt (saved whole): "A file that is a link stays a
+    # link, and the file it points to is saved". The docs are silent on
+    # where the copy goes: beside the file the link points to, as the
+    # maintainer decided. Synthetic.
+    folder = Path(os.path.realpath(tmp_path))
+    target = folder / 'dotfiles' / 'puddletag.conf'
+    target.parent.mkdir()
+    target.write_bytes(TRUNCATED)
+    link = folder / 'conf' / 'puddletag.conf'
+    link.parent.mkdir()
+    os.symlink(target, link)
+    config = PuddleConfig(str(link))
+
+    config.set('main', 'new', 'v')
+
+    [kept] = kept_copies(target.parent)
+    assert (target.parent / kept).read_bytes() == TRUNCATED
+    assert os.path.islink(link)
+    assert on_disk(target) == {'main': {'new': 'v'}}
+    [entry] = damaged
+    assert (entry.path, entry.kept) == (str(link), str(target.parent / kept))
+
+
+@pytest.mark.xfail(strict=True, reason='a save replaces a read-only settings file')
+@pytest.mark.skipif(os.geteuid() == 0, reason='root can write to a read-only file')
+def test_read_only_settings_file_is_left_alone(tmp_path):
+    # menus.txt (saved whole): "a file without write permission is left as
+    # it is, and the save fails." Synthetic.
+    path = tmp_path / 'puddletag.conf'
+    path.write_text(json.dumps({'s': {'k': 0}}))
+    os.chmod(path, 0o444)
+    config = PuddleConfig(str(path))
+
+    with pytest.raises(PermissionError):
+        config.set('s', 'k', 1)
+
+    assert on_disk(path) == {'s': {'k': 0}}
+    assert stat.S_IMODE(os.stat(path).st_mode) == 0o444
+    assert sorted(os.listdir(tmp_path)) == ['puddletag.conf']
