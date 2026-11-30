@@ -1290,6 +1290,16 @@ Swedish by &lt;b&gt;Åke Engelbrektson&lt;/b&gt;
       <translation>El juego de caracteres detectado es &lt;b&gt;ASCII&lt;/b&gt;. &lt;br /&gt;No podrás renombrar los archivos usando acentos, &lt;br /&gt;cyrillic o caracteres diferentes al del juego de caracteres ASCII.</translation>
     </message>
     <message>
+      <location filename="../puddletag.py" line="677" />
+      <source>{} (left as it is: it can't be renamed)</source>
+      <translation type="unfinished" />
+    </message>
+    <message>
+      <location filename="../puddletag.py" line="678" />
+      <source>puddletag couldn't read these settings files, so it started without the settings they hold. Each is kept under the name after the arrow, and the log, {}, says what was wrong:</source>
+      <translation type="unfinished" />
+    </message>
+    <message>
       <location filename="../util.py" line="78" />
       <source>Couldn't create intermediate directory: {}</source>
       <translation>No se pudo crear el directorio intermedio: {}</translation>

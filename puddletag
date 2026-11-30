@@ -31,8 +31,6 @@ def migrate_settings() -> None:
         if not os.path.exists(dirpath):
             os.makedirs(dirpath)
 
-    _migrate_checkstates()
-
 
 def check_libs():
     """Check for required libs.
@@ -245,6 +243,8 @@ if __name__ == '__main__':
     errorhook.install(app)
     options, filenames = parse_cmd_options()
     init(options, app)
+    # After init has set up the log, so a damaged file found here is logged.
+    _migrate_checkstates()
 
     for filename in filenames:
         if not os.path.exists(filename):

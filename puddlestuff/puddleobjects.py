@@ -9,12 +9,12 @@ import re
 import time
 from bisect import bisect_left, insort_left  # for unique function.
 from collections import defaultdict
-from copy import copy
+from copy import copy, deepcopy
 from functools import partial, total_ordering
 from glob import glob
 from io import StringIO
 from itertools import groupby  # for unique function.
-from typing import Any, Callable, Generator, List, Optional, Tuple, Union
+from typing import Any, Callable, Generator, List, NamedTuple, Optional, Tuple, Union
 
 from PyQt6.QtCore import QBuffer, QByteArray, QCollator, QDir, QEvent, QKeyCombination, QLocale, QMimeData, QObject, \
     QRectF, QSettings, QSize, QThread, QTimer, Qt, pyqtSignal
@@ -134,6 +134,18 @@ class CoverButton(QPushButton):
         return self._index
 
 
+class DamagedConfig(NamedTuple):
+    """A settings file PuddleConfig couldn't read."""
+    path: str            # where it was
+    kept: Optional[str]  # its new name, or None when it couldn't be renamed
+    reason: str          # what was wrong, for the log
+
+
+# The settings files found damaged since puddletag started, until the
+# main window names them at start-up.
+damaged_configs: List[DamagedConfig] = []
+
+
 class PuddleConfig(object):
     """Module that allows you to values from INI config files, similar to
     Qt's Settings module (Created it because PyQt5.4.3 has problems with
@@ -142,7 +154,10 @@ class PuddleConfig(object):
     Only two functions of interest:
 
     get -> load a key from a specified section
-    set -> save a key section"""
+    set -> save a key section
+
+    A file it can't read is renamed with .bad- and the date and time
+    added, and recorded in damaged_configs."""
 
     def __init__(self, filename=None):
         if not filename:
@@ -153,7 +168,7 @@ class PuddleConfig(object):
         settings = self.data
         try:
             value = self.data[section][key]
-        except KeyError:
+        except (KeyError, TypeError):
             return default
 
         if isinstance(default, bool):
@@ -174,27 +189,136 @@ class PuddleConfig(object):
         settings = self.data
         if isinstance(value, (str, bytes)):
             value = str(value)
-        if section in self.data:
-            settings[section][key] = value
-        else:
+        if not isinstance(settings.get(section), dict):
             settings[section] = {}
-            settings[section][key] = value
+        settings[section][key] = value
         self.save()
+
+    def _keep_aside(self, prefix, reason):
+        """Rename the damaged file so that nothing saves over it, and
+        record it. Returns False when another puddletag moved it first."""
+        filename = self.filename
+        stamp = time.strftime('%Y%m%d-%H%M%S')
+        kept = f'{filename}.bad-{stamp}'
+        number = 2
+        # os.rename replaces an existing target.
+        while os.path.lexists(kept):
+            kept = f'{filename}.bad-{stamp}-{number}'
+            number += 1
+        try:
+            os.rename(filename, kept)
+        except FileNotFoundError:
+            return False
+        except OSError as e:
+            if any(entry.path == filename and entry.kept is None for entry in damaged_configs):
+                return True
+            message = (f"{prefix} {filename}: {reason}; left it as it is, "
+                       f"it can't be renamed: {e}")
+            kept = None
+        else:
+            message = f'{prefix} {filename}: {reason}; kept it as {kept}'
+        damaged_configs.append(DamagedConfig(filename, kept, reason))
+        print(message)
+        logging.warning(message)
+        return True
+
+    def _read(self):
+        """The settings in the file: {} when it is missing or empty, None
+        when it is damaged (and kept aside)."""
+        prefix = 'Error parsing config file'
+        try:
+            try:
+                with open(self.filename, 'rb') as config_file:
+                    raw = config_file.read()
+            except FileNotFoundError:
+                return {}
+            except OSError as e:
+                prefix = 'Error reading config file'
+                raise ValueError(str(e))
+            try:
+                text = raw.decode('utf-8-sig')
+            except UnicodeDecodeError as e:
+                raise ValueError(str(e))
+            if not text.strip():
+                return {}
+            try:
+                settings = json.loads(text)
+            except json.JSONDecodeError as e:
+                raise ValueError(str(e))
+            if not isinstance(settings, dict):
+                raise ValueError(f"its top level is a {type(settings).__name__}, not an object")
+            return settings
+        except ValueError as e:
+            if not self._keep_aside(prefix, str(e)):
+                return {}
+            return None
 
     def reload(self):
         self.data = defaultdict(lambda: {})
-        if os.path.exists(self.filename):
-            try:
-                with open(self.filename, 'r', encoding='utf-8') as config_file:
-                    self.data.update(json.load(config_file))
-            except json.JSONDecodeError as e:
-                print(f'Error parsing config file {self.filename}: {e}')
-            except Exception as e:
-                print(f'Unexpected error while reading config file {self.filename}: {e}')
+        settings = self._read() or {}
+        self.data.update(deepcopy(settings))
+        # What the file held when read: save() writes only what differs.
+        self._ondisk = settings
+
+    def _changes(self):
+        """What this object changed since it read the file."""
+        def same(a, b):
+            # By JSON text: True == 1.
+            return json.dumps(a) == json.dumps(b)
+
+        changes = []
+        for section in self._ondisk:
+            if section not in self.data:
+                changes.append(('remove_section', section))
+        for section, new in self.data.items():
+            if section not in self._ondisk:
+                if new and isinstance(new, dict):
+                    changes.extend(('set', section, key, value) for key, value in new.items())
+                elif isinstance(new, dict):
+                    changes.append(('add_section', section))
+                else:
+                    changes.append(('set_section', section, new))
+                continue
+            old = self._ondisk[section]
+            if not isinstance(new, dict) or not isinstance(old, dict):
+                if not same(old, new):
+                    changes.append(('set_section', section, new))
+                continue
+            for key, value in new.items():
+                if key not in old or not same(old[key], value):
+                    changes.append(('set', section, key, value))
+            for key in old:
+                if key not in new:
+                    changes.append(('remove', section, key))
+        return changes
 
     def save(self):
-        actions = self.data.get('puddleactions')
+        changes = self._changes()
+        if not changes:
+            return
+
+        merged = self._read()
+        if merged is None:
+            merged = deepcopy(self._ondisk)
+        for change in changes:
+            kind, section = change[:2]
+            if kind == 'remove_section':
+                merged.pop(section, None)
+            elif kind == 'add_section':
+                merged.setdefault(section, {})
+            elif kind == 'set_section':
+                merged[section] = deepcopy(change[2])
+            elif kind == 'set':
+                if not isinstance(merged.get(section), dict):
+                    merged[section] = {}
+                merged[section][change[2]] = deepcopy(change[3])
+            elif isinstance(merged.get(section), dict):
+                merged[section].pop(change[2], None)
+
         filename = self.filename
+        # Encode first and swap the file in whole, so a value json can't
+        # encode or a crash mid-write never leaves the config empty.
+        text = json.dumps(merged, indent=2)
         if not os.path.exists(filename):
             dirname = os.path.dirname(filename)
             try:
@@ -202,9 +326,6 @@ class PuddleConfig(object):
             except:
                 pass
 
-        # Encode first and swap the file in whole, so a value json can't
-        # encode or a crash mid-write never leaves the config empty.
-        text = json.dumps(dict(self.data), indent=2)
         temp = f'{filename}.tmp'
         try:
             with open(temp, 'w') as f:
@@ -216,6 +337,21 @@ class PuddleConfig(object):
             except OSError:
                 pass
             raise
+
+        # Take on what the other writers saved, keeping the section dicts
+        # callers may hold.
+        self._ondisk = json.loads(text)
+        fresh = json.loads(text)
+        for section in list(self.data):
+            if section not in fresh:
+                del self.data[section]
+        for section, value in fresh.items():
+            current = self.data.get(section)
+            if isinstance(current, dict) and isinstance(value, dict):
+                current.clear()
+                current.update(value)
+            else:
+                self.data[section] = value
 
 
     @property

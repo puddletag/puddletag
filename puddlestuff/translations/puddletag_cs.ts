@@ -1289,6 +1289,16 @@ Swedish by &lt;b&gt;Åke Engelbrektson&lt;/b&gt;
       <translation>Kódování ve vašem systému bylo určeno jako &lt;b&gt;ASCII&lt;/b&gt;. &lt;br /&gt;Nebudete moci přejmenovávat své soubory pomocí, cyrilice s přízvukem&lt;br /&gt;, nebo jakékoli jiné znaky mimo abecedu ASCII.</translation>
     </message>
     <message>
+      <location filename="../puddletag.py" line="677" />
+      <source>{} (left as it is: it can't be renamed)</source>
+      <translation type="unfinished" />
+    </message>
+    <message>
+      <location filename="../puddletag.py" line="678" />
+      <source>puddletag couldn't read these settings files, so it started without the settings they hold. Each is kept under the name after the arrow, and the log, {}, says what was wrong:</source>
+      <translation type="unfinished" />
+    </message>
+    <message>
       <location filename="../util.py" line="78" />
       <source>Couldn't create intermediate directory: {}</source>
       <translation>Nelze vytvořit dočasný adresář {}</translation>

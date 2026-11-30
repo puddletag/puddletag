@@ -558,14 +558,17 @@ def _translated_strings():
 
 @pytest.fixture
 def clean_profile():
-    """Empty config and data dirs, as on a fresh install.
+    """Empty config and data dirs, as on a fresh install, with no damaged
+    settings files waiting to be named.
 
     In the app the launcher's migrate_settings() creates these dirs, and
     MainWin fails without them.
     """
+    from puddlestuff import puddleobjects
     for path in (constants.CONFIGDIR, constants.SAVEDIR):
         shutil.rmtree(path, ignore_errors=True)
         os.makedirs(path)
+    puddleobjects.damaged_configs.clear()
 
 
 def _module_emitters():

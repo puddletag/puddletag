@@ -10,6 +10,7 @@ from PyQt6.QtWidgets import QApplication, QDockWidget, QFileDialog, QFrame, QLab
 from . import loadshortcuts as ls
 from . import m3u, genres
 from . import mainwin
+from . import puddleobjects
 from . import tagmodel
 from . import bugreport
 from . import steps
@@ -664,6 +665,21 @@ class MainWin(QMainWindow):
         update_settings()
 
         QApplication.processEvents()
+
+        damaged = list(puddleobjects.damaged_configs)
+        puddleobjects.damaged_configs.clear()
+        if damaged:
+            lines = []
+            for entry in damaged:
+                if entry.kept:
+                    lines.append(f'{entry.path} → {entry.kept}')
+                else:
+                    lines.append(translate('Errors', "{} (left as it is: it can't be renamed)").format(entry.path))
+            QMessageBox.warning(self, "puddletag", '\n\n'.join([translate(
+                'Errors', "puddletag couldn't read these settings files, so it started "
+                "without the settings they hold. Each is kept under the name after "
+                "the arrow, and the log, {}, says what was wrong:").format(constants.LOG_FILENAME),
+                '\n'.join(lines)]))
 
     def savePlayList(self):
         tags = status['selectedfiles']

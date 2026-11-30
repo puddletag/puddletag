@@ -391,8 +391,6 @@ def test_report_a_problem_from_the_start_error_opens_the_report(tmp_path):
     assert code == 1
 
 
-@pytest.mark.xfail(strict=True, reason="a settings file puddletag can't read isn't kept, named or logged: "
-                   "the first setting saved replaces it")
 def test_settings_file_it_cannot_read_is_named_and_logged(tmp_path):
     # menus.txt: "One it can't read, cut short by a crash or broken by a hand
     # edit, is renamed with ``.bad-`` and the date and time added to its name

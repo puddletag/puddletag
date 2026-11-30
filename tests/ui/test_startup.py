@@ -254,8 +254,6 @@ def damaged_settings(request, clean_profile, dialogs):
     return request.param
 
 
-@pytest.mark.xfail(strict=True, reason="a settings file puddletag can't read isn't kept or named: "
-                   "the first setting saved replaces it and no warning shows")
 def test_settings_file_it_cannot_read_is_kept_and_named(damaged_settings, mainwin, dialogs):
     # menus.txt: "One it can't read, cut short by a crash or broken by a hand
     # edit, is renamed with ``.bad-`` and the date and time added to its name
@@ -274,8 +272,6 @@ def test_settings_file_it_cannot_read_is_kept_and_named(damaged_settings, mainwi
     assert Path(kept).read_text() == SETTINGS_CUT_SHORT
 
 
-@pytest.mark.xfail(strict=True, reason="a settings file puddletag can't read isn't kept or named: "
-                   "the first setting saved replaces it and no warning shows")
 def test_settings_file_it_cannot_read_is_named_once(damaged_settings, mainwin, dialogs, restart):
     # The docs are silent: once the file is renamed, the next start finds
     # nothing damaged and names nothing, as the maintainer decided.

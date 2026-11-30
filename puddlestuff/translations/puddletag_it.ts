@@ -1290,6 +1290,16 @@ Swedish by &lt;b&gt;Åke Engelbrektson&lt;/b&gt;
       <translation>La codifica del file system è stata rilevata come &lt;b&gt;ASCII&lt;/b&gt;. &lt;br /&gt;Non sarà possibile rinominare i file utilizzando caratteri accentati, &lt;br /&gt; cirillico o altri caratteri al di fuori dell'alfabeto ASCII.</translation>
     </message>
     <message>
+      <location filename="../puddletag.py" line="677" />
+      <source>{} (left as it is: it can't be renamed)</source>
+      <translation type="unfinished" />
+    </message>
+    <message>
+      <location filename="../puddletag.py" line="678" />
+      <source>puddletag couldn't read these settings files, so it started without the settings they hold. Each is kept under the name after the arrow, and the log, {}, says what was wrong:</source>
+      <translation type="unfinished" />
+    </message>
+    <message>
       <location filename="../util.py" line="78" />
       <source>Couldn't create intermediate directory: {}</source>
       <translation>Impossibile creare la sottocartella: {}</translation>

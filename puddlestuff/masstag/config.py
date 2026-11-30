@@ -80,6 +80,8 @@ def mtp_from_file(filename=CONFIG, tag_sources=None):
     ts_profiles = []
     for num in range(numsources):
         section = 'config%s' % num
+        if not isinstance(cparser.data.get(section), dict):
+            raise ValueError(f"its {section} section isn't an object")
         get = lambda key, default: cparser.get(section, key, default)
 
         source_name = get('source', '')

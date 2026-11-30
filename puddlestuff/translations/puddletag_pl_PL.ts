@@ -1290,6 +1290,16 @@ Swedish by &lt;b&gt;Åke Engelbrektson&lt;/b&gt;
       <translation>Wykryto, że kodowanie Twojego systemu plików to &lt;b&gt;ASCII&lt;/b&gt;. &lt;br /&gt;W nazwach plików nie będzie można używać znaków diakrytycznych, cyrylicy, &lt;br /&gt;ani żadnych znaków spoza alfabetu ASCII.</translation>
     </message>
     <message>
+      <location filename="../puddletag.py" line="677" />
+      <source>{} (left as it is: it can't be renamed)</source>
+      <translation type="unfinished" />
+    </message>
+    <message>
+      <location filename="../puddletag.py" line="678" />
+      <source>puddletag couldn't read these settings files, so it started without the settings they hold. Each is kept under the name after the arrow, and the log, {}, says what was wrong:</source>
+      <translation type="unfinished" />
+    </message>
+    <message>
       <location filename="../util.py" line="78" />
       <source>Couldn't create intermediate directory: {}</source>
       <translation>Nie można utworzyć katalogu pośredniego: {}</translation>

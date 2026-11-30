@@ -50,7 +50,6 @@ def test_failed_save_keeps_the_file(tmp_path):
     assert json.loads(filename.read_text(encoding='utf-8'))['main']['before'] == 'kept'
 
 
-@pytest.mark.xfail(strict=True, reason='the damaged file is replaced by a new one holding only the new key')
 def test_damaged_file_is_kept_and_the_next_setting_saved_beside_it(tmp_path):
     # menus.txt: "One it can't read, cut short by a crash or broken by a
     # hand edit, is renamed with ``.bad-`` and the date and time added to
@@ -67,7 +66,6 @@ def test_damaged_file_is_kept_and_the_next_setting_saved_beside_it(tmp_path):
     assert on_disk(path) == {'main': {'new': 'v'}}
 
 
-@pytest.mark.xfail(strict=True, reason='no copy is kept and nothing is listed as damaged')
 @pytest.mark.parametrize('content', [
     b'[1, 2]',
     TRUNCATED,
@@ -95,7 +93,6 @@ def test_file_that_cannot_be_read_is_kept(tmp_path, damaged, content):
     assert isinstance(entry.reason, str) and entry.reason
 
 
-@pytest.mark.xfail(strict=True, reason='the unreadable file is replaced and no copy is kept')
 @pytest.mark.skipif(os.geteuid() == 0, reason='root can read a file without read permission')
 def test_file_that_cannot_be_opened_is_kept(tmp_path, damaged):
     # menus.txt: "One it can't read ... is renamed with ``.bad-`` and the
@@ -116,7 +113,6 @@ def test_file_that_cannot_be_opened_is_kept(tmp_path, damaged):
     assert len(damaged) == 1
 
 
-@pytest.mark.xfail(strict=True, reason='the error is only printed, not logged')
 def test_damaged_file_is_logged(tmp_path, caplog):
     # menus.txt: "puddletag goes on without what the file held, writes
     # what was wrong to its log". The cut-off file is synthetic.
@@ -148,7 +144,6 @@ def test_empty_file_reads_as_no_settings(tmp_path, caplog, damaged, content):
     assert not [record for record in caplog.records if str(path) in record.getMessage()]
 
 
-@pytest.mark.xfail(strict=True, reason='the byte order mark makes the file damaged')
 def test_file_with_a_byte_order_mark_is_read(tmp_path):
     # The docs are silent: a file with a UTF-8 byte order mark (an editor
     # adds one) is read, as the maintainer decided. Synthetic.
@@ -188,7 +183,6 @@ def test_file_as_2_5_0_wrote_it_is_read_whole(tmp_path):
     assert on_disk(path) == expected
 
 
-@pytest.mark.xfail(strict=True, reason='get() raises TypeError on a section that is not an object')
 def test_section_that_is_not_an_object_reads_as_missing(tmp_path):
     # The docs are silent: a section that isn't an object reads as missing,
     # the rest of the file is kept, and the first setting saved into it
@@ -204,7 +198,6 @@ def test_section_that_is_not_an_object_reads_as_missing(tmp_path):
     assert on_disk(path) == {'main': {'k': 'x'}, 'tags': {'cover_pattern': 'cover'}}
 
 
-@pytest.mark.xfail(strict=True, reason='the second save writes only its own keys')
 def test_two_objects_keep_each_others_keys(tmp_path):
     # menus.txt: "Saving a setting keeps what another running puddletag
     # saved meanwhile." Two objects on one file stand for two puddletags.
@@ -218,7 +211,6 @@ def test_two_objects_keep_each_others_keys(tmp_path):
     assert on_disk(path) == {'s': {'one': 1, 'two': 2}}
 
 
-@pytest.mark.xfail(strict=True, reason='the save writes back the old value of the key the other object changed')
 def test_value_another_object_saved_meanwhile_is_kept(tmp_path):
     # menus.txt: "Saving a setting keeps what another running puddletag
     # saved meanwhile." Synthetic settings.
@@ -234,7 +226,6 @@ def test_value_another_object_saved_meanwhile_is_kept(tmp_path):
     assert a.get('s', 'k', '') == 'new'
 
 
-@pytest.mark.xfail(strict=True, reason='the section the first object removed comes back')
 def test_section_another_object_removed_stays_removed(tmp_path):
     # menus.txt: "Saving a setting keeps what another running puddletag
     # saved meanwhile." Edit Shortcuts clears the data and assigns the
@@ -280,7 +271,6 @@ def test_one_changed_to_true_is_saved(tmp_path):
     assert on_disk(path)['autonumbering']['restart'] is True
 
 
-@pytest.mark.xfail(strict=True, reason='the file is written again, indented')
 def test_setting_saved_again_unchanged_leaves_the_file(tmp_path):
     # The docs are silent: a save that changes nothing writes nothing, as
     # the maintainer decided. The compact file is synthetic.
@@ -294,7 +284,6 @@ def test_setting_saved_again_unchanged_leaves_the_file(tmp_path):
     assert path.read_bytes() == before
 
 
-@pytest.mark.xfail(strict=True, reason='the file damaged after loading is replaced without a copy')
 def test_file_damaged_after_loading_is_kept_and_saved_whole(tmp_path, damaged):
     # The docs are silent: a file found damaged when a setting is saved is
     # kept aside as at start-up, and the settings the object holds are
@@ -312,7 +301,6 @@ def test_file_damaged_after_loading_is_kept_and_saved_whole(tmp_path, damaged):
     assert len(damaged) == 1
 
 
-@pytest.mark.xfail(strict=True, reason='every setting the object held is written back')
 def test_file_removed_after_loading_gets_only_the_changes(tmp_path):
     # The docs are silent: a file deleted while puddletag runs gets only
     # the settings changed after that, as the maintainer decided.
@@ -327,7 +315,6 @@ def test_file_removed_after_loading_gets_only_the_changes(tmp_path):
     assert on_disk(path) == {'s': {'j': 2}}
 
 
-@pytest.mark.xfail(strict=True, reason='no second copy is kept, so nothing tells the files apart')
 def test_two_damaged_files_in_one_second_get_their_own_names(tmp_path, monkeypatch):
     # menus.txt: "One it can't read ... is renamed with ``.bad-`` and the
     # date and time added to its name". The docs are silent on two in one
@@ -347,7 +334,6 @@ def test_two_damaged_files_in_one_second_get_their_own_names(tmp_path, monkeypat
     assert (tmp_path / 'puddletag.conf.bad-20261129-120000-2').read_bytes() == b'[2]'
 
 
-@pytest.mark.xfail(strict=True, reason='the damaged file is not listed')
 @pytest.mark.skipif(os.geteuid() == 0, reason='root can write to a read-only folder')
 def test_damaged_file_in_a_folder_that_cannot_be_written_stays(tmp_path, damaged):
     # The docs are silent: when the folder can't be written the file stays
@@ -372,7 +358,6 @@ def test_damaged_file_in_a_folder_that_cannot_be_written_stays(tmp_path, damaged
         os.chmod(folder, 0o700)
 
 
-@pytest.mark.xfail(strict=True, reason='the files are left under their names and nothing is listed')
 def test_action_and_profile_files_are_kept(tmp_path, damaged):
     # menus.txt: "puddletag keeps its settings, actions and Mass Tagging
     # profiles in files ... One it can't read, cut short by a crash or
