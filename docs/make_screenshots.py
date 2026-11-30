@@ -764,7 +764,8 @@ def toolbar(studio):
 @scene('screenshots/2.png')
 def two_folders(studio):
     studio.reset()
-    studio.load(studio.music / LOW_LIGHT.folder, studio.music / WHISPER_SONGS.folder, select=None)
+    studio.load(studio.music / LOW_LIGHT.folder, studio.music / WHISPER_SONGS.folder,
+                select=None, one_by_one=True)
     studio.win.resizeDocks([studio.dock('Tag Panel'), studio.dock('Filesystem')], [290, 250],
                            Qt.Orientation.Vertical)
     studio.set_widths(__filename=200)
