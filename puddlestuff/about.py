@@ -46,7 +46,8 @@ Portuguese (Brazilian) by <b>Alan Gomes</b>.<br />
 Russian by <b>Viktor Yu. Kovalskiy</b>.<br />
 Czech by <b>Pavel Fric</b>.<br />
 Spanish by <b>José Vidal</b><br />
-Swedish by <b>Åke Engelbrektson</b>
+Swedish by <b>Åke Engelbrektson</b><br />
+Chinese (Traditional) by <b>SunRock-png</b>
 """)
 
 

@@ -45,6 +45,7 @@ announces each new release.
 - MusicBrainz also returns `albumartist` (#836), each track's
   `discnumber` and ISRC (`isrc`, #134), and `label`, `catalognumber`
   and `mbrainz_label_id` when a release is chosen (#307, #729).
+- Traditional Chinese translation (SunRock-png)
 
 ### Changed
 
