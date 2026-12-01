@@ -1,0 +1,21 @@
+{
+  "puddlestuff.functions_autonumbering": {
+    "arguments": [
+      1,
+      false,
+      1
+    ],
+    "fields": [
+      "__selected"
+    ]
+  },
+  "puddlestuff.functions_titleCase": {
+    "arguments": [
+      "UPPER CASE",
+      "., !"
+    ],
+    "fields": [
+      "title"
+    ]
+  }
+}

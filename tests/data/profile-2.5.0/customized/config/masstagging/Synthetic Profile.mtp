@@ -1,0 +1,27 @@
+{
+  "info": {
+    "name": "Synthetic Profile",
+    "desc": "A synthetic profile",
+    "file_pattern": "%artist%/%album%/%track%. %title%",
+    "fields": [
+      "title"
+    ],
+    "jfdi": true,
+    "leave_existing": true,
+    "album_bound": 60,
+    "track_bound": 75,
+    "numsources": 2
+  },
+  "config0": {
+    "source": "Amazon",
+    "if_no_result": 1,
+    "fields": "album,artist",
+    "replace_fields": ""
+  },
+  "config1": {
+    "source": "MusicBrainz",
+    "if_no_result": 0,
+    "fields": "",
+    "replace_fields": ""
+  }
+}

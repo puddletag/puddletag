@@ -41,6 +41,70 @@ and checks that the File menu then offers Move to Trash;
 `tests/ui/test_startup.py` and `tests/unit/test_menus_merge.py` write them
 with synthetic hand edits.
 
+# puddletag 2.5.0 profiles
+
+`profile-2.5.0/` holds what puddletag 2.5.0 left in a user's folders:
+each profile's `config/` is `~/.config/puddletag` and its `data/` is
+`~/.local/share/puddletag`. `tests/ui/test_upgrade_from_2_5_0.py` starts
+this version on copies of them. `make_2_5_0_profile.py` made them with
+the real 2.5.0: Ubuntu 26.04's `puddletag 2.5.0-1` package (Python
+3.14.3, PyQt5 5.15.11, Qt 5.15.18; image
+`ubuntu@sha256:d66b366dac61b575bee2aef07e9c26e8070096fbe84a3d4d3eb0da069b5d76db`),
+drawn offscreen in a throwaway container, for a synthetic user `tester`
+whose home is `/home/tester`. 2.5.0 wrote every file through its own
+windows and their OK buttons, except two hand edits: 2.5.0 has no window
+for the `menus` and `shortcuts` files, so the script edits them as a text
+editor would.
+
+- `first-start/`: after 2.5.0's first start and quit, with its two
+  default actions still in the INI format 2.5.0 shipped them in (its
+  next start converts them to JSON).
+- `customized/`: after that first start; the hand edits (Play taken out
+  of the File-View's right-click menu and Refresh Selected put after
+  Refresh on the toolbar, in `menus`; Extended Tags' key changed from
+  Ctrl+E to Ctrl+Alt+E, in `shortcuts`); a start on a folder of three
+  synthetic MP3s, in which:
+  - Preferences: General (Subfolders, Show gridlines and Show row
+    numbers unticked, the play command `synthetic-player --enqueue`,
+    the language Default), Confirmations (both unticked), Mappings
+    (VorbisComment `organization` shown as `publisher`), Playlist
+    (Write extended info unticked, the other two ticked, the patterns
+    `%title% (synthetic)` and `synthetic %album%.m3u`), Colours (the
+    preview colour 255, 192, 203), Genres (Synthetic Genre), Tags
+    (ID3v2.3, Remove ID3v1 tag, the artwork pattern `cover-synthetic`),
+    Shortcuts (Ctrl+Shift+R for Refresh Selected, Play's Ctrl+P
+    cleared), Tag Sources (the track pattern `%track%. %title%
+    [synthetic]`, 55 and 65 %, the fields `title, artist`, brute force
+    unticked), then OK;
+  - the Autonumbering Wizard on the three files (start 3, padding 2,
+    track separator and restart numbering ticked, counting on group
+    change unticked), moved to 60, 70 and sized 530×310, then OK;
+  - the action Synthetic Upper Title (Case conversion, UPPER CASE, on
+    the title) made in the Actions window and given Ctrl+Shift+U with
+    Assign Shortcut;
+  - the Mass Tagging profile Synthetic Profile (pattern
+    `%artist%/%album%/%track%. %title%`, 60 and 75 %, the field
+    `title`, brute force and Update empty fields only ticked; Amazon,
+    stopping when it finds nothing, for `album, artist`, then
+    MusicBrainz);
+  - in the Tag Sources window, synthetic keys in Amazon's preferences,
+    Discogs' set to no cover, Small, `synthetic_discogs_id` and a
+    synthetic API key, then Discogs.com picked with the fields `album,
+    artist, year` and both check boxes ticked;
+  - the Filesystem window moved to the bottom, Mass Tagging shown, the
+    Title column 333 pixels wide, Comment hidden, the window not
+    maximized; then quit;
+  and a last start and quit.
+
+Every value is synthetic. Two files hold the home folder, `/home/tester`:
+`puddletag.conf` (the last folder, the actions' order) and
+`actions/action_shortcuts` (the action's file); the test puts its own
+home in their place, as the same account finds them after an upgrade.
+Running the script again gives the same files, but for the Filesystem
+window's header in `qt.conf`. git keeps no empty folders, so the ones
+2.5.0 makes (`data/plugins`, `data/actions.bak`,
+`first-start/config/masstagging`) aren't in the repository.
+
 # MusicBrainz responses
 
 Responses MusicBrainz served, which `tests/unit/test_musicbrainz.py`

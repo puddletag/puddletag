@@ -1,0 +1,12 @@
+{
+  "Config0": {
+    "name": "preview_mode",
+    "value": false,
+    "description": "Confirm when exiting preview mode."
+  },
+  "Config1": {
+    "name": "delete_files",
+    "value": false,
+    "description": "Confirm when deleting files."
+  }
+}

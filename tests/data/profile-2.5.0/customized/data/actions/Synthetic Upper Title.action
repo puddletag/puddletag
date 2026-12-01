@@ -1,0 +1,16 @@
+{
+  "info": {
+    "name": "Synthetic Upper Title"
+  },
+  "Func0": {
+    "fields": [
+      "title"
+    ],
+    "func_name": "titleCase",
+    "module": "puddlestuff.functions",
+    "arguments": [
+      "UPPER CASE",
+      "., !"
+    ]
+  }
+}

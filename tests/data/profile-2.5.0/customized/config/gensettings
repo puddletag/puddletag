@@ -1,0 +1,26 @@
+{
+  "Su&bfolders": {
+    "value": false
+  },
+  "Show &gridlines": {
+    "value": false
+  },
+  "Show tooltips in file-view:": {
+    "value": true
+  },
+  "Show &row numbers": {
+    "value": false
+  },
+  "Automatically resize columns to contents": {
+    "value": false
+  },
+  "&Preserve file modification times (if supported)": {
+    "value": false
+  },
+  "Program to &play files with:": {
+    "value": "synthetic-player --enqueue"
+  },
+  "&Load last folder at startup": {
+    "value": false
+  }
+}

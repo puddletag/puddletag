@@ -1,0 +1,13 @@
+{
+  "filter_text": {
+    "values": [
+      "",
+      ""
+    ]
+  },
+  "For &Mixed Case, after any of:": {
+    "values": [
+      "., !"
+    ]
+  }
+}
