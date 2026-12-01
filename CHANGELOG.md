@@ -234,6 +234,9 @@ announces each new release.
 - Discogs returns the movements under an index track as tracks of their
   own (#725), a two-disc release's position "2-5" gives `discnumber` 2
   and `track` 5, and covers are retrieved again.
+- Discogs' API Key preference is sent to Discogs; it was saved and
+  never used. A key entered in 2.5.0 isn't carried over: enter it again
+  in the tag source's preferences.
 - Searching and retrieving with Mp3tag scripts works again; every
   search failed, because the downloaded page reached the parser as
   bytes. Searching the selected files searches every selected album,
@@ -257,6 +260,10 @@ announces each new release.
   Track matching follows the docs, so some files may get a different
   track than before, and a two-disc album is paired in disc, then track
   order; it was interleaved.
+- A Mass Tagging profile keeps its filename pattern and its Stop choice
+  after a restart; before, they came back as the defaults. Profiles
+  saved in an older version now use the pattern and choice saved in
+  them.
 - AcoustID's `acoustid_fingerprint` is written as one value, not one
   per byte. A match whose title isn't on the release gets its own row;
   it used to take over the last track, and the file was tagged as that
