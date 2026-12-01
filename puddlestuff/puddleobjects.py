@@ -3,6 +3,7 @@ Contains objects used throughout puddletag
 """
 
 import errno
+import hashlib
 import json
 import logging
 import os
@@ -907,6 +908,28 @@ def settaglist(tags):
     write_atomic(filename, '\n'.join(sorted([z for z in tags if not z.startswith('__')])))
 
 
+# The default actions puddletag 2.5.0 copied, in the INI format it shipped
+# them in, by the SHA-256 of their bytes: the resource that replaces each.
+OLD_DEFAULT_ACTIONS = {
+    '7b8d925725182e604ac041f70cb64fb25f46b36cf2df7ff464dcf33500893758': 'data:./caseconversion.action',
+    'da43a6bbe2ee9ecd199a556d0e19b800a599ac718d4a21d81fe140b1c9d7c00d': 'data:./standard.action',
+}
+
+
+def replace_old_default_actions(files):
+    """Rewrites each file that is, byte for byte, a default action 2.5.0
+    copied with this version's default, so it isn't taken for a damaged
+    file. Any other file is left as it is."""
+    for filename in files:
+        try:
+            with open(filename, 'rb') as f:
+                digest = hashlib.sha256(f.read()).hexdigest()
+        except OSError:
+            continue
+        if digest in OLD_DEFAULT_ACTIONS:
+            write_atomic(filename, open_resourcefile(OLD_DEFAULT_ACTIONS[digest]).read())
+
+
 def action_files():
     """Returns the paths of the action files, in the order the user keeps
     them. On the first run, copies the default actions into ACTIONDIR."""
@@ -921,6 +944,7 @@ def action_files():
     os.makedirs(ACTIONDIR, exist_ok=True)
 
     files = sorted(glob(os.path.join(ACTIONDIR, '*.action')))
+    replace_old_default_actions(files)
     if firstrun and not files:
         filenames = ['data:./caseconversion.action', 'data:./standard.action']
         files = list(map(open_resourcefile, filenames))

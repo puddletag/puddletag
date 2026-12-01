@@ -38,7 +38,6 @@ Area = Qt.DockWidgetArea
 Ctrl = Qt.KeyboardModifier.ControlModifier
 Key = Qt.Key
 No = QMessageBox.StandardButton.No
-Ok = QMessageBox.StandardButton.Ok
 Shift = Qt.KeyboardModifier.ShiftModifier
 DATA = Path(puddlestuff.__file__).parent / 'data'
 PROFILES = Path(__file__).parents[1] / 'data' / 'profile-2.5.0'
@@ -307,16 +306,13 @@ def test_window_state_it_cannot_restore_falls_back_to_the_built_in_layout(damage
 
 
 @pytest.fixture
-def first_start(clean_profile, dialogs):
+def first_start(clean_profile):
     """The profile 2.5.0 left after one start and quit, with this version's
     settings upgrade run on it. List it before mainwin."""
     copy_profile('first-start')
     settings_upgrade.upgrade()
-    # The start warns that it can't read the two default actions.
-    dialogs.answer('QMessageBox.warning', Ok)
 
 
-@pytest.mark.xfail(strict=True, reason="2.5.0's default actions in their INI format are taken for damaged files")
 def test_first_start_raises_no_warning_about_the_default_actions(first_start, mainwin, dialogs):
     # The docs are silent on the two default actions 2.5.0's first start
     # copied in the format it shipped them in, which only its next start
@@ -327,7 +323,6 @@ def test_first_start_raises_no_warning_about_the_default_actions(first_start, ma
     assert dialogs.calls == []
 
 
-@pytest.mark.xfail(strict=True, reason="2.5.0's default actions in their INI format are taken for damaged files")
 def test_first_start_lists_the_default_actions(first_start, mainwin, user, qtbot, make_audio, tmp_path):
     # menus.txt, Actions: "Opens the actions dialog, with which you can
     # edit actions." The two default actions are Case Conversion and
@@ -345,7 +340,6 @@ def test_first_start_lists_the_default_actions(first_start, mainwin, user, qtbot
     assert sorted(listed) == ['Case Conversion', 'Standard']
 
 
-@pytest.mark.xfail(strict=True, reason="2.5.0's default actions in their INI format are taken for damaged files")
 @pytest.mark.parametrize('name', ['caseconversion', 'standard'])
 def test_first_start_has_this_versions_default_actions(first_start, mainwin, name):
     # The docs are silent: the files 2.5.0 copied are replaced with this
