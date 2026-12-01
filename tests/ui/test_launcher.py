@@ -23,11 +23,20 @@ ROOT = Path(__file__).parents[2]
 LAUNCHER = str(ROOT / 'puddletag')
 SETTINGS_CUT_SHORT = '{"main": {"lastfolder": "/x", "maximized": false}, "tags": {"a": 1'
 
+# Check boxes as puddletag 2.5.0 saved them: the numbering wizard's as
+# Qt's check states (0 unticked, 2 ticked), the Playlist page's as 0 or
+# 1. Synthetic values.
+SETTINGS_2_5_0 = {
+    'autonumbering': {'count_by_group': 0, 'restart': 2, 'separator': 2, 'start': 3},
+    'playlist': {'extinfo': 1, 'filepattern': 'x.m3u', 'reldir': 0, 'windows_separator': 1},
+}
+
 # Runs the launcher as __main__ with QApplication.exec replaced: once the
 # window is up and holds ROWS rows, it prints what the window shows as one
 # JSON line and returns 0 instead of waiting for the user. With WARNINGS
 # set, each QMessageBox.warning is printed as one WARNING JSON line and
-# answered OK.
+# answered OK. With FAILING_STEP set, a synthetic upgrade step that raises
+# runs first, and the real steps each one number later.
 WRAPPER = '''import json, os, runpy, sys, time
 sys.path.insert(0, {root!r})
 from PyQt6.QtCore import Qt
@@ -64,6 +73,16 @@ if os.environ.get('SLOW_THREADS'):
         run_thread(self)
 
     PuddleThread.run = slow_run
+
+if os.environ.get('FAILING_STEP'):
+    import puddlestuff.resource
+    from puddlestuff import settings_upgrade
+
+    def synthetic_failing_step(settings):
+        raise ValueError('synthetic error')
+
+    settings_upgrade.STEPS = [(1, synthetic_failing_step)] + [
+        (number + 1, step) for number, step in settings_upgrade.STEPS]
 
 if os.environ.get('WARNINGS'):
     from PyQt6.QtWidgets import QMessageBox
@@ -414,3 +433,46 @@ def test_settings_file_it_cannot_read_is_named_and_logged(tmp_path):
     assert Path(kept).read_text() == SETTINGS_CUT_SHORT
     assert any(str(conf) in line and kept in line
                for line in Path(constants.LOG_FILENAME).read_text().splitlines())
+
+
+@pytest.mark.xfail(strict=True, reason="puddletag.conf gets no version and no copy of the file as it was")
+def test_settings_an_older_version_saved_are_converted_at_start(tmp_path):
+    # menus.txt: "When a new version of puddletag keeps a setting in
+    # ``puddletag.conf`` differently, its first start converts what you
+    # saved, once, keeps your file as it was as ``puddletag.conf.bak`` and
+    # writes that to its log." Synthetic settings, saved the way 2.5.0
+    # saved its check boxes.
+    conf = Path(constants.CONFIGDIR) / 'puddletag.conf'
+    before = json.dumps(SETTINGS_2_5_0, indent=2)
+    conf.write_text(before)
+
+    start(tmp_path)
+
+    settings = json.loads(conf.read_text())
+    assert settings['info'] == {'version': 1}
+    assert json.dumps(settings['autonumbering'], sort_keys=True) == (
+        '{"count_by_group": false, "restart": true, "separator": true, "start": 3}')
+    assert json.dumps(settings['playlist'], sort_keys=True) == (
+        '{"extinfo": true, "filepattern": "x.m3u", "reldir": false, "windows_separator": true}')
+    assert (Path(constants.CONFIGDIR) / 'puddletag.conf.bak').read_text() == before
+    assert any(str(conf) in line and 'version 0' in line
+               for line in Path(constants.LOG_FILENAME).read_text().splitlines())
+
+
+@pytest.mark.xfail(strict=True, reason="start-up runs no upgrade step that is logged by name when it fails")
+def test_upgrade_step_that_fails_is_logged_and_puddletag_starts(tmp_path):
+    # menus.txt: "If a conversion fails, puddletag still starts, leaves that
+    # setting as it was and writes which conversion failed to its log."
+    # Synthetic: a step that raises runs before the real ones
+    # (FAILING_STEP), on a check box saved as 2.5.0 saved it.
+    conf = Path(constants.CONFIGDIR) / 'puddletag.conf'
+    conf.write_text(json.dumps({'autonumbering': {'restart': 2}}, indent=2))
+
+    start(tmp_path, env=dict(os.environ, FAILING_STEP='1'))
+
+    log = Path(constants.LOG_FILENAME).read_text()
+    assert 'synthetic_failing_step' in log
+    assert 'ValueError: synthetic error' in log
+    settings = json.loads(conf.read_text())
+    assert settings['autonumbering']['restart'] is True
+    assert settings['info'] == {'version': 2}
