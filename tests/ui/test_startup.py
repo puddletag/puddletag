@@ -287,7 +287,6 @@ def id3v1_choice_saved_as_text(clean_profile):
     config_file('puddletag.conf', {'id3tags': {'v1_option': 'big'}})
 
 
-@pytest.mark.xfail(strict=True, reason="a setting saved as text where puddletag reads a number stops the start")
 def test_choice_saved_as_text_starts_with_the_default(id3v1_choice_saved_as_text, mainwin, user):
     # preferences.txt, ID3: "Create an ID3v1 tag if it's not present.
     # Otherwise update it. This is the default." The docs are silent on a

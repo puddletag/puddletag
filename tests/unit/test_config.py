@@ -619,7 +619,6 @@ def test_read_only_settings_file_is_left_alone(tmp_path):
     assert sorted(os.listdir(tmp_path)) == ['puddletag.conf']
 
 
-@pytest.mark.xfail(strict=True, reason="a saved value get() can't read as a number raises instead of reading as the default")
 @pytest.mark.parametrize('value', [['x'], None, {'a': 1}, 'big'],
                          ids=['list_of_text', 'null', 'object', 'text'])
 def test_number_it_cannot_read_reads_as_the_default(tmp_path, value):

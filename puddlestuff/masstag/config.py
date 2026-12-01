@@ -51,6 +51,12 @@ def load_all_mtps(dirpath=PROFILEDIR, tag_sources=None, errors=None):
     return ordered + mtps
 
 
+def number(cparser, section, key, default):
+    """The saved number; one that isn't a number raises, so the profile
+    is skipped, where PuddleConfig.get reads it as the default."""
+    return int(cparser.data[section].get(key, default))
+
+
 def mtp_from_file(filename=CONFIG, tag_sources=None):
     if tag_sources is None:
         tag_sources = {}
@@ -63,9 +69,9 @@ def mtp_from_file(filename=CONFIG, tag_sources=None):
         raise ValueError("it has no info section")
 
     name = cparser.get(info_section, NAME, '')
-    numsources = cparser.get(info_section, 'numsources', 0)
-    album_bound = cparser.get(info_section, ALBUM_BOUND, 70) / 100.0
-    track_bound = cparser.get(info_section, TRACK_BOUND, 80) / 100.0
+    numsources = number(cparser, info_section, 'numsources', 0)
+    album_bound = number(cparser, info_section, ALBUM_BOUND, 70) / 100.0
+    track_bound = number(cparser, info_section, TRACK_BOUND, 80) / 100.0
     match_fields = cparser.get(info_section, FIELDS, ['artist', 'title'])
     if not isinstance(match_fields, list):
         raise ValueError("the fields to match aren't a list")
@@ -86,7 +92,7 @@ def mtp_from_file(filename=CONFIG, tag_sources=None):
 
         source_name = get('source', '')
         source = tag_sources.get(source_name, None)
-        no_result = get('if_no_result', get('no_match', 0))
+        no_result = number(cparser, section, 'if_no_result', number(cparser, section, 'no_match', 0))
         fields = fields_from_text(get('fields', ''))
         replace_fields = fields_from_text(get('replace_fields', ''))
 

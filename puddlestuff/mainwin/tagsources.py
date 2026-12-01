@@ -535,10 +535,7 @@ def load_source_prefs(name, preferences):
             default = option[2][2]
         else:
             default = option[2]
-        try:
-            ret.append(cparser.get(name, option[0], default))
-        except (TypeError, ValueError):
-            ret.append(default)
+        ret.append(cparser.get(name, option[0], default))
     return ret
 
 

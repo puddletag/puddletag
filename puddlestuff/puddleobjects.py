@@ -231,8 +231,13 @@ class PuddleConfig(object):
         elif getint or isinstance(default, int):
             try:
                 return int(value)
+            except ValueError:
+                return default
             except TypeError:
-                return list(map(int, value))
+                try:
+                    return list(map(int, value))
+                except (TypeError, ValueError):
+                    return default
         else:
             if value is None:
                 return default

@@ -210,6 +210,7 @@ def test_twelve_profiles_with_one_name_keep_their_order(tmp_path):
     '{"info": {"name": "Bad", "fields": "artist"}}',
     '{"info": {"name": "Bad", "numsources": "two"}}',
     '{"info": {"name": "Bad", "numsources": 1}, "config0": 5}',
+    '{"info": {"name": "Bad", "numsources": 1}, "config0": {"if_no_result": "x"}}',
     '{}',
 ])
 def test_a_profile_file_puddletag_cannot_read_is_skipped(tmp_path, text):
