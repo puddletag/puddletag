@@ -338,9 +338,9 @@ def test_change_made_in_the_data_is_saved(tmp_path):
 
 
 def test_one_changed_to_true_is_saved(tmp_path):
-    # The docs are silent: a 1 set to True is a change and is saved (the
-    # launcher's migration of old check states does this), as the
-    # maintainer decided. Synthetic.
+    # The docs are silent: a 1 set to True is a change and is saved
+    # (2.5.0 saved check boxes as numbers), as the maintainer decided.
+    # Synthetic.
     path = tmp_path / 'puddletag.conf'
     path.write_text(json.dumps({'autonumbering': {'restart': 1}}))
     config = PuddleConfig(str(path))

@@ -435,7 +435,6 @@ def test_settings_file_it_cannot_read_is_named_and_logged(tmp_path):
                for line in Path(constants.LOG_FILENAME).read_text().splitlines())
 
 
-@pytest.mark.xfail(strict=True, reason="puddletag.conf gets no version and no copy of the file as it was")
 def test_settings_an_older_version_saved_are_converted_at_start(tmp_path):
     # menus.txt: "When a new version of puddletag keeps a setting in
     # ``puddletag.conf`` differently, its first start converts what you
@@ -459,7 +458,6 @@ def test_settings_an_older_version_saved_are_converted_at_start(tmp_path):
                for line in Path(constants.LOG_FILENAME).read_text().splitlines())
 
 
-@pytest.mark.xfail(strict=True, reason="start-up runs no upgrade step that is logged by name when it fails")
 def test_upgrade_step_that_fails_is_logged_and_puddletag_starts(tmp_path):
     # menus.txt: "If a conversion fails, puddletag still starts, leaves that
     # setting as it was and writes which conversion failed to its log."

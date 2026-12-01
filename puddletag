@@ -7,23 +7,6 @@ import sys
 from optparse import OptionParser
 
 
-def _migrate_checkstates() -> None:
-    """PyQt6 Migration: Change int-based tri-state to boolean"""
-    from puddlestuff.puddleobjects import PuddleConfig
-    cparser = PuddleConfig()
-    for section, key in (
-        ('autonumbering', 'separator'),
-        ('autonumbering', 'restart'),
-        ('autonumbering', 'count_by_group'),
-        ('playlist', 'extinfo'),
-        ('playlist', 'reldir'),
-        ('playlist', 'windows_separator'),
-    ):
-        old_value = cparser.get(section, key, None)
-        if old_value is not None and isinstance(old_value, int):
-            cparser.set(section, key, bool(old_value))
-
-
 def migrate_settings() -> None:
     """Apply any required setting/configuration migrations"""
     from puddlestuff.constants import CONFIGDIR, SAVEDIR
@@ -74,8 +57,10 @@ def check_libs():
 def init(options, qapp):
     """Initializes things that need to be initialized.
 
-    Parses command line options. Loads Translations. Sets fontsize."""
+    Parses command line options. Upgrades the settings. Loads
+    Translations. Sets fontsize."""
     from puddlestuff.logger import init_logger
+    from puddlestuff.settings_upgrade import upgrade
 
     if options.version:
         # It's already printed.
@@ -85,6 +70,10 @@ def init(options, qapp):
         init_logger(logging.DEBUG)
     else:
         init_logger(logging.WARN)
+
+    # Once the log is set up, so what it finds is logged, and before
+    # anything reads the settings.
+    upgrade()
 
     load_language(qapp, options.langfile)
 
@@ -243,8 +232,6 @@ if __name__ == '__main__':
     errorhook.install(app)
     options, filenames = parse_cmd_options()
     init(options, app)
-    # After init has set up the log, so a damaged file found here is logged.
-    _migrate_checkstates()
 
     for filename in filenames:
         if not os.path.exists(filename):

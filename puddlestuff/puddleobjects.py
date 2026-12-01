@@ -12,6 +12,7 @@ import stat
 import time
 from bisect import bisect_left, insort_left  # for unique function.
 from collections import defaultdict
+from contextlib import contextmanager
 from copy import copy, deepcopy
 from functools import partial, total_ordering
 from glob import glob
@@ -139,6 +140,21 @@ class CoverButton(QPushButton):
 
 # How long a save waits for another puddletag's save of the same file.
 LOCK_WAIT_MS = 5000
+
+
+@contextmanager
+def save_lock(filename):
+    """Held from a save's read of filename to its rename: another
+    puddletag saving the file meanwhile waits, then reads what this one
+    wrote. After LOCK_WAIT_MS it goes on without the lock, and logs it."""
+    lock = QLockFile(os.path.realpath(filename) + '.lock')
+    if not lock.tryLock(LOCK_WAIT_MS) and lock.error() == QLockFile.LockError.LockFailedError:
+        logging.warning(f'Saving {filename} without waiting any longer for another '
+                        f'puddletag, which has been saving it for {LOCK_WAIT_MS // 1000} seconds')
+    try:
+        yield
+    finally:
+        lock.unlock()
 
 
 def write_atomic(path, text, encoding=None):
@@ -367,11 +383,7 @@ class PuddleConfig(object):
 
         # Held from the read to the rename: another puddletag saving this
         # file meanwhile waits, then reads what this one wrote.
-        lock = QLockFile(os.path.realpath(filename) + '.lock')
-        if not lock.tryLock(LOCK_WAIT_MS) and lock.error() == QLockFile.LockError.LockFailedError:
-            logging.warning(f'Saving {filename} without waiting any longer for another '
-                            f'puddletag, which has been saving it for {LOCK_WAIT_MS // 1000} seconds')
-        try:
+        with save_lock(filename):
             merged = self._read()
             if merged is None:
                 merged = deepcopy(self._ondisk)
@@ -394,8 +406,6 @@ class PuddleConfig(object):
             # as it is.
             text = json.dumps(merged, indent=2)
             write_atomic(filename, text)
-        finally:
-            lock.unlock()
 
         # Take on what the other writers saved, keeping the section dicts
         # callers may hold.
