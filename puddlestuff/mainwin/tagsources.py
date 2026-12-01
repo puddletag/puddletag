@@ -16,7 +16,7 @@ from ..findfunc import FuncError
 from ..functions import replace_regex
 from ..puddleobjects import (create_buddy, get_icon, winsettings,
                             ListBox, ListButtons, OKCancel, PuddleConfig, PuddleThread)
-from ..tagsources import (DEFAULT_USERAGENT, tagsources, status_obj, set_useragent,
+from ..tagsources import (DEFAULT_USERAGENT, current_useragent, tagsources, status_obj, set_useragent,
                          write_log, RetrievalError, mp3tag, SubmissionError)
 from ..util import (split_by_field, to_string, translate)
 
@@ -492,8 +492,8 @@ class SettingsDialog(QWidget):
         albumformat = cparser.get('tagsources', 'albumpattern', default_albumpattern)
         self._albumdisp.setText(albumformat)
 
-        self._ua.setText(cparser.get('tagsources',
-                                     'useragent', DEFAULT_USERAGENT))
+        self._ua.setText(current_useragent(cparser.get('tagsources',
+                                                       'useragent', DEFAULT_USERAGENT)))
 
         self.albumBound.setValue(
             cparser.get('tagsources', 'album_bound', 70, True))

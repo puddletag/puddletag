@@ -797,7 +797,6 @@ def test_discogs_api_key_of_2_5_0_is_not_used(upgraded, mainwin, user, qtbot):
     assert discogs.API_KEY == ''
 
 
-@pytest.mark.xfail(strict=True, reason="the box shows the default 2.5.0 saved, not the one puddletag sends")
 def test_user_agent_box_shows_the_default_puddletag_sends(upgraded, mainwin, user):
     # preferences.txt, User-Agent: "The default names puddletag, its version
     # and its address, as MusicBrainz asks of every program; leave it empty for

@@ -106,12 +106,18 @@ def get_useragent():
     return useragent or DEFAULT_USERAGENT
 
 
+def current_useragent(agent):
+    """DEFAULT_USERAGENT when the text is a default of some version:
+    Preferences saves the default of the day, so an older version's is
+    the default too."""
+    if re.fullmatch(r'puddletag/\S+( \( \S+ \))?', agent):
+        return DEFAULT_USERAGENT
+    return agent
+
+
 def set_useragent(agent):
     global useragent
-    # Preferences saves the default of the day, so an older version's is the default too.
-    if re.fullmatch(r'puddletag/\S+( \( \S+ \))?', agent):
-        agent = DEFAULT_USERAGENT
-    useragent = agent
+    useragent = current_useragent(agent)
 
 
 def urlopen(url, mask=True, code=False, headers=None):
