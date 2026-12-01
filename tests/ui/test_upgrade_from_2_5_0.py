@@ -288,8 +288,6 @@ def test_window_state_it_cannot_restore_keeps_the_windows_where_they_were_built(
     assert mainwin._table.horizontalHeader().sectionSize(title) == 333
 
 
-@pytest.mark.xfail(strict=True, reason="a window state that can't be restored leaves the tool windows "
-                   "untabbed, unlike a fresh profile")
 def test_window_state_it_cannot_restore_falls_back_to_the_built_in_layout(damaged_state, mainwin, user, qtbot):
     # CHANGELOG, #768: on a fresh profile the right-hand tool windows are
     # tabbed ("Tag Sources" with "Mass Tagging", "Functions" with

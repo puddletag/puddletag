@@ -651,11 +651,11 @@ class MainWin(QMainWindow):
             h.restoreState(settings.value('table/header'))
         if fields:
             model.sortFields, model.reverseSort = fields, reverse
-        if settings.value('main/state'):
-            self.restoreState(settings.value('main/state'))
-        else:
+        state = settings.value('main/state')
+        if not (state and self.restoreState(state)):
             # Stacked, the right-hand docks make the window taller than the
-            # screen. A saved layout wins, so this is only the first start.
+            # screen. A saved layout wins, so this is only the first start
+            # or a saved state that can't be restored.
             tool = {dock.objectName(): dock for dock in self.findChildren(QDockWidget)}
             self.tabifyDockWidget(tool['Tag Sources'], tool['Mass Tagging'])
             self.tabifyDockWidget(tool['Functions'], tool['Actions'])
