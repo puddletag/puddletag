@@ -14,7 +14,7 @@ from pathlib import Path
 
 import pytest
 from PyQt6.QtCore import Qt
-from PyQt6.QtWidgets import QMessageBox
+from PyQt6.QtWidgets import QComboBox, QMessageBox
 
 import puddlestuff
 from puddlestuff import audioinfo, constants
@@ -278,3 +278,24 @@ def test_settings_file_it_cannot_read_is_named_once(damaged_settings, mainwin, d
     restart()
 
     assert [name for name, _, _ in dialogs.calls] == ['QMessageBox.warning']
+
+
+@pytest.fixture
+def id3v1_choice_saved_as_text(clean_profile):
+    """The ID3v1 choice saved as text where a number goes, as a hand edit
+    leaves it. Synthetic."""
+    config_file('puddletag.conf', {'id3tags': {'v1_option': 'big'}})
+
+
+@pytest.mark.xfail(strict=True, reason="a setting saved as text where puddletag reads a number stops the start")
+def test_choice_saved_as_text_starts_with_the_default(id3v1_choice_saved_as_text, mainwin, user):
+    # preferences.txt, ID3: "Create an ID3v1 tag if it's not present.
+    # Otherwise update it. This is the default." The docs are silent on a
+    # saved choice that isn't one: puddletag starts with the default, as
+    # the maintainer decided.
+    window = user.open_preferences('Tags')
+    [combo] = window.stack.currentWidget().findChildren(QComboBox)
+    user.close_preferences(window, 'Cancel')
+
+    assert combo.currentText() == "Create an ID3v1 tag if it's not present. Otherwise update it."
+    assert audioinfo.id3.v1_option == 2
