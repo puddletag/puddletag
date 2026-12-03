@@ -647,6 +647,8 @@ class MainWin(QWidget):
         # The instruction/feedback label (between Search box and the results)
         self.label = QLabel(translate("Tag Sources",
                                       "Select files and click on Search to retrieve metadata."))
+        self.label.setWordWrap(True)
+        self.label.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
         if start_failures or failures:
             lines = [translate("Tag Sources", "Couldn't load tag source {}: {}").format(name, reason)
                      for name, reason in start_failures]

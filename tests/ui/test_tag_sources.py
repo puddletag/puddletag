@@ -632,7 +632,6 @@ def test_unhandled_search_error_is_shown_in_the_window(mainwin, make_audio, tmp_
     assert dialogs.calls == []
 
 
-@pytest.mark.xfail(strict=True, reason="the window's message line doesn't wrap: a long message widens the window")
 def test_long_message_wraps_in_the_window(mainwin, make_audio, tmp_path, qtbot, user):
     # The docs don't say how the window shows a long message; the maintainer
     # decided it wraps, so the window keeps its width (Discogs' message about
@@ -646,7 +645,6 @@ def test_long_message_wraps_in_the_window(mainwin, make_audio, tmp_path, qtbot, 
     assert mainwin.width() == width
 
 
-@pytest.mark.xfail(strict=True, reason="the window's message can't be selected")
 def test_message_can_be_selected(mainwin, make_audio, tmp_path, qtbot, user):
     # The docs don't say; the maintainer decided the message can be selected
     # and copied, since Discogs' holds the address where a token is made.
