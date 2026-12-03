@@ -58,6 +58,7 @@ RELEASE_PROPERTIES_TO_IGNORE = [
     'series', 'released_formatted', 'identifiers', 'sub_tracks',
     'type_']
 
+TOKEN_PAGE = 'https://www.discogs.com/settings/developers'
 API_KEY = ''  # the API Key preference: sent to Discogs' API only
 _last_request = None
 
@@ -225,7 +226,24 @@ def retrieve_album(info, image=LARGEIMAGE, rls_type=None):
 
     url = MASTER_URL % r_id if rls_type == MASTER else RELEASE_URL % r_id
 
-    x = urlopen(url, API_KEY)
+    try:
+        x = urlopen(url, API_KEY)
+    except RetrievalError as e:
+        if e.code != 401:
+            raise
+        if API_KEY:
+            text = translate(
+                'Discogs',
+                "Discogs refused the personal access token in the tag source's "
+                'API Key preference (the Configure button beside Discogs.com). '
+                'Check it, or make a new one at {} and paste that in.')
+        else:
+            text = translate(
+                'Discogs',
+                'Discogs needs a personal access token. Make one at {} and '
+                "paste it into the tag source's API Key preference (the "
+                'Configure button beside Discogs.com).')
+        raise RetrievalError(text.format(TOKEN_PAGE), 401) from e
     ret = parse_album_json(json.loads(x))
 
     info = deepcopy(info)
@@ -287,8 +305,8 @@ class Discogs(object):
              [[translate("Discogs", 'Small'),
                translate("Discogs", 'Large')], 1]],
             [translate("Discogs", 'Field to use for discogs_id'), TEXT, R_ID],
-            [translate("Discogs", 'API Key (Stored as plain text. '
-                                  'Leave empty to send none.)'), TEXT, ''],
+            [translate("Discogs", 'API Key (your Discogs personal access token; '
+                                  'stored as plain text)'), TEXT, ''],
         ]
 
     def keyword_search(self, text):

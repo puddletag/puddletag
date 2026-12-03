@@ -789,9 +789,11 @@ def test_discogs_preferences_from_2_5_0(upgraded, mainwin, user, qtbot):
 
 def test_discogs_api_key_of_2_5_0_is_not_used(upgraded, mainwin, user, qtbot):
     # 2.5.0 never sent the Discogs API key it saved (3837c23: "The preference
-    # was read nowhere"), so the upgrade leaves the key out and Discogs keeps
-    # working as before; the saved text stays in tagsources.conf under the old
-    # label, which this version doesn't read. Synthetic key.
+    # was read nowhere"), so the upgrade leaves it out, as CHANGELOG says ("A
+    # key entered in 2.5.0 isn't carried over: enter it again in the tag
+    # source's preferences."); Discogs' refusal then asks for it. The saved
+    # text stays in tagsources.conf under the old label, which this version
+    # doesn't read. Synthetic key.
     from puddlestuff.tagsources import discogs
     window = tag_sources_window(user, qtbot)
     [configure] = [b for b in window.findChildren(QToolButton) if b.toolTip() == 'Configure']

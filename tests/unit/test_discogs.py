@@ -940,8 +940,6 @@ def look_up(source, kind):
     return retrieve_master(source, NEVER_GONNA_MASTER, 'Never Gonna Give You Up')
 
 
-@pytest.mark.xfail(strict=True, reason="Discogs' 401 shows as 'HTTP Error 401: Unauthorized', "
-                   'with no word about the token')
 @pytest.mark.parametrize('kind', ['master', 'release'])
 def test_without_a_token_discogs_asks_for_one(source, web_server, kind):
     """tagsources.txt: "Discogs answers only requests that carry a token."
@@ -959,8 +957,6 @@ def test_without_a_token_discogs_asks_for_one(source, web_server, kind):
     assert 'Authorization' not in web_server.requests[-1].headers
 
 
-@pytest.mark.xfail(strict=True, reason="Discogs' 401 shows as 'HTTP Error 401: Unauthorized', "
-                   'with no word about the token')
 @pytest.mark.parametrize('kind', ['master', 'release'])
 def test_refused_token_is_said(source, web_server, kind):
     """tagsources.txt: "Discogs answers only requests that carry a token."
@@ -978,8 +974,6 @@ def test_refused_token_is_said(source, web_server, kind):
     assert web_server.requests[-1].headers['Authorization'] == 'Discogs token=synthetic-token'
 
 
-@pytest.mark.xfail(strict=True, reason="Discogs' 401 shows as 'HTTP Error 401: Unauthorized', "
-                   'with no word about the token')
 def test_files_without_a_token_get_the_same_message(source, web_server):
     """tagsources.txt: "With the search box empty, each album among the
     selected files is retrieved by the release id its files carry" and

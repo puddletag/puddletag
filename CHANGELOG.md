@@ -267,9 +267,12 @@ announces each new release.
 - Discogs returns the movements under an index track as tracks of their
   own (#725), a two-disc release's position "2-5" gives `discnumber` 2
   and `track` 5, and covers are retrieved again.
-- Discogs' API Key preference is sent to Discogs; it was saved and
-  never used. A key entered in 2.5.0 isn't carried over: enter it again
-  in the tag source's preferences.
+- Discogs works again. Since December 2026 it answers only requests
+  that carry a personal access token, and 2.5.0 never sent the API Key
+  preference. Make a token at https://www.discogs.com/settings/developers
+  and paste it into the Discogs.com tag source's API Key preference; a
+  key entered in 2.5.0 isn't carried over. Without a token, or with one
+  Discogs refuses, the Tag Sources window says what to do (#1134).
 - Searching and retrieving with Mp3tag scripts works again; every
   search failed, because the downloaded page reached the parser as
   bytes. Searching the selected files searches every selected album,

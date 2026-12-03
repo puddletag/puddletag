@@ -67,7 +67,7 @@ To retrieve a release, type its Discogs release id, the number in its address on
 
 With the search box empty, each album among the selected files is retrieved by the release id its files carry: in the field the tag source's **Field to use for discogs_id** preference names (**discogs_id** unless changed), or else in **discogs_r_id**, which a retrieved release writes.
 
-If you have a Discogs account, you can paste a personal access token from its developer settings into the tag source's **API Key** preference: puddletag sends it with each request to Discogs' API. It is stored as plain text in puddletag's configuration.
+Discogs answers only requests that carry a token. With a Discogs account, make a personal access token at `discogs.com/settings/developers <https://www.discogs.com/settings/developers>`_ and paste it into the tag source's **API Key** preference: puddletag sends it with each request to Discogs' API. It is stored as plain text in puddletag's configuration. Without a token, or with one Discogs refuses, the Tag Sources window says so instead of retrieving the release.
 
 “This application uses Discogs’ API but is not affiliated with, sponsored or endorsed by Discogs. ‘Discogs’ is a trademark of Zink Media, LLC.”
 
