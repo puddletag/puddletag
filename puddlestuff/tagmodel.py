@@ -13,7 +13,7 @@ from mutagen import MutagenError
 from send2trash import send2trash
 
 from PyQt6.QtCore import QAbstractTableModel, QEvent, QItemSelection, QItemSelectionModel, \
-    QMetaObject, QMimeData, QModelIndex, QPoint, QUrl, Qt, pyqtSignal, pyqtSlot, Q_ARG
+    QMetaObject, QMimeData, QModelIndex, QPoint, QUrl, Qt, pyqtSignal, pyqtSlot, Q_ARG, QT_TRANSLATE_NOOP
 from PyQt6.QtGui import QColor, QFont, QDrag, QPalette, QStandardItemModel
 from PyQt6.QtWidgets import QAbstractItemDelegate, QAbstractItemView, QApplication, QDialog, QGridLayout, QGroupBox, \
     QHBoxLayout, QHeaderView, QLabel, QLineEdit, QMenu, QMessageBox, QPushButton, QStyledItemDelegate, QTableView, \
@@ -290,7 +290,8 @@ def _Tag(model):
         try:
             return audioinfo.open_tag(filename, lambda Kind: wrapped[Kind[0]])
         except IOError:
-            logging.info("Can't open file %s", filename)
+            logging.warning(QT_TRANSLATE_NOOP('Messages', "Couldn't read %s, so it isn't loaded"), filename,
+                            exc_info=True)
             return None
 
     return ReplacementTag
@@ -1922,7 +1923,8 @@ class TagTable(QTableView):
                                 if tag is not None:
                                     loaded_tags[idx] = tag
                             except Exception:
-                                logging.exception('Error loading file %s', filenames[idx])
+                                logging.warning(QT_TRANSLATE_NOOP('Messages', "Couldn't read %s, so it isn't loaded"),
+                                                filenames[idx], exc_info=True)
 
                             if not cancel_event.is_set():
                                 try:

@@ -1529,15 +1529,17 @@ def test_album_parser_before_the_index_parser(folder):
     assert [c[0] for c in source.search_source] == ['sayrest']
 
 
-def test_debug_without_a_file_name_prints(folder, tmp_path, monkeypatch, capsys):
+def test_debug_without_a_file_name_logs(folder, tmp_path, monkeypatch, capsys, listed):
     # Mp3tag's reference: Debug "Debug output, S= "on" or "off", s is an
     # optional file name." Docs-silent on where it goes without one: the
-    # maintainer's choice (not a quote): it is printed, and no file is
-    # written.
+    # maintainer's choice (not a quote): it is logged at DEBUG, nothing is
+    # printed, and no file is written.
     monkeypatch.chdir(tmp_path)
 
     assert album_fields(folder, 'debug "on"\noutputto "album"\nsay "ok"') == {'album': 'ok'}
-    assert capsys.readouterr().out != ''
+    assert capsys.readouterr().out == ''
+    debug = listed(logging.DEBUG)
+    assert debug and {level for level, _ in debug} == {'DEBUG'}
     assert list(tmp_path.iterdir()) == [folder]
 
 

@@ -631,7 +631,7 @@ def tag_to_json(audio, fields=None):
         try:
             audio = audioinfo.Tag(audio)
         except:
-            logging.exception("Invalid File: " + audio)
+            logging.debug('Invalid File: %s', audio, exc_info=True)
             return
 
     if audio is None:

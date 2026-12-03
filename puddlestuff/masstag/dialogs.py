@@ -4,7 +4,7 @@ import os
 from copy import deepcopy
 from functools import partial
 
-from PyQt6.QtCore import QMutex, QObject, pyqtSignal
+from PyQt6.QtCore import QMutex, QObject, QT_TRANSLATE_NOOP, pyqtSignal
 from PyQt6.QtWidgets import QCheckBox, QComboBox, QDialog, QGridLayout, QHBoxLayout, QLabel, \
     QLineEdit, QPushButton, QSpinBox, QTextEdit, QVBoxLayout, QWidget
 
@@ -648,7 +648,8 @@ class MassTagWindow(QWidget):
                         thread.setpreview.emit(ret)
                 except Exception as e:
                     # An exception escaping the thread aborts puddletag.
-                    logging.exception('Masstagging failed on a group of files')
+                    logging.error(QT_TRANSLATE_NOOP('Messages', 'Mass Tagging failed on a group of files: %s'), e,
+                                  exc_info=True, extra={'shown': True})
                     thread.statusChanged.emit(error_msg.format(str(e)))
 
                 set_status('<hr width="45%" /><br />')

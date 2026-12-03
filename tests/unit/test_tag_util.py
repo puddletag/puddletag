@@ -128,12 +128,14 @@ def test_tag_to_json_of_some_fields(song):
 
 
 def test_tag_to_json_of_a_file_it_cannot_read(tmp_path, caplog):
+    # Only a path from code reaches it, so the log keeps it for developers
+    # at DEBUG (synthetic files).
     notes = tmp_path / 'notes.txt'
     notes.write_text('hi')
     assert util.tag_to_json(str(notes)) is None
     assert util.tag_to_json(str(tmp_path / 'gone.mp3')) is None
-    assert any(record.levelname == 'ERROR' and record.getMessage().startswith('Invalid File:')
-               for record in caplog.records)
+    invalid = [record.levelname for record in caplog.records if record.getMessage().startswith('Invalid File:')]
+    assert invalid and set(invalid) == {'DEBUG'}
 
 
 def test_tag_update_clear_and_save(song):

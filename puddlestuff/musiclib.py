@@ -473,19 +473,3 @@ name = translate('MusicLib', 'Music Library')
 
 control = (translate('MusicLib', 'Music Library'),
            LibraryDialog, RIGHTDOCK, False)
-
-if __name__ == "__main__":
-    from .libraries import quodlibetlib
-
-    app = QApplication(sys.argv)
-    lib = quodlibetlib.QuodLibet('~/.quodlibet/songs')
-    qb = LibraryDialog(lib, status={})
-
-
-    def b(l): print(len(l))
-
-
-    qb.loadtags.connect(b)
-
-    qb.show()
-    app.exec()

@@ -1,4 +1,5 @@
 import html
+import logging
 import re
 import urllib.parse
 from copy import deepcopy
@@ -297,7 +298,7 @@ class Cursor(object):
             self._debug_file.write(('\n' + text))
             self._debug_file.flush()
         elif self.debug:
-            print(text)
+            logging.debug('%s', text)
 
     def parse_page(self):
         self.next_cmd = 0

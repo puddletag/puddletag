@@ -529,12 +529,3 @@ class InitWidget(QWidget):
             raise musiclib.MusicLibError(0,
                 translate("Rhythmbox", '{} is an invalid Rhythmbox music library file.').format(dbpath)
                 ) from e
-
-
-if __name__ == '__main__':
-    k = DBParser()
-    x, y = k.parse_file('rdb.xml')
-    # import pdb
-    # pdb.set_trace()
-    print([i for i, z in enumerate(y) if len(z) > 1])
-    print(list(x.keys())[0], x[list(x.keys())[0]], y[34])

@@ -388,3 +388,61 @@ def test_steps_are_logged_at_debug(mainwin, user, qtbot, listed):
     assert ('DEBUG', 'Step: Preferences (openPrefs)') in listed(logging.DEBUG)
     user.click_menu('&Messages')
     assert 'Opened window: Messages' not in steps.recent()
+
+
+# What puddletag logs
+
+
+def filter_box(mainwin):
+    from puddlestuff.mainwin.filterwin import FilterView
+    [view] = mainwin.findChildren(FilterView)
+    return view.combo.combo
+
+
+def test_a_file_that_cant_be_read_is_left_out_with_a_warning(mainwin, make_audio, tmp_path, qtbot, user, listed):
+    # Synthetic: a folder with one good file, one that isn't audio and an
+    # empty FLAC. menus.txt, Messages: "what it couldn't do, such as a file
+    # it couldn't write [...], and why", at the warning level.
+    music = tmp_path / 'music'
+    good = make_audio('01.mp3', music, title='Song')
+    broken = music / '02.mp3'
+    broken.write_bytes(b'not audio' * 100)
+    empty = music / '03.flac'
+    empty.write_bytes(b'')
+
+    load(mainwin, qtbot, user, [good])
+
+    # The loader reads in threads: the two reports come in either order.
+    qtbot.waitUntil(lambda: len(listed()) == 2)
+    assert sorted(listed()) == sorted([
+        ('WARNING', f"Couldn't read {broken}, so it isn't loaded"),
+        ('WARNING', f"Couldn't read {empty}, so it isn't loaded"),
+    ])
+    assert mainwin._table.model().rowCount() == 1
+    [first] = [m for m in listed.messages() if str(broken) in m.english]
+    assert 'HeaderNotFoundError' in first.details()
+
+
+def test_the_filter_logs_nothing_per_file(mainwin, make_audio, tmp_path, qtbot, user, listed):
+    # menus.txt, Messages: "Show debug messages [...] also lists the lines
+    # puddletag records for a problem report": a filter's evaluation isn't
+    # one of them. Synthetic files.
+    music = tmp_path / 'music'
+    paths = [make_audio(f'0{n}.mp3', music, title=f't{n}') for n in (1, 2, 3)]
+    load(mainwin, qtbot, user, paths)
+
+    user.click(filter_box(mainwin).lineEdit())
+    user.press(Key.Key_A, Qt.KeyboardModifier.ControlModifier)
+    for char in 'title has t':
+        user.press(char)
+    user.press(Key.Key_Return)
+
+    assert mainwin._table.model().rowCount() == 3
+    assert not [m for m in listed.messages(logging.DEBUG)
+                if m.english.startswith(('simple filter', 'has:', 'and:', 'or:', 'not:'))]
+
+
+def test_a_start_logs_no_config_reads(mainwin, listed):
+    # menus.txt, Messages: the list holds what puddletag told you, not each
+    # settings file it read. Synthetic.
+    assert not [m for m in listed.messages(logging.DEBUG) if 'reading config file' in m.english]

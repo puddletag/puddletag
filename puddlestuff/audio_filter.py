@@ -1,5 +1,4 @@
 # -*- coding: utf-8 -*-
-import logging
 import re
 
 from pyparsing import (CaselessLiteral, OpAssoc, ParserElement,
@@ -30,7 +29,6 @@ def in_any_field(audio, text):
         elif isinstance(value, (int, float)):
             value = [str(value)]
         try:
-            logging.debug('simple filter: %s in %s', text, value)
             if text in '\\\\'.join(value).lower():
                 return True
         except TypeError:  # not text, e.g. __image
@@ -91,7 +89,6 @@ class BoolOperand(object):
 class BoolAnd(BoolOperand):
     @wrap_bool
     def __bool__(self):
-        logging.debug('and: ' + str(self.args))
         for a in self.args:
             if not bool(a):
                 return False
@@ -101,7 +98,6 @@ class BoolAnd(BoolOperand):
 class BoolOr(BoolOperand):
     @wrap_bool
     def __bool__(self):
-        logging.debug('or: ' + str(self.args))
         for a in self.args:
             if bool(a):
                 return True
@@ -114,7 +110,6 @@ class BoolNot(BoolOperand):
 
     @wrap_bool
     def __bool__(self):
-        logging.debug('not: ' + str(self.arg))
         if isinstance(self.arg, str):
             return not in_any_field(self.audio, self.arg)
         return not bool(self.arg)
@@ -123,7 +118,6 @@ class BoolNot(BoolOperand):
 class Greater(BoolOperand):
     @wrap_comparison
     def __bool__(self):
-        logging.debug('greater: ' + str(self.args))
         try:
             self.args = list(map(float, self.args))
         except ValueError:
@@ -134,7 +128,6 @@ class Greater(BoolOperand):
 class Less(BoolOperand):
     @wrap_comparison
     def __bool__(self):
-        logging.debug('less: ' + str(self.args))
         try:
             self.args = list(map(float, self.args))
         except ValueError:
@@ -145,7 +138,6 @@ class Less(BoolOperand):
 class Equal(BoolOperand):
     @wrap_comparison
     def __bool__(self):
-        logging.debug('equal: ' + str(self.args))
         return str_cmp(self.args[0], self.args[1])
 
 
@@ -154,7 +146,6 @@ class Missing(BoolOperand):
         self.arg = t[0][1]
 
     def __bool__(self):
-        logging.debug('missing: ' + str(self.arg))
         return field_name(self.arg) not in self.audio
 
 
@@ -163,28 +154,24 @@ class Present(BoolOperand):
         self.arg = t[0][1]
 
     def __bool__(self):
-        logging.debug('present: ' + str(self.arg))
         return field_name(self.arg) in self.audio
 
 
 class BoolIs(BoolOperand):
     @wrap_comparison
     def __bool__(self):
-        logging.debug('is: ' + str(self.args))
         return str_cmp(self.args[0], self.args[1])
 
 
 class Has(BoolOperand):
     @wrap_comparison
     def __bool__(self):
-        logging.debug('has: ' + str(self.args))
         return self.args[1].lower() in self.args[0].lower()
 
 
 class Matches(BoolOperand):
     @wrap_comparison
     def __bool__(self):
-        logging.debug('matches: ' + str(self.args))
         try:
             return not re.search(self.args[1].lower(), self.args[0].lower()) is None
         except re.error:  # e.g. still being typed

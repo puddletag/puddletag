@@ -150,8 +150,9 @@ def save_lock(filename):
     wrote. After LOCK_WAIT_MS it goes on without the lock, and logs it."""
     lock = QLockFile(os.path.realpath(filename) + '.lock')
     if not lock.tryLock(LOCK_WAIT_MS) and lock.error() == QLockFile.LockError.LockFailedError:
-        logging.warning(f'Saving {filename} without waiting any longer for another '
-                        f'puddletag, which has been saving it for {LOCK_WAIT_MS // 1000} seconds')
+        logging.warning(QT_TRANSLATE_NOOP('Messages', 'Saving %s without waiting any longer for another '
+                                                      'puddletag, which has been saving it for %d seconds'),
+                        filename, LOCK_WAIT_MS // 1000)
     try:
         yield
     finally:
@@ -433,7 +434,6 @@ class PuddleConfig(object):
 
     @filename.setter
     def filename(self, filename):
-        logging.debug(f'reading config file {filename}')
         self._filename = filename
         self.savedir = os.path.dirname(filename)
         self.reload()
@@ -840,7 +840,8 @@ def gettag(f):
     try:
         return audioinfo.Tag(f)
     except:
-        logging.exception('Error loading file %s', f)
+        logging.warning(QT_TRANSLATE_NOOP('Messages', "Couldn't read %s, so it isn't loaded"), f,
+                        exc_info=True)
         return
 
 
@@ -1120,17 +1121,6 @@ def progress(func: Callable[..., Generator[Optional[Tuple[str, int]], None, None
         thread.start()
 
     return s
-
-
-def timemethod(method):
-    def f(*args, **kwargs):
-        name = method.__name__
-        t = time.time()
-        ret = method(*args, **kwargs)
-        print(name, time.time() - t)
-        return ret
-
-    return f
 
 
 class HeaderSetting(QDialog):

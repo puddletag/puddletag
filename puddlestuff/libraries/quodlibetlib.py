@@ -287,17 +287,6 @@ class QuodLibet(object):
                 del (self._cached[artist])
         self.edited = True
 
-    def tree(self):
-        title = 'title'
-        for artist in self.artists:
-            print(artist)
-            albums = self.get_albums(artist)
-            for album in albums:
-                print('  ', album)
-                tracks = self.get_tracks('artist', artist, 'album', album)
-                for track in tracks:
-                    print('      ', track[title][0] if title in track else '')
-
     def close(self):
         pass
 
