@@ -24,6 +24,20 @@ RELEASE = 'release'
 SITE_MASTER_URL = 'https://www.discogs.com/master/'
 SITE_RELEASE_URL = 'https://www.discogs.com/release/'
 
+# What the search box reads as a release's (or a master's) id: the id, the
+# code Discogs shows on a page, or the page's address. The optional segment
+# of an address is a language or an artist's name.
+CODE_PATTERNS = [r':{kind}\s*(\d+)', r'\[{kind}(\d+)\]', r'{kind}(\d+)']
+ADDRESS_PATTERN = (r'(?:https?://)?(?:www\.)?discogs\.com/(?:[^/?#]+/)?'
+                   r'{kind}/(\d+)(?:[-/?#].*)?')
+MASTER_PATTERNS = (
+    [pattern.format(kind='m') for pattern in CODE_PATTERNS]
+    + [ADDRESS_PATTERN.format(kind='master')])
+RELEASE_PATTERNS = (
+    [r'(\d+)']
+    + [pattern.format(kind='r') for pattern in CODE_PATTERNS]
+    + [ADDRESS_PATTERN.format(kind='release')])
+
 BASE_URL = 'https://api.discogs.com/%s'
 RELEASE_URL = BASE_URL % 'releases/%s'
 MASTER_URL = BASE_URL % 'masters/%s'
@@ -312,12 +326,18 @@ class Discogs(object):
     def keyword_search(self, text):
 
         text = text.strip()
-        if text.startswith(':r'):
-            text = text[len(':r'):].strip()
+        for pattern in MASTER_PATTERNS:
+            if re.fullmatch(pattern, text, re.IGNORECASE):
+                raise RetrievalError(translate(
+                    "Discogs", "That is a Discogs master, not a release: "
+                               "use one of the master's releases instead."))
 
-        try:
-            r_id = int(text)
-        except (TypeError, ValueError):
+        for pattern in RELEASE_PATTERNS:
+            match = re.fullmatch(pattern, text, re.IGNORECASE)
+            if match:
+                r_id = int(match.group(1))
+                break
+        else:
             raise RetrievalError(translate(
                 "Discogs", 'Discogs release id should be an integer.'))
 

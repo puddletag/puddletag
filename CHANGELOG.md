@@ -59,6 +59,8 @@ announces each new release.
 - Report a problem can attach this session's log, shown to read and
   edit first (it holds file and folder names and some tags); Save
   Log... keeps it as a file.
+- The Discogs search box takes the code Discogs' copy button gives
+  (`[r1257896]`) or the address of the release's page (#1135).
 
 ### Changed
 

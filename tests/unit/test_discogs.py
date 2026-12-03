@@ -616,7 +616,6 @@ MASTER_MESSAGE = ("That is a Discogs master, not a release: use one of the "
 NEVER_GONNA_PAGE = 'https://www.discogs.com/release/249504-Rick-Astley-Never-Gonna-Give-You-Up'
 
 
-@pytest.mark.xfail(strict=True, reason="the search box reads only a bare release id or ':r <id>'")
 @pytest.mark.parametrize('text', [
     pytest.param(' [r249504] ', id='spaces'),  # synthetic
     pytest.param('R249504', id='capital'),  # synthetic
@@ -633,7 +632,6 @@ def test_release_code(source, web_server, text):
     assert [r.path for r in web_server.requests] == ['/releases/249504']
 
 
-@pytest.mark.xfail(strict=True, reason="the search box reads only a bare release id or ':r <id>'")
 @pytest.mark.parametrize('text', [
     pytest.param('HTTPS://WWW.DISCOGS.COM/release/249504', id='capital-host'),  # synthetic
     pytest.param('http://discogs.com/release/249504', id='http-no-www'),  # synthetic
@@ -658,7 +656,6 @@ def test_release_address(source, web_server, text):
     assert [r.path for r in web_server.requests] == ['/releases/249504']
 
 
-@pytest.mark.xfail(strict=True, reason="the search box reads only a bare release id or ':r <id>'")
 @pytest.mark.parametrize('text', [
     pytest.param(
         'https://www.discogs.com/release/16106482-Dvořák-Czech-Philharmonic-Orchestra-'
@@ -679,7 +676,6 @@ def test_release_address_with_a_name_outside_ascii(source, web_server, text):
     assert [r.path for r in web_server.requests] == ['/releases/16106482']
 
 
-@pytest.mark.xfail(strict=True, reason="the search box reads only a bare release id or ':r <id>'")
 def test_address_digits_are_not_joined(source, web_server):
     """Synthetic: a release whose name ends in a number; its id is the number
     after **/release/** (tagsources.txt: "the address of its page on
@@ -692,7 +688,6 @@ def test_address_digits_are_not_joined(source, web_server):
     assert [r.path for r in web_server.requests] == ['/releases/1234']
 
 
-@pytest.mark.xfail(strict=True, reason="a master's code or address gets the release id error")
 @pytest.mark.parametrize('text', [
     ':m 96559',
     '[m96559]',

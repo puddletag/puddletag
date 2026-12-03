@@ -63,7 +63,7 @@ The Discogs.com tag source uses Discogs.com's API to retrieve album information 
 
 With **Retrieve Cover** checked (the default), the release's images become its cover art, at the size the tag source's **Cover size to retrieve** preference picks: **Large** (the default) or **Small**.
 
-To retrieve a release, type its Discogs release id, the number in its address on discogs.com, in the search box, eg. **1257896** or **:r 1257896**. puddletag doesn't search Discogs by artist or album.
+To retrieve a release, type or paste in the search box its Discogs release id, eg. **1257896** or **:r 1257896**; the code Discogs shows on the release's page, eg. **[r1257896]** (a click there copies it), or **r1257896**; or the address of its page on discogs.com, eg. **https://www.discogs.com/release/1257896-Fiuzz-Existence-Dance-Festival**. A master's code or address, eg. **[m96559]**, isn't retrieved: use one of the master's releases instead. puddletag doesn't search Discogs by artist or album.
 
 With the search box empty, each album among the selected files is retrieved by the release id its files carry: in the field the tag source's **Field to use for discogs_id** preference names (**discogs_id** unless changed), or else in **discogs_r_id**, which a retrieved release writes.
 
