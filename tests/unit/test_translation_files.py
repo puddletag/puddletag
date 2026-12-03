@@ -46,33 +46,14 @@ def every_file(failing=(), reason=''):
 
 
 ALL = ('afr', 'cs', 'de', 'es_ES', 'fr', 'it', 'nl-nl', 'pl_PL', 'pt_BR', 'ru_RU', 'sv')
-NINE = ('cs', 'de', 'es_ES', 'fr', 'it', 'pl_PL', 'pt_BR', 'ru_RU', 'sv')
 TEN = ALL[1:]  # all but afr
-TWO = ('it', 'pl_PL')
 
-# The languages that translated each message before it was corrected.
+# The languages that translated each message before it was corrected. The
+# error boxes that became messages (their text moved to the Messages
+# context) are no longer here.
 CORRECTED = [
-    pytest.param('Defaults', '<p>An error occurred while renaming the directory <b>{}</b> to <i>{}</i>.</p>'
-                             '<p>Reason: <b>{}</b><br />File used: {}</p>', TEN, id='rename-directory'),
-    pytest.param('Defaults', '<p>An error occurred while renaming the file <b>{}</b> to <i>{}</i>.</p>'
-                             '<p>Reason: <b>{}</b></p>', TEN, id='rename-file'),
-    pytest.param('Defaults', '<p>An error occurred while writing to <b>{}</b>.</p>'
-                             '<p>Reason: <b>{}</b> (<i>See {} for debug info.</i>)</p>', TEN,
-                 id='write-with-debug-info'),
-    pytest.param('Defaults', '<p>An error occurred while writing to <b>{}</b>.</p>'
-                             '<p>Reason: <b>{}</b>.</p><p>(<i>See {} for debug info.</i>)</p>', TWO,
-                 id='write-with-debug-info-paragraphs'),
-    pytest.param('Defaults', 'An error occurred while converting <b>{}</b>. ({})', TWO, id='convert'),
-    pytest.param('Defaults', 'An error occurred while setting the modification time of <b>{}</b>. ({})', TWO,
-                 id='modification-time'),
-    pytest.param('Defaults', 'An error occurred while updating <b>{}</b>. ({})', TWO, id='update'),
-    pytest.param('Defaults', 'An error occurred while writing to <b>{}</b>. ({})', ALL, id='write'),
-    pytest.param('Errors', 'Your filesystem encoding was detected as <b>ASCII</b>. <br />'
-                           "You won't be able to rename files using accented, <br />"
-                           ' Cyrillic or any characters outside the ASCII alphabet.', NINE, id='ascii-filesystem'),
     pytest.param('MusicLib', 'An error occurred while loading the {} library: <b>{}</b>', ALL,
                  id='load-library'),
-    pytest.param('Playlist', 'An error occurred while reading <b>{}</b> ({})', ALL, id='read-playlist'),
     pytest.param('Previews', 'Some files have uncommitted previews. Changes will be lost once you load a directory. '
                              '<br />Do you still want to load a new directory?<br />', TEN, id='previews-load'),
     pytest.param('Previews', 'Some files have uncommitted previews. These changes will be lost once you exit '
@@ -156,16 +137,3 @@ def test_corrected_messages_keep_their_translations(context, source, languages):
     translated = {language(ts) for ts in TS_FILES
                   if any(c == context and s == source and t for c, s, t in messages(ts))}
     assert set(languages) <= translated
-
-
-def test_russian_rename_errors():
-    # The translator's own text, typo fixed (the docs are silent).
-    ru = TRANSLATIONS / 'puddletag_ru_RU.ts'
-    renames = {source.split(' while renaming the ')[1].split(' ')[0]: text
-               for _, source, text in messages(ru) if ' while renaming the ' in source}
-    assert renames == {
-        'directory': '<p>Произошла ошибка во время переименования директории <b>{}</b> в <i>{}</i>.</p>'
-                     '<p>Причина: <b>{}</b><br />Используемый файл: {}</p>',
-        'file': '<p>Произошла ошибка во время переименования файла <b>{}</b> в <i>{}</i>.</p>'
-                '<p>Причина: <b>{}</b></p>',
-    }
