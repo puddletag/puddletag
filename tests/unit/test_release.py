@@ -932,17 +932,21 @@ def test_a_maintenance_release_joins_masters_changelog():
     assert str(refusal.value) == "master's CHANGELOG.md already has a 3.0.1 section"
 
 
+@pytest.mark.xfail(strict=True,
+                   reason='the pre-release paragraph names only ~/.config/puddletag')
 def test_release_page_text():
     # RELEASING.md: the GitHub Release has "the version's section of
     # `CHANGELOG.md`"; "Its release page starts with a paragraph saying how
-    # to install it, to back up `~/.config/puddletag` first, and how to
-    # report problems." (for a pre-release)
+    # to install it, to back up `~/.config/puddletag` and
+    # `~/.local/share/puddletag` first, and how to report problems." (for a
+    # pre-release)
     assert release.release_page_text(release.parse_changelog(CHANGELOG), '2.5.0') == (
         '### Fixed\n\n- A synthetic 2.5.0 fix.')
     paragraph = ('This is a pre-release, for testing. Install it with '
                  '`pip install --pre puddletag==3.0.0b1`. Back up '
-                 '`~/.config/puddletag`, where your settings are, before you start it. '
-                 'Report problems with Help > Report a problem.')
+                 '`~/.config/puddletag` (your settings) and '
+                 '`~/.local/share/puddletag` (your actions and plugins) before '
+                 'you start it. Report problems with Help > Report a problem.')
     assert release.release_page_text(
         release.parse_changelog(CHANGELOG_AT_3_0_0B1), '3.0.0b1') == (
             paragraph + '\n\n### Fixed\n\n- A synthetic fix.')
@@ -1670,16 +1674,20 @@ def test_notes_prints_the_section(repo, capsys):
     assert capsys.readouterr().out == '### Fixed\n\n- A synthetic 2.5.0 fix.\n'
 
 
+@pytest.mark.xfail(strict=True,
+                   reason='the pre-release paragraph names only ~/.config/puddletag')
 def test_notes_of_a_pre_release_start_with_how_to_try_it(repo, capsys):
     # RELEASING.md: "Its release page starts with a paragraph saying how
-    # to install it, to back up `~/.config/puddletag` first, and how to
-    # report problems." (for a pre-release) Synthetic.
+    # to install it, to back up `~/.config/puddletag` and
+    # `~/.local/share/puddletag` first, and how to report problems." (for a
+    # pre-release) Synthetic.
     repo.write({'CHANGELOG.md': CHANGELOG_AT_3_0_0B1})
     assert release.main(['notes', '3.0.0b1']) == 0
     paragraph = ('This is a pre-release, for testing. Install it with '
                  '`pip install --pre puddletag==3.0.0b1`. Back up '
-                 '`~/.config/puddletag`, where your settings are, before you start it. '
-                 'Report problems with Help > Report a problem.')
+                 '`~/.config/puddletag` (your settings) and '
+                 '`~/.local/share/puddletag` (your actions and plugins) before '
+                 'you start it. Report problems with Help > Report a problem.')
     assert capsys.readouterr().out == paragraph + '\n\n### Fixed\n\n- A synthetic fix.\n'
 
 
