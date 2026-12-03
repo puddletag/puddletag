@@ -13,7 +13,6 @@ import sys
 import mutagen.id3
 import pytest
 from PyQt6.QtCore import Qt
-from PyQt6.QtWidgets import QMessageBox
 
 from puddlestuff import audioinfo
 from puddlestuff.constants import SAVEDIR
@@ -23,7 +22,6 @@ from test_preferences import tick as tick_list_item
 
 pytestmark = pytest.mark.ui
 
-Ok = QMessageBox.StandardButton.Ok
 Shift = Qt.KeyboardModifier.ShiftModifier
 
 PREVIEW_REFUSAL = 'You need to disable preview mode first.'
@@ -271,7 +269,8 @@ def test_add_two_seconds_keeps_the_fraction(modtime, mainwin, user, qtbot, make_
     assert [in_file(p)['title'] for p in paths] == [['T1'], ['T2']]
 
 
-def test_add_two_seconds_refused_in_preview_mode(modtime, mainwin, user, qtbot, make_audio, tmp_path, dialogs):
+def test_add_two_seconds_refused_in_preview_mode(modtime, mainwin, user, qtbot, make_audio, tmp_path, dialogs,
+                                                 listed):
     # The plugin's info: "Add a shortcut to the plugins menu that increases
     # the selected files' modified time by two seconds." The docs are silent
     # on Preview Mode; the plugin asks to leave it first. The file is
@@ -281,14 +280,15 @@ def test_add_two_seconds_refused_in_preview_mode(modtime, mainwin, user, qtbot, 
     load(mainwin, user, qtbot, tmp_path / 'music', 1)
 
     user.click_menu('Enabl&e Preview Mode')
-    dialogs.answer('QMessageBox.information', Ok)
     user.press(Qt.Key.Key_M, Qt.KeyboardModifier.ControlModifier)
 
-    assert calls(dialogs, 'QMessageBox.information')[0][1:] == ('puddletag', PREVIEW_REFUSAL)
+    qtbot.waitUntil(lambda: listed() == [('WARNING', PREVIEW_REFUSAL)])
+    assert dialogs.calls == []
     assert os.stat(path).st_mtime == 1_000_000_000
 
 
-def test_add_two_seconds_to_a_file_gone_from_disk(modtime, mainwin, user, qtbot, make_audio, tmp_path, dialogs):
+def test_add_two_seconds_to_a_file_gone_from_disk(modtime, mainwin, user, qtbot, make_audio, tmp_path, dialogs,
+                                                  listed):
     # The plugin's info: "Add a shortcut to the plugins menu that increases
     # the selected files' modified time by two seconds." The docs are silent
     # on a file that is gone; the plugin reports the error. The file is
@@ -296,13 +296,12 @@ def test_add_two_seconds_to_a_file_gone_from_disk(modtime, mainwin, user, qtbot,
     path = make_audio('01.mp3', tmp_path / 'music', title='Song')
     load(mainwin, user, qtbot, tmp_path / 'music', 1)
     os.remove(path)
-    dialogs.answer('QMessageBox.warning', Ok)
 
     user.click_menu('Add 2 seconds to modified time')
 
-    assert calls(dialogs, 'QMessageBox.warning')[0][1:] == (
-        'Error',
-        f'An error occurred while setting the modification time of <b>{path}</b>. (No such file or directory)')
+    qtbot.waitUntil(lambda: listed() == [
+        ('ERROR', f"Couldn't change the modification time of {path}: No such file or directory")])
+    assert dialogs.calls == []
 
 
 # Save tags.
@@ -567,7 +566,7 @@ def test_id3_tools_need_a_selection(id3_tools, mainwin, user, make_audio, qtbot,
 
 
 @pytest.mark.parametrize('command', [UPDATE, CONVERT])
-def test_id3_tools_refused_in_preview_mode(id3_tools, mainwin, user, make_audio, qtbot, dialogs, tmp_path,
+def test_id3_tools_refused_in_preview_mode(id3_tools, mainwin, user, make_audio, qtbot, dialogs, listed, tmp_path,
                                            command):
     # menus.txt, Enable Preview Mode: "When enabled any changes you make will
     # not get written." ID3 Tools write at once, so they refuse, as
@@ -575,9 +574,9 @@ def test_id3_tools_refused_in_preview_mode(id3_tools, mainwin, user, make_audio,
     path = v23(make_audio('01.mp3', tmp_path / 'music', title='T1'))
     load(mainwin, user, qtbot, tmp_path / 'music', 1)
     user.click_menu('Enabl&e Preview Mode')
-    dialogs.answer('QMessageBox.information', Ok)
     user.click_menu(command)
-    assert calls(dialogs, 'QMessageBox.information')[0][1:] == ('puddletag', PREVIEW_REFUSAL)
+    qtbot.waitUntil(lambda: listed() == [('WARNING', PREVIEW_REFUSAL)])
+    assert dialogs.calls == []
     assert version(path) == (2, 3, 0)
 
 
@@ -597,21 +596,20 @@ def test_id3_tools_leave_other_formats_alone(id3_tools, mainwin, user, make_audi
 
 
 @pytest.mark.skipif(os.geteuid() == 0, reason='root can write a read-only file')
-@pytest.mark.parametrize('command, verb', [(UPDATE, 'updating'), (CONVERT, 'converting')])
-def test_id3_tools_on_a_read_only_file(id3_tools, mainwin, user, make_audio, qtbot, dialogs, tmp_path, command,
-                                       verb):
+@pytest.mark.parametrize('command', [UPDATE, CONVERT])
+def test_id3_tools_on_a_read_only_file(id3_tools, mainwin, user, make_audio, qtbot, dialogs, listed, tmp_path,
+                                       command):
     # ID3 Tools (info): "Extra functions for handling ID3 tags added to the
     # Tag Tools menu." The docs are silent about a file that can't be
-    # written: as the other Tag Tools do, the user is warned and the file
+    # written: as the other Tag Tools do, it is listed and the file
     # stays as it is. Synthetic file, read-only (0444).
     path = v23(make_audio('01.mp3', tmp_path / 'music', title='T1'))
     before = in_file(path)
     os.chmod(path, 0o444)
     load(mainwin, user, qtbot, tmp_path / 'music', 1)
-    dialogs.answer('QMessageBox.warning', Ok)
     user.click_menu(command)
     user.activate()
-    assert calls(dialogs, 'QMessageBox.warning')[0][1:] == (
-        'Error', f'An error occurred while {verb} <b>{path}</b>. (Permission denied)')
+    qtbot.waitUntil(lambda: listed() == [('ERROR', f"Couldn't convert {path}: Permission denied")])
+    assert dialogs.calls == []
     assert version(path) == (2, 3, 0)
     assert in_file(path) == before

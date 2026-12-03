@@ -4,6 +4,7 @@ Contains objects used throughout puddletag
 
 import errno
 import hashlib
+import html
 import json
 import logging
 import os
@@ -33,7 +34,7 @@ from PyQt6.QtWidgets import QAbstractItemDelegate, QAbstractItemView, QApplicati
     QHeaderView, QKeySequenceEdit, QLabel, QLayout, QLineEdit, QListWidget, QMenu, QMessageBox, QProgressBar, \
     QPushButton, QScrollArea, QSizePolicy, QTextEdit, QToolButton, QVBoxLayout, QWidget
 
-from . import audioinfo
+from . import audioinfo, messages, steps
 from .audioinfo import (IMAGETYPES, DESCRIPTION, DATA, IMAGETYPE, DEFAULT_COVER,
                         INFOTAGS, get_mime)
 from .constants import ACTIONDIR, CONFIGDIR
@@ -630,36 +631,41 @@ def get_languages(dirs=None):
 
 
 def singleerror(parent, msg):
-    QMessageBox.warning(parent, 'Error', msg)
+    """Tells the user a command failed: the message is listed in the
+    Messages window. msg is a messages.Text, or a plugin's str."""
+    messages.log_text(msg)
 
 
 def errormsg(parent, msg, maximum):
-    """Shows a messagebox containing an error message indicating that
-    writing to filename has failed and asks the user to continue, stop,
+    """Lists the message a failed command gave and, when it is run on
+    several files (maximum > 1), asks the user whether to continue, stop,
     or continue without interruption.
 
-    error is the error that caused the disruption.
-    single is the number of files that are being written. If it is 1, then
-    just a warningMessage is shown.
+    msg is a messages.Text, or a plugin's str (already translated).
+    maximum is the number of files that are being written.
 
     Returns:
         True if yes to all.
         False if No.
         None if just yes."""
+    text = messages.log_text(msg)
     if maximum > 1:
+        if isinstance(msg, messages.Text):
+            text = html.escape(text, quote=False)
         mb = QMessageBox(QMessageBox.Icon.Warning, translate("Defaults", 'Error'),
-                         msg + translate("Defaults", "<br /> Do you want to continue?"),
+                         text + translate("Defaults", "<br /> Do you want to continue?"),
                          QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No | QMessageBox.StandardButton.YesToAll,
                          parent)
         mb.setDefaultButton(QMessageBox.StandardButton.Yes)
         mb.setEscapeButton(QMessageBox.StandardButton.No)
         ret = mb.exec()
         if ret == QMessageBox.StandardButton.No:
+            steps.record('Answered "continue after an error": No')
             return False
         elif ret == QMessageBox.StandardButton.YesToAll:
+            steps.record('Answered "continue after an error": Yes to All')
             return True
-    else:
-        singleerror(parent, msg)
+        steps.record('Answered "continue after an error": Yes')
 
 
 def safe_name(name, chars=r'/\*?"|:', to=None):
@@ -1026,7 +1032,7 @@ def progress(func: Callable[..., Generator[Optional[Tuple[str, int]], None, None
         if maximum == 1:
             errors = next(f, None)
             if errors and \
-                    not isinstance(errors, (str, int)):
+                    not isinstance(errors, (str, int, messages.Text)):
                 errormsg(parent, errors[0], 1)
             if threadfin:
                 threadfin()
@@ -1090,7 +1096,7 @@ def progress(func: Callable[..., Generator[Optional[Tuple[str, int]], None, None
                     except RuntimeError:
                         pass
                 return
-            elif isinstance(args[0], str):
+            elif isinstance(args[0], (str, messages.Text)):
                 if parent.showmessage:
                     ret = errormsg(parent, args[0], args[1])
                     if ret is True:
@@ -1098,6 +1104,8 @@ def progress(func: Callable[..., Generator[Optional[Tuple[str, int]], None, None
                     elif ret is False:
                         thread.win.emit(-1)
                         return
+                else:
+                    messages.log_text(args[0])
                 if not win.isVisible():
                     win.show()
                 while thread.isRunning():
@@ -2600,7 +2608,7 @@ class PuddleThread(QThread):
     setpreview = pyqtSignal(dict, name='setpreview')
     message = pyqtSignal(str, name='message')
     set_max = pyqtSignal(int, name='set_max')
-    error = pyqtSignal([str, int], name='error')
+    error = pyqtSignal(object, int, name='error')
     win = pyqtSignal(int, name='win')
 
     def __init__(self, command: Callable[[], Any], parent: Optional[QObject] = None) -> None:

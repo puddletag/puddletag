@@ -6,7 +6,6 @@ examples.
 """
 import pytest
 from PyQt6.QtCore import Qt
-from PyQt6.QtWidgets import QMessageBox
 
 from puddlestuff.mainwin.patterncombo import PatternCombo
 
@@ -99,7 +98,7 @@ def test_emptied_folders_are_left(mainwin, make_audio, tmp_path, qtbot, user):
     assert mainwin._table.model().taginfo[0].filepath == str(moved)
 
 
-def test_into_its_own_subfolder(mainwin, make_audio, tmp_path, qtbot, user, dialogs):
+def test_into_its_own_subfolder(mainwin, make_audio, tmp_path, qtbot, user, dialogs, listed):
     # A folder can't be moved into itself: the error says so, and the tree
     # is unchanged.
     music = tmp_path / 'music'
@@ -109,12 +108,13 @@ def test_into_its_own_subfolder(mainwin, make_audio, tmp_path, qtbot, user, dial
     user.activate()
     mainwin._table.setFocus()
     user.click_cell(user.cell(0, 'title'))
-    dialogs.answer('QMessageBox.warning', QMessageBox.StandardButton.Ok)
     set_pattern(user, str(music / 'unsorted' / 'sub'))
     user.click_menu('&Rename Directories')
-    qtbot.waitUntil(lambda: len(dialogs.calls) == 1)
-    [(name, (parent, title, message), kwargs)] = dialogs.calls
-    assert str(music / 'unsorted') in message
-    assert 'Cannot move directory to a subdirectory within itself.' in message
+    qtbot.waitUntil(lambda: len(listed()) == 1)
+    [(level, text)] = listed()
+    assert level == 'ERROR'
+    assert text.startswith(f"Couldn't rename the folder {music / 'unsorted'} to ")
+    assert text.endswith(': Cannot move directory to a subdirectory within itself.')
+    assert dialogs.calls == []
     assert tree(tmp_path) == ['music', 'music/unsorted', 'music/unsorted/01.mp3']
     assert mainwin._table.model().taginfo[0].filepath == str(path)

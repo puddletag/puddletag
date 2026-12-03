@@ -23,7 +23,6 @@ pytestmark = pytest.mark.ui
 
 Key = Qt.Key
 Ctrl = Qt.KeyboardModifier.ControlModifier
-Ok = QMessageBox.StandardButton.Ok
 Shift = Qt.KeyboardModifier.ShiftModifier
 Yes = QMessageBox.StandardButton.Yes
 
@@ -479,7 +478,7 @@ def read_only(*paths):
 
 
 def removal_error(path, reason='Permission denied'):
-    return f'An error occurred while deleting the tag of {path}: <b>{reason}</b>'
+    return f"Couldn't remove the tag of {path}: {reason}"
 
 
 def two_files(make_audio, tmp_path):
@@ -488,7 +487,7 @@ def two_files(make_audio, tmp_path):
 
 
 @pytest.mark.skipif(os.geteuid() == 0, reason='root can write a read-only file')
-def test_remove_tag_on_a_read_only_file(mainwin, make_audio, tmp_path, qtbot, user, dialogs):
+def test_remove_tag_on_a_read_only_file(mainwin, make_audio, tmp_path, qtbot, user, dialogs, listed):
     # Remove Tag: "Removes the tags of selected files." and Undo: "When
     # there's nothing left to undo, Undo is greyed out." A read-only file
     # (synthetic: 0444) keeps its tag, and the user is told why.
@@ -497,12 +496,11 @@ def test_remove_tag_on_a_read_only_file(mainwin, make_audio, tmp_path, qtbot, us
     table = load(mainwin, qtbot, user, [path])
     read_only(path)
     select(user, [0])
-    dialogs.answer('QMessageBox.warning', Ok)
 
     user.press(Key.Key_R, Ctrl)
 
-    [args] = [args for name, args, kwargs in dialogs.calls if name == 'QMessageBox.warning']
-    assert args[1:] == ('Error', removal_error(path))
+    qtbot.waitUntil(lambda: listed() == [('ERROR', removal_error(path))])
+    assert dialogs.calls == []
     original = {'artist': ['Artist 1'], 'title': ['Title 1']}
     assert in_file(path) == original
     assert in_table(table) == [original]
@@ -510,27 +508,25 @@ def test_remove_tag_on_a_read_only_file(mainwin, make_audio, tmp_path, qtbot, us
 
 
 @pytest.mark.skipif(os.geteuid() == 0, reason='root can write a read-only file')
-def test_remove_tag_on_read_only_files(mainwin, make_audio, tmp_path, qtbot, user, dialogs):
+def test_remove_tag_on_read_only_files(mainwin, make_audio, tmp_path, qtbot, user, dialogs, listed):
     # Remove Tag: "Removes the tags of selected files." and Undo: "When
     # there's nothing left to undo, Undo is greyed out." With several files
     # selected, as the program behaves (the docs are silent) and as Move to
     # Trash does: it asks whether to go on after a file that can't be
-    # changed, and gives a plain warning for the last one. Synthetic files,
+    # changed, and lists the last one without asking. Synthetic files,
     # read-only (0444).
     paths = two_files(make_audio, tmp_path)
     table = load(mainwin, qtbot, user, paths)
     read_only(*paths)
     select(user, [0, 1])
     dialogs.answer('QMessageBox.exec', Yes)
-    dialogs.answer('QMessageBox.warning', Ok)
 
     user.press(Key.Key_R, Ctrl)
     user.activate()
 
-    assert [args[0].text() for name, args, kwargs in dialogs.calls if name == 'QMessageBox.exec'] \
-        == [removal_error(paths[0]) + '<br /> Do you want to continue?']
-    assert [args[1:] for name, args, kwargs in dialogs.calls if name == 'QMessageBox.warning'] \
-        == [('Error', removal_error(paths[1]))]
+    qtbot.waitUntil(lambda: listed() == [('ERROR', removal_error(paths[0])), ('ERROR', removal_error(paths[1]))])
+    assert [(name, args[0].text()) for name, args, kwargs in dialogs.calls] \
+        == [('QMessageBox.exec', removal_error(paths[0]) + '<br /> Do you want to continue?')]
     original = [{'artist': [f'Artist {i}'], 'title': [f'Title {i}']} for i in (1, 2)]
     assert [in_file(p) for p in paths] == original
     assert in_table(table) == original
@@ -565,7 +561,7 @@ def test_remove_tag_goes_on_after_a_read_only_file(mainwin, make_audio, tmp_path
 
 
 @pytest.mark.skipif(os.geteuid() == 0, reason='root can write a read-only file')
-def test_edit_undone_after_remove_tag_failed(mainwin, make_audio, tmp_path, qtbot, user, dialogs):
+def test_edit_undone_after_remove_tag_failed(mainwin, make_audio, tmp_path, qtbot, user, dialogs, listed):
     # Undo: "Undoes the last edit" and "When there's nothing left to undo,
     # Undo is greyed out." A Remove Tag that changed no file isn't an edit,
     # so Undo still reaches the edit before it. Synthetic files, two of them
@@ -577,13 +573,13 @@ def test_edit_undone_after_remove_tag_failed(mainwin, make_audio, tmp_path, qtbo
     read_only(paths[0], paths[1])
     select(user, [0, 1])
     dialogs.answer('QMessageBox.exec', Yes)
-    dialogs.answer('QMessageBox.warning', Ok)
 
     user.press(Key.Key_R, Ctrl)
     user.activate()
+    qtbot.waitUntil(lambda: listed() == [('ERROR', removal_error(paths[0])), ('ERROR', removal_error(paths[1]))])
     user.press(Key.Key_Z, Ctrl)
 
-    assert [name for name, args, kwargs in dialogs.calls] == ['QMessageBox.exec', 'QMessageBox.warning']
+    assert [name for name, args, kwargs in dialogs.calls] == ['QMessageBox.exec']
     assert in_file(paths[2])['title'] == ['Title 3']
     assert in_table(table)[2]['title'] == ['Title 3']
     assert not user.action('&Undo').isEnabled()

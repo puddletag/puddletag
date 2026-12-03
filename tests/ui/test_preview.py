@@ -9,7 +9,7 @@ import pytest
 from PyQt6.QtCore import Qt
 from PyQt6.QtWidgets import QApplication, QLabel, QMessageBox, QPushButton
 
-from puddlestuff import audioinfo
+from puddlestuff import audioinfo, steps
 from puddlestuff.mainwin.storedtags import StoredTags
 from puddlestuff.mainwin.tagpanel import FrameCombo
 from puddlestuff.puddleobjects import ProgressWin, PuddleThread
@@ -266,14 +266,13 @@ DELETE_TAGS = {
 
 
 @pytest.mark.parametrize('delete', DELETE_TAGS.values(), ids=DELETE_TAGS.keys())
-def test_deleting_tags_refused(mainwin, user, loaded, qtbot, dialogs, delete):
+def test_deleting_tags_refused(mainwin, user, loaded, qtbot, dialogs, listed, delete):
     table, paths = loaded
     toggle(user)
     user.click_cell(user.cell(0, 'title'))
-    dialogs.answer('QMessageBox.information', QMessageBox.StandardButton.Ok)
     delete(user)
-    [(name, (parent, title, message), kwargs)] = dialogs.calls
-    assert message == 'Disable Preview Mode first to enable tag deletion.'
+    qtbot.waitUntil(lambda: listed() == [('WARNING', 'Disable Preview Mode first to enable tag deletion.')])
+    assert dialogs.calls == []
     assert (in_file(paths[0])['artist'], in_file(paths[0])['title']) == (['Artist 1'], ['Title 1'])
     assert shown(user, 0, 'title') == ('Title 1', 'plain')
 
@@ -394,6 +393,7 @@ def test_disabling_forgets_the_preview_history(mainwin, user, loaded, qtbot, dia
     dialogs.answer('QMessageBox.question', Yes)
     toggle(user)
     assert not undo_enabled(user)
+    assert steps.recent()[-1] == 'Answered "unwritten previews": Yes'
 
 
 def test_one_undo_takes_back_write_previews(mainwin, user, loaded, qtbot):

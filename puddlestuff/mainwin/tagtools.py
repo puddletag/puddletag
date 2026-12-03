@@ -1,9 +1,10 @@
+import logging
 from functools import partial
 
-from PyQt6.QtWidgets import QMessageBox
+from PyQt6.QtCore import QT_TRANSLATE_NOOP
 from mutagen import MutagenError, id3, apev2
 
-from .. import audioinfo
+from .. import audioinfo, messages
 from ..puddleobjects import progress
 from ..translations import translate
 
@@ -55,9 +56,7 @@ def _remove_tag(f, tag):
 
 def remove_tag(tag, parent):
     if status['previewmode']:
-        QMessageBox.information(parent, 'puddletag',
-                                translate("Previews",
-                                          'Disable Preview Mode first to enable tag deletion.'))
+        logging.warning(QT_TRANSLATE_NOOP('Messages', 'Disable Preview Mode first to enable tag deletion.'))
         return
     files = status['selectedfiles']
     rows = status['selectedrows']
@@ -70,9 +69,8 @@ def remove_tag(tag, parent):
                 yield None
             except (IOError, OSError) as e:
                 filename = f[audioinfo.PATH]
-                m = translate('Defaults',
-                              "An error occurred while writing to <b>{}</b>. ({})"
-                              ).format(filename, e.strerror)
+                m = messages.Text(QT_TRANSLATE_NOOP('Messages', "Couldn't write %s: %s"),
+                                  filename, e.strerror, exc_info=e)
                 if row == rows[-1]:
                     yield m, 1
                 else:

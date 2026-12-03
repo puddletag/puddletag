@@ -486,7 +486,7 @@ def test_regexp_history_keeps_what_was_typed(user, loaded, qtbot):
 
 
 @pytest.mark.parametrize('preview', [False, True], ids=['preview off', 'preview on'])
-def test_functions_invalid_regexp(user, loaded, qtbot, dialogs, preview):
+def test_functions_invalid_regexp(user, loaded, qtbot, dialogs, listed, preview):
     # Synthetic regex `..)` from #576: Replace with RegExp "closes puddletag:
     # FuncError: unbalanced parenthesis at position 2". It should show the
     # error and leave the file unchanged, and set no preview in Preview Mode.
@@ -506,12 +506,12 @@ def test_functions_invalid_regexp(user, loaded, qtbot, dialogs, preview):
     user.click(function.tagcombo.lineEdit())
     user.press(Key.Key_A, Ctrl)
     user.type('title')
-    dialogs.answer('QMessageBox.warning', None)
     user.click(window.okcancel.okButton)
-    qtbot.waitUntil(lambda: bool(dialogs.calls))
-    [(name, args, kwargs)] = dialogs.calls
-    assert name == 'QMessageBox.warning'
-    assert 'unbalanced parenthesis at position 2' in args[2]
+    qtbot.waitUntil(lambda: bool(listed()))
+    [(level, text)] = listed()
+    assert level == 'WARNING'
+    assert 'unbalanced parenthesis at position 2' in text
+    assert dialogs.calls == []
     user.activate()
     assert in_files(paths) == [tags(1), tags(2), tags(3)]
     assert in_table(table) == [tags(1), tags(2), tags(3)]

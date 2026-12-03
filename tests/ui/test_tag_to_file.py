@@ -102,34 +102,35 @@ def test_non_ascii_names(user, mainwin, make_audio, tmp_path, qtbot):
 
 
 @pytest.mark.skipif(os.geteuid() == 0, reason='root can rename in a read-only folder')
-def test_read_only_folder(user, loaded, qtbot, dialogs):
+def test_read_only_folder(user, loaded, qtbot, dialogs, listed):
     # A file Tag->File can't rename is reported, with the question whether
-    # to go on with the others (a plain warning for the last one), and it
-    # keeps its name, on disk and in the table.
+    # to go on with the others (the last one is only listed), and it keeps
+    # its name, on disk and in the table.
     table, paths = loaded
     folder = paths[0].parent
     names = sorted(os.listdir(folder))
     dialogs.answer('QMessageBox.exec', *[QMessageBox.StandardButton.Yes] * 2)
-    dialogs.answer('QMessageBox.warning', QMessageBox.StandardButton.Ok)
     os.chmod(folder, 0o555)
     try:
         select_all_rows(user, 3)
         set_pattern(user, '%track% - %title%')
         user.press(Key.Key_F, Ctrl)
-        qtbot.waitUntil(lambda: len(dialogs.calls) == 3)
+        qtbot.waitUntil(lambda: len(listed()) == 3)
     finally:
         os.chmod(folder, 0o755)
-    questions = [args[0].text() for name, args, kwargs in dialogs.calls if name == 'QMessageBox.exec']
-    warnings = [args[2] for name, args, kwargs in dialogs.calls if name == 'QMessageBox.warning']
-    assert len(questions) == 2 and len(warnings) == 1
+    questions = [args[0].text() for name, args, kwargs in dialogs.calls]
+    assert [name for name, args, kwargs in dialogs.calls] == ['QMessageBox.exec'] * 2
+    assert len(questions) == 2
     assert all('Permission denied' in m and 'Do you want to continue?' in m for m in questions)
-    assert 'Permission denied' in warnings[0]
+    for (level, text), path in zip(listed(), paths):
+        assert level == 'ERROR'
+        assert text.startswith(f"Couldn't rename {path} to ") and text.endswith(': Permission denied')
     assert sorted(os.listdir(folder)) == names
     assert [audio.filepath for audio in table.model().taginfo] == [str(p) for p in paths]
 
 
 @pytest.mark.skipif(os.geteuid() == 0, reason='root can create folders in a read-only folder')
-def test_folder_that_cannot_be_created(mainwin, make_audio, tmp_path, qtbot, user, dialogs):
+def test_folder_that_cannot_be_created(mainwin, make_audio, tmp_path, qtbot, user, dialogs, listed):
     # function.txt, Tag to filename: "Intermediate directories will be
     # created if they don't exist." When one can't be, the error says which,
     # and nothing is moved.
@@ -138,22 +139,24 @@ def test_folder_that_cannot_be_created(mainwin, make_audio, tmp_path, qtbot, use
     table = load(mainwin, qtbot, user, [path])
     user.click_cell(user.cell(0, 'title'))
     set_pattern(user, '%album%/%title%')
-    dialogs.answer('QMessageBox.warning', QMessageBox.StandardButton.Ok)
     os.chmod(music, 0o555)
     try:
         user.press(Key.Key_F, Ctrl)
-        qtbot.waitUntil(lambda: len(dialogs.calls) == 1)
+        qtbot.waitUntil(lambda: len(listed()) == 1)
     finally:
         os.chmod(music, 0o755)
-    [(name, (parent, title, message), kwargs)] = dialogs.calls
-    assert "Couldn't create intermediate directory: " + str(music / 'Fans like it') in message
+    [(level, text)] = listed()
+    assert level == 'ERROR'
+    assert text.startswith(f"Couldn't rename {path} to ")
+    assert "Couldn't create intermediate directory: " + str(music / 'Fans like it') in text
+    assert dialogs.calls == []
     assert os.listdir(music) == ['unsorted']
     assert os.listdir(path.parent) == ['01.mp3']
     assert table.model().taginfo[0].filepath == str(path)
 
 
 @pytest.mark.skipif(os.geteuid() == 0, reason='root can rename in a read-only folder')
-def test_move_out_of_a_read_only_folder_leaves_no_copy(mainwin, make_audio, tmp_path, qtbot, user, dialogs):
+def test_move_out_of_a_read_only_folder_leaves_no_copy(mainwin, make_audio, tmp_path, qtbot, user, dialogs, listed):
     # The docs are silent; a move that fails must not leave the file in
     # both places. The destination folder is writable, the source's isn't.
     music = tmp_path / 'music'
@@ -161,31 +164,30 @@ def test_move_out_of_a_read_only_folder_leaves_no_copy(mainwin, make_audio, tmp_
     table = load(mainwin, qtbot, user, [path])
     user.click_cell(user.cell(0, 'title'))
     set_pattern(user, '%album%/%title%')
-    dialogs.answer('QMessageBox.warning', QMessageBox.StandardButton.Ok)
     os.chmod(music, 0o555)
     try:
         user.press(Key.Key_F, Ctrl)
-        qtbot.waitUntil(lambda: len(dialogs.calls) == 1)
+        qtbot.waitUntil(lambda: len(listed()) == 1)
     finally:
         os.chmod(music, 0o755)
-    [(name, (parent, title, message), kwargs)] = dialogs.calls
-    assert 'Permission denied' in message
+    [(level, text)] = listed()
+    assert level == 'ERROR'
+    assert text.startswith(f"Couldn't rename {path} to ") and text.endswith('Permission denied')
+    assert dialogs.calls == []
     assert path.exists()
     assert not (tmp_path / 'Fans like it' / 't.mp3').exists()
     assert table.model().taginfo[0].filepath == str(path)
 
 
-def test_tag_to_file_with_a_syntax_error(user, loaded, mainwin, dialogs):
-    # A pattern's syntax error is shown in a warning and no file is renamed.
+def test_tag_to_file_with_a_syntax_error(user, loaded, mainwin, dialogs, qtbot, listed):
+    # A pattern's syntax error is listed as a warning and no file is renamed.
     # Synthetic pattern, missing its closing bracket.
     table, paths = loaded
     user.click_cell(user.cell(0, 'title'))
     set_pattern(user, '$upper(abc')
-    dialogs.answer('QMessageBox.warning', QMessageBox.StandardButton.Ok)
     user.click_toolbar('&Tag->File')
-    assert dialogs.calls == [
-        ('QMessageBox.warning',
-         (mainwin, 'Error', 'SYNTAX ERROR in $upper: No closing bracket found.'), {})]
+    qtbot.waitUntil(lambda: listed() == [('WARNING', 'SYNTAX ERROR in $upper: No closing bracket found.')])
+    assert dialogs.calls == []
     assert all(p.exists() for p in paths)
     assert [audio.filepath for audio in table.model().taginfo] == [str(p) for p in paths]
 

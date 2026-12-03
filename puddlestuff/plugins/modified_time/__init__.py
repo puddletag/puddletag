@@ -1,10 +1,12 @@
+import logging
 import os
 
+from PyQt6.QtCore import QT_TRANSLATE_NOOP
 from PyQt6.QtGui import QAction
-from PyQt6.QtWidgets import QApplication, QMessageBox
+from PyQt6.QtWidgets import QApplication
 
 from .. import status
-from ... import audioinfo
+from ... import audioinfo, messages
 from ...puddleobjects import progress
 from ... import puddletag
 from ...translations import translate
@@ -25,9 +27,7 @@ def init(parent=None):
 
 def add_seconds(parent=None):
     if status['previewmode']:
-        QMessageBox.information(parent, 'puddletag',
-                                QApplication.translate("Previews",
-                                                       'You need to disable preview mode first.'))
+        logging.warning(QT_TRANSLATE_NOOP('Messages', 'You need to disable preview mode first.'))
         return
 
     files = status['selectedfiles']
@@ -40,9 +40,8 @@ def add_seconds(parent=None):
                 os.utime(f.filepath, ns=(stat.st_atime_ns, stat.st_mtime_ns + 2_000_000_000))
             except (IOError, OSError) as e:
                 filename = f[audioinfo.PATH]
-                m = str(QApplication.translate('Defaults',
-                                               "An error occurred while setting the modification time of <b>{}</b>. ({})"
-                                               ).format(filename, e.strerror))
+                m = messages.Text(QT_TRANSLATE_NOOP('Messages', "Couldn't change the modification time of %s: %s"),
+                                  filename, e.strerror, exc_info=e)
                 if row == rows[-1]:
                     yield m, 1
                 else:

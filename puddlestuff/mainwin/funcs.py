@@ -4,7 +4,7 @@ from collections import OrderedDict
 from typing import List, Optional
 
 from PyQt6.QtCore import QByteArray, QMimeData, pyqtSignal, QObject
-from PyQt6.QtWidgets import QApplication
+from PyQt6.QtWidgets import QApplication, QMessageBox
 
 from .. import actiondlg
 from .. import findfunc

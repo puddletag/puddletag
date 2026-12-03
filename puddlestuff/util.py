@@ -9,12 +9,13 @@ from operator import itemgetter
 from xml.sax.saxutils import escape as escape_html
 from mutagen import MutagenError
 
+from PyQt6.QtCore import QT_TRANSLATE_NOOP
 from PyQt6.QtGui import QAction
 
-from . import translations, constants
+from . import messages, translations, constants
 from .audioinfo import (FILETAGS, setmodtime, PATH, FILENAME,
                         EXTENSION, FILENAME_NO_EXT, MockTag, DIRPATH, DIRNAME, READONLY, fn_hash, isempty, encode_fn, decode_fn)
-from .constants import BLANK, SEPARATOR, LOG_FILENAME
+from .constants import BLANK, SEPARATOR
 from .puddleobjects import (issubfolder, safe_name)
 
 translate = translations.translate
@@ -24,42 +25,17 @@ ALBUM = 'album'
 
 
 def rename_error_msg(e, filename):
+    """The messages.Text for a failed rename or write, None for any other
+    error."""
     if isinstance(e, DirRenameError):
-        logging.error('Rename failed: %s', e.strerror, exc_info=e)
-        m = translate('Defaults',
-                      "<p>An error occurred while renaming the directory <b>{}</b> to <i>{}</i>.</p>"
-                      "<p>Reason: <b>{}</b><br />"
-                      "File used: {}</p>"
-                      ).format(e.oldpath, e.newpath, e.strerror, filename)
-        return m
-
+        return messages.Text(QT_TRANSLATE_NOOP('Messages', "Couldn't rename the folder %s to %s: %s"),
+                             e.oldpath, e.newpath, e.strerror, exc_info=e)
     elif isinstance(e, RenameError):
-        logging.error('Rename failed: %s', e.strerror, exc_info=e)
-        m = translate('Defaults',
-                      "<p>An error occurred while renaming the file <b>{}</b> to <i>{}</i>.</p>"
-                      "<p>Reason: <b>{}</b></p>"
-                      ).format(e.oldpath, e.newpath, e.strerror)
-        return m
-    elif isinstance(e, PermissionError):
-        m = translate('Defaults',
-                      "<p>An error occurred while writing to <b>{}</b>.</p>"
-                      "<p>Reason: <b>{}</b>.</p>"
-                      "<p>(<i>See {} for debug info.</i>)</p>"
-                      ).format(filename,
-                               str(e) if e.strerror is None else e.strerror,
-                               LOG_FILENAME,
-                               )
-        return m
+        return messages.Text(QT_TRANSLATE_NOOP('Messages', "Couldn't rename %s to %s: %s"),
+                             e.oldpath, e.newpath, e.strerror, exc_info=e)
     elif isinstance(e, EnvironmentError):
-        m = translate('Defaults',
-                      "<p>An error occurred while writing to <b>{}</b>.</p>"
-                      "<p>Reason: <b>{}</b> ("
-                      "<i>See {} for debug info.</i>)</p>"
-                      ).format(filename,
-                               str(e) if e.strerror is None else e.strerror,
-                               LOG_FILENAME,
-                               )
-        return m
+        return messages.Text(QT_TRANSLATE_NOOP('Messages', "Couldn't write %s: %s"),
+                             filename, str(e) if e.strerror is None else e.strerror, exc_info=e)
 
 
 def rename(oldpath, newpath):
@@ -78,7 +54,6 @@ def rename(oldpath, newpath):
             e.strerror = translate('Errors',
                                    "Couldn't create intermediate directory: {}"
                                    ).format(decode_fn(os.path.dirname(newpath)))
-            logging.exception(e.strerror)
             raise RenameError(e, oldpath, newpath)
     try:
         os.rename(oldpath, newpath)
@@ -342,18 +317,14 @@ def write(audio, tags, save_mtime=True, justrename=False):
     except EnvironmentError as e:
         audio.update(undo)
         audio.preview = preview
-        # A rename error is logged where the user is told of it.
-        if not isinstance(e, RenameError):
-            logging.exception(e)
+        # The caller logs it, with the traceback, where it tells the user.
         raise
-    
+
     except Exception as e:
         audio.update(undo)
         audio.preview = preview
         if isinstance(e, MutagenError) and e.args and isinstance(e.args[0], PermissionError):
-            logging.exception(e)
             raise e.args[0]
-        logging.exception(e)
         raise WriteError(e, audio.filepath) from e
 
     try:
@@ -362,8 +333,8 @@ def write(audio, tags, save_mtime=True, justrename=False):
         else:
             os.utime(audio.dirpath, None)
     except EnvironmentError as ex:
-        logging.error("Could not set modification time for file or directory.")
-        logging.exception(ex)
+        logging.warning(QT_TRANSLATE_NOOP('Messages', "Couldn't keep the modification time of %s"),
+                        audio.filepath, exc_info=True)
     return undo
 
 

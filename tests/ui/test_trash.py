@@ -4,6 +4,7 @@ Trash, the right-click menu and Del. Each move is checked in the table, in
 the folder and in the trash. Synthetic files.
 """
 import json
+import logging
 import os
 import shutil
 from pathlib import Path
@@ -12,7 +13,7 @@ import pytest
 from PyQt6.QtCore import Qt
 from PyQt6.QtWidgets import QApplication, QCheckBox, QMessageBox
 
-from puddlestuff import audioinfo, confirmations, constants
+from puddlestuff import audioinfo, confirmations, constants, steps
 
 pytestmark = pytest.mark.ui
 
@@ -335,15 +336,11 @@ def two_folders(mainwin, make_audio, tmp_path, qtbot, user):
 
 
 def couldnt_trash(path, reason='Permission denied'):
-    return f"I couldn't move <b>{path}</b> to the trash ({reason})"
-
-
-def warnings(dialogs):
-    return [args for name, args, kwargs in dialogs.calls if name == 'QMessageBox.warning']
+    return f"Couldn't move {path} to the trash: {reason}"
 
 
 @pytest.mark.skipif(os.geteuid() == 0, reason='root can trash from a read-only folder')
-def test_file_that_cannot_be_trashed(user, loaded, dialogs):
+def test_file_that_cannot_be_trashed(user, loaded, dialogs, qtbot, listed):
     # Move to Trash: "A file that can't be moved to the trash stays where it
     # is, and puddletag says why." Here the folder's permissions keep it: the
     # user is told why, and the row and the file stay.
@@ -352,19 +349,20 @@ def test_file_that_cannot_be_trashed(user, loaded, dialogs):
     try:
         user.click_cell(user.cell(1, 'title'))
         dialogs.answer('QMessageBox.question', Yes)
-        dialogs.answer('QMessageBox.warning', QMessageBox.StandardButton.Ok)
         user.press(Key.Key_Delete)
-        [args] = warnings(dialogs)
+        qtbot.waitUntil(lambda: listed() == [('ERROR', couldnt_trash(paths[1]))])
     finally:
         os.chmod(paths[1].parent, 0o755)
-    assert args[1:] == ('Error', couldnt_trash(paths[1]))
+    assert 'Answered "move to the trash": Yes' in steps.recent()
+    assert [name for name, args, kwargs in dialogs.calls] == ['QMessageBox.question']
+    assert [m.details().splitlines()[-1].split(':')[0] for m in listed.messages(logging.ERROR)] == ['PermissionError']
     assert all(p.exists() for p in paths)
     assert loaded_paths(table) == [str(p) for p in paths]
     assert not list((TRASH / 'files').glob(paths[1].name + '*'))
 
 
 @pytest.mark.skipif(os.geteuid() == 0, reason='root can trash a read-only file')
-def test_read_only_file_cannot_be_trashed(user, loaded, dialogs):
+def test_read_only_file_cannot_be_trashed(user, loaded, dialogs, qtbot, listed):
     # Move to Trash: "A file that can't be moved to the trash stays where it
     # is, and puddletag says why." Here the file is read-only (synthetic: 0444)
     # in a folder that can be written to.
@@ -372,10 +370,8 @@ def test_read_only_file_cannot_be_trashed(user, loaded, dialogs):
     os.chmod(paths[1], 0o444)
     user.click_cell(user.cell(1, 'title'))
     dialogs.answer('QMessageBox.question', Yes)
-    dialogs.answer('QMessageBox.warning', QMessageBox.StandardButton.Ok)
     user.press(Key.Key_Delete)
-    [args] = warnings(dialogs)
-    assert args[1:] == ('Error', couldnt_trash(paths[1], f'Permission denied: {paths[1]}'))
+    qtbot.waitUntil(lambda: listed() == [('ERROR', couldnt_trash(paths[1], f'Permission denied: {paths[1]}'))])
     assert all(p.exists() for p in paths)
     assert loaded_paths(table) == [str(p) for p in paths]
     assert not list((TRASH / 'files').glob(paths[1].name + '*'))

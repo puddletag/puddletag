@@ -1,12 +1,13 @@
+import logging
 from functools import partial
 
 from mutagen import MutagenError
-from PyQt6.QtCore import QObject
+from PyQt6.QtCore import QObject, QT_TRANSLATE_NOOP
 from PyQt6.QtGui import QAction
-from PyQt6.QtWidgets import QApplication, QMessageBox
+from PyQt6.QtWidgets import QApplication
 
 from .. import connect_shortcut, status
-from ... import audioinfo
+from ... import audioinfo, messages
 from ...constants import FILESSELECTED
 from ...puddleobjects import progress
 from ... import puddletag
@@ -29,9 +30,7 @@ def _save(save):
 
 def to_utf8(parent=None):
     if status['previewmode']:
-        QMessageBox.information(parent, 'puddletag',
-                                QApplication.translate("Previews",
-                                                       'You need to disable preview mode first.'))
+        logging.warning(QT_TRANSLATE_NOOP('Messages', 'You need to disable preview mode first.'))
         return
     files = status['selectedfiles']
     rows = status['selectedrows']
@@ -45,9 +44,8 @@ def to_utf8(parent=None):
                 yield None
             except (IOError, OSError) as e:
                 filename = f[audioinfo.PATH]
-                m = str(QApplication.translate('Defaults',
-                                               "An error occurred while converting <b>{}</b>. ({})"
-                                               ).format(filename, e.strerror))
+                m = messages.Text(QT_TRANSLATE_NOOP('Messages', "Couldn't convert %s: %s"),
+                                  filename, e.strerror, exc_info=e)
                 if row == rows[-1]:
                     yield m, 1
                 else:
@@ -60,9 +58,7 @@ def to_utf8(parent=None):
 
 def update_to_24(parent=None):
     if status['previewmode']:
-        QMessageBox.information(parent, 'puddletag',
-                                QApplication.translate("Previews",
-                                                       'You need to disable preview mode first.'))
+        logging.warning(QT_TRANSLATE_NOOP('Messages', 'You need to disable preview mode first.'))
         return
     files = status['selectedfiles']
     rows = status['selectedrows']
@@ -76,9 +72,8 @@ def update_to_24(parent=None):
                 yield None
             except (IOError, OSError) as e:
                 filename = f[audioinfo.PATH]
-                m = str(QApplication.translate('Defaults',
-                                               "An error occurred while updating <b>{}</b>. ({})"
-                                               ).format(filename, e.strerror))
+                m = messages.Text(QT_TRANSLATE_NOOP('Messages', "Couldn't convert %s: %s"),
+                                  filename, e.strerror, exc_info=e)
                 if row == rows[-1]:
                     yield m, 1
                 else:

@@ -7,7 +7,6 @@ import os
 
 import pytest
 from PyQt6.QtCore import Qt
-from PyQt6.QtWidgets import QMessageBox
 
 from puddlestuff import audioinfo
 
@@ -180,17 +179,15 @@ def test_filename_no_ext_written_by_format(user, nested, qtbot):
     assert in_file(renamed, 'title') == ['Song']
 
 
-def test_format_with_a_syntax_error(user, loaded, mainwin, dialogs):
-    # Tag->File shows a pattern's syntax error in a warning and changes
+def test_format_with_a_syntax_error(user, loaded, mainwin, dialogs, qtbot, listed):
+    # Tag->File lists a pattern's syntax error as a warning and changes
     # nothing; Format does the same. Synthetic pattern, missing its closing
     # bracket.
     table, paths = loaded
     user.click_cell(user.cell(0, 'title'))
     set_pattern(user, '$upper(abc')
-    dialogs.answer('QMessageBox.warning', QMessageBox.StandardButton.Ok)
     user.click_toolbar('&Format')
-    assert dialogs.calls == [
-        ('QMessageBox.warning',
-         (mainwin, 'Error', 'SYNTAX ERROR in $upper: No closing bracket found.'), {})]
+    qtbot.waitUntil(lambda: listed() == [('WARNING', 'SYNTAX ERROR in $upper: No closing bracket found.')])
+    assert dialogs.calls == []
     assert in_file(paths[0], 'title') == ['Title 1']
     assert [audio['title'] for audio in table.model().taginfo] == [[f'Title {i}'] for i in (1, 2, 3)]

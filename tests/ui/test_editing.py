@@ -11,7 +11,7 @@ import mutagen.id3
 import pytest
 from mutagen.id3 import CHAP, CTOC, CTOCFlags, PRIV, TIT2
 from PyQt6.QtCore import Qt
-from PyQt6.QtWidgets import QAbstractItemView, QApplication, QMessageBox
+from PyQt6.QtWidgets import QAbstractItemView, QApplication
 
 from puddlestuff import audioinfo
 from puddlestuff.util import RenameError
@@ -423,37 +423,32 @@ def test_filename_no_ext_of_a_file_without_extension(user, loaded, qtbot):
     assert table.model().taginfo[0].filepath == str(paths[0].with_name('X'))
 
 
-def test_several_files_one_name(user, loaded, qtbot, dialogs):
+def test_several_files_one_name(user, loaded, qtbot, dialogs, listed):
     # The docs don't say; this is what puddletag does: the first file is
-    # renamed, the second, the last, can't be (the name is taken) and gets
-    # a plain warning, and nothing is overwritten.
+    # renamed, the second, the last, can't be (the name is taken) and is
+    # listed as an error, and nothing is overwritten.
     table, paths = loaded
     user.click_cell(user.cell(0, '__filename'))
     user.click_cell(user.cell(1, '__filename'), Shift)
-    dialogs.answer('QMessageBox.warning', QMessageBox.StandardButton.Ok)
     user.press(Key.Key_F2)
     user.type('Same')  # F2 selects the name up to .mp3 (#293)
     user.press(Key.Key_Return)
-    qtbot.waitUntil(lambda: len(dialogs.calls) == 1)
-    [(name, (parent, title, message), kwargs)] = dialogs.calls
-    assert name == 'QMessageBox.warning'
-    assert 'File exists' in message and '02.mp3' in message
+    same = paths[0].with_name('Same.mp3')
+    qtbot.waitUntil(lambda: listed() == [('ERROR', f"Couldn't rename {paths[1]} to {same}: File exists")])
+    assert dialogs.calls == []
     assert sorted(os.listdir(paths[0].parent)) == ['02.mp3', '03.mp3', 'Same.mp3']
     assert in_file(paths[0].with_name('Same.mp3')) == {'artist': ['Artist 1'], 'title': ['Title 1']}
     assert in_file(paths[1]) == {'artist': ['Artist 2'], 'title': ['Title 2']}
     assert [os.path.basename(a.filepath) for a in table.model().taginfo] == ['Same.mp3', '02.mp3', '03.mp3']
 
 
-def test_rename_error_restores_the_cursor(user, loaded, qtbot, dialogs):
-    # A name another file has shows "File exists", and the cursor is back
+def test_rename_error_restores_the_cursor(user, loaded, qtbot, listed):
+    # A name another file has lists "File exists", and the cursor is back
     # to normal after it. Before, the wait cursor stayed for good (#1074).
     table, paths = loaded
-    dialogs.answer('QMessageBox.warning', QMessageBox.StandardButton.Ok)
     edit(user, user.cell(0, '__filename'), '02.mp3')
     user.press(Key.Key_Return)
-    qtbot.waitUntil(lambda: len(dialogs.calls) == 1)
-    [(name, (parent, title, message), kwargs)] = dialogs.calls
-    assert 'File exists' in message
+    qtbot.waitUntil(lambda: listed() == [('ERROR', f"Couldn't rename {paths[0]} to {paths[1]}: File exists")])
     assert QApplication.overrideCursor() is None
     assert sorted(os.listdir(paths[0].parent)) == ['01.mp3', '02.mp3', '03.mp3']
     assert in_file(paths[0]) == {'artist': ['Artist 1'], 'title': ['Title 1']}
@@ -478,17 +473,15 @@ def test_case_only_rename(mainwin, make_audio, tmp_path, qtbot, user, monkeypatc
     assert in_file(music / 'fileNAME.mp3') == {'title': ['Title']}
 
 
-def test_rename_onto_another_name_of_the_same_file(user, loaded, qtbot, dialogs):
+def test_rename_onto_another_name_of_the_same_file(user, loaded, qtbot, listed):
     # A name that is another name of the file (a hard link, synthetic) is
     # taken, not a case change: it says "File exists" and nothing moves.
     table, paths = loaded
-    os.link(paths[0], paths[0].with_name('linked.mp3'))
-    dialogs.answer('QMessageBox.warning', QMessageBox.StandardButton.Ok)
+    linked = paths[0].with_name('linked.mp3')
+    os.link(paths[0], linked)
     edit(user, user.cell(0, '__filename'), 'linked.mp3')
     user.press(Key.Key_Return)
-    qtbot.waitUntil(lambda: len(dialogs.calls) == 1)
-    [(name, (parent, title, message), kwargs)] = dialogs.calls
-    assert 'File exists' in message
+    qtbot.waitUntil(lambda: listed() == [('ERROR', f"Couldn't rename {paths[0]} to {linked}: File exists")])
     assert sorted(os.listdir(paths[0].parent)) == ['01.mp3', '02.mp3', '03.mp3', 'linked.mp3']
     assert table.model().taginfo[0].filepath == str(paths[0])
 
@@ -536,39 +529,39 @@ def test_edit_keeps_frames_puddletag_does_not_list(mainwin, make_audio, tmp_path
     assert in_table(table) == [{'artist': ['Artist 1'], 'title': ['New']}]
 
 
-def test_rename_error_is_logged(user, loaded, qtbot, dialogs, caplog, capfd):
-    # A rename that fails is written to puddletag's log with its traceback,
-    # as a failed write is (the maintainer's decision; the docs are silent).
+def test_rename_error_is_logged(user, loaded, qtbot, listed, caplog, capfd):
+    # A rename that fails is listed with its traceback as the details, as
+    # a failed write is (the maintainer's decision; the docs are silent).
     table, paths = loaded
-    dialogs.answer('QMessageBox.warning', QMessageBox.StandardButton.Ok)
     edit(user, user.cell(0, '__filename'), '02.mp3')
     user.press(Key.Key_Return)
-    qtbot.waitUntil(lambda: len(dialogs.calls) == 1)
+    qtbot.waitUntil(lambda: listed() == [('ERROR', f"Couldn't rename {paths[0]} to {paths[1]}: File exists")])
     [record] = [r for r in caplog.records if r.levelno >= logging.ERROR]
     assert isinstance(record.exc_info[1], RenameError)
     assert record.exc_info[1].strerror == 'File exists'
+    [message] = listed.messages(logging.ERROR)
+    assert 'RenameError' in message.details()
     assert 'NoneType: None' not in capfd.readouterr().err
 
 
-def test_write_error_is_logged_once(user, loaded, qtbot, dialogs, caplog, capfd):
-    # The message for a file that can't be written says "See ... for debug
-    # info": the log holds that error once, with nothing empty on stderr.
+def test_write_error_is_logged_once(user, loaded, qtbot, listed, caplog, capfd):
+    # A file that can't be written is listed once, with its traceback and
+    # nothing empty on stderr.
     table, paths = loaded
     os.chmod(paths[2], 0o444)  # blocks writes for the CI user, not for root
-    dialogs.answer('QMessageBox.warning', QMessageBox.StandardButton.Ok)
     edit(user, user.cell(2, 'title'), 'New')
     user.press(Key.Key_Return)
-    qtbot.waitUntil(lambda: len(dialogs.calls) == 1)
-    [(name, (parent, title, message), kwargs)] = dialogs.calls
-    assert 'puddletag.log for debug info' in message
+    qtbot.waitUntil(lambda: listed() == [('ERROR', f"Couldn't write {paths[2]}: Permission denied")])
     [record] = [r for r in caplog.records if r.levelno >= logging.ERROR]
     assert 'Permission denied' in record.getMessage()
+    [message] = listed.messages(logging.ERROR)
+    assert 'PermissionError' in message.details()
     assert 'NoneType: None' not in capfd.readouterr().err
 
 
-def test_os_error_on_write_is_logged(user, loaded, qtbot, dialogs, caplog, monkeypatch):
-    # The message for a file that can't be written says "See ... for debug
-    # info", so the log holds that error. Synthetic: a disk that is full.
+def test_os_error_on_write_is_logged(user, loaded, qtbot, listed, caplog, monkeypatch):
+    # A file that can't be written is listed with the error behind it.
+    # Synthetic: a disk that is full.
     table, paths = loaded
     full = OSError(errno.ENOSPC, 'No space left on device')
 
@@ -576,12 +569,10 @@ def test_os_error_on_write_is_logged(user, loaded, qtbot, dialogs, caplog, monke
         raise full
 
     monkeypatch.setattr(audioinfo.id3.Tag, 'save', save)
-    dialogs.answer('QMessageBox.warning', QMessageBox.StandardButton.Ok)
     edit(user, user.cell(2, 'title'), 'New')
     user.press(Key.Key_Return)
-    qtbot.waitUntil(lambda: len(dialogs.calls) == 1)
-    [(name, (parent, title, message), kwargs)] = dialogs.calls
-    assert 'puddletag.log for debug info' in message
-    assert 'No space left on device' in message
+    qtbot.waitUntil(lambda: listed() == [('ERROR', f"Couldn't write {paths[2]}: No space left on device")])
     [record] = [r for r in caplog.records if r.levelno >= logging.ERROR]
     assert record.exc_info[1] is full
+    [message] = listed.messages(logging.ERROR)
+    assert 'OSError' in message.details()

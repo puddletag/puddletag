@@ -13,13 +13,13 @@ from mutagen import MutagenError
 from send2trash import send2trash
 
 from PyQt6.QtCore import QAbstractTableModel, QEvent, QItemSelection, QItemSelectionModel, \
-    QMetaObject, QMimeData, QModelIndex, QPoint, QUrl, Qt, pyqtSignal, pyqtSlot, Q_ARG, QT_TRANSLATE_NOOP
+    QMetaObject, QMimeData, QModelIndex, QPoint, QT_TRANSLATE_NOOP, QUrl, Qt, pyqtSignal, pyqtSlot, Q_ARG
 from PyQt6.QtGui import QColor, QFont, QDrag, QPalette, QStandardItemModel
 from PyQt6.QtWidgets import QAbstractItemDelegate, QAbstractItemView, QApplication, QDialog, QGridLayout, QGroupBox, \
     QHBoxLayout, QHeaderView, QLabel, QLineEdit, QMenu, QMessageBox, QPushButton, QStyledItemDelegate, QTableView, \
     QVBoxLayout
 
-from . import audioinfo
+from . import audioinfo, messages
 from .audioinfo import (PATH, FILENAME, DIRPATH, FILETAGS, READONLY, INFOTAGS, DIRNAME,
                         EXTENSION, FILENAME_NO_EXT, PARENT_DIR, CaselessDict, encode_fn, decode_fn, get_filename_tags)
 from .puddleobjects import (partial, natural_sort_key, gettag,
@@ -130,7 +130,9 @@ def has_previews(tags=None, parent=None, msg=None):
     if previews and confirmations.should_show('preview_mode'):
         ret = QMessageBox.question(parent, 'puddletag', msg)
         if ret != QMessageBox.StandardButton.Yes:
+            steps.record('Answered "unwritten previews": No')
             return True
+        steps.record('Answered "unwritten previews": Yes')
     return False
 
 
@@ -448,7 +450,7 @@ class TagModel(QAbstractTableModel):
     previewModeChanged = pyqtSignal(bool, name='previewModeChanged')
     dirsmoved = pyqtSignal(list, name='dirsmoved')
     libfilesedited = pyqtSignal(list, name='libfilesedited')
-    setDataError = pyqtSignal(str, name='setDataError')
+    setDataError = pyqtSignal(object, name='setDataError')
     enableUndo = pyqtSignal(bool, name='enableUndo')
 
     def __init__(self, headerdata):
@@ -1291,7 +1293,7 @@ class TagTable(QTableView):
     libfilesedited = pyqtSignal(list, name='libfilesedited')
     previewModeChanged = pyqtSignal(bool, name='previewModeChanged')
     onetomany = pyqtSignal(dict, name='onetomany')
-    setDataError = pyqtSignal(str, name='setDataError')
+    setDataError = pyqtSignal(object, name='setDataError')
     dirsmoved = pyqtSignal(list, name='dirsmoved')
     itemSelectionChanged = pyqtSignal(name='itemSelectionChanged')
 
@@ -1516,8 +1518,7 @@ class TagTable(QTableView):
 
     def removeTags(self):
         if self.model().previewMode:
-            QMessageBox.information(self, 'puddletag',
-                                    translate("Table", 'Disable Preview Mode first to enable tag deletion.'))
+            logging.warning(QT_TRANSLATE_NOOP('Messages', 'Disable Preview Mode first to enable tag deletion.'))
             return
         deltag = self.model().deleteTag
 
@@ -1538,17 +1539,16 @@ class TagTable(QTableView):
                     removed.append(row)
                     yield None
                 except (OSError, IOError) as e:
-                    msg = translate('Table',
-                                    "An error occurred while deleting the tag of {}: <b>{}</b>"
-                                    ).format(e.filename, e.strerror)
+                    msg = messages.Text(QT_TRANSLATE_NOOP('Messages', "Couldn't remove the tag of %s: %s"),
+                                        e.filename, e.strerror, exc_info=e)
                     yield msg, count
                 except NotImplementedError as e:
                     f = self.model().taginfo[row]
                     filename = f[PATH]
                     ext = f[EXTENSION]
-                    yield translate("Table", "There was an error deleting the "
-                                             "tag of {}: <b>Tag deletion isn't supported "
-                                             "for {} files.</b>").format(filename, ext), count
+                    yield messages.Text(QT_TRANSLATE_NOOP(
+                        'Messages', "Can't remove the tag of %s: tag removal isn't supported for %s files"),
+                        filename, ext, level=logging.WARNING), count
 
         def fin():
             self.selectionChanged()
@@ -1590,6 +1590,8 @@ class TagTable(QTableView):
         if confirmations.should_show('trash_files'):
             result = QMessageBox.question(self, "puddletag",
                                           translate("Table", "Are you sure you want to move the selected files to the trash?"))
+            steps.record('Answered "move to the trash": '
+                         + ('Yes' if result == QMessageBox.StandardButton.Yes else 'No'))
         else:
             result = QMessageBox.StandardButton.Yes
         if result != QMessageBox.StandardButton.Yes:
@@ -1618,8 +1620,8 @@ class TagTable(QTableView):
                     temprows = [z - 1 for z in temprows]
                     yield None
                 except (OSError, IOError) as detail:
-                    msg = translate("Table", "I couldn't move <b>{}</b> to the trash ({})").format(
-                        filename, detail.strerror or str(detail))
+                    msg = messages.Text(QT_TRANSLATE_NOOP('Messages', "Couldn't move %s to the trash: %s"),
+                                        filename, detail.strerror or str(detail), exc_info=detail)
                     if i == len(selectedRows) - 1:
                         yield msg, 1
                     else:
@@ -2233,10 +2235,11 @@ class TagTable(QTableView):
 
         def on_error(error, audio, last):
             nonlocal yes_to_all
+            text = rename_error_msg(error, audio.filepath)
             if yes_to_all:
+                messages.log_text(text)
                 return True
-            ret = errormsg(self.parentWidget(), rename_error_msg(error, audio.filepath),
-                           1 if last else 2)
+            ret = errormsg(self.parentWidget(), text, 1 if last else 2)
             yes_to_all = bool(ret)
             return ret
 

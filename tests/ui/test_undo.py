@@ -298,23 +298,20 @@ def writable(*paths):
 
 
 def asked(dialogs):
-    """The write-error messages shown, as (kind, text)."""
-    return [(name, args[2] if name == 'QMessageBox.warning' else args[0].text())
-            for name, args, kwargs in dialogs.calls]
+    """The questions shown about a write error, as (kind, text); every
+    other dialog would be listed too."""
+    return [(name, args[0].text()) for name, args, kwargs in dialogs.calls]
 
 
 @pytest.mark.skipif(os.geteuid() == 0, reason='root can write a read-only file')
-def test_undo_of_a_read_only_file_says_why_and_stays_on(user, loaded, qtbot, dialogs):
+def test_undo_of_a_read_only_file_says_why_and_stays_on(user, loaded, qtbot, dialogs, listed):
     # "puddletag says so as it does for any write" and "Undo stays available".
     table, paths = loaded
     edit(user, qtbot, 0, 'New', paths[0])
     read_only(paths[0])
-    dialogs.answer('QMessageBox.warning', QMessageBox.StandardButton.Ok)
     user.press(Key.Key_Z, Ctrl)
-    [(kind, text)] = asked(dialogs)
-    assert kind == 'QMessageBox.warning'
-    assert str(paths[0]) in text
-    assert 'Permission denied' in text
+    qtbot.waitUntil(lambda: listed() == [('ERROR', f"Couldn't write {paths[0]}: Permission denied")])
+    assert asked(dialogs) == []
     assert in_file(paths[0])['title'] == ['New']
     assert titles(table)[str(paths[0])] == ['New']
     assert user.action('&Undo').isEnabled()
@@ -368,7 +365,7 @@ def test_no_stops_the_undo(user, loaded, qtbot, dialogs):
 
 
 @pytest.mark.skipif(os.geteuid() == 0, reason='root can write a read-only file')
-def test_yes_to_all_stops_asking(user, loaded, qtbot, dialogs):
+def test_yes_to_all_stops_asking(user, loaded, qtbot, dialogs, listed):
     # "says so as it does for any write": Yes to All doesn't ask again.
     table, paths = loaded
     edit_all(user, qtbot, 'Same', paths)
@@ -377,6 +374,9 @@ def test_yes_to_all_stops_asking(user, loaded, qtbot, dialogs):
     user.press(Key.Key_Z, Ctrl)
     [(kind, text)] = asked(dialogs)
     assert str(paths[0]) in text
+    # Every file that failed is listed, not only the one asked about.
+    qtbot.waitUntil(lambda: sorted(listed()) == sorted(
+        ('ERROR', f"Couldn't write {p}: Permission denied") for p in paths[:2]))
     assert [in_file(p)['title'] for p in paths] == [['Same'], ['Same'], ['Title 3']]
     assert [titles(table)[str(p)] for p in paths] == [['Same'], ['Same'], ['Title 3']]
     assert user.action('&Undo').isEnabled()
@@ -388,17 +388,15 @@ def test_yes_to_all_stops_asking(user, loaded, qtbot, dialogs):
 
 
 @pytest.mark.skipif(os.geteuid() == 0, reason='root can write a read-only file')
-def test_last_file_failing_is_a_warning(user, loaded, qtbot, dialogs):
-    # "says so as it does for any write": the last file gets a warning, not
-    # a question.
+def test_last_file_failing_is_a_warning(user, loaded, qtbot, dialogs, listed):
+    # "says so as it does for any write": the last file is listed, with no
+    # question.
     table, paths = loaded
     edit_all(user, qtbot, 'Same', paths)
     read_only(paths[2])
-    dialogs.answer('QMessageBox.warning', QMessageBox.StandardButton.Ok)
     user.press(Key.Key_Z, Ctrl)
-    [(kind, text)] = asked(dialogs)
-    assert kind == 'QMessageBox.warning'
-    assert str(paths[2]) in text
+    qtbot.waitUntil(lambda: listed() == [('ERROR', f"Couldn't write {paths[2]}: Permission denied")])
+    assert asked(dialogs) == []
     assert [in_file(p)['title'] for p in paths] == [['Title 1'], ['Title 2'], ['Same']]
     assert [titles(table)[str(p)] for p in paths] == [['Title 1'], ['Title 2'], ['Same']]
     assert user.action('&Undo').isEnabled()

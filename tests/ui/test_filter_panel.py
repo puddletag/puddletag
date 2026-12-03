@@ -530,25 +530,22 @@ def test_write_previews_with_hidden_files_undone_at_once(mainwin, loaded, qtbot,
 
 
 @pytest.mark.skipif(os.geteuid() == 0, reason='root can write a read-only file')
-def test_write_previews_keeps_a_hidden_preview_it_cannot_write(mainwin, loaded, dialogs, qtbot, user):
+def test_write_previews_keeps_a_hidden_preview_it_cannot_write(mainwin, loaded, dialogs, qtbot, user, listed):
     # menus.txt: "If preview mode has been enabled and some changes were
     # made, they'll get written to the files, and Preview Mode is disabled."
     # The docs are silent on a file that can't be written: its change stays
     # previewed, as it does for a shown file, and, being the last file
-    # written, it gets a plain warning, as any last file that can't be
-    # written does.
+    # written, it is listed without a question, as any last file that can't
+    # be written is.
     table, paths = loaded
     preview_titles(qtbot, user, table, 0, 2)
     enter_filter(user, mainwin, 'Maffin')
     table.setFocus()
     os.chmod(paths[1], 0o444)
-    dialogs.answer('QMessageBox.warning', QMessageBox.StandardButton.Ok)
     user.press(Key.Key_W, Ctrl)
     qtbot.waitUntil(lambda: in_file(paths[2])['title'] == ['New'])
-    qtbot.waitUntil(lambda: any(name == 'QMessageBox.warning' for name, *_ in dialogs.calls))
-    [args] = [args for name, args, kwargs in dialogs.calls if name == 'QMessageBox.warning']
-    assert str(paths[1]) in args[2]
-    assert not any(name == 'QMessageBox.exec' for name, *_ in dialogs.calls)
+    qtbot.waitUntil(lambda: listed() == [('ERROR', f"Couldn't write {paths[1]}: Permission denied")])
+    assert dialogs.calls == []
     user.activate()
     assert table.model().previewMode
     assert in_file(paths[1])['title'] == ['Angel']

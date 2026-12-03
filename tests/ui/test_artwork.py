@@ -431,7 +431,7 @@ def test_save_cover_to_file(load, mainwin, user, qtbot, dialogs, tmp_path):
     assert out.read_bytes() == data
 
 
-def test_oversized_flac_cover_is_reported(load, mainwin, user, qtbot, dialogs, tmp_path):
+def test_oversized_flac_cover_is_reported(load, mainwin, user, qtbot, dialogs, listed, tmp_path):
     # Issue #937: "Puddletag should recognize that the file is too big,
     # stop the process and inform the user about it". Synthetic: a PNG
     # followed by zero bytes, over the 16 MiB a FLAC metadata block holds.
@@ -442,14 +442,14 @@ def test_oversized_flac_cover_is_reported(load, mainwin, user, qtbot, dialogs, t
     select(user, 1)
     dialogs.answer('QFileDialog.getOpenFileName', (str(big), ''))
     right_click(user, pic, '&Add cover')
-    dialogs.answer('QMessageBox.warning', QMessageBox.StandardButton.Ok)
     user.activate()
     user.click_menu('&Save')
-    qtbot.waitUntil(lambda: any(call[0] == 'QMessageBox.warning' for call in dialogs.calls))
+    qtbot.waitUntil(lambda: len(listed()) == 1)
 
-    [call] = [call for call in dialogs.calls if call[0] == 'QMessageBox.warning']
-    assert str(path) in call[1][2]
-    assert 'block is too long to write' in call[1][2]
+    [(level, text)] = listed()
+    assert level == 'ERROR'
+    assert text.startswith(f"Couldn't write {path}: ")
+    assert 'block is too long to write' in text
     assert stored(path) == []
     assert mainwin._table.model().taginfo[0].images == []
     assert mainwin.isVisible()

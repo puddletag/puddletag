@@ -72,12 +72,13 @@ def unchanged(model, paths):
 # aborted the app when written to several files (an exception nothing
 # caught, in the write thread).
 
-def test_one_file(mainwin, loaded, dialogs):
+def test_one_file(mainwin, loaded, listed, qtbot):
     model, paths = loaded
-    dialogs.answer('QMessageBox.warning', QMessageBox.StandardButton.Ok)
     mainwin.writeTags(iter([{'título': ['x']}]), [0])
-    [(name, (parent, title, message), kwargs)] = dialogs.calls
-    assert 'título' in message and 'VorbisComment' in message
+    qtbot.waitUntil(lambda: len(listed()) == 1)
+    [(level, text)] = listed()
+    assert level == 'ERROR'
+    assert text.startswith(f"Couldn't write {paths[0]}: ") and 'título' in text and 'VorbisComment' in text
     assert unchanged(model, paths)
 
 
@@ -117,17 +118,17 @@ def damage(path):
     path.write_bytes(b'not a FLAC file any more')
 
 
-def test_unexpected_error_one_file(user, loaded, dialogs, qtbot):
+def test_unexpected_error_one_file(user, loaded, listed, qtbot):
     model, paths = loaded
     damage(paths[0])
     user.activate()
-    dialogs.answer('QMessageBox.warning', QMessageBox.StandardButton.Ok)
     user.double_click_cell(user.cell(0, 'title'))
     user.type('New')
     user.press(Qt.Key.Key_Return)
-    qtbot.waitUntil(lambda: len(dialogs.calls) == 1)
-    [(name, (parent, title, message), kwargs)] = dialogs.calls
-    assert '01.flac' in message
+    qtbot.waitUntil(lambda: len(listed()) == 1)
+    [(level, text)] = listed()
+    assert level == 'ERROR'
+    assert text.startswith(f"Couldn't write {paths[0]}: ")
     assert model.taginfo[0]['title'] == ['One']
     assert not user.action('&Undo').isEnabled()
     assert QApplication.overrideCursor() is None
@@ -184,37 +185,31 @@ def test_yes_to_all_asks_once(three, user, qtbot, dialogs):
 
 
 @pytest.mark.skipif(os.geteuid() == 0, reason='root can write a read-only file')
-def test_the_last_file_gets_a_plain_warning(three, user, qtbot, dialogs):
+def test_the_last_file_gets_a_plain_warning(three, user, qtbot, dialogs, listed):
     # Undo: "If a file can't be written, puddletag says so as it does for
     # any write and goes on with the other files"; nothing is left to go on
-    # with after the last file, so it gets a plain warning, as Undo's does.
+    # with after the last file, so no question is asked, as Undo's.
     model, paths = three
     os.chmod(paths[2], 0o444)
-    dialogs.answer('QMessageBox.warning', QMessageBox.StandardButton.Ok)
     title_all(user)
-    qtbot.waitUntil(lambda: len(dialogs.calls) == 1)
+    qtbot.waitUntil(lambda: listed() == [('ERROR', f"Couldn't write {paths[2]}: Permission denied")])
     user.activate()
-    assert questions(dialogs) == []
-    [(name, args, kwargs)] = dialogs.calls
-    assert name == 'QMessageBox.warning' and str(paths[2]) in args[2]
+    assert dialogs.calls == []
     assert titles_in_files(paths) == [['New'], ['New'], ['Three']]
 
 
 @pytest.mark.skipif(os.geteuid() == 0, reason='root can write a read-only file')
-def test_one_read_only_file(user, loaded, dialogs, qtbot):
+def test_one_read_only_file(user, loaded, listed, qtbot):
     # menus.txt: "If a file can't be written, puddletag says so as it does
     # for any write". Report: #448 (saving hung on files without write
     # rights).
     model, paths = loaded
     os.chmod(paths[0], 0o444)
     user.activate()
-    dialogs.answer('QMessageBox.warning', QMessageBox.StandardButton.Ok)
     user.double_click_cell(user.cell(0, 'title'))
     user.type('New')
     user.press(Qt.Key.Key_Return)
-    qtbot.waitUntil(lambda: len(dialogs.calls) == 1)
-    [(name, (parent, title, message), kwargs)] = dialogs.calls
-    assert 'Permission denied' in message and str(paths[0]) in message
+    qtbot.waitUntil(lambda: listed() == [('ERROR', f"Couldn't write {paths[0]}: Permission denied")])
     assert unchanged(model, paths)
     assert not user.action('&Undo').isEnabled()
     assert QApplication.overrideCursor() is None

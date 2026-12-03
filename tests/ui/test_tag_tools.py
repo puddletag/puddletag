@@ -20,7 +20,6 @@ pytestmark = pytest.mark.ui
 
 Ctrl = Qt.KeyboardModifier.ControlModifier
 Key = Qt.Key
-Ok = QMessageBox.StandardButton.Ok
 Shift = Qt.KeyboardModifier.ShiftModifier
 Yes = QMessageBox.StandardButton.Yes
 
@@ -110,7 +109,7 @@ MENU = {
 
 
 def writing_error(path, reason='Permission denied'):
-    return f'An error occurred while writing to <b>{path}</b>. ({reason})'
+    return f"Couldn't write {path}: {reason}"
 
 
 def in_file(path):
@@ -142,7 +141,7 @@ def load(mainwin, user, qtbot, folder, count):
     ('mp3', 'remove_id3v1'),
     ('mp3', 'remove_id3v2'),
 ])
-def test_tag_tool_on_a_read_only_file(mainwin, user, make_audio, qtbot, dialogs, kind, tool):
+def test_tag_tool_on_a_read_only_file(mainwin, user, make_audio, qtbot, dialogs, listed, kind, tool):
     # Tag Tools: "Deleting 'official' tags can be undone"; Undo: "When
     # there's nothing left to undo, Undo is greyed out." Synthetic file,
     # read-only (0444): it stays as it is, the user is told why, and there
@@ -151,35 +150,32 @@ def test_tag_tool_on_a_read_only_file(mainwin, user, make_audio, qtbot, dialogs,
     before = in_file(path)
     os.chmod(path, 0o444)
     load(mainwin, user, qtbot, path.parent, 1)
-    dialogs.answer('QMessageBox.warning', Ok)
     user.click_menu(MENU[tool])
     user.activate()
-    [args] = calls(dialogs, 'QMessageBox.warning')
-    assert args[1:] == ('Error', writing_error(path))
+    qtbot.waitUntil(lambda: listed() == [('ERROR', writing_error(path))])
+    assert dialogs.calls == []
     assert in_file(path) == before
     assert not user.action('&Undo').isEnabled()
 
 
 @pytest.mark.skipif(os.geteuid() == 0, reason='root can write a read-only file')
-def test_tag_tool_on_read_only_files(mainwin, user, make_audio, qtbot, dialogs, tmp_path):
+def test_tag_tool_on_read_only_files(mainwin, user, make_audio, qtbot, dialogs, listed, tmp_path):
     # Tag Tools: "Deleting 'official' tags can be undone"; Undo: "When
     # there's nothing left to undo, Undo is greyed out." Synthetic files,
     # both read-only (0444): as Move to Trash does, the first failing file
-    # asks whether to go on, the last gets a plain warning, and there is
-    # nothing to undo.
+    # asks whether to go on, the last is listed without a question, and
+    # there is nothing to undo.
     paths = [make_audio(name, tmp_path, title='Title', artist='Artist') for name in ('01.mp3', '02.mp3')]
     before = [in_file(path) for path in paths]
     for path in paths:
         os.chmod(path, 0o444)
     load(mainwin, user, qtbot, tmp_path, 2)
     dialogs.answer('QMessageBox.exec', Yes)
-    dialogs.answer('QMessageBox.warning', Ok)
     user.click_menu(MENU['remove_id3'])
     user.activate()
-    assert [args[0].text() for args in calls(dialogs, 'QMessageBox.exec')] == [
-        writing_error(paths[0]) + '<br /> Do you want to continue?']
-    assert [args[1:] for args in calls(dialogs, 'QMessageBox.warning')] == [
-        ('Error', writing_error(paths[1]))]
+    qtbot.waitUntil(lambda: listed() == [('ERROR', writing_error(paths[0])), ('ERROR', writing_error(paths[1]))])
+    assert [(name, args[0].text()) for name, args, kwargs in dialogs.calls] == [
+        ('QMessageBox.exec', writing_error(paths[0]) + '<br /> Do you want to continue?')]
     assert [in_file(path) for path in paths] == before
     assert not user.action('&Undo').isEnabled()
 

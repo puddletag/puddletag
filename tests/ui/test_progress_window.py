@@ -10,13 +10,15 @@ from PyQt6 import sip
 from PyQt6.QtCore import Qt
 from PyQt6.QtWidgets import QApplication, QLineEdit, QMessageBox, QPushButton, QVBoxLayout, QWidget
 
+from puddlestuff import messages, steps
 from puddlestuff.puddleobjects import ProgressWin, progress
 
 pytestmark = pytest.mark.ui
 
 LEFT = Qt.MouseButton.LeftButton
-Ok = QMessageBox.StandardButton.Ok
+No = QMessageBox.StandardButton.No
 Yes = QMessageBox.StandardButton.Yes
+YesToAll = QMessageBox.StandardButton.YesToAll
 
 
 @pytest.fixture
@@ -36,17 +38,17 @@ def cancel_button(win):
     return button
 
 
-def test_one_file_that_fails_gets_a_plain_warning(parent, dialogs):
-    # Synthetic: a command on one file that fails.
+def test_one_file_that_fails_gets_a_plain_warning(parent, dialogs, listed):
+    # Synthetic: a command on one file that fails; a plugin's message, a
+    # plain str, is listed as a warning as it is.
     done = []
 
     def func():
         yield 'Failed <b>01.mp3</b>', 1
 
-    dialogs.answer('QMessageBox.warning', Ok)
     progress(func, 'Writing ', 1, lambda: done.append(True))(parent)
-    assert [(name, args[1:]) for name, args, kwargs in dialogs.calls] == [
-        ('QMessageBox.warning', ('Error', 'Failed <b>01.mp3</b>'))]
+    assert listed() == [('WARNING', 'Failed <b>01.mp3</b>')]
+    assert dialogs.calls == []
     assert done == [True]
     assert windows(parent) == []
 
@@ -179,26 +181,25 @@ def test_no_cancel_button(parent):
     assert not cancel_button(win).isVisible()
 
 
-def test_last_file_that_fails_gets_a_plain_warning(parent, qtbot, dialogs):
+def test_last_file_that_fails_gets_a_plain_warning(parent, qtbot, dialogs, listed):
     # Synthetic. menus.txt, Undo: "If a file can't be written, puddletag
     # says so as it does for any write and goes on with the other files",
-    # and Undo shows a plain warning for the last file.
+    # and Undo lists a plain warning for the last file.
     done = []
 
     def func():
         yield None
         yield 'Failed <b>02.mp3</b>', 1
 
-    dialogs.answer('QMessageBox.warning', Ok)
     progress(func, 'Writing ', 2, lambda: done.append(True))(parent)
     qtbot.waitUntil(lambda: bool(done))
-    assert [(name, args[1:]) for name, args, kwargs in dialogs.calls] == [
-        ('QMessageBox.warning', ('Error', 'Failed <b>02.mp3</b>'))]
+    assert listed() == [('WARNING', 'Failed <b>02.mp3</b>')]
+    assert dialogs.calls == []
 
 
-def test_a_file_before_the_last_that_fails_asks_whether_to_continue(parent, qtbot, dialogs):
+def test_a_file_before_the_last_that_fails_asks_whether_to_continue(parent, qtbot, dialogs, listed):
     # Synthetic: a file that fails with another still to do asks whether to
-    # go on.
+    # go on, and is listed too.
     done = []
 
     def func():
@@ -211,3 +212,35 @@ def test_a_file_before_the_last_that_fails_asks_whether_to_continue(parent, qtbo
     [(name, args, kwargs)] = dialogs.calls
     assert name == 'QMessageBox.exec'
     assert args[0].text() == 'Failed <b>01.mp3</b><br /> Do you want to continue?'
+    assert listed() == [('WARNING', 'Failed <b>01.mp3</b>')]
+
+
+def test_a_question_answered_is_a_step(parent, qtbot, dialogs):
+    # Synthetic: the answer to the question, not its text (it can name
+    # files), is recorded for a problem report.
+    done = []
+
+    def func():
+        yield messages.Text("Couldn't write %s: %s", '01.mp3', 'Permission denied'), 2
+        yield None
+
+    dialogs.answer('QMessageBox.exec', No)
+    progress(func, 'Writing ', 2, lambda: done.append(True))(parent)
+    qtbot.waitUntil(lambda: bool(done))
+    assert steps.recent()[-1] == 'Answered "continue after an error": No'
+
+
+def test_files_after_yes_to_all_are_still_listed(parent, qtbot, dialogs, listed):
+    # Synthetic: Yes to All stops the question, not the list of what failed.
+    done = []
+
+    def func():
+        for name, count in (('01.mp3', 3), ('02.mp3', 3), ('03.mp3', 1)):
+            yield messages.Text("Couldn't write %s: %s", name, 'Permission denied'), count
+
+    dialogs.answer('QMessageBox.exec', YesToAll)
+    progress(func, 'Writing ', 3, lambda: done.append(True))(parent)
+    qtbot.waitUntil(lambda: bool(done))
+    assert listed() == [('ERROR', f"Couldn't write {name}: Permission denied")
+                        for name in ('01.mp3', '02.mp3', '03.mp3')]
+    assert [name for name, args, kwargs in dialogs.calls] == ['QMessageBox.exec']
