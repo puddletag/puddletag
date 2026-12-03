@@ -51,6 +51,8 @@ setup(
                  'Natural Language :: English',
                  'Operating System :: POSIX :: Linux',
                  'Programming Language :: Python :: 3 :: Only',
+                 'Programming Language :: Python :: 3.14',
+                 'Programming Language :: Python :: 3.15',
                  'Topic :: Multimedia :: Sound/Audio :: Editors',
                  ],
     scripts=['puddletag'],

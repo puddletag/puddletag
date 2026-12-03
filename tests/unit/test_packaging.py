@@ -8,8 +8,6 @@ import sys
 import zipfile
 from pathlib import Path
 
-import pytest
-
 ROOT = Path(__file__).parents[2]
 # What setup.py reads, or installs besides the package.
 SETUP_FILES = ['README.md', 'puddletag', 'puddletag.1', 'puddletag.desktop', 'puddletag.png',
@@ -52,7 +50,6 @@ def test_wheel_holds_the_defaults_of_older_versions(tmp_path):
     assert sorted(expected - wheel_files(tmp_path)) == []
 
 
-@pytest.mark.xfail(strict=True, reason="setup.py's classifiers name no Python version")
 def test_wheel_names_every_python_ci_tests(tmp_path):
     # tests.yml: "Every supported Python, from the oldest (python_requires in setup.py) to
     # the newest."; CONTRIBUTING.md: "Every pull request runs the tests on Python 3.14 and 3.15".
