@@ -37,6 +37,7 @@ from PyQt6.QtWidgets import QAbstractItemDelegate, QAbstractItemView, QApplicati
 from . import audioinfo, messages, steps
 from .audioinfo import (IMAGETYPES, DESCRIPTION, DATA, IMAGETYPE, DEFAULT_COVER,
                         INFOTAGS, get_mime)
+from . import constants
 from .constants import ACTIONDIR, CONFIGDIR
 from .translations import translate
 
@@ -217,6 +218,57 @@ class DamagedConfig(NamedTuple):
 # main window names them at start-up.
 damaged_configs: List[DamagedConfig] = []
 
+# The settings folders already reported as unwritable this session.
+unsaved_folders = set()
+
+
+def settings_not_saved(path, error, folder=None):
+    """Says a settings file or folder couldn't be saved: a warning for the
+    first failure in its settings folder, a debug line for the later ones.
+    error is the OSError, or the reason as text when there's no exception.
+    The settings folder is puddletag's own that path is or is inside, else
+    folder, else the one path is in."""
+    path = str(path)
+    for settings_folder in (constants.CONFIGDIR, constants.SAVEDIR):
+        if path == settings_folder or path.startswith(settings_folder + os.sep):
+            folder = settings_folder
+            break
+    else:
+        folder = str(folder) if folder else os.path.dirname(path)
+    exception = error if isinstance(error, BaseException) else None
+    reason = (error.strerror or str(error)) if exception else error
+    if folder in unsaved_folders:
+        logging.debug(QT_TRANSLATE_NOOP('Messages', 'Settings not saved: %s (%s)'), path, reason)
+        return
+    unsaved_folders.add(folder)
+    logging.warning(QT_TRANSLATE_NOOP('Messages', "Can't save puddletag's settings in %s: %s. "
+                                                  "Settings you change won't be kept."),
+                    folder, reason, exc_info=exception, extra={'details': path})
+
+
+def check_settings_folders(folders=None):
+    """At start-up, reports a settings folder that can't be made or written
+    to, and a settings file that can't be (puddletag.conf, saved in nearly
+    every session), so the warning is among the start's messages. Only
+    these: other files in the folders are reported at their first failed
+    save."""
+    for folder in folders or (constants.CONFIGDIR, constants.SAVEDIR):
+        try:
+            os.makedirs(folder, exist_ok=True)
+        except OSError as error:
+            settings_not_saved(folder, error, folder)
+            continue
+        if not os.access(folder, os.W_OK):
+            try:
+                read_only_system = os.statvfs(folder).f_flag & os.ST_RDONLY
+            except (AttributeError, OSError):
+                read_only_system = False
+            settings_not_saved(folder, 'Read-only file system' if read_only_system
+                               else 'Permission denied', folder)
+        elif (folder == constants.CONFIGDIR and os.path.exists(constants.CONFIG)
+              and not os.access(constants.CONFIG, os.W_OK)):
+            settings_not_saved(constants.CONFIG, 'Permission denied')
+
 
 class PuddleConfig(object):
     """Module that allows you to values from INI config files, similar to
@@ -374,7 +426,10 @@ class PuddleConfig(object):
                     changes.append(('remove', section, key))
         return changes
 
-    def save(self):
+    def save(self, report=True):
+        """Saves the changes. A save that fails is reported (see
+        settings_not_saved) and the changes stay in memory; with report
+        False the OSError is raised, for a caller that must stop on it."""
         changes = self._changes()
         if not changes:
             return
@@ -389,29 +444,37 @@ class PuddleConfig(object):
 
         # Held from the read to the rename: another puddletag saving this
         # file meanwhile waits, then reads what this one wrote.
-        with save_lock(filename):
-            merged = self._read()
-            if merged is None:
-                merged = deepcopy(self._ondisk)
-            for change in changes:
-                kind, section = change[:2]
-                if kind == 'remove_section':
-                    merged.pop(section, None)
-                elif kind == 'add_section':
-                    merged.setdefault(section, {})
-                elif kind == 'set_section':
-                    merged[section] = deepcopy(change[2])
-                elif kind == 'set':
-                    if not isinstance(merged.get(section), dict):
-                        merged[section] = {}
-                    merged[section][change[2]] = deepcopy(change[3])
-                elif isinstance(merged.get(section), dict):
-                    merged[section].pop(change[2], None)
+        try:
+            with save_lock(filename):
+                merged = self._read()
+                if merged is None:
+                    merged = deepcopy(self._ondisk)
+                for change in changes:
+                    kind, section = change[:2]
+                    if kind == 'remove_section':
+                        merged.pop(section, None)
+                    elif kind == 'add_section':
+                        merged.setdefault(section, {})
+                    elif kind == 'set_section':
+                        merged[section] = deepcopy(change[2])
+                    elif kind == 'set':
+                        if not isinstance(merged.get(section), dict):
+                            merged[section] = {}
+                        merged[section][change[2]] = deepcopy(change[3])
+                    elif isinstance(merged.get(section), dict):
+                        merged[section].pop(change[2], None)
 
-            # Encode first, so a value json can't encode leaves the file
-            # as it is.
-            text = json.dumps(merged, indent=2)
-            write_atomic(filename, text)
+                # Encode first, so a value json can't encode leaves the file
+                # as it is.
+                text = json.dumps(merged, indent=2)
+                write_atomic(filename, text)
+        except OSError as error:
+            if not report:
+                raise
+            # The change stays in self.data for the session; _ondisk stays
+            # the file's.
+            settings_not_saved(filename, error)
+            return
 
         # Take on what the other writers saved, keeping the section dicts
         # callers may hold.
@@ -915,7 +978,10 @@ def gettaglist():
 def settaglist(tags):
     cparser = PuddleConfig()
     filename = os.path.join(cparser.savedir, 'usertags')
-    write_atomic(filename, '\n'.join(sorted([z for z in tags if not z.startswith('__')])))
+    try:
+        write_atomic(filename, '\n'.join(sorted([z for z in tags if not z.startswith('__')])))
+    except OSError as error:
+        settings_not_saved(filename, error)
 
 
 # The default actions puddletag 2.5.0 copied, in the INI format it shipped
@@ -937,7 +1003,10 @@ def replace_old_default_actions(files):
         except OSError:
             continue
         if digest in OLD_DEFAULT_ACTIONS:
-            write_atomic(filename, open_resourcefile(OLD_DEFAULT_ACTIONS[digest]).read())
+            try:
+                write_atomic(filename, open_resourcefile(OLD_DEFAULT_ACTIONS[digest]).read())
+            except OSError as error:
+                settings_not_saved(filename, error)
 
 
 def action_files():
@@ -951,7 +1020,10 @@ def action_files():
     set_value('firstrun', False)
     order = get_value('order', [])
 
-    os.makedirs(ACTIONDIR, exist_ok=True)
+    try:
+        os.makedirs(ACTIONDIR, exist_ok=True)
+    except OSError as error:
+        settings_not_saved(ACTIONDIR, error)
 
     files = sorted(glob(os.path.join(ACTIONDIR, '*.action')))
     replace_old_default_actions(files)
@@ -962,7 +1034,10 @@ def action_files():
 
         for fileobj, filename in zip(files, filenames):
             filename = os.path.join(ACTIONDIR, filename.rsplit('/', maxsplit=1)[1])
-            write_atomic(filename, fileobj.read())
+            try:
+                write_atomic(filename, fileobj.read())
+            except OSError as error:
+                settings_not_saved(filename, error)
         files = sorted(glob(os.path.join(ACTIONDIR, '*.action')))
 
     files = [z for z in order if z in files] + \

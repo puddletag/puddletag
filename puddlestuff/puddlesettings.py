@@ -12,7 +12,7 @@ from .constants import TRANSDIR
 from .helperwin import RefusalLabel
 from .pluginloader import PluginConfig
 from .puddleobjects import (ListButtons, OKCancel, PuddleConfig, savewinsize, winsettings, get_languages,
-                            create_buddy, write_atomic)
+                            create_buddy, settings_not_saved, write_atomic)
 from .shortcutsettings import ActionEditorDialog
 from .translations import translate
 
@@ -350,11 +350,14 @@ class TagMappings(QWidget):
         for tag, original, target in self._rows():
             mappings.setdefault(tag, {})[original] = target
         filename = os.path.join(PuddleConfig().savedir, 'mappings')
-        if mappings == audioinfo.DEFAULT_MAPPING:
-            if os.path.exists(filename):
-                os.remove(filename)
-            return
-        write_atomic(filename, '\n'.join(','.join(row) for row in self._rows()))
+        try:
+            if mappings == audioinfo.DEFAULT_MAPPING:
+                if os.path.exists(filename):
+                    os.remove(filename)
+                return
+            write_atomic(filename, '\n'.join(','.join(row) for row in self._rows()))
+        except OSError as error:
+            settings_not_saved(filename, error)
 
     def duplicate(self):
         table = self._table

@@ -3,6 +3,7 @@ PuddleConfig): a file puddletag can't read is kept under a new name
 instead of being saved over, and a save keeps what other writers saved
 meanwhile. Synthetic files."""
 import json
+import logging
 import os
 import re
 import stat
@@ -20,6 +21,11 @@ from puddlestuff.puddleobjects import PuddleConfig
 KEPT = re.compile(r'puddletag\.conf\.bad-\d{8}-\d{6}(-\d+)?')
 TRUNCATED = b'{"main": {"lastfolder": "/x", "maximized": false}, "tags": {"a": 1'
 ROOT = Path(__file__).parents[2]
+CANT_SAVE = "Can't save puddletag's settings in {}: {}. Settings you change won't be kept."
+
+
+def warned(listed):
+    return [text for level, text in listed() if level == 'WARNING']
 
 # Two puddletags saving puddletag.conf at once, as two processes. A stops
 # just before it renames its new file over puddletag.conf, and goes on once
@@ -416,10 +422,13 @@ def test_two_damaged_files_in_one_second_get_their_own_names(tmp_path, monkeypat
 
 
 @pytest.mark.skipif(os.geteuid() == 0, reason='root can write to a read-only folder')
-def test_damaged_file_in_a_folder_that_cannot_be_written_stays(tmp_path, damaged):
+def test_damaged_file_in_a_folder_that_cannot_be_written_stays(tmp_path, damaged, listed):
     # The docs are silent: when the folder can't be written the file stays
-    # where it is, is listed as not kept, and saves fail as they do now,
-    # as the maintainer decided. Synthetic.
+    # where it is, is listed as not kept, and saves fail and say so, as
+    # the maintainer decided. menus.txt, "When something goes wrong":
+    # "When puddletag can't save its settings, because their folder or a
+    # file in it can't be written to, or the disk is full, it says so once
+    # in **Messages**, naming the folder and the reason". Synthetic.
     folder = tmp_path / 'conf'
     folder.mkdir()
     path = folder / 'puddletag.conf'
@@ -431,8 +440,9 @@ def test_damaged_file_in_a_folder_that_cannot_be_written_stays(tmp_path, damaged
         assert path.read_bytes() == TRUNCATED
         [entry] = damaged
         assert entry.kept is None
-        with pytest.raises(PermissionError):
-            config.set('main', 'new', 'v')
+        config.set('main', 'new', 'v')
+        assert [text for text in warned(listed) if text.startswith("Can't save ")] == [
+            CANT_SAVE.format(folder, 'Permission denied')]
         assert len(damaged) == 1
         assert path.read_bytes() == TRUNCATED
     finally:
@@ -525,10 +535,13 @@ def test_save_waits_a_while_for_another_puddletags_then_saves(tmp_path, caplog, 
 
 
 @pytest.mark.skipif(os.geteuid() == 0, reason='root can write to a read-only folder')
-def test_save_in_a_folder_that_cannot_be_written_leaves_it_as_it_was(tmp_path):
+def test_save_in_a_folder_that_cannot_be_written_leaves_it_as_it_was(tmp_path, listed):
     # The docs are silent: in a folder puddletag can't write to, a save
-    # raises PermissionError and leaves the folder as it was, the file in
-    # it included, as the maintainer decided. Synthetic.
+    # says so and leaves the folder as it was, the file in it included, as
+    # the maintainer decided. menus.txt, "When something goes wrong": "When
+    # puddletag can't save its settings, because their folder or a file in
+    # it can't be written to, or the disk is full, it says so once in
+    # **Messages**, naming the folder and the reason". Synthetic.
     folder = tmp_path / 'conf'
     folder.mkdir()
     path = folder / 'puddletag.conf'
@@ -536,9 +549,9 @@ def test_save_in_a_folder_that_cannot_be_written_leaves_it_as_it_was(tmp_path):
     config = PuddleConfig(str(path))
     os.chmod(folder, 0o500)
     try:
-        with pytest.raises(PermissionError):
-            config.set('s', 'k', 1)
+        config.set('s', 'k', 1)
 
+        assert warned(listed) == [CANT_SAVE.format(folder, 'Permission denied')]
         assert on_disk(path) == {'s': {'k': 0}}
         assert sorted(os.listdir(folder)) == ['puddletag.conf']
     finally:
@@ -605,17 +618,20 @@ def test_damaged_linked_file_is_kept_beside_the_file_it_points_to(tmp_path, dama
 
 
 @pytest.mark.skipif(os.geteuid() == 0, reason='root can write to a read-only file')
-def test_read_only_settings_file_is_left_alone(tmp_path):
+def test_read_only_settings_file_is_left_alone(tmp_path, listed):
     # menus.txt (saved whole): "a file without write permission is left as
-    # it is, and the save fails." Synthetic.
+    # it is, and the save fails." menus.txt, "When something goes wrong":
+    # "When puddletag can't save its settings, because their folder or a
+    # file in it can't be written to, or the disk is full, it says so once
+    # in **Messages**, naming the folder and the reason". Synthetic.
     path = tmp_path / 'puddletag.conf'
     path.write_text(json.dumps({'s': {'k': 0}}))
     os.chmod(path, 0o444)
     config = PuddleConfig(str(path))
 
-    with pytest.raises(PermissionError):
-        config.set('s', 'k', 1)
+    config.set('s', 'k', 1)
 
+    assert warned(listed) == [CANT_SAVE.format(tmp_path, 'Permission denied')]
     assert on_disk(path) == {'s': {'k': 0}}
     assert stat.S_IMODE(os.stat(path).st_mode) == 0o444
     assert sorted(os.listdir(tmp_path)) == ['puddletag.conf']
@@ -643,3 +659,45 @@ def test_list_of_numbers_still_reads_as_numbers(tmp_path):
     config = PuddleConfig(str(path))
 
     assert config.get('table', 'preview_color', [0, 0, 0], True) == [192, 255, 192]
+
+
+@pytest.mark.skipif(os.geteuid() == 0, reason='root can write to a read-only folder')
+def test_a_second_failure_in_the_same_folder_is_a_debug_line(tmp_path, listed):
+    # menus.txt, "When something goes wrong": "it says so once in
+    # **Messages**, naming the folder and the reason". Synthetic.
+    folder = tmp_path / 'conf'
+    folder.mkdir()
+    path = folder / 'puddletag.conf'
+    config = PuddleConfig(str(path))
+    os.chmod(folder, 0o500)
+    try:
+        config.set('s', 'k', 1)
+        config.set('s', 'k', 2)
+    finally:
+        os.chmod(folder, 0o700)
+
+    assert warned(listed) == [CANT_SAVE.format(folder, 'Permission denied')]
+    assert [(level, text) for level, text in listed(logging.DEBUG)
+            if text.startswith('Settings not saved: ')] == [
+        ('DEBUG', f'Settings not saved: {path} (Permission denied)')]
+
+
+@pytest.mark.skipif(os.geteuid() == 0, reason='root can write to a read-only folder')
+def test_a_read_only_file_system_is_named(tmp_path, listed, monkeypatch):
+    # menus.txt, "When something goes wrong": "it says so once in
+    # **Messages**, naming the folder and the reason". Synthetic: a folder
+    # that can't be written, on a file system mounted read-only (the
+    # statvfs flags are faked).
+    class Stat:
+        f_flag = os.ST_RDONLY
+
+    monkeypatch.setattr(puddleobjects.os, 'statvfs', lambda path: Stat)
+    folder = tmp_path / 'conf'
+    folder.mkdir()
+    os.chmod(folder, 0o500)
+    try:
+        puddleobjects.check_settings_folders([str(folder)])
+    finally:
+        os.chmod(folder, 0o700)
+
+    assert warned(listed) == [CANT_SAVE.format(folder, 'Read-only file system')]

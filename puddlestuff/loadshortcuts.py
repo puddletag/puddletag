@@ -1,4 +1,5 @@
 # -*- coding: utf-8 -*-
+import atexit
 import copy
 import difflib
 import inspect
@@ -6,6 +7,8 @@ import json
 import logging
 import os
 import re
+import shutil
+import tempfile
 
 from PyQt6.QtCore import QT_TRANSLATE_NOOP
 from PyQt6.QtGui import QAction
@@ -13,7 +16,7 @@ from PyQt6.QtWidgets import QMenu, QMenuBar, QToolBar
 
 from . import messages
 from .constants import CONFIGDIR
-from .puddleobjects import PuddleConfig, get_icon, open_resourcefile, write_atomic
+from .puddleobjects import PuddleConfig, get_icon, open_resourcefile, settings_not_saved, write_atomic
 from .translations import translate
 
 __version__ = 36
@@ -35,8 +38,8 @@ def write_file(path, text):
     worked."""
     try:
         write_atomic(path, text, encoding='utf-8')
-    except OSError:
-        logging.exception(f"Couldn't write {path}")
+    except OSError as error:
+        settings_not_saved(path, error)
         return False
     return True
 
@@ -247,8 +250,23 @@ def check_file(path: str, resource: str) -> None:
 
 
 def create_files():
+    """Brings both files up to date. A file still missing (its folder
+    can't be written to) is made from the shipped one in a temporary
+    folder, which menu_path or shortcut_path then point to."""
+    global menu_path, shortcut_path
     check_file(menu_path, 'data:./menus')
     check_file(shortcut_path, 'data:./shortcuts')
+    missing = [path for path in (menu_path, shortcut_path) if not os.path.exists(path)]
+    if not missing:
+        return
+    folder = tempfile.mkdtemp(prefix='puddletag-')
+    atexit.register(shutil.rmtree, folder, ignore_errors=True)
+    if menu_path in missing:
+        menu_path = os.path.join(folder, 'menus')
+        write_atomic(menu_path, open_resourcefile('data:./menus').read(), encoding='utf-8')
+    if shortcut_path in missing:
+        shortcut_path = os.path.join(folder, 'shortcuts')
+        write_atomic(shortcut_path, open_resourcefile('data:./shortcuts').read(), encoding='utf-8')
 
 
 def get_menus(section, filepath=None):

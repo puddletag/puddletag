@@ -11,7 +11,7 @@ from configobj import ConfigObj, ConfigObjError
 from . import plugins as plugins_package
 from .constants import (FUNCTIONS, TAGSOURCE, SAVEDIR, PLUGINDIR,
                         DIALOGS, MUSICLIBS, MODULES, FUNCTIONS_NO_PREVIEW)
-from .puddleobjects import PuddleConfig, winsettings
+from .puddleobjects import PuddleConfig, settings_not_saved, winsettings
 from .translations import translate
 
 NAME = 'name'
@@ -30,7 +30,11 @@ PROPERTIES = [NAME, AUTHOR, DESC, PT_VERSION, VERSION]
 
 def get_plugins(plugindir):
     if not os.path.exists(plugindir):
-        os.makedirs(plugindir)
+        try:
+            os.makedirs(plugindir)
+        except OSError as error:
+            settings_not_saved(plugindir, error)
+            return []
     infos = []
     bundled = os.listdir(os.path.dirname(plugins_package.__file__))
     for module in os.listdir(plugindir):

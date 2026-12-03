@@ -21,6 +21,16 @@ from puddlestuff.puddleobjects import PuddleConfig, action_files, settaglist
 from puddlestuff.puddlesettings import TagMappings
 
 LIMIT = 4096  # the bytes a file can grow to on the full disk
+CANT_SAVE = "Can't save puddletag's settings in {}: {}. Settings you change won't be kept."
+
+# menus.txt, "When something goes wrong": "When puddletag can't save its
+# settings, because their folder or a file in it can't be written to, or
+# the disk is full, it says so once in **Messages**, naming the folder and
+# the reason".
+
+
+def warned(listed):
+    return [text for level, text in listed() if level == 'WARNING']
 
 
 @contextlib.contextmanager
@@ -67,7 +77,7 @@ def on_disk(path):
 # --- the settings files, the menus and the field list
 
 
-def test_settings_file_stays_whole_on_a_full_disk(tmp_path):
+def test_settings_file_stays_whole_on_a_full_disk(tmp_path, listed):
     # menus.txt (saved whole): "a save that fails, on a full disk say, or
     # is cut short by a crash leaves the file as it was." Synthetic
     # settings; the new value is too long for the disk.
@@ -76,14 +86,15 @@ def test_settings_file_stays_whole_on_a_full_disk(tmp_path):
     before = path.read_bytes()
     config = PuddleConfig(str(path))
 
-    with disk_full(), pytest.raises(OSError):
+    with disk_full():
         config.set('s', 'k', 'x' * (2 * LIMIT))
 
+    assert warned(listed) == [CANT_SAVE.format(tmp_path, 'File too large')]
     assert path.read_bytes() == before
     assert sorted(os.listdir(tmp_path)) == ['puddletag.conf']
 
 
-def test_menus_file_stays_whole_on_a_full_disk(clean_profile, caplog):
+def test_menus_file_stays_whole_on_a_full_disk(clean_profile, listed):
     # menus.txt (saved whole): "a save that fails, on a full disk say, or
     # is cut short by a crash leaves the file as it was." The menus text
     # is synthetic, too long for the disk.
@@ -95,7 +106,8 @@ def test_menus_file_stays_whole_on_a_full_disk(clean_profile, caplog):
 
     assert path.read_text() == '{}'
     assert beside('menus') == ['menus']
-    assert any(str(path) in record.getMessage() for record in caplog.records)
+    [message] = [m for m in listed.messages() if m.levelname == 'WARNING']
+    assert message.details().splitlines()[0] == str(path)
 
 
 def test_backup_copy_stays_whole_on_a_full_disk(clean_profile):
@@ -114,7 +126,7 @@ def test_backup_copy_stays_whole_on_a_full_disk(clean_profile):
     assert beside('menus') == ['menus', 'menus.bak']
 
 
-def test_field_list_stays_whole_on_a_full_disk(clean_profile):
+def test_field_list_stays_whole_on_a_full_disk(clean_profile, listed):
     # menus.txt (saved whole): "a save that fails, on a full disk say, or
     # is cut short by a crash leaves the file as it was." The field list
     # (usertags) is where Extended Tags and the function editor keep the
@@ -123,21 +135,24 @@ def test_field_list_stays_whole_on_a_full_disk(clean_profile):
     path = Path(constants.CONFIGDIR) / 'usertags'
     path.write_text('artist\ntitle')
 
-    with disk_full(), pytest.raises(OSError):
+    with disk_full():
         settaglist([f'field{n:04}' for n in range(1000)])
 
+    assert warned(listed) == [CANT_SAVE.format(constants.CONFIGDIR, 'File too large')]
     assert path.read_text() == 'artist\ntitle'
     assert beside('usertags') == ['usertags']
 
 
-def test_default_actions_are_never_cut_short_on_a_full_disk(clean_profile):
+def test_default_actions_are_never_cut_short_on_a_full_disk(clean_profile, listed):
     # menus.txt (saved whole): "a save that fails, on a full disk say, or
     # is cut short by a crash leaves the file as it was." A new profile's
     # first start copies the two default actions; under a 512-byte limit
     # the first fits and the second doesn't.
-    with disk_full(512), pytest.raises(OSError):
-        action_files()
+    with disk_full(512):
+        files = action_files()
 
+    assert warned(listed) == [CANT_SAVE.format(constants.SAVEDIR, 'File too large')]
+    assert files == [str(Path(constants.ACTIONDIR) / 'caseconversion.action')]
     assert sorted(os.listdir(constants.ACTIONDIR)) == ['caseconversion.action']
     assert ((Path(constants.ACTIONDIR) / 'caseconversion.action').read_bytes()
             == (Path(constants.DATADIR) / 'caseconversion.action').read_bytes())
@@ -220,7 +235,7 @@ def test_action_saved_with_fewer_functions_holds_only_those(tmp_path):
         ('replace', ['__all'], ['_', ' ', False, False])]
 
 
-def test_genres_file_stays_whole_on_a_full_disk(tmp_path):
+def test_genres_file_stays_whole_on_a_full_disk(tmp_path, listed):
     # preferences.txt: "The list is saved to **~/.config/puddletag/genres**
     # when puddletag quits." menus.txt (saved whole): "a save that fails,
     # on a full disk say, or is cut short by a crash leaves the file as it
@@ -228,9 +243,10 @@ def test_genres_file_stays_whole_on_a_full_disk(tmp_path):
     path = tmp_path / 'genres'
     path.write_text('Pop\nRock')
 
-    with disk_full(), pytest.raises(OSError):
+    with disk_full():
         genres.save_genres([f'Synthetic Genre {n:04}' for n in range(1000)], str(path))
 
+    assert warned(listed) == [CANT_SAVE.format(tmp_path, 'File too large')]
     assert path.read_text() == 'Pop\nRock'
     assert sorted(os.listdir(tmp_path)) == ['genres']
 
@@ -253,21 +269,21 @@ def test_linked_genres_file_stays_a_link(tmp_path):
 
 
 @pytest.mark.skipif(os.geteuid() == 0, reason='root can write to a read-only file')
-def test_read_only_genres_file_is_left_alone(tmp_path):
+def test_read_only_genres_file_is_left_alone(tmp_path, listed):
     # menus.txt (saved whole): "a file without write permission is left as
     # it is, and the save fails." Synthetic.
     path = tmp_path / 'genres'
     path.write_text('Pop')
     os.chmod(path, 0o444)
 
-    with pytest.raises(PermissionError):
-        genres.save_genres(['Rock'], str(path))
+    genres.save_genres(['Rock'], str(path))
 
+    assert warned(listed) == [CANT_SAVE.format(tmp_path, 'Permission denied')]
     assert path.read_text() == 'Pop'
     assert sorted(os.listdir(tmp_path)) == ['genres']
 
 
-def test_mappings_file_stays_whole_on_a_full_disk(clean_profile, qtbot, monkeypatch):
+def test_mappings_file_stays_whole_on_a_full_disk(clean_profile, qtbot, monkeypatch, listed):
     # preferences.txt: "The mappings are saved to the **mappings** file in
     # puddletag's configuration folder only when they differ from the
     # built-in ones." menus.txt (saved whole): "a save that fails, on a
@@ -280,9 +296,10 @@ def test_mappings_file_stays_whole_on_a_full_disk(clean_profile, qtbot, monkeypa
     page = TagMappings()
     qtbot.addWidget(page)
 
-    with disk_full(), pytest.raises(OSError):
+    with disk_full():
         page.applySettings()
 
+    assert warned(listed) == [CANT_SAVE.format(constants.CONFIGDIR, 'File too large')]
     assert path.read_text() == 'ID3,performer,albumartist'
     assert beside('mappings') == ['mappings']
 

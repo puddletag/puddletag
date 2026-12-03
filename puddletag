@@ -12,7 +12,11 @@ def migrate_settings() -> None:
     from puddlestuff.constants import CONFIGDIR, SAVEDIR
     for dirpath in [CONFIGDIR, SAVEDIR]:
         if not os.path.exists(dirpath):
-            os.makedirs(dirpath)
+            try:
+                os.makedirs(dirpath)
+            except OSError:
+                # The main window reports it, once messages are listed.
+                pass
 
 
 def check_libs():

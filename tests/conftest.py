@@ -571,6 +571,7 @@ def clean_profile():
         shutil.rmtree(path, ignore_errors=True)
         os.makedirs(path)
     puddleobjects.damaged_configs.clear()
+    puddleobjects.unsaved_folders.clear()
 
 
 class Listed:
@@ -666,7 +667,7 @@ def restart(qtbot, mainwin):
     the first window was wired to are disconnected first, as mainwin's
     teardown does, or they'd call into its deleted actions. Returns the
     new window."""
-    from puddlestuff import messages
+    from puddlestuff import messages, puddleobjects
     from puddlestuff.mainwin import previews
     from puddlestuff.puddletag import MainWin
 
@@ -677,6 +678,7 @@ def restart(qtbot, mainwin):
         previews.obj.receives.clear()
         # A restart is a new process, with a new list.
         messages.session.clear()
+        puddleobjects.unsaved_folders.clear()
         win = MainWin()
         qtbot.addWidget(win)
         win.show()

@@ -125,4 +125,4 @@ def save_mtp(mtp, filename=CONFIG):
         cparser.data['config%s' % num] = {
             'source': name, 'if_no_result': tsp.if_no_result,
             'fields': ','.join(tsp.fields), 'replace_fields': ','.join(tsp.replace_fields)}
-    cparser.save()
+    cparser.save(report=False)

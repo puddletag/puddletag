@@ -14,7 +14,7 @@ from ..masstag import (NO_MATCH_OPTIONS, NO_VALID_FOUND, VALID_FOUND, fields_fro
                        merge_tsp_tracks, split_files, MassTagFlag, MassTagProfile, TagSourceProfile)
 from ..masstag.config import (PROFILEDIR, load_all_mtps, save_mtp)
 from ..puddleobjects import (create_buddy, winsettings, ListButtons, ListBox, OKCancel, PuddleConfig, PuddleThread,
-                            write_atomic)
+                            settings_not_saved, write_atomic)
 from ..tagsources import status_obj as tagsources_status_obj
 from ..translations import translate
 
@@ -128,7 +128,10 @@ class MassTagEdit(QDialog):
 
     def okClicked(self):
         self.profilesChanged.emit(self._profiles)
-        self.saveProfiles(PROFILEDIR, self._profiles)
+        try:
+            self.saveProfiles(PROFILEDIR, self._profiles)
+        except OSError as error:
+            settings_not_saved(PROFILEDIR, error)
         self.close()
 
     def remove(self):
@@ -573,7 +576,10 @@ class MassTagWindow(QWidget):
 
     def loadSettings(self):
         if not os.path.exists(PROFILEDIR):
-            os.mkdir(PROFILEDIR)
+            try:
+                os.mkdir(PROFILEDIR)
+            except OSError as error:
+                settings_not_saved(PROFILEDIR, error)
         errors = []
         index = PuddleConfig().get('masstagging', 'lastindex', 0)
         self.setProfiles(load_all_mtps(PROFILEDIR, self.tag_sources, errors))

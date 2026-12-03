@@ -650,7 +650,7 @@ def save_macro(filename, name, funcs):
     for i, func in enumerate(funcs):
         cparser.data['Func%d' % i] = {FIELDS: func.tag, FUNC_NAME: func.function.__name__,
                                       FUNC_MODULE: func.function.__module__, ARGS: func.args}
-    cparser.save()
+    cparser.save(report=False)
 
 
 def tagtofilename(pattern, filename, addext=False, extension=None, state=None):

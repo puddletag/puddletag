@@ -267,6 +267,7 @@ class MainWin(QMainWindow):
         QMainWindow.__init__(self)
         steps.clear()
         steps.watch_windows()
+        puddleobjects.check_settings_folders()
 
         self.__updateDirs = True
         self.__dirsToUpdate = []

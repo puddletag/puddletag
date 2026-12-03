@@ -49,9 +49,13 @@ def test_config_value_saved_as_null_reads_as_the_default(tmp_path):
     assert PuddleConfig(str(path)).get('section', 'key', 'fallback') == 'fallback'
 
 
-def test_config_write_failure_keeps_the_file(tmp_path, monkeypatch):
+def test_config_write_failure_keeps_the_file(tmp_path, monkeypatch, listed):
     # #987, "Puddletag trashes its configuration file": a write that fails
-    # leaves the old file as it was. Synthetic config.
+    # leaves the old file as it was. menus.txt, "When something goes
+    # wrong": "When puddletag can't save its settings, because their
+    # folder or a file in it can't be written to, or the disk is full, it
+    # says so once in **Messages**, naming the folder and the reason".
+    # Synthetic config.
     path = tmp_path / 'puddletag.conf'
     path.write_text(json.dumps({'section': {'key': 'old'}}))
     config = PuddleConfig(str(path))
@@ -61,8 +65,10 @@ def test_config_write_failure_keeps_the_file(tmp_path, monkeypatch):
         raise OSError('disk full')
 
     monkeypatch.setattr(puddleobjects.os, 'replace', replace)
-    with pytest.raises(OSError):
-        config.set('section', 'key', 'new')
+    config.set('section', 'key', 'new')
+    assert [text for level, text in listed() if level == 'WARNING'] == [
+        f"Can't save puddletag's settings in {tmp_path}: disk full. "
+        "Settings you change won't be kept."]
     assert path.read_bytes() == before
     assert not (tmp_path / 'puddletag.conf.tmp').exists()
 
