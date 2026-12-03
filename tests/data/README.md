@@ -144,8 +144,9 @@ one.
 
 Responses Discogs served, which `tests/unit/test_discogs.py` serves back
 from a local web server (the `web_server` fixture in `tests/conftest.py`).
-`record_discogs.py` requests them as puddletag does and cuts them down; the
-tests never run it.
+`record_discogs.py` requests them as puddletag does, with the personal
+access token in the `DISCOGS_TOKEN` environment variable, and cuts them
+down; the tests never run it.
 
 `discogs/release-<id>.json` is `https://api.discogs.com/releases/<id>`, the
 request puddletag sends for a release id typed in the Tag Sources window,
