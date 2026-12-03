@@ -119,7 +119,7 @@ def test_error_in_a_menu_command_shows_it_and_puddletag_keeps_running(error_hook
                                                                       monkeypatch, caplog):
     # menus.txt, Help, "When something goes wrong": "If puddletag runs into
     # an error it doesn't handle, it shows the error in a message instead of
-    # closing, and writes it to its log (``~/.config/puddletag/puddletag.log``).
+    # closing, lists it in **Messages** (see above) and writes it to the log.
     # **Show Details...** shows the full traceback; **Report a problem**
     # opens the report above, with the error filled in. puddletag keeps
     # running, but the command that failed may have stopped part way: check

@@ -3,7 +3,7 @@ import os
 from copy import deepcopy
 from functools import partial
 
-from PyQt6.QtCore import QDir, QSettings, QUrl, pyqtRemoveInputHook, pyqtSignal
+from PyQt6.QtCore import QDir, QSettings, QTimer, QUrl, pyqtRemoveInputHook, pyqtSignal
 from PyQt6.QtGui import QAction, QDesktopServices
 from PyQt6.QtWidgets import QApplication, QDockWidget, QFileDialog, QFrame, QLabel, QMainWindow, QMenu, QMessageBox, QSplitter, QVBoxLayout, QWidget
 
@@ -14,6 +14,7 @@ from . import puddleobjects
 from . import tagmodel
 from . import bugreport
 from . import steps
+from .messageswindow import MessagesButton, MessagesWindow
 from .mainwin import funcs as mainfuncs
 from .masstag import dialogs
 from .puddleobjects import (PuddleConfig, PuddleDock, winsettings,
@@ -198,6 +199,9 @@ def help_menu(parent):
     connect(forum_link,
             lambda: open_url('https://github.com/puddletag/puddletag'))
 
+    messages_link = QAction(translate("Menus", '&Messages'), parent)
+    connect(messages_link, lambda: parent._messages.show_messages())
+
     issue_link = QAction(translate("Menus", '&Report a problem'), parent)
     connect(issue_link, lambda: bugreport.report_problem(parent))
 
@@ -211,7 +215,7 @@ def help_menu(parent):
 
     sep = QAction(parent)
     sep.setSeparator(True)
-    list(map(menu.addAction, (doc_link, forum_link, issue_link, sep,
+    list(map(menu.addAction, (doc_link, forum_link, messages_link, issue_link, sep,
                               about, about_qt)))
 
     return menu
@@ -319,6 +323,7 @@ class MainWin(QMainWindow):
         ls.create_files()
         winactions, self._docks = create_tool_windows(self)
         status['dialogs'] = PuddleDock._controls
+        self._messages = MessagesWindow(self)
         self.createStatusBar()
 
         actions = ls.get_actions(self)
@@ -485,6 +490,8 @@ class MainWin(QMainWindow):
         statuslabel = QLabel()
         statuslabel.setFrameStyle(QFrame.Shape.NoFrame)
         statusbar.addPermanentWidget(statuslabel, 1)
+        self._messages_button = MessagesButton(self._messages)
+        statusbar.insertPermanentWidget(0, self._messages_button)
         self._totalstats = QLabel('00 (00:00:00 | 00 MB)')
         self._selectedstats = QLabel('00 (00:00:00 | 00 MB)')
         preview_status = PreviewLabel(translate("Previews", 'Preview Mode: Off'))
@@ -666,20 +673,7 @@ class MainWin(QMainWindow):
 
         QApplication.processEvents()
 
-        damaged = list(puddleobjects.damaged_configs)
-        puddleobjects.damaged_configs.clear()
-        if damaged:
-            lines = []
-            for entry in damaged:
-                if entry.kept:
-                    lines.append(f'{entry.path} → {entry.kept}')
-                else:
-                    lines.append(translate('Errors', "{} (left as it is: it can't be renamed)").format(entry.path))
-            QMessageBox.warning(self, "puddletag", '\n\n'.join([translate(
-                'Errors', "puddletag couldn't read these settings files, so it started "
-                "without the settings they hold. Each is kept under the name after "
-                "the arrow, and the log, {}, says what was wrong:").format(constants.LOG_FILENAME),
-                '\n'.join(lines)]))
+        QTimer.singleShot(0, self._messages.start_finished)
 
     def savePlayList(self):
         tags = status['selectedfiles']

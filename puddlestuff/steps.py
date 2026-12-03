@@ -5,6 +5,7 @@ opened, how many files were loaded. Never tag values, typed text, or file
 and folder names.
 """
 import atexit
+import logging
 from collections import Counter, deque
 
 from PyQt6.QtCore import QEvent, QObject
@@ -17,6 +18,7 @@ _steps = deque(maxlen=MAX_STEPS)
 
 def record(text):
     _steps.append(text)
+    logging.debug('Step: %s', text)
 
 
 def recent():
@@ -48,13 +50,14 @@ def record_loaded(files):
 
 class _WindowWatcher(QObject):
     """Records each dialog window that is shown, except the progress window,
-    messages and the problem report's own window."""
+    messages, the Messages window and the problem report's own window."""
 
     def eventFilter(self, obj, event):
         if event.type() == QEvent.Type.Show and isinstance(obj, QDialog) and obj.isWindow():
             from .bugreport import ReviewWindow
+            from .messageswindow import MessagesWindow
             from .puddleobjects import ProgressWin
-            if not isinstance(obj, (ProgressWin, QMessageBox, ReviewWindow)):
+            if not isinstance(obj, (MessagesWindow, ProgressWin, QMessageBox, ReviewWindow)):
                 record(f'Opened window: {obj.windowTitle()}')
         return False
 

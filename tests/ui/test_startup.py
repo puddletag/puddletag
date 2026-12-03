@@ -243,41 +243,38 @@ def kept_copy(name):
 
 
 @pytest.fixture(params=['confirmations', 'puddletag.conf'])
-def damaged_settings(request, clean_profile, dialogs):
+def damaged_settings(request, clean_profile):
     """A settings file cut off in the middle, as a crash during a save
     leaves it, written before mainwin builds the window: puddletag.conf
     is read first at start-up, confirmations near the end, after the
     warning about an ASCII filesystem. Synthetic."""
     with open(os.path.join(constants.CONFIGDIR, request.param), 'w') as f:
         f.write(SETTINGS_CUT_SHORT)
-    dialogs.answer('QMessageBox.warning', Ok)
     return request.param
 
 
-def test_settings_file_it_cannot_read_is_kept_and_named(damaged_settings, mainwin, dialogs):
+def test_settings_file_it_cannot_read_is_kept_and_named(damaged_settings, mainwin, listed, qtbot):
     # menus.txt: "One it can't read, cut short by a crash or broken by a hand
     # edit, is renamed with ``.bad-`` and the date and time added to its name
     # (``puddletag.conf.bad-20261129-164500``), so nothing saves over it:
     # puddletag goes on without what the file held, writes what was wrong to
-    # its log, and names the files it found while starting once its window
-    # is up."
+    # its log, and, once its window is up, names the file and what was wrong
+    # in **Messages**."
     kept = kept_copy(damaged_settings)
-    [(name, args, kwargs)] = dialogs.calls
+    [(level, text)] = [m for m in listed() if m[0] == 'WARNING']
 
-    assert name == 'QMessageBox.warning'
-    assert args[0] is mainwin
-    assert args[1] == 'puddletag'
-    assert os.path.join(constants.CONFIGDIR, damaged_settings) in args[2]
-    assert kept in args[2]
+    assert os.path.join(constants.CONFIGDIR, damaged_settings) in text
+    assert kept in text
     assert Path(kept).read_text() == SETTINGS_CUT_SHORT
+    qtbot.waitUntil(mainwin._messages.isVisible)
 
 
-def test_settings_file_it_cannot_read_is_named_once(damaged_settings, mainwin, dialogs, restart):
+def test_settings_file_it_cannot_read_is_named_once(damaged_settings, mainwin, listed, restart):
     # The docs are silent: once the file is renamed, the next start finds
     # nothing damaged and names nothing, as the maintainer decided.
     restart()
 
-    assert [name for name, _, _ in dialogs.calls] == ['QMessageBox.warning']
+    assert [m for m in listed() if m[0] == 'WARNING'] == []
 
 
 @pytest.fixture

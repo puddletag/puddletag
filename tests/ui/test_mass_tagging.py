@@ -1429,7 +1429,7 @@ def test_the_chosen_profile_is_kept_after_a_restart(mainwin, user, qtbot, restar
     assert window2.profile.name == 'B'
 
 
-def test_ok_goes_on_past_a_file_it_cannot_remove(mainwin, user, qtbot, restart, dialogs):
+def test_ok_goes_on_past_a_file_it_cannot_remove(mainwin, user, qtbot, restart, listed):
     # Synthetic expectation (tut5.txt says nothing on Configure Profiles' other
     # buttons; their tooltips say Duplicate, Edit, Remove, Move Up, Move Down):
     # a folder named like a profile file, which os.remove refuses even as root,
@@ -1438,8 +1438,8 @@ def test_ok_goes_on_past_a_file_it_cannot_remove(mainwin, user, qtbot, restart, 
     # by a crash or broken by a hand edit, is renamed with ``.bad-`` and the
     # date and time added to its name (``puddletag.conf.bad-20261129-164500``),
     # so nothing saves over it: puddletag goes on without what the file held,
-    # writes what was wrong to its log, and names the files it found while
-    # starting once its window is up."
+    # writes what was wrong to its log, and, once its window is up, names
+    # the file and what was wrong in **Messages**."
     window = open_mass_tagging(user, mainwin, qtbot)
     create_profile(user, qtbot, window, 'A', one)
     folder = os.path.join(CONFIGDIR, 'masstagging')
@@ -1448,16 +1448,14 @@ def test_ok_goes_on_past_a_file_it_cannot_remove(mainwin, user, qtbot, restart, 
     ok(user, qtbot, profiles)
     assert profile_files() == (['A.mtp', 'Stale.mtp', 'order'], ['A'])
 
-    dialogs.answer('QMessageBox.warning', QMessageBox.StandardButton.Ok)
     new = restart()
     [window2] = new.findChildren(MassTagWindow)
     assert combo_rows(window2) == ['A']
     assert 'Stale.mtp' in window2._log.toPlainText()
     [kept] = [name for name in os.listdir(folder) if re.fullmatch(r'Stale\.mtp\.bad-\d{8}-\d{6}', name)]
-    [(name, args, kwargs)] = dialogs.calls
-    assert name == 'QMessageBox.warning'
-    assert os.path.join(folder, 'Stale.mtp') in args[2]
-    assert os.path.join(folder, kept) in args[2]
+    [(level, text)] = [m for m in listed() if m[0] == 'WARNING']
+    assert os.path.join(folder, 'Stale.mtp') in text
+    assert os.path.join(folder, kept) in text
 
 
 # A modification time long past, 2001-09-09, set on a file to tell whether

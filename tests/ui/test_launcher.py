@@ -447,21 +447,21 @@ def test_settings_file_it_cannot_read_is_named_and_logged(tmp_path):
     # edit, is renamed with ``.bad-`` and the date and time added to its name
     # (``puddletag.conf.bad-20261129-164500``), so nothing saves over it:
     # puddletag goes on without what the file held, writes what was wrong to
-    # its log, and names the files it found while starting once its window
-    # is up." The docs are silent on the launcher's own first read of the
-    # file, before the window and the log exist: it still reaches the
+    # its log, and, once its window is up, names the file and what was wrong
+    # in **Messages**." The docs are silent on the launcher's own first read
+    # of the file, before the window and the log exist: it still reaches the
     # message and the log, as the maintainer decided. Synthetic file.
     conf = Path(constants.CONFIGDIR) / 'puddletag.conf'
     conf.write_text(SETTINGS_CUT_SHORT)
-    shown, stdout = start(tmp_path, env=dict(os.environ, WARNINGS='1'))
-    [warning] = [json.loads(line[len('WARNING '):]) for line in stdout.splitlines()
-                 if line.startswith('WARNING ')]
+    shown, stdout = start(tmp_path)
+    [warning] = [text for level, text in shown['messages'] if level == 'WARNING']
     [kept] = [name for name in os.listdir(constants.CONFIGDIR)
               if re.fullmatch(r'puddletag\.conf\.bad-\d{8}-\d{6}', name)]
     kept = str(Path(constants.CONFIGDIR) / kept)
 
-    assert (warning['parent'], warning['title']) == ('MainWin', 'puddletag')
-    assert kept in warning['text']
+    assert str(conf) in warning
+    assert kept in warning
+    assert shown['messages_open']
     assert Path(kept).read_text() == SETTINGS_CUT_SHORT
     assert any(str(conf) in line and kept in line for line in session_log().splitlines())
 

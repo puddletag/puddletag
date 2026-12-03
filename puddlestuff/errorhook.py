@@ -15,7 +15,7 @@ import threading
 import time
 import traceback
 
-from PyQt6.QtCore import QObject, Qt, pyqtSignal
+from PyQt6.QtCore import QT_TRANSLATE_NOOP, QObject, Qt, pyqtSignal
 from PyQt6.QtWidgets import QApplication, QMainWindow, QMessageBox
 
 from . import steps
@@ -37,6 +37,13 @@ def _parent():
     for window in QApplication.topLevelWidgets():
         if isinstance(window, QMainWindow) and window.isVisible():
             return window
+
+
+def _log(summary, exc_info):
+    # Its own box shows it: the Messages window lists it without opening.
+    logging.getLogger(__name__).error(
+        QT_TRANSLATE_NOOP('Messages', "puddletag ran into an error it didn't expect: %s"),
+        summary, exc_info=exc_info, extra={'shown': True})
 
 
 def _message(summary, details, parent, informative=None):
@@ -64,8 +71,8 @@ def _message(summary, details, parent, informative=None):
 def report_startup_error(exc_type, exc_value, exc_tb):
     """Logs an error that stopped puddletag from starting and shows it,
     waiting for the user to close the message and any report opened from it."""
-    logging.getLogger(__name__).error('Unhandled error', exc_info=(exc_type, exc_value, exc_tb))
     summary = ''.join(traceback.format_exception_only(exc_type, exc_value)).strip()
+    _log(summary, (exc_type, exc_value, exc_tb))
     details = ''.join(traceback.format_exception(exc_type, exc_value, exc_tb))
     _message(summary, details, None, translate(
         'Errors', "puddletag ran into an error it didn't expect and can't start.")).exec()
@@ -108,8 +115,8 @@ class ErrorHook(QObject):
             QApplication.exit(130)
             return
         try:
-            logging.getLogger(__name__).error('Unhandled error', exc_info=(exc_type, exc_value, exc_tb))
             summary = ''.join(traceback.format_exception_only(exc_type, exc_value)).strip()
+            _log(summary, (exc_type, exc_value, exc_tb))
             details = ''.join(traceback.format_exception(exc_type, exc_value, exc_tb))
             if not self._quitting:
                 self.caught.emit(summary, details)
