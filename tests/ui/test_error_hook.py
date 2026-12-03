@@ -16,8 +16,8 @@ import urllib.parse
 from pathlib import Path
 
 import pytest
-from PyQt6.QtCore import Qt, QUrl
-from PyQt6.QtWidgets import QApplication, QMessageBox, QPushButton, QTextEdit
+from PyQt6.QtCore import QPoint, Qt, QUrl
+from PyQt6.QtWidgets import QApplication, QCheckBox, QMessageBox, QPushButton, QTextEdit
 
 from puddlestuff import about, audioinfo, errorhook
 from puddlestuff.bugreport import MAX_URL_LENGTH, ReviewWindow, sanitize
@@ -585,8 +585,27 @@ def test_error_that_cant_be_shown_goes_to_pythons_hook(error_hook, mainwin, qtbo
     assert shown_messages() == []
 
 
+def test_the_errors_report_has_the_log_toggle(error_hook, mainwin, qtbot, user, monkeypatch):
+    # menus.txt, Report a problem: "**Attach this session's log**, off at
+    # first, adds the log of this session to the report in a box of its
+    # own". Help: "**Report a problem** opens the report above, with the
+    # error filled in." Synthetic: an error in About puddletag.
+    monkeypatch.setattr(about, 'AboutPuddletag', synthetic_error)
+    user.click_menu('About puddletag')
+
+    window, _ = report_from_message(qtbot, user)
+
+    [attach] = window.findChildren(QCheckBox)
+    assert attach.text() == "Attach this session's &log"
+    assert not attach.isChecked()
+    assert not box(window, 'Log').isVisible()
+    user.click(attach, QPoint(6, attach.height() // 2))
+    assert box(window, 'Log').isVisible()
+    assert 'ValueError: synthetic error' in box(window, 'Log').toPlainText()
+
+
 def test_error_too_long_for_the_address_goes_through_the_clipboard(error_hook, mainwin, qtbot, user, opened,
-                                                                   monkeypatch, dialogs):
+                                                                   monkeypatch, listed):
     # menus.txt, Help: "**Report a problem** opens the report above, with the
     # error filled in." and "Copy puts the text on the clipboard". An issue
     # address has a length limit (GitHub's docs: "a URL that exceeds the
@@ -603,7 +622,6 @@ def test_error_too_long_for_the_address_goes_through_the_clipboard(error_hook, m
     assert current.endswith(f'ValueError: {text}\n```')
     assert 'frames left out' not in current
     assert text_of(window, 'Steps To Reproduce') == ''
-    dialogs.answer('QMessageBox.information', QMessageBox.StandardButton.Ok)
 
     user.click(button(window, 'Open on GitHub'))
 
@@ -612,3 +630,5 @@ def test_error_too_long_for_the_address_goes_through_the_clipboard(error_hook, m
     assert fields(url)['current'] == ('The report was too long for the address, so puddletag put it on the '
                                       'clipboard: paste it here.')
     assert text in QApplication.clipboard().text()
+    assert ('NOTICE', 'The report is too long to send in the address, so puddletag put it on the clipboard: '
+                      'paste it into the issue.') in listed()

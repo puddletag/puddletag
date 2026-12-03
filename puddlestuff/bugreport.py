@@ -1,18 +1,20 @@
 """The problem report: what puddletag fills in, shown for review before it
 goes to the issue form on GitHub (.github/ISSUE_TEMPLATE/bug_report.yaml)."""
 import getpass
+import logging
 import os
 import platform
 import re
 import socket
+import time
 import urllib.parse
 
 from PyQt6.QtCore import QT_TRANSLATE_NOOP, Qt, QUrl
 from PyQt6.QtGui import QDesktopServices
-from PyQt6.QtWidgets import (QApplication, QDialog, QHBoxLayout, QLabel, QLineEdit, QMessageBox, QPlainTextEdit,
-                             QPushButton, QVBoxLayout)
+from PyQt6.QtWidgets import (QApplication, QCheckBox, QDialog, QFileDialog, QHBoxLayout, QLabel, QLineEdit,
+                             QPlainTextEdit, QPushButton, QVBoxLayout)
 
-from . import changeset, steps, version_string
+from . import changeset, messages, steps, version_string
 from .about import versions
 from .puddleobjects import PuddleConfig
 from .translations import translate
@@ -34,6 +36,11 @@ FIELDS = (('title', QT_TRANSLATE_NOOP('Bug Report', 'Title')),
 STEPS_HEADER = 'puddletag recorded these steps, oldest first:'
 
 FRAMES_LEFT_OUT = '  [... {} frames left out ...]'
+
+# GitHub's limit for an issue's body (known GitHub behaviour, not verified here).
+MAX_BODY_LENGTH = 65536
+
+LOG_LEFT_OUT = '[... {} older lines left out: Save Log keeps them ...]'
 
 
 def get_os():
@@ -173,11 +180,35 @@ def address(fields):
     return f'{FORM}?{urllib.parse.urlencode(params)}'
 
 
-def full_text(fields):
-    """The report as one text, for the clipboard."""
+def log_section(log):
+    return f'### Log\n\n```\n{log}\n```'
+
+
+def fit_log(log, room):
+    """The log without its oldest lines, a marker at its top, until it is at
+    most `room` characters."""
+    if len(log) <= room:
+        return log
+    lines = log.splitlines()
+    kept = len('\n'.join(lines))
+    for left_out in range(1, len(lines) + 1):
+        kept -= len(lines[left_out - 1]) + 1
+        marker = LOG_LEFT_OUT.format(left_out)
+        if len(marker) + 1 + kept <= room:
+            break
+    return '\n'.join([marker] + lines[left_out:])
+
+
+def full_text(fields, log=None):
+    """The report as one text, for the clipboard; with the log, as the
+    last section, its oldest lines left out when the text is over GitHub's
+    limit."""
     parts = [f'# {fields["title"]}'] if fields.get('title', '').strip() else []
     parts += [f'### {label}\n\n{fields[name]}' for name, label in FIELDS
               if name != 'title' and fields.get(name, '').strip()]
+    if log is not None and log.strip():
+        room = MAX_BODY_LENGTH - len('\n\n'.join(parts + [log_section('')]))
+        parts.append(log_section(fit_log(log, room)))
     return '\n\n'.join(parts)
 
 
@@ -255,6 +286,26 @@ class ReviewWindow(QDialog):
             self._boxes[label] = box
             layout.addWidget(box, 0 if name == 'title' else 1)
 
+        self._attach = QCheckBox(translate('Bug Report', "Attach this session's &log"))
+        self._attach.toggled.connect(self._toggle_log)
+        layout.addWidget(self._attach)
+        self._log_widgets = [QLabel(translate('Bug Report', 'The log may hold the names of your files and '
+                                                            'folders and some of their tags: read it, and '
+                                                            'remove what you don\'t want to share, before you '
+                                                            'send it.')),
+                             QLabel(translate('Bug Report', 'Log')),
+                             QPlainTextEdit()]
+        self._log_widgets[0].setWordWrap(True)
+        self._log = self._boxes['Log'] = self._log_widgets[2]
+        self._log_filled = False
+        for widget in self._log_widgets:
+            widget.hide()
+            layout.addWidget(widget, 1 if widget is self._log else 0)
+
+        self._save = QPushButton(translate('Bug Report', 'Save Log...'))
+        self._save.setAutoDefault(False)
+        self._save.clicked.connect(self._save_log)
+        self._save.hide()
         self._open = QPushButton(translate('Bug Report', 'Open on GitHub'))
         self._open.setDefault(True)
         self._open.clicked.connect(self._open_on_github)
@@ -266,33 +317,55 @@ class ReviewWindow(QDialog):
         cancel.clicked.connect(self.reject)
         buttons = QHBoxLayout()
         buttons.addStretch(1)
-        for button in (self._open, copy, cancel):
+        for button in (self._save, self._open, copy, cancel):
             buttons.addWidget(button)
         layout.addLayout(buttons)
 
     def field(self, label):
-        """The box under this label (the form's labels)."""
+        """The box under this label (the form's labels, or Log)."""
         return self._boxes[label]
 
     def _fields(self):
         return {name: self._boxes[label].text() if name == 'title' else self._boxes[label].toPlainText()
                 for name, label in FIELDS}
 
+    def _attached_log(self):
+        """The log box's text; None while the log isn't attached."""
+        return self._log.toPlainText() if self._attach.isChecked() else None
+
+    def _toggle_log(self, attached):
+        if attached and not self._log_filled:
+            self._log.setPlainText(sanitize(messages.session.lines()))
+            self._log_filled = True
+        for widget in (*self._log_widgets, self._save):
+            widget.setVisible(attached)
+
+    def _save_log(self):
+        default = os.path.join(os.path.expanduser('~'), time.strftime('puddletag-%Y%m%d-%H%M%S.log'))
+        path, _ = QFileDialog.getSaveFileName(self, translate('Bug Report', 'Save the log'), default)
+        if not path:
+            return
+        try:
+            with open(path, 'w', encoding='utf-8') as f:
+                f.write(self._log.toPlainText())
+        except OSError as e:
+            logging.error(QT_TRANSLATE_NOOP('Messages', "Couldn't write the log to %s: %s"), path, e)
+
     def _copy(self):
-        QApplication.clipboard().setText(full_text(self._fields()))
+        QApplication.clipboard().setText(full_text(self._fields(), self._attached_log()))
 
     def _open_on_github(self):
         fields = self._fields()
+        log = self._attached_log()
         url = address(fields)
-        if len(url) > MAX_URL_LENGTH:
-            QApplication.clipboard().setText(full_text(fields))
+        if log is not None or len(url) > MAX_URL_LENGTH:
+            QApplication.clipboard().setText(full_text(fields, log))
             note = translate('Bug Report', 'The report was too long for the address, so puddletag put it on '
                                            'the clipboard: paste it here.')
             url = address({'title': fields['title'], 'current': note, 'system': fields['system']})
-            QMessageBox.information(
-                self.parent(), 'puddletag',
-                translate('Bug Report', 'The report is too long to send in the address, so puddletag put it on '
-                                        'the clipboard: paste it into the issue.'))
+            messages.notice(QT_TRANSLATE_NOOP('Messages', 'The report is too long to send in the address, so '
+                                                          'puddletag put it on the clipboard: paste it into '
+                                                          'the issue.'))
         QDesktopServices.openUrl(QUrl(url))
         self.close()
 

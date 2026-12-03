@@ -3,14 +3,17 @@ for review before it goes to GitHub's issue form
 (.github/ISSUE_TEMPLATE/bug_report.yaml), as a user opens, edits, copies
 and sends it. The browser is caught before it gets the address.
 """
+import logging
+import os
 import platform
+import re
 import sys
 import types
 import urllib.parse
 
 import pytest
-from PyQt6.QtCore import PYQT_VERSION_STR, Qt, QUrl
-from PyQt6.QtWidgets import QApplication, QLineEdit, QMessageBox, QPlainTextEdit, QPushButton
+from PyQt6.QtCore import PYQT_VERSION_STR, QPoint, Qt, QUrl
+from PyQt6.QtWidgets import QApplication, QCheckBox, QLabel, QLineEdit, QPlainTextEdit, QPushButton
 
 from puddlestuff import changeset, version_string
 from puddlestuff.bugreport import MAX_URL_LENGTH, STEPS_HEADER, ReviewWindow, drop_oldest_step, trim_traceback
@@ -136,7 +139,7 @@ def test_copy_puts_the_report_on_the_clipboard(mainwin, qtbot, user, opened):
     assert opened == []
 
 
-def test_report_too_long_for_the_address_goes_through_the_clipboard(mainwin, qtbot, user, opened, dialogs):
+def test_report_too_long_for_the_address_goes_through_the_clipboard(mainwin, qtbot, user, opened, listed):
     # Synthetic: a user pastes a long text. GitHub documents no length for
     # the address (a longer one returns 414 URI Too Long); the limit is the
     # 7500 characters VS Code's issue reporter uses.
@@ -145,7 +148,6 @@ def test_report_too_long_for_the_address_goes_through_the_clipboard(mainwin, qtb
 
     user.click(box(window, 'Current Behavior'))
     user.press(Key.Key_V, Ctrl)
-    dialogs.answer('QMessageBox.information', QMessageBox.StandardButton.Ok)
     user.click(button(window, 'Open on GitHub'))
 
     [url] = opened
@@ -153,10 +155,145 @@ def test_report_too_long_for_the_address_goes_through_the_clipboard(mainwin, qtb
     assert fields(url)['current'] == ('The report was too long for the address, so puddletag put it on the '
                                       'clipboard: paste it here.')
     assert 'x' * 8000 in QApplication.clipboard().text()
+    assert listed() == [('NOTICE', 'The report is too long to send in the address, so puddletag put it on the '
+                                   'clipboard: paste it into the issue.')]
+
+
+def attach_box(window):
+    return window.findChildren(QCheckBox)[0]
+
+
+def tick_attach(user, window):
+    """Ticks "Attach this session's log" by clicking its box."""
+    checkbox = attach_box(window)
+    user.click(checkbox, QPoint(6, checkbox.height() // 2))
+
+
+def log_warning(window):
+    [found] = [label for label in window.findChildren(QLabel) if label.text().startswith('The log may hold')]
+    return found
+
+
+def log_box(window):
+    return box(window, 'Log')
+
+
+def test_the_log_is_off_at_first(mainwin, qtbot, user):
+    # menus.txt, Report a problem: "**Attach this session's log**, off at
+    # first, adds the log of this session to the report in a box of its
+    # own".
+    window = open_review(mainwin, qtbot, user)
+
+    assert attach_box(window).text() == "Attach this session's &log"
+    assert not attach_box(window).isChecked()
+    assert not log_box(window).isVisible()
+    assert not log_warning(window).isVisible()
+    assert not [b for b in window.findChildren(QPushButton) if b.isVisible() and b.text() == 'Save Log...']
+
+
+def test_attaching_shows_the_warning_and_the_sessions_log(mainwin, qtbot, user):
+    # menus.txt, Report a problem: "adds the log of this session to the
+    # report in a box of its own: read it before you send it, as it holds
+    # the names of your files and folders and some of their tags". Synthetic:
+    # a warning, and a debug line naming a file in the home folder.
+    window = open_review(mainwin, qtbot, user)
+    logging.warning('Synthetic warning')
+    logging.debug('Synthetic debug line about %s', os.path.expanduser('~/Music/Synthetic.mp3'))
+
+    tick_attach(user, window)
+
+    assert log_warning(window).isVisible()
+    assert log_warning(window).text() == ('The log may hold the names of your files and folders and some of '
+                                          "their tags: read it, and remove what you don't want to share, "
+                                          'before you send it.')
+    lines = log_box(window).toPlainText().splitlines()
+    assert re.fullmatch(r'\[[\d:, -]+\]WARNING:Synthetic warning', lines[-2])
+    assert re.fullmatch(r'\[[\d:, -]+\]DEBUG:Synthetic debug line about ~/Music/Synthetic\.mp3', lines[-1])
+
+
+def test_unticking_hides_the_log_and_ticking_again_keeps_the_edits(mainwin, qtbot, user):
+    # menus.txt, Report a problem: "read it before you send it ... and
+    # remove what you don't want to share". Synthetic: an edit to the box.
+    window = open_review(mainwin, qtbot, user)
+    tick_attach(user, window)
+    user.click(log_box(window))
+    user.press(Key.Key_End, Ctrl)
+    user.type('Synthetic edit')
+    edited = log_box(window).toPlainText()
+
+    tick_attach(user, window)
+    assert not log_box(window).isVisible()
+    tick_attach(user, window)
+
+    assert log_box(window).isVisible()
+    assert log_box(window).toPlainText() == edited
+
+
+def test_what_the_box_holds_is_what_is_sent(mainwin, qtbot, user, opened, listed):
+    # menus.txt, Report a problem: "With the log attached, **Open on
+    # GitHub** puts the whole report on the clipboard for you to paste into
+    # the issue".
+    window = open_review(mainwin, qtbot, user)
+    tick_attach(user, window)
+    user.click(log_box(window))
+    user.press(Key.Key_End, Ctrl)
+    user.type('Synthetic edit')
+    text = log_box(window).toPlainText()
+
+    user.click(button(window, 'Open on GitHub'))
+
+    assert QApplication.clipboard().text().endswith(f'### Log\n\n```\n{text}\n```')
+    assert text.endswith('Synthetic edit')
+    [url] = opened
+    assert fields(url)['current'] == ('The report was too long for the address, so puddletag put it on the '
+                                      'clipboard: paste it here.')
+    assert [(level, message) for level, message in listed() if level == 'NOTICE'] == [
+        ('NOTICE', 'The report is too long to send in the address, so puddletag put it on the clipboard: '
+                   'paste it into the issue.')]
+
+
+def test_save_log_writes_the_box(mainwin, qtbot, user, tmp_path, dialogs):
+    # menus.txt, Report a problem: "**Save Log...** saves the box's text to
+    # a file you can drop into the issue instead." Synthetic: an accented
+    # warning.
+    logging.warning('Synthetic café')
+    window = open_review(mainwin, qtbot, user)
+    tick_attach(user, window)
+    out = tmp_path / 'report.log'
+    dialogs.answer('QFileDialog.getSaveFileName', (str(out), ''))
+
+    user.click(button(window, 'Save Log...'))
+
+    assert out.read_text(encoding='utf-8') == log_box(window).toPlainText()
+    assert 'WARNING:Synthetic café' in out.read_text(encoding='utf-8')
     [(name, args, _)] = dialogs.calls
-    assert (name, args[1:]) == ('QMessageBox.information',
-                                ('puddletag', 'The report is too long to send in the address, so puddletag put '
-                                              'it on the clipboard: paste it into the issue.'))
+    assert (name, args[1]) == ('QFileDialog.getSaveFileName', 'Save the log')
+    assert re.fullmatch(r'puddletag-\d{8}-\d{6}\.log', os.path.basename(args[2]))
+    assert os.path.dirname(args[2]) == os.path.expanduser('~')
+
+
+def test_a_log_too_long_for_github_keeps_its_newest_lines(mainwin, qtbot, user, opened):
+    # Synthetic: 70,000 characters of debug lines. menus.txt names no limit;
+    # GitHub's issue body takes 65,536 characters (known GitHub behaviour,
+    # not verified here).
+    window = open_review(mainwin, qtbot, user)
+    for n in range(700):
+        logging.debug('Synthetic filler %04d %s', n, 'x' * 70)
+    logging.debug('Synthetic newest line')
+    tick_attach(user, window)
+    lines = log_box(window).toPlainText().splitlines()
+    assert sum(len(line) + 1 for line in lines) > 70000
+
+    user.click(button(window, 'Open on GitHub'))
+
+    text = QApplication.clipboard().text()
+    assert len(text) <= 65536
+    log = text.split('### Log\n\n```\n', 1)[1].removesuffix('\n```').splitlines()
+    left_out = int(re.fullmatch(r'\[\.\.\. (\d+) older lines left out: Save Log keeps them \.\.\.\]',
+                                log[0])[1])
+    assert left_out > 0
+    assert log[1:] == lines[left_out:]
+    assert log[-1].endswith('Synthetic newest line')
 
 
 def load(mainwin, qtbot, user, paths):
