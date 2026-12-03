@@ -2211,10 +2211,8 @@ class PicWidget(QWidget):
                 with open(filename, 'wb') as f:
                     f.write(self.images[self.currentImage]['data'])
             except EnvironmentError:
-                QMessageBox.critical(self,
-                                     translate('Defaults', "Error"),
-                                     translate('Artwork', "Writing to <b>{}</b> failed.").format(filename)
-                                     )
+                logging.error(QT_TRANSLATE_NOOP('Messages', "Couldn't write the cover to %s"),
+                              filename, exc_info=True)
 
     def setNone(self):
         self.label.setFrameStyle(QFrame.Shape.Box)

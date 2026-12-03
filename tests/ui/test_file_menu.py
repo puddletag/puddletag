@@ -10,7 +10,7 @@ from PyQt6.QtCore import Qt
 from PyQt6.QtWidgets import (QApplication, QCheckBox, QFileDialog, QLabel, QMessageBox, QStyle,
                              QStyleOptionButton)
 
-from puddlestuff import audioinfo
+from puddlestuff import audioinfo, musiclib
 from puddlestuff.puddleobjects import PuddleConfig
 
 pytestmark = pytest.mark.ui
@@ -748,13 +748,12 @@ def test_load_playlist_skips_missing_files(mainwin, qtbot, user, dialogs, make_a
     assert not [name for name, *_ in dialogs.calls if name.startswith('QMessageBox')]
 
 
-def test_load_playlist_not_utf8(mainwin, user, dialogs, tmp_path):
+def test_load_playlist_not_utf8(mainwin, user, dialogs, listed, tmp_path):
     # Docs-silent: a playlist that isn't UTF-8 says so.
     path = tmp_path / 'list.m3u'
     path.write_bytes('#EXTM3U\nÖlü.mp3\n'.encode('latin-1'))
-    dialogs.answer('QMessageBox.information', QMessageBox.StandardButton.Ok)
     load_playlist(user, dialogs, path)
-    assert dialogs.calls[-1][1][2] == 'The playlist is not encoded in UTF-8'
+    assert listed() == [('ERROR', f'The playlist {path} is not encoded in UTF-8')]
     assert mainwin._table.model().rowCount() == 0
 
 
@@ -833,31 +832,67 @@ def test_play_greyed_out_with_nothing_selected(loaded, user):
     assert not user.action('&Play').isEnabled()
 
 
-def test_play_missing_player(loaded, mainwin, qtbot, user, tmp_path, dialogs):
+def test_play_missing_player(loaded, mainwin, qtbot, user, tmp_path, listed):
     # Docs-silent: a player that doesn't exist is reported.
     table, paths = loaded
     missing = str(tmp_path / 'missing')
     set_player(mainwin, qtbot, user, missing)
-    dialogs.answer('QMessageBox.critical', QMessageBox.StandardButton.Ok)
     user.click_cell(user.cell(0, 'title'))
     user.press(Key.Key_P, Ctrl)
-    qtbot.waitUntil(lambda: not dialogs.unused_answers())
-    assert missing in dialogs.calls[-1][1][2]
+    qtbot.waitUntil(lambda: listed() != [])
+    assert listed() == [('ERROR', f"Couldn't play the selected files: "
+                                  f"the music player you set, {missing}, doesn't exist")]
 
 
-def test_play_player_that_cannot_run(loaded, mainwin, qtbot, user, tmp_path, dialogs):
+def test_play_player_that_cannot_run(loaded, mainwin, qtbot, user, tmp_path, listed):
     # Docs-silent: a player that exists but isn't executable is reported.
     table, paths = loaded
     program = player(tmp_path)
     program.chmod(0o644)
     set_player(mainwin, qtbot, user, str(program))
-    dialogs.answer('QMessageBox.critical', QMessageBox.StandardButton.Ok)
     user.click_cell(user.cell(0, 'title'))
     user.press(Key.Key_P, Ctrl)
-    qtbot.waitUntil(lambda: not dialogs.unused_answers())
-    assert dialogs.calls[-1][1][2] == (
-        'An error occurred while trying to play the selected files: <b>Permission denied</b><br />'
-        f'Does the music player you defined (<b>{program}</b>) exist?')
+    qtbot.waitUntil(lambda: listed() != [])
+    assert listed() == [('ERROR', f"Couldn't play the selected files: Permission denied. "
+                                  f"Does the music player you set, {program}, exist?")]
+
+
+def test_import_music_library_without_a_library(mainwin, user, listed, monkeypatch):
+    # Synthetic (docs-silent): no supported music library can be loaded, so
+    # Import Music Library says so.
+    def no_library(parent):
+        raise musiclib.MusicLibError(0, 'x')
+
+    monkeypatch.setattr(musiclib, 'LibChooseDialog', no_library)
+    user.click_menu('&Import Music Library...')
+    assert listed() == [('WARNING', "No supported music libraries were found. "
+                                    "Most likely the required dependencies aren't installed.")]
+
+
+def test_command_needing_a_music_library_without_one(mainwin, user, listed):
+    # Synthetic (docs-silent): the commands that need a music library say so
+    # when none is loaded.
+    from puddlestuff.mainwin import funcs
+    assert funcs.in_lib(True, mainwin) is False
+    assert listed() == [('WARNING', 'Load a music library first.')]
+
+
+@pytest.mark.parametrize('button, answer', [('&Yes', 'Yes'), ('No', 'No'),
+                                            ('Copy without images.', 'Copy without images')])
+def test_copy_a_large_amount_of_data_records_the_answer(mainwin, monkeypatch, button, answer):
+    # Synthetic (docs-silent): data over 5 MiB asks first, and the answer
+    # becomes a step that names the question, not its text.
+    from puddlestuff import steps
+    from puddlestuff.mainwin import funcs
+
+    def click(box):
+        [found] = [b for b in box.buttons() if b.text() == button]
+        found.click()
+
+    monkeypatch.setattr(QMessageBox, 'exec', click)
+    steps.clear()
+    funcs.check_copy_data('x' * (5 * 1024 * 1024 + 1))
+    assert steps.recent() == [f'Answered "copy a large amount of data": {answer}']
 
 
 @pytest.mark.parametrize('run', EXIT.values(), ids=EXIT.keys())

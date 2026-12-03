@@ -1,9 +1,10 @@
 import json
+import logging
 import os
 from collections import OrderedDict
 from typing import List, Optional
 
-from PyQt6.QtCore import QByteArray, QMimeData, pyqtSignal, QObject
+from PyQt6.QtCore import QByteArray, QMimeData, QT_TRANSLATE_NOOP, pyqtSignal, QObject
 from PyQt6.QtWidgets import QApplication, QMessageBox
 
 from .. import actiondlg
@@ -175,11 +176,12 @@ def check_copy_data(data):
         msgbox.exec()
 
         if msgbox.clickedButton() is yesBtn:
+            steps.record('Answered "copy a large amount of data": Yes')
             return 0
-        if msgbox.clickedButton() is noBtn:
-            return 1
-        elif msgbox.clickedButton() is noImgBtn:
+        if msgbox.clickedButton() is noImgBtn:
+            steps.record('Answered "copy a large amount of data": Copy without images')
             return 2
+        steps.record('Answered "copy a large amount of data": No')
         return 1
     else:
         return 0
@@ -261,8 +263,7 @@ def format(parent=None, preview=None):
 def in_lib(state, parent=None):
     if state:
         if not status['library']:
-            QMessageBox.critical(parent, translate("MusicLib", 'No libraries found'),
-                                 translate("MusicLib", "Load a lib first."))
+            logging.warning(QT_TRANSLATE_NOOP('Messages', 'Load a music library first.'))
             return False
         files = status['allfiles']
         lib = status['library']
@@ -287,11 +288,9 @@ def load_musiclib(parent=None):
     try:
         m = musiclib.LibChooseDialog(parent)
     except musiclib.MusicLibError:
-        QMessageBox.critical(parent, translate("MusicLib", 'No libraries found'),
-                             translate("MusicLib", "No supported music libraries were found. Most likely "
-                                                   "the required dependencies aren't installed. Visit the "
-                                                   "puddletag website, <a href='http://puddletag.sourceforge.net'>"
-                                                   "puddletag.sourceforge.net</a> for more details."))
+        logging.warning(QT_TRANSLATE_NOOP('Messages', "No supported music libraries were found. "
+                                                      "Most likely the required dependencies "
+                                                      "aren't installed."))
         return
     m.setModal(True)
     m.adddock.connect(emit_received('adddock'))

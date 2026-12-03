@@ -816,7 +816,7 @@ def test_save_cover_to_file_cancelled(load, mainwin, user, qtbot, dialogs, tmp_p
     assert sorted(tmp_path.rglob('*')) == before
 
 
-def test_save_cover_to_file_fails(load, mainwin, user, qtbot, dialogs, tmp_path):
+def test_save_cover_to_file_fails(load, mainwin, user, qtbot, dialogs, listed, tmp_path):
     # Synthetic: the docs don't describe Save cover to file; a folder that
     # doesn't exist makes the write fail, and puddletag says so.
     load('mp3', [FRONT])
@@ -824,11 +824,11 @@ def test_save_cover_to_file_fails(load, mainwin, user, qtbot, dialogs, tmp_path)
     select(user, 1)
     out = tmp_path / 'missing' / 'cover.png'
     dialogs.answer('QFileDialog.getSaveFileName', (str(out), ''))
-    dialogs.answer('QMessageBox.critical', QMessageBox.StandardButton.Ok)
     right_click(user, pic, '&Save cover to file')
 
-    [(name, args, kwargs)] = [c for c in dialogs.calls if c[0] == 'QMessageBox.critical']
-    assert args[1:] == ('Error', f'Writing to <b>{out}</b> failed.')
+    assert listed() == [('ERROR', f"Couldn't write the cover to {out}")]
+    [message] = listed.messages()
+    assert 'FileNotFoundError' in message.details()
 
 
 def test_save_cover_from_extended_tags_of_two_files(load, user, qtbot, dialogs):

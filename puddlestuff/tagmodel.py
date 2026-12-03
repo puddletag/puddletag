@@ -2076,17 +2076,15 @@ class TagTable(QTableView):
                 Popen(li)
             except (OSError) as detail:
                 if detail.errno != 2:
-                    QMessageBox.critical(self, translate('Defaults', "Error"),
-                                         translate('Table',
-                                                   "An error occurred while trying to play the selected files: "
-                                                   "<b>{}</b><br />Does the music player you defined (<b>{}</b>) "
-                                                   "exist?").format(detail.strerror, " ".join(self.playcommand)))
+                    logging.error(QT_TRANSLATE_NOOP(
+                        'Messages', "Couldn't play the selected files: %s. "
+                                    "Does the music player you set, %s, exist?"),
+                        detail.strerror, " ".join(self.playcommand))
                 else:
-                    QMessageBox.critical(self, translate('Defaults', "Error"),
-                                         translate('Table',
-                                                   "It wasn't possible to play the selected files, because the music "
-                                                   "player you defined (<b>{}</b>) does not exist."
-                                                   ).format(" ".join(self.playcommand)))
+                    logging.error(QT_TRANSLATE_NOOP(
+                        'Messages', "Couldn't play the selected files: "
+                                    "the music player you set, %s, doesn't exist"),
+                        " ".join(self.playcommand))
 
     def previewMode(self, value):
         if not value:

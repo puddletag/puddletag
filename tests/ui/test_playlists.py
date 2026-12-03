@@ -12,7 +12,7 @@ from pathlib import Path
 
 import pytest
 from PyQt6.QtCore import Qt
-from PyQt6.QtWidgets import QCheckBox, QMessageBox, QStyle, QStyleOptionButton
+from PyQt6.QtWidgets import QCheckBox, QStyle, QStyleOptionButton
 
 from puddlestuff.mainwin.filterwin import FilterView
 from puddlestuff.puddleobjects import PuddleConfig
@@ -22,7 +22,6 @@ pytestmark = pytest.mark.ui
 Key = Qt.Key
 Ctrl = Qt.KeyboardModifier.ControlModifier
 Shift = Qt.KeyboardModifier.ShiftModifier
-Ok = QMessageBox.StandardButton.Ok
 GET_DIRECTORY = 'QFileDialog.getExistingDirectory'
 
 
@@ -115,7 +114,7 @@ def unclosed(caught, path):
 
 # Reading and writing ---------------------------------------------------------
 
-def test_load_playlist_not_utf8_leaves_the_working_folder(mainwin, user, dialogs, tmp_path, monkeypatch):
+def test_load_playlist_not_utf8_leaves_the_working_folder(mainwin, user, dialogs, listed, tmp_path, monkeypatch):
     # Synthetic (docs-silent): a playlist that isn't UTF-8 says so and leaves
     # the working folder as it was.
     start = tmp_path / 'start'
@@ -124,9 +123,8 @@ def test_load_playlist_not_utf8_leaves_the_working_folder(mainwin, user, dialogs
     path = tmp_path / 'lists' / 'list.m3u'
     path.parent.mkdir()
     path.write_bytes('#EXTM3U\nÖlü.mp3\n'.encode('latin-1'))
-    dialogs.answer('QMessageBox.information', Ok)
     load_playlist(user, dialogs, path)
-    assert dialogs.calls[-1][1][2] == 'The playlist is not encoded in UTF-8'
+    assert listed() == [('ERROR', f'The playlist {path} is not encoded in UTF-8')]
     assert os.getcwd() == str(start)
     assert mainwin._table.model().rowCount() == 0
 
@@ -141,8 +139,6 @@ def test_load_playlist_closes_the_file(mainwin, make_audio, user, dialogs, qtbot
     path = tmp_path / 'list.m3u'
     path.write_bytes(content.encode(encoding))
     monkeypatch.chdir(tmp_path)
-    if encoding == 'latin-1':
-        dialogs.answer('QMessageBox.information', Ok)
     with warnings.catch_warnings(record=True) as caught:
         warnings.simplefilter('always', ResourceWarning)
         load_playlist(user, dialogs, path)
@@ -345,7 +341,7 @@ def test_refresh_keeps_a_playlist_file_from_a_subfolder(mainwin, make_audio, use
 
 # Docs-silent pins -------------------------------------------------------------
 
-def test_load_playlist_unreadable(mainwin, user, dialogs, tmp_path, monkeypatch):
+def test_load_playlist_unreadable(mainwin, user, dialogs, listed, tmp_path, monkeypatch):
     # menus.txt, Load playlist: "Opens a dialog to import an m3u playlist
     # into puddletag." A playlist without read permission shows the error
     # message and loads nothing (docs-silent; the maintainer's decision).
@@ -355,9 +351,8 @@ def test_load_playlist_unreadable(mainwin, user, dialogs, tmp_path, monkeypatch)
     path.chmod(0)
     monkeypatch.chdir(tmp_path)
     cwd = os.getcwd()
-    dialogs.answer('QMessageBox.information', Ok)
     load_playlist(user, dialogs, path)
-    assert dialogs.calls[-1][1][2] == f'An error occurred while reading <b>{path}</b> (Permission denied)'
+    assert listed() == [('ERROR', f"Couldn't read the playlist {path}: Permission denied")]
     assert mainwin._table.model().rowCount() == 0
     assert os.getcwd() == cwd
 
@@ -394,7 +389,7 @@ def test_loading_no_files_gives_no_qt_warning(mainwin, user, dialogs, qtbot, qtl
     assert not [r.message for r in qtlog.records if 'dataChanged' in r.message]
 
 
-def test_save_playlist_unwritable(user, dialogs, music, tmp_path, request):
+def test_save_playlist_unwritable(user, dialogs, listed, music, tmp_path, request):
     # menus.txt, Save playlist: "Save's the selected files of the File_view
     # to a playlist, or every file when none is selected." A folder it can't
     # write shows an error message and writes nothing (docs-silent; the
@@ -406,8 +401,7 @@ def test_save_playlist_unwritable(user, dialogs, music, tmp_path, request):
     locked.chmod(0o500)
     request.addfinalizer(lambda: locked.chmod(0o700))
     out = locked / 'out.m3u'
-    dialogs.answer('QMessageBox.information', Ok)
     dialogs.answer('QFileDialog.getSaveFileName', (str(out), ''))
     user.click_menu('Sa&ve playlist')
-    assert dialogs.calls[-1][1][2] == f'An error occurred while writing <b>{out}</b> (Permission denied)'
+    assert listed() == [('ERROR', f"Couldn't write the playlist {out}: Permission denied")]
     assert not out.exists()

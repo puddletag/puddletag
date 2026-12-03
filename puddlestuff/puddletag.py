@@ -530,22 +530,14 @@ class MainWin(QMainWindow):
             files = m3u.readm3u(filename)
             self.loadFiles.emit(files, None, None, None, filename)
         except (OSError, IOError) as e:
-            QMessageBox.information(self._table,
-                                    translate("Defaults", 'Error'),
-                                    translate('Playlist',
-                                              "An error occurred while reading <b>{}</b> ({})"
-                                              ).format(filename, e.strerror)
-                                    )
+            logging.error(QT_TRANSLATE_NOOP('Messages', "Couldn't read the playlist %s: %s"),
+                          filename, e.strerror)
         except (UnicodeError) as e:
-            QMessageBox.information(self._table,
-                                    translate("Defaults", 'Error'),
-                                    translate("Playlist", 'The playlist is not encoded in UTF-8'))
+            logging.error(QT_TRANSLATE_NOOP('Messages', 'The playlist %s is not encoded in UTF-8'),
+                          filename)
         except Exception as e:
-            QMessageBox.information(self._table, translate("Defaults", 'Error'),
-                                    translate('Playlist',
-                                              "An error occurred while reading <b>{}</b> ({})"
-                                              ).format(filename, str(e))
-                                    )
+            logging.error(QT_TRANSLATE_NOOP('Messages', "Couldn't read the playlist %s: %s"),
+                          filename, str(e), exc_info=True)
 
     def openDir(self, filename=None, append=False):
         """Opens a folder. If filename != None, then
@@ -701,11 +693,8 @@ class MainWin(QMainWindow):
             try:
                 m3u.exportm3u(tags, f, pattern, reldir, windows_separator)
             except OSError as e:
-                QMessageBox.information(self._table,
-                                        translate("Defaults", 'Error'),
-                                        translate('Playlist',
-                                                  "An error occurred while writing <b>{}</b> ({})"
-                                                  ).format(f, e.strerror))
+                logging.error(QT_TRANSLATE_NOOP('Messages', "Couldn't write the playlist %s: %s"),
+                              f, e.strerror)
 
     def _viewFilled(self, val):
         self.viewfilled.emit(val)
