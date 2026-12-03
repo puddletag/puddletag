@@ -893,10 +893,9 @@ def test_api_key_is_sent(source, web_server, kind):
 
 
 def test_no_api_key_sends_no_authorization(source, web_server):
-    """tagsources.txt: "If you have a Discogs account, you can paste a
-    personal access token from its developer settings into the tag source's
-    **API Key** preference". Synthetic: with no key pasted, nothing is
-    sent."""
+    """tagsources.txt: "paste it into the tag source's **API Key** preference:
+    puddletag sends it with each request to Discogs' API." Synthetic: with no
+    key pasted, nothing is sent."""
     retrieve(source, NEVER_GONNA)
 
     assert 'Authorization' not in web_server.requests[-1].headers
@@ -910,6 +909,101 @@ def test_api_key_is_not_sent_elsewhere(source, web_server):
 
     assert discogs.urlopen(web_server.url + '/page') == b'page'
     assert 'Authorization' not in web_server.requests[-1].headers
+
+
+# Discogs' answers to a request it refuses, as it gave them on 2026-12-03.
+NO_TOKEN_ANSWER = {'message': 'You must authenticate to access this resource.'}
+REFUSED_ANSWER = {'message': 'Invalid consumer token. Please register an app '
+                             'before making requests.'}
+
+NO_TOKEN = ('Discogs needs a personal access token. Make one at '
+            'https://www.discogs.com/settings/developers and paste it into the tag '
+            "source's API Key preference (the Configure button beside Discogs.com).")
+REFUSED = ("Discogs refused the personal access token in the tag source's API Key "
+           'preference (the Configure button beside Discogs.com). Check it, or make a '
+           'new one at https://www.discogs.com/settings/developers and paste that in.')
+
+
+def refuse(web_server, kind, answer):
+    """Discogs answering the request for Never Gonna Give You Up (the release,
+    or its master) with 401 and its answer."""
+    discogs_id = NEVER_GONNA if kind == 'release' else NEVER_GONNA_MASTER
+    web_server.add(f'/{kind}s/{discogs_id}', json.dumps(answer), status=401,
+                   content_type='application/json')
+
+
+def look_up(source, kind):
+    """The release typed in the search box, or its master retrieved as a
+    search result is."""
+    if kind == 'release':
+        return source.keyword_search(str(NEVER_GONNA))
+    return retrieve_master(source, NEVER_GONNA_MASTER, 'Never Gonna Give You Up')
+
+
+@pytest.mark.xfail(strict=True, reason="Discogs' 401 shows as 'HTTP Error 401: Unauthorized', "
+                   'with no word about the token')
+@pytest.mark.parametrize('kind', ['master', 'release'])
+def test_without_a_token_discogs_asks_for_one(source, web_server, kind):
+    """tagsources.txt: "Discogs answers only requests that carry a token."
+    and "Without a token, or with one Discogs refuses, the Tag Sources window
+    says so instead of retrieving the release." Discogs' answer is the one it
+    gave on 2026-12-03 to a request without a token."""
+    refuse(web_server, kind, NO_TOKEN_ANSWER)
+
+    with pytest.raises(RetrievalError) as raised:
+        look_up(source, kind)
+
+    assert str(raised.value) == NO_TOKEN
+    assert [r.path for r in web_server.requests] == [
+        {'master': '/masters/96559', 'release': '/releases/249504'}[kind]]
+    assert 'Authorization' not in web_server.requests[-1].headers
+
+
+@pytest.mark.xfail(strict=True, reason="Discogs' 401 shows as 'HTTP Error 401: Unauthorized', "
+                   'with no word about the token')
+@pytest.mark.parametrize('kind', ['master', 'release'])
+def test_refused_token_is_said(source, web_server, kind):
+    """tagsources.txt: "Discogs answers only requests that carry a token."
+    and "Without a token, or with one Discogs refuses, the Tag Sources window
+    says so instead of retrieving the release." The token is synthetic;
+    Discogs' answer is the one it gave on 2026-12-03 to a token it didn't
+    know."""
+    source.applyPrefs([False, 1, discogs.R_ID_DEFAULT, 'synthetic-token'])
+    refuse(web_server, kind, REFUSED_ANSWER)
+
+    with pytest.raises(RetrievalError) as raised:
+        look_up(source, kind)
+
+    assert str(raised.value) == REFUSED
+    assert web_server.requests[-1].headers['Authorization'] == 'Discogs token=synthetic-token'
+
+
+@pytest.mark.xfail(strict=True, reason="Discogs' 401 shows as 'HTTP Error 401: Unauthorized', "
+                   'with no word about the token')
+def test_files_without_a_token_get_the_same_message(source, web_server):
+    """tagsources.txt: "With the search box empty, each album among the
+    selected files is retrieved by the release id its files carry" and
+    "Without a token, or with one Discogs refuses, the Tag Sources window
+    says so instead of retrieving the release." The file is synthetic."""
+    refuse(web_server, 'release', NO_TOKEN_ANSWER)
+
+    with pytest.raises(RetrievalError) as raised:
+        lookup(source, {'album': ['Never Gonna Give You Up'], 'discogs_id': ['249504']})
+
+    assert str(raised.value) == NO_TOKEN
+
+
+def test_refusal_of_another_page_keeps_its_error(source, web_server):
+    """Synthetic: Mp3tag scripts download other sites' pages through
+    discogs.urlopen; a page there that answers 401 isn't about Discogs'
+    token."""
+    source.applyPrefs([False, 1, discogs.R_ID_DEFAULT, 'synthetic-token'])
+    web_server.add('/page', b'Synthetic error page', status=401, content_type='text/html')
+
+    with pytest.raises(RetrievalError) as raised:
+        discogs.urlopen(web_server.url + '/page')
+
+    assert str(raised.value) == 'HTTP Error 401: Unauthorized'
 
 
 # Corner cases ----------------------------------------------------------------
