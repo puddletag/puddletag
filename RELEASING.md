@@ -136,7 +136,8 @@ A version with `a`, `b` or `rc` is a pre-release: pip installs it only
 when asked (`pip install --pre puddletag`, or `puddletag==3.0.0b1`),
 and GitHub marks it Pre-release, so the last final stays "Latest". Its
 release page starts with a paragraph saying how to install it, to back
-up `~/.config/puddletag` first, and how to report problems.
+up `~/.config/puddletag` and `~/.local/share/puddletag` first, and how
+to report problems.
 
 A job that fails (an outage, a flaky test) is re-run from the Actions
 page with "Re-run failed jobs"; nothing has to be undone. A release

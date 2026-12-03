@@ -59,8 +59,9 @@ RUN_POLL_SECONDS = 3  # between two looks for the tag's run
 PRERELEASE_NOTE = (
     'This is a pre-release, for testing. Install it with '
     '`pip install --pre puddletag=={version}`. Back up '
-    '`~/.config/puddletag`, where your settings are, before you start '
-    'it. Report problems with Help > Report a problem.')
+    '`~/.config/puddletag` (your settings) and `~/.local/share/puddletag` '
+    '(your actions and plugins) before you start it. Report problems '
+    'with Help > Report a problem.')
 
 
 class Refusal(Exception):

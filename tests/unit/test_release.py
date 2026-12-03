@@ -932,8 +932,6 @@ def test_a_maintenance_release_joins_masters_changelog():
     assert str(refusal.value) == "master's CHANGELOG.md already has a 3.0.1 section"
 
 
-@pytest.mark.xfail(strict=True,
-                   reason='the pre-release paragraph names only ~/.config/puddletag')
 def test_release_page_text():
     # RELEASING.md: the GitHub Release has "the version's section of
     # `CHANGELOG.md`"; "Its release page starts with a paragraph saying how
@@ -1674,8 +1672,6 @@ def test_notes_prints_the_section(repo, capsys):
     assert capsys.readouterr().out == '### Fixed\n\n- A synthetic 2.5.0 fix.\n'
 
 
-@pytest.mark.xfail(strict=True,
-                   reason='the pre-release paragraph names only ~/.config/puddletag')
 def test_notes_of_a_pre_release_start_with_how_to_try_it(repo, capsys):
     # RELEASING.md: "Its release page starts with a paragraph saying how
     # to install it, to back up `~/.config/puddletag` and
