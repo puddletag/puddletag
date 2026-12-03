@@ -566,12 +566,13 @@ def clean_profile():
     In the app the launcher's migrate_settings() creates these dirs, and
     MainWin fails without them.
     """
-    from puddlestuff import puddleobjects
+    from puddlestuff import puddleobjects, util
     for path in (constants.CONFIGDIR, constants.LOGDIR, constants.SAVEDIR):
         shutil.rmtree(path, ignore_errors=True)
         os.makedirs(path)
     puddleobjects.damaged_configs.clear()
     puddleobjects.unsaved_folders.clear()
+    util.mtime_folders.clear()
 
 
 class Listed:
@@ -667,7 +668,7 @@ def restart(qtbot, mainwin):
     the first window was wired to are disconnected first, as mainwin's
     teardown does, or they'd call into its deleted actions. Returns the
     new window."""
-    from puddlestuff import messages, puddleobjects
+    from puddlestuff import messages, puddleobjects, util
     from puddlestuff.mainwin import previews
     from puddlestuff.puddletag import MainWin
 
@@ -679,6 +680,7 @@ def restart(qtbot, mainwin):
         # A restart is a new process, with a new list.
         messages.session.clear()
         puddleobjects.unsaved_folders.clear()
+        util.mtime_folders.clear()
         win = MainWin()
         qtbot.addWidget(win)
         win.show()

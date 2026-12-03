@@ -64,7 +64,9 @@ def init(options, qapp):
     Parses command line options. Upgrades the settings. Loads
     Translations. Sets fontsize."""
     from puddlestuff import changeset, version_string
+    from puddlestuff import logger
     from puddlestuff.logger import init_logger
+    from puddlestuff.puddleobjects import check_settings_folders
     from puddlestuff.settings_upgrade import upgrade
 
     init_logger()
@@ -72,9 +74,13 @@ def init(options, qapp):
         logging.info(QT_TRANSLATE_NOOP('Messages', 'puddletag %s (%s)'), version_string, changeset)
     else:
         logging.info(QT_TRANSLATE_NOOP('Messages', 'puddletag %s'), version_string)
+    if logger.session_path:
+        logging.info(QT_TRANSLATE_NOOP('Messages', "This session's log is %s"), logger.session_path)
 
     # Once the log is set up, so what it finds is logged, and before
-    # anything reads the settings.
+    # anything reads the settings. The folders first: the upgrade's write
+    # into one that can't be made would report the missing folder, not why.
+    check_settings_folders()
     upgrade()
 
     load_language(qapp, options.langfile)

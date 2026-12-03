@@ -1174,8 +1174,8 @@ def test_page_naming_its_charset_in_html_is_read_in_it(folder, server, meta):
     'json_unselect_object']))
 def test_script_with_a_command_puddletag_lacks_says_which(folder, caplog, command):
     # tagsources.txt: "A tag source that can't be loaded is left out, and
-    # the reason is shown in the Tag Sources window and written to
-    # puddletag's log". The command names are Mp3tag's reference's.
+    # the reason is shown in the Tag Sources window and listed in
+    # **Messages**". The command names are Mp3tag's reference's.
     path = write(folder, script(album=f'outputto "album"\n{command} "x"\nsayrest\n'))
     assert loaded(folder) == []
     assert errors(caplog) == [f"Couldn't load Mp3tag Tag Source {path}: "

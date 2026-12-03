@@ -944,7 +944,7 @@ def test_mp3tag_script_is_listed_by_its_name_with_m_appended(mp3tag_script, main
 def test_mp3tag_script_that_fails_to_load_is_left_out(mp3tag_scripts_one_broken, mainwin, user, qtbot, caplog):
     # tagsources.txt: "If everything went okay, they'll be loaded", and "A
     # tag source that can't be loaded is left out, and the reason is shown
-    # in the Tag Sources window and written to puddletag's log." The
+    # in the Tag Sources window and listed in **Messages**." The
     # scripts are synthetic, the broken one shaped like the ones in #795.
     user.click_menu('Tag Sources')
     window = tag_sources_window()
@@ -2238,8 +2238,8 @@ def mp3tag_script_and_a_folder(clean_profile):
 
 def test_mp3tag_script_that_raises_is_left_out(mp3tag_script_and_a_folder, mainwin, user, qtbot, caplog):
     # tagsources.txt: "A tag source that can't be loaded is left out, and the
-    # reason is shown in the Tag Sources window and written to puddletag's
-    # log." The script and folder are synthetic.
+    # reason is shown in the Tag Sources window and listed in **Messages**."
+    # The script and folder are synthetic.
     user.click_menu('Tag Sources')
     window = tag_sources_window()
     qtbot.waitUntil(window.isVisible)

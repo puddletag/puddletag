@@ -406,7 +406,7 @@ def test_langfile_that_doesnt_load_keeps_the_chosen_language(tmp_path):
 def test_error_that_stops_the_start_is_shown_and_logged(tmp_path):
     # menus.txt, "When something goes wrong": "If puddletag runs into an
     # error it doesn't handle, it shows the error in a message instead of
-    # closing, and writes it to its log (``~/.config/puddletag/puddletag.log``).
+    # closing, lists it in **Messages** (see above) and writes it to the log.
     # **Show Details...** shows the full traceback; **Report a problem**
     # opens the report above, with the error filled in." Synthetic error: a
     # startup step replaced by one that raises.
@@ -446,9 +446,8 @@ def test_settings_file_it_cannot_read_is_named_and_logged(tmp_path):
     # menus.txt: "One it can't read, cut short by a crash or broken by a hand
     # edit, is renamed with ``.bad-`` and the date and time added to its name
     # (``puddletag.conf.bad-20261129-164500``), so nothing saves over it:
-    # puddletag goes on without what the file held, writes what was wrong to
-    # its log, and, once its window is up, names the file and what was wrong
-    # in **Messages**." The docs are silent on the launcher's own first read
+    # puddletag goes on without what the file held, and, once its window is
+    # up, names the file and what was wrong in **Messages**." The docs are silent on the launcher's own first read
     # of the file, before the window and the log exist: it still reaches the
     # message and the log, as the maintainer decided. Synthetic file.
     conf = Path(constants.CONFIGDIR) / 'puddletag.conf'
@@ -470,7 +469,7 @@ def test_settings_an_older_version_saved_are_converted_at_start(tmp_path):
     # menus.txt: "When a new version of puddletag keeps a setting in
     # ``puddletag.conf`` differently, its first start converts what you
     # saved, once, keeps your file as it was as ``puddletag.conf.bak`` and
-    # writes that to its log." Synthetic settings, saved the way 2.5.0
+    # says so in **Messages**." Synthetic settings, saved the way 2.5.0
     # saved its check boxes.
     conf = Path(constants.CONFIGDIR) / 'puddletag.conf'
     before = json.dumps(SETTINGS_2_5_0, indent=2)
@@ -490,7 +489,7 @@ def test_settings_an_older_version_saved_are_converted_at_start(tmp_path):
 
 def test_upgrade_step_that_fails_is_logged_and_puddletag_starts(tmp_path):
     # menus.txt: "If a conversion fails, puddletag still starts, leaves that
-    # setting as it was and writes which conversion failed to its log."
+    # setting as it was and says in **Messages** which conversion failed."
     # Synthetic: a step that raises runs before the real ones
     # (FAILING_STEP), on a check box saved as 2.5.0 saved it.
     conf = Path(constants.CONFIGDIR) / 'puddletag.conf'
@@ -509,13 +508,18 @@ def test_upgrade_step_that_fails_is_logged_and_puddletag_starts(tmp_path):
 def test_start_lists_the_version_and_language(tmp_path):
     # puddletag.1: "Help -> Messages lists this session's messages." A start
     # lists puddletag's version, then the language it uses; information
-    # alone doesn't open the window.
-    shown, _ = start(tmp_path)
-    first, second = shown['messages'][:2]
+    # alone doesn't open the window. menus.txt, Help, Messages: "Its first
+    # lines in Messages name this session's log file." That line follows
+    # the version, and the terminal gets it too.
+    shown, result = start_full(tmp_path)
+    first, second, third = shown['messages'][:3]
     assert first[0] == 'INFO'
     assert first[1].startswith(f'puddletag {version_string}')
-    assert second[0] == 'INFO'
-    assert second[1].startswith('Language: ')
+    [path] = Path(constants.LOGDIR).glob('puddletag-*.log')
+    assert second == ['INFO', f"This session's log is {path}"]
+    assert f"INFO: This session's log is {path}" in result.stderr
+    assert third[0] == 'INFO'
+    assert third[1].startswith('Language: ')
     assert not shown['messages_open']
 
 

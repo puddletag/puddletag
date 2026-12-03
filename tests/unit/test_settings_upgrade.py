@@ -129,7 +129,7 @@ def test_only_steps_after_the_files_version_run(tmp_path, ran):
 
 def test_file_as_it_was_is_kept_as_bak(tmp_path, ran, caplog):
     # menus.txt: "keeps your file as it was as ``puddletag.conf.bak`` and
-    # writes that to its log".
+    # says so in **Messages**".
     path = tmp_path / 'puddletag.conf'
     before = write(path, {'main': {'k': 'v'}})
     settings_upgrade.upgrade(str(path), three_steps(ran))
@@ -178,8 +178,8 @@ def test_new_profile_gets_this_version_and_no_steps(tmp_path, ran, caplog, conte
 
 def test_step_that_fails_is_logged_by_name_and_the_others_run(tmp_path, ran, caplog):
     # menus.txt: "If a conversion fails, puddletag still starts, leaves
-    # that setting as it was and writes which conversion failed to its
-    # log."
+    # that setting as it was and says in **Messages** which conversion
+    # failed."
     path = tmp_path / 'puddletag.conf'
     write(path, {'main': {'k': 'v'}})
     settings_upgrade.upgrade(str(path), three_steps(ran, failing='second'))
@@ -296,13 +296,16 @@ def test_upgrade_that_cannot_keep_a_copy_leaves_the_file(tmp_path, ran, caplog):
 @pytest.mark.skipif(os.geteuid() == 0, reason='root can write to a read-only file')
 def test_read_only_settings_file_is_left_as_it_was(tmp_path, ran, caplog):
     # menus.txt: "a file without write permission is left as it is, and
-    # the save fails."
+    # the save fails." The failure is reported as any other settings file
+    # that can't be saved: "Can't save puddletag's settings in <folder>:
+    # <reason>. Settings you change won't be kept."
     path = tmp_path / 'puddletag.conf'
     before = write(path, {'main': {'k': 'v'}})
     os.chmod(path, 0o444)
     settings_upgrade.upgrade(str(path), three_steps(ran))
     assert path.read_bytes() == before
-    assert logged(caplog, 'WARNING', str(path))
+    assert logged(caplog, 'WARNING', f"Can't save puddletag's settings in {tmp_path}: "
+                                     "Permission denied. Settings you change won't be kept.")
 
 
 def test_linked_settings_file_stays_a_link(tmp_path, ran):

@@ -274,8 +274,8 @@ def test_plugin_missing_an_info_key_is_left_out(key, incomplete_plugin, mainwin,
 def test_plugin_that_fails_to_import_is_logged_and_the_others_load(broken_and_good_plugins, mainwin, user,
                                                                    qtbot, caplog):
     # plugins.txt: "A plugin that can't be loaded is left out, and the
-    # reason is written to puddletag's log." The docs don't say what the log
-    # says; this is what puddletag does. The plugins are synthetic. Plugins
+    # reason is listed in **Messages** (Help menu)." The docs don't say what
+    # the message says; this is what puddletag does. The plugins are synthetic. Plugins
     # load in name order, so the broken one comes first.
     [message] = [m for m in startup_errors(caplog, 'setup') if 'Broken Plugin' in m]
     assert message.startswith('Plugin Broken Plugin not loaded: ')
@@ -352,8 +352,8 @@ def comma_in_description(clean_profile):
 def test_unreadable_info_is_logged_and_puddletag_starts(mainwin, user, qtbot, restart, new_process, caplog):
     # plugins.txt: "**info** is a INI file", "Your plugin will not be
     # loaded unless all this information is present." and "A plugin that
-    # can't be loaded is left out, and the reason is written to puddletag's
-    # log." The info file is synthetic.
+    # can't be loaded is left out, and the reason is listed in **Messages**
+    # (Help menu)." The info file is synthetic.
     folder = write_plugin('unreadable_plugin', 'Unreadable Plugin', source_code('Unreadable Source'))
     (folder / 'info').write_text('[info]\nthis line is not ini\n')
     write_plugin(SYNTHETIC, 'Synthetic Plugin', source_code('Plugin Source'))
@@ -402,8 +402,8 @@ def test_plugin_named_with_a_comma_lets_puddletag_start(mainwin, user, qtbot, re
 def test_plugin_missing_an_info_key_is_logged(key, incomplete_plugin, mainwin, user, qtbot, caplog):
     # plugins.txt: "Your plugin will not be loaded unless all this
     # information is present." and "A plugin that can't be loaded is left
-    # out, and the reason is written to puddletag's log." The plugin is
-    # synthetic.
+    # out, and the reason is listed in **Messages** (Help menu)." The plugin
+    # is synthetic.
     assert startup_errors(caplog, 'setup') == [
         f"Plugin incomplete_plugin not loaded: its info file lacks {key}"]
 
@@ -463,7 +463,7 @@ def no_default_plugin(clean_profile):
 def test_tag_source_that_fails_to_start_is_left_out(mainwin, user, qtbot, restart, new_process, caplog):
     # plugins.txt: "A tag source of a plugin that can't be started is left
     # out too, and the reason is shown in the **Tag Sources** window and
-    # written to puddletag's log." The plugin is synthetic.
+    # listed in **Messages**." The plugin is synthetic.
     write_plugin('raising_plugin', 'Raising Plugin', RAISING_CODE)
     tick('raising_plugin')
 
@@ -656,7 +656,7 @@ def toolbar_plugin(clean_profile):
 
 def test_plugin_whose_init_fails_is_logged_and_puddletag_starts(init_fails, mainwin, user, qtbot, caplog):
     # plugins.txt: "A plugin that can't be loaded is left out, and the
-    # reason is written to puddletag's log." The docs don't say what a
+    # reason is listed in **Messages** (Help menu)." The docs don't say what a
     # plugin whose init fails gets; as the maintainer decided, the error is
     # logged with its traceback and the rest of the plugin stays. The plugin
     # is synthetic.
@@ -685,7 +685,7 @@ def test_plugin_window_is_listed_in_the_windows_menu(window_plugin, mainwin, use
 def test_plugin_window_that_fails_is_logged_and_puddletag_starts(failing_window_plugin, mainwin, user, qtbot,
                                                                  caplog):
     # plugins.txt: "A plugin that can't be loaded is left out, and the
-    # reason is written to puddletag's log." The plugin is synthetic: its
+    # reason is listed in **Messages** (Help menu)." The plugin is synthetic: its
     # window raises when built.
     assert "Plugin window Synthetic Window couldn't be added" in startup_errors(caplog, 'setup')
     assert 'Synthetic Window' not in [a.text() for a in mainwin._winmenu.actions()]

@@ -199,8 +199,9 @@ def test_file_that_cannot_be_opened_is_kept(tmp_path, damaged):
 
 
 def test_damaged_file_is_logged(tmp_path, caplog):
-    # menus.txt: "puddletag goes on without what the file held, writes
-    # what was wrong to its log". The cut-off file is synthetic.
+    # menus.txt: "puddletag goes on without what the file held, and, once
+    # its window is up, names the file and what was wrong in **Messages**".
+    # The cut-off file is synthetic.
     path = tmp_path / 'puddletag.conf'
     path.write_bytes(TRUNCATED)
 

@@ -3,6 +3,7 @@ Extended Tags and the tag sources go through) when a file can't be written.
 Synthetic files.
 """
 import errno
+import logging
 import os
 
 import mutagen
@@ -228,10 +229,10 @@ def tick_preserve(user):
     user.close_preferences(window, 'OK')
 
 
-def edit_title(user):
+def edit_title(user, row=0, text='New'):
     user.activate()
-    user.double_click_cell(user.cell(0, 'title'))
-    user.type('New')
+    user.double_click_cell(user.cell(row, 'title'))
+    user.type(text)
     user.press(Qt.Key.Key_Return)
 
 
@@ -254,22 +255,66 @@ def test_preserve_modification_times_keeps_the_time(mainwin, make_audio, tmp_pat
     assert dialogs.calls == []
 
 
-def test_modification_time_that_cannot_be_set(mainwin, make_audio, tmp_path, qtbot, user, dialogs, monkeypatch):
+def test_modification_time_that_cannot_be_set(mainwin, make_audio, tmp_path, qtbot, user, dialogs, monkeypatch, listed):
     # preferences.txt: "If checked, a file keeps the modification time it
-    # had before puddletag wrote its tags, where the file system allows it."
-    # Where it doesn't, the tags are written and nothing is reported.
+    # had before puddletag wrote its tags, where the file system allows it.
+    # Where it doesn't, puddletag says so once for the folder in Help >
+    # Messages." The tags are written and the message is information.
     music = tmp_path / 'music'
-    path = make_audio('01.flac', music, title='One')
+    paths = [make_audio('01.flac', music, title='One'), make_audio('02.flac', music, title='Two')]
     mainwin.openDir(str(music), False)
     model = mainwin._table.model()
-    qtbot.waitUntil(lambda: model.rowCount() == 1)
+    qtbot.waitUntil(lambda: model.rowCount() == 2)
     tick_preserve(user)
 
     def refuse(*args):
         raise PermissionError(errno.EPERM, os.strerror(errno.EPERM))
 
     monkeypatch.setattr('puddlestuff.util.setmodtime', refuse)
-    edit_title(user)
-    qtbot.waitUntil(lambda: mutagen.File(str(path))['title'] == ['New'])
+    edit_title(user, 0, 'New')
+    qtbot.waitUntil(lambda: mutagen.File(str(paths[0]))['title'] == ['New'])
+    edit_title(user, 1, 'Newer')
+    qtbot.waitUntil(lambda: mutagen.File(str(paths[1]))['title'] == ['Newer'])
     assert dialogs.calls == []
     assert model.taginfo[0]['title'] == ['New']
+    assert listed() == [('INFO', f"Couldn't keep the modification time of the files in {music}: "
+                                 "Operation not permitted")]
+    assert ('DEBUG', f"Couldn't keep the modification time of {paths[1]}") in listed(logging.DEBUG)
+    assert not mainwin._messages.isVisible()
+    # Help > Messages: the badge "counts the messages that came while the
+    # window was closed (debug messages aside)": the one information line.
+    qtbot.waitUntil(lambda: mainwin._messages_button.badge() == '1')
+
+
+def test_folder_time_that_cannot_be_set(mainwin, make_audio, tmp_path, qtbot, user, dialogs, monkeypatch, listed):
+    # preferences.txt: "If checked, a file keeps the modification time it
+    # had before puddletag wrote its tags, where the file system allows it.
+    # Where it doesn't, puddletag says so once for the folder in Help >
+    # Messages." With it unchecked, puddletag touches the folder; the tags
+    # are written and the message is information. Synthetic: only the
+    # folder's time is refused.
+    music = tmp_path / 'music'
+    paths = [make_audio('01.flac', music, title='One'), make_audio('02.flac', music, title='Two')]
+    mainwin.openDir(str(music), False)
+    model = mainwin._table.model()
+    qtbot.waitUntil(lambda: model.rowCount() == 2)
+    real = os.utime
+
+    def refuse(path, *args, **kwargs):
+        if os.fspath(path) == str(music):
+            raise PermissionError(errno.EPERM, os.strerror(errno.EPERM))
+        return real(path, *args, **kwargs)
+
+    monkeypatch.setattr('puddlestuff.util.os.utime', refuse)
+    edit_title(user, 0, 'New')
+    qtbot.waitUntil(lambda: mutagen.File(str(paths[0]))['title'] == ['New'])
+    edit_title(user, 1, 'Newer')
+    qtbot.waitUntil(lambda: mutagen.File(str(paths[1]))['title'] == ['Newer'])
+    assert dialogs.calls == []
+    text = f"Couldn't update the modification time of {music}: Operation not permitted"
+    assert listed() == [('INFO', text)]
+    assert ('DEBUG', text) in listed(logging.DEBUG)
+    assert not mainwin._messages.isVisible()
+    # Help > Messages: the badge "counts the messages that came while the
+    # window was closed (debug messages aside)": the one information line.
+    qtbot.waitUntil(lambda: mainwin._messages_button.badge() == '1')

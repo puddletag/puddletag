@@ -4,13 +4,16 @@ command; the window opening by itself, the status bar's icon counting
 what came while it was closed, and Help > Messages. Messages and files
 are synthetic.
 """
+import html
 import logging
 import os
+import re
 import threading
 
 import pytest
-from PyQt6.QtCore import QCoreApplication, Qt, QT_TRANSLATE_NOOP, QTranslator
-from PyQt6.QtWidgets import QApplication, QStyle, QStyleOptionButton
+from PyQt6.QtCore import QCoreApplication, QEvent, QPoint, Qt, QT_TRANSLATE_NOOP, QTimer, QTranslator
+from PyQt6.QtGui import QHelpEvent, QIcon
+from PyQt6.QtWidgets import QApplication, QMenu, QStyle, QStyleOptionButton, QToolTip
 
 from puddlestuff import loadshortcuts as ls
 from puddlestuff import messages
@@ -43,6 +46,10 @@ def icon(window, row):
     for name, pixmap in ICONS.items():
         if QApplication.style().standardIcon(pixmap).pixmap(16, 16).toImage() == image:
             return name
+    if QIcon('icons:notice.svg').pixmap(16, 16).toImage() == image:
+        return 'Notice'
+    if QIcon('icons:debug.svg').pixmap(16, 16).toImage() == image:
+        return 'Debug'
     return 'other'
 
 
@@ -119,7 +126,7 @@ def info_at_start(clean_profile, monkeypatch):
 
 from test_error_hook import error_hook, error_message, synthetic_error  # noqa: E402
 
-from PyQt6.QtWidgets import QWidget  # noqa: E402
+from PyQt6.QtWidgets import QFrame, QSizeGrip, QWidget  # noqa: E402
 
 from puddlestuff import about, steps  # noqa: E402
 
@@ -138,17 +145,19 @@ def selected(window):
 
 
 def unread_is(mainwin, qtbot, text):
-    qtbot.waitUntil(lambda: mainwin._messages_button.text() == text)
+    qtbot.waitUntil(lambda: mainwin._messages_button.badge() == text)
 
 
 def test_help_messages_lists_the_sessions_messages(mainwin, user, qtbot):
     # menus.txt, Help, Messages: "Lists what puddletag told you since it
-    # started, oldest first ... An icon shows how much each one matters: a
-    # blue **i** for something you should know, a yellow **!** for a warning
-    # and a red sign for an error; plain information, such as what a tag
-    # source looked up, has none."
+    # started, oldest first ... An icon shows what each one is: a blue **i**
+    # for plain information, such as what a tag source looked up, a bell for
+    # something puddletag did for you, such as your menus merged into a new
+    # version, a yellow **!** for a warning, a red sign for an error and a
+    # grey gear for a debug message."
     started(qtbot, mainwin)
     win = mainwin._messages
+    logging.debug('Synthetic debug')
     logging.info('Synthetic information')
     messages.notice('Synthetic notice')
     logging.warning('Synthetic warning')
@@ -162,7 +171,12 @@ def test_help_messages_lists_the_sessions_messages(mainwin, user, qtbot):
 
     assert rows(win) == [('INFO', 'Synthetic information'), ('NOTICE', 'Synthetic notice'),
                          ('WARNING', 'Synthetic warning'), ('ERROR', 'Synthetic error')]
-    assert [icon(win, i) for i in range(4)] == [None, 'Information', 'Warning', 'Critical']
+    assert [icon(win, i) for i in range(4)] == ['Information', 'Notice', 'Warning', 'Critical']
+
+    tick(user, win.debug_toggle)
+    shown = rows(win)
+    assert ('DEBUG', 'Synthetic debug') in shown
+    assert icon(win, shown.index(('DEBUG', 'Synthetic debug'))) == 'Debug'
 
 
 def test_debug_messages_show_only_when_asked(mainwin, user, qtbot, restart):
@@ -191,8 +205,9 @@ def test_debug_messages_show_only_when_asked(mainwin, user, qtbot, restart):
 
 
 def test_a_messages_details_show_below_the_list(mainwin, user, qtbot):
-    # menus.txt, Help, Messages: "Click a message to see its details below
-    # the list, such as the error behind it."
+    # menus.txt, Help, Messages: "A message with details, such as the error
+    # behind it, has an icon at the end of its row: click it to see them below
+    # the list."
     started(qtbot, mainwin)
     win = mainwin._messages
     logging.info('Synthetic information')
@@ -202,22 +217,159 @@ def test_a_messages_details_show_below_the_list(mainwin, user, qtbot):
         logging.exception('Synthetic failure')
     qtbot.waitUntil(win.isVisible)
     qtbot.waitUntil(lambda: len(rows(win)) == 2)
+    # The error opened the window with itself selected; Help > Messages
+    # opens it with nothing selected.
+    user.click(win.close_button)
+    user.click_menu('&Messages')
+
+    assert not win.details.isVisible()
+    information, failure = (win.tree.topLevelItem(i) for i in range(2))
+    assert not failure.icon(2).isNull()
+    assert information.icon(2).isNull()
 
     click_row(user, win, 'Synthetic failure')
+    assert win.details.isVisible()
     assert win.details.toPlainText().startswith('Traceback')
     assert win.details.toPlainText().rstrip().endswith('ValueError: synthetic error')
     click_row(user, win, 'Synthetic information')
-    assert win.details.toPlainText() == ''
+    assert not win.details.isVisible()
+
+
+def test_hovering_a_message_too_long_shows_it_whole(mainwin, user, qtbot):
+    # menus.txt, Help, Messages: "Hover over a message too long for the
+    # window to read it whole." Messages are synthetic.
+    started(qtbot, mainwin)
+    win = mainwin._messages
+    long_text = 'Synthetic ' * 40
+    logging.info(long_text)
+    logging.info('Synthetic short')
+    qtbot.waitUntil(lambda: len(messages.session.messages(logging.INFO)) >= 2)
+    user.click_menu('&Messages')
+    qtbot.waitUntil(lambda: len(rows(win)) == 2)
+
+    viewport = win.tree.viewport()
+
+    def hover(row):
+        item = win.tree.topLevelItem(row)
+        pos = win.tree.visualItemRect(item).center()
+        pos.setX(win.tree.columnViewportPosition(1) + 20)
+        QToolTip.hideText()
+        QApplication.sendEvent(viewport, QHelpEvent(QEvent.Type.ToolTip, pos, viewport.mapToGlobal(pos)))
+
+    hover(0)
+    qtbot.waitUntil(QToolTip.isVisible)
+    shown = html.unescape(re.sub(r'<[^>]*>', '', QToolTip.text()))
+    assert shown.strip() == long_text.strip()
+
+    hover(1)
+    qtbot.wait(100)
+    assert not QToolTip.isVisible() or 'Synthetic short' not in QToolTip.text()
+
+
+def right_click_row(qtbot, window, text, name=None):
+    """Right-clicks the row with this text, the press going to the Messages
+    window as the desktop sends it, and clicks the named item in the menu
+    that opens (closing the menu when name is None). Returns the menu's
+    (text, enabled) pairs. The menu runs its own event loop until an item is
+    picked, so the pick waits on a timer."""
+    [item] = [window.tree.topLevelItem(i) for i in range(window.tree.topLevelItemCount())
+              if window.tree.topLevelItem(i).text(1) == text]
+    offered = []
+
+    def pick(tries=100):
+        menu = QApplication.activePopupWidget()
+        if not (isinstance(menu, QMenu) and menu.isVisible()):
+            if tries:
+                QTimer.singleShot(10, lambda: pick(tries - 1))
+            return
+        offered.extend((a.text(), a.isEnabled()) for a in menu.actions())
+        picked = [a for a in menu.actions() if a.text() == name]
+        if picked:
+            qtbot.mouseClick(menu, Qt.MouseButton.LeftButton, Qt.KeyboardModifier.NoModifier,
+                             menu.actionGeometry(picked[0]).center())
+        else:
+            menu.close()
+
+    QTimer.singleShot(0, pick)
+    viewport = window.tree.viewport()
+    pos = viewport.mapTo(window, window.tree.visualItemRect(item).center())
+    qtbot.mouseMove(window.windowHandle(), pos - QPoint(5, 5))
+    qtbot.mouseClick(window.windowHandle(), Qt.MouseButton.RightButton, Qt.KeyboardModifier.NoModifier, pos)
+    assert offered, 'no right-click menu opened'
+    return offered
+
+
+def test_right_click_copies_a_message(mainwin, user, qtbot):
+    # menus.txt, Help, Messages: "Right-click a message to copy it, with or
+    # without its details (Ctrl+C copies it too)." Messages are synthetic.
+    # The right button is pressed on the window, as the desktop sends it:
+    # Qt makes a context menu of it only there.
+    started(qtbot, mainwin)
+    win = mainwin._messages
+    logging.info('Synthetic information')
+    try:
+        raise ValueError('synthetic error')
+    except ValueError:
+        logging.exception('Synthetic failure')
+    qtbot.waitUntil(win.isVisible)
+    qtbot.waitUntil(lambda: len(rows(win)) == 2)
+    user.click(win.close_button)
+    user.click_menu('&Messages')
+    clipboard = QApplication.clipboard()
+    clipboard.clear()
+
+    right_click_row(qtbot, win, 'Synthetic failure', '&Copy')
+    assert clipboard.text() == 'Synthetic failure'
+
+    offered = right_click_row(qtbot, win, 'Synthetic failure', 'Copy with &Details')
+    assert ('Copy with &Details', True) in offered
+    copied = clipboard.text().rstrip()
+    assert copied.startswith('Synthetic failure\nTraceback')
+    assert copied.endswith('ValueError: synthetic error')
+
+    offered = right_click_row(qtbot, win, 'Synthetic information')
+    assert ('Copy with &Details', False) in offered
+    assert selected(win) == 'Synthetic information'
+
+    clipboard.clear()
+    win.tree.setFocus()
+    user.press(Key.Key_C, Qt.KeyboardModifier.ControlModifier)
+    assert clipboard.text() == 'Synthetic information'
+
+
+def test_a_warning_with_details_opens_with_them_shown(mainwin, qtbot):
+    # menus.txt, Help, Messages: "A message with details, such as the error
+    # behind it, has an icon at the end of its row: click it to see them below
+    # the list." A warning opens the window with its message selected, so its
+    # details show at once (synthetic).
+    started(qtbot, mainwin)
+    win = mainwin._messages
+    try:
+        raise ValueError('synthetic error')
+    except ValueError:
+        logging.warning('Synthetic warning', exc_info=True)
+
+    qtbot.waitUntil(win.isVisible)
+    assert win.details.isVisible()
+    assert win.details.toPlainText().startswith('Traceback')
+    assert win.details.toPlainText().rstrip().endswith('ValueError: synthetic error')
 
 
 def test_a_start_with_only_information_opens_nothing(info_at_start, mainwin, user, qtbot, listed):
     # menus.txt, Help, Messages: "The window opens by itself at the end of
-    # start-up when a message there has an icon ... the number beside it
-    # counts the messages with an icon": information has none.
+    # start-up when there's a notice, a warning or an error among its
+    # messages ... a badge on it counts
+    # the messages that came while the window was closed (debug messages
+    # aside), in the colour of the most serious one": information opens nothing, but it
+    # counts.
     started(qtbot, mainwin)
 
     assert not mainwin._messages.isVisible()
+    unread = len(listed())
+    assert unread >= 1
+    assert mainwin._messages_button.badge() == str(unread)
     assert mainwin._messages_button.text() == ''
+    assert mainwin._messages_button.toolTip() == f'Messages ({unread} unread)'
     assert ('INFO', 'Synthetic information') in listed()
     user.click_menu('&Messages')
     assert ('INFO', 'Synthetic information') in rows(mainwin._messages)
@@ -225,9 +377,9 @@ def test_a_start_with_only_information_opens_nothing(info_at_start, mainwin, use
 
 def test_a_start_with_a_notice_opens_the_window(notice_at_start, mainwin, qtbot):
     # menus.txt, Help, Messages: "The window opens by itself at the end of
-    # start-up when a message there has an icon, and later whenever a warning
-    # or an error comes; it doesn't take the keyboard from the window you're
-    # typing in."
+    # start-up when there's a notice, a warning or an error among its
+    # messages, and later whenever a warning or an error comes; it doesn't
+    # take the keyboard from the window you're typing in."
     started(qtbot, mainwin)
     win = mainwin._messages
 
@@ -239,8 +391,8 @@ def test_a_start_with_a_notice_opens_the_window(notice_at_start, mainwin, qtbot)
 
 def test_a_notice_at_every_start_opens_the_window(notice_at_start, mainwin, user, qtbot, restart):
     # menus.txt, Help, Messages: "The window opens by itself at the end of
-    # start-up when a message there has an icon, and later whenever a warning
-    # or an error comes".
+    # start-up when there's a notice, a warning or an error among its
+    # messages, and later whenever a warning or an error comes".
     started(qtbot, mainwin)
     user.click(mainwin._messages.close_button)
 
@@ -253,20 +405,38 @@ def test_a_notice_at_every_start_opens_the_window(notice_at_start, mainwin, user
 
 
 def test_two_notices_count_two_and_opening_reads_them(mainwin, user, qtbot):
-    # menus.txt, Help, Messages: "The icon at the left end of the status bar
-    # opens it too: the number beside it counts the messages with an icon
-    # that came while the window was closed."
+    # menus.txt, Help, Messages: "The icon at the right end of the status bar
+    # opens it too, and closes it when it's open: a badge on it counts the
+    # messages that came while the window was closed (debug messages aside)."
     started(qtbot, mainwin)
     messages.notice('Synthetic first notice')
     messages.notice('Synthetic second notice')
     unread_is(mainwin, qtbot, '2')
+    assert mainwin._messages_button.text() == ''
     assert not mainwin._messages.isVisible()
 
     user.click(mainwin._messages_button)
 
     assert mainwin._messages.isVisible()
+    assert mainwin._messages_button.badge() == ''
     assert mainwin._messages_button.text() == ''
     assert mainwin._messages.unread() == 0
+
+
+def test_clicking_the_icon_again_closes_the_window(mainwin, user, qtbot):
+    # menus.txt, Help, Messages: "The icon at the right end of the status bar
+    # opens it too, and closes it when it's open: a badge on it counts the
+    # messages that came while the window was closed (debug messages aside)."
+    started(qtbot, mainwin)
+
+    user.click(mainwin._messages_button)
+    assert mainwin._messages.isVisible()
+
+    user.click(mainwin._messages_button)
+    qtbot.waitUntil(lambda: not mainwin._messages.isVisible())
+
+    user.click(mainwin._messages_button)
+    assert mainwin._messages.isVisible()
 
 
 @pytest.mark.parametrize('level, text', [(logging.WARNING, 'Synthetic warning'),
@@ -285,19 +455,127 @@ def test_a_warning_or_an_error_after_the_start_opens_the_window(level, text, mai
     qtbot.waitUntil(mainwin.isActiveWindow)
 
 
-def test_information_after_the_start_is_listed_quietly(mainwin, user, qtbot):
+def test_a_window_opened_right_after_a_warning_keeps_the_keyboard(mainwin, user, qtbot):
+    # menus.txt, Help, Messages: "it doesn't take the keyboard from the
+    # window you're typing in." Preferences, opened at once, is that window.
+    started(qtbot, mainwin)
+    user.activate()
+    logging.warning('Synthetic warning')
+
+    preferences = user.open_preferences()
+
+    qtbot.waitUntil(mainwin._messages.isVisible)
+    qtbot.wait(200)
+    assert preferences.isActiveWindow()
+
+
+def test_information_after_the_start_counts(mainwin, user, qtbot):
     # menus.txt, Help, Messages: the window opens for a warning or an error,
-    # and the number counts "the messages with an icon": information has
-    # none, so it is listed and nothing else happens.
+    # and the badge on the icon "counts the messages that came while the
+    # window was closed (debug messages aside)": information counts, and
+    # opens nothing.
     started(qtbot, mainwin)
     logging.info('Synthetic information')
     messages.notice('Synthetic notice')
-    unread_is(mainwin, qtbot, '1')
+    unread_is(mainwin, qtbot, '2')
     assert not mainwin._messages.isVisible()
 
     user.click(mainwin._messages_button)
 
     assert rows(mainwin._messages) == [('INFO', 'Synthetic information'), ('NOTICE', 'Synthetic notice')]
+    assert mainwin._messages_button.badge() == ''
+
+
+def is_red(color):
+    return color.red() > 200 and color.green() < 90 and color.blue() < 120
+
+
+def is_blue(color):
+    return color.blue() > 180 and color.red() < 90 and color.green() < 150
+
+
+def is_yellow(color):
+    return color.red() > 220 and color.green() > 170 and color.blue() < 60
+
+
+def test_the_badges_colour_is_the_most_serious_unread_message(mainwin, user, qtbot):
+    # menus.txt, Help, Messages: "a badge on it counts the messages that came
+    # while the window was closed (debug messages aside), in the colour of the
+    # most serious one: blue, yellow for a warning, red for an error": the
+    # badge sits at the icon's top-right corner, and with nothing unread there
+    # is none. Synthetic: the main window hidden, the only state in which a
+    # warning or an error stays unread (otherwise it opens the window).
+    started(qtbot, mainwin)
+    user.activate()
+    button = mainwin._messages_button
+
+    def at_corner():
+        image = button.grab().toImage()
+        ratio = image.devicePixelRatio()
+        return image.pixelColor(int((button.width() - 3) * ratio), int(7 * ratio))
+
+    corner = at_corner()
+    assert not (is_red(corner) or is_blue(corner) or is_yellow(corner))
+    assert button.badge_level() is None
+
+    logging.info('Synthetic information')
+    unread_is(mainwin, qtbot, '1')
+    assert is_blue(at_corner())
+    messages.notice('Synthetic notice')
+    unread_is(mainwin, qtbot, '2')
+    assert is_blue(at_corner())
+
+    mainwin.hide()
+    qtbot.waitUntil(lambda: not mainwin.isVisible())
+    logging.warning('Synthetic warning')
+    unread_is(mainwin, qtbot, '3')
+    assert not mainwin._messages.isVisible()
+    assert button.badge_level() == logging.WARNING
+    assert is_yellow(at_corner())
+
+    logging.info('Synthetic more information')
+    unread_is(mainwin, qtbot, '4')
+    assert is_yellow(at_corner())
+
+    logging.error('Synthetic error')
+    unread_is(mainwin, qtbot, '5')
+    assert not mainwin._messages.isVisible()
+    assert button.badge_level() == logging.ERROR
+    assert is_red(at_corner())
+
+    mainwin.show()
+    qtbot.waitUntil(mainwin.isVisible)
+    user.click(button)
+
+    assert button.badge() == ''
+    assert button.badge_level() is None
+    corner = at_corner()
+    assert not (is_red(corner) or is_blue(corner) or is_yellow(corner))
+    assert button.text() == ''
+
+
+def test_more_than_99_unread_shows_99_plus(mainwin, qtbot):
+    # menus.txt, Help, Messages: "a badge on it counts the messages that
+    # came while the window was closed (debug messages aside)". Synthetic: 100
+    # information lines, more than two digits can show.
+    started(qtbot, mainwin)
+    for number in range(100):
+        logging.info('Synthetic information %d', number)
+
+    unread_is(mainwin, qtbot, '99+')
+
+    assert mainwin._messages_button.toolTip() == 'Messages (100 unread)'
+
+
+def test_debug_lines_dont_count(mainwin, qtbot):
+    # menus.txt, Help, Messages: "a badge on it counts the messages that
+    # came while the window was closed (debug messages aside)."
+    started(qtbot, mainwin)
+    logging.debug('Synthetic debug line')
+    messages.notice('Synthetic notice')
+    unread_is(mainwin, qtbot, '1')
+
+    assert mainwin._messages_button.badge() == '1'
 
 
 def test_a_message_from_a_background_thread_is_listed(mainwin, qtbot):
@@ -348,6 +626,7 @@ def test_an_unhandled_error_is_listed_without_opening_the_window(error_hook, mai
     # whenever a warning or an error comes": an error nothing caught has its
     # own message box, which the window doesn't cover. It lists it.
     started(qtbot, mainwin)
+    before = mainwin._messages_button.badge()
     monkeypatch.setattr(about, 'AboutPuddletag', synthetic_error)
 
     user.click_menu('About puddletag')
@@ -357,7 +636,7 @@ def test_an_unhandled_error_is_listed_without_opening_the_window(error_hook, mai
 
     win = mainwin._messages
     assert not win.isVisible()
-    assert mainwin._messages_button.text() == ''
+    assert mainwin._messages_button.badge() == before
     user.activate()
     user.click_menu('&Messages')
     text = "puddletag ran into an error it didn't expect: ValueError: synthetic error"
@@ -366,15 +645,22 @@ def test_an_unhandled_error_is_listed_without_opening_the_window(error_hook, mai
     assert win.details.toPlainText().startswith('Traceback')
 
 
-def test_the_icon_is_at_the_left_end_of_the_status_bar(mainwin, qtbot):
-    # menus.txt, Help, Messages: "The icon at the left end of the status bar
-    # opens it too".
+def test_the_icon_is_at_the_right_end_of_the_status_bar(mainwin, qtbot):
+    # menus.txt, Help, Messages: "The icon at the right end of the status bar
+    # opens it too, and closes it when it's open".
     started(qtbot, mainwin)
     bar = mainwin.statusBar()
-    children = [w for w in bar.findChildren(QWidget) if w.isVisibleTo(bar) and w.parent() is bar]
+    children = [
+        w for w in bar.findChildren(QWidget)
+        if w.isVisibleTo(bar) and w.parent() is bar and not isinstance(w, QSizeGrip)
+    ]
+    children.sort(key=lambda w: w.x())
 
-    assert mainwin._messages_button in children
-    assert min(children, key=lambda w: w.x()) is mainwin._messages_button
+    assert children[-1] is mainwin._messages_button
+    separator = children[-2]
+    assert isinstance(separator, QFrame)
+    assert separator.frameShape() == QFrame.Shape.VLine
+    assert children[-3] is mainwin._totalstats
 
 
 def test_steps_are_logged_at_debug(mainwin, user, qtbot, listed):
@@ -446,3 +732,75 @@ def test_a_start_logs_no_config_reads(mainwin, listed):
     # menus.txt, Messages: the list holds what puddletag told you, not each
     # settings file it read. Synthetic.
     assert not [m for m in listed.messages(logging.DEBUG) if 'reading config file' in m.english]
+
+
+# The whole -------------------------------------------------------------------
+
+import mutagen  # noqa: E402
+
+from test_startup import config_file, menus_edited_in_2_5_0, version_33  # noqa: E402, F401
+
+
+@pytest.fixture
+def menus_untouched_in_2_5_0(clean_profile):
+    """A 2.5.0 user's menus and shortcuts files, as it installed them."""
+    config_file('menus', version_33('menus'))
+    config_file('shortcuts', version_33('shortcuts'))
+
+
+def test_a_start_that_merges_the_menus_opens_the_window_with_a_notice(menus_edited_in_2_5_0, mainwin, qtbot):
+    # menus.txt: "When a new version of puddletag changes these files, it
+    # keeps your changes" and, Help, Messages: "The window opens by itself at
+    # the end of start-up when there's a notice, a warning or an error among
+    # its messages". The menus are
+    # 2.5.0's with a synthetic hand edit.
+    started(qtbot, mainwin)
+    win = mainwin._messages
+
+    assert win.isVisible()
+    assert ('NOTICE', f'Merged your changes to {ls.menu_path} into version {ls.__version__}; '
+                      f'the old file is {ls.menu_path}.bak') in rows(win)
+    assert win.unread() == 0
+
+
+def test_a_start_that_only_replaces_untouched_files_opens_nothing(menus_untouched_in_2_5_0, mainwin, qtbot, listed):
+    # menus.txt, Help, Messages: "The window opens by itself at the end of
+    # start-up when there's a notice, a warning or an error among its
+    # messages": replacing files nobody
+    # changed is information: it opens nothing, but counts
+    # ("the messages that came while the window was closed (debug messages
+    # aside)"). The files are 2.5.0's own.
+    started(qtbot, mainwin)
+
+    assert not mainwin._messages.isVisible()
+    assert mainwin._messages_button.badge() == str(len(listed()))
+    levels = {level for level, text in listed()}
+    assert 'INFO' in levels and not levels & {'NOTICE', 'WARNING', 'ERROR'}
+    assert ('INFO', f'Replaced version 33 file {ls.menu_path} with version {ls.__version__}') in listed()
+
+
+@pytest.mark.skipif(os.geteuid() == 0, reason='root can write a read-only file')
+def test_a_write_error_opens_the_window_and_keeps_the_keyboard(mainwin, make_audio, tmp_path, qtbot, user):
+    # menus.txt, Help, Messages: "later whenever a warning or an error comes;
+    # it doesn't take the keyboard from the window you're typing in." A
+    # synthetic read-only file, written from a cell.
+    music = tmp_path / 'music'
+    paths = [make_audio('01.flac', music, title='One'), make_audio('02.flac', music, title='Two')]
+    load(mainwin, qtbot, user, paths)
+    started(qtbot, mainwin)
+    os.chmod(paths[0], 0o444)
+    user.double_click_cell(user.cell(0, 'title'))
+    user.type('New')
+    user.press(Key.Key_Return)
+    win = mainwin._messages
+
+    qtbot.waitUntil(win.isVisible)
+    assert ('ERROR', f"Couldn't write {paths[0]}: Permission denied") in rows(win)
+    qtbot.waitUntil(mainwin.isActiveWindow)
+    user.click_cell(user.cell(1, 'title'))
+    user.press(Key.Key_F2)
+    user.type('Next')
+    user.press(Key.Key_Return)
+
+    qtbot.waitUntil(lambda: mutagen.File(str(paths[1]))['title'] == ['Next'])
+    assert mutagen.File(str(paths[0]))['title'] == ['One']

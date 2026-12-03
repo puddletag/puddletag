@@ -46,11 +46,11 @@ def french_that_doesnt_fit(qapp):
 
 
 def test_notice_is_a_level_between_information_and_warning():
-    # menus.txt, Help, Messages: "An icon shows how much each one matters: a
-    # blue **i** for something you should know, a yellow **!** for a
-    # warning and a red sign for an error; plain information ... has none."
-    # What puddletag did for you ("something you should know") sits between
-    # information and warning.
+    # menus.txt, Help, Messages: "An icon shows what each one is: a blue
+    # **i** for plain information ..., a bell for something puddletag did
+    # for you ..., a yellow **!** for a warning and a red sign for an
+    # error." What puddletag did for you sits between information and
+    # warning.
     assert messages.NOTICE == 25
     assert logging.getLevelName(25) == 'NOTICE'
     assert logging.INFO < messages.NOTICE < logging.WARNING
@@ -110,8 +110,9 @@ def test_text_without_arguments_keeps_its_percent_sign(listed):
 
 
 def test_details_hold_the_given_details_then_the_traceback(listed):
-    # menus.txt, Help, Messages: "Click a message to see its details below
-    # the list, such as the error behind it." and "puddletag also writes
+    # menus.txt, Help, Messages: "A message with details, such as the error
+    # behind it, has an icon at the end of its row: click it to see them below
+    # the list." and "puddletag also writes
     # everything to a log file".
     try:
         raise ValueError('synthetic')
@@ -127,9 +128,9 @@ def test_details_hold_the_given_details_then_the_traceback(listed):
 
 
 def test_shown_message_says_so(listed):
-    # menus.txt, Help, Messages: "the number beside it counts the messages
-    # with an icon that came while the window was closed": a message its own
-    # window showed isn't one of them.
+    # menus.txt, Help, Messages: "a badge on it counts the messages
+    # that came while the window was closed (debug messages aside)": a
+    # message its own window showed isn't one of them.
     logging.warning('a', extra={'shown': True})
     logging.warning('b')
 
@@ -223,7 +224,6 @@ def test_lines_are_the_log_files_lines(listed):
     assert messages.session.lines().endswith('WARNING:w\nmore')
 
 
-@pytest.mark.xfail(strict=True, reason='messages still printed or shown in boxes of their own')
 def test_package_has_no_print_or_message_box():
     # menus.txt, Help, Messages: "Lists what puddletag told you since it
     # started": what puddletag says goes through the list, not through
@@ -240,4 +240,40 @@ def test_package_has_no_print_or_message_box():
                      and func.attr in ('critical', 'information', 'warning'))
             if printed or boxed:
                 found.append(f'{path}:{node.lineno}')
+    assert found == []
+
+
+def test_messages_are_marked_for_translation():
+    # menus.txt, Help, Messages: "puddletag also writes everything to a log
+    # file" and the window lists the same messages in the user's language:
+    # every message above DEBUG is marked with QT_TRANSLATE_NOOP('Messages',
+    # ...) so that the translation tools find it. The functions that pass
+    # on their caller's text are left out.
+    passing_on = {'errormsg', 'log_text', 'replace_with_backup', 'singleerror', 'write_log'}
+    levels = {'critical', 'error', 'exception', 'info', 'log', 'notice', 'warning'}
+    found = []
+
+    def check(node, path):
+        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)) and node.name in passing_on:
+            return
+        if (isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute)
+                and node.func.attr in levels):
+            owner = node.func.value
+            ours = (isinstance(owner, ast.Name) and owner.id in ('logging', 'messages')
+                    or isinstance(owner, ast.Call) and getattr(owner.func, 'attr', None) == 'getLogger')
+            position = 1 if node.func.attr == 'log' else 0
+            arg = node.args[position] if len(node.args) > position else None
+            marked = (isinstance(arg, ast.Call) and isinstance(arg.func, ast.Name)
+                      and arg.func.id == 'QT_TRANSLATE_NOOP' and len(arg.args) == 2
+                      and isinstance(arg.args[0], ast.Constant) and arg.args[0].value == 'Messages'
+                      and isinstance(arg.args[1], ast.Constant) and isinstance(arg.args[1].value, str))
+            if ours and not marked:
+                found.append(f'{path}:{node.lineno}')
+        for child in ast.iter_child_nodes(node):
+            check(child, path)
+
+    package = Path(messages.__file__).parent
+    for path in sorted(package.rglob('*.py')):
+        if path.name != 'messages.py':
+            check(ast.parse(path.read_text(encoding='utf-8')), path.relative_to(package))
     assert found == []

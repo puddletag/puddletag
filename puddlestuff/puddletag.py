@@ -493,13 +493,17 @@ class MainWin(QMainWindow):
         statuslabel.setFrameStyle(QFrame.Shape.NoFrame)
         statusbar.addPermanentWidget(statuslabel, 1)
         self._messages_button = MessagesButton(self._messages)
-        statusbar.insertPermanentWidget(0, self._messages_button)
         self._totalstats = QLabel('00 (00:00:00 | 00 MB)')
         self._selectedstats = QLabel('00 (00:00:00 | 00 MB)')
         preview_status = PreviewLabel(translate("Previews", 'Preview Mode: Off'))
         statusbar.addPermanentWidget(preview_status, 0)
         statusbar.addPermanentWidget(self._selectedstats, 0)
         statusbar.addPermanentWidget(self._totalstats, 0)
+        separator = QFrame()
+        separator.setFrameShape(QFrame.Shape.VLine)
+        separator.setFrameShadow(QFrame.Shadow.Sunken)
+        statusbar.addPermanentWidget(separator, 0)
+        statusbar.addPermanentWidget(self._messages_button, 0)
 
         def set_preview_status(value):
             if value:

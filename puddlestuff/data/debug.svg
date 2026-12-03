@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16">
+  <g fill="#8a8a8a" stroke="#5a5a5a" stroke-width="0.9" stroke-linejoin="round">
+    <rect x="6.6" y="0.9" width="2.8" height="14.2" rx="0.4"/>
+    <rect x="6.6" y="0.9" width="2.8" height="14.2" rx="0.4" transform="rotate(45 8 8)"/>
+    <rect x="6.6" y="0.9" width="2.8" height="14.2" rx="0.4" transform="rotate(90 8 8)"/>
+    <rect x="6.6" y="0.9" width="2.8" height="14.2" rx="0.4" transform="rotate(135 8 8)"/>
+    <path fill-rule="evenodd" d="M8 3.2a4.8 4.8 0 1 0 0 9.6a4.8 4.8 0 1 0 0-9.6zM8 6.2a1.8 1.8 0 1 1 0 3.6a1.8 1.8 0 1 1 0-3.6z"/>
+  </g>
+</svg>

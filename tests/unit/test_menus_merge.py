@@ -398,8 +398,8 @@ def test_hand_edited_file_is_merged(clean_profile, caplog):
     # what you added, removed, moved or changed stays as you left it, and the new version's
     # new commands go in next to the entries they followed."
     # menus.txt: "Your file as it was is kept beside it as ``menus.bak`` or ``shortcuts.bak``,
-    # and the log (``~/.config/puddletag/puddletag.log``) says what was merged and which of
-    # your changes couldn't be kept." Version 33's menus file with a synthetic hand edit.
+    # and **Messages** says what was merged; its details list the changes of yours that
+    # couldn't be kept." Version 33's menus file with a synthetic hand edit.
     M = ls.menu_path
     mine = version_33('menus')
     take_play_out_of_the_file_menu(mine)

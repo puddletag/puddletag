@@ -17,7 +17,7 @@ from PyQt6.QtCore import QT_TRANSLATE_NOOP
 from . import messages
 from .constants import CONFIGDIR
 from .loadshortcuts import keep_copy
-from .puddleobjects import PuddleConfig, save_lock, write_atomic
+from .puddleobjects import PuddleConfig, save_lock, settings_not_saved, write_atomic
 
 INFO = 'info'
 VERSION = 'version'
@@ -73,9 +73,8 @@ def _write(path, settings, version):
     settings = {INFO: info, **{key: value for key, value in settings.items() if key != INFO}}
     try:
         write_atomic(path, json.dumps(settings, indent=2))
-    except OSError:
-        logging.warning(QT_TRANSLATE_NOOP('Messages', "Couldn't write the upgraded %s: left it as it was"), path,
-                        exc_info=True)
+    except OSError as error:
+        settings_not_saved(path, error)
         return False
     return True
 

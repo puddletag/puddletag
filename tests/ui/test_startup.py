@@ -155,8 +155,8 @@ def test_menus_edited_by_hand_in_2_5_0_survive_the_upgrade(menus_edited_in_2_5_0
     # you left it, and the new version's new commands go in next to the
     # entries they followed."
     # menus.txt: "Your file as it was is kept beside it as ``menus.bak`` or
-    # ``shortcuts.bak``, and the log (``~/.config/puddletag/puddletag.log``)
-    # says what was merged and which of your changes couldn't be kept."
+    # ``shortcuts.bak``, and **Messages** says what was merged; its details
+    # list the changes of yours that couldn't be kept."
     file_menu = [a for a in mainwin.menuBar().actions() if a.text() == '&File'][0].menu()
     texts = [action.text() for action in file_menu.actions()]
     assert '&Play' not in texts
@@ -182,8 +182,8 @@ def test_keys_set_by_hand_in_2_5_0_survive_the_upgrade(key_set_by_hand_in_2_5_0,
 
 def test_menus_merged_at_start_are_a_notice(menus_edited_in_2_5_0, mainwin, listed):
     # menus.txt: "Your file as it was is kept beside it as ``menus.bak`` or
-    # ``shortcuts.bak``, and the log (``~/.config/puddletag/puddletag.log``)
-    # says what was merged and which of your changes couldn't be kept."
+    # ``shortcuts.bak``, and **Messages** says what was merged; its details
+    # list the changes of yours that couldn't be kept."
     [message] = [m for m in listed.messages() if m.english.startswith(f'Merged your changes to {ls.menu_path} ')]
     base = ls.without_info(ls.shipped('data:./menus', 33))
     _, notes = ls.merge_defaults(base, ls.without_info(menus_edited_in_2_5_0),
@@ -298,9 +298,8 @@ def test_settings_file_it_cannot_read_is_kept_and_named(damaged_settings, mainwi
     # menus.txt: "One it can't read, cut short by a crash or broken by a hand
     # edit, is renamed with ``.bad-`` and the date and time added to its name
     # (``puddletag.conf.bad-20261129-164500``), so nothing saves over it:
-    # puddletag goes on without what the file held, writes what was wrong to
-    # its log, and, once its window is up, names the file and what was wrong
-    # in **Messages**."
+    # puddletag goes on without what the file held, and, once its window is
+    # up, names the file and what was wrong in **Messages**."
     kept = kept_copy(damaged_settings)
     [(level, text)] = [m for m in listed() if m[0] == 'WARNING']
 

@@ -333,9 +333,34 @@ def write(audio, tags, save_mtime=True, justrename=False):
         else:
             os.utime(audio.dirpath, None)
     except EnvironmentError as ex:
-        logging.warning(QT_TRANSLATE_NOOP('Messages', "Couldn't keep the modification time of %s"),
-                        audio.filepath, exc_info=True)
+        _time_not_set(audio, ex, save_mtime)
     return undo
+
+
+# The folders whose modification time couldn't be set, reported once each.
+mtime_folders = set()
+
+
+def _time_not_set(audio, error, kept):
+    """A file system that doesn't allow a modification time is information,
+    said once for the folder; the later failures there are debug lines."""
+    folder = audio.dirpath
+    reason = error.strerror or str(error)
+    if kept:
+        if folder in mtime_folders:
+            logging.debug(QT_TRANSLATE_NOOP('Messages', "Couldn't keep the modification time of %s"),
+                          audio.filepath)
+        else:
+            logging.info(QT_TRANSLATE_NOOP('Messages',
+                                           "Couldn't keep the modification time of the files in %s: %s"),
+                         folder, reason)
+    elif folder in mtime_folders:
+        logging.debug(QT_TRANSLATE_NOOP('Messages', "Couldn't update the modification time of %s: %s"),
+                      folder, reason)
+    else:
+        logging.info(QT_TRANSLATE_NOOP('Messages', "Couldn't update the modification time of %s: %s"),
+                     folder, reason)
+    mtime_folders.add(folder)
 
 
 def dict_diff(d1, d2):

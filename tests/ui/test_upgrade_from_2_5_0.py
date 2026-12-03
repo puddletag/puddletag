@@ -158,15 +158,19 @@ def test_starts_on_the_2_5_0_profile_with_notices_only(clean_profile, tmp_path):
     # menus.txt: "When a new version of puddletag keeps a setting in
     # ``puddletag.conf`` differently, its first start converts what you
     # saved, once, keeps your file as it was as ``puddletag.conf.bak`` and
-    # writes that to its log." and "Your file as it was is kept beside it
-    # as ``menus.bak`` or ``shortcuts.bak``, and the log
-    # (``~/.config/puddletag/puddletag.log``) says what was merged".
+    # says so in **Messages**." and "Your file as it was is kept beside it
+    # as ``menus.bak`` or ``shortcuts.bak``, and **Messages** says what was
+    # merged".
     copy_profile('customized')
     shown, stdout = start(tmp_path)
     assert shown['title'] == 'puddletag'
     assert not [level for level, text in shown['messages'] if level in ('ERROR', 'WARNING')]
     notices = [text for level, text in shown['messages'] if level == 'NOTICE']
     assert len(notices) == 3
+    # menus.txt, Help, Messages: "The window opens by itself at the end of
+    # start-up when there's a notice, a warning or an error among its
+    # messages": these are notices.
+    assert shown['messages_open']
     assert [text for text in notices if text.startswith(f'Upgraded {constants.CONFIG} from version 0')]
     assert [text for text in notices if text.startswith(f'Merged your changes to {ls.menu_path} ')]
     assert [text for text in notices if text.startswith(f'Merged your changes to {ls.shortcut_path} ')]

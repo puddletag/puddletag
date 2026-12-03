@@ -614,7 +614,7 @@ def test_retrieval_error_while_searching_is_logged(mainwin, make_audio, tmp_path
 def test_source_lines_are_listed_and_reach_the_window_log(mainwin, make_audio, tmp_path, qtbot, user,
                                                           listed, monkeypatch):
     # The docs don't say; this is what puddletag does. tagsources.txt's
-    # example plugin: "Write to puddletag's Logs window with write_log(text)."
+    # example plugin: "Write to Help > Messages with write_log(text)."
     # A plugin passes one str; puddletag's own sources pass a text and its
     # values. Synthetic files, album and lines.
     album_files(make_audio, tmp_path / 'music' / 'Artist A - Album A',
@@ -1468,8 +1468,8 @@ def test_ok_goes_on_past_a_file_it_cannot_remove(mainwin, user, qtbot, restart, 
     # by a crash or broken by a hand edit, is renamed with ``.bad-`` and the
     # date and time added to its name (``puddletag.conf.bad-20261129-164500``),
     # so nothing saves over it: puddletag goes on without what the file held,
-    # writes what was wrong to its log, and, once its window is up, names
-    # the file and what was wrong in **Messages**."
+    # and, once its window is up, names the file and what was wrong in
+    # **Messages**."
     window = open_mass_tagging(user, mainwin, qtbot)
     create_profile(user, qtbot, window, 'A', one)
     folder = os.path.join(CONFIGDIR, 'masstagging')

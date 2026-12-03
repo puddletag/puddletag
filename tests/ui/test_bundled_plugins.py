@@ -125,7 +125,7 @@ def test_bundled_plugin_ticked_on_the_plugins_page_starts_after_a_restart(monkey
 def test_every_bundled_plugin_ticked_starts_without_errors(every_plugin, mainwin, user, qtbot, make_audio, tmp_path,
                                                            caplog):
     # plugins.txt: "A plugin that can't be loaded is left out, and the
-    # reason is written to puddletag's log". The docs are silent on the
+    # reason is listed in **Messages** (Help menu)". The docs are silent on the
     # commands.
     assert startup_errors(caplog, 'setup') == []
     assert sorted(menu(mainwin, '&Plugins')) == [
