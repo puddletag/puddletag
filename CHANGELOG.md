@@ -267,8 +267,9 @@ announces each new release.
   single address (`EMAIL=joe`, or set empty), and as root without
   `USER` set (in a container, say).
 - Discogs returns the movements under an index track as tracks of their
-  own (#725), a two-disc release's position "2-5" gives `discnumber` 2
-  and `track` 5, and covers are retrieved again.
+  own (#725), with the index track's artist when they name none (#1135),
+  a two-disc release's position "2-5" gives `discnumber` 2 and `track`
+  5, and covers are retrieved again.
 - Discogs works again. Since December 2026 it answers only requests
   that carry a personal access token, and 2.5.0 never sent the API Key
   preference. Make a token at https://www.discogs.com/settings/developers

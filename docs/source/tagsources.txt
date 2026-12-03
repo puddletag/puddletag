@@ -76,7 +76,7 @@ Fields returned this tag source are:
 +    **__image**: Cover art. Usually more than one image.
 +    **__length**: The track's length, when Discogs has it.
 +    **album**: The release's (album's) name.
-+    **artist**: The track's artist, as Discogs names it: an artist sharing a name with another carries Discogs' number, eg. **Shift (2)**.
++    **artist**: The track's artist, as Discogs names it: an artist sharing a name with another carries Discogs' number, eg. **Shift (2)**. An index track's movements that name no artist of their own take the index track's.
 +    **catno**: Discogs catalog number.
 +    **country**: The album's release country
 +    **discogs_format**: The album's release media (eg. Vinyl, CD, etc.)

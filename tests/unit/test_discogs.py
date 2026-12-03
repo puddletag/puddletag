@@ -340,11 +340,6 @@ def with_index_artists(web_server, artists, movements=None, credits=None):
 DVORAK_ONLY = [{'join': '', 'name': 'Antonín Dvořák'}]
 
 
-TAKE_ARTISTS = pytest.mark.xfail(
-    strict=True, reason="an index track's movements don't take its artists (#1135)")
-
-
-@TAKE_ARTISTS
 @pytest.mark.parametrize('own', [
     pytest.param([], id='empty'),
     pytest.param(None, id='none')])
@@ -361,7 +356,6 @@ def test_movements_take_the_index_tracks_artists(source, web_server, own):
     assert [t.get('artist') for t in tracks] == [None, None] + ['Antonín Dvořák'] * 10
 
 
-@TAKE_ARTISTS
 def test_movements_keep_the_index_tracks_join(source, web_server):
     """tagsources.txt: "**artist**: The track's artist, as Discogs names it"
     and "take the index track's"; artists Discogs joins with a ',' are written
@@ -375,7 +369,6 @@ def test_movements_keep_the_index_tracks_join(source, web_server):
         'Antonín Dvořák, The Czech Philharmonic Orchestra'] * 10
 
 
-@TAKE_ARTISTS
 def test_movement_with_its_own_artists_keeps_them(source, web_server):
     """#1135: "inheriting parent artists if omitted on the subtrack";
     tagsources.txt: "that name no artist of their own". Synthetic artists."""

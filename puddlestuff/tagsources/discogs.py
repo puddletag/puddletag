@@ -158,7 +158,12 @@ def parse_tracklist(tlist):
             continue
         if t.get('type_') == 'index' and t.get('sub_tracks'):
             # The index is a title over its movements, which are the tracks.
-            tracks.extend(parse_track(sub, t['title'] + ': ') for sub in t['sub_tracks'])
+            # A movement that names no artist takes the index track's.
+            artists = t.get('artists')
+            for sub in t['sub_tracks']:
+                if artists and not sub.get('artists'):
+                    sub = dict(sub, artists=artists)
+                tracks.append(parse_track(sub, t['title'] + ': '))
         else:
             tracks.append(parse_track(t))
     return tracks
