@@ -1082,43 +1082,58 @@ Chinese (Traditional) by &lt;b&gt;SunRock-png&lt;/b&gt;
   <context>
     <name>Discogs</name>
     <message>
-      <location filename="../tagsources/discogs.py" line="276" />
+      <location filename="../tagsources/discogs.py" line="254" />
+      <source>Discogs refused the personal access token in the tag source's API Key preference (the Configure button beside Discogs.com). Check it, or make a new one at {} and paste that in.</source>
+      <translation type="unfinished" />
+    </message>
+    <message>
+      <location filename="../tagsources/discogs.py" line="260" />
+      <source>Discogs needs a personal access token. Make one at {} and paste it into the tag source's API Key preference (the Configure button beside Discogs.com).</source>
+      <translation type="unfinished" />
+    </message>
+    <message>
+      <location filename="../tagsources/discogs.py" line="313" />
       <source>&lt;p&gt;&lt;b&gt;Discogs only supports searching by release id&lt;/b&gt;&lt;/p&gt;
         &lt;p&gt;Enter the release id Eg. "1257896" to search.&lt;/p&gt;</source>
       <translation type="unfinished" />
     </message>
     <message>
-      <location filename="../tagsources/discogs.py" line="285" />
+      <location filename="../tagsources/discogs.py" line="322" />
       <source>Retrieve Cover</source>
       <translation>Cover ophalen</translation>
     </message>
     <message>
-      <location filename="../tagsources/discogs.py" line="286" />
+      <location filename="../tagsources/discogs.py" line="323" />
       <source>Cover size to retrieve</source>
       <translation>Covergrootte om op te halen</translation>
     </message>
     <message>
-      <location filename="../tagsources/discogs.py" line="287" />
+      <location filename="../tagsources/discogs.py" line="324" />
       <source>Small</source>
       <translation>Klein</translation>
     </message>
     <message>
-      <location filename="../tagsources/discogs.py" line="288" />
+      <location filename="../tagsources/discogs.py" line="325" />
       <source>Large</source>
       <translation>Groot</translation>
     </message>
     <message>
-      <location filename="../tagsources/discogs.py" line="289" />
+      <location filename="../tagsources/discogs.py" line="326" />
       <source>Field to use for discogs_id</source>
       <translation>Te gebruiken veld voor discogs_id</translation>
     </message>
     <message>
-      <location filename="../tagsources/discogs.py" line="290" />
-      <source>API Key (Stored as plain text. Leave empty to send none.)</source>
+      <location filename="../tagsources/discogs.py" line="327" />
+      <source>API Key (your Discogs personal access token; stored as plain text)</source>
       <translation type="unfinished" />
     </message>
     <message>
-      <location filename="../tagsources/discogs.py" line="303" />
+      <location filename="../tagsources/discogs.py" line="336" />
+      <source>That is a Discogs master, not a release: use one of the master's releases instead.</source>
+      <translation type="unfinished" />
+    </message>
+    <message>
+      <location filename="../tagsources/discogs.py" line="346" />
       <source>Discogs release id should be an integer.</source>
       <translation type="unfinished" />
     </message>
@@ -3023,7 +3038,7 @@ Do you want to go ahead?</source>
     </message>
     <message>
       <location filename="../tagsources/musicbrainz.py" line="365" />
-      <location filename="../tagsources/discogs.py" line="242" />
+      <location filename="../tagsources/discogs.py" line="279" />
       <location filename="../tagsources/__init__.py" line="97" />
       <source>Retrieving cover: %s</source>
       <translation type="unfinished" />
@@ -3087,35 +3102,35 @@ Do you want to go ahead?</source>
       <translation type="unfinished" />
     </message>
     <message>
-      <location filename="../tagsources/discogs.py" line="215" />
-      <location filename="../tagsources/discogs.py" line="210" />
+      <location filename="../tagsources/discogs.py" line="235" />
+      <location filename="../tagsources/discogs.py" line="230" />
       <source>Retrieving using Release ID: %s</source>
       <translation type="unfinished" />
     </message>
     <message>
-      <location filename="../tagsources/discogs.py" line="221" />
+      <location filename="../tagsources/discogs.py" line="241" />
       <source>Retrieving album %s</source>
       <translation type="unfinished" />
     </message>
     <message>
       <location filename="../tagsources/musicbrainz.py" line="560" />
       <location filename="../tagsources/musicbrainz.py" line="400" />
-      <location filename="../tagsources/discogs.py" line="246" />
+      <location filename="../tagsources/discogs.py" line="283" />
       <source>Error retrieving image: %s</source>
       <translation type="unfinished" />
     </message>
     <message>
-      <location filename="../tagsources/discogs.py" line="314" />
+      <location filename="../tagsources/discogs.py" line="357" />
       <source>Checking tracks for Discogs Album ID.</source>
       <translation type="unfinished">Bezig met zoeken naar Discogs Album ID in de nummers.</translation>
     </message>
     <message>
-      <location filename="../tagsources/discogs.py" line="319" />
+      <location filename="../tagsources/discogs.py" line="362" />
       <source>No Discogs ID found in tracks.</source>
       <translation type="unfinished">Geen Discogs ID gevonden in de nummers.</translation>
     </message>
     <message>
-      <location filename="../tagsources/discogs.py" line="321" />
+      <location filename="../tagsources/discogs.py" line="364" />
       <source>Found Discogs ID: %s</source>
       <translation type="unfinished" />
     </message>
@@ -3542,7 +3557,7 @@ Do you want to go ahead?</source>
       <translation>Sommige bestanden hebben geen machtiging tot voorbeelden. Veranderingen zullen verloren gaan zodra u een nieuwe map laad. &lt;br /&gt;Weet u zeker dat u een nieuwe map wilt laden?&lt;br /&gt;</translation>
     </message>
     <message>
-      <location filename="../mainwin/tagsources.py" line="680" />
+      <location filename="../mainwin/tagsources.py" line="682" />
       <source>Clea&amp;r preview</source>
       <translation type="unfinished">Voorbeelde&amp;n opschonen</translation>
     </message>
@@ -4083,16 +4098,16 @@ Echt: {}</translation>
       <translation type="unfinished">Albums ophalen</translation>
     </message>
     <message>
-      <location filename="../mainwin/tagsources.py" line="921" />
-      <location filename="../mainwin/tagsources.py" line="896" />
+      <location filename="../mainwin/tagsources.py" line="923" />
+      <location filename="../mainwin/tagsources.py" line="898" />
       <location filename="../mainwin/releasewidget.py" line="475" />
       <location filename="../mainwin/releasewidget.py" line="370" />
       <source>An error occurred: {}</source>
       <translation type="unfinished">Er is een fout opgetreden: {}</translation>
     </message>
     <message>
-      <location filename="../mainwin/tagsources.py" line="925" />
-      <location filename="../mainwin/tagsources.py" line="900" />
+      <location filename="../mainwin/tagsources.py" line="927" />
+      <location filename="../mainwin/tagsources.py" line="902" />
       <location filename="../mainwin/releasewidget.py" line="480" />
       <location filename="../mainwin/releasewidget.py" line="375" />
       <source>An unhandled error occurred: {}</source>
@@ -4186,62 +4201,62 @@ Echt: {}</translation>
       <translation type="unfinished">Selecteer bestanden en klik vervolgens op Zoek om de metadata te ontvangen.</translation>
     </message>
     <message>
-      <location filename="../mainwin/tagsources.py" line="651" />
+      <location filename="../mainwin/tagsources.py" line="653" />
       <source>Couldn't load tag source {}: {}</source>
       <translation type="unfinished" />
     </message>
     <message>
-      <location filename="../mainwin/tagsources.py" line="653" />
+      <location filename="../mainwin/tagsources.py" line="655" />
       <source>Couldn't load Mp3tag script {}: {}</source>
       <translation type="unfinished" />
     </message>
     <message>
-      <location filename="../mainwin/tagsources.py" line="671" />
+      <location filename="../mainwin/tagsources.py" line="673" />
       <source>S&amp;ubmit Tags</source>
       <translation type="unfinished" />
     </message>
     <message>
-      <location filename="../mainwin/tagsources.py" line="676" />
+      <location filename="../mainwin/tagsources.py" line="678" />
       <source>&amp;Write</source>
       <translation type="unfinished">&amp;Schrijven</translation>
     </message>
     <message>
-      <location filename="../mainwin/tagsources.py" line="690" />
+      <location filename="../mainwin/tagsources.py" line="692" />
       <source>Update empty fields only.</source>
       <translation type="unfinished">Alleen lege velden updaten.</translation>
     </message>
     <message>
-      <location filename="../mainwin/tagsources.py" line="697" />
+      <location filename="../mainwin/tagsources.py" line="699" />
       <source>Automatically retrieve matches.</source>
       <translation type="unfinished">Automatisch overeenkomsten ontvangen.</translation>
     </message>
     <message>
-      <location filename="../mainwin/tagsources.py" line="861" />
+      <location filename="../mainwin/tagsources.py" line="863" />
       <source>Searching complete.</source>
       <translation type="unfinished">Zoekactie is voltooid.</translation>
     </message>
     <message>
-      <location filename="../mainwin/tagsources.py" line="864" />
+      <location filename="../mainwin/tagsources.py" line="866" />
       <source>No matching albums were found.</source>
       <translation type="unfinished">Geen overeenkomende albums gevonden.</translation>
     </message>
     <message>
-      <location filename="../mainwin/tagsources.py" line="879" />
+      <location filename="../mainwin/tagsources.py" line="881" />
       <source>Searching...</source>
       <translation type="unfinished">Bezig met zoeken...</translation>
     </message>
     <message>
-      <location filename="../mainwin/tagsources.py" line="884" />
+      <location filename="../mainwin/tagsources.py" line="886" />
       <source>&lt;b&gt;Select some files or enter search parameters.&lt;/b&gt;</source>
       <translation type="unfinished">&lt;b&gt;Selecteer enkele bestanden of begin een zoekopdracht.&lt;/b&gt;</translation>
     </message>
     <message>
-      <location filename="../mainwin/tagsources.py" line="928" />
+      <location filename="../mainwin/tagsources.py" line="930" />
       <source>Submission completed.</source>
       <translation type="unfinished" />
     </message>
     <message>
-      <location filename="../mainwin/tagsources.py" line="961" />
+      <location filename="../mainwin/tagsources.py" line="963" />
       <source>&lt;b&gt;Tags were written.&lt;/b&gt;</source>
       <translation type="unfinished">&lt;b&gt;Tags zijn geschreven.&lt;/b&gt;</translation>
     </message>

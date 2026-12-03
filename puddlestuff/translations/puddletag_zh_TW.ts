@@ -1082,43 +1082,58 @@ Chinese (Traditional) by &lt;b&gt;SunRock-png&lt;/b&gt;
   <context>
     <name>Discogs</name>
     <message>
-      <location filename="../tagsources/discogs.py" line="276" />
+      <location filename="../tagsources/discogs.py" line="254" />
+      <source>Discogs refused the personal access token in the tag source's API Key preference (the Configure button beside Discogs.com). Check it, or make a new one at {} and paste that in.</source>
+      <translation type="unfinished" />
+    </message>
+    <message>
+      <location filename="../tagsources/discogs.py" line="260" />
+      <source>Discogs needs a personal access token. Make one at {} and paste it into the tag source's API Key preference (the Configure button beside Discogs.com).</source>
+      <translation type="unfinished" />
+    </message>
+    <message>
+      <location filename="../tagsources/discogs.py" line="313" />
       <source>&lt;p&gt;&lt;b&gt;Discogs only supports searching by release id&lt;/b&gt;&lt;/p&gt;
         &lt;p&gt;Enter the release id Eg. "1257896" to search.&lt;/p&gt;</source>
       <translation>&lt;p&gt;&lt;b&gt;Discogs 僅支援以發行版本 ID 搜尋&lt;/b&gt;&lt;/p&gt;&lt;p&gt;請輸入發行版本 ID 進行搜尋，例如 "1257896"。&lt;/p&gt;</translation>
     </message>
     <message>
-      <location filename="../tagsources/discogs.py" line="285" />
+      <location filename="../tagsources/discogs.py" line="322" />
       <source>Retrieve Cover</source>
       <translation>取得封面</translation>
     </message>
     <message>
-      <location filename="../tagsources/discogs.py" line="286" />
+      <location filename="../tagsources/discogs.py" line="323" />
       <source>Cover size to retrieve</source>
       <translation>要取得的封面大小</translation>
     </message>
     <message>
-      <location filename="../tagsources/discogs.py" line="287" />
+      <location filename="../tagsources/discogs.py" line="324" />
       <source>Small</source>
       <translation>小</translation>
     </message>
     <message>
-      <location filename="../tagsources/discogs.py" line="288" />
+      <location filename="../tagsources/discogs.py" line="325" />
       <source>Large</source>
       <translation>大</translation>
     </message>
     <message>
-      <location filename="../tagsources/discogs.py" line="289" />
+      <location filename="../tagsources/discogs.py" line="326" />
       <source>Field to use for discogs_id</source>
       <translation>用於 discogs_id 的欄位</translation>
     </message>
     <message>
-      <location filename="../tagsources/discogs.py" line="290" />
-      <source>API Key (Stored as plain text. Leave empty to send none.)</source>
-      <translation>API 金鑰（以純文字儲存。留空則不傳送。）</translation>
+      <location filename="../tagsources/discogs.py" line="327" />
+      <source>API Key (your Discogs personal access token; stored as plain text)</source>
+      <translation type="unfinished" />
     </message>
     <message>
-      <location filename="../tagsources/discogs.py" line="303" />
+      <location filename="../tagsources/discogs.py" line="336" />
+      <source>That is a Discogs master, not a release: use one of the master's releases instead.</source>
+      <translation type="unfinished" />
+    </message>
+    <message>
+      <location filename="../tagsources/discogs.py" line="346" />
       <source>Discogs release id should be an integer.</source>
       <translation>Discogs 發行版本 ID 必須是整數。</translation>
     </message>
@@ -3029,7 +3044,7 @@ Do you want to go ahead?</source>
     </message>
     <message>
       <location filename="../tagsources/musicbrainz.py" line="365" />
-      <location filename="../tagsources/discogs.py" line="242" />
+      <location filename="../tagsources/discogs.py" line="279" />
       <location filename="../tagsources/__init__.py" line="97" />
       <source>Retrieving cover: %s</source>
       <translation type="unfinished" />
@@ -3093,35 +3108,35 @@ Do you want to go ahead?</source>
       <translation type="unfinished" />
     </message>
     <message>
-      <location filename="../tagsources/discogs.py" line="215" />
-      <location filename="../tagsources/discogs.py" line="210" />
+      <location filename="../tagsources/discogs.py" line="235" />
+      <location filename="../tagsources/discogs.py" line="230" />
       <source>Retrieving using Release ID: %s</source>
       <translation type="unfinished" />
     </message>
     <message>
-      <location filename="../tagsources/discogs.py" line="221" />
+      <location filename="../tagsources/discogs.py" line="241" />
       <source>Retrieving album %s</source>
       <translation type="unfinished" />
     </message>
     <message>
       <location filename="../tagsources/musicbrainz.py" line="560" />
       <location filename="../tagsources/musicbrainz.py" line="400" />
-      <location filename="../tagsources/discogs.py" line="246" />
+      <location filename="../tagsources/discogs.py" line="283" />
       <source>Error retrieving image: %s</source>
       <translation type="unfinished" />
     </message>
     <message>
-      <location filename="../tagsources/discogs.py" line="314" />
+      <location filename="../tagsources/discogs.py" line="357" />
       <source>Checking tracks for Discogs Album ID.</source>
       <translation type="unfinished">正在檢查音軌中的 Discogs 專輯 ID。</translation>
     </message>
     <message>
-      <location filename="../tagsources/discogs.py" line="319" />
+      <location filename="../tagsources/discogs.py" line="362" />
       <source>No Discogs ID found in tracks.</source>
       <translation type="unfinished">音軌中找不到 Discogs ID。</translation>
     </message>
     <message>
-      <location filename="../tagsources/discogs.py" line="321" />
+      <location filename="../tagsources/discogs.py" line="364" />
       <source>Found Discogs ID: %s</source>
       <translation type="unfinished" />
     </message>
@@ -3548,7 +3563,7 @@ Do you want to go ahead?</source>
       <translation>部分檔案有尚未寫入的預覽內容，載入資料夾後這些變更將會遺失。&lt;br /&gt;是否仍要載入新的資料夾？&lt;br /&gt;</translation>
     </message>
     <message>
-      <location filename="../mainwin/tagsources.py" line="680" />
+      <location filename="../mainwin/tagsources.py" line="682" />
       <source>Clea&amp;r preview</source>
       <translation>清除預覽(&amp;R)</translation>
     </message>
@@ -4090,16 +4105,16 @@ Real: {}</source>
       <translation>已取得的專輯</translation>
     </message>
     <message>
-      <location filename="../mainwin/tagsources.py" line="921" />
-      <location filename="../mainwin/tagsources.py" line="896" />
+      <location filename="../mainwin/tagsources.py" line="923" />
+      <location filename="../mainwin/tagsources.py" line="898" />
       <location filename="../mainwin/releasewidget.py" line="475" />
       <location filename="../mainwin/releasewidget.py" line="370" />
       <source>An error occurred: {}</source>
       <translation>發生錯誤：{}</translation>
     </message>
     <message>
-      <location filename="../mainwin/tagsources.py" line="925" />
-      <location filename="../mainwin/tagsources.py" line="900" />
+      <location filename="../mainwin/tagsources.py" line="927" />
+      <location filename="../mainwin/tagsources.py" line="902" />
       <location filename="../mainwin/releasewidget.py" line="480" />
       <location filename="../mainwin/releasewidget.py" line="375" />
       <source>An unhandled error occurred: {}</source>
@@ -4193,62 +4208,62 @@ Real: {}</source>
       <translation>選取檔案後按一下「搜尋」，即可取得中繼資料。</translation>
     </message>
     <message>
-      <location filename="../mainwin/tagsources.py" line="651" />
+      <location filename="../mainwin/tagsources.py" line="653" />
       <source>Couldn't load tag source {}: {}</source>
       <translation>無法載入標籤來源 {}：{}</translation>
     </message>
     <message>
-      <location filename="../mainwin/tagsources.py" line="653" />
+      <location filename="../mainwin/tagsources.py" line="655" />
       <source>Couldn't load Mp3tag script {}: {}</source>
       <translation>無法載入 Mp3tag 指令碼 {}：{}</translation>
     </message>
     <message>
-      <location filename="../mainwin/tagsources.py" line="671" />
+      <location filename="../mainwin/tagsources.py" line="673" />
       <source>S&amp;ubmit Tags</source>
       <translation>提交標籤(&amp;U)</translation>
     </message>
     <message>
-      <location filename="../mainwin/tagsources.py" line="676" />
+      <location filename="../mainwin/tagsources.py" line="678" />
       <source>&amp;Write</source>
       <translation>寫入(&amp;W)</translation>
     </message>
     <message>
-      <location filename="../mainwin/tagsources.py" line="690" />
+      <location filename="../mainwin/tagsources.py" line="692" />
       <source>Update empty fields only.</source>
       <translation>僅更新空白欄位。</translation>
     </message>
     <message>
-      <location filename="../mainwin/tagsources.py" line="697" />
+      <location filename="../mainwin/tagsources.py" line="699" />
       <source>Automatically retrieve matches.</source>
       <translation>自動取得相符結果。</translation>
     </message>
     <message>
-      <location filename="../mainwin/tagsources.py" line="861" />
+      <location filename="../mainwin/tagsources.py" line="863" />
       <source>Searching complete.</source>
       <translation>搜尋完成。</translation>
     </message>
     <message>
-      <location filename="../mainwin/tagsources.py" line="864" />
+      <location filename="../mainwin/tagsources.py" line="866" />
       <source>No matching albums were found.</source>
       <translation>找不到相符的專輯。</translation>
     </message>
     <message>
-      <location filename="../mainwin/tagsources.py" line="879" />
+      <location filename="../mainwin/tagsources.py" line="881" />
       <source>Searching...</source>
       <translation>正在搜尋…</translation>
     </message>
     <message>
-      <location filename="../mainwin/tagsources.py" line="884" />
+      <location filename="../mainwin/tagsources.py" line="886" />
       <source>&lt;b&gt;Select some files or enter search parameters.&lt;/b&gt;</source>
       <translation>&lt;b&gt;請選取檔案或輸入搜尋參數。&lt;/b&gt;</translation>
     </message>
     <message>
-      <location filename="../mainwin/tagsources.py" line="928" />
+      <location filename="../mainwin/tagsources.py" line="930" />
       <source>Submission completed.</source>
       <translation>提交完成。</translation>
     </message>
     <message>
-      <location filename="../mainwin/tagsources.py" line="961" />
+      <location filename="../mainwin/tagsources.py" line="963" />
       <source>&lt;b&gt;Tags were written.&lt;/b&gt;</source>
       <translation>&lt;b&gt;標籤已寫入。&lt;/b&gt;</translation>
     </message>
