@@ -3,9 +3,11 @@ run from the main window as a user runs it: Ctrl+K, the Tools menu and the
 toolbar, with clicks and typing in the wizard. Each result is checked in
 the files and in the table. Synthetic files and tags.
 """
+import logging
+
 import pytest
 from PyQt6.QtCore import Qt
-from PyQt6.QtWidgets import QApplication, QDialogButtonBox, QMessageBox, QStyle, QStyleOptionButton
+from PyQt6.QtWidgets import QApplication, QDialogButtonBox, QStyle, QStyleOptionButton
 
 from puddlestuff import audioinfo
 from puddlestuff.helperwin import AutonumberDialog
@@ -235,21 +237,22 @@ def test_discs_in_any_order(user, mainwin, make_audio, tmp_path, qtbot):
     assert in_table(table, paths, 'track') == expected
 
 
-def test_file_field_refused(user, four, qtbot, dialogs):
+def test_file_field_refused(user, four, qtbot, listed):
     # "...any field except the file fields (such as __filename and __path),
-    # which are refused." (menus.txt:225) The message "Invalid field..."
-    # shows, the wizard stays open and the files keep their names.
+    # which are refused." (menus.txt:225) The wizard says so above its
+    # buttons, stays open and the files keep their names.
     table, paths = four
-    dialogs.answer('QMessageBox.critical', QMessageBox.StandardButton.Ok)
     select_all(user)
     dialog = wizard(user, qtbot)
     tick(user, dialog._restart_numbering)
     retype(user, dialog.output_field.lineEdit(), '__filename')
     user.click(dialog.findChild(QDialogButtonBox).button(QDialogButtonBox.StandardButton.Ok))
     user.activate(dialog)
-    assert [(name, args[1:]) for name, args, kwargs in dialogs.calls] == [
-        ('QMessageBox.critical', ('Invalid field...', 'The output field specified was invalid. Please check '
-                                                      'your values.'))]
+    assert dialog.refusal.isVisible()
+    assert dialog.refusal.text() == 'The output field specified was invalid. Please check your values.'
+    assert listed() == []
+    assert ('DEBUG', 'Refused: The output field specified was invalid. Please check your values.') in listed(
+        logging.DEBUG)
     assert dialog.isVisible()
     assert sorted(p.name for p in paths[0].parent.iterdir()) == ['01.mp3', '02.mp3', '03.mp3', '04.mp3']
     assert [audio.filepath for audio in table.model().taginfo] == [str(p) for p in paths]
@@ -463,36 +466,40 @@ def test_hidden_count_by_group(user, four, qtbot):
     assert in_table(table, paths, 'track') == expected
 
 
-def test_empty_pattern(user, four, qtbot, dialogs):
-    # The docs don't say; this is what puddletag does: an empty pattern shows
-    # the message "Field empty..." and writes nothing.
+def test_empty_pattern(user, four, qtbot, listed):
+    # The docs don't say; this is what puddletag does: an empty pattern is
+    # refused in the wizard, above its buttons, and writes nothing.
     table, paths = four
-    dialogs.answer('QMessageBox.critical', QMessageBox.StandardButton.Ok)
     select_all(user)
     dialog = wizard(user, qtbot)
     tick(user, dialog._restart_numbering)
     retype(user, dialog.grouping, '')
     run(user, dialog)
-    assert [(name, args[1:]) for name, args, kwargs in dialogs.calls] == [
-        ('QMessageBox.critical', ('Field empty...', 'The field specified to use as a directory splitter was '
-                                                    'invalid. Please check your values.'))]
+    text = 'The field specified to use as a directory splitter was invalid. Please check your values.'
+    assert dialog.isVisible()
+    assert dialog.refusal.isVisible()
+    assert dialog.refusal.text() == text
+    assert listed() == []
+    assert ('DEBUG', f'Refused: {text}') in listed(logging.DEBUG)
     assert in_files(paths, 'track') == [['9']] * 4
     assert in_table(table, paths, 'track') == [['9']] * 4
 
 
-def test_empty_output_field(user, four, qtbot, dialogs):
+def test_empty_output_field(user, four, qtbot, listed):
     # The docs don't say; this is what puddletag does: an empty Output field
-    # shows the message "Field empty..." and writes nothing.
+    # is refused in the wizard, above its buttons, and writes nothing.
     table, paths = four
-    dialogs.answer('QMessageBox.critical', QMessageBox.StandardButton.Ok)
     select_all(user)
     dialog = wizard(user, qtbot)
     tick(user, dialog._restart_numbering)
     retype(user, dialog.output_field.lineEdit(), '')
     run(user, dialog)
-    assert [(name, args[1:]) for name, args, kwargs in dialogs.calls] == [
-        ('QMessageBox.critical', ('Field empty...', 'The output field specified was invalid. Please check your '
-                                                    'values.'))]
+    text = 'The output field specified was invalid. Please check your values.'
+    assert dialog.isVisible()
+    assert dialog.refusal.isVisible()
+    assert dialog.refusal.text() == text
+    assert listed() == []
+    assert ('DEBUG', f'Refused: {text}') in listed(logging.DEBUG)
     assert in_files(paths, 'track') == [['9']] * 4
     assert in_table(table, paths, 'track') == [['9']] * 4
 
@@ -514,16 +521,20 @@ def test_empty_pattern_without_restart(user, four, qtbot, dialogs):
     assert in_table(table, paths, 'track') == expected
 
 
-def test_empty_pattern_keeps_the_wizard_open(user, four, qtbot, dialogs):
-    # The docs don't say; this should happen: after the message about the
+def test_empty_pattern_keeps_the_wizard_open(user, four, qtbot, listed):
+    # The docs don't say; this should happen: after the refusal of the
     # empty pattern the wizard stays open, so the user can fix it.
-    dialogs.answer('QMessageBox.critical', QMessageBox.StandardButton.Ok)
     select_all(user)
     dialog = wizard(user, qtbot)
     tick(user, dialog._restart_numbering)
     retype(user, dialog.grouping, '')
     run(user, dialog)
     assert dialog.isVisible()
+    assert dialog.refusal.isVisible()
+    assert dialog.refusal.text() == ('The field specified to use as a directory splitter was invalid. '
+                                     'Please check your values.')
+    assert listed() == []
+    assert any(text.startswith('Refused: ') for level, text in listed(logging.DEBUG))
 
 
 def test_remembers_an_output_field_outside_the_list(user, four, qtbot):

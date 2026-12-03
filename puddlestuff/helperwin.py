@@ -1,16 +1,17 @@
 # -*- coding: utf-8 -*-
 """Dialog's that crop up along the application, but are used at at most
 one place, and aren't that complicated are put here."""
+import logging
 import os
 from copy import deepcopy
 
-from PyQt6.QtCore import QItemSelectionModel, Qt, pyqtSignal
+from PyQt6.QtCore import QItemSelectionModel, QT_TRANSLATE_NOOP, Qt, pyqtSignal
 from PyQt6.QtGui import QPalette, QBrush, QColor
 from PyQt6.QtWidgets import QAbstractItemView, QApplication, QCheckBox, QComboBox, QCompleter, \
     QDialog, QFileDialog, QFrame, QGridLayout, QHBoxLayout, QHeaderView, QLabel, QLineEdit, QMessageBox, \
     QPlainTextEdit, QPushButton, QSpinBox, QTableWidget, QTableWidgetItem, QTextEdit, QToolButton, QVBoxLayout
 
-from . import findfunc
+from . import findfunc, steps
 from .audioinfo import commontags, FILETAGS, PATH
 from .constants import HOMEDIR, KEEP
 from .puddleobjects import (
@@ -26,6 +27,30 @@ UNCHANGED = 0
 BOLD = 1
 ITALICS = 2
 TAG_DISP = "<b>%s: </b> %s, "
+
+
+class RefusalLabel(QLabel):
+    """Where a window says why it refused what the user asked, above its
+    buttons. Hidden until it holds a text."""
+
+    def __init__(self, parent=None):
+        QLabel.__init__(self, parent)
+        self.setObjectName('refusal')
+        self.setTextFormat(Qt.TextFormat.RichText)
+        self.setWordWrap(True)
+        self.hide()
+
+    def refuse(self, context, text, *args):
+        """Shows the translation of text, a QT_TRANSLATE_NOOP-marked string
+        of context, with args in its {} places, and logs the English text at
+        debug."""
+        logging.debug('Refused: %s', text.format(*args))
+        self.setText(translate(context, text).format(*args))
+        self.show()
+
+    def clear(self):
+        QLabel.clear(self)
+        self.hide()
 
 
 class AutonumberDialog(QDialog):
@@ -113,6 +138,9 @@ class AutonumberDialog(QDialog):
         vbox.addWidget(self.count_by_group)
         self.custom_numbering_widgets.append(self.count_by_group)
 
+        self.refusal = RefusalLabel()
+        vbox.addWidget(self.refusal)
+
         okcancel = OKCancel()
         vbox.addLayout(okcancel)
         self.setLayout(vbox)
@@ -143,29 +171,20 @@ class AutonumberDialog(QDialog):
                                               "Add track &separator ['/']: Number of tracks"))
 
     def emitValuesAndSave(self):
+        self.refusal.clear()
         if self._restart_numbering.isChecked():
             if not self.grouping.text():
-                QMessageBox.critical(
-                    self, translate("Autonumbering Wizard", 'Field empty...'),
-                    translate("Autonumbering Wizard",
-                              "The field specified to use as a directory splitter was invalid. "
-                              "Please check your values."))
+                self.refusal.refuse("Autonumbering Wizard", QT_TRANSLATE_NOOP(
+                    "Autonumbering Wizard",
+                    "The field specified to use as a directory splitter was invalid. "
+                    "Please check your values."))
                 return
 
-            if not self.output_field.currentText():
-                QMessageBox.critical(
-                    self, translate("Autonumbering Wizard", 'Field empty...'),
-                    translate("Autonumbering Wizard",
-                              "The output field specified was invalid. "
-                              "Please check your values."))
-                return
-
-            if self.output_field.currentText() in FILETAGS:
-                QMessageBox.critical(
-                    self, translate("Autonumbering Wizard", 'Invalid field...'),
-                    translate("Autonumbering Wizard",
-                              "The output field specified was invalid. "
-                              "Please check your values."))
+            if not self.output_field.currentText() or self.output_field.currentText() in FILETAGS:
+                self.refusal.refuse("Autonumbering Wizard", QT_TRANSLATE_NOOP(
+                    "Autonumbering Wizard",
+                    "The output field specified was invalid. "
+                    "Please check your values."))
                 return
 
         if self._numtracks.isVisible():
@@ -358,6 +377,8 @@ class ImportTextFile(QDialog):
                                        translate('Text File -> Tag', "Error"),
                                        errormsg)
 
+            steps.record('Answered "choose another text file": '
+                         f'{"Yes" if ret == QMessageBox.StandardButton.Yes else "No"}')
             if ret == QMessageBox.StandardButton.Yes:
                 return self.openFile()
             else:

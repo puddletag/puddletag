@@ -5,6 +5,7 @@ is checked in the window, in the saved .action files and settings, and in
 the files and the table. Synthetic files, tags and actions.
 """
 import json
+import logging
 import os
 
 import pytest
@@ -465,31 +466,36 @@ def test_remove_two_actions_then_edit(loaded, user, qtbot):
     close_window(user, qtbot, window)
 
 
-def test_rename_to_an_empty_name_is_refused(loaded, user, qtbot, dialogs):
+def refused(window, listed, text):
+    """The window says text in its refusal label and nothing is listed: the
+    refusal is only logged, at debug."""
+    assert window.refusal.isVisible()
+    assert window.refusal.text() == text
+    assert listed() == []
+    assert ('DEBUG', f'Refused: {text}') in listed(logging.DEBUG)
+
+
+def test_rename_to_an_empty_name_is_refused(loaded, user, qtbot, listed):
     # The docs don't say; an action with no name can't be told apart in the
     # list, so the old name comes back with a warning.
     window = open_actions(user, qtbot)
-    dialogs.answer('QMessageBox.warning', None)
     rename(user, window, 0, '')
-    qtbot.waitUntil(lambda: bool(dialogs.calls))
-    [(name, args, kwargs)] = dialogs.calls
-    assert name == 'QMessageBox.warning'
-    assert args[2] == 'An action needs a name.'
+    qtbot.waitUntil(window.refusal.isVisible)
+    refused(window, listed, 'An action needs a name.')
+    assert window.isVisible()
     assert window.listbox.item(0).text() == 'Case Conversion'
     assert Macro(action_path('caseconversion.action')).name == 'Case Conversion'
     close_window(user, qtbot, window)
 
 
-def test_rename_to_a_taken_name_says_so(loaded, user, qtbot, dialogs):
+def test_rename_to_a_taken_name_says_so(loaded, user, qtbot, listed):
     # The docs don't say; two actions can't share a name, and the program
     # says why the old name came back.
     window = open_actions(user, qtbot)
-    dialogs.answer('QMessageBox.warning', None)
     rename(user, window, 0, 'Standard')
-    qtbot.waitUntil(lambda: bool(dialogs.calls))
-    [(name, args, kwargs)] = dialogs.calls
-    assert name == 'QMessageBox.warning'
-    assert args[2] == 'An action named <b>Standard</b> already exists.'
+    qtbot.waitUntil(window.refusal.isVisible)
+    refused(window, listed, 'An action named <b>Standard</b> already exists.')
+    assert window.isVisible()
     assert names(window.listbox) == DEFAULTS
     assert Macro(action_path('caseconversion.action')).name == 'Case Conversion'
     assert Macro(action_path('standard.action')).name == 'Standard'
@@ -497,21 +503,20 @@ def test_rename_to_a_taken_name_says_so(loaded, user, qtbot, dialogs):
 
 
 @pytest.mark.parametrize('how', ['add', 'duplicate', 'rename'])
-def test_name_with_nothing_for_a_file_name_is_refused(how, loaded, user, qtbot, dialogs):
+def test_name_with_nothing_for_a_file_name_is_refused(how, loaded, user, qtbot, dialogs, listed):
     # The docs don't say; the name '***' is synthetic. The name is the action's
     # file name, so one with nothing left of it is refused and nothing changes.
     window = open_actions(user, qtbot)
     files = sorted(os.listdir(ACTIONDIR))
-    dialogs.answer('QMessageBox.warning', None)
     if how == 'rename':
         rename(user, window, 0, '***')
     else:
         select_row(user, window.listbox, 0)
         dialogs.answer('QInputDialog.getText', ('***', True))
         user.click(window.buttonlist.addButton if how == 'add' else window.buttonlist.duplicateButton)
-    qtbot.waitUntil(lambda: any(call[0] == 'QMessageBox.warning' for call in dialogs.calls))
-    [(name, args, kwargs)] = [call for call in dialogs.calls if call[0] == 'QMessageBox.warning']
-    assert args[2] == "An action's name can't be only spaces, dots or the characters / \\ * ? \" | :"
+    qtbot.waitUntil(window.refusal.isVisible)
+    refused(window, listed, "An action's name can't be only spaces, dots or the characters / \\ * ? \" | :")
+    assert window.isVisible()
     assert none_shown(CreateAction)
     assert names(window.listbox) == DEFAULTS
     assert sorted(os.listdir(ACTIONDIR)) == files
@@ -617,7 +622,7 @@ def test_edit_action_duplicates_a_step(loaded, user, qtbot):
     close_window(user, qtbot, window)
 
 
-def test_selected_field_refused_in_an_action(loaded, user, qtbot, dialogs):
+def test_selected_field_refused_in_an_action(loaded, user, qtbot, listed):
     # The Fields tooltip: "But using __selected in Actions is not."; tut3.txt:90.
     window = open_actions(user, qtbot)
     before = steps('caseconversion.action')
@@ -626,11 +631,8 @@ def test_selected_field_refused_in_an_action(loaded, user, qtbot, dialogs):
     function = opened(qtbot, CreateFunction)
     pick(user, qtbot, function.functions, 'Case Conversion')
     assert function.stack.currentWidget().tagcombo.currentText() == '__selected'
-    dialogs.answer('QMessageBox.warning', None)
     user.click(function.okcancel.okButton)
-    [(name, args, kwargs)] = dialogs.calls
-    assert name == 'QMessageBox.warning'
-    assert args[2] == 'Error: Using <b>__selected</b> in Actions is not allowed.'
+    refused(function, listed, 'Error: Using <b>__selected</b> in Actions is not allowed.')
     assert function.isVisible()
     assert editor.listbox.count() == 1
     user.click(function.okcancel.cancelButton)
@@ -664,7 +666,7 @@ def test_edit_action_cancel_keeps_the_action(loaded, user, qtbot):
     close_window(user, qtbot, window)
 
 
-def test_empty_fields_refused(loaded, user, qtbot, dialogs):
+def test_empty_fields_refused(loaded, user, qtbot, listed):
     # tut3.txt:88-93 (the Fields list). Synthetic: the docs are silent on the
     # refusal of an empty list.
     table, paths = loaded
@@ -673,11 +675,8 @@ def test_empty_fields_refused(loaded, user, qtbot, dialogs):
     pick(user, qtbot, function.functions, 'Case Conversion')
     user.activate(function)
     type_into(user, function.stack.currentWidget().tagcombo.lineEdit(), '')
-    dialogs.answer('QMessageBox.information', None)
     user.click(function.okcancel.okButton)
-    [(name, args, kwargs)] = dialogs.calls
-    assert name == 'QMessageBox.information'
-    assert args[2] == 'Please enter some fields to write to.'
+    refused(function, listed, 'Please enter some fields to write to.')
     assert function.isVisible()
     user.click(function.okcancel.cancelButton)
     qtbot.waitUntil(lambda: not function.isVisible())
@@ -1259,17 +1258,15 @@ def test_functions_dock_opens_on_the_first_function_once_the_last_is_gone(
 # (test_rename_to_a_taken_name_says_so): they're ticked by name, so ticking
 # one ticks both next time.
 @pytest.mark.parametrize('how', ['add', 'duplicate'])
-def test_taken_name_is_refused_for_a_new_action(how, loaded, user, qtbot, dialogs):
+def test_taken_name_is_refused_for_a_new_action(how, loaded, user, qtbot, dialogs, listed):
     window = open_actions(user, qtbot)
     files = sorted(os.listdir(ACTIONDIR))
-    dialogs.answer('QMessageBox.warning', None)
     select_row(user, window.listbox, 0)
     dialogs.answer('QInputDialog.getText', ('Standard', True))
     user.click(window.buttonlist.addButton if how == 'add' else window.buttonlist.duplicateButton)
-    qtbot.waitUntil(lambda: any(call[0] == 'QMessageBox.warning' for call in dialogs.calls)
-                    or not none_shown(CreateAction))
-    warnings = [args[2] for name, args, kwargs in dialogs.calls if name == 'QMessageBox.warning']
-    assert warnings == ['An action named <b>Standard</b> already exists.']
+    qtbot.waitUntil(lambda: window.refusal.isVisible() or not none_shown(CreateAction))
+    refused(window, listed, 'An action named <b>Standard</b> already exists.')
+    assert window.isVisible()
     assert none_shown(CreateAction)
     assert names(window.listbox) == DEFAULTS
     assert sorted(os.listdir(ACTIONDIR)) == files

@@ -4,6 +4,7 @@ window shows and is the right one, and Cancel closes it without changing
 the files, the table or the saved settings. What's inside each window is
 tested elsewhere. Synthetic files and keys.
 """
+import logging
 import os
 
 import pytest
@@ -221,4 +222,22 @@ def test_music_library_window_picks_its_first_library(mainwin, qtbot, user):
     window = open_music_library(qtbot, user)
     assert window.listbox.currentRow() == 0
     assert window.listbox.currentItem().isSelected()
+    cancel_music_library(qtbot, user, window)
+
+
+def test_music_library_that_fails_to_load_says_so_in_its_window(mainwin, qtbot, user, monkeypatch, listed):
+    # Synthetic: the docs (menus.txt, Tools) don't say what happens when a
+    # library can't be loaded; no library can be loaded in the tests, so
+    # the library's load returns an error text. The window says it above its
+    # buttons and stays open.
+    monkeypatch.setattr(LibChooseDialog, '_loadLib', lambda self: 'no such library')
+    window = open_music_library(qtbot, user)
+    user.click(button(window, 'OK'))
+    qtbot.waitUntil(window.refusal.isVisible)
+    name = window.currentlib['name']
+    text = f'An error occurred while loading the {name} library: <b>no such library</b>'
+    assert window.refusal.text() == text
+    assert window.isVisible()
+    assert listed() == []
+    assert ('DEBUG', f'Refused: {text}') in listed(logging.DEBUG)
     cancel_music_library(qtbot, user, window)

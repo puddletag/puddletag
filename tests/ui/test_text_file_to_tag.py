@@ -9,7 +9,7 @@ import pytest
 from PyQt6.QtCore import Qt
 from PyQt6.QtWidgets import QApplication, QMessageBox, QPushButton
 
-from puddlestuff import audioinfo
+from puddlestuff import audioinfo, steps
 from puddlestuff.helperwin import ImportTextFile
 
 pytestmark = pytest.mark.ui
@@ -337,6 +337,7 @@ def test_text_file_that_is_not_utf8(user, loaded, qtbot, dialogs, tmp_path):
     qtbot.waitUntil(lambda: len(dialogs.calls) == 2)
     assert dialogs.calls[1][0] == 'QMessageBox.question'
     assert "couldn't be loaded" in dialogs.calls[1][1][2]
+    assert steps.recent()[-1] == 'Answered "choose another text file": No'
     assert not [w for w in QApplication.topLevelWidgets() if isinstance(w, ImportTextFile) and w.isVisible()]
     assert in_files(paths) == UNCHANGED
 

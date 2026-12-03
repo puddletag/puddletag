@@ -1,13 +1,15 @@
 import os
 
-from PyQt6.QtCore import QAbstractListModel, QItemSelection, QItemSelectionModel, QModelIndex, Qt, pyqtSignal
+from PyQt6.QtCore import QAbstractListModel, QItemSelection, QItemSelectionModel, QModelIndex, QT_TRANSLATE_NOOP, Qt, \
+    pyqtSignal
 from PyQt6.QtGui import QBrush, QColor, QPalette
 from PyQt6.QtWidgets import QAbstractItemView, QCheckBox, QColorDialog, QComboBox, QDialog, QFrame, \
-    QGridLayout, QGroupBox, QHBoxLayout, QLabel, QLineEdit, QListView, QMessageBox, QPushButton, QRadioButton, \
+    QGridLayout, QGroupBox, QHBoxLayout, QLabel, QLineEdit, QListView, QPushButton, QRadioButton, \
     QStackedWidget, QTableWidget, QTableWidgetItem, QVBoxLayout, QWidget
 
 from . import genres, confirmations, audioinfo
 from .constants import TRANSDIR
+from .helperwin import RefusalLabel
 from .pluginloader import PluginConfig
 from .puddleobjects import (ListButtons, OKCancel, PuddleConfig, savewinsize, winsettings, get_languages,
                             create_buddy, write_atomic)
@@ -645,8 +647,10 @@ class SettingsDialog(QDialog):
         self.listbox.setSelectionModel(self.selectionModel)
         self.selectionModel.select(selection, QItemSelectionModel.SelectionFlag.Select)
 
+        self.refusal = RefusalLabel()
+        self.grid.addWidget(self.refusal, 1, 0, 1, 2)
         self.okbuttons = OKCancel()
-        self.grid.addLayout(self.okbuttons, 1, 0, 1, 2)
+        self.grid.addLayout(self.okbuttons, 2, 0, 1, 2)
         self.okbuttons.okButton.setDefault(True)
 
         self.okbuttons.ok.connect(self.saveSettings)
@@ -666,6 +670,7 @@ class SettingsDialog(QDialog):
         super().reject()
 
     def saveSettings(self):
+        self.refusal.clear()
         for z in self._widgets.values():
             try:
                 if hasattr(z[1], 'validateSettings'):
@@ -682,7 +687,6 @@ class SettingsDialog(QDialog):
         self.close()
 
     def _warn(self, title, error):
-        QMessageBox.warning(self, 'puddletag',
-                            translate('Settings',
-                                      "An error occurred while saving the settings of <b>{}</b>: {}"
-                                      ).format(title, str(error)))
+        self.refusal.refuse('Settings', QT_TRANSLATE_NOOP(
+            'Settings', "An error occurred while saving the settings of <b>{}</b>: {}"),
+            title, str(error))

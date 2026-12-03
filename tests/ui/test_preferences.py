@@ -2,6 +2,7 @@
 its list, its options changed, then OK, Cancel, Esc or Enter; the config
 files and the main window checked, also after a restart (preferences.txt,
 menus.txt, translate.txt, tags.txt). Files and profiles are synthetic."""
+import logging
 import os
 from copy import deepcopy
 
@@ -9,7 +10,7 @@ import mutagen.id3
 import pytest
 from PyQt6.QtCore import QFile, QIODevice, QPoint, Qt, QTranslator
 from PyQt6.QtWidgets import (QApplication, QCheckBox, QColorDialog, QComboBox, QLabel, QLineEdit, QMenu,
-                             QMessageBox, QPushButton, QRadioButton, QStyle, QStyleOptionButton,
+                             QPushButton, QRadioButton, QStyle, QStyleOptionButton,
                              QStyleOptionViewItem, QToolButton, QWidget)
 
 from puddlestuff import audioinfo, confirmations, constants, puddlesettings
@@ -23,7 +24,6 @@ pytestmark = pytest.mark.ui
 Key = Qt.Key
 Ctrl = Qt.KeyboardModifier.ControlModifier
 Shift = Qt.KeyboardModifier.ShiftModifier
-OK = QMessageBox.StandardButton.Ok
 
 
 def config_files():
@@ -143,9 +143,9 @@ def edit_cell(user, qtbot, row, field, text):
     user.press(Key.Key_Escape)  # the next row's cell, which Enter opened
 
 
-def warnings_shown(dialogs):
-    """The texts of the warnings shown so far."""
-    return [args[2] for name, args, kwargs in dialogs.calls if name == 'QMessageBox.warning']
+def warnings_shown(window):
+    """The text of the warning above the window's buttons, if it shows one."""
+    return [window.refusal.text()] if window.refusal.isVisible() else []
 
 
 def colour_window(qtbot, page):
@@ -294,23 +294,25 @@ def test_switching_pages_keeps_earlier_edits(mainwin, qtbot, user):
     assert mainwin._table.showGrid() is False
 
 
-def test_page_that_fails_names_itself_and_stays_open(mainwin, qtbot, user, dialogs):
+def test_page_that_fails_names_itself_and_stays_open(mainwin, qtbot, user, listed):
     # preferences.txt: "If the values on a page can't be saved (for instance
-    # a row in the Tag Panel that isn't a number), a warning names the page,
-    # the window stays open".
+    # a row in the Tag Panel that isn't a number), a warning above the
+    # buttons names the page, the window stays open".
     window = user.open_preferences('Tag Panel')
     fail_tag_panel(user, window)
-    dialogs.answer('QMessageBox.warning', OK)
     user.click(window.okbuttons.okButton)
-    qtbot.waitUntil(lambda: bool(warnings_shown(dialogs)))
-    assert '<b>Tag Panel</b>' in warnings_shown(dialogs)[0]
+    qtbot.waitUntil(lambda: bool(warnings_shown(window)))
+    assert '<b>Tag Panel</b>' in warnings_shown(window)[0]
     assert window.isVisible()
+    assert listed() == []
+    assert any(text.startswith('Refused: An error occurred while saving the settings of <b>Tag Panel</b>')
+               for level, text in listed(logging.DEBUG))
     user.close_preferences(window, 'Cancel')
 
 
-def test_cancel_after_a_page_fails_saves_nothing(mainwin, qtbot, user, dialogs):
-    # preferences.txt: "a warning names the page, the window stays open and
-    # nothing is saved." Cancel then leaves the config as it was.
+def test_cancel_after_a_page_fails_saves_nothing(mainwin, qtbot, user):
+    # preferences.txt: "a warning above the buttons names the page, the window
+    # stays open and nothing is saved." Cancel then leaves the config as it was.
     before = config_files()
     window = user.open_preferences()
     edit_general(user, qtbot, window.stack.currentWidget())
@@ -319,9 +321,8 @@ def test_cancel_after_a_page_fails_saves_nothing(mainwin, qtbot, user, dialogs):
     user.click(window.listbox.viewport(), window.listbox.visualRect(index).center())
     qtbot.waitUntil(lambda: window.stack.currentWidget() is window._widgets[row][1])
     fail_tag_panel(user, window)
-    dialogs.answer('QMessageBox.warning', OK)
     user.click(window.okbuttons.okButton)
-    qtbot.waitUntil(lambda: bool(warnings_shown(dialogs)))
+    qtbot.waitUntil(lambda: bool(warnings_shown(window)))
     user.close_preferences(window, 'Cancel')
     assert config_files() == before
     assert mainwin._table.showGrid() is True
@@ -630,18 +631,17 @@ def test_old_musicbrainz_album_id_mapping_still_applies(mainwin, qtbot, restart,
     assert model.taginfo[0]['mbrainz_album_id'] == ['synthetic-album-id']
 
 
-def test_mapping_with_a_comma_is_refused(mainwin, user, qtbot, dialogs):
+def test_mapping_with_a_comma_is_refused(mainwin, user, qtbot):
     # preferences.txt: "A field can't contain a comma: **OK** refuses it with
-    # a warning." The warning names the page.
+    # a warning." The warning, above the buttons, names the page.
     window = user.open_preferences('Mappings')
     page = window.stack.currentWidget()
     before = config_files()
     add_mapping(user, page, 'ID3', 'performer', 'album,artist')
-    dialogs.answer('QMessageBox.warning', OK)
     user.click(window.okbuttons.okButton)
-    qtbot.waitUntil(lambda: bool(warnings_shown(dialogs)))
+    qtbot.waitUntil(lambda: bool(warnings_shown(window)))
 
-    assert '<b>Mappings</b>' in warnings_shown(dialogs)[0]
+    assert '<b>Mappings</b>' in warnings_shown(window)[0]
     assert window.isVisible()
     assert config_files().get(mappings_file()) == before.get(mappings_file())
     user.close_preferences(window, 'Cancel')
@@ -1037,16 +1037,16 @@ def test_no_translations_found_shows_no_language_row(mainwin, qtbot, user, no_tr
     user.close_preferences(window, 'Cancel')
 
 
-def test_plugin_page_that_refuses_names_itself_and_stays_open(mainwin, qtbot, user, dialogs, monkeypatch):
+def test_plugin_page_that_refuses_names_itself_and_stays_open(mainwin, qtbot, user, monkeypatch):
     # preferences.txt: "If the values on a page can't be saved (for instance a row in the Tag
-    # Panel that isn't a number), a warning names the page, the window stays open and nothing
-    # is saved." The page is a synthetic plugin's, as test_enabled_plugin_adds_its_page adds one.
+    # Panel that isn't a number), a warning above the buttons names the page, the window stays
+    # open and nothing is saved." The page is a synthetic plugin's, as
+    # test_enabled_plugin_adds_its_page adds one.
     monkeypatch.setattr(puddlesettings, 'config_widgets', [SyntheticPage])
     window = user.open_preferences('Synthetic Page')
-    dialogs.answer('QMessageBox.warning', OK)
     user.click(window.okbuttons.okButton)
-    qtbot.waitUntil(lambda: bool(warnings_shown(dialogs)))
-    assert warnings_shown(dialogs) == [
+    qtbot.waitUntil(lambda: bool(warnings_shown(window)))
+    assert warnings_shown(window) == [
         'An error occurred while saving the settings of <b>Synthetic Page</b>: Synthetic refusal']
     assert window.isVisible()
     user.close_preferences(window, 'Cancel')
@@ -1086,16 +1086,15 @@ def test_ok_without_translations_keeps_the_saved_language(mainwin, qtbot, user, 
     assert saved('main', 'lang') == 'default'
 
 
-def test_plugin_page_that_refuses_leaves_the_pages_before_it_saved(mainwin, qtbot, user, dialogs, monkeypatch):
+def test_plugin_page_that_refuses_leaves_the_pages_before_it_saved(mainwin, qtbot, user, monkeypatch):
     # preferences.txt: "A plugin's page that refuses its values only while saving can't be
     # checked first: the pages before it in the list are saved." The page is a synthetic
     # plugin's.
     monkeypatch.setattr(puddlesettings, 'config_widgets', [SyntheticPage])
     window = user.open_preferences()
     edit_general(user, qtbot, window.stack.currentWidget())
-    dialogs.answer('QMessageBox.warning', OK)
     user.click(window.okbuttons.okButton)
-    qtbot.waitUntil(lambda: bool(warnings_shown(dialogs)))
+    qtbot.waitUntil(lambda: bool(warnings_shown(window)))
     user.close_preferences(window, 'Cancel')
     assert saved('Show &gridlines', 'value', 'gensettings') is False
     assert mainwin._table.showGrid() is False

@@ -3,10 +3,10 @@ import os
 from copy import copy, deepcopy
 from functools import partial
 
-from PyQt6.QtCore import Qt, pyqtSignal
+from PyQt6.QtCore import QT_TRANSLATE_NOOP, Qt, pyqtSignal
 from PyQt6.QtGui import QAction
 from PyQt6.QtWidgets import QAbstractItemView, QCheckBox, QComboBox, QCompleter, \
-    QDialog, QFrame, QGridLayout, QInputDialog, QLabel, QLineEdit, QListWidgetItem, QMenu, QMessageBox, \
+    QDialog, QFrame, QGridLayout, QInputDialog, QLabel, QLineEdit, QListWidgetItem, QMenu, \
     QScrollArea, QSizePolicy, QStackedWidget, QToolButton, QVBoxLayout, QWidget
 from pyparsing import DelimitedList, alphanums, Combine, Word, QuotedString
 
@@ -15,6 +15,7 @@ from . import functions_dialogs
 from .audioinfo import INFOTAGS, READONLY
 from .constants import ACTIONDIR, CHECKBOX, COMBO, CONFIGDIR, TEXT
 from .findfunc import Function, apply_macros, apply_actions, Macro
+from .helperwin import RefusalLabel
 from .puddleobjects import (ListBox, OKCancel, ListButtons, winsettings, gettaglist, settaglist, safe_name, action_files)
 from .puddleobjects import PuddleConfig, PuddleCombo
 from .puddleobjects import ShortcutEditor
@@ -476,6 +477,8 @@ class CreateFunction(QDialog):
         self.functions.activated.connect(self.createWindow)
 
         self.vbox.addWidget(self.exlabel)
+        self.refusal = RefusalLabel()
+        self.vbox.addWidget(self.refusal)
         self.vbox.addLayout(self.okcancel)
         self.setLayout(self.vbox)
 
@@ -521,16 +524,15 @@ class CreateFunction(QDialog):
 
     def checkFields(self, fields):
         func = self.stack.currentWidget().func
-        msg = translate('Actions',
-                        "Error: Using <b>__selected</b> in Actions is not allowed.")
+        self.refusal.clear()
         if not self.allowSelected and '__selected' in fields:
-            QMessageBox.warning(self, 'puddletag', msg)
+            self.refusal.refuse('Actions', QT_TRANSLATE_NOOP(
+                'Actions', "Error: Using <b>__selected</b> in Actions is not allowed."))
             return False
         elif func is not None and func not in functions.no_fields:
-            msg = translate('Actions',
-                            "Please enter some fields to write to.")
             if not [_f for _f in fields if _f]:
-                QMessageBox.information(self, 'puddletag', msg)
+                self.refusal.refuse('Actions', QT_TRANSLATE_NOOP(
+                    'Actions', "Please enter some fields to write to."))
                 return False
         return True
 
@@ -777,13 +779,15 @@ class ActionWindow(QDialog):
         self.listbox.itemChanged.connect(self.enableOK)
         self.shortcutButton.clicked.connect(self.createShortcut)
 
+        self.refusal = RefusalLabel()
+        self.grid.addWidget(self.refusal, 1, 0, 1, -1)
         self._examplelabel = ScrollLabel('')
-        self.grid.addWidget(self._examplelabel, 1, 0, 1, -1)
-        self.grid.setRowStretch(1, 0)
+        self.grid.addWidget(self._examplelabel, 2, 0, 1, -1)
+        self.grid.setRowStretch(2, 0)
         if example is None:
             self._examplelabel.hide()
         self.listbox.itemChanged.connect(self.updateExample)
-        self.grid.addLayout(self.okcancel, 2, 0, 1, 2)
+        self.grid.addLayout(self.okcancel, 3, 0, 1, 2)
         self.updateExample()
         self.enableOK(None)
         self.enableListButtons(self.listbox.currentRow())
@@ -857,10 +861,12 @@ class ActionWindow(QDialog):
             self.shortcutButton.setEnabled(False)
 
     def nameRefusal(self):
-        return translate('Actions', "An action's name can't be only spaces, dots or the characters / \\ * ? \" | :")
+        self.refusal.refuse('Actions', QT_TRANSLATE_NOOP(
+            'Actions', "An action's name can't be only spaces, dots or the characters / \\ * ? \" | :"))
 
     def takenRefusal(self, name):
-        return translate('Actions', 'An action named <b>{}</b> already exists.').format(name)
+        self.refusal.refuse('Actions', QT_TRANSLATE_NOOP(
+            'Actions', 'An action named <b>{}</b> already exists.'), name)
 
     def renameAction(self, item):
         name = str(item.text())
@@ -869,15 +875,18 @@ class ActionWindow(QDialog):
 
         if name == self.macros[row].name:
             return
-        refusal = None
+        self.refusal.clear()
         if not name:
-            refusal = translate('Actions', 'An action needs a name.')
+            refuse = partial(self.refusal.refuse, 'Actions', QT_TRANSLATE_NOOP(
+                'Actions', 'An action needs a name.'))
         elif not has_file_name(name):
-            refusal = self.nameRefusal()
+            refuse = self.nameRefusal
         elif name in names:
-            refusal = self.takenRefusal(name)
+            refuse = partial(self.takenRefusal, name)
+        else:
+            refuse = None
 
-        if refusal is None:
+        if refuse is None:
             macro = self.macros[row]
             macro.name = name
             self.saveMacro(macro)
@@ -885,7 +894,7 @@ class ActionWindow(QDialog):
             self.listbox.blockSignals(True)
             item.setText(self.macros[row].name)
             self.listbox.blockSignals(False)
-            QMessageBox.warning(self, 'puddletag', refusal)
+            refuse()
 
     def loadMacros(self):
         return dict(enumerate(Macro(f) for f in action_files()))
@@ -937,12 +946,13 @@ class ActionWindow(QDialog):
                                           translate('Actions', "Enter a name for the new action."),
                                           QLineEdit.EchoMode.Normal)
 
+        self.refusal.clear()
         if (ok is True) and text:
             if not has_file_name(text):
-                QMessageBox.warning(self, 'puddletag', self.nameRefusal())
+                self.nameRefusal()
                 return
             if text in [m.name for m in self.macros.values()]:
-                QMessageBox.warning(self, 'puddletag', self.takenRefusal(text))
+                self.takenRefusal(text)
                 return
             item = QListWidgetItem(text)
             item.setCheckState(Qt.CheckState.Unchecked)
@@ -1031,13 +1041,14 @@ class ActionWindow(QDialog):
                                           translate('Actions', "Copy {} action").format(oldname),
                                           translate('Actions', "Enter a name for the new action."),
                                           QLineEdit.EchoMode.Normal)
+        self.refusal.clear()
         if not (ok and text):
             return
         if not has_file_name(text):
-            QMessageBox.warning(self, 'puddletag', self.nameRefusal())
+            self.nameRefusal()
             return
         if text in [m.name for m in self.macros.values()]:
-            QMessageBox.warning(self, 'puddletag', self.takenRefusal(text))
+            self.takenRefusal(text)
             return
 
         name = str(text)

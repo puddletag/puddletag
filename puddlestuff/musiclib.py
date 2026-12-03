@@ -13,14 +13,15 @@ import sys
 from collections import defaultdict
 from functools import partial
 
-from PyQt6.QtCore import QObject, Qt, pyqtRemoveInputHook, pyqtSignal
+from PyQt6.QtCore import QObject, QT_TRANSLATE_NOOP, Qt, pyqtRemoveInputHook, pyqtSignal
 from PyQt6.QtWidgets import QAbstractItemView, QApplication, QDialog, QFrame, QHBoxLayout, QLineEdit, \
-    QListWidget, QMessageBox, QPushButton, QStackedWidget, QStyle, QTreeWidget, QTreeWidgetItem, QVBoxLayout, \
+    QListWidget, QPushButton, QStackedWidget, QStyle, QTreeWidget, QTreeWidgetItem, QVBoxLayout, \
     QWidget
 
 from . import libraries
 
 from .constants import RIGHTDOCK
+from .helperwin import RefusalLabel
 from .puddleobjects import (winsettings, OKCancel,
                             ProgressWin, PuddleThread)
 from .util import to_string
@@ -176,6 +177,8 @@ class LibChooseDialog(QDialog):
 
         vbox = QVBoxLayout()
         vbox.addLayout(hbox)
+        self.refusal = RefusalLabel()
+        vbox.addWidget(self.refusal)
         vbox.addLayout(okcancel)
 
         self.setLayout(vbox)
@@ -197,6 +200,7 @@ class LibChooseDialog(QDialog):
         Emits 'adddock' signal if successful with a LibraryTree class as its
         widget.
         """
+        self.refusal.clear()
         p = ProgressWin(self, 0,
                         translate('MusicLib', 'Loading music library...'), False)
         p.show()
@@ -208,12 +212,9 @@ class LibChooseDialog(QDialog):
         p.close()
         QApplication.processEvents()
         if isinstance(library, str):
-            error_msg = library
-            msg = translate('MusicLib',
-                            "An error occurred while loading the {} library: <b>{}</b>"
-                            ).format(self.currentlib['name'], error_msg)
-
-            QMessageBox.critical(self, translate('Defaults', "Error"), msg)
+            self.refusal.refuse('MusicLib', QT_TRANSLATE_NOOP(
+                'MusicLib', "An error occurred while loading the {} library: <b>{}</b>"),
+                self.currentlib['name'], library)
         else:
             dialog = partial(LibraryDialog, library)
             self.adddock.emit(
