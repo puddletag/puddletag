@@ -23,7 +23,7 @@ from typing import Any, Callable, Generator, List, NamedTuple, Optional, Tuple, 
 
 from PyQt6.QtCore import QBuffer, QByteArray, QCollator, QDir, QEvent, QKeyCombination, QLocale, QLockFile, QMimeData, QObject, \
     QRectF, QSettings, QSize, QThread, QTimer, Qt, pyqtSignal
-from PyQt6.QtCore import QFile, QIODevice
+from PyQt6.QtCore import QFile, QIODevice, QT_TRANSLATE_NOOP
 from PyQt6.QtGui import QAction, QIcon, QBrush, QPixmap, QImage, \
     QKeySequence
 from PyQt6.QtSvg import QSvgRenderer
@@ -289,14 +289,17 @@ class PuddleConfig(object):
         except OSError as e:
             if any(entry.path == filename and entry.kept is None for entry in damaged_configs):
                 return True
-            message = (f"{prefix} {filename}: {reason}; left it as it is, "
-                       f"it can't be renamed: {e}")
             kept = None
+            logging.warning(QT_TRANSLATE_NOOP(
+                'Messages', "Couldn't read %s, so puddletag goes on without the settings it holds; "
+                            "it is left as it is: it can't be renamed (%s)"),
+                filename, e, extra={'details': f'{prefix}: {reason}'})
         else:
-            message = f'{prefix} {filename}: {reason}; kept it as {kept}'
+            logging.warning(QT_TRANSLATE_NOOP(
+                'Messages', "Couldn't read %s, so puddletag goes on without the settings it holds; "
+                            "it is kept as %s"),
+                filename, kept, extra={'details': f'{prefix}: {reason}'})
         damaged_configs.append(DamagedConfig(filename, kept, reason))
-        print(message)
-        logging.warning(message)
         return True
 
     def _read(self):

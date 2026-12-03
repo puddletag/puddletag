@@ -155,7 +155,7 @@ LAYOUT_2_5_0 = {
 }
 
 
-def test_starts_on_the_2_5_0_profile_without_a_message(clean_profile, tmp_path):
+def test_starts_on_the_2_5_0_profile_with_notices_only(clean_profile, tmp_path):
     # menus.txt: "When a new version of puddletag keeps a setting in
     # ``puddletag.conf`` differently, its first start converts what you
     # saved, once, keeps your file as it was as ``puddletag.conf.bak`` and
@@ -163,9 +163,14 @@ def test_starts_on_the_2_5_0_profile_without_a_message(clean_profile, tmp_path):
     # as ``menus.bak`` or ``shortcuts.bak``, and the log
     # (``~/.config/puddletag/puddletag.log``) says what was merged".
     copy_profile('customized')
-    shown, stdout = start(tmp_path, env=dict(os.environ, WARNINGS='1'))
+    shown, stdout = start(tmp_path)
     assert shown['title'] == 'puddletag'
-    assert not [line for line in stdout.splitlines() if line.startswith('WARNING ')]
+    assert not [level for level, text in shown['messages'] if level in ('ERROR', 'WARNING')]
+    notices = [text for level, text in shown['messages'] if level == 'NOTICE']
+    assert len(notices) == 3
+    assert [text for text in notices if text.startswith(f'Upgraded {constants.CONFIG} from version 0')]
+    assert [text for text in notices if text.startswith(f'Merged your changes to {ls.menu_path} ')]
+    assert [text for text in notices if text.startswith(f'Merged your changes to {ls.shortcut_path} ')]
     log = session_log().splitlines()
     assert [line for line in log if constants.CONFIG + '.bak' in line and 'version 0' in line]
     assert [line for line in log if ls.menu_path + '.bak' in line]

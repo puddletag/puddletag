@@ -131,7 +131,7 @@ def click_check_box(user, page, name):
     user.click(listbox.viewport(), check_box.center())
 
 
-def startup_errors(caplog, phase, level=logging.ERROR):
+def startup_errors(caplog, phase, level=logging.WARNING):
     """The messages logged at this level while MainWin was built: in
     'setup' when the mainwin fixture built it, in 'call' after a restart."""
     return [r.getMessage() for r in caplog.get_records(phase) if r.levelno == level]
@@ -277,8 +277,8 @@ def test_plugin_that_fails_to_import_is_logged_and_the_others_load(broken_and_go
     # reason is written to puddletag's log." The docs don't say what the log
     # says; this is what puddletag does. The plugins are synthetic. Plugins
     # load in name order, so the broken one comes first.
-    [message] = [m for m in startup_errors(caplog, 'setup') if 'plugin' in m]
-    assert message.startswith('Failed to load plugin Broken Plugin')
+    [message] = [m for m in startup_errors(caplog, 'setup') if 'Broken Plugin' in m]
+    assert message.startswith('Plugin Broken Plugin not loaded: ')
     assert not imported('broken_plugin')
     assert imported(SYNTHETIC)
     assert 'Plugin Source' in listed_sources()
@@ -363,7 +363,7 @@ def test_unreadable_info_is_logged_and_puddletag_starts(mainwin, user, qtbot, re
 
     assert 'Plugin Source' in listed_sources()
     assert not imported('unreadable_plugin')
-    [message] = startup_errors(caplog, 'call', logging.WARNING)
+    [message] = startup_errors(caplog, 'call')
     assert message.startswith("Plugin unreadable_plugin not loaded: its info file can't be read")
     dialog = type(user)(qtbot, new).open_preferences('Plugins')
     page = dialog.stack.currentWidget()
@@ -404,7 +404,7 @@ def test_plugin_missing_an_info_key_is_logged(key, incomplete_plugin, mainwin, u
     # information is present." and "A plugin that can't be loaded is left
     # out, and the reason is written to puddletag's log." The plugin is
     # synthetic.
-    assert startup_errors(caplog, 'setup', logging.WARNING) == [
+    assert startup_errors(caplog, 'setup') == [
         f"Plugin incomplete_plugin not loaded: its info file lacks {key}"]
 
 
@@ -687,7 +687,7 @@ def test_plugin_window_that_fails_is_logged_and_puddletag_starts(failing_window_
     # plugins.txt: "A plugin that can't be loaded is left out, and the
     # reason is written to puddletag's log." The plugin is synthetic: its
     # window raises when built.
-    assert 'Error while loading Plugin dialog.' in startup_errors(caplog, 'setup')
+    assert "Plugin window Synthetic Window couldn't be added" in startup_errors(caplog, 'setup')
     assert 'Synthetic Window' not in [a.text() for a in mainwin._winmenu.actions()]
     assert mainwin.isVisible()
 
@@ -719,7 +719,7 @@ def test_plugin_named_like_a_bundled_one_is_left_out(bundled_name_plugin, mainwi
 
     assert 'Highlight duplicate fields' in names
     assert 'Synthetic Dupe' not in names
-    assert startup_errors(caplog, 'setup', logging.WARNING) == [
+    assert startup_errors(caplog, 'setup') == [
         "Plugin dupe_fields not loaded: a plugin that comes with puddletag has its folder's name"]
     user.close_preferences(dialog)
 

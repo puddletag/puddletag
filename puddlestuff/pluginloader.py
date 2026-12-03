@@ -4,7 +4,7 @@ import sys
 from os.path import exists
 from importlib import import_module
 
-from PyQt6.QtCore import Qt
+from PyQt6.QtCore import QT_TRANSLATE_NOOP, Qt
 from PyQt6.QtWidgets import QDialog, QHBoxLayout, QLabel, QListWidget, QListWidgetItem, QVBoxLayout
 from configobj import ConfigObj, ConfigObjError
 
@@ -35,7 +35,9 @@ def get_plugins(plugindir):
     bundled = os.listdir(os.path.dirname(plugins_package.__file__))
     for module in os.listdir(plugindir):
         if plugindir == PLUGINDIR and module in bundled:
-            logging.warning(f"Plugin {module} not loaded: a plugin that comes with puddletag has its folder's name")
+            logging.warning(QT_TRANSLATE_NOOP(
+                'Messages', "Plugin %s not loaded: a plugin that comes with puddletag has its folder's name"),
+                module)
             continue
         info_path = os.path.join(plugindir, module, 'info')
         if not exists(info_path):
@@ -43,7 +45,8 @@ def get_plugins(plugindir):
         try:
             config_data = dict(ConfigObj(info_path))
         except ConfigObjError as error:
-            logging.warning(f"Plugin {module} not loaded: its info file can't be read ({error})")
+            logging.warning(QT_TRANSLATE_NOOP(
+                'Messages', "Plugin %s not loaded: its info file can't be read (%s)"), module, error)
             continue
         values = [config_data.get(INFO_SECTION, {}).get(prop, '') for prop in PROPERTIES]
         # ConfigObj reads an unquoted comma as a list; give back what was written.
@@ -51,7 +54,8 @@ def get_plugins(plugindir):
 
         missing = sorted(prop for prop, value in zip(PROPERTIES, values) if not value)
         if missing:
-            logging.warning(f"Plugin {module} not loaded: its info file lacks {', '.join(missing)}")
+            logging.warning(QT_TRANSLATE_NOOP('Messages', 'Plugin %s not loaded: its info file lacks %s'),
+                            module, ', '.join(missing))
             continue
         d = dict(list(zip(PROPERTIES, values)))
         d[MODULE_NAME] = module
@@ -98,7 +102,8 @@ def load_plugins(plugins=None, parent=None):
                         action(getattr(module, attribute))
                 modules.append(module)
             except Exception as e:
-                logging.exception(f"Failed to load plugin {plugin[NAME]}; error={e}")                
+                logging.warning(QT_TRANSLATE_NOOP('Messages', 'Plugin %s not loaded: %s'), plugin[NAME], e,
+                                exc_info=True)
 
     for d in PLUGIN_DIRS:
         del (sys.path[0])

@@ -59,7 +59,7 @@ def load_one(folder, text):
 
 
 def errors(caplog):
-    return [r.getMessage() for r in caplog.records if r.levelno == logging.ERROR]
+    return [r.getMessage() for r in caplog.records if r.levelno == logging.WARNING]
 
 
 def test_script_that_fails_to_load_is_logged_and_left_out(folder, caplog):

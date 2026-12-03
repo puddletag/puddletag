@@ -204,6 +204,7 @@ def test_damaged_file_is_logged(tmp_path, caplog):
     [record] = [record for record in caplog.records if str(path) in record.getMessage()
                 and record.levelname == 'WARNING']
     assert str(tmp_path / kept) in record.getMessage()
+    assert record.details.startswith('Error parsing config file:')
 
 
 @pytest.mark.parametrize('content', [b'', b' \n'], ids=['empty', 'whitespace'])

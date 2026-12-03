@@ -89,9 +89,8 @@ def unknown_command(clean_profile):
 
 
 @pytest.fixture
-def ascii_filesystem(monkeypatch, dialogs):
+def ascii_filesystem(monkeypatch):
     monkeypatch.setattr(constants, 'FS_ENC', 'ascii')
-    dialogs.answer('QMessageBox.warning', Ok)
 
 
 def test_unreadable_shortcuts_file_is_replaced(unreadable_shortcuts, mainwin, user):
@@ -120,15 +119,12 @@ def test_action_whose_command_is_unknown_does_nothing(unknown_command, mainwin, 
     assert mainwin._table.model().rowCount() == 2
 
 
-def test_ascii_filesystem_warns_at_startup(ascii_filesystem, mainwin, dialogs):
+def test_ascii_filesystem_warns_at_startup(ascii_filesystem, mainwin, listed):
     # The docs are silent: when the filesystem's encoding is ASCII, puddletag
     # warns at startup that non-ASCII names can't be handled.
-    [(name, args, kwargs)] = dialogs.calls
-
-    assert name == 'QMessageBox.warning'
-    assert args[0] is mainwin
-    assert args[1] == 'puddletag'
-    assert '<b>ASCII</b>' in args[2]
+    assert ('WARNING', "Your filesystem encoding was detected as ASCII. You won't be able to "
+                       "rename files using accented, Cyrillic or any characters outside the "
+                       "ASCII alphabet.") in listed()
 
 
 @pytest.fixture
@@ -182,6 +178,51 @@ def test_keys_set_by_hand_in_2_5_0_survive_the_upgrade(key_set_by_hand_in_2_5_0,
     assert user.action('Move to &Trash').shortcut().toString() == 'Del'
     with open(ls.shortcut_path + '.bak', encoding='utf-8') as f:
         assert json.load(f) == key_set_by_hand_in_2_5_0
+
+
+def test_menus_merged_at_start_are_a_notice(menus_edited_in_2_5_0, mainwin, listed):
+    # menus.txt: "Your file as it was is kept beside it as ``menus.bak`` or
+    # ``shortcuts.bak``, and the log (``~/.config/puddletag/puddletag.log``)
+    # says what was merged and which of your changes couldn't be kept."
+    [message] = [m for m in listed.messages() if m.english.startswith(f'Merged your changes to {ls.menu_path} ')]
+    base = ls.without_info(ls.shipped('data:./menus', 33))
+    _, notes = ls.merge_defaults(base, ls.without_info(menus_edited_in_2_5_0),
+                                 ls.without_info(ls.shipped('data:./menus')))
+
+    assert (message.levelname, message.text()) == (
+        'NOTICE', f'Merged your changes to {ls.menu_path} into version {ls.__version__}; '
+                  f'the old file is {ls.menu_path}.bak')
+    assert message.details() == '\n'.join(notes)
+
+
+@pytest.fixture(params=['lacks &Windows', 'names a menu it lacks'])
+def menus_puddletag_cannot_start_with(request, clean_profile):
+    """This version's menus file, as a hand edit leaves it: without the
+    &Windows menu, or with the order naming a menu the file lacks.
+    Synthetic."""
+    menus = json.loads((SHIPPED.parent / 'menus').read_text(encoding='utf-8'))
+    if request.param == 'lacks &Windows':
+        menus['menuattrs']['order'].remove('&Windows')
+    else:
+        menus['menuattrs']['order'].append('&Missing')
+    return config_file('menus', menus)
+
+
+def test_menus_file_puddletag_cant_start_with_is_replaced(menus_puddletag_cannot_start_with, mainwin, listed):
+    # menus.txt: "A file puddletag can't read, or one from before puddletag
+    # 2.3.0, is replaced with the new version's and kept as ``.bak`` too."
+    # The docs are silent on a file of this version that lacks a menu:
+    # puddletag can't start with it, so it gets the same treatment, as the
+    # maintainer decided.
+    [warning] = [text for level, text in listed() if level == 'WARNING']
+
+    assert warning.startswith(f"Replaced {ls.menu_path} with version {ls.__version__}: "
+                              "puddletag can't start with it (")
+    assert warning.endswith(f'); the old file is {ls.menu_path}.bak')
+    with open(ls.menu_path + '.bak', encoding='utf-8') as f:
+        assert json.load(f) == menus_puddletag_cannot_start_with
+    assert json.loads(Path(ls.menu_path).read_text(encoding='utf-8')) == json.loads(
+        (SHIPPED.parent / 'menus').read_text(encoding='utf-8'))
 
 
 @pytest.fixture

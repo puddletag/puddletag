@@ -15,6 +15,7 @@ import pytest
 
 import puddlestuff
 from puddlestuff import loadshortcuts as ls
+from puddlestuff import messages
 
 DATA = Path(puddlestuff.__file__).parent / 'data'
 S = 'separator'
@@ -53,6 +54,10 @@ def read(path):
 
 def warnings(caplog):
     return [record.getMessage() for record in caplog.records if record.levelno == logging.WARNING]
+
+
+def notices(caplog):
+    return [record.getMessage() for record in caplog.records if record.levelno == messages.NOTICE]
 
 
 # Copies of the defaults merge only when the version goes up: a change to
@@ -371,7 +376,7 @@ def test_command_you_removed_stays_removed():
 # --- the files, through check_file and create_files
 
 
-def test_untouched_file_is_replaced(clean_profile, capsys):
+def test_untouched_file_is_replaced(clean_profile, listed):
     # menus.txt: "When a new version of puddletag changes these files, it keeps your changes:
     # what you added, removed, moved or changed stays as you left it, and the new version's
     # new commands go in next to the entries they followed." Nothing was changed, so the file
@@ -383,7 +388,7 @@ def test_untouched_file_is_replaced(clean_profile, capsys):
 
     assert Path(M).read_text(encoding='utf-8') == (DATA / 'menus').read_text(encoding='utf-8')
     assert not os.path.exists(M + '.bak')
-    assert f'Replacing version 33 config file {M} with newer version' in capsys.readouterr().out
+    assert ('INFO', f'Replaced version 33 file {M} with version {ls.__version__}') in listed()
 
 
 def test_hand_edited_file_is_merged(clean_profile, caplog):
@@ -405,7 +410,7 @@ def test_hand_edited_file_is_merged(clean_profile, caplog):
     assert read(M) == expected
     assert next(iter(read(M))) == 'info'
     assert read(M + '.bak') == mine
-    assert any(M + '.bak' in message for message in warnings(caplog))
+    assert any(M + '.bak' in message for message in notices(caplog))
 
 
 def test_version_34_file_edited_by_hand_is_merged(clean_profile):
@@ -482,7 +487,7 @@ def test_newer_file_is_left_alone(clean_profile, caplog):
 
     assert Path(M).read_bytes() == before
     assert not os.path.exists(M + '.bak')
-    assert any(M in message and newer in message for message in warnings(caplog))
+    assert any(M in message and newer in message for message in notices(caplog))
 
 
 def test_unreadable_file_is_replaced_and_kept(clean_profile, caplog):

@@ -6,7 +6,7 @@ import urllib.parse
 import urllib.request
 from importlib import import_module
 
-from PyQt6.QtCore import QObject, pyqtSignal
+from PyQt6.QtCore import QT_TRANSLATE_NOOP, QObject, pyqtSignal
 
 from .. import version_string
 from ..util import translate
@@ -143,11 +143,18 @@ def write_log(text):
     status_obj.logappend.emit(text)
 
 
-tagsources = []
-for source in ('acoust_id', 'discogs', 'freedb', 'musicbrainz'):
-    try:
-        tagsources.append(getattr(
-            import_module('puddlestuff.tagsources.' + source),
-            'info'))
-    except ImportError as ie:
-        logging.debug(f"error loading source '{source}: error={ie}")
+def builtin_sources(names=('acoust_id', 'discogs', 'freedb', 'musicbrainz')):
+    """The `info` of each built-in source that can be imported."""
+    sources = []
+    for source in names:
+        try:
+            sources.append(getattr(
+                import_module('puddlestuff.tagsources.' + source),
+                'info'))
+        except ImportError as ie:
+            logging.warning(QT_TRANSLATE_NOOP('Messages', 'Tag source %s could not be loaded: %s'),
+                            source, ie, exc_info=True)
+    return sources
+
+
+tagsources = builtin_sources()

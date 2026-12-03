@@ -3,7 +3,7 @@ import os
 from copy import deepcopy
 from functools import partial
 
-from PyQt6.QtCore import QDir, QSettings, QTimer, QUrl, pyqtRemoveInputHook, pyqtSignal
+from PyQt6.QtCore import QDir, QSettings, QT_TRANSLATE_NOOP, QTimer, QUrl, pyqtRemoveInputHook, pyqtSignal
 from PyQt6.QtGui import QAction, QDesktopServices
 from PyQt6.QtWidgets import QApplication, QDockWidget, QFileDialog, QFrame, QLabel, QMainWindow, QMenu, QMessageBox, QSplitter, QVBoxLayout, QWidget
 
@@ -363,13 +363,15 @@ class MainWin(QMainWindow):
                 try:
                     m.init(parent=self)
                 except Exception:
-                    logging.exception('Failed to start plugin %s', m.__name__)
+                    logging.warning(QT_TRANSLATE_NOOP('Messages', 'Plugin %s failed to start'), m.__name__,
+                                    exc_info=True)
 
         for win in plugin_dialogs:
             try:
                 self.addDock(*win, connect=False)
             except:
-                logging.exception("Error while loading Plugin dialog.")
+                logging.warning(QT_TRANSLATE_NOOP('Messages', "Plugin window %s couldn't be added"), win[0],
+                                exc_info=True)
 
         self.restoreSettings()
         self.always.emit(True)
@@ -641,10 +643,10 @@ class MainWin(QMainWindow):
         QApplication.processEvents()
 
         if constants.FS_ENC == "ascii":
-            QMessageBox.warning(self, "puddletag", translate("Errors",
-                                                             "Your filesystem encoding was detected as <b>ASCII</b>. <br />"
-                                                             "You won't be able to rename files using accented, <br />"
-                                                             " Cyrillic or any characters outside the ASCII alphabet."))
+            logging.warning(QT_TRANSLATE_NOOP(
+                'Messages', "Your filesystem encoding was detected as ASCII. You won't be able to "
+                            "rename files using accented, Cyrillic or any characters outside the "
+                            "ASCII alphabet."))
 
         for control, val in gensettings.items():
             control.applyGenSettings(val, 1)

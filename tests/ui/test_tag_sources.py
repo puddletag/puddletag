@@ -956,7 +956,7 @@ def test_mp3tag_script_that_fails_to_load_is_left_out(mp3tag_scripts_one_broken,
     assert 'MusicBrainz' in listed(window)
     # The window is built while the fixtures are set up, not in the test call.
     [message] = [r.getMessage() for r in caplog.get_records('setup')
-                 if r.levelno == logging.ERROR and 'Mp3tag' in r.getMessage()]
+                 if r.levelno == logging.WARNING and 'Mp3tag' in r.getMessage()]
     assert message.startswith(f"Couldn't load Mp3tag Tag Source {mp3tag_folder() / 'Synthetic Include.src'}")
 
 
@@ -2248,9 +2248,32 @@ def test_mp3tag_script_that_raises_is_left_out(mp3tag_script_and_a_folder, mainw
     assert "Couldn't load Mp3tag script Synthetic Folder.src: [Errno 21] Is a directory" in window.label.text()
     assert mp3tag_listed(window) == ['Synthetic Mp3tag [M]']
     [message] = [r.getMessage() for r in caplog.get_records('setup')
-                 if r.levelno == logging.ERROR and 'Synthetic Folder' in r.getMessage()]
+                 if r.levelno == logging.WARNING and 'Synthetic Folder' in r.getMessage()]
     assert message.startswith(f"Couldn't load Mp3tag Tag Source {mp3tag_folder() / 'Synthetic Folder.src'}: "
                               '[Errno 21] Is a directory')
+
+
+def test_built_in_source_that_cant_load_is_a_warning(monkeypatch, listed):
+    # The docs are silent: a built-in tag source whose module can't be
+    # imported (a missing library) is left out, and puddletag says so. The
+    # error is synthetic.
+    import puddlestuff.tagsources
+    real = puddlestuff.tagsources.import_module
+
+    def import_module(name):
+        if name == 'puddlestuff.tagsources.discogs':
+            raise ImportError('synthetic')
+        return real(name)
+
+    monkeypatch.setattr(puddlestuff.tagsources, 'import_module', import_module)
+
+    sources = puddlestuff.tagsources.builtin_sources()
+
+    assert 'Discogs.com' not in [source.name for source in sources]
+    assert 'MusicBrainz' in [source.name for source in sources]
+    assert ('WARNING', 'Tag source discogs could not be loaded: synthetic') in listed()
+    [message] = [m for m in listed.messages() if m.levelname == 'WARNING' and 'discogs' in m.english]
+    assert 'ImportError: synthetic' in message.details()
 
 
 # Corner cases.

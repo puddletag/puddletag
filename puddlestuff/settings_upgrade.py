@@ -12,6 +12,9 @@ import logging
 import os
 from copy import deepcopy
 
+from PyQt6.QtCore import QT_TRANSLATE_NOOP
+
+from . import messages
 from .constants import CONFIGDIR
 from .loadshortcuts import keep_copy
 from .puddleobjects import PuddleConfig, save_lock, write_atomic
@@ -71,7 +74,8 @@ def _write(path, settings, version):
     try:
         write_atomic(path, json.dumps(settings, indent=2))
     except OSError:
-        logging.exception(f"Couldn't write the upgraded {path}: left it as it was")
+        logging.warning(QT_TRANSLATE_NOOP('Messages', "Couldn't write the upgraded %s: left it as it was"), path,
+                        exc_info=True)
         return False
     return True
 
@@ -88,7 +92,7 @@ def upgrade(path=None, steps=None):
         with save_lock(path):
             _upgrade(path, steps, current)
     except Exception:
-        logging.exception(f"Couldn't upgrade {path}")
+        logging.warning(QT_TRANSLATE_NOOP('Messages', "Couldn't upgrade %s"), path, exc_info=True)
 
 
 def _upgrade(path, steps, current):
@@ -97,8 +101,9 @@ def _upgrade(path, steps, current):
     if readable and version == current:
         return
     if readable and version > current:
-        logging.warning(f"{path} is version {version}, newer than this "
-                        f"puddletag's {current}: left as it is")
+        messages.notice(QT_TRANSLATE_NOOP(
+            'Messages', "%s is version %d, newer than this puddletag's %d: left as it is"),
+            path, version, current)
         return
 
     if not [section for section in settings if section != INFO]:
@@ -107,8 +112,9 @@ def _upgrade(path, steps, current):
         return
 
     if not readable:
-        logging.warning(f"{path} has a version puddletag can't read, {settings[INFO]!r}: "
-                        f"upgraded it from version 0")
+        logging.warning(QT_TRANSLATE_NOOP(
+            'Messages', "%s has a version puddletag can't read, %s: upgraded it from version 0"),
+            path, repr(settings[INFO]))
 
     upgraded = deepcopy(settings)
     for number, step in steps:
@@ -122,8 +128,9 @@ def _upgrade(path, steps, current):
             # A result that can't be saved counts as a failure.
             attempt = json.loads(json.dumps(attempt))
         except Exception:
-            logging.exception(f'Upgrade step {number} of {path}, {name}, failed: '
-                              f'the settings it changes are left as they were')
+            logging.warning(QT_TRANSLATE_NOOP(
+                'Messages', 'Upgrade step %d of %s, %s, failed: the settings it changes are left as they were'),
+                number, path, name, exc_info=True)
             continue
         upgraded = attempt
 
@@ -131,7 +138,6 @@ def _upgrade(path, steps, current):
     if changed and not keep_copy(path):
         return
     if _write(path, upgraded, current) and changed:
-        message = (f'Upgraded {path} from version {version} to {current}; '
-                   f'the old file is {path}.bak')
-        print(message)
-        logging.warning(message)
+        messages.notice(QT_TRANSLATE_NOOP(
+            'Messages', 'Upgraded %s from version %d to %d; the old file is %s.bak'),
+            path, version, current, path)

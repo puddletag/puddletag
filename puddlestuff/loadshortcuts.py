@@ -7,9 +7,11 @@ import logging
 import os
 import re
 
+from PyQt6.QtCore import QT_TRANSLATE_NOOP
 from PyQt6.QtGui import QAction
 from PyQt6.QtWidgets import QMenu, QMenuBar, QToolBar
 
+from . import messages
 from .constants import CONFIGDIR
 from .puddleobjects import PuddleConfig, get_icon, open_resourcefile, write_atomic
 from .translations import translate
@@ -173,16 +175,17 @@ def keep_copy(path):
         with open(path, 'rb') as f:
             write_atomic(path + '.bak', f.read())
     except OSError as e:
-        logging.warning(f"Left {path} as it is: can't keep a copy of it ({e})")
+        logging.warning(QT_TRANSLATE_NOOP('Messages', "Left %s as it is: can't keep a copy of it (%s)"), path, e)
         return False
     return True
 
 
-def replace_with_backup(path, resource, reason):
+def replace_with_backup(path, resource, msg, *args, **kwargs):
+    """Replaces path with the shipped resource, keeping the old file as
+    path.bak, and logs msg, a warning whose arguments are path, this
+    version, args and path again."""
     if keep_copy(path) and create_file(path, resource):
-        message = f'Replaced {path} with version {__version__}: {reason}; the old file is {path}.bak'
-        print(message)
-        logging.warning(message)
+        logging.warning(msg, path, __version__, *args, path, **kwargs)
 
 
 def check_file(path: str, resource: str) -> None:
@@ -193,42 +196,54 @@ def check_file(path: str, resource: str) -> None:
         return
     new = shipped(resource)
     if new is None:
-        logging.error(f'puddletag has no {resource}: left {path} as it is')
+        logging.error(QT_TRANSLATE_NOOP('Messages', 'puddletag has no %s: left %s as it is'), resource, path)
         return
     try:
         with open(path, encoding='utf-8') as f:
             mine = json.load(f)
         version = int(mine['info']['version'])
     except (OSError, ValueError, TypeError, KeyError):
-        replace_with_backup(path, resource, "it can't be read")
+        replace_with_backup(path, resource, QT_TRANSLATE_NOOP(
+            'Messages', "Replaced %s with version %d: it can't be read; the old file is %s.bak"))
         return
     if version == __version__:
+        try:
+            check_merged(resource, mine)
+        except Exception as e:
+            reason = repr(e) if isinstance(e, KeyError) else str(e)
+            replace_with_backup(path, resource, QT_TRANSLATE_NOOP(
+                'Messages', "Replaced %s with version %d: puddletag can't start with it (%s); "
+                            "the old file is %s.bak"), reason)
         return
     if version > __version__:
-        logging.warning(f"{path} is version {version}, newer than this puddletag's {__version__}: left as it is")
+        messages.notice(QT_TRANSLATE_NOOP(
+            'Messages', "%s is version %d, newer than this puddletag's %d: left as it is"),
+            path, version, __version__)
         return
     base = shipped(resource, version)
     if base is None:
-        replace_with_backup(path, resource, f'version {version} has no defaults to merge with')
+        replace_with_backup(path, resource, QT_TRANSLATE_NOOP(
+            'Messages', 'Replaced %s with version %d: version %d has no defaults to merge with; '
+                        'the old file is %s.bak'), version)
         return
     if without_info(mine) == without_info(base):
-        print(f'Replacing version {version} config file {path} with newer version')
-        create_file(path, resource)
+        if create_file(path, resource):
+            logging.info(QT_TRANSLATE_NOOP('Messages', 'Replaced version %d file %s with version %d'),
+                         version, path, __version__)
         return
     try:
         merged, notes = merge_defaults(without_info(base), without_info(mine), without_info(new))
         merged = {'info': new['info'], **merged}
         check_merged(resource, merged)
     except Exception:
-        logging.exception(f"Couldn't merge your changes to {path}")
-        replace_with_backup(path, resource, 'the merge failed')
+        replace_with_backup(path, resource, QT_TRANSLATE_NOOP(
+            'Messages', 'Replaced %s with version %d: the merge failed; the old file is %s.bak'),
+            exc_info=True)
         return
     if keep_copy(path) and write_file(path, json.dumps(merged, indent=2) + '\n'):
-        message = f'Merged your changes to {path} into version {__version__}; the old file is {path}.bak'
-        print(message)
-        logging.warning(message)
-        for note in notes:
-            logging.warning(f'{path}: {note}')
+        messages.notice(QT_TRANSLATE_NOOP(
+            'Messages', 'Merged your changes to %s into version %d; the old file is %s.bak'),
+            path, __version__, path, extra={'details': '\n'.join(notes)})
 
 
 def create_files():

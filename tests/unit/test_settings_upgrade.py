@@ -134,7 +134,7 @@ def test_file_as_it_was_is_kept_as_bak(tmp_path, ran, caplog):
     before = write(path, {'main': {'k': 'v'}})
     settings_upgrade.upgrade(str(path), three_steps(ran))
     assert (tmp_path / 'puddletag.conf.bak').read_bytes() == before
-    assert logged(caplog, 'WARNING', str(path), 'from version 0 to 3')
+    assert logged(caplog, 'NOTICE', str(path), 'from version 0 to 3')
 
 
 def test_later_upgrade_replaces_the_bak(tmp_path, ran):
@@ -187,7 +187,7 @@ def test_step_that_fails_is_logged_by_name_and_the_others_run(tmp_path, ran, cap
     # What "second" set before it raised is dropped.
     assert on_disk(path)['steps'] == {'first': True, 'third': True}
     assert on_disk(path)['info'] == {'version': 3}
-    [record] = logged(caplog, 'ERROR', 'second', str(path))
+    [record] = logged(caplog, 'WARNING', 'second', str(path))
     assert record.exc_info
 
 
@@ -215,7 +215,7 @@ def test_step_whose_result_cannot_be_saved_counts_as_failed(tmp_path, caplog):
     settings_upgrade.upgrade(str(path), [(1, unsavable)])
     assert 'x' not in on_disk(path)['main']
     assert on_disk(path)['info'] == {'version': 1}
-    assert logged(caplog, 'ERROR', 'unsavable', str(path))
+    assert logged(caplog, 'WARNING', 'unsavable', str(path))
 
 
 def test_newer_version_is_left_as_it_is(tmp_path, ran, caplog):
@@ -228,7 +228,7 @@ def test_newer_version_is_left_as_it_is(tmp_path, ran, caplog):
     assert path.read_bytes() == data
     assert ran == []
     assert sorted(os.listdir(tmp_path)) == ['puddletag.conf']
-    assert logged(caplog, 'WARNING', str(path), 'version 9', "puddletag's 3")
+    assert logged(caplog, 'NOTICE', str(path), 'version 9', "puddletag's 3")
 
 
 def test_file_holding_only_a_newer_version_is_left_as_it_is(tmp_path, ran, caplog):
@@ -241,7 +241,7 @@ def test_file_holding_only_a_newer_version_is_left_as_it_is(tmp_path, ran, caplo
     assert path.read_bytes() == data
     assert ran == []
     assert sorted(os.listdir(tmp_path)) == ['puddletag.conf']
-    assert logged(caplog, 'WARNING', str(path), 'version 9', "puddletag's 3")
+    assert logged(caplog, 'NOTICE', str(path), 'version 9', "puddletag's 3")
 
 
 @pytest.mark.parametrize('info', [5, {'version': [1]}, {'version': None}, {'version': 'x'}],
@@ -302,7 +302,7 @@ def test_read_only_settings_file_is_left_as_it_was(tmp_path, ran, caplog):
     os.chmod(path, 0o444)
     settings_upgrade.upgrade(str(path), three_steps(ran))
     assert path.read_bytes() == before
-    assert logged(caplog, 'ERROR', str(path))
+    assert logged(caplog, 'WARNING', str(path))
 
 
 def test_linked_settings_file_stays_a_link(tmp_path, ran):
@@ -333,7 +333,7 @@ def test_failure_outside_the_steps_raises_nothing(tmp_path, ran, caplog, monkeyp
     monkeypatch.setattr(settings_upgrade, 'keep_copy', boom)
     settings_upgrade.upgrade(str(path), three_steps(ran))
     assert path.read_bytes() == before
-    assert logged(caplog, 'ERROR', str(path))
+    assert logged(caplog, 'WARNING', str(path))
 
 
 def test_upgrade_waits_for_another_puddletags_save(tmp_path, ran, caplog, monkeypatch):

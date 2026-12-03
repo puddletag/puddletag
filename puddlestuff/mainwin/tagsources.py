@@ -4,7 +4,7 @@ import os
 import traceback
 from copy import deepcopy
 
-from PyQt6.QtCore import Qt, pyqtRemoveInputHook, pyqtSignal
+from PyQt6.QtCore import QT_TRANSLATE_NOOP, Qt, pyqtRemoveInputHook, pyqtSignal
 from PyQt6.QtWidgets import QAbstractItemView, QCheckBox, QComboBox, QDialog, QGroupBox, QHBoxLayout, \
     QInputDialog, QLabel, QLineEdit, QPushButton, QSpinBox, QTextEdit, QToolButton, QVBoxLayout, \
     QWidget
@@ -81,11 +81,12 @@ def load_mp3tag_sources(dirpath=MTAG_SOURCE_DIR, failures=None):
             idents, search, album = mp3tag.open_script(f)
             classes.append(mp3tag.Mp3TagSource(idents, search, album))
         except mp3tag.ParseError as error:
-            logging.error(translate("Tag Sources", "Couldn't load Mp3tag Tag Source {}").format(f) + ': ' + str(error))
+            logging.warning(QT_TRANSLATE_NOOP('Messages', "Couldn't load Mp3tag Tag Source %s: %s"), f, error)
             if failures is not None:
                 failures.append((os.path.basename(f), str(error)))
         except Exception as error:
-            logging.exception(translate("Tag Sources", "Couldn't load Mp3tag Tag Source {}").format(f) + ': ' + str(error))
+            logging.warning(QT_TRANSLATE_NOOP('Messages', "Couldn't load Mp3tag Tag Source %s: %s"), f, error,
+                            exc_info=True)
             if failures is not None:
                 failures.append((os.path.basename(f), str(error)))
     return classes
@@ -595,7 +596,8 @@ class MainWin(QWidget):
                 self.__sources.append(cls())
             except Exception as e:
                 name = getattr(cls, 'name', cls.__name__)
-                logging.exception(f"Couldn't load tag source {name}")
+                logging.warning(QT_TRANSLATE_NOOP('Messages', "Couldn't load tag source %s"), name,
+                                exc_info=True)
                 start_failures.append((name, str(e)))
         failures = []
         self.__sources.extend(load_mp3tag_sources(failures=failures))
@@ -605,7 +607,9 @@ class MainWin(QWidget):
                 try:
                     ts.applyPrefs(load_source_prefs(ts.name, ts.preferences))
                 except Exception:
-                    logging.exception(f"Couldn't apply the preferences of tag source {ts.name}")
+                    logging.warning(QT_TRANSLATE_NOOP(
+                        'Messages', "Couldn't apply the preferences of tag source %s"), ts.name,
+                        exc_info=True)
 
         status['initialized_tagsources'] = self.__sources
 
