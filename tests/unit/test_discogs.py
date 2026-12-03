@@ -322,6 +322,81 @@ def test_index_track_titles(source):
             'VIII. Un Poco Allegretto', 'IX. Andante Con Moto', 'X. Andante']]
 
 
+def with_index_artists(web_server, artists, movements=None, credits=None):
+    """Synthetic: the Dvořák release with ``artists`` (Discogs' artist list)
+    on its Legends index track, whose recording names none; ``movements`` maps
+    a movement's place among the sub tracks to its own artist list, and
+    ``credits`` is the index track's extraartists."""
+    release = recorded(f'release-{DVORAK}')
+    [index] = [t for t in release['tracklist'] if t.get('type_') == 'index']
+    index['artists'] = artists
+    if credits:
+        index['extraartists'] = credits
+    for place, own in (movements or {}).items():
+        index['sub_tracks'][place]['artists'] = own
+    serve(web_server, DVORAK, release)
+
+
+DVORAK_ONLY = [{'join': '', 'name': 'Antonín Dvořák'}]
+
+
+TAKE_ARTISTS = pytest.mark.xfail(
+    strict=True, reason="an index track's movements don't take its artists (#1135)")
+
+
+@TAKE_ARTISTS
+@pytest.mark.parametrize('own', [
+    pytest.param([], id='empty'),
+    pytest.param(None, id='none')])
+def test_movements_take_the_index_tracks_artists(source, web_server, own):
+    """#1135: "Releases with sub-track groupings (such as movements in
+    classical works) nest movements inside a `sub_tracks` array on a parent
+    entry" and "inheriting parent artists if omitted on the subtrack";
+    tagsources.txt: "An index track's movements that name no artist of their
+    own take the index track's." The index track's artist is synthetic, and so
+    is a movement's empty list."""
+    movements = None if own is None else dict.fromkeys(range(10), own)
+    with_index_artists(web_server, DVORAK_ONLY, movements)
+    tracks = retrieve(source, DVORAK)[1]
+    assert [t.get('artist') for t in tracks] == [None, None] + ['Antonín Dvořák'] * 10
+
+
+@TAKE_ARTISTS
+def test_movements_keep_the_index_tracks_join(source, web_server):
+    """tagsources.txt: "**artist**: The track's artist, as Discogs names it"
+    and "take the index track's"; artists Discogs joins with a ',' are written
+    "A, B" (``test_comma_join_has_no_space_before_it``). Synthetic: the
+    release's own first two artists, with their join, on the index track."""
+    with_index_artists(web_server, [
+        {'join': ',', 'name': 'Antonín Dvořák'},
+        {'join': '', 'name': 'The Czech Philharmonic Orchestra'}])
+    tracks = retrieve(source, DVORAK)[1]
+    assert [t['artist'] for t in tracks[2:]] == [
+        'Antonín Dvořák, The Czech Philharmonic Orchestra'] * 10
+
+
+@TAKE_ARTISTS
+def test_movement_with_its_own_artists_keeps_them(source, web_server):
+    """#1135: "inheriting parent artists if omitted on the subtrack";
+    tagsources.txt: "that name no artist of their own". Synthetic artists."""
+    with_index_artists(web_server, DVORAK_ONLY, {
+        0: [{'join': '', 'name': 'Sir Charles Mackerras'}]})
+    tracks = retrieve(source, DVORAK)[1]
+    assert [t['artist'] for t in tracks[2:]] == (
+        ['Sir Charles Mackerras'] + ['Antonín Dvořák'] * 9)
+
+
+def test_index_tracks_credits_stay_its_own(source, web_server):
+    """tagsources.txt: "**involvedpeople_track**: People involved with the
+    relevant track. Taken from the track's extraartists node". The docs are
+    silent on an index track's credits; they stay the index track's.
+    Synthetic credit."""
+    with_index_artists(web_server, DVORAK_ONLY, credits=[
+        {'join': '', 'name': 'Antonín Dvořák', 'role': 'Composed By'}])
+    tracks = retrieve(source, DVORAK)[1]
+    assert [t.get('involvedpeople_track') for t in tracks[2:]] == [None] * 10
+
+
 def test_headings_are_dropped(source, web_server):
     """Synthetic headings: Discogs' headings are titles over a group of
     tracks ("Disc 1"), not tracks."""
