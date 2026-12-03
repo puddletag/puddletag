@@ -3,7 +3,7 @@
 Preferences
 ===========
 
-Nothing in Preferences is saved until you click **OK**. **Cancel** or **Esc** closes the window without saving anything, and **Enter** clicks **OK**. If the values on a page can't be saved (for instance a row in the Tag Panel that isn't a number), a warning names the page, the window stays open and nothing is saved. A plugin's page that refuses its values only while saving can't be checked first: the pages before it in the list are saved.
+Nothing in Preferences is saved until you click **OK**. **Cancel** or **Esc** closes the window without saving anything, and **Enter** clicks **OK**. If the values on a page can't be saved (for instance a row in the Tag Panel that isn't a number), a warning above the buttons names the page, the window stays open and nothing is saved. A plugin's page that refuses its values only while saving can't be checked first: the pages before it in the list are saved.
 
 General
 -------
@@ -32,7 +32,7 @@ If checked, the columns will be resized to the so that all text is visible upon 
 
 Preserve file modification times (if supported)
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-If checked, a file keeps the modification time it had before puddletag wrote its tags, where the file system allows it. Otherwise the modification time is set to the time of the write.
+If checked, a file keeps the modification time it had before puddletag wrote its tags, where the file system allows it. Where it doesn't, puddletag says so once for the folder in Help > Messages. Otherwise the modification time is set to the time of the write.
 
 Program to play files with:
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^

@@ -46,6 +46,19 @@ announces each new release.
   `discnumber` and ISRC (`isrc`, #134), and `label`, `catalognumber`
   and `mbrainz_label_id` when a release is chosen (#307, #729).
 - Traditional Chinese translation (SunRock-png)
+- Help > Messages lists what puddletag told you since it started: what
+  it did for you (your menus merged into a new version, a settings file
+  converted) and what it couldn't do (a file it couldn't write, a plugin
+  or tag source that didn't load), each with its details. It opens by
+  itself at the end of the start when a message there matters, and
+  later for a warning or an error, without taking the keyboard; the
+  icon at the right end of the status bar opens and closes it, with a
+  badge counting the ones you haven't seen. What went only to the
+  terminal or the log before, and the boxes
+  each message had of its own, now come here.
+- Report a problem can attach this session's log, shown to read and
+  edit first (it holds file and folder names and some tags); Save
+  Log... keeps it as a file.
 
 ### Changed
 
@@ -59,8 +72,16 @@ announces each new release.
   shortcuts files (`~/.config/puddletag/menus` and `shortcuts`): what
   you added, removed or changed stays, and the new version's commands
   are added beside it. Your file as it was is kept as `menus.bak` or
-  `shortcuts.bak`, and the log (`puddletag.log`) says what was merged.
+  `shortcuts.bak`, and Help > Messages says what was merged.
   Before, a new version replaced both files with its defaults.
+- puddletag keeps a log of every session, at every level, in
+  `~/.local/state/puddletag/`, one file each, removed after 30 days or
+  beyond 50 MB in all; the old `~/.config/puddletag/puddletag.log` is
+  left where it is. The terminal shows what Help > Messages lists.
+  `-d`/`--debug` does nothing any more: everything is always logged.
+- A refusal inside a window (Autonumbering, Functions, Actions,
+  Preferences, the Music Library chooser) shows in that window, above
+  its buttons, instead of in a box of its own.
 - A Replace (or a function) whose result holds the value separator
   writes several values: " & " replaced with the separator in "Brandi
   Carlile & Dylan LeBlanc" gives two artists (#873).
@@ -117,9 +138,21 @@ announces each new release.
   no menu has opened it since 2010. The older `functions.finddups` and
   `puddleobjects.dupes` went with it, so a plugin that used any of them
   needs its own copy.
+- The Logs window (Windows > Logs) is removed: what tag sources look up
+  is listed in Help > Messages.
 
 ### Fixed
 
+- A settings folder puddletag can't write (a read-only
+  `~/.config/puddletag`, say) no longer stops it from starting: it says
+  so once in Help > Messages and goes on, without keeping the settings
+  you change.
+- A menus file of this version that puddletag can't start with (one
+  that lacks a menu) is replaced by the one puddletag comes with, kept
+  as `menus.bak`, with a warning; before, puddletag didn't start.
+- After Yes to All in the question a failed write asks, the files that
+  fail later are listed in Help > Messages; before, they were dropped
+  without a word.
 - In Tag→File and Rename Directories, a `/` written inside a function
   makes a folder too, so `$if(%album%,%album%/,)%title%` adds an album
   folder only when the file has an album; it used to give

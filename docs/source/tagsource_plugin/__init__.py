@@ -22,7 +22,7 @@ from puddlestuff.tagsources import RetrievalError, parse_searchstring, write_log
 # accepts a message as its only argument (may be html), which the Tag
 # Sources window shows.
 
-# Write to puddletag's Logs window with write_log(text).
+# Write to Help > Messages with write_log(text).
 
 # Covers: an album's info or a track may hold '__image', a list of
 # dictionaries with the following keys (all from puddlestuff.audioinfo):

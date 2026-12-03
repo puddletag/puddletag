@@ -89,13 +89,24 @@ wire themselves with `puddlestuff.plugins.connect_control()`.
 state such as `selectedfiles`, `selectedrows`, `previewmode`, `table`, `model`
 and `dialogs`. Read anything, but write only keys you created.
 
+**Messages go through `logging`.** Never `print()` or show a
+`QMessageBox.warning`/`information`/`critical`; a test fails on either. Log
+the message at its level, with its text marked
+`QT_TRANSLATE_NOOP('Messages', '... %s')` and the values as logging's
+arguments: `messages.notice` for something puddletag changed for the user,
+`warning` for something refused or left out, `error` for a command that
+failed. `messages.py` keeps the session's messages for the Messages window
+(Help > Messages), which opens by itself for a warning or an error; the log
+file, one per session in `constants.LOGDIR`, keeps every level in English.
+A question that needs an answer stays a dialog.
+
 **Menus, toolbar and shortcuts are data.** `puddlestuff/data/shortcuts` defines
 each action (`name`, `command`, `control`, the `enabled` signal, icon, tooltip)
 and `puddlestuff/data/menus` places actions by name. `connect_actions()` in
 `loadshortcuts.py` connects `command` to a function in `mainwin/funcs.py` when
 `control` is `mainwin`, or else to a method on the named control. Both files
 are copied into the user's config dir. When their `"version"` is below
-`loadshortcuts.__version__` (currently 35 in all three places), `check_file`
+`loadshortcuts.__version__` (currently 36 in all three places), `check_file`
 merges the user's copy into the new defaults, comparing it with the defaults of
 its own version, which the package keeps as `data/menus-<N>` and
 `data/shortcuts-<N>`. To change either file, first save both as they are as
@@ -130,7 +141,7 @@ written; see also `mainwin/previews.py`).
 Web lookups, each module exposing `info`, a class with `name`, `group_by`,
 `search`/`keyword_search` and `retrieve`. Built-in modules are listed by name
 in `tagsources/__init__.py`, where an `ImportError` (e.g. a missing optional
-dependency) only logs at debug level, so the source silently disappears.
+dependency) leaves the source out with a warning in Messages.
 `tagsources/mp3tag/` runs Mp3tag `.src` web-source scripts.
 
 **Plugins.** A directory with an `info` file (ConfigObj INI whose `[info]`
