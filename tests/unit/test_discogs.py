@@ -572,9 +572,8 @@ def albums(found):
 
 @pytest.mark.parametrize('text', ['249504', ' 249504 '])
 def test_search_by_release_id(source, text):
-    """tagsources.txt: "To retrieve a release, type its Discogs release id, the
-    number in its address on discogs.com, in the search box, eg. **1257896**
-    or **:r 1257896**." """
+    """tagsources.txt: "To retrieve a release, type or paste in the search box
+    its Discogs release id, eg. **1257896** or **:r 1257896**" """
     assert albums(source.keyword_search(text)) == ['Never Gonna Give You Up']
 
 
@@ -583,9 +582,9 @@ def test_search_by_release_id(source, text):
     pytest.param(':r249504', id='no-space'),  # synthetic: the docs show a space
 ])
 def test_r_release_id(source, text):
-    """tagsources.txt: "To retrieve a release, type its Discogs release id, the
-    number in its address on discogs.com, in the search box, eg. **1257896**
-    or **:r 1257896**." The text without a space is synthetic."""
+    """tagsources.txt: "To retrieve a release, type or paste in the search box
+    its Discogs release id, eg. **1257896** or **:r 1257896**" The text
+    without a space is synthetic."""
     assert albums(source.keyword_search(text)) == ['Never Gonna Give You Up']
 
 
@@ -606,6 +605,125 @@ def test_r_without_id(source, web_server):
 def test_text_is_not_searched(source, web_server, text):
     """tagsources.txt: "puddletag doesn't search Discogs by artist or album."
     The texts are synthetic."""
+    with pytest.raises(RetrievalError, match='^Discogs release id should be an integer.$'):
+        source.keyword_search(text)
+
+    assert web_server.requests == []
+
+
+MASTER_MESSAGE = ("That is a Discogs master, not a release: use one of the "
+                  "master's releases instead.")
+NEVER_GONNA_PAGE = 'https://www.discogs.com/release/249504-Rick-Astley-Never-Gonna-Give-You-Up'
+
+
+@pytest.mark.xfail(strict=True, reason="the search box reads only a bare release id or ':r <id>'")
+@pytest.mark.parametrize('text', [
+    pytest.param(' [r249504] ', id='spaces'),  # synthetic
+    pytest.param('R249504', id='capital'),  # synthetic
+    pytest.param('[R249504]', id='capital-brackets'),  # synthetic
+    '[r249504]',
+    'r249504',
+])
+def test_release_code(source, web_server, text):
+    """tagsources.txt: "the code Discogs shows on the release's page, eg.
+    **[r1257896]** (a click there copies it), or **r1257896**"; #1135: "Discogs
+    displays copyable release codes in the format `[r34903766]` - clicking on
+    one copies it to the clipboard". The spaces and capitals are synthetic."""
+    assert albums(source.keyword_search(text)) == ['Never Gonna Give You Up']
+    assert [r.path for r in web_server.requests] == ['/releases/249504']
+
+
+@pytest.mark.xfail(strict=True, reason="the search box reads only a bare release id or ':r <id>'")
+@pytest.mark.parametrize('text', [
+    pytest.param('HTTPS://WWW.DISCOGS.COM/release/249504', id='capital-host'),  # synthetic
+    pytest.param('http://discogs.com/release/249504', id='http-no-www'),  # synthetic
+    pytest.param('https://www.discogs.com/Rick-Astley-Never-Gonna-Give-You-Up/release/249504',
+                 id='old-form'),  # synthetic
+    pytest.param('https://www.discogs.com/de/release/249504-Rick-Astley-Never-Gonna-Give-You-Up',
+                 id='language'),  # synthetic
+    pytest.param('https://www.discogs.com/release/249504', id='no-name'),
+    pytest.param(NEVER_GONNA_PAGE, id='page'),
+    pytest.param(NEVER_GONNA_PAGE + '/', id='slash'),  # synthetic
+    pytest.param(NEVER_GONNA_PAGE + '?ev=rr#images', id='query'),  # synthetic
+    pytest.param('www.discogs.com/release/249504', id='no-scheme'),  # synthetic
+])
+def test_release_address(source, web_server, text):
+    """tagsources.txt: "or the address of its page on discogs.com, eg.
+    **https://www.discogs.com/release/1257896-Fiuzz-Existence-Dance-Festival**";
+    #1135: "Accept copied Discogs release codes like `[r34903766]` (or full
+    release URLs)". The page's address is the release's recorded `uri`, and
+    the one without a name is the link puddletag makes for a release without
+    one; the other forms are synthetic."""
+    assert albums(source.keyword_search(text)) == ['Never Gonna Give You Up']
+    assert [r.path for r in web_server.requests] == ['/releases/249504']
+
+
+@pytest.mark.xfail(strict=True, reason="the search box reads only a bare release id or ':r <id>'")
+@pytest.mark.parametrize('text', [
+    pytest.param(
+        'https://www.discogs.com/release/16106482-Dvořák-Czech-Philharmonic-Orchestra-'
+        'Sir-Charles-Mackerras-Symphonic-Variations-Scherzo-Capriccioso',
+        id='as-recorded'),
+    pytest.param(
+        'https://www.discogs.com/release/16106482-Dvo%C5%99%C3%A1k-Czech-Philharmonic-Orchestra-'
+        'Sir-Charles-Mackerras-Symphonic-Variations-Scherzo-Capriccioso',
+        id='encoded'),
+])
+def test_release_address_with_a_name_outside_ascii(source, web_server, text):
+    """tagsources.txt: "or the address of its page on discogs.com, eg.
+    **https://www.discogs.com/release/1257896-Fiuzz-Existence-Dance-Festival**".
+    The address as recorded, and the same as a browser's address bar copies
+    it, percent-encoded (synthetic)."""
+    assert albums(source.keyword_search(text)) == [
+        'Symphonic Variations - Scherzo Capriccioso - Legends']
+    assert [r.path for r in web_server.requests] == ['/releases/16106482']
+
+
+@pytest.mark.xfail(strict=True, reason="the search box reads only a bare release id or ':r <id>'")
+def test_address_digits_are_not_joined(source, web_server):
+    """Synthetic: a release whose name ends in a number; its id is the number
+    after **/release/** (tagsources.txt: "the address of its page on
+    discogs.com"), not every digit of the address."""
+    serve(web_server, 1234, recorded(f'release-{NEVER_GONNA}'))
+
+    found = source.keyword_search('https://www.discogs.com/release/1234-Album-1999')
+
+    assert albums(found) == ['Never Gonna Give You Up']
+    assert [r.path for r in web_server.requests] == ['/releases/1234']
+
+
+@pytest.mark.xfail(strict=True, reason="a master's code or address gets the release id error")
+@pytest.mark.parametrize('text', [
+    ':m 96559',
+    '[m96559]',
+    'https://www.discogs.com/master/96559-Rick-Astley-Never-Gonna-Give-You-Up',
+    'm96559',
+])
+def test_master_is_not_retrieved(source, web_server, text):
+    """tagsources.txt: "A master's code or address, eg. **[m96559]**, isn't
+    retrieved: use one of the master's releases instead." The codes are
+    synthetic; the address is the recorded master's."""
+    with pytest.raises(RetrievalError) as raised:
+        source.keyword_search(text)
+
+    assert str(raised.value) == MASTER_MESSAGE
+    assert web_server.requests == []
+
+
+@pytest.mark.parametrize('text', [
+    '[r249504',
+    '[r]',
+    'https://example.com/release/249504',
+    'https://www.discogs.com.example.com/release/249504',
+    'https://www.discogs.com/artist/249504-Rick-Astley',
+    'https://www.discogs.com/release/249504abc',
+    'https://www.discogs.com/release/Rick-Astley',
+    'r',
+    'release 249504',
+])
+def test_other_codes_and_addresses_are_not_read(source, web_server, text):
+    """Synthetic: text that is neither a release's id, code nor address on
+    discogs.com."""
     with pytest.raises(RetrievalError, match='^Discogs release id should be an integer.$'):
         source.keyword_search(text)
 
