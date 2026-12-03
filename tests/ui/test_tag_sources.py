@@ -632,6 +632,33 @@ def test_unhandled_search_error_is_shown_in_the_window(mainwin, make_audio, tmp_
     assert dialogs.calls == []
 
 
+@pytest.mark.xfail(strict=True, reason="the window's message line doesn't wrap: a long message widens the window")
+def test_long_message_wraps_in_the_window(mainwin, make_audio, tmp_path, qtbot, user):
+    # The docs don't say how the window shows a long message; the maintainer
+    # decided it wraps, so the window keeps its width (Discogs' message about
+    # its token is about 200 characters). Synthetic source and error.
+    window, paths = load(mainwin, make_audio, tmp_path, qtbot, user)
+    width, narrowest = mainwin.width(), window.minimumSizeHint().width()
+    text = ' '.join(['Synthetic failure'] * 12)
+    fail_to_search(user, qtbot, window, RetrievalError(text), f'An error occurred: {text}')
+    assert window.minimumSizeHint().width() <= narrowest
+    qtbot.wait(200)
+    assert mainwin.width() == width
+
+
+@pytest.mark.xfail(strict=True, reason="the window's message can't be selected")
+def test_message_can_be_selected(mainwin, make_audio, tmp_path, qtbot, user):
+    # The docs don't say; the maintainer decided the message can be selected
+    # and copied, since Discogs' holds the address where a token is made.
+    # Synthetic source and error.
+    window, paths = load(mainwin, make_audio, tmp_path, qtbot, user)
+    fail_to_search(user, qtbot, window, RetrievalError('Synthetic failure'),
+                   'An error occurred: Synthetic failure')
+    label = window.label
+    user.double_click(label, QPoint(label.fontMetrics().horizontalAdvance('A'), label.height() // 2))
+    assert label.selectedText() == 'An'
+
+
 def test_retrieval_error_is_shown_and_the_album_can_be_retried(mainwin, make_audio, tmp_path, qtbot, user):
     # The docs don't say what a failed retrieval does; this is what puddletag
     # does. tagsources.txt's example plugin: "Raise
