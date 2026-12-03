@@ -59,6 +59,8 @@ _data_dir = os.environ.get('XDG_DATA_HOME', os.path.join(os.path.expanduser("~")
 
 SAVEDIR = os.path.join(_data_dir, 'puddletag')
 LOG_FILENAME = os.path.join(CONFIGDIR, 'puddletag.log')
+_state_dir = os.environ.get('XDG_STATE_HOME', os.path.join(os.path.expanduser("~"), '.local/state'))
+LOGDIR = os.path.join(_state_dir, 'puddletag')
 PLUGINDIR = join(SAVEDIR, 'plugins')
 
 ACTIONDIR = join(SAVEDIR, 'actions')

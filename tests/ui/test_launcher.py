@@ -44,6 +44,7 @@ from PyQt6.QtWidgets import QApplication
 
 
 def shown(self=None):
+    from puddlestuff import messages
     from puddlestuff.puddletag import status
     model = status['model']
     end = time.monotonic() + 20
@@ -55,6 +56,9 @@ def shown(self=None):
         'direction': QApplication.layoutDirection().name,
         'file_menu': QApplication.translate('Menus', '&File'),
         'files': [audio.filepath for audio in model.taginfo],
+        'messages': [[m.levelname, m.text()] for m in messages.session.messages()],
+        'messages_open': any(type(w).__name__ == 'MessagesWindow' and w.isVisible()
+                             for w in QApplication.topLevelWidgets()),
         'table_font': font.pointSize() if font else None,
         'title': status['mainwin'].windowTitle(),
         'translators': [os.path.basename(t.filePath()) for t in sys.modules['__main__'].translators],
@@ -171,15 +175,22 @@ def fresh_profile(clean_profile):
     """Each run starts on an empty profile."""
 
 
+def session_log():
+    """The text of every log file the launcher runs wrote, by name: one per
+    run, as fresh_profile emptied the folder."""
+    folder = Path(constants.LOGDIR)
+    return '\n'.join(path.read_text(encoding='utf-8') for path in sorted(folder.glob('puddletag-*.log')))
+
+
 def run(*args, env=None):
     """The launcher with these arguments, run to its end."""
     return subprocess.run([sys.executable, LAUNCHER, *args], capture_output=True, text=True,
                           timeout=60, env=env)
 
 
-def start(tmp_path, *args, rows=0, env=None):
+def start_full(tmp_path, *args, rows=0, env=None):
     """Starts puddletag with these arguments and returns (what its window
-    shows once it holds rows rows, the launcher's stdout): see WRAPPER."""
+    shows once it holds rows rows, the finished process): see WRAPPER."""
     wrapper = tmp_path / 'wrapper.py'
     wrapper.write_text(WRAPPER.format(root=str(ROOT), launcher=LAUNCHER))
     env = dict(os.environ if env is None else env, ROWS=str(rows))
@@ -187,7 +198,14 @@ def start(tmp_path, *args, rows=0, env=None):
                             timeout=60, env=env)
     assert result.returncode == 0, result.stderr
     [line] = [line for line in result.stdout.splitlines() if line.startswith('SHOWN ')]
-    return json.loads(line[len('SHOWN '):]), result.stdout
+    return json.loads(line[len('SHOWN '):]), result
+
+
+def start(tmp_path, *args, rows=0, env=None):
+    """Starts puddletag with these arguments and returns (what its window
+    shows once it holds rows rows, the launcher's stdout): see WRAPPER."""
+    shown, result = start_full(tmp_path, *args, rows=rows, env=env)
+    return shown, result.stdout
 
 
 def start_with_an_error(tmp_path, click):
@@ -227,12 +245,22 @@ def test_version_is_printed_without_a_window(option):
 
 def test_help_lists_the_options():
     # puddletag.1: "-h, --help  Show help message and exit." and the options
-    # --langfile=LANGFILE, --fontsize=FONTSIZE and -d, --debug.
+    # --langfile=LANGFILE and --fontsize=FONTSIZE; -d, --debug is no longer
+    # listed.
     result = run('--help')
     assert result.returncode == 0
-    for option in ('-d, --debug', '--fontsize=FONTSIZE', '-h, --help', '--langfile=LANGFILE'):
+    for option in ('--fontsize=FONTSIZE', '-h, --help', '--langfile=LANGFILE'):
         assert option in result.stdout
+    assert '--debug' not in result.stdout
     assert not window_built()
+
+
+def test_debug_option_is_accepted_and_does_nothing(tmp_path):
+    # puddletag.1 no longer lists -d, --debug; puddletag still accepts it,
+    # so scripts that pass it keep working.
+    shown, result = start_full(tmp_path, '-d')
+    assert shown['title'] == 'puddletag'
+    assert 'DEBUG' not in result.stderr
 
 
 def test_paths_given_are_loaded(make_audio, tmp_path):
@@ -265,7 +293,7 @@ def test_missing_path_stops_before_the_window(tmp_path):
     missing = tmp_path / 'missing'
     result = run(str(missing))
     assert result.returncode == 1
-    assert result.stdout.endswith(f'Directory or file {missing} does not exist.\n')
+    assert result.stderr.endswith(f'ERROR: Directory or file {missing} does not exist.\n')
     assert not window_built()
 
 
@@ -304,11 +332,12 @@ def test_fontsize_that_is_not_a_size_keeps_the_font(make_audio, tmp_path, size):
     # puddletag.1: "--fontsize=FONTSIZE Default font size to use (in
     # points)." The docs are silent on a value that isn't a size: it is
     # handled as any invalid size is, and puddletag starts with its normal
-    # font. Synthetic input.
+    # font, and says so. Synthetic input.
     make_audio('01.mp3', tmp_path / 'music', title='One')
     normal, _ = start(tmp_path, str(tmp_path / 'music'), rows=1)
     shown, _ = start(tmp_path, '--fontsize', size, str(tmp_path / 'music'), rows=1)
     assert shown['app_font'] == normal['app_font']
+    assert ['WARNING', f"The font size {size} can't be used; puddletag keeps its usual font"] in shown['messages']
 
 
 def test_region_only_hebrew_keeps_left_to_right(tmp_path):
@@ -356,8 +385,9 @@ def test_langfile_that_isnt_qm_keeps_the_chosen_language(tmp_path):
     PuddleConfig().set('main', 'lang', 'fr')
     bad = tmp_path / 'x.txt'
     bad.write_text('')
-    shown, stdout = start(tmp_path, '--langfile', str(bad))
-    assert 'Invalid translation file.' in stdout
+    shown, _ = start(tmp_path, '--langfile', str(bad))
+    assert ['WARNING', f"Can't use the translation file {bad}; puddletag uses the language set in Preferences"
+            ] in shown['messages']
     assert 'puddletag_fr.qm' in shown['translators']
 
 
@@ -366,8 +396,10 @@ def test_langfile_that_doesnt_load_keeps_the_chosen_language(tmp_path):
     # file'll be used to translate puddletag. Otherwise the last translation
     # chosen will be used." Synthetic: French chosen in Preferences.
     PuddleConfig().set('main', 'lang', 'fr')
-    shown, stdout = start(tmp_path, '--langfile', str(tmp_path / 'missing.qm'))
-    assert 'Invalid translation file.' in stdout
+    missing = tmp_path / 'missing.qm'
+    shown, _ = start(tmp_path, '--langfile', str(missing))
+    assert ['WARNING', f"Can't use the translation file {missing}; puddletag uses the language set in Preferences"
+            ] in shown['messages']
     assert 'puddletag_fr.qm' in shown['translators']
 
 
@@ -387,7 +419,7 @@ def test_error_that_stops_the_start_is_shown_and_logged(tmp_path):
     assert shown['details'].startswith('Traceback (most recent call last):')
     assert shown['details'].rstrip().endswith('ValueError: synthetic error')
     assert review is None
-    assert 'ValueError: synthetic error' in Path(constants.LOG_FILENAME).read_text()
+    assert 'ValueError: synthetic error' in session_log()
 
 
 def test_error_that_stops_the_start_says_so(tmp_path):
@@ -431,8 +463,7 @@ def test_settings_file_it_cannot_read_is_named_and_logged(tmp_path):
     assert (warning['parent'], warning['title']) == ('MainWin', 'puddletag')
     assert kept in warning['text']
     assert Path(kept).read_text() == SETTINGS_CUT_SHORT
-    assert any(str(conf) in line and kept in line
-               for line in Path(constants.LOG_FILENAME).read_text().splitlines())
+    assert any(str(conf) in line and kept in line for line in session_log().splitlines())
 
 
 def test_settings_an_older_version_saved_are_converted_at_start(tmp_path):
@@ -454,8 +485,7 @@ def test_settings_an_older_version_saved_are_converted_at_start(tmp_path):
     assert json.dumps(settings['playlist'], sort_keys=True) == (
         '{"extinfo": true, "filepattern": "x.m3u", "reldir": false, "windows_separator": true}')
     assert (Path(constants.CONFIGDIR) / 'puddletag.conf.bak').read_text() == before
-    assert any(str(conf) in line and 'version 0' in line
-               for line in Path(constants.LOG_FILENAME).read_text().splitlines())
+    assert any(str(conf) in line and 'version 0' in line for line in session_log().splitlines())
 
 
 def test_upgrade_step_that_fails_is_logged_and_puddletag_starts(tmp_path):
@@ -468,9 +498,31 @@ def test_upgrade_step_that_fails_is_logged_and_puddletag_starts(tmp_path):
 
     start(tmp_path, env=dict(os.environ, FAILING_STEP='1'))
 
-    log = Path(constants.LOG_FILENAME).read_text()
+    log = session_log()
     assert 'synthetic_failing_step' in log
     assert 'ValueError: synthetic error' in log
     settings = json.loads(conf.read_text())
     assert settings['autonumbering']['restart'] is True
     assert settings['info'] == {'version': 2}
+
+
+def test_start_lists_the_version_and_language(tmp_path):
+    # puddletag.1: "Help -> Messages lists this session's messages." A start
+    # lists puddletag's version, then the language it uses; information
+    # alone doesn't open the window.
+    shown, _ = start(tmp_path)
+    first, second = shown['messages'][:2]
+    assert first[0] == 'INFO'
+    assert first[1].startswith(f'puddletag {version_string}')
+    assert second[0] == 'INFO'
+    assert second[1].startswith('Language: ')
+    assert not shown['messages_open']
+
+
+def test_terminal_shows_what_the_window_lists(tmp_path):
+    # puddletag.1: "Help -> Messages lists this session's messages." The
+    # terminal gets the same messages, from information up, so the debug
+    # level stays in the log file.
+    _, result = start_full(tmp_path)
+    assert f'INFO: puddletag {version_string}' in result.stderr
+    assert 'DEBUG' not in result.stderr

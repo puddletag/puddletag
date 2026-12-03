@@ -26,7 +26,8 @@ You need git and Python 3.14 or later (releases are built and tested on
     venv/bin/pip install -r requirements.txt -r requirements-dev.txt
     venv/bin/python puddletag [folder or files]
 
-`-d` turns on debug logging. A few tests also need ffmpeg, mpcenc and
+Each start writes a log of every level to `~/.local/state/puddletag/`
+(Help → Messages shows it). A few tests also need ffmpeg, mpcenc and
 fpcalc (on Debian and Ubuntu: `ffmpeg musepack-tools
 libchromaprint-tools`); without them, those tests are skipped.
 

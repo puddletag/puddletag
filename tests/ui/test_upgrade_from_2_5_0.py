@@ -27,7 +27,7 @@ from puddlestuff.helperwin import AutonumberDialog
 from puddlestuff.mainwin.tagsources import SimpleDialog
 from puddlestuff.masstag.dialogs import MassTagEdit, MassTagWindow, MTProfileEdit, TSProfileEdit
 from test_extended_tags import add_field, colour, edit_field, opened as opened_window, row_of
-from test_launcher import start
+from test_launcher import session_log, start
 from test_mass_tagging import button, click_item, opened as opened_modal
 from test_preferences import buddy, edit_cell, find_box
 
@@ -166,7 +166,7 @@ def test_starts_on_the_2_5_0_profile_without_a_message(clean_profile, tmp_path):
     shown, stdout = start(tmp_path, env=dict(os.environ, WARNINGS='1'))
     assert shown['title'] == 'puddletag'
     assert not [line for line in stdout.splitlines() if line.startswith('WARNING ')]
-    log = Path(constants.LOG_FILENAME).read_text(encoding='utf-8').splitlines()
+    log = session_log().splitlines()
     assert [line for line in log if constants.CONFIG + '.bak' in line and 'version 0' in line]
     assert [line for line in log if ls.menu_path + '.bak' in line]
     assert [line for line in log if ls.shortcut_path + '.bak' in line]

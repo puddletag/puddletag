@@ -220,7 +220,8 @@ def test_empty_file_reads_as_no_settings(tmp_path, caplog, damaged, content):
     assert kept_copies(tmp_path) == []
     assert damaged == []
     assert path.read_bytes() == content
-    assert not [record for record in caplog.records if str(path) in record.getMessage()]
+    assert not [record for record in caplog.records
+                if record.levelname == 'WARNING' and str(path) in record.getMessage()]
 
 
 def test_file_with_a_byte_order_mark_is_read(tmp_path):

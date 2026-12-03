@@ -4,7 +4,7 @@
 
 import os
 import sys
-from optparse import OptionParser
+from optparse import OptionParser, SUPPRESS_HELP
 
 
 def migrate_settings() -> None:
@@ -59,17 +59,15 @@ def init(options, qapp):
 
     Parses command line options. Upgrades the settings. Loads
     Translations. Sets fontsize."""
+    from puddlestuff import changeset, version_string
     from puddlestuff.logger import init_logger
     from puddlestuff.settings_upgrade import upgrade
 
-    if options.version:
-        # It's already printed.
-        exit()
-
-    if options.debug:
-        init_logger(logging.DEBUG)
+    init_logger()
+    if changeset:
+        logging.info(QT_TRANSLATE_NOOP('Messages', 'puddletag %s (%s)'), version_string, changeset)
     else:
-        init_logger(logging.WARN)
+        logging.info(QT_TRANSLATE_NOOP('Messages', 'puddletag %s'), version_string)
 
     # Once the log is set up, so what it finds is logged, and before
     # anything reads the settings.
@@ -84,7 +82,9 @@ def init(options, qapp):
             font.setPointSize(size)
             app.setFont(font)
         except (OverflowError, ValueError):
-            logging.error('Invalid fontsize specified.')
+            logging.warning(QT_TRANSLATE_NOOP(
+                'Messages', "The font size %s can't be used; puddletag keeps its usual font"),
+                options.fontsize)
 
 
 def load_language(qapp, langfile=None):
@@ -101,7 +101,10 @@ def load_language(qapp, langfile=None):
     if langfile:
         if (not langfile.endswith('.qm')
                 or not QTranslator().load(os.path.basename(langfile), os.path.dirname(langfile))):
-            print('Invalid translation file.')
+            logging.warning(QT_TRANSLATE_NOOP(
+                'Messages',
+                "Can't use the translation file %s; puddletag uses the language set in Preferences"),
+                langfile)
             langargs = None
         else:
             langargs = os.path.basename(langfile), os.path.dirname(langfile)
@@ -141,7 +144,7 @@ def load_language(qapp, langfile=None):
             locale = langargs[0][len('puddletag_'):-len('.qm')]
             translator.load("qt_" + locale,
                             QLibraryInfo.path(QLibraryInfo.LibraryPath.TranslationsPath))
-            print("Locale: " + locale)
+            logging.info(QT_TRANSLATE_NOOP('Messages', 'Language: %s'), locale)
             translators.append(translator)
 
         translator = QTranslator()
@@ -152,11 +155,12 @@ def load_language(qapp, langfile=None):
         translator = QTranslator()
         translator.load("qt_" + QLocale.system().name(),
                         QLibraryInfo.path(QLibraryInfo.LibraryPath.TranslationsPath))
-        print("Locale: " + str(QLocale.system().name()))
+        logging.info(QT_TRANSLATE_NOOP('Messages', 'Language: English (no puddletag translation for %s)'),
+                     QLocale.system().name())
         translators.append(translator)
 
     else:
-        print("Loading default (ie. no) translation.")
+        logging.info(QT_TRANSLATE_NOOP('Messages', 'Language: English, as set in Preferences'))
 
     for t in reversed(translators):
         qapp.installTranslator(t)
@@ -174,15 +178,15 @@ def parse_cmd_options():
     parser.add_option("--fontsize", type='float',
                       dest="fontsize", help="Default fontsize to use (in points).")
     parser.add_option("-d", "--debug", action="store_true",
-                      dest="debug", default=False, help="Show (useless) debug messages.")
+                      dest="debug", default=False, help=SUPPRESS_HELP)
     parser.add_option("-v", "--version", action="store_true",
                       dest="version", default=False, help="Show version info and exit.")
 
     return parser.parse_args()
 
 
-def print_info():
-    """Print program info."""
+def print_version():
+    """Print the version, as -v asks."""
     from puddlestuff import version_string, changeset
     if changeset:
         print("puddletag Version: {}, Changeset: {}".format(version_string, changeset))
@@ -210,10 +214,14 @@ def splashscreen():
 
 
 if __name__ == '__main__':
+    options, filenames = parse_cmd_options()
+    if options.version:
+        print_version()
+        sys.exit(0)
     check_libs()
     from PyQt6.QtWidgets import QApplication
     from PyQt6.QtCore import (pyqtRemoveInputHook, QTranslator,
-                              QLibraryInfo, QLocale)
+                              QLibraryInfo, QLocale, QT_TRANSLATE_NOOP)
     import logging
 
     pyqtRemoveInputHook()
@@ -227,15 +235,13 @@ if __name__ == '__main__':
     from puddlestuff.puddleobjects import get_icon, get_languages, PuddleConfig
 
     # Init.
-    print_info()
     app = QApplication(sys.argv)
     errorhook.install(app)
-    options, filenames = parse_cmd_options()
     init(options, app)
 
     for filename in filenames:
         if not os.path.exists(filename):
-            print('Directory or file %s does not exist.' % filename)
+            logging.error(QT_TRANSLATE_NOOP('Messages', 'Directory or file %s does not exist.'), filename)
             sys.exit(1)
 
     # Depends on init being called first.

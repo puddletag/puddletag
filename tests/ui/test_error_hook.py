@@ -347,32 +347,6 @@ def test_ctrl_c_is_left_to_python(mainwin, qtbot, user, monkeypatch):
     assert not shown_messages()
 
 
-def test_the_log_file_rolls_over(tmp_path):
-    # Python's logging.handlers docs: "if either of maxBytes or backupCount
-    # is zero, rollover never occurs". puddletag's log, which the message
-    # points the user to, must not grow without limit. Run in a process of
-    # its own: init_logger rewires the root logger.
-    config = tmp_path / 'config'
-    (config / 'puddletag').mkdir(parents=True)
-    code = '\n'.join([
-        'import logging',
-        'import logging.handlers',
-        'from puddlestuff import logger',
-        'logger.init_logger(logging.WARN)',
-        '[handler] = [h for h in logging.getLogger().handlers'
-        ' if isinstance(h, logging.handlers.RotatingFileHandler)]',
-        'handler.maxBytes = 100',
-        'for _ in range(3):',
-        "    logging.warning('x' * 60)",
-    ])
-    env = {**os.environ, 'HOME': str(tmp_path), 'PYTHONPATH': str(REPO), 'QT_QPA_PLATFORM': 'offscreen',
-           'XDG_CONFIG_HOME': str(config)}
-
-    subprocess.run([sys.executable, '-c', code], env=env, check=True, cwd=tmp_path)
-
-    assert (config / 'puddletag' / 'puddletag.log.1').exists()
-
-
 # The error report, end to end
 
 FORM = 'https://github.com/puddletag/puddletag/issues/new'

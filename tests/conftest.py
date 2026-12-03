@@ -9,6 +9,7 @@ import atexit
 import gzip
 import http.server
 import importlib
+import logging
 import os
 import shutil
 import socket
@@ -36,6 +37,7 @@ _HOME = os.path.join(_SANDBOX, 'home')
 os.environ['HOME'] = _HOME
 os.environ['XDG_CONFIG_HOME'] = os.path.join(_HOME, '.config')
 os.environ['XDG_DATA_HOME'] = os.path.join(_HOME, '.local', 'share')
+os.environ['XDG_STATE_HOME'] = os.path.join(_HOME, '.local', 'state')
 os.environ['XDG_CACHE_HOME'] = os.path.join(_HOME, '.cache')
 os.environ.setdefault('QT_QPA_PLATFORM', 'offscreen')
 
@@ -45,7 +47,7 @@ from PyQt6.QtWidgets import QApplication, QDialog, QFileDialog, QInputDialog, QM
 import puddlestuff.resource  # noqa: E402,F401  registers the data:/icons: search paths
 from puddlestuff import constants  # noqa: E402
 
-for _path in (constants.CONFIGDIR, constants.SAVEDIR):
+for _path in (constants.CONFIGDIR, constants.LOGDIR, constants.SAVEDIR):
     if not _path.startswith(_SANDBOX + os.sep):
         raise RuntimeError(f'refusing to run: {_path} is outside the test sandbox')
 
@@ -565,10 +567,35 @@ def clean_profile():
     MainWin fails without them.
     """
     from puddlestuff import puddleobjects
-    for path in (constants.CONFIGDIR, constants.SAVEDIR):
+    for path in (constants.CONFIGDIR, constants.LOGDIR, constants.SAVEDIR):
         shutil.rmtree(path, ignore_errors=True)
         os.makedirs(path)
     puddleobjects.damaged_configs.clear()
+
+
+class Listed:
+    """What puddletag's Messages window lists (puddlestuff.messages.session):
+    listed() gives (level name, text) pairs at info and above, oldest
+    first; listed(logging.DEBUG) every level; listed.messages(level) the
+    entries themselves (english, details(), shown)."""
+
+    def __call__(self, level=logging.INFO):
+        from puddlestuff import messages
+        return [(m.levelname, m.text()) for m in messages.session.messages(level)]
+
+    def messages(self, level=logging.INFO):
+        from puddlestuff import messages
+        return messages.session.messages(level)
+
+
+@pytest.fixture(autouse=True)
+def listed():
+    """The session's list of messages, emptied before each test: every
+    test starts as a new puddletag does."""
+    from puddlestuff import messages
+    messages.install()
+    messages.session.clear()
+    return Listed()
 
 
 def _module_emitters():
@@ -578,10 +605,11 @@ def _module_emitters():
     second MainWin in the same test process would leave them calling into
     the first window's deleted QActions (mainwin/funcs.py connect_status).
     """
-    from puddlestuff import tagsources
+    from puddlestuff import messages, tagsources
     from puddlestuff.mainwin import funcs, previews
     from puddlestuff.masstag import dialogs as masstag_dialogs
-    return [funcs.obj, previews.obj, masstag_dialogs.status_obj, tagsources.status_obj]
+    return [funcs.obj, previews.obj, masstag_dialogs.status_obj, tagsources.status_obj,
+            messages.session.signals]
 
 
 def _disconnect_all(qobject):
@@ -638,6 +666,7 @@ def restart(qtbot, mainwin):
     the first window was wired to are disconnected first, as mainwin's
     teardown does, or they'd call into its deleted actions. Returns the
     new window."""
+    from puddlestuff import messages
     from puddlestuff.mainwin import previews
     from puddlestuff.puddletag import MainWin
 
@@ -646,6 +675,8 @@ def restart(qtbot, mainwin):
         for emitter in _module_emitters():
             _disconnect_all(emitter)
         previews.obj.receives.clear()
+        # A restart is a new process, with a new list.
+        messages.session.clear()
         win = MainWin()
         qtbot.addWidget(win)
         win.show()

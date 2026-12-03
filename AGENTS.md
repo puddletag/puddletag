@@ -6,8 +6,8 @@ is the launcher script, not a module.
 
 ## Commands
 
-- Run from source: `venv/bin/python puddletag [dir-or-files]` (`-d` for debug
-  logging, `--langfile path.qm`, `--fontsize N`). The local `venv/` already has
+- Run from source: `venv/bin/python puddletag [dir-or-files]` (`--langfile path.qm`,
+  `--fontsize N`). The local `venv/` already has
   the dependencies.
 - Dependencies and CI: read `CONTRIBUTING.md`; publishing and releases
   (`release.py`): read `RELEASING.md`. Read both before changing
