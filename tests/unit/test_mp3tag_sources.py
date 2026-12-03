@@ -11,6 +11,7 @@ from pathlib import Path
 
 import pytest
 
+from puddlestuff import messages
 from puddlestuff.mainwin.tagsources import load_mp3tag_sources, tag_source_search
 from puddlestuff.tagsources import DEFAULT_USERAGENT, RetrievalError, discogs, mp3tag
 from puddlestuff.util import split_by_field
@@ -700,7 +701,7 @@ def test_cover_that_cannot_be_downloaded_leaves_the_album(folder, server, monkey
     # Docs-silent: the album still arrives, without its cover; the error
     # goes to the Tag Sources window's log.
     lines = []
-    monkeypatch.setattr(mp3tag, 'write_log', lines.append)
+    monkeypatch.setattr(mp3tag, 'write_log', lambda msg, *args: lines.append(messages.translated(msg, args)))
     server.add('/cover.jpg', 'Synthetic error page', status=404)
 
     info, tracks = retrieve_itunes_album(folder, server, covers=True)

@@ -16,7 +16,7 @@ from PyQt6.QtWidgets import QApplication, QMessageBox, QPushButton, QTextEdit
 from puddlestuff import audioinfo
 from puddlestuff.constants import CONFIGDIR
 from puddlestuff.masstag.dialogs import MassTagEdit, MassTagWindow, MTProfileEdit, TSProfileEdit
-from puddlestuff.tagsources import RetrievalError, discogs
+from puddlestuff.tagsources import RetrievalError, discogs, write_log
 
 pytestmark = pytest.mark.ui
 
@@ -609,6 +609,36 @@ def test_retrieval_error_while_searching_is_logged(mainwin, make_audio, tmp_path
     assert 'An error occurred during the search: synthetic search failure' in log
     assert 'No valid matches were found for the album.' in log
     no_previews(mainwin)
+
+
+def test_source_lines_are_listed_and_reach_the_window_log(mainwin, make_audio, tmp_path, qtbot, user,
+                                                          listed, monkeypatch):
+    # The docs don't say; this is what puddletag does. tagsources.txt's
+    # example plugin: "Write to puddletag's Logs window with write_log(text)."
+    # A plugin passes one str; puddletag's own sources pass a text and its
+    # values. Synthetic files, album and lines.
+    album_files(make_audio, tmp_path / 'music' / 'Artist A - Album A',
+                artist='Artist A', album='Album A')
+    load(mainwin, qtbot, tmp_path / 'music', 3)
+    SyntheticSource.albums = [({'album': 'Album A', 'artist': 'Artist A'}, tracks(genre='Synth'))]
+    real_search = SyntheticSource.search
+
+    def search_and_write(self, album, artists):
+        write_log('Plain text')
+        write_log('Retrieving cover: %s', 'http://example.invalid/cover.jpg')
+        return real_search(self, album, artists)
+
+    monkeypatch.setattr(SyntheticSource, 'search', search_and_write)
+    window = open_mass_tagging(user, mainwin, qtbot)
+    create_profile(user, qtbot, window, 'Synthetic', [{'source': 'Synthetic Source'}])
+
+    log = search(user, qtbot, mainwin, window)
+
+    assert 'Plain text' in log
+    assert 'Retrieving cover: http://example.invalid/cover.jpg' in log
+    assert [('INFO', 'Plain text'),
+            ('INFO', 'Retrieving cover: http://example.invalid/cover.jpg')] == [
+        line for line in listed() if line[1] in ('Plain text', 'Retrieving cover: http://example.invalid/cover.jpg')]
 
 
 def test_retrieval_error_while_retrieving_is_logged(mainwin, make_audio, tmp_path, qtbot, user):

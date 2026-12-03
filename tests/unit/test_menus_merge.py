@@ -69,6 +69,8 @@ RELEASED = {
          'shortcuts': '64d8fa5b2af95fd0344e845e90160925d56d95270bd96afd95a664d17f952cc2'},
     35: {'menus': '38eb5327fcd94125c0a15b7508bafe010f1d1e68ae9c0bcb379f28fe6c03ae55',
          'shortcuts': '21131eb81e3cca5d7c44225580cb95ce99770064b5a6cbe9781fac0e212ea9ac'},
+    36: {'menus': '29e01ac6df07b79dd5f30acd315ecd7fc684ce0981085d1e4f4440efb4b9e535',
+         'shortcuts': '232436dcc9bca96298dc2e9ee2d6479797ea8824caccff7f5f078106cb86aa72'},
 }
 
 # Synthetic hand edits, applied to a menus file of either version.
@@ -428,6 +430,25 @@ def test_version_34_file_edited_by_hand_is_merged(clean_profile):
     ls.check_file(M, 'data:./menus')
 
     assert read(M) == expected
+
+
+def test_version_35_menus_listing_logs_merge_without_it(clean_profile):
+    # menus.txt: "When a new version of puddletag changes these files, it keeps your changes:
+    # what you added, removed, moved or changed stays as you left it, and the new version's
+    # new commands go in next to the entries they followed." Version 35's menus file, which
+    # lists Logs in the Windows menu, with a synthetic hand edit.
+    M = ls.menu_path
+    mine = json.loads((DATA / 'menus-35').read_text(encoding='utf-8'))
+    assert 'Logs' in mine['menu']['&Windows']
+    put_select_all_on_the_toolbar(mine)
+    write(M, mine)
+    expected = shipped('menus')
+    put_select_all_on_the_toolbar(expected)
+
+    ls.check_file(M, 'data:./menus')
+
+    assert read(M) == expected
+    assert 'Logs' not in read(M)['menu']['&Windows']
 
 
 def test_both_files_are_merged_at_the_start(clean_profile):

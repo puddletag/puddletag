@@ -20,7 +20,7 @@ Options:
 
 def parse_dialogs():
     from puddlestuff.mainwin import (tagpanel, artwork, dirview,
-                                     filterwin, storedtags, logdialog)
+                                     filterwin, storedtags)
     import puddlestuff.masstag.dialogs as masstag
     import puddlestuff.mainwin.tagsources as tagsources
     import puddlestuff.mainwin.action_dialogs as action_dialogs
@@ -30,7 +30,7 @@ def parse_dialogs():
         return 'translate("Dialogs", "%s")' % s
 
     controls = [z.control for z in [tagpanel, artwork, dirview, filterwin,
-                                    tagsources, storedtags, logdialog, masstag]]
+                                    tagsources, storedtags, masstag]]
 
     controls.extend(action_dialogs.controls)
 

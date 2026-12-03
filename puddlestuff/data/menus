@@ -1,6 +1,6 @@
 {
   "info": {
-    "version": "35"
+    "version": "36"
   }, 
   "shortcuts": {
     "__dirpath/album/track": "Alt+Meta+1"
@@ -95,7 +95,6 @@
       "Tag Sources", 
       "Stored Tags", 
       "Music Library", 
-      "Logs", 
       "Mass Tagging", 
       "separator", 
       "Functions", 

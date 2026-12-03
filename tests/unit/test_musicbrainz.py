@@ -12,7 +12,7 @@ from xml.dom import minidom
 
 import pytest
 
-from puddlestuff import tagsources, version_string
+from puddlestuff import messages, tagsources, version_string
 from puddlestuff.tagsources import RetrievalError, musicbrainz
 
 DATA = Path(__file__).parent.parent / 'data' / 'musicbrainz'
@@ -87,7 +87,7 @@ def source(web_server, monkeypatch, clock):
 def log(monkeypatch):
     """The lines the source writes to the Tag Sources window's log."""
     lines = []
-    monkeypatch.setattr(musicbrainz, 'write_log', lines.append)
+    monkeypatch.setattr(musicbrainz, 'write_log', lambda msg, *args: lines.append(messages.translated(msg, args)))
     return lines
 
 
@@ -663,7 +663,7 @@ def test_an_album_id_that_fails_falls_back_to_the_text_search(source, web_server
     results = source.search('Abbey Road', {'The Beatles': [{'mbrainz_album_id': [ABBEY_ROAD]}]})
     assert [r.path for r in web_server.requests] == [release_path(ABBEY_ROAD), '/ws/2/release/']
     assert [info['mbrainz_album_id'] for info, tracks in results] == SEARCH_RESULTS
-    assert (f'<b>Error:</b> While retrieving Album ID {ABBEY_ROAD} '
+    assert (f'Error: While retrieving Album ID {ABBEY_ROAD} '
             f'(HTTP Error {status}: {reason})') in log
 
 

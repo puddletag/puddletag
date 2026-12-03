@@ -15,6 +15,7 @@ from ..masstag import (NO_MATCH_OPTIONS, NO_VALID_FOUND, VALID_FOUND, fields_fro
 from ..masstag.config import (PROFILEDIR, load_all_mtps, save_mtp)
 from ..puddleobjects import (create_buddy, winsettings, ListButtons, ListBox, OKCancel, PuddleConfig, PuddleThread,
                             write_atomic)
+from ..tagsources import status_obj as tagsources_status_obj
 from ..translations import translate
 
 
@@ -502,7 +503,7 @@ class MassTagWindow(QWidget):
         self._status = status
 
         status_obj.statusChanged.connect(self._appendLog)
-        status_obj.logappend.connect(self._appendLog)
+        tagsources_status_obj.logappend.connect(self._appendLog)
         self.profileCombo.currentIndexChanged.connect(self.changeProfile)
         self._startButton.clicked.connect(self.lookup)
         configure.clicked.connect(self.configure)

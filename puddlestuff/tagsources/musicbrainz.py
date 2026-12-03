@@ -6,8 +6,8 @@ import urllib.parse
 import urllib.request
 from collections import defaultdict
 from itertools import chain
-from xml.sax.saxutils import escape
 
+from PyQt6.QtCore import QT_TRANSLATE_NOOP
 from xml.dom import minidom, Node
 
 from puddlestuff.audioinfo import IMAGETYPES, get_mime, strlength
@@ -362,7 +362,7 @@ def retrieve_cover_links(album_id, extra=None):
         url = COVER_SERVER + 'release/' + album_id
     else:
         url = '%srelease/%s/%s' % (COVER_SERVER, album_id, extra)
-    write_log(translate('MusicBrainz', "Retrieving cover: {}").format(url))
+    write_log(QT_TRANSLATE_NOOP('Messages', 'Retrieving cover: %s'), url)
     try:
         data = urlopen(url)
     except RetrievalError as e:
@@ -393,12 +393,11 @@ def retrieve_covers(cover_links, size=LARGE):
         else:
             image_url = cover['image']
 
-        write_log(translate('MusicBrainz', "Retrieving image {}").format(image_url))
+        write_log(QT_TRANSLATE_NOOP('Messages', 'Retrieving image %s'), image_url)
         try:
             image_data = urlopen(image_url)
         except RetrievalError as e:
-            write_log(translate('MusicBrainz',
-                                "Error retrieving image: {}").format(str(e)))
+            write_log(QT_TRANSLATE_NOOP('Messages', 'Error retrieving image: %s'), e)
             continue
 
         ret.append({'desc': desc, 'mime': get_mime(image_data),
@@ -484,20 +483,14 @@ class MusicBrainz(object):
                 url = search_album('arid:' + artist_id, limit=100, own=True)
                 return parse_album_search(mb_urlopen(url))
             except RetrievalError as e:
-                msg = translate('MusicBrainz',
-                                "<b>Error:</b> While retrieving {}: {}"
-                                ).format(artist_id, escape(str(e)))
-                write_log(msg)
+                write_log(QT_TRANSLATE_NOOP('Messages', 'Error: While retrieving %s: %s'), artist_id, e)
                 raise
         elif s.startswith(':b'):
             r_id = s[len(':b'):].strip()
             try:
                 return [self.retrieve(r_id)]
             except RetrievalError as e:
-                msg = translate('MusicBrainz',
-                                "<b>Error:</b> While retrieving Album ID {} ({})"
-                                ).format(r_id, escape(str(e)))
-                write_log(msg)
+                write_log(QT_TRANSLATE_NOOP('Messages', 'Error: While retrieving Album ID %s (%s)'), r_id, e)
                 raise
         else:
             try:
@@ -526,23 +519,19 @@ class MusicBrainz(object):
         if not album and not artist:
             raise RetrievalError('Album or Artist required.')
 
-        write_log('Searching for %s' % album)
+        write_log(QT_TRANSLATE_NOOP('Messages', 'Searching for %s'), album)
 
         if hasattr(artists, "items"):
             album_id = find_id(chain(*list(artists.values())), "mbrainz_album_id")
             if album_id:
                 try:
-                    write_log(translate('MusicBrainz',
-                                        "Found album id {} in tracks. Retrieving").format(album_id))
+                    write_log(QT_TRANSLATE_NOOP('Messages', 'Found album id %s in tracks. Retrieving'), album_id)
                     return [self.retrieve(album_id)]
                 except RetrievalError as e:
-                    msg = translate('MusicBrainz',
-                                    "<b>Error:</b> While retrieving Album ID {} ({})"
-                                    ).format(album_id, escape(str(e)))
-                    write_log(msg)
+                    write_log(QT_TRANSLATE_NOOP('Messages', 'Error: While retrieving Album ID %s (%s)'), album_id, e)
 
         xml = mb_urlopen(search_album(album, artist, limit))
-        write_log('Retrieved search results.')
+        write_log(QT_TRANSLATE_NOOP('Messages', 'Retrieved search results.'))
         return parse_album_search(xml)
 
     def retrieve(self, albuminfo):
@@ -568,8 +557,7 @@ class MusicBrainz(object):
                 return retrieve_covers(retrieve_cover_links(album_id),
                                        self.__image_size)
         except RetrievalError as e:
-            write_log(translate('MusicBrainz',
-                                "Error retrieving image: {}").format(str(e)))
+            write_log(QT_TRANSLATE_NOOP('Messages', 'Error retrieving image: %s'), e)
             return []
 
     def applyPrefs(self, args):

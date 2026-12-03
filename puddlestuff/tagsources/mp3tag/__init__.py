@@ -4,6 +4,7 @@ import re
 import urllib.parse
 from copy import deepcopy
 
+from PyQt6.QtCore import QT_TRANSLATE_NOOP
 from pyparsing import (nums, printables, Combine, Optional,
                        QuotedString, Word, ZeroOrMore)
 
@@ -397,11 +398,11 @@ class Mp3TagSource(object):
 
         url = self._search_base.replace('%s', keywords)
 
-        write_log(translate('Mp3tag', "Retrieving search page: {}").format(url))
+        write_log(QT_TRANSLATE_NOOP('Messages', 'Retrieving search page: %s'), url)
         set_status(translate('Mp3tag', 'Retrieving search page...'))
         page = decode_page(urlopen(url))
 
-        write_log(translate('Mp3tag', 'Parsing search page.'))
+        write_log(QT_TRANSLATE_NOOP('Messages', 'Parsing search page.'))
         set_status(translate('Mp3tag', 'Parsing search page...'))
         infos = parse_search_page(self.indexformat, page, self.search_source, url)
         return [(info, []) for info in infos]
@@ -421,11 +422,11 @@ class Mp3TagSource(object):
 
         info['#url'] = url
 
-        write_log(translate('Mp3tag', "Retrieving album page: {}").format(url))
+        write_log(QT_TRANSLATE_NOOP('Messages', 'Retrieving album page: %s'), url)
         set_status(translate('Mp3tag', 'Retrieving album page...'))
         page = decode_page(urlopen(url))
 
-        write_log(translate('Mp3tag', 'Parsing album page.'))
+        write_log(QT_TRANSLATE_NOOP('Messages', 'Parsing album page.'))
         set_status(translate('Mp3tag', 'Parsing album page...'))
         new_info, tracks = parse_album_page(page, self.album_source, url)
         info.update(dict((k, v) for k, v in new_info.items() if v))
@@ -438,7 +439,7 @@ class Mp3TagSource(object):
                 info['__image'] = [image for url in cover_url
                                    for image in retrieve_cover(url)['__image']]
             except RetrievalError as e:
-                write_log(translate('Mp3tag', "Couldn't retrieve the cover: {}").format(e))
+                write_log(QT_TRANSLATE_NOOP('Messages', "Couldn't retrieve the cover: %s"), e)
         if not tracks:
             tracks = None
         return info, tracks

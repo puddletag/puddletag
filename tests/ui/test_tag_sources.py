@@ -17,7 +17,7 @@ from PyQt6.QtGui import QDesktopServices, QImage
 from PyQt6.QtWidgets import (QApplication, QCheckBox, QComboBox, QLabel, QLineEdit, QMenu, QMessageBox,
                              QPushButton, QSpinBox, QStyle, QStyleOptionViewItem, QToolButton)
 
-from puddlestuff import audioinfo, tagsources
+from puddlestuff import audioinfo, messages, tagsources
 from puddlestuff.constants import CHECKBOX, COMBO, CONFIGDIR, SPINBOX, TEXT
 from puddlestuff.mainwin.tagsources import SimpleDialog, SortOptionEditor
 from puddlestuff.puddleobjects import PuddleConfig
@@ -584,10 +584,10 @@ def test_exact_matches_keep_the_files_cover(mainwin, make_audio, tmp_path, qtbot
     assert covers(paths[0]) == [('Old', png(5))]
 
 
-# Errors and the Logs dock.
+# Errors and the lines a source writes to the log.
 
 def logs_text():
-    return the_status()['dialogs']['Logs']._text.toPlainText()
+    return '\n'.join(message.text() for message in messages.session.messages())
 
 
 def fail_to_search(user, qtbot, window, error, label):
@@ -674,15 +674,12 @@ def test_failed_retrieval_keeps_the_album_expandable(mainwin, make_audio, tmp_pa
     assert window.listbox.model().hasChildren(album_index(window, 'Alpha'))
 
 
-def test_source_messages_go_to_the_logs(mainwin, make_audio, tmp_path, qtbot, user):
-    # menus.txt: "Logs: Currently displays extra info from Tag Sources."
-    # Synthetic source and message.
+def test_source_messages_are_listed_as_information(mainwin, make_audio, tmp_path, qtbot, user, listed):
+    # The docs don't say; this is what puddletag does: what a source writes
+    # to the log is an information message. Synthetic source and message.
     window, paths = load(mainwin, make_audio, tmp_path, qtbot, user)
-    user.click_menu('Logs')
-    logs = the_status()['dialogs']['Logs']
-    qtbot.waitUntil(logs.isVisible)
     search(user, qtbot, window)
-    qtbot.waitUntil(lambda: 'Synthetic search: Alpha' in logs._text.toPlainText())
+    qtbot.waitUntil(lambda: ('INFO', 'Synthetic search: Alpha') in listed())
 
 
 def test_album_with_brackets_is_searched_again_without_them(mainwin, make_audio, tmp_path, qtbot, user, monkeypatch):
@@ -1930,7 +1927,7 @@ def test_acoustid_offers_submit_and_no_text_search(acoustid_listed, mainwin, mak
     assert configure_button(window).isVisible()
 
 
-def test_acoustid_finds_a_file_with_no_metadata(acoustid_listed, mainwin, make_audio, tmp_path, qtbot, user):
+def test_acoustid_finds_a_file_with_no_metadata(acoustid_listed, mainwin, make_audio, tmp_path, qtbot, user, listed):
     # tagsources.txt: "This allows you to find information for tracks that
     # have no metadata!" One synthetic MP3 without tags.
     acoustid_listed.add(LOOKUP, acoustid_reply(), content_type='application/json')
@@ -1954,6 +1951,7 @@ def test_acoustid_finds_a_file_with_no_metadata(acoustid_listed, mainwin, make_a
     assert written['mbrainz_album_id'] == [ABBEY_ROAD]
     assert written['acoustid_id'] == ['11111111-2222-4333-8444-555555555555']
     assert user.table.model().taginfo[0]['title'] == ['Come Together']
+    assert ('INFO', 'Retrieving MB album data: The Beatles - Abbey Road') in listed()
     assert 'Retrieving MB album data:' in logs_text()
 
 

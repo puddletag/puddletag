@@ -7,6 +7,8 @@ import urllib.parse
 from copy import deepcopy
 from io import StringIO
 
+from PyQt6.QtCore import QT_TRANSLATE_NOOP
+
 from puddlestuff.audioinfo import DATA, isempty
 from puddlestuff.constants import CHECKBOX, COMBO, TEXT
 from puddlestuff.tagsources import (
@@ -205,21 +207,18 @@ def retrieve_album(info, image=LARGEIMAGE, rls_type=None):
     if isinstance(info, int):
         r_id = str(info)
         info = {}
-        write_log(
-            translate('Discogs', "Retrieving using Release ID: {}").format(r_id))
+        write_log(QT_TRANSLATE_NOOP('Messages', 'Retrieving using Release ID: %s'), r_id)
         rls_type = 'release'
     elif isinstance(info, str):
         r_id = info
         info = {}
-        write_log(
-            translate('Discogs', "Retrieving using Release ID: {}").format(r_id))
+        write_log(QT_TRANSLATE_NOOP('Messages', 'Retrieving using Release ID: %s'), r_id)
         rls_type = 'release'
     else:
         if rls_type is None and '#release_type' in info:
             rls_type = info['#release_type']
         r_id = info['#r_id']
-        write_log(
-            translate('Discogs', "Retrieving album {}").format(info['album']))
+        write_log(QT_TRANSLATE_NOOP('Messages', 'Retrieving album %s'), info['album'])
 
     site_url = SITE_MASTER_URL if rls_type == MASTER else SITE_RELEASE_URL
     site_url += r_id
@@ -240,13 +239,11 @@ def retrieve_album(info, image=LARGEIMAGE, rls_type=None):
             address = (large or small) if image == LARGEIMAGE else (small or large)
             if not address:
                 continue
-            write_log(
-                translate('Discogs', "Retrieving cover: {}").format(address))
+            write_log(QT_TRANSLATE_NOOP('Messages', 'Retrieving cover: %s'), address)
             try:
                 data.append({DATA: urlopen(address)})
             except RetrievalError as e:
-                write_log(translate(
-                    'Discogs', 'Error retrieving image:') + str(e))
+                write_log(QT_TRANSLATE_NOOP('Messages', 'Error retrieving image: %s'), e)
         if data:
             info.update({'__image': data})
 
@@ -314,17 +311,14 @@ class Discogs(object):
     def search(self, album, artists):
 
         if hasattr(artists, 'values'):
-            write_log(
-                translate("Discogs", 'Checking tracks for Discogs Album ID.'))
+            write_log(QT_TRANSLATE_NOOP('Messages', 'Checking tracks for Discogs Album ID.'))
             tracks = []
             [tracks.extend(z) for z in artists.values()]
             album_id = find_id(tracks, R_ID) or find_id(tracks, 'discogs_r_id')
             if not album_id:
-                write_log(
-                    translate("Discogs", 'No Discogs ID found in tracks.'))
+                write_log(QT_TRANSLATE_NOOP('Messages', 'No Discogs ID found in tracks.'))
             else:
-                write_log(
-                    translate('Discogs', "Found Discogs ID: {}").format(album_id))
+                write_log(QT_TRANSLATE_NOOP('Messages', 'Found Discogs ID: %s'), album_id)
                 return [self.retrieve(album_id)]
 
         return []

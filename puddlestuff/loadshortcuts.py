@@ -16,7 +16,7 @@ from .constants import CONFIGDIR
 from .puddleobjects import PuddleConfig, get_icon, open_resourcefile, write_atomic
 from .translations import translate
 
-__version__ = 35
+__version__ = 36
 
 files = [open_resourcefile(filename)
          for filename in ['data:./caseconversion.action', 'data:./standard.action']]

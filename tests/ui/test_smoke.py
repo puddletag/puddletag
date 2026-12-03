@@ -9,7 +9,7 @@ pytestmark = pytest.mark.ui
 
 def test_mainwin_builds_with_all_docks(mainwin):
     from puddlestuff.puddletag import status
-    docks = {'Actions', 'Artwork', 'Filesystem', 'Filter', 'Functions', 'Logs',
+    docks = {'Actions', 'Artwork', 'Filesystem', 'Filter', 'Functions',
              'Mass Tagging', 'Stored Tags', 'Tag Panel', 'Tag Sources'}
     assert docks <= set(status['dialogs'])
 

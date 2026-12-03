@@ -224,7 +224,6 @@ def dont_execute():
     translate("Dialogs", "Filter")
     translate("Dialogs", "Tag Sources")
     translate("Dialogs", "Stored Tags")
-    translate("Dialogs", "Logs")
     translate("Dialogs", "Mass Tagging")
     translate("Dialogs", "Functions")
     translate("Dialogs", "Actions")

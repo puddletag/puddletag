@@ -1,21 +1,19 @@
 """The Windows menu and the main window's layout, used as menus.txt
 describes them: each tool window shown and hidden from the Windows menu,
-the layout kept from one session to the next, the Logs window, Lock
-Layout's key, and the window fitting the screen. Synthetic files, keys and
-log lines.
+the layout kept from one session to the next, Lock Layout's key, and the
+window fitting the screen. Synthetic files and keys.
 """
 import os
 
 import pytest
 from PyQt6.QtCore import QEvent, QPoint, QPointF, Qt
 from PyQt6.QtGui import QMouseEvent, QWheelEvent
-from PyQt6.QtWidgets import QApplication, QDockWidget, QMenu, QPushButton, QWidget
+from PyQt6.QtWidgets import QApplication, QDockWidget, QMenu, QWidget
 
 from puddlestuff import audioinfo
 from puddlestuff.constants import CONFIGDIR
 from puddlestuff.mainwin.tagpanel import FrameCombo, savesettings
 from puddlestuff.puddleobjects import PuddleConfig
-from puddlestuff.tagsources import write_log
 
 pytestmark = pytest.mark.ui
 
@@ -69,7 +67,6 @@ DOCK_DOCS = {
     'Artwork': 'menus.txt: "Artwork: Shows the Artwork window with which you can edit album art."',
     'Filesystem': 'menus.txt: "Filesystem: Displays the filesystem window which lists directories."',
     'Functions': 'menus.txt: "Functions: Shows the Functions dialog as a tool window."',
-    'Logs': 'menus.txt: "Logs: Shows/Hides the Logs dialog."',
     'Mass Tagging': 'menus.txt: "Mass Tagging: See the Masstagging Tutorial for more info."',
     'Stored Tags': 'menus.txt: "Stored Tags: The Stored Tags dialog displays the Tags of the '
                    'currently selected files as stored on disk."',
@@ -85,13 +82,13 @@ def windows_menu(mainwin):
 
 def test_windows_menu_lists_the_tool_windows(mainwin):
     # menus.txt's Windows headings are Filter (F3), Tag Panel, Artwork,
-    # Filesystem, Tag Sources, Stored Tags, Logs, Mass Tagging, Functions
-    # and Actions. The test checks the menu's own names and order.
+    # Filesystem, Tag Sources, Stored Tags, Mass Tagging, Functions and
+    # Actions. The test checks the menu's own names and order.
     menu = windows_menu(mainwin)
     entries = [a for a in menu.actions() if not a.isSeparator()]
     assert [(a.text(), a.shortcut().toString()) for a in entries] == [
         ('Filter', 'F3'), ('Tag Panel', ''), ('Artwork', ''), ('Filesystem', ''),
-        ('Tag Sources', ''), ('Stored Tags', ''), ('Logs', ''), ('Mass Tagging', ''),
+        ('Tag Sources', ''), ('Stored Tags', ''), ('Mass Tagging', ''),
         ('Functions', ''), ('Actions', '')]
     assert all(a.isCheckable() for a in entries)
 
@@ -119,13 +116,13 @@ def test_windows_menu_shows_and_hides_the_dock(mainwin, user, qtbot, name):
 
 
 def test_showing_a_dock_keeps_the_others(mainwin, user, qtbot):
-    # The docs don't say; this is what puddletag does: showing the Logs
-    # leaves the other windows shown, and the Logs on the right.
-    toggle(user, 'Logs')
-    logs = docks(mainwin)['Logs']
-    qtbot.waitUntil(logs.isVisible)
-    assert shown(mainwin) == ['Filesystem', 'Filter', 'Logs', 'Tag Panel']
-    assert mainwin.dockWidgetArea(logs) == Qt.DockWidgetArea.RightDockWidgetArea
+    # The docs don't say; this is what puddletag does: showing the Stored
+    # Tags leaves the other windows shown, and the Stored Tags on the left.
+    toggle(user, 'Stored Tags')
+    stored = docks(mainwin)['Stored Tags']
+    qtbot.waitUntil(stored.isVisible)
+    assert shown(mainwin) == ['Filesystem', 'Filter', 'Stored Tags', 'Tag Panel']
+    assert mainwin.dockWidgetArea(stored) == Qt.DockWidgetArea.LeftDockWidgetArea
 
 
 # The layout after a restart
@@ -145,14 +142,14 @@ def test_hidden_and_shown_docks_stay_so_after_a_restart(mainwin, user, qtbot, re
     # and the layout is saved from the previous session."
     toggle(user, 'Filesystem')
     qtbot.waitUntil(lambda: not docks(mainwin)['Filesystem'].isVisible())
-    toggle(user, 'Logs')
-    qtbot.waitUntil(docks(mainwin)['Logs'].isVisible)
+    toggle(user, 'Stored Tags')
+    qtbot.waitUntil(docks(mainwin)['Stored Tags'].isVisible)
 
     win = restart()
     user2 = type(user)(qtbot, win)
-    assert shown(win) == ['Filter', 'Logs', 'Tag Panel']
+    assert shown(win) == ['Filter', 'Stored Tags', 'Tag Panel']
     assert not user2.action('Filesystem').isChecked()
-    assert user2.action('Logs').isChecked()
+    assert user2.action('Stored Tags').isChecked()
 
 
 def test_floated_dock_stays_floating_after_a_restart(mainwin, user, qtbot, restart):
@@ -188,67 +185,21 @@ def test_double_click_docks_a_floating_window_again(mainwin, user, qtbot):
 def test_hidden_dock_shown_after_a_restart_returns_to_its_area(mainwin, user, qtbot, restart):
     # The docs don't say; this is what puddletag does (#768: "if you
     # close/hide the Logs window ... and then show it again, it will appear
-    # where it was before"). news.txt: "Not everything moves around when
-    # resizing puddletag anymore and the layout is saved from the previous
-    # session."
-    toggle(user, 'Logs')
-    qtbot.waitUntil(docks(mainwin)['Logs'].isVisible)
-    toggle(user, 'Logs')
-    qtbot.waitUntil(lambda: not docks(mainwin)['Logs'].isVisible())
+    # where it was before", here with the Stored Tags window). news.txt:
+    # "Not everything moves around when resizing puddletag anymore and the
+    # layout is saved from the previous session."
+    toggle(user, 'Stored Tags')
+    qtbot.waitUntil(docks(mainwin)['Stored Tags'].isVisible)
+    toggle(user, 'Stored Tags')
+    qtbot.waitUntil(lambda: not docks(mainwin)['Stored Tags'].isVisible())
 
     win = restart()
     user2 = type(user)(qtbot, win)
     user2.activate()
-    user2.click_menu('Logs')
-    logs = docks(win)['Logs']
-    qtbot.waitUntil(logs.isVisible)
-    assert win.dockWidgetArea(logs) == Qt.DockWidgetArea.RightDockWidgetArea
-
-
-# The Logs window
-
-
-def show_logs(mainwin, user, qtbot):
-    """Windows > Logs; returns the dock and its text box."""
-    toggle(user, 'Logs')
-    dock = docks(mainwin)['Logs']
-    qtbot.waitUntil(dock.isVisible)
-    return dock, dock.widget()._text
-
-
-def log_button(dock, text):
-    [button] = [b for b in dock.widget().findChildren(QPushButton) if b.text() == text]
-    return button
-
-
-def test_log_line_shows_in_the_logs_window(mainwin, user, qtbot):
-    # menus.txt: "Logs: Shows/Hides the Logs dialog. Currently shows debugging
-    # information for Tag Sources." The lines are synthetic, sent through the
-    # call tag sources make.
-    dock, logs = show_logs(mainwin, user, qtbot)
-    write_log('Synthetic line one')
-    write_log('Synthetic line two')
-    qtbot.waitUntil(lambda: logs.toPlainText() == 'Synthetic line one\nSynthetic line two')
-
-
-def test_clear_empties_the_logs(mainwin, user, qtbot):
-    # The docs don't say; this is what puddletag does.
-    dock, logs = show_logs(mainwin, user, qtbot)
-    write_log('Synthetic line one')
-    qtbot.waitUntil(lambda: logs.toPlainText() == 'Synthetic line one')
-    user.click(log_button(dock, '&Clear'))
-    assert logs.toPlainText() == ''
-
-
-def test_copy_puts_the_logs_on_the_clipboard(mainwin, user, qtbot):
-    # The docs don't say; this is what puddletag does.
-    dock, logs = show_logs(mainwin, user, qtbot)
-    write_log('Synthetic line one')
-    write_log('Synthetic line two')
-    qtbot.waitUntil(lambda: logs.toPlainText() == 'Synthetic line one\nSynthetic line two')
-    user.click(log_button(dock, '&Copy'))
-    assert QApplication.clipboard().text() == 'Synthetic line one\nSynthetic line two'
-    assert logs.toPlainText() == 'Synthetic line one\nSynthetic line two'
+    user2.click_menu('Stored Tags')
+    stored = docks(win)['Stored Tags']
+    qtbot.waitUntil(stored.isVisible)
+    assert win.dockWidgetArea(stored) == Qt.DockWidgetArea.LeftDockWidgetArea
 
 
 # Lock Layout

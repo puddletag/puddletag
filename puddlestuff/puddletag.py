@@ -66,8 +66,7 @@ def create_tool_windows(parent):
     cparser.filename = ls.menu_path
     widgets = (mainwin.tagpanel, mainwin.artwork,
                mainwin.dirview, mainwin.patterncombo, mainwin.filterwin,
-               mainwin.tagsources, mainwin.storedtags, mainwin.logdialog,
-               dialogs)
+               mainwin.tagsources, mainwin.storedtags, dialogs)
 
     controls = [z.control for z in widgets]
     controls.extend(mainwin.action_dialogs.controls)

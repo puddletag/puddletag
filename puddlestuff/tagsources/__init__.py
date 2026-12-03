@@ -9,6 +9,7 @@ from importlib import import_module
 from PyQt6.QtCore import QT_TRANSLATE_NOOP, QObject, pyqtSignal
 
 from .. import version_string
+from ..messages import translated
 from ..util import translate
 
 
@@ -93,7 +94,7 @@ def parse_searchstring(text):
 
 
 def retrieve_cover(url):
-    write_log(translate('Tag Sources', "Retrieving cover: {}").format(url))
+    write_log(QT_TRANSLATE_NOOP('Messages', 'Retrieving cover: %s'), url)
     cover = urlopen(url)
     return {'__image': [{'data': cover}]}
 
@@ -139,8 +140,11 @@ def urlopen(url, mask=True, code=False, headers=None):
     return (data, page.code) if code else data
 
 
-def write_log(text):
-    status_obj.logappend.emit(text)
+def write_log(msg, *args):
+    """Lists msg % args as an INFO message and sends its translation to the
+    Mass Tagging window's log. A plugin may pass one translated str."""
+    logging.info(msg, *args)
+    status_obj.logappend.emit(translated(msg, args))
 
 
 def builtin_sources(names=('acoust_id', 'discogs', 'freedb', 'musicbrainz')):

@@ -18,7 +18,7 @@ import acoustid
 import mutagen.id3
 import pytest
 
-from puddlestuff import audioinfo, tagsources
+from puddlestuff import audioinfo, messages, tagsources
 from puddlestuff.tagsources import RetrievalError, SubmissionError, musicbrainz
 
 DATA = Path(__file__).parent.parent / 'data'
@@ -123,7 +123,7 @@ def source(acoust_id, acoustid_service):
 def log(acoust_id, monkeypatch):
     """The lines the source writes to the Tag Sources window's log."""
     lines = []
-    monkeypatch.setattr(acoust_id, 'write_log', lines.append)
+    monkeypatch.setattr(acoust_id, 'write_log', lambda msg, *args: lines.append(messages.translated(msg, args)))
     return lines
 
 

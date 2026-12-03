@@ -558,7 +558,7 @@ def tag_source_search(ts, group, files):
         changed, audio = apply_regexps(audio)
         if changed:
             audio['album'] = audio['album'].strip()
-            write_log(translate("Tag Sources", "Retrying search with {}").format(audio['album']))
+            write_log(QT_TRANSLATE_NOOP('Messages', 'Retrying search with %s'), audio['album'])
             ret.extend(ts.search(audio['album'], group[primary]))
 
     return ret, files
@@ -571,7 +571,6 @@ class MainWin(QWidget):
     setpreview = pyqtSignal(object, name='setpreview')
     clearpreview = pyqtSignal(name='clearpreview')
     enable_preview_mode = pyqtSignal(name='enable_preview_mode')
-    logappend = pyqtSignal(str, name='logappend')
     disable_preview_mode = pyqtSignal(name='disable_preview_mode')
 
     def __init__(self, status, parent=None):
@@ -584,7 +583,7 @@ class MainWin(QWidget):
 
         self.receives = []
         self.emits = ['writepreview', 'setpreview', 'clearpreview',
-                      'enable_preview_mode', 'logappend', 'disable_preview_mode']
+                      'enable_preview_mode', 'disable_preview_mode']
 
         self.fieldMapping = audioinfo.mapping
 
@@ -731,7 +730,6 @@ class MainWin(QWidget):
         self.setLayout(vbox)
 
         connect(status_obj, 'statusChanged', self.label.setText)
-        connect(status_obj, 'logappend', self.logappend)
 
         self.changeSource(0)
 

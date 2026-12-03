@@ -147,7 +147,6 @@ LAYOUT_2_5_0 = {
     'Filesystem': (Area.BottomDockWidgetArea, True, []),
     'Filter': (Area.BottomDockWidgetArea, True, []),
     'Functions': (Area.RightDockWidgetArea, False, []),
-    'Logs': (Area.RightDockWidgetArea, False, []),
     'Mass Tagging': (Area.RightDockWidgetArea, True, []),
     'Stored Tags': (Area.LeftDockWidgetArea, False, []),
     'Tag Panel': (Area.LeftDockWidgetArea, True, []),
