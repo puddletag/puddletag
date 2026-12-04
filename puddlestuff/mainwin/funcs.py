@@ -41,7 +41,8 @@ def applyaction(files=None, funcs=None):
     if isinstance(funcs[0], findfunc.Macro):
         steps.record(f'Ran action: {funcs[0].name}')
     else:
-        steps.record('Ran functions: ' + ', '.join(f.function.__name__ for f in funcs))
+        steps.record('Ran functions: ' + ', '.join(
+            f.func_name if isinstance(f, findfunc.UnknownFunction) else f.function.__name__ for f in funcs))
     state = {'__total_files': str(len(files))}
     state['__files'] = files
 

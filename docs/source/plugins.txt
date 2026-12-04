@@ -33,7 +33,7 @@ Plugins will be imported using **modulename**, as such only valid in Python modu
 + **puddletag_version**: The version of puddletag this plugin was created with. May be used for backward compatibility if the plugin interface changes.
 + **description**: Add a short synopsis of what your plugin does.
 
-Your plugin will not be loaded unless all this information is present. A plugin that can't be loaded is left out, and the reason is listed in **Messages** (Help menu). A plugin whose `init` function fails stays loaded, and the error is listed in **Messages** (Help menu). A tag source of a plugin that can't be started is left out too, and the reason is shown in the **Tag Sources** window and listed in **Messages**. To use a plugin, tick it on the Plugins page of Edit->Preferences, then restart puddletag.
+Your plugin will not be loaded unless all this information is present. A plugin that can't be loaded is left out, and the reason is listed in **Messages** (Help menu). A plugin whose `init` function fails stays loaded, and the error is listed in **Messages** (Help menu). A tag source of a plugin that can't be started is left out too, and the reason is shown in the **Tag Sources** window and listed in **Messages**. To use a plugin, tick it on the Plugins page of Edit->Preferences, then restart puddletag. A step of an action that uses a function of a plugin that is off or didn't load is kept: running the action skips it, and **Messages** names the plugin.
 
 .. _bundled_plugins:
 

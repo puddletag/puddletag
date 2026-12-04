@@ -204,6 +204,8 @@ Actions
 ^^^^^^^
 Opens the actions dialog, with which you can edit actions. Briefly described in :ref:`Tutorial 2 <actions_tut>`.
 
+An action can hold a step whose function puddletag doesn't have: a function of a plugin that is off or didn't load, or one saved by a newer version of puddletag. Edit Action lists such a step as **Unknown function:** and the function's name, and a step puddletag can't read, one changed by hand say, as **Unreadable step:**. puddletag keeps both as the action's file holds them when you edit, rename or duplicate the action; you can move or remove them, but not edit them. Running the action skips them and says so in **Messages** (Help menu): which step, and why, such as the plugin to tick on the Plugins page of Edit->Preferences. Once the plugin is back, the step runs again.
+
 Go to parent folder
 ^^^^^^^^^^^^^^^^^^^
 Opens the filesystem dock (if not already opened) and navigates to the folder which contains the selected file. This function is similar to the "Scroll to source" function found on some IDEs.

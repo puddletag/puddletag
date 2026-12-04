@@ -635,6 +635,14 @@ class CreateAction(QDialog):
             [button.setEnabled(False) for button in self.buttonlist.widgets[1:]]
         else:
             [button.setEnabled(True) for button in self.buttonlist.widgets[1:]]
+            if self.isUnknown(val):
+                self.buttonlist.editButton.setEnabled(False)
+                self.buttonlist.duplicateButton.setEnabled(False)
+
+    def isUnknown(self, row):
+        """Whether the step in this row is one puddletag can't run, which it
+        keeps but doesn't edit."""
+        return 0 <= row < len(self.functions) and isinstance(self.functions[row], findfunc.UnknownFunction)
 
     def enableOK(self):
         if self.listbox.count() > 0:
@@ -661,6 +669,8 @@ class CreateAction(QDialog):
         self.win.valschanged.connect(self.addBuddy)
 
     def edit(self):
+        if self.isUnknown(self.listbox.currentRow()):
+            return
         self.win = CreateFunction(self.functions[self.listbox.currentRow()],
                                   parent=self, example=self.example)
         self.win.allowSelected = False
@@ -685,6 +695,8 @@ class CreateAction(QDialog):
         self.donewithmyshit.emit(self.functions)
 
     def duplicate(self):
+        if self.isUnknown(self.listbox.currentRow()):
+            return
         self.win = CreateFunction(self.functions[self.listbox.currentRow()],
                                   parent=self, example=self.example)
         self.win.allowSelected = False

@@ -593,7 +593,6 @@ def action_file(path, name, *sections):
     return data
 
 
-@pytest.mark.xfail(strict=True, reason="loading an action drops a step whose function puddletag doesn't know")
 @pytest.mark.parametrize('module, expected', [
     ('nosuch.module', ['Unknown function: nosuch', 'Unknown function: titleCase']),
     ('puddlestuff.functions', ['Unknown function: nosuch', 'Convert Case: title: UPPER CASE']),
@@ -608,7 +607,6 @@ def test_action_file_with_an_unknown_function(tmp_path, module, expected):
     assert [func.description() for func in funcs] == expected
 
 
-@pytest.mark.xfail(strict=True, reason="saving an action drops a step whose function puddletag doesn't know")
 @pytest.mark.parametrize('sections', [(UPPER_TITLE, PLUGIN_STEP, NEWER_STEP), (UPPER_TITLE, None)],
                          ids=['unknown', 'not a step'])
 def test_saving_keeps_the_steps_puddletag_doesnt_know(tmp_path, sections):
@@ -628,8 +626,6 @@ def test_unknown_step_is_skipped_when_the_action_runs(tmp_path):
     assert values(changes) == {'title': ['A B']}
 
 
-@pytest.mark.xfail(strict=True,
-                   reason="a step whose saved arguments aren't a list stops puddletag from reading the actions")
 def test_step_puddletag_cant_read_is_kept(tmp_path):
     # menus.txt, Actions: "a step puddletag can't read, one changed by hand
     # say, as **Unreadable step:**. puddletag keeps both as the action's
@@ -644,7 +640,6 @@ def test_step_puddletag_cant_read_is_kept(tmp_path):
     assert json.loads(path.read_text()) == written
 
 
-@pytest.mark.xfail(strict=True, reason="saving an action drops the settings puddletag doesn't write")
 def test_saving_keeps_what_puddletag_doesnt_write(tmp_path):
     # Docs silent; the decision: a newer puddletag's settings in a step, in
     # info or in a section of their own stay as the file holds them.

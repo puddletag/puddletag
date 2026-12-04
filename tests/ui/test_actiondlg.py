@@ -1050,15 +1050,16 @@ def test_edit_action_lists_the_steps(loaded, user, qtbot):
 
 
 def test_action_with_an_unknown_function(loaded, user, qtbot):
-    # Synthetic action: the docs are silent on a step naming a function that
-    # doesn't exist; the decision: the step is skipped, the rest loads and runs.
+    # Synthetic action: menus.txt, Actions: "Edit Action lists such a step as
+    # **Unknown function:** and the function's name ... Running the action
+    # skips them."
     table, paths = loaded
     write_action('mixed.action', 'Mixed up', [('nosuch', ['title'], ['x']),
                                               ('titleCase', ['title'], ['UPPER CASE', '., !'])])
     window = open_actions(user, qtbot)
     assert names(window.listbox) == ['Case Conversion', 'Mixed up', 'Standard']
     editor = edit_action(user, qtbot, window, 1)
-    assert names(editor.listbox) == ['Convert Case: title: UPPER CASE']
+    assert names(editor.listbox) == ['Unknown function: nosuch', 'Convert Case: title: UPPER CASE']
     user.click(editor.okcancel.cancelButton)
     qtbot.waitUntil(lambda: not editor.isVisible())
     user.activate(window)
@@ -1401,7 +1402,6 @@ def skipped_steps(listed):
     return [(m.text(), m.details()) for m in listed.messages(logging.WARNING) if m.text().startswith('Action ')]
 
 
-@pytest.mark.xfail(strict=True, reason="saving an action drops a step whose function puddletag doesn't know")
 @pytest.mark.parametrize('how', ['duplicate', 'editor ok', 'rename'])
 def test_unknown_step_kept_when_the_action_is_saved(how, no_plugin_functions, loaded, user, qtbot, dialogs):
     # menus.txt, Actions: "puddletag keeps both as the action's file holds
@@ -1433,7 +1433,6 @@ def test_unknown_step_kept_when_the_action_is_saved(how, no_plugin_functions, lo
     close_window(user, qtbot, window)
 
 
-@pytest.mark.xfail(strict=True, reason="Edit Action doesn't list a step whose function puddletag doesn't know")
 def test_unknown_step_listed_in_edit_action(no_plugin_functions, loaded, user, qtbot):
     # menus.txt, Actions: "Edit Action lists such a step as **Unknown
     # function:** and the function's name ... you can move or remove them,
@@ -1459,7 +1458,6 @@ def test_unknown_step_listed_in_edit_action(no_plugin_functions, loaded, user, q
     close_window(user, qtbot, window)
 
 
-@pytest.mark.xfail(strict=True, reason="Edit Action doesn't list a step whose function puddletag doesn't know")
 @pytest.mark.parametrize('button, expected', [('moveupButton', [PLUGIN_STEP, UPPER_TITLE]),
                                               ('removeButton', [UPPER_TITLE])], ids=['move up', 'remove'])
 def test_unknown_step_moved_or_removed(button, expected, no_plugin_functions, loaded, user, qtbot):
@@ -1477,7 +1475,6 @@ def test_unknown_step_moved_or_removed(button, expected, no_plugin_functions, lo
     close_window(user, qtbot, window)
 
 
-@pytest.mark.xfail(strict=True, reason="a step whose saved arguments aren't a list stops puddletag from starting")
 def test_puddletag_starts_with_a_step_it_cant_read(mainwin, user, qtbot, restart):
     # menus.txt, Actions: "a step puddletag can't read, one changed by hand
     # say, as **Unreadable step:**. puddletag keeps both as the action's file
@@ -1496,7 +1493,6 @@ def test_puddletag_starts_with_a_step_it_cant_read(mainwin, user, qtbot, restart
     assert saved('tidy.action') == original
 
 
-@pytest.mark.xfail(strict=True, reason="saving an action drops a step of a plugin that is off")
 def test_kept_step_runs_once_its_plugin_is_on(example_plugin, loaded, user, qtbot, restart, tmp_path):
     # plugins.txt: "To use a plugin, tick it on the Plugins page of
     # Edit->Preferences, then restart puddletag." menus.txt, Actions:

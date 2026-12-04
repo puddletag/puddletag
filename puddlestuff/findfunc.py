@@ -2,7 +2,7 @@
 import math
 import os
 import re
-from collections import defaultdict
+import traceback
 from copy import deepcopy
 from decimal import Decimal
 from functools import partial
@@ -163,13 +163,10 @@ def filenametotag(pattern, filename, checkext=False, split_dirs=True):
 
 
 def load_macro_info(filename):
-    modules = defaultdict(lambda: defaultdict(lambda: {}))
+    known = {}
     for function in functions.values():
-        if isinstance(function, PluginFunction):
-            f = function.function
-            modules[f.__module__][f.__name__] = function
-        else:
-            modules[function.__module__][function.__name__] = function
+        wrapped = function.function if isinstance(function, PluginFunction) else function
+        known[(wrapped.__module__, wrapped.__name__)] = function
     cparser = PuddleConfig(filename)
     funcs = []
     name = cparser.get('info', 'name', '')
@@ -177,37 +174,49 @@ def load_macro_info(filename):
     key_type = lambda text: int(text) if text.isdigit() else text.lower()
     get_func_index = lambda key: [ key_type(c) for c in re.split('([0-9]+)', key) ]
 
+    position = 0
     for section in sorted(cparser.sections(), key=get_func_index):
         if section.startswith('Func'):
+            position += 1
             get = partial(cparser.get, section)
             func_name = get(FUNC_NAME, '')
             fields = get(FIELDS, [])
             func_module = get(FUNC_MODULE, '')
             arguments = get(ARGS, [])
-            try:
-                func = Function(modules[func_module][func_name], fields)
-            except IndexError:
-                continue
-            except AttributeError:
-                continue
-            newargs = []
-            for i, (control, arg) in enumerate(zip(func.controls, arguments)):
-                if control == CHECKBOX:
-                    if arg == False or arg == 'False':
-                        newargs.append(False)
-                    else:
-                        newargs.append(True)
-                elif control == SPINBOX:
-                    try:
-                        newargs.append(int(arg))
-                    except (TypeError, ValueError):
-                        newargs.append(int(func._getControls(index=0)[i][2]))
-                else:
-                    newargs.append(arg)
-            if func.controls:
-                func.args = newargs
+            if (not isinstance(func_module, str) or not isinstance(func_name, str)
+                    or (func_module, func_name) not in known):
+                func = UnknownFunction(cparser.data[section])
             else:
-                func.args = arguments
+                try:
+                    func = Function(known[(func_module, func_name)], fields)
+                    newargs = []
+                    for i, (control, arg) in enumerate(zip(func.controls, arguments)):
+                        if control == CHECKBOX:
+                            if arg == False or arg == 'False':
+                                newargs.append(False)
+                            else:
+                                newargs.append(True)
+                        elif control == SPINBOX:
+                            try:
+                                newargs.append(int(arg))
+                            except (TypeError, ValueError):
+                                newargs.append(int(func._getControls(index=0)[i][2]))
+                        else:
+                            newargs.append(arg)
+                    if func.controls:
+                        func.args = newargs
+                    else:
+                        func.args = arguments
+                    func.section = deepcopy(cparser.data[section])
+                except Exception as e:
+                    func = UnknownFunction(cparser.data[section],
+                                           (traceback.format_exception_only(e)[-1].strip(),
+                                            traceback.format_exc()))
+            if isinstance(func, UnknownFunction):
+                func.action = name
+                func.filename = filename
+                func.position = position
+                func.section_name = section
             funcs.append(func)
     return [funcs, name]
 
@@ -594,6 +603,8 @@ def apply_actions(actions, audio, state=None, ovr_fields=None):
 
     changed = set()
     for func in actions:
+        if isinstance(func, UnknownFunction):
+            continue
         if ovr_fields is None:
             fields = parse_field_list(func.tag, audio)
         else:
@@ -645,11 +656,25 @@ def apply_macros(macros, audio, state, fields=None):
 def save_macro(filename, name, funcs):
     """Saves the action in one write, replacing what the file held."""
     cparser = PuddleConfig(filename)
-    cparser.data.clear()
-    cparser.data['info'] = {'name': name}
+    # What a newer puddletag wrote beyond these keys stays as the file holds it.
+    for section in [section for section in cparser.data if section.startswith('Func')]:
+        del cparser.data[section]
+    if not isinstance(cparser.data.get('info'), dict):
+        cparser.data['info'] = {}
+    cparser.data['info']['name'] = name
     for i, func in enumerate(funcs):
-        cparser.data['Func%d' % i] = {FIELDS: func.tag, FUNC_NAME: func.function.__name__,
-                                      FUNC_MODULE: func.function.__module__, ARGS: func.args}
+        section_name = 'Func%d' % i
+        if isinstance(func, UnknownFunction):
+            cparser.data[section_name] = deepcopy(func.section)
+            func.action = name
+            func.filename = filename
+            func.position = i + 1
+            func.section_name = section_name
+            continue
+        section = deepcopy(func.section) if isinstance(func.section, dict) else {}
+        section.update({FIELDS: func.tag, FUNC_NAME: func.function.__name__,
+                        FUNC_MODULE: func.function.__module__, ARGS: func.args})
+        cparser.data[section_name] = section
     cparser.save(report=False)
 
 
@@ -789,6 +814,9 @@ class Function:
         else:
             self.tag = ''
         self.args = None
+        # The section the step was read from, when load_macro_info made it:
+        # save_macro keeps the keys it doesn't write.
+        self.section = None
 
         self.controls = self._getControls()
 
@@ -875,6 +903,37 @@ class Function:
     def setTag(self, tag):
         self.tag = tag
         self.fields = tag
+
+
+class UnknownFunction:
+    """A step of an action that puddletag can't run, kept as its file
+    holds it: a function puddletag doesn't have (a plugin's that is off
+    or didn't load, or a newer puddletag's), or a step it can't read
+    (error). save_macro writes it back unchanged; apply_actions skips
+    it."""
+
+    def __init__(self, section, error=None):
+        self.section = deepcopy(section)
+        values = section if isinstance(section, dict) else {}
+        self.func_name = values.get(FUNC_NAME) if isinstance(values.get(FUNC_NAME), str) else ''
+        self.module = values.get(FUNC_MODULE) if isinstance(values.get(FUNC_MODULE), str) else ''
+        self.tag = values.get(FIELDS, [])
+        self.args = values.get(ARGS, [])
+        # The exception in one line and its traceback, when reading the step raised.
+        self.error = error
+        # Where the step is: set by load_macro_info, kept current by save_macro.
+        self.action = ''
+        self.filename = ''
+        self.position = 0
+        self.section_name = ''
+
+    def description(self):
+        if self.error:
+            return translate('Actions', 'Unreadable step: {}').format(self.func_name)
+        return translate('Actions', 'Unknown function: {}').format(self.func_name)
+
+    def runFunction(self, *args, **kwargs):
+        return None
 
 
 class Macro(object):
