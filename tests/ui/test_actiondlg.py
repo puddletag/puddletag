@@ -1521,3 +1521,113 @@ def test_kept_step_runs_once_its_plugin_is_on(example_plugin, loaded, user, qtbo
     expected = [dict(upper(i), genre=[f'artist {i}_live']) for i in (1, 2)]
     assert in_files(paths) == expected
     assert in_table(win._table) == expected
+
+
+def skipped_once(loaded, user, qtbot, listed, *sections, quick=False):
+    """Runs the synthetic action Tidy, whose second step puddletag skips,
+    from the Actions window (or Quick Actions) on the two files, and
+    returns the one warning that Messages lists: (text, details)."""
+    table, paths = loaded
+    write_steps('tidy.action', 'Tidy', *sections)
+    if quick:
+        user.click_menu('&QuickActions')
+        window = opened(qtbot, ActionWindow)
+        user.activate(window)
+    else:
+        window = open_actions(user, qtbot)
+    run_checked(user, qtbot, window, 'Tidy')
+    written(qtbot, user, paths[1], 'title', ['TITLE 2'])
+    [(text, details)] = skipped_steps(listed)
+    assert details.startswith(f"{action_path('tidy.action')}, Func1:\n")
+    qtbot.waitUntil(lambda: in_table(table) == [upper(1), upper(2)])
+    assert in_files(paths) == [upper(1), upper(2)]
+    return text, details
+
+
+# menus.txt, Actions: "Running the action skips them and says so in
+# **Messages** (Help menu): which step, and why, such as the plugin to tick
+# on the Plugins page of Edit->Preferences." The texts themselves are
+# docs-silent; the actions and files are synthetic.
+@pytest.mark.xfail(strict=True, reason="running an action doesn't say which step it skipped")
+@pytest.mark.parametrize('module', ['nosuch.module', 'puddlestuff.functions'])
+def test_running_an_action_says_which_step_it_skipped(module, loaded, user, qtbot, listed):
+    text, details = skipped_once(loaded, user, qtbot, listed, UPPER_TITLE, dict(NEWER_STEP, module=module))
+    assert text == ('Action Tidy skipped step 2, nosuch: puddletag has no such function. '
+                    'The action may come from a newer version of puddletag.')
+    assert f'"module": "{module}"' in details
+    assert 'Traceback' not in details
+    assert [m.levelname for m in listed.messages(logging.WARNING)] == ['WARNING']
+
+
+@pytest.mark.xfail(strict=True, reason="running an action doesn't say which step it skipped")
+def test_skipped_step_of_a_plugin_that_is_off(example_plugin, loaded, user, qtbot, listed):
+    # Also plugins.txt: "To use a plugin, tick it on the Plugins page of
+    # Edit->Preferences, then restart puddletag."
+    text, details = skipped_once(loaded, user, qtbot, listed, UPPER_TITLE, PLUGIN_STEP)
+    assert text == ('Action Tidy skipped step 2, append_text: its plugin, Example Functions, is off. '
+                    'Tick it on the Plugins page of Edit->Preferences, then restart puddletag.')
+    assert 'Traceback' not in details
+
+
+@pytest.mark.xfail(strict=True, reason="running an action doesn't say which step it skipped")
+def test_skipped_step_of_a_plugin_that_didnt_load(broken_plugin, loaded, user, qtbot, listed):
+    # Also plugins.txt: "A plugin that can't be loaded is left out, and the
+    # reason is listed in **Messages** (Help menu)."
+    step = {'arguments': [], 'fields': ['genre'], 'func_name': 'tidy_up',
+            'module': 'puddlestuff.plugins.brokenfuncs'}
+    text, details = skipped_once(loaded, user, qtbot, listed, UPPER_TITLE, step)
+    assert text == "Action Tidy skipped step 2, tidy_up: its plugin, Broken Functions, didn't load when puddletag started."
+    assert 'RuntimeError: synthetic import failure' in details
+
+
+@pytest.mark.xfail(strict=True, reason="running an action doesn't say which step it skipped")
+def test_skipped_step_of_a_plugin_that_isnt_installed(no_plugin_functions, loaded, user, qtbot, listed):
+    text, details = skipped_once(loaded, user, qtbot, listed, UPPER_TITLE, PLUGIN_STEP)
+    assert text == ("Action Tidy skipped step 2, append_text: it needs the plugin in the folder functionplugin, "
+                    f"which isn't installed. Put that folder in {PLUGINDIR}, tick the plugin on the Plugins page "
+                    "of Edit->Preferences, then restart puddletag.")
+    assert 'Traceback' not in details
+
+
+@pytest.mark.xfail(strict=True, reason="running an action doesn't say which step it skipped")
+def test_skipped_step_its_plugin_doesnt_have(example_plugin_on, loaded, user, qtbot, listed):
+    step = {'arguments': ['x'], 'fields': ['genre'], 'func_name': 'nosuch',
+            'module': 'puddlestuff.plugins.functionplugin'}
+    text, details = skipped_once(loaded, user, qtbot, listed, UPPER_TITLE, step)
+    assert text == 'Action Tidy skipped step 2, nosuch: its plugin, Example Functions, has no such function.'
+    assert 'Traceback' not in details
+
+
+@pytest.mark.xfail(strict=True, reason="running an action doesn't say which step it skipped")
+def test_skipped_step_puddletag_cant_read(loaded, user, qtbot, listed):
+    text, details = skipped_once(loaded, user, qtbot, listed, UPPER_TITLE, UNREADABLE_STEP)
+    assert text == ("Action Tidy skipped step 2, titleCase: puddletag couldn't read the step "
+                    "(TypeError: 'int' object is not iterable).")
+    assert 'Traceback (most recent call last)' in details
+    assert "TypeError: 'int' object is not iterable" in details
+
+
+@pytest.mark.xfail(strict=True, reason="running an action doesn't say which step it skipped")
+def test_quick_action_says_which_step_it_skipped(loaded, user, qtbot, listed):
+    # Also menus.txt, Quick Actions: "all the functions in an action is
+    # applied to the selected cells".
+    text, details = skipped_once(loaded, user, qtbot, listed, UPPER_TITLE, NEWER_STEP, quick=True)
+    assert text == ('Action Tidy skipped step 2, nosuch: puddletag has no such function. '
+                    'The action may come from a newer version of puddletag.')
+
+
+def test_apply_with_no_file_selected_says_nothing(mainwin, user, qtbot, restart, listed):
+    # Docs silent; the decision: nothing ran, so nothing was skipped.
+    # Synthetic action.
+    write_steps('tidy.action', 'Tidy', UPPER_TITLE, NEWER_STEP)
+    win = restart()
+    user = type(user)(qtbot, win)
+    user.click_menu('Actions')
+    [dock] = win.findChildren(ActionDialog)
+    qtbot.waitUntil(dock.isVisible)
+    check(user, dock, 'Tidy')
+    from PyQt6.QtWidgets import QPushButton
+    [apply] = [b for b in dock.findChildren(QPushButton) if b.text() == 'Appl&y']
+    user.click(apply)
+    qtbot.wait(200)
+    assert skipped_steps(listed) == []

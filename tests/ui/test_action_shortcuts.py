@@ -1425,10 +1425,11 @@ def write_tidy():
         json.dump(data, f)
 
 
-def test_shortcut_runs_an_action_with_an_unknown_step(mainwin, loaded, user, qtbot, monkeypatch):
+@pytest.mark.xfail(strict=True, reason="running an action doesn't say which step it skipped")
+def test_shortcut_runs_an_action_with_an_unknown_step(mainwin, loaded, user, qtbot, monkeypatch, listed):
     # "I recommend you assign shortcuts to your favourite actions like
     # Ctrl+1" (tut3.txt:100). menus.txt, Actions: "Running the action skips
-    # them". Synthetic action.
+    # them and says so in **Messages** (Help menu)". Synthetic action.
     table, paths = loaded
     write_tidy()
     window = open_actions(user, qtbot)
@@ -1440,3 +1441,6 @@ def test_shortcut_runs_an_action_with_an_unknown_step(mainwin, loaded, user, qtb
     written(qtbot, paths[0], mixed(1))
     assert in_files(paths) == [mixed(1), tags(2)]
     assert in_table(table) == [mixed(1), tags(2)]
+    [warning] = listed.messages(logging.WARNING)
+    assert warning.text() == ('Action Tidy skipped step 2, nosuch: puddletag has no such function. '
+                              'The action may come from a newer version of puddletag.')
