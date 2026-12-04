@@ -183,8 +183,8 @@ def test_absent_without_fpcalc(tmp_path):
 def test_preferences_offer_the_minimum_score_and_the_key(acoust_id):
     # The docs don't say; this is what puddletag does.
     from puddlestuff.constants import SPINBOX, TEXT
-    assert acoust_id.AcoustID().preferences == [['Minimum Score', SPINBOX, [0, 100, 80]],
-                                                ['AcoustID Key', TEXT, '']]
+    assert acoust_id.AcoustID().preferences == [['Minimum Score', SPINBOX, [0, 100, 80], 'Minimum Score'],
+                                                ['AcoustID Key', TEXT, '', 'AcoustID Key']]
 
 
 def test_minimum_score_is_a_percentage(acoust_id):

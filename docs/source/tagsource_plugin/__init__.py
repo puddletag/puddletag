@@ -64,7 +64,7 @@ class ExampleSource:
 
         # preferences is a list of lists defining the controls of the
         # Tag Source's config dialog (Configure, in the Tag Sources
-        # window). Each holds three items:
+        # window). Each holds three items, and an optional fourth:
         # 1. Some descriptive text that's shown in a label.
         # 2. The control type: TEXT, COMBO, CHECKBOX or SPINBOX, for a
         #    QLineEdit, QComboBox, QCheckBox or QSpinBox.
@@ -75,6 +75,12 @@ class ExampleSource:
         #    CHECKBOX: True (ticked) or False.
         #    SPINBOX: the minimum, the maximum and the default, eg.
         #    [0, 100, 80].
+        # 4. Optional: the name its value is saved under in
+        #    ~/.config/puddletag/tagsources.conf; without one, the text
+        #    of 1. is used. Give one when that text is translated
+        #    (translate()), so the value stays when puddletag's language
+        #    changes. A value saved under the text of 1. before is still
+        #    read.
         # Leave preferences out for a source with nothing to configure:
         # the Configure button is then hidden.
         self.preferences = [

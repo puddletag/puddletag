@@ -437,8 +437,7 @@ def tagsource_keys():
     """Synthetic keys in tagsources.conf, as the Discogs and AcoustID
     settings hold them; the file is removed afterwards."""
     config = PuddleConfig(TAGSOURCE_CONFIG)
-    config.set('Discogs', 'API Key (your Discogs personal access token; stored as plain text)',
-               'SynthDiscogsToken42')
+    config.set('Discogs.com', 'API Key', 'SynthDiscogsToken42')
     config.set('AcoustID', 'AcoustID Key', 'SynthAcoustKey7')
     yield
     os.remove(TAGSOURCE_CONFIG)

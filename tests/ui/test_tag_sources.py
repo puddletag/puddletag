@@ -898,7 +898,7 @@ def test_musicbrainz_cover_sizes_keep_their_translation(qtbot):
     assert translator.load('translations:puddletag_de.qm')
     QApplication.installTranslator(translator)
     try:
-        [label, kind, (sizes, default)] = MusicBrainz().preferences[1]
+        [label, kind, (sizes, default), name] = MusicBrainz().preferences[1]
     finally:
         QApplication.removeTranslator(translator)
     assert sizes == ['klein', 'groß', 'Ursprüngliche Größe']
@@ -2412,12 +2412,6 @@ def test_saved_score_that_is_not_a_number_shows_the_default(unreadable_score, mo
 
 # Preferences across languages.
 
-SAVED_UNDER_ITS_LABEL = pytest.mark.xfail(
-    strict=True, reason="A tag source's preferences are saved under their translated labels")
-SAVED_UNDER_A_NAME = pytest.mark.xfail(
-    strict=True, reason="A preference can't name what its value is saved under")
-
-
 def install_translation(code):
     """puddletag's own translation for that language, installed as the
     launcher installs the chosen one."""
@@ -2505,7 +2499,6 @@ def musicbrainz_saved_in_english(clean_profile):
     config.set('MusicBrainz', 'Retrieve Cover', False)
 
 
-@SAVED_UNDER_ITS_LABEL
 def test_preferences_saved_in_german_show_after_switching_to_english(german, mainwin, qtbot, user, restart):
     # preferences.txt, Language: "Choose the language puddletag is shown in
     # ... The change takes effect the next time you start puddletag."; tut4.txt:
@@ -2543,7 +2536,6 @@ def test_preferences_saved_in_german_show_after_switching_to_english(german, mai
     assert shown == ('Retrieve Cover', False, 'Small', 'All (can take a while)')
 
 
-@SAVED_UNDER_ITS_LABEL
 def test_preferences_saved_in_english_show_in_a_new_translation(musicbrainz_saved_in_english, italian, mainwin,
                                                                 qtbot, user):
     # preferences.txt, Language: "<Autodetect> uses your system's language";
@@ -2561,7 +2553,6 @@ def test_preferences_saved_in_english_show_in_a_new_translation(musicbrainz_save
     assert shown == ('Recupera Copertina', False, 0, 1)
 
 
-@SAVED_UNDER_A_NAME
 def test_preference_with_a_name_of_its_own_is_saved_under_it(named_source, mainwin, qtbot, user):
     # The example plugin, item 4: "the name its value is saved under in
     # ~/.config/puddletag/tagsources.conf; without one, the text of 1. is
@@ -2581,7 +2572,6 @@ def test_preference_with_a_name_of_its_own_is_saved_under_it(named_source, mainw
     assert saved_section('Named') == {'genre': 'Jazz', 'year': False}
 
 
-@SAVED_UNDER_A_NAME
 def test_preference_with_a_name_reads_the_value_saved_under_its_label(named_saved_under_labels, named_source,
                                                                       mainwin, qtbot, user):
     # The example plugin, item 4: "A value saved under the text of 1. before
@@ -2599,7 +2589,6 @@ def test_preference_with_a_name_reads_the_value_saved_under_its_label(named_save
     assert shown == ('Blues', False)
 
 
-@SAVED_UNDER_ITS_LABEL
 def test_discogs_api_key_is_saved_as_api_key(mainwin, qtbot, user, monkeypatch):
     # tagsources.txt: "paste it into the tag source's **API Key** preference:
     # puddletag sends it with each request to Discogs' API. It is stored as

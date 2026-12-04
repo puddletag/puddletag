@@ -319,13 +319,14 @@ class Discogs(object):
         self.covertype = LARGEIMAGE
 
         self.preferences = [
-            [translate('Discogs', 'Retrieve Cover'), CHECKBOX, True],
+            [translate('Discogs', 'Retrieve Cover'), CHECKBOX, True, 'Retrieve Cover'],
             [translate("Discogs", 'Cover size to retrieve'), COMBO,
              [[translate("Discogs", 'Small'),
-               translate("Discogs", 'Large')], 1]],
-            [translate("Discogs", 'Field to use for discogs_id'), TEXT, R_ID],
+               translate("Discogs", 'Large')], 1], 'Cover size to retrieve'],
+            [translate("Discogs", 'Field to use for discogs_id'), TEXT, R_ID,
+             'Field to use for discogs_id'],
             [translate("Discogs", 'API Key (your Discogs personal access token; '
-                                  'stored as plain text)'), TEXT, ''],
+                                  'stored as plain text)'), TEXT, '', 'API Key'],
         ]
 
     def keyword_search(self, text):

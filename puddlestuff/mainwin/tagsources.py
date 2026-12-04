@@ -194,6 +194,8 @@ class SimpleDialog(QDialog):
                 Must be a list of strings for COMBO as these will form the
                     items selectable by the combo box.
                 Can be either True or False for CheckBox.
+        A list may hold a 4th item, the name its value is saved under in
+        tagsources.conf; the dialog ignores it.
 
         A dialog will be created with vertical layout. Like so:
             <label>
@@ -214,7 +216,7 @@ class SimpleDialog(QDialog):
         self._controls = []
         winsettings(title, self)
         self.setWindowTitle(translate("Tag Sources", "Configure: {}").format(title))
-        for desc, ctype, default in controls:
+        for desc, ctype, default, *_ in controls:
             if ctype == TEXT:
                 control = QLineEdit(default)
                 vbox.addLayout(create_buddy(desc, control))
@@ -526,8 +528,18 @@ class SettingsDialog(QWidget):
         self._sortoptions.setCurrentIndex(index)
 
 
+def saved_name(option):
+    """The name a tag source preference's value is saved under in
+    tagsources.conf: its fourth item, or else its label."""
+    return option[3] if len(option) > 3 else option[0]
+
+
 def load_source_prefs(name, preferences):
     cparser = PuddleConfig(TAGSOURCE_CONFIG)
+    # data is a defaultdict: indexing it would add the section.
+    section = cparser.data.get(name)
+    if not isinstance(section, dict):
+        section = {}
     ret = []
     for option in preferences:
         if option[1] == COMBO:
@@ -536,7 +548,12 @@ def load_source_prefs(name, preferences):
             default = option[2][2]
         else:
             default = option[2]
-        ret.append(cparser.get(name, option[0], default))
+        key = saved_name(option)
+        # A value saved under the label as shown, before the preference
+        # had a name, is still read.
+        if key not in section and option[0] in section:
+            key = option[0]
+        ret.append(cparser.get(name, key, default))
     return ret
 
 
@@ -740,7 +757,7 @@ class MainWin(QWidget):
         cparser = PuddleConfig(TAGSOURCE_CONFIG)
         name = self.curSource.name
         for section, value in zip(self.curSource.preferences, prefs):
-            cparser.set(name, section[0], value)
+            cparser.set(name, saved_name(section), value)
 
     def __changeFields(self, fields):
         self.listbox.tagsToWrite = fields

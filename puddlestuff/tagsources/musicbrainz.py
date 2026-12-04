@@ -466,14 +466,15 @@ class MusicBrainz(object):
         self.__get_images = True
 
         self.preferences = [
-            [translate('MusicBrainz', 'Retrieve Cover'), CHECKBOX, True],
+            [translate('MusicBrainz', 'Retrieve Cover'), CHECKBOX, True, 'Retrieve Cover'],
             [translate('MusicBrainz', 'Cover size to retrieve:'), COMBO,
              [[translate('MusicBrainz', 'Small'),
                translate('MusicBrainz', 'Large'),
-               translate('MusicBrainz', 'Original Size')], 2]],
+               translate('MusicBrainz', 'Original Size')], 2], 'Cover size to retrieve:'],
             [translate('MusicBrainz', 'Amount of images to retrieve:'), COMBO,
              [[translate('MusicBrainz', 'Just the front cover'),
-               translate('MusicBrainz', 'All (can take a while)')], 0]],
+               translate('MusicBrainz', 'All (can take a while)')], 0],
+             'Amount of images to retrieve:'],
         ]
 
     def keyword_search(self, s):

@@ -265,8 +265,8 @@ class AcoustID(object):
         object.__init__(self)
         self.min_score = 0.80
         self.preferences = [
-            [translate("AcoustID", 'Minimum Score'), SPINBOX, [0, 100, 80]],
-            [translate("AcoustID", "AcoustID Key"), TEXT, ""]
+            [translate("AcoustID", 'Minimum Score'), SPINBOX, [0, 100, 80], 'Minimum Score'],
+            [translate("AcoustID", "AcoustID Key"), TEXT, "", 'AcoustID Key']
         ]
         self.__user_key = ""
 
