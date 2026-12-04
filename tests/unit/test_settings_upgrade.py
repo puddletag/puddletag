@@ -9,9 +9,12 @@ import os
 import re
 import subprocess
 import sys
+from copy import deepcopy
 from pathlib import Path
 
 import pytest
+from PyQt6.QtCore import QTranslator
+from PyQt6.QtWidgets import QApplication
 
 from puddlestuff import constants, puddleobjects, settings_upgrade
 
@@ -388,3 +391,199 @@ def test_check_boxes_already_true_or_false_are_left_alone(clean_profile):
     assert on_disk(path)['playlist']['extinfo'] is False
     assert on_disk(path)['info'] == {'version': 1}
     assert not (Path(constants.CONFIGDIR) / 'puddletag.conf.bak').exists()
+
+
+# tagsources.conf.
+
+NOT_CONVERTED = pytest.mark.xfail(strict=True, reason="tagsources.conf isn't converted")
+
+# What the Tag Sources window saved while puddletag was shown in German
+# (synthetic values), and the English names each is copied to.
+SAVED_IN_GERMAN = {
+    'AcoustID': {'AcoustID Schlüssel': 'synthetic-key', 'Minimale Punktzahl': 55},
+    'Discogs.com': {'Covergröße': 0, 'Empfange Cover': False,
+                    'zu benutzendes Feld für Discogs-id': 'my_id'},  # codespell:ignore feld
+    'MusicBrainz': {'Anzahl der zu holenden Bilder:': 1, 'Größe des zu holenden Covers:': 0,
+                    'Hole das Cover': False},
+}
+NAMED = {
+    'AcoustID': {'AcoustID Key': 'synthetic-key', 'Minimum Score': 55},
+    'Discogs.com': {'Cover size to retrieve': 0, 'Field to use for discogs_id': 'my_id',
+                    'Retrieve Cover': False},
+    'MusicBrainz': {'Amount of images to retrieve:': 1, 'Cover size to retrieve:': 0,
+                    'Retrieve Cover': False},
+}
+
+
+@pytest.fixture
+def german(qapp):
+    """puddletag started in German: its translation installed, as the
+    launcher installs it before the conversion runs."""
+    translator = QTranslator()
+    assert translator.load('translations:puddletag_de.qm')
+    QApplication.installTranslator(translator)
+    yield
+    QApplication.removeTranslator(translator)
+
+
+def converted(settings):
+    """settings after the conversion of tagsources.conf."""
+    settings_upgrade.tag_source_preferences_by_name(settings)
+    return settings
+
+
+def merged(*dicts):
+    """The sections of each of dicts, their entries joined."""
+    result = {}
+    for one in dicts:
+        for section, values in one.items():
+            result.setdefault(section, {}).update(values)
+    return result
+
+
+@NOT_CONVERTED
+def test_tag_source_preferences_saved_in_german_get_their_names(german):
+    # menus.txt: "When a new version of puddletag keeps a setting in
+    # ``puddletag.conf`` differently, its first start converts what you
+    # saved, once, keeps your file as it was as ``puddletag.conf.bak`` and
+    # says so in **Messages**." and "``tagsources.conf``, where the Tag
+    # Sources window keeps its settings, is converted the same way, its old
+    # version kept as ``tagsources.conf.bak``." The docs are silent on how
+    # a value saved in German is found again: it is copied to its English
+    # name and the German entry stays, as the maintainer decided.
+    assert converted(deepcopy(SAVED_IN_GERMAN)) == merged(SAVED_IN_GERMAN, NAMED)
+
+
+@NOT_CONVERTED
+def test_entry_in_the_language_puddletag_starts_in_wins(german):
+    # menus.txt: "``tagsources.conf``, where the Tag Sources window keeps
+    # its settings, is converted the same way, its old version kept as
+    # ``tagsources.conf.bak``." The docs are silent on which entry wins
+    # when a value is saved under the German and the English label; the
+    # maintainer's decision: the one in the language puddletag starts in.
+    # Synthetic values.
+    settings = {'MusicBrainz': {'Cover size to retrieve:': 2, 'Größe des zu holenden Covers:': 0,
+                                'Hole das Cover': False, 'Retrieve Cover': True}}
+    assert converted(settings) == {'MusicBrainz': {
+        'Cover size to retrieve:': 0, 'Größe des zu holenden Covers:': 0,
+        'Hole das Cover': False, 'Retrieve Cover': False}}
+
+
+@NOT_CONVERTED
+def test_entries_in_another_language_are_found(qapp):
+    # menus.txt: "``tagsources.conf``, where the Tag Sources window keeps
+    # its settings, is converted the same way, its old version kept as
+    # ``tagsources.conf.bak``." The docs are silent on a profile last used
+    # in another language: puddletag, started in English, finds the
+    # values saved in German, as the maintainer decided. Synthetic values.
+    assert converted(deepcopy(SAVED_IN_GERMAN)) == merged(SAVED_IN_GERMAN, NAMED)
+
+
+@NOT_CONVERTED
+@pytest.mark.parametrize('section, label, name', [
+    pytest.param('Discogs.com', 'Hämta omslag', 'Retrieve Cover', id='sv-discogs-cover'),
+    pytest.param('Discogs.com', 'Omslagsstorlek att hämta', 'Cover size to retrieve',
+                 id='sv-discogs-size'),
+    pytest.param('Discogs.com', 'Tamaho da capa para obter', 'Cover size to retrieve',
+                 id='pt_BR-discogs-size'),
+    pytest.param('Discogs.com', 'Tamaño de la carátura a recuperar', 'Cover size to retrieve',
+                 id='es-discogs-size'),
+    pytest.param('MusicBrainz', 'Antal omslag att hämta:', 'Amount of images to retrieve:',
+                 id='sv-musicbrainz-amount'),
+    pytest.param('MusicBrainz', 'Hämtar omslag', 'Retrieve Cover', id='sv-musicbrainz-cover'),
+    pytest.param('MusicBrainz', 'Omslagsstorlek att hämta:', 'Cover size to retrieve:',
+                 id='sv-musicbrainz-size'),
+    pytest.param('MusicBrainz', 'Tamaño de la carátura a recuperar:', 'Cover size to retrieve:',
+                 id='es-musicbrainz-size'),
+])
+def test_labels_an_older_translation_gave_are_found(qapp, section, label, name):
+    # menus.txt: "``tagsources.conf``, where the Tag Sources window keeps
+    # its settings, is converted the same way, its old version kept as
+    # ``tagsources.conf.bak``." The docs are silent on a label a released
+    # translation has since dropped: the labels the Swedish, Spanish and
+    # Brazilian Portuguese translations of puddletag 2.5.0 gave (read from
+    # its .qm files) are found too, as the maintainer decided. Synthetic
+    # value.
+    assert converted({section: {label: 0}}) == {section: {label: 0, name: 0}}
+
+
+@NOT_CONVERTED
+def test_other_sections_are_left_as_they_are(german):
+    # menus.txt: "``tagsources.conf``, where the Tag Sources window keeps
+    # its settings, is converted the same way, its old version kept as
+    # ``tagsources.conf.bak``." The docs are silent on other tag sources:
+    # only the built-in ones' preferences are converted, as the maintainer
+    # decided. Synthetic values.
+    settings = {'Amazon': {'Retrieve Cover': True},
+                'Plugin Source': {'Hole das Cover': True},
+                'Synthetic Mp3tag [M]': {'Retrieve Covers': False},
+                'tagsources': {'lastsource': 'MusicBrainz'},
+                'tagsourcetags': {'MusicBrainz': ['album']}}
+    assert converted(deepcopy(settings)) == settings
+
+
+@NOT_CONVERTED
+@pytest.mark.parametrize('label', [
+    'API Key (Stored as plain-text.Leave empty to use default.)',
+    'API Schlüssel (Wird als Text abgelegt. Freilassen für Standard.)',  # codespell:ignore als
+    'API Key (Stored as plain text. Leave empty to send none.)',
+    'API Key (your Discogs personal access token; stored as plain text)',
+], ids=['2.5.0-english', '2.5.0-german', 'pre-release', 'newest'])
+def test_discogs_token_is_moved_to_api_key(qapp, label):
+    # tagsources.txt: "paste it into the tag source's **API Key**
+    # preference: puddletag sends it with each request to Discogs' API".
+    # The docs are silent on a token saved under an older label: it is
+    # carried to **API Key** and its old entry removed (no older puddletag
+    # sends it), as the maintainer decided. Synthetic token.
+    settings = {'Discogs.com': {label: 'synthetic-token', 'Retrieve Cover': False}}
+    assert converted(settings) == {'Discogs.com': {'API Key': 'synthetic-token',
+                                                   'Retrieve Cover': False}}
+
+
+@NOT_CONVERTED
+def test_newest_discogs_token_wins(qapp):
+    # tagsources.txt: "paste it into the tag source's **API Key**
+    # preference: puddletag sends it with each request to Discogs' API".
+    # The docs are silent on a token saved under two labels: the newest
+    # label's wins, as the maintainer decided. Synthetic tokens.
+    settings = {'Discogs.com': {
+        'API Key (Stored as plain text. Leave empty to send none.)': 'newer',
+        'API Key (Stored as plain-text.Leave empty to use default.)': 'older'}}
+    assert converted(settings) == {'Discogs.com': {'API Key': 'newer'}}
+
+
+@NOT_CONVERTED
+def test_english_users_file_only_gets_the_version(clean_profile, qapp):
+    # menus.txt: "its first start converts what you saved, once, keeps
+    # your file as it was as ``puddletag.conf.bak``", and
+    # "``tagsources.conf`` ... is converted the same way". As
+    # test_check_boxes_already_true_or_false_are_left_alone: a file with
+    # nothing to convert just gets the version, with no .bak, as the
+    # maintainer decided. Synthetic values.
+    path = settings_upgrade.TAGSOURCE_CONFIG
+    settings = {'MusicBrainz': {'Cover size to retrieve:': 0, 'Retrieve Cover': False},
+                'tagsources': {'lastsource': 'MusicBrainz'}}
+    write(path, settings)
+    settings_upgrade.upgrade_tag_sources()
+    assert on_disk(path) == {'info': {'version': 1}, **settings}
+    assert not (Path(constants.CONFIGDIR) / 'tagsources.conf.bak').exists()
+
+
+@NOT_CONVERTED
+def test_tag_source_steps_are_numbered_from_one_in_order():
+    # The docs are silent: a step is numbered with the version it brings
+    # the file to, as the maintainer decided.
+    steps = settings_upgrade.TAG_SOURCE_STEPS
+    assert [number for number, _ in steps] == list(range(1, len(steps) + 1))
+
+
+@pytest.mark.xfail(strict=True, reason="tagsources.conf isn't converted")
+def test_conversion_writes_the_names_the_window_reads(acoust_id, qapp):
+    # The docs are silent: the names the conversion copies the values to
+    # are the ones the Tag Sources window reads and saves them under, as
+    # the maintainer decided.
+    from puddlestuff.mainwin.tagsources import saved_name
+    from puddlestuff.tagsources import discogs, musicbrainz
+    sources = [acoust_id.AcoustID(), discogs.Discogs(), musicbrainz.MusicBrainz()]
+    assert {s.name: sorted(saved_name(o) for o in s.preferences) for s in sources} == \
+        {section: sorted(names) for section, names in settings_upgrade.TAG_SOURCE_PREFERENCES.items()}

@@ -530,3 +530,35 @@ def test_terminal_shows_what_the_window_lists(tmp_path):
     _, result = start_full(tmp_path)
     assert f'INFO: puddletag {version_string}' in result.stderr
     assert 'DEBUG' not in result.stderr
+
+
+@pytest.mark.xfail(strict=True, reason="tagsources.conf isn't converted")
+def test_tag_source_preferences_are_converted_in_the_language_puddletag_starts_in(tmp_path):
+    # menus.txt: "When a new version of puddletag keeps a setting in
+    # ``puddletag.conf`` differently, its first start converts what you
+    # saved, once, keeps your file as it was as ``puddletag.conf.bak`` and
+    # says so in **Messages**." and "``tagsources.conf``, where the Tag
+    # Sources window keeps its settings, is converted the same way, its old
+    # version kept as ``tagsources.conf.bak``." Which entry wins is the
+    # maintainer's decision: the one in the language puddletag starts in.
+    # Synthetic: German entries, and English ones from an earlier English
+    # session.
+    PuddleConfig().set('main', 'lang', 'de')
+    conf = Path(constants.CONFIGDIR) / 'tagsources.conf'
+    before = json.dumps({'MusicBrainz': {
+        'Anzahl der zu holenden Bilder:': 1, 'Cover size to retrieve:': 2,
+        'Größe des zu holenden Covers:': 0, 'Hole das Cover': False,
+        'Retrieve Cover': True}}, indent=2)
+    conf.write_text(before)
+
+    start(tmp_path)
+
+    settings = json.loads(conf.read_text())
+    assert settings['info'] == {'version': 1}
+    assert settings['MusicBrainz'] == {
+        'Amount of images to retrieve:': 1, 'Anzahl der zu holenden Bilder:': 1,
+        'Cover size to retrieve:': 0, 'Größe des zu holenden Covers:': 0,
+        'Hole das Cover': False, 'Retrieve Cover': False}
+    assert (Path(constants.CONFIGDIR) / 'tagsources.conf.bak').read_text() == before
+    # The log is English; the window's messages are German.
+    assert any(str(conf) in line and 'version 0' in line for line in session_log().splitlines())
