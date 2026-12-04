@@ -775,3 +775,41 @@ def test_example_function_is_a_scripting_function(mainwin, make_audio, tmp_path,
     user.click(function.okcancel.okButton)
 
     qtbot.waitUntil(lambda: in_file(path).get('genre') == ['Artist_live'])
+
+
+@pytest.mark.xfail(strict=True, reason="a Function's parameter named text, after tags, gets the field's value, "
+                                       "so the example's Textbox never reaches it")
+def test_example_function_appends_its_text_as_a_function(mainwin, make_audio, tmp_path, qtbot, user, restart,
+                                                         new_process):
+    # The example's comments: "Use the PluginFunction class to register your
+    # function as a Function"; its function returns tags['artist'] + text.
+    # plugins.txt: the example "contains a short tutorial on writing
+    # scripting functions and Functions that can be part of an action". The
+    # file is synthetic.
+    path = make_audio('01.mp3', tmp_path / 'music', artist='Artist', title='Song')
+    with tarfile.open(FUNCTION_EXAMPLE) as archive:
+        archive.extractall(PLUGINDIR, filter='data')
+    dialog = user.open_preferences('Plugins')
+    click_check_box(user, dialog.stack.currentWidget(), 'Example Functions')
+    user.close_preferences(dialog)
+    new = start_again(restart, new_process)
+    user = type(user)(qtbot, new)
+    new.openDir(str(tmp_path / 'music'), False)
+    qtbot.waitUntil(lambda: new._table.model().rowCount() == 1)
+    user.activate()
+    user.click_cell(user.cell(0, 'title'))
+
+    user.click_menu('&Functions')
+    function = opened(qtbot, CreateFunction)
+    pick(user, qtbot, function.functions, 'Append text to artist')
+    user.activate(function)
+    widget = function.stack.currentWidget()
+    for line_edit, text in [(widget.tagcombo.lineEdit(), 'genre'),
+                            (widget.controls[0].combo.lineEdit(), '_live')]:
+        user.click(line_edit)
+        user.press(Key.Key_A, Ctrl)
+        user.type(text)
+        assert line_edit.text() == text
+    user.click(function.okcancel.okButton)
+
+    qtbot.waitUntil(lambda: in_file(path).get('genre') == ['Artist_live'])
