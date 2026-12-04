@@ -45,6 +45,8 @@ def applyaction(files=None, funcs=None):
             f.func_name if isinstance(f, findfunc.UnknownFunction) else f.function.__name__ for f in funcs))
     state = {'__total_files': str(len(files))}
     state['__files'] = files
+    if files:
+        findfunc.report_skipped(funcs)
 
     def func():
         for i, f in enumerate(files):
@@ -58,6 +60,8 @@ def applyquickaction(files, funcs):
 
     selected = status['selectedtags']
     state = {'__total_files': str(len(selected))}
+    if files:
+        findfunc.report_skipped(funcs)
     t = (qa(funcs, f, state, list(s.keys())) for f, s in zip(files, selected))
     emit('writeselected', t)
 

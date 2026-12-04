@@ -1,6 +1,7 @@
 import logging
 import os
 import sys
+import traceback
 from os.path import exists
 from importlib import import_module
 
@@ -26,6 +27,22 @@ PLUGIN_DIRS = [PLUGINDIR,
                os.path.join(os.path.dirname(__file__), 'plugins')]
 
 PROPERTIES = [NAME, AUTHOR, DESC, PT_VERSION, VERSION]
+
+FAILED, LOADED, OFF = 'failed', 'loaded', 'off'
+# What the last load_plugins did with each plugin it found, by folder:
+# (name, OFF | LOADED | FAILED, the traceback of a failure or '').
+states = {}
+
+
+def plugin_state(folder):
+    """What the last load_plugins did with the plugin in this folder, as in
+    states. A folder it didn't list (no info file, a broken one, a bundled
+    plugin's name) counts as failed; None when no such folder exists."""
+    if folder in states:
+        return states[folder]
+    if any(os.path.isdir(os.path.join(plugin_dir, folder)) for plugin_dir in PLUGIN_DIRS):
+        return folder, FAILED, ''
+    return None
 
 
 def get_plugins(plugindir):
@@ -97,17 +114,23 @@ def load_plugins(plugins=None, parent=None):
         'musiclibs':  musiclibs.extend
         }
 
+    states.clear()
     for plugin in plugins:
-        if plugin[MODULE_NAME] in to_load:
+        folder = plugin[MODULE_NAME]
+        if folder in to_load:
             try:
-                module = import_module('puddlestuff.plugins.' + plugin[MODULE_NAME])
+                module = import_module('puddlestuff.plugins.' + folder)
                 for attribute, action in plugin_actions.items():
                     if hasattr(module, attribute):
                         action(getattr(module, attribute))
                 modules.append(module)
+                states[folder] = (plugin[NAME], LOADED, '')
             except Exception as e:
+                states[folder] = (plugin[NAME], FAILED, traceback.format_exc())
                 logging.warning(QT_TRANSLATE_NOOP('Messages', 'Plugin %s not loaded: %s'), plugin[NAME], e,
                                 exc_info=True)
+        else:
+            states[folder] = (plugin[NAME], OFF, '')
 
     for d in PLUGIN_DIRS:
         del (sys.path[0])

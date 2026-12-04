@@ -344,6 +344,13 @@ announces each new release.
 - Edit Action keeps its size and maximized state after Cancel, and
   every window that remembers its size now does so after Esc too
   (#379).
+- Editing, renaming or duplicating an action no longer deletes a step
+  whose function puddletag doesn't have, such as one from a plugin that
+  is off or didn't load, or one a newer puddletag saved. Edit Action
+  lists it as "Unknown function", and running the action skips it and
+  says in Messages which step and why, such as the plugin to turn on.
+  An action with a step puddletag can't read no longer stops puddletag
+  from starting.
 - Saving no longer deletes or changes what puddletag doesn't show: ID3
   chapters (CHAP, CTOC), PRIV, GEOB and SYLT frames, a UFID that isn't
   UTF-8 and a second comment that differs only by language, MP4

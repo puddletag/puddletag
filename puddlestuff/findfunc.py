@@ -1,4 +1,6 @@
 # -*- coding: utf-8 -*-
+import json
+import logging
 import math
 import os
 import re
@@ -7,11 +9,12 @@ from copy import deepcopy
 from decimal import Decimal
 from functools import partial
 
+from PyQt6.QtCore import QT_TRANSLATE_NOOP
 from pyparsing import (CharsNotIn, Combine, DelimitedList, Literal, OneOrMore, ParserElement,
                        QuotedString, Word, alphanums)
 
 from . import audioinfo
-from .constants import CHECKBOX, SEPARATOR, SPINBOX, SYNTAX_ERROR, SYNTAX_ARG_ERROR
+from .constants import CHECKBOX, PLUGINDIR, SEPARATOR, SPINBOX, SYNTAX_ERROR, SYNTAX_ARG_ERROR
 from .funcprint import pprint
 from .puddleobjects import PuddleConfig
 from .util import PluginFunction, translate, to_list, to_string
@@ -934,6 +937,57 @@ class UnknownFunction:
 
     def runFunction(self, *args, **kwargs):
         return None
+
+
+def report_skipped(funcs):
+    """Logs one warning for each step of these actions (Macros, or the
+    Functions of a shortcut's actions) that running them skips: an
+    UnknownFunction."""
+    from . import pluginloader
+
+    steps = []
+    for func in funcs:
+        steps.extend(func.actions if isinstance(func, Macro) else [func])
+    for step in steps:
+        if not isinstance(step, UnknownFunction):
+            continue
+        args = (step.action, step.position, step.func_name)
+        details = f'{step.filename}, {step.section_name}:\n' + json.dumps(step.section, indent=2, ensure_ascii=False)
+        if step.error:
+            details += '\n' + step.error[1]
+            logging.warning(QT_TRANSLATE_NOOP(
+                'Messages', "Action %s skipped step %d, %s: puddletag couldn't read the step (%s)."),
+                *args, step.error[0], extra={'details': details})
+            continue
+        if not step.module.startswith('puddlestuff.plugins.'):
+            logging.warning(QT_TRANSLATE_NOOP(
+                'Messages', 'Action %s skipped step %d, %s: puddletag has no such function. '
+                            'The action may come from a newer version of puddletag.'),
+                *args, extra={'details': details})
+            continue
+        folder = step.module.split('.')[2]
+        state = pluginloader.plugin_state(folder)
+        if state is None:
+            logging.warning(QT_TRANSLATE_NOOP(
+                'Messages', "Action %s skipped step %d, %s: it needs the plugin in the folder %s, which isn't "
+                            "installed. Put that folder in %s, tick the plugin on the Plugins page of "
+                            "Edit->Preferences, then restart puddletag."),
+                *args, folder, PLUGINDIR, extra={'details': details})
+        elif state[1] == pluginloader.OFF:
+            logging.warning(QT_TRANSLATE_NOOP(
+                'Messages', 'Action %s skipped step %d, %s: its plugin, %s, is off. Tick it on the Plugins '
+                            'page of Edit->Preferences, then restart puddletag.'),
+                *args, state[0], extra={'details': details})
+        elif state[1] == pluginloader.FAILED:
+            if state[2]:
+                details += '\n' + state[2]
+            logging.warning(QT_TRANSLATE_NOOP(
+                'Messages', "Action %s skipped step %d, %s: its plugin, %s, didn't load when puddletag started."),
+                *args, state[0], extra={'details': details})
+        else:
+            logging.warning(QT_TRANSLATE_NOOP(
+                'Messages', 'Action %s skipped step %d, %s: its plugin, %s, has no such function.'),
+                *args, state[0], extra={'details': details})
 
 
 class Macro(object):

@@ -1548,7 +1548,6 @@ def skipped_once(loaded, user, qtbot, listed, *sections, quick=False):
 # **Messages** (Help menu): which step, and why, such as the plugin to tick
 # on the Plugins page of Edit->Preferences." The texts themselves are
 # docs-silent; the actions and files are synthetic.
-@pytest.mark.xfail(strict=True, reason="running an action doesn't say which step it skipped")
 @pytest.mark.parametrize('module', ['nosuch.module', 'puddlestuff.functions'])
 def test_running_an_action_says_which_step_it_skipped(module, loaded, user, qtbot, listed):
     text, details = skipped_once(loaded, user, qtbot, listed, UPPER_TITLE, dict(NEWER_STEP, module=module))
@@ -1559,7 +1558,6 @@ def test_running_an_action_says_which_step_it_skipped(module, loaded, user, qtbo
     assert [m.levelname for m in listed.messages(logging.WARNING)] == ['WARNING']
 
 
-@pytest.mark.xfail(strict=True, reason="running an action doesn't say which step it skipped")
 def test_skipped_step_of_a_plugin_that_is_off(example_plugin, loaded, user, qtbot, listed):
     # Also plugins.txt: "To use a plugin, tick it on the Plugins page of
     # Edit->Preferences, then restart puddletag."
@@ -1569,7 +1567,6 @@ def test_skipped_step_of_a_plugin_that_is_off(example_plugin, loaded, user, qtbo
     assert 'Traceback' not in details
 
 
-@pytest.mark.xfail(strict=True, reason="running an action doesn't say which step it skipped")
 def test_skipped_step_of_a_plugin_that_didnt_load(broken_plugin, loaded, user, qtbot, listed):
     # Also plugins.txt: "A plugin that can't be loaded is left out, and the
     # reason is listed in **Messages** (Help menu)."
@@ -1580,7 +1577,6 @@ def test_skipped_step_of_a_plugin_that_didnt_load(broken_plugin, loaded, user, q
     assert 'RuntimeError: synthetic import failure' in details
 
 
-@pytest.mark.xfail(strict=True, reason="running an action doesn't say which step it skipped")
 def test_skipped_step_of_a_plugin_that_isnt_installed(no_plugin_functions, loaded, user, qtbot, listed):
     text, details = skipped_once(loaded, user, qtbot, listed, UPPER_TITLE, PLUGIN_STEP)
     assert text == ("Action Tidy skipped step 2, append_text: it needs the plugin in the folder functionplugin, "
@@ -1589,7 +1585,6 @@ def test_skipped_step_of_a_plugin_that_isnt_installed(no_plugin_functions, loade
     assert 'Traceback' not in details
 
 
-@pytest.mark.xfail(strict=True, reason="running an action doesn't say which step it skipped")
 def test_skipped_step_its_plugin_doesnt_have(example_plugin_on, loaded, user, qtbot, listed):
     step = {'arguments': ['x'], 'fields': ['genre'], 'func_name': 'nosuch',
             'module': 'puddlestuff.plugins.functionplugin'}
@@ -1598,7 +1593,6 @@ def test_skipped_step_its_plugin_doesnt_have(example_plugin_on, loaded, user, qt
     assert 'Traceback' not in details
 
 
-@pytest.mark.xfail(strict=True, reason="running an action doesn't say which step it skipped")
 def test_skipped_step_puddletag_cant_read(loaded, user, qtbot, listed):
     text, details = skipped_once(loaded, user, qtbot, listed, UPPER_TITLE, UNREADABLE_STEP)
     assert text == ("Action Tidy skipped step 2, titleCase: puddletag couldn't read the step "
@@ -1607,7 +1601,6 @@ def test_skipped_step_puddletag_cant_read(loaded, user, qtbot, listed):
     assert "TypeError: 'int' object is not iterable" in details
 
 
-@pytest.mark.xfail(strict=True, reason="running an action doesn't say which step it skipped")
 def test_quick_action_says_which_step_it_skipped(loaded, user, qtbot, listed):
     # Also menus.txt, Quick Actions: "all the functions in an action is
     # applied to the selected cells".

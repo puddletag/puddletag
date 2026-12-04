@@ -1425,7 +1425,6 @@ def write_tidy():
         json.dump(data, f)
 
 
-@pytest.mark.xfail(strict=True, reason="running an action doesn't say which step it skipped")
 def test_shortcut_runs_an_action_with_an_unknown_step(mainwin, loaded, user, qtbot, monkeypatch, listed):
     # "I recommend you assign shortcuts to your favourite actions like
     # Ctrl+1" (tut3.txt:100). menus.txt, Actions: "Running the action skips
