@@ -777,8 +777,6 @@ def test_example_function_is_a_scripting_function(mainwin, make_audio, tmp_path,
     qtbot.waitUntil(lambda: in_file(path).get('genre') == ['Artist_live'])
 
 
-@pytest.mark.xfail(strict=True, reason="a Function's parameter named text, after tags, gets the field's value, "
-                                       "so the example's Textbox never reaches it")
 def test_example_function_appends_its_text_as_a_function(mainwin, make_audio, tmp_path, qtbot, user, restart,
                                                          new_process):
     # The example's comments: "Use the PluginFunction class to register your

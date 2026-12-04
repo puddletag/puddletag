@@ -14,9 +14,11 @@ from puddlestuff.functions import FuncError, format_value
 #the tags of a file, just name the first or last argument 'tags'.
 #Fields can be read like a normal dictionary e.g tags.get('artist', u''). 
 #Never, ever assume that a specific field is present.
-def append_text(tags, text, combo, checkbox):
+#Don't name another argument 'text': after 'tags' it gets the value of the field
+#the Function writes to, not what the user typed.
+def append_text(tags, suffix, combo, checkbox):
     try:
-        return tags['artist'] + text
+        return tags['artist'] + suffix
     except KeyError:
         raise FuncError('No artist field found')
 
