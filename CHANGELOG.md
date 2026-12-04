@@ -273,9 +273,15 @@ announces each new release.
 - Discogs works again. Since December 2026 it answers only requests
   that carry a personal access token, and 2.5.0 never sent the API Key
   preference. Make a token at https://www.discogs.com/settings/developers
-  and paste it into the Discogs.com tag source's API Key preference; a
-  key entered in 2.5.0 isn't carried over. Without a token, or with one
+  and paste it into the Discogs.com tag source's API Key preference; one
+  entered there in 2.5.0 is used. Without a token, or with one
   Discogs refuses, the Tag Sources window says what to do (#1134).
+- A tag source's preferences (its Configure button in the Tag Sources
+  window) stay when puddletag's language changes, or when a
+  translation for yours arrives or changes: they were saved under
+  their labels in the language shown. The first start of this version
+  converts `tagsources.conf` once and keeps the old one as
+  `tagsources.conf.bak`.
 - Searching and retrieving with Mp3tag scripts works again; every
   search failed, because the downloaded page reached the parser as
   bytes. Searching the selected files searches every selected album,

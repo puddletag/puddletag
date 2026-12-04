@@ -395,8 +395,6 @@ def test_check_boxes_already_true_or_false_are_left_alone(clean_profile):
 
 # tagsources.conf.
 
-NOT_CONVERTED = pytest.mark.xfail(strict=True, reason="tagsources.conf isn't converted")
-
 # What the Tag Sources window saved while puddletag was shown in German
 # (synthetic values), and the English names each is copied to.
 SAVED_IN_GERMAN = {
@@ -441,7 +439,6 @@ def merged(*dicts):
     return result
 
 
-@NOT_CONVERTED
 def test_tag_source_preferences_saved_in_german_get_their_names(german):
     # menus.txt: "When a new version of puddletag keeps a setting in
     # ``puddletag.conf`` differently, its first start converts what you
@@ -454,7 +451,6 @@ def test_tag_source_preferences_saved_in_german_get_their_names(german):
     assert converted(deepcopy(SAVED_IN_GERMAN)) == merged(SAVED_IN_GERMAN, NAMED)
 
 
-@NOT_CONVERTED
 def test_entry_in_the_language_puddletag_starts_in_wins(german):
     # menus.txt: "``tagsources.conf``, where the Tag Sources window keeps
     # its settings, is converted the same way, its old version kept as
@@ -469,7 +465,6 @@ def test_entry_in_the_language_puddletag_starts_in_wins(german):
         'Hole das Cover': False, 'Retrieve Cover': False}}
 
 
-@NOT_CONVERTED
 def test_entries_in_another_language_are_found(qapp):
     # menus.txt: "``tagsources.conf``, where the Tag Sources window keeps
     # its settings, is converted the same way, its old version kept as
@@ -479,7 +474,6 @@ def test_entries_in_another_language_are_found(qapp):
     assert converted(deepcopy(SAVED_IN_GERMAN)) == merged(SAVED_IN_GERMAN, NAMED)
 
 
-@NOT_CONVERTED
 @pytest.mark.parametrize('section, label, name', [
     pytest.param('Discogs.com', 'Hämta omslag', 'Retrieve Cover', id='sv-discogs-cover'),
     pytest.param('Discogs.com', 'Omslagsstorlek att hämta', 'Cover size to retrieve',
@@ -507,7 +501,6 @@ def test_labels_an_older_translation_gave_are_found(qapp, section, label, name):
     assert converted({section: {label: 0}}) == {section: {label: 0, name: 0}}
 
 
-@NOT_CONVERTED
 def test_other_sections_are_left_as_they_are(german):
     # menus.txt: "``tagsources.conf``, where the Tag Sources window keeps
     # its settings, is converted the same way, its old version kept as
@@ -522,7 +515,6 @@ def test_other_sections_are_left_as_they_are(german):
     assert converted(deepcopy(settings)) == settings
 
 
-@NOT_CONVERTED
 @pytest.mark.parametrize('label', [
     'API Key (Stored as plain-text.Leave empty to use default.)',
     'API Schlüssel (Wird als Text abgelegt. Freilassen für Standard.)',  # codespell:ignore als
@@ -540,7 +532,6 @@ def test_discogs_token_is_moved_to_api_key(qapp, label):
                                                    'Retrieve Cover': False}}
 
 
-@NOT_CONVERTED
 def test_newest_discogs_token_wins(qapp):
     # tagsources.txt: "paste it into the tag source's **API Key**
     # preference: puddletag sends it with each request to Discogs' API".
@@ -552,7 +543,6 @@ def test_newest_discogs_token_wins(qapp):
     assert converted(settings) == {'Discogs.com': {'API Key': 'newer'}}
 
 
-@NOT_CONVERTED
 def test_english_users_file_only_gets_the_version(clean_profile, qapp):
     # menus.txt: "its first start converts what you saved, once, keeps
     # your file as it was as ``puddletag.conf.bak``", and
@@ -569,7 +559,6 @@ def test_english_users_file_only_gets_the_version(clean_profile, qapp):
     assert not (Path(constants.CONFIGDIR) / 'tagsources.conf.bak').exists()
 
 
-@NOT_CONVERTED
 def test_tag_source_steps_are_numbered_from_one_in_order():
     # The docs are silent: a step is numbered with the version it brings
     # the file to, as the maintainer decided.
@@ -577,7 +566,6 @@ def test_tag_source_steps_are_numbered_from_one_in_order():
     assert [number for number, _ in steps] == list(range(1, len(steps) + 1))
 
 
-@pytest.mark.xfail(strict=True, reason="tagsources.conf isn't converted")
 def test_conversion_writes_the_names_the_window_reads(acoust_id, qapp):
     # The docs are silent: the names the conversion copies the values to
     # are the ones the Tag Sources window reads and saves them under, as

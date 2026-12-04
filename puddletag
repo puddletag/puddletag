@@ -67,7 +67,7 @@ def init(options, qapp):
     from puddlestuff import logger
     from puddlestuff.logger import init_logger
     from puddlestuff.puddleobjects import check_settings_folders
-    from puddlestuff.settings_upgrade import upgrade
+    from puddlestuff.settings_upgrade import upgrade, upgrade_tag_sources
 
     init_logger()
     if changeset:
@@ -84,6 +84,8 @@ def init(options, qapp):
     upgrade()
 
     load_language(qapp, options.langfile)
+    # Once the language is loaded: tagsources.conf holds labels in it.
+    upgrade_tag_sources()
 
     if options.fontsize:
         try:

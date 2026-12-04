@@ -532,7 +532,6 @@ def test_terminal_shows_what_the_window_lists(tmp_path):
     assert 'DEBUG' not in result.stderr
 
 
-@pytest.mark.xfail(strict=True, reason="tagsources.conf isn't converted")
 def test_tag_source_preferences_are_converted_in_the_language_puddletag_starts_in(tmp_path):
     # menus.txt: "When a new version of puddletag keeps a setting in
     # ``puddletag.conf`` differently, its first start converts what you

@@ -131,11 +131,13 @@ def restored_state(monkeypatch):
 
 @pytest.fixture
 def upgraded(clean_profile):
-    """The customized 2.5.0 profile with this version's settings upgrade
-    run on it, as the launcher runs it before it builds the window;
+    """The customized 2.5.0 profile with this version's settings upgrades
+    run on it, as the launcher runs them before it builds the window
+    (tagsources.conf's once the language is loaded: English here);
     returns {path: bytes} as copied. List it before mainwin."""
     copied = copy_profile('customized')
     settings_upgrade.upgrade()
+    settings_upgrade.upgrade_tag_sources()
     return copied
 
 
@@ -160,33 +162,39 @@ def test_starts_on_the_2_5_0_profile_with_notices_only(clean_profile, tmp_path):
     # saved, once, keeps your file as it was as ``puddletag.conf.bak`` and
     # says so in **Messages**." and "Your file as it was is kept beside it
     # as ``menus.bak`` or ``shortcuts.bak``, and **Messages** says what was
-    # merged".
+    # merged". And: "``tagsources.conf``, where the Tag Sources window keeps
+    # its settings, is converted the same way, its old version kept as
+    # ``tagsources.conf.bak``."
     copy_profile('customized')
     shown, stdout = start(tmp_path)
     assert shown['title'] == 'puddletag'
     assert not [level for level, text in shown['messages'] if level in ('ERROR', 'WARNING')]
     notices = [text for level, text in shown['messages'] if level == 'NOTICE']
-    assert len(notices) == 3
+    assert len(notices) == 4
     # menus.txt, Help, Messages: "The window opens by itself at the end of
     # start-up when there's a notice, a warning or an error among its
     # messages": these are notices.
     assert shown['messages_open']
     assert [text for text in notices if text.startswith(f'Upgraded {constants.CONFIG} from version 0')]
+    assert [text for text in notices
+            if text.startswith(f'Upgraded {settings_upgrade.TAGSOURCE_CONFIG} from version 0')]
     assert [text for text in notices if text.startswith(f'Merged your changes to {ls.menu_path} ')]
     assert [text for text in notices if text.startswith(f'Merged your changes to {ls.shortcut_path} ')]
     log = session_log().splitlines()
     assert [line for line in log if constants.CONFIG + '.bak' in line and 'version 0' in line]
+    assert [line for line in log if settings_upgrade.TAGSOURCE_CONFIG + '.bak' in line and 'version 0' in line]
     assert [line for line in log if ls.menu_path + '.bak' in line]
     assert [line for line in log if ls.shortcut_path + '.bak' in line]
 
 
 def test_only_the_converted_and_merged_files_change_at_start(upgraded, mainwin):
-    # menus.txt: the two quotes above; what isn't converted or merged stays
-    # as the user left it.
+    # menus.txt: the quotes above; what isn't converted or merged stays as
+    # the user left it.
     changed = sorted(path for path, data in upgraded.items() if Path(path).read_bytes() != data)
     added = sorted(str(p) for folder in (constants.CONFIGDIR, constants.SAVEDIR)
                    for p in Path(folder).rglob('*') if p.is_file() and str(p) not in upgraded)
-    assert changed == sorted([constants.CONFIG, ls.menu_path, ls.shortcut_path])
+    assert changed == sorted([constants.CONFIG, ls.menu_path, ls.shortcut_path,
+                              settings_upgrade.TAGSOURCE_CONFIG])
     assert added == sorted(path + '.bak' for path in changed)
     for path in changed:
         assert Path(path + '.bak').read_bytes() == upgraded[path]
@@ -277,12 +285,14 @@ def test_window_layout_is_kept_after_quitting(upgraded, mainwin, restart):
 def damaged_state(clean_profile):
     """The customized profile with the window's state in qt.conf
     replaced by bytes no Qt can read, as a file damaged on disk leaves
-    it. Synthetic. List it before mainwin."""
+    it, with this version's settings upgrades run on it as in upgraded.
+    Synthetic. List it before mainwin."""
     copy_profile('customized')
     qt = Path(constants.QT_CONFIG)
     qt.write_text(re.sub(r'(?m)^state=@ByteArray\(.*\)$', 'state=@ByteArray(synthetic damaged state)',
                          qt.read_text(encoding='utf-8')), encoding='utf-8')
     settings_upgrade.upgrade()
+    settings_upgrade.upgrade_tag_sources()
 
 
 def test_window_state_it_cannot_restore_keeps_the_windows_where_they_were_built(damaged_state, mainwin):
@@ -314,9 +324,10 @@ def test_window_state_it_cannot_restore_falls_back_to_the_built_in_layout(damage
 @pytest.fixture
 def first_start(clean_profile):
     """The profile 2.5.0 left after one start and quit, with this version's
-    settings upgrade run on it. List it before mainwin."""
+    settings upgrades run on it as in upgraded. List it before mainwin."""
     copy_profile('first-start')
     settings_upgrade.upgrade()
+    settings_upgrade.upgrade_tag_sources()
 
 
 def test_first_start_raises_no_warning_about_the_default_actions(first_start, mainwin, dialogs):
@@ -787,13 +798,12 @@ def test_discogs_preferences_from_2_5_0(upgraded, mainwin, user, qtbot):
     assert shown == (False, 'Small', 'synthetic_discogs_id')
 
 
-def test_discogs_api_key_of_2_5_0_is_not_used(upgraded, mainwin, user, qtbot):
-    # 2.5.0 never sent the Discogs API key it saved (3837c23: "The preference
-    # was read nowhere"), so the upgrade leaves it out, as CHANGELOG says ("A
-    # key entered in 2.5.0 isn't carried over: enter it again in the tag
-    # source's preferences."); Discogs' refusal then asks for it. The saved
-    # text stays in tagsources.conf under the old label, which this version
-    # doesn't read. Synthetic key.
+def test_discogs_api_key_of_2_5_0_is_sent(upgraded, mainwin, user, qtbot):
+    # tagsources.txt: "paste it into the tag source's **API Key**
+    # preference: puddletag sends it with each request to Discogs' API."
+    # CHANGELOG: "one entered there in 2.5.0 is used." The upgrade moves the
+    # token to the preference's name, and no copy stays under the old label.
+    # Synthetic key.
     from puddlestuff.tagsources import discogs
     window = tag_sources_window(user, qtbot)
     [configure] = [b for b in window.findChildren(QToolButton) if b.toolTip() == 'Configure']
@@ -803,8 +813,13 @@ def test_discogs_api_key_of_2_5_0_is_not_used(upgraded, mainwin, user, qtbot):
     shown = key.text()
     user.click(button(dialog, 'Cancel'))
 
-    assert shown == ''
-    assert discogs.API_KEY == ''
+    saved = json.loads(Path(constants.CONFIGDIR, 'tagsources.conf').read_text(encoding='utf-8'))
+
+    assert shown == 'synthetic-discogs-token'
+    assert discogs.API_KEY == 'synthetic-discogs-token'
+    assert saved['Discogs.com'] == {'API Key': 'synthetic-discogs-token', 'Cover size to retrieve': 0,
+                                    'Field to use for discogs_id': 'synthetic_discogs_id',
+                                    'Retrieve Cover': False}
 
 
 def test_user_agent_box_shows_the_default_puddletag_sends(upgraded, mainwin, user):
