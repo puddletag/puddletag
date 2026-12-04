@@ -13,6 +13,8 @@ announces each new release.
 
 ## [Unreleased]
 
+## [3.0.0b1] - 2026-12-04
+
 ### Added
 
 - File → Remove from List (also in the right-click menu, with no key)
@@ -2174,7 +2176,8 @@ tag-editor I've ever seen and propel puddletag into greatness.
 - Not everything moves around when resizing puddletag anymore and the
   layout is saved from the previous session.
 
-[Unreleased]: https://github.com/puddletag/puddletag/compare/2.5.0...HEAD
+[Unreleased]: https://github.com/puddletag/puddletag/compare/3.0.0b1...HEAD
+[3.0.0b1]: https://github.com/puddletag/puddletag/compare/2.5.0...3.0.0b1
 [2.5.0]: https://github.com/puddletag/puddletag/compare/2.4.0...2.5.0
 [2.4.0]: https://github.com/puddletag/puddletag/compare/2.3.0...2.4.0
 [2.3.0]: https://github.com/puddletag/puddletag/compare/2.2.0...2.3.0
