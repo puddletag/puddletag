@@ -21,7 +21,7 @@ from puddlestuff import audioinfo, messages, tagsources
 from puddlestuff.constants import CHECKBOX, COMBO, CONFIGDIR, SPINBOX, TEXT
 from puddlestuff.mainwin.tagsources import SimpleDialog, SortOptionEditor
 from puddlestuff.puddleobjects import PuddleConfig
-from puddlestuff.tagsources import CDDB, RetrievalError, SubmissionError, freedb, write_log
+from puddlestuff.tagsources import CDDB, RetrievalError, SubmissionError, discogs, freedb, write_log
 
 pytestmark = pytest.mark.ui
 
@@ -2408,3 +2408,216 @@ def test_saved_score_that_is_not_a_number_shows_the_default(unreadable_score, mo
     dialog = configure_dialog(user, qtbot, window)
 
     assert configure_values(dialog) == [True, 'Large', 'Saved key', 80]
+
+
+# Preferences across languages.
+
+SAVED_UNDER_ITS_LABEL = pytest.mark.xfail(
+    strict=True, reason="A tag source's preferences are saved under their translated labels")
+SAVED_UNDER_A_NAME = pytest.mark.xfail(
+    strict=True, reason="A preference can't name what its value is saved under")
+
+
+def install_translation(code):
+    """puddletag's own translation for that language, installed as the
+    launcher installs the chosen one."""
+    translator = QTranslator()
+    assert translator.load(f'translations:puddletag_{code}.qm')
+    QApplication.installTranslator(translator)
+    return translator
+
+
+@pytest.fixture
+def german():
+    """puddletag shown in German. A test lists it before mainwin: the
+    sources translate their labels when the window builds them."""
+    translator = install_translation('de')
+    yield translator
+    QApplication.removeTranslator(translator)
+
+
+@pytest.fixture
+def italian():
+    """puddletag shown in Italian, as german."""
+    translator = install_translation('it')
+    yield translator
+    QApplication.removeTranslator(translator)
+
+
+def open_tag_sources(user, qtbot):
+    """The Tag Sources window, opened from the Windows menu by its title
+    in the language shown, unless it's open already (after a restart the
+    layout may show it)."""
+    window = tag_sources_window()
+    if not window.isVisible():
+        user.click_menu(QApplication.translate('Dialogs', 'Tag Sources'))
+        qtbot.waitUntil(window.isVisible)
+    return window
+
+
+def saved_section(name):
+    return PuddleConfig(str(Path(CONFIGDIR) / 'tagsources.conf')).data[name]
+
+
+class Named:
+    """A tag source whose preferences give the names their values are
+    saved under, the example plugin's fourth item. applyPrefs records
+    each list of values it's given. Synthetic."""
+    group_by = ['album', 'artist']
+    name = 'Named'
+
+    def __init__(self):
+        self.applied = []
+        self.preferences = [['Genre to add', TEXT, '', 'genre'],
+                            ['Retrieve the year', CHECKBOX, True, 'year']]
+
+    def applyPrefs(self, values):
+        self.applied.append(values)
+
+    def search(self, album, artists):
+        return []
+
+
+@pytest.fixture
+def named_source(synthetic):
+    """Adds Named to the window's list, after Synthetic. A test lists it
+    before mainwin; the synthetic fixture puts the list back."""
+    tagsources.tagsources.append(Named)
+
+
+@pytest.fixture
+def named_saved_under_labels(clean_profile):
+    """tagsources.conf as puddletag saved Named's values before its
+    preferences had names: under their labels. Synthetic."""
+    config = PuddleConfig(str(Path(CONFIGDIR) / 'tagsources.conf'))
+    config.set('Named', 'Genre to add', 'Blues')
+    config.set('Named', 'Retrieve the year', False)
+
+
+@pytest.fixture
+def musicbrainz_saved_in_english(clean_profile):
+    """tagsources.conf as puddletag 2.5.0 left it for a user it showed in
+    English: MusicBrainz's preferences under their English labels.
+    Synthetic values."""
+    config = PuddleConfig(str(Path(CONFIGDIR) / 'tagsources.conf'))
+    config.set('MusicBrainz', 'Amount of images to retrieve:', 1)
+    config.set('MusicBrainz', 'Cover size to retrieve:', 0)
+    config.set('MusicBrainz', 'Retrieve Cover', False)
+
+
+@SAVED_UNDER_ITS_LABEL
+def test_preferences_saved_in_german_show_after_switching_to_english(german, mainwin, qtbot, user, restart):
+    # preferences.txt, Language: "Choose the language puddletag is shown in
+    # ... The change takes effect the next time you start puddletag."; tut4.txt:
+    # "You can configure the Tag Source's behaviour ... by clicking on the
+    # Configuration icon." The docs don't say the values stay across the
+    # change; the maintainer's decision: they do.
+    window = open_tag_sources(user, qtbot)
+    pick(user, qtbot, window.sourcelist, 'MusicBrainz')
+    user.activate()
+    dialog = configure_dialog(user, qtbot, window)
+    check, size, amount = dialog._controls
+    assert check.text() == 'Hole das Cover'
+    user.click(check, QPoint(8, check.height() // 2))
+    pick(user, qtbot, size, size.itemText(0))
+    user.activate(dialog)
+    pick(user, qtbot, amount, amount.itemText(1))
+    user.activate(dialog)
+    user.click(push_button(dialog, 'OK'))
+    qtbot.waitUntil(lambda: not dialog.isVisible())
+    saved = saved_section('MusicBrainz')
+
+    QApplication.removeTranslator(german)
+    win = restart()
+    user = type(user)(qtbot, win)
+    window = open_tag_sources(user, qtbot)
+    pick(user, qtbot, window.sourcelist, 'MusicBrainz')
+    user.activate(win)
+    dialog = configure_dialog(user, qtbot, window)
+    check, size, amount = dialog._controls
+    shown = (check.text(), check.isChecked(), size.currentText(), amount.currentText())
+    user.click(push_button(dialog, 'Cancel'))
+
+    assert saved == {'Amount of images to retrieve:': 1, 'Cover size to retrieve:': 0,
+                     'Retrieve Cover': False}
+    assert shown == ('Retrieve Cover', False, 'Small', 'All (can take a while)')
+
+
+@SAVED_UNDER_ITS_LABEL
+def test_preferences_saved_in_english_show_in_a_new_translation(musicbrainz_saved_in_english, italian, mainwin,
+                                                                qtbot, user):
+    # preferences.txt, Language: "<Autodetect> uses your system's language";
+    # 2.5.0 had no Italian translation. The docs don't say the values stay;
+    # the maintainer's decision. Synthetic values.
+    window = open_tag_sources(user, qtbot)
+    pick(user, qtbot, window.sourcelist, 'MusicBrainz')
+    user.activate()
+    dialog = configure_dialog(user, qtbot, window)
+    check, size, amount = dialog._controls
+
+    shown = (check.text(), check.isChecked(), size.currentIndex(), amount.currentIndex())
+
+    user.click(push_button(dialog, QApplication.translate('Defaults', 'Cancel')))
+    assert shown == ('Recupera Copertina', False, 0, 1)
+
+
+@SAVED_UNDER_A_NAME
+def test_preference_with_a_name_of_its_own_is_saved_under_it(named_source, mainwin, qtbot, user):
+    # The example plugin, item 4: "the name its value is saved under in
+    # ~/.config/puddletag/tagsources.conf; without one, the text of 1. is
+    # used." Synthetic source.
+    window = open_tag_sources(user, qtbot)
+    pick(user, qtbot, window.sourcelist, 'Named')
+    user.activate()
+    dialog = configure_dialog(user, qtbot, window)
+    text, check = dialog._controls
+    replace_text(user, text, 'Jazz')
+    user.click(check, QPoint(8, check.height() // 2))
+
+    user.click(push_button(dialog, 'OK'))
+    qtbot.waitUntil(lambda: not dialog.isVisible())
+
+    assert instance(Named).applied[-1] == ['Jazz', False]
+    assert saved_section('Named') == {'genre': 'Jazz', 'year': False}
+
+
+@SAVED_UNDER_A_NAME
+def test_preference_with_a_name_reads_the_value_saved_under_its_label(named_saved_under_labels, named_source,
+                                                                      mainwin, qtbot, user):
+    # The example plugin, item 4: "A value saved under the text of 1. before
+    # is still read." Synthetic source and values.
+    assert instance(Named).applied == [['Blues', False]]
+    window = open_tag_sources(user, qtbot)
+    pick(user, qtbot, window.sourcelist, 'Named')
+    user.activate()
+
+    dialog = configure_dialog(user, qtbot, window)
+    text, check = dialog._controls
+    shown = (text.text(), check.isChecked())
+
+    user.click(push_button(dialog, 'Cancel'))
+    assert shown == ('Blues', False)
+
+
+@SAVED_UNDER_ITS_LABEL
+def test_discogs_api_key_is_saved_as_api_key(mainwin, qtbot, user, monkeypatch):
+    # tagsources.txt: "paste it into the tag source's **API Key** preference:
+    # puddletag sends it with each request to Discogs' API. It is stored as
+    # plain text in puddletag's configuration." The name it's stored under is
+    # the maintainer's decision. Synthetic token.
+    monkeypatch.setattr(discogs, 'API_KEY', discogs.API_KEY)
+    monkeypatch.setattr(discogs, 'R_ID', discogs.R_ID)
+    window = open_tag_sources(user, qtbot)
+    pick(user, qtbot, window.sourcelist, 'Discogs.com')
+    user.activate()
+    dialog = configure_dialog(user, qtbot, window)
+    retrieve, size, field, key = dialog._controls
+    replace_text(user, key, 'synthetic-token')
+
+    user.click(push_button(dialog, 'OK'))
+    qtbot.waitUntil(lambda: not dialog.isVisible())
+
+    assert saved_section('Discogs.com') == {
+        'API Key': 'synthetic-token', 'Cover size to retrieve': 1,
+        'Field to use for discogs_id': discogs.R_ID_DEFAULT, 'Retrieve Cover': True}
+    assert discogs.API_KEY == 'synthetic-token'
