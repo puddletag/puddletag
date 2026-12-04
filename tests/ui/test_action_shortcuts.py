@@ -4,6 +4,8 @@ Actions menu, and the key runs them on the selected files. Edit
 Shortcuts, the same button's menu, changes or removes them. Synthetic
 files and tags.
 """
+import json
+import logging
 import os
 import shutil
 
@@ -1408,3 +1410,33 @@ def test_key_edit_shortcut_cant_save_turns_ok_off(how, loaded, mainwin, user, qt
     assert seen == [(1, False), (0, True)]
     assert shortcuts_on_menu(mainwin) == [('Case Conversion', 'Ctrl+2')]
     assert user.action('&Save').shortcut().toString() == 'Ctrl+S'
+
+
+def write_tidy():
+    """A synthetic action, Tidy: the Case Conversion step (tut2.txt:58),
+    then a step whose function puddletag doesn't have, as a newer puddletag
+    could save it."""
+    data = {'Func0': {'arguments': ['Mixed Case', '., !'], 'fields': FIELDS, 'func_name': 'titleCase',
+                      'module': 'puddlestuff.functions'},
+            'Func1': {'arguments': ['x'], 'fields': ['genre'], 'func_name': 'nosuch',
+                      'module': 'puddlestuff.functions'},
+            'info': {'name': 'Tidy'}}
+    with open(os.path.join(constants.ACTIONDIR, 'tidy.action'), 'w') as f:
+        json.dump(data, f)
+
+
+def test_shortcut_runs_an_action_with_an_unknown_step(mainwin, loaded, user, qtbot, monkeypatch):
+    # "I recommend you assign shortcuts to your favourite actions like
+    # Ctrl+1" (tut3.txt:100). menus.txt, Actions: "Running the action skips
+    # them". Synthetic action.
+    table, paths = loaded
+    write_tidy()
+    window = open_actions(user, qtbot)
+    check(user, window, 'Tidy')
+    assign(user, monkeypatch, window, pressing(user, Key.Key_1))
+    close(user, window)
+    assert shortcuts_on_menu(mainwin) == [('Tidy', 'Ctrl+1')]
+    user.press(Key.Key_1, Ctrl)
+    written(qtbot, paths[0], mixed(1))
+    assert in_files(paths) == [mixed(1), tags(2)]
+    assert in_table(table) == [mixed(1), tags(2)]

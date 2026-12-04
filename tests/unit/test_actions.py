@@ -572,24 +572,90 @@ def test_split_with_an_empty_separator():
     assert values(changes) == {'genre': ['Rap;Rock']}
 
 
+# Synthetic steps, each as puddletag saves one: a function a newer
+# puddletag could have; a function of a plugin that isn't there; Case
+# Conversion with its arguments changed by hand to a number; Case
+# Conversion to UPPER CASE on the title.
+NEWER_STEP = {'arguments': ['x'], 'fields': ['genre'], 'func_name': 'nosuch', 'module': 'puddlestuff.functions'}
+PLUGIN_STEP = {'arguments': ['x'], 'fields': ['genre'], 'func_name': 'tidy_up',
+               'module': 'puddlestuff.plugins.synthetic_plugin'}
+UNREADABLE_STEP = {'arguments': 5, 'fields': ['title'], 'func_name': 'titleCase', 'module': 'puddlestuff.functions'}
+UPPER_TITLE = {'arguments': ['UPPER CASE', '., !'], 'fields': ['title'], 'func_name': 'titleCase',
+               'module': 'puddlestuff.functions'}
+
+
+def action_file(path, name, *sections):
+    """A synthetic .action file holding these steps, in order, as written.
+    Returns what it wrote."""
+    data = {'info': {'name': name}}
+    data.update((f'Func{i}', section) for i, section in enumerate(sections))
+    path.write_text(json.dumps(data))
+    return data
+
+
+@pytest.mark.xfail(strict=True, reason="loading an action drops a step whose function puddletag doesn't know")
 @pytest.mark.parametrize('module, expected', [
-    ('puddlestuff.functions', [('titleCase', ['UPPER CASE', '., !'])]),
-    ('nosuch.module', []),
+    ('nosuch.module', ['Unknown function: nosuch', 'Unknown function: titleCase']),
+    ('puddlestuff.functions', ['Unknown function: nosuch', 'Convert Case: title: UPPER CASE']),
 ])
 def test_action_file_with_an_unknown_function(tmp_path, module, expected):
-    # Synthetic action. The docs are silent on a step naming a function that
-    # doesn't exist; the decision: the step is skipped and the rest loads.
+    # menus.txt, Actions: "Edit Action lists such a step as **Unknown
+    # function:** and the function's name". Synthetic action.
     path = tmp_path / 'mixed.action'
-    path.write_text(json.dumps({
-        'info': {'name': 'Mixed up'},
-        'Func0': {'func_name': 'nosuch', 'module': 'puddlestuff.functions',
-                  'fields': ['title'], 'arguments': ['x']},
-        'Func1': {'func_name': 'titleCase', 'module': module,
-                  'fields': ['title'], 'arguments': ['UPPER CASE', '., !']},
-    }))
+    action_file(path, 'Mixed up', NEWER_STEP, dict(UPPER_TITLE, module=module))
     funcs, name = load_macro_info(str(path))
     assert name == 'Mixed up'
-    assert [(func.function.__name__, func.args) for func in funcs] == expected
+    assert [func.description() for func in funcs] == expected
+
+
+@pytest.mark.xfail(strict=True, reason="saving an action drops a step whose function puddletag doesn't know")
+@pytest.mark.parametrize('sections', [(UPPER_TITLE, PLUGIN_STEP, NEWER_STEP), (UPPER_TITLE, None)],
+                         ids=['unknown', 'not a step'])
+def test_saving_keeps_the_steps_puddletag_doesnt_know(tmp_path, sections):
+    # menus.txt, Actions: "puddletag keeps both as the action's file holds
+    # them when you edit, rename or duplicate the action". Synthetic action.
+    path = tmp_path / 'tidy.action'
+    written = action_file(path, 'Tidy', *sections)
+    Macro(str(path)).save()
+    assert json.loads(path.read_text()) == written
+
+
+def test_unknown_step_is_skipped_when_the_action_runs(tmp_path):
+    # menus.txt, Actions: "Running the action skips them". Synthetic action.
+    path = tmp_path / 'tidy.action'
+    action_file(path, 'Tidy', NEWER_STEP, UPPER_TITLE, PLUGIN_STEP)
+    changes = Macro(str(path)).apply_action({'genre': ['Rock'], 'title': ['a b']})
+    assert values(changes) == {'title': ['A B']}
+
+
+@pytest.mark.xfail(strict=True,
+                   reason="a step whose saved arguments aren't a list stops puddletag from reading the actions")
+def test_step_puddletag_cant_read_is_kept(tmp_path):
+    # menus.txt, Actions: "a step puddletag can't read, one changed by hand
+    # say, as **Unreadable step:**. puddletag keeps both as the action's
+    # file holds them". Synthetic action.
+    path = tmp_path / 'tidy.action'
+    written = action_file(path, 'Tidy', UNREADABLE_STEP, UPPER_TITLE)
+    macro = Macro(str(path))
+    assert [func.description() for func in macro.actions] == ['Unreadable step: titleCase',
+                                                             'Convert Case: title: UPPER CASE']
+    assert values(macro.apply_action({'title': ['a b']})) == {'title': ['A B']}
+    macro.save()
+    assert json.loads(path.read_text()) == written
+
+
+@pytest.mark.xfail(strict=True, reason="saving an action drops the settings puddletag doesn't write")
+def test_saving_keeps_what_puddletag_doesnt_write(tmp_path):
+    # Docs silent; the decision: a newer puddletag's settings in a step, in
+    # info or in a section of their own stay as the file holds them.
+    # Synthetic action.
+    path = tmp_path / 'tidy.action'
+    written = action_file(path, 'Tidy', dict(UPPER_TITLE, synthetic_setting=False))
+    written['info']['synthetic_note'] = 'kept'
+    written['synthetic_section'] = {'synthetic_setting': 1}
+    path.write_text(json.dumps(written))
+    Macro(str(path)).save()
+    assert json.loads(path.read_text()) == written
 
 
 @pytest.mark.parametrize('saved, expected', [

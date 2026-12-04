@@ -4,18 +4,22 @@ window as a user runs them, with clicks and keys in the windows. Each result
 is checked in the window, in the saved .action files and settings, and in
 the files and the table. Synthetic files, tags and actions.
 """
+import importlib
 import json
 import logging
 import os
+import sys
+import tarfile
+from pathlib import Path
 
 import pytest
 from PyQt6.QtCore import QPoint, QPointF, QSize, QTranslator, Qt
 from PyQt6.QtGui import QWheelEvent
 from PyQt6.QtWidgets import QApplication, QMenu, QStyle, QStyleOptionViewItem
 
-from puddlestuff import audioinfo, puddleobjects
+from puddlestuff import audioinfo, functions, puddleobjects
 from puddlestuff.actiondlg import ActionWindow, CreateAction, CreateFunction
-from puddlestuff.constants import ACTIONDIR
+from puddlestuff.constants import ACTIONDIR, PLUGINDIR
 from puddlestuff.findfunc import Macro
 from puddlestuff.helperwin import ImportTextFile
 from puddlestuff.mainwin.action_dialogs import ActionDialog
@@ -1271,3 +1275,253 @@ def test_taken_name_is_refused_for_a_new_action(how, loaded, user, qtbot, dialog
     assert names(window.listbox) == DEFAULTS
     assert sorted(os.listdir(ACTIONDIR)) == files
     close_window(user, qtbot, window)
+
+
+# Steps puddletag doesn't know: a function of a plugin that is off or
+# didn't load, or of a newer puddletag, and a step it can't read.
+
+DOCS = Path(__file__).parents[2] / 'docs'
+FUNCTION_EXAMPLE = DOCS / 'source' / 'functionplugin.tar.gz'
+
+# Synthetic steps, each as puddletag saves one: a function a newer
+# puddletag could have; the docs' Function plugin example, "Append text to
+# artist" (plugins.txt), on the genre; Case Conversion with its arguments
+# changed by hand to a number; Case Conversion to UPPER CASE on the title.
+NEWER_STEP = {'arguments': ['x'], 'fields': ['genre'], 'func_name': 'nosuch', 'module': 'puddlestuff.functions'}
+PLUGIN_STEP = {'arguments': ['_live', 'One', False], 'fields': ['genre'], 'func_name': 'append_text',
+               'module': 'puddlestuff.plugins.functionplugin'}
+UNREADABLE_STEP = {'arguments': 5, 'fields': ['title'], 'func_name': 'titleCase', 'module': 'puddlestuff.functions'}
+UPPER_TITLE = {'arguments': ['UPPER CASE', '., !'], 'fields': ['title'], 'func_name': 'titleCase',
+               'module': 'puddlestuff.functions'}
+
+
+def upper(i):
+    """Synthetic file i once UPPER_TITLE ran on it."""
+    return {'artist': [f'artist {i}'], 'title': [f'TITLE {i}']}
+
+
+def write_steps(filename, name, *sections):
+    """A synthetic .action file holding these steps, in order, as written.
+    Returns what it wrote."""
+    data = {'info': {'name': name}}
+    data.update((f'Func{i}', section) for i, section in enumerate(sections))
+    with open(action_path(filename), 'w') as f:
+        json.dump(data, f)
+    return data
+
+
+def saved(filename):
+    """The .action file, as JSON."""
+    with open(action_path(filename)) as f:
+        return json.load(f)
+
+
+def forget_plugins():
+    """As a new puddletag process: no plugin's function among the scripting
+    functions, no plugin module imported from the user's plugin folder.
+    MainWin adds a ticked plugin's functions to module-level lists and
+    Python keeps the module, so a test that ticked one would leave them to
+    the next test in the process."""
+    def from_plugin(function):
+        # A PluginFunction wraps the plugin's own function.
+        return getattr(function, 'function', function).__module__.startswith('puddlestuff.plugins.')
+
+    for key in [key for key, function in functions.functions.items() if from_plugin(function)]:
+        del functions.functions[key]
+    functions.no_preview[:] = [function for function in functions.no_preview if not from_plugin(function)]
+    for name in [name for name, module in sys.modules.items() if name.startswith('puddlestuff.plugins.')
+                 and (getattr(module, '__file__', None) or '').startswith(PLUGINDIR)]:
+        del sys.modules[name]
+    importlib.invalidate_caches()
+
+
+@pytest.fixture
+def no_plugin_functions():
+    forget_plugins()
+    yield
+    forget_plugins()
+
+
+def tick(*folders):
+    """The profile as ticking these plugins on the Plugins page in an
+    earlier session leaves it."""
+    PuddleConfig().set('plugins', 'to_load', list(folders))
+
+
+@pytest.fixture
+def example_plugin(clean_profile, no_plugin_functions):
+    """The docs' Function plugin example extracted into the user's plugin
+    folder, as plugins.txt says, not ticked. Plugins load when puddletag
+    starts: list this fixture before loaded."""
+    os.makedirs(PLUGINDIR, exist_ok=True)
+    with tarfile.open(FUNCTION_EXAMPLE) as archive:
+        archive.extractall(PLUGINDIR, filter='data')
+
+
+@pytest.fixture
+def example_plugin_on(example_plugin):
+    tick('functionplugin')
+
+
+@pytest.fixture
+def broken_plugin(clean_profile, no_plugin_functions):
+    """A synthetic plugin, ticked, that fails to import: list this fixture
+    before loaded."""
+    folder = Path(PLUGINDIR) / 'brokenfuncs'
+    folder.mkdir(parents=True)
+    (folder / 'info').write_text('[info]\nauthor = Synthetic Author\ndescription = A synthetic plugin\n'
+                                 'name = Broken Functions\npuddletag_version = 2.5.0\nversion = 1.0\n')
+    (folder / '__init__.py').write_text("raise RuntimeError('synthetic import failure')\n")
+    tick('brokenfuncs')
+
+
+def tick_plugin(user, page, name):
+    """Clicks the plugin's check box on the Plugins page of Preferences, at
+    the style's check indicator rect."""
+    listbox = page._listbox
+    [item] = listbox.findItems(name, Qt.MatchFlag.MatchExactly)
+    option = QStyleOptionViewItem()
+    listbox.initViewItemOption(option)
+    option.rect = listbox.visualItemRect(item)
+    option.features |= QStyleOptionViewItem.ViewItemFeature.HasCheckIndicator
+    box = listbox.style().subElementRect(QStyle.SubElement.SE_ItemViewItemCheckIndicator, option, listbox)
+    user.click(listbox.viewport(), box.center())
+    assert item.checkState() == Qt.CheckState.Checked
+
+
+def run_checked(user, qtbot, window, name):
+    """Ticks the action and clicks OK: it runs on the selected files."""
+    check(user, window, name)
+    user.click(window.okcancel.okButton)
+    qtbot.waitUntil(lambda: not window.isVisible())
+
+
+def skipped_steps(listed):
+    """The warnings about skipped steps that Messages lists: (text, details)."""
+    return [(m.text(), m.details()) for m in listed.messages(logging.WARNING) if m.text().startswith('Action ')]
+
+
+@pytest.mark.xfail(strict=True, reason="saving an action drops a step whose function puddletag doesn't know")
+@pytest.mark.parametrize('how', ['duplicate', 'editor ok', 'rename'])
+def test_unknown_step_kept_when_the_action_is_saved(how, no_plugin_functions, loaded, user, qtbot, dialogs):
+    # menus.txt, Actions: "puddletag keeps both as the action's file holds
+    # them when you edit, rename or duplicate the action". Synthetic action:
+    # the docs' Function plugin example's step, its plugin not installed.
+    original = write_steps('tidy.action', 'Tidy', UPPER_TITLE, PLUGIN_STEP)
+    window = open_actions(user, qtbot)
+    assert names(window.listbox) == DEFAULTS + ['Tidy']
+    if how == 'editor ok':
+        editor = edit_action(user, qtbot, window, 2)
+        user.click(editor.okcancel.okButton)
+        qtbot.waitUntil(lambda: none_shown(CreateAction))
+        expected = {'tidy.action': original}
+    elif how == 'rename':
+        rename(user, window, 2, 'Tidy up')
+        qtbot.waitUntil(lambda: window.listbox.item(2).text() == 'Tidy up')
+        expected = {'tidy.action': dict(original, info={'name': 'Tidy up'})}
+    else:
+        select_row(user, window.listbox, 2)
+        dialogs.answer('QInputDialog.getText', ('Copy', True))
+        user.click(window.buttonlist.duplicateButton)
+        editor = shown(qtbot, CreateAction)
+        user.click(editor.okcancel.okButton)
+        qtbot.waitUntil(lambda: none_shown(CreateAction))
+        expected = {'Copy.action': dict(original, info={'name': 'Copy'}), 'tidy.action': original}
+    for filename, data in expected.items():
+        assert saved(filename) == data
+    user.activate(window)
+    close_window(user, qtbot, window)
+
+
+@pytest.mark.xfail(strict=True, reason="Edit Action doesn't list a step whose function puddletag doesn't know")
+def test_unknown_step_listed_in_edit_action(no_plugin_functions, loaded, user, qtbot):
+    # menus.txt, Actions: "Edit Action lists such a step as **Unknown
+    # function:** and the function's name ... you can move or remove them,
+    # but not edit them." Synthetic action.
+    write_steps('tidy.action', 'Tidy', UPPER_TITLE, PLUGIN_STEP)
+    window = open_actions(user, qtbot)
+    editor = edit_action(user, qtbot, window, 2)
+    assert names(editor.listbox) == ['Convert Case: title: UPPER CASE', 'Unknown function: append_text']
+    select_row(user, editor.listbox, 1)
+    buttons = editor.buttonlist
+    assert not buttons.editButton.isEnabled()
+    assert not buttons.duplicateButton.isEnabled()
+    assert buttons.removeButton.isEnabled()
+    assert buttons.moveupButton.isEnabled()
+    user.double_click(editor.listbox.viewport(), editor.listbox.visualItemRect(editor.listbox.item(1)).center())
+    qtbot.wait(100)
+    assert none_shown(CreateFunction)
+    select_row(user, editor.listbox, 0)
+    assert buttons.editButton.isEnabled()
+    user.click(editor.okcancel.cancelButton)
+    qtbot.waitUntil(lambda: none_shown(CreateAction))
+    user.activate(window)
+    close_window(user, qtbot, window)
+
+
+@pytest.mark.xfail(strict=True, reason="Edit Action doesn't list a step whose function puddletag doesn't know")
+@pytest.mark.parametrize('button, expected', [('moveupButton', [PLUGIN_STEP, UPPER_TITLE]),
+                                              ('removeButton', [UPPER_TITLE])], ids=['move up', 'remove'])
+def test_unknown_step_moved_or_removed(button, expected, no_plugin_functions, loaded, user, qtbot):
+    # menus.txt, Actions: "you can move or remove them". Synthetic action.
+    write_steps('tidy.action', 'Tidy', UPPER_TITLE, PLUGIN_STEP)
+    window = open_actions(user, qtbot)
+    editor = edit_action(user, qtbot, window, 2)
+    assert names(editor.listbox)[1] == 'Unknown function: append_text'
+    select_row(user, editor.listbox, 1)
+    user.click(getattr(editor.buttonlist, button))
+    user.click(editor.okcancel.okButton)
+    qtbot.waitUntil(lambda: none_shown(CreateAction))
+    assert saved('tidy.action') == {'info': {'name': 'Tidy'}, **{f'Func{i}': step for i, step in enumerate(expected)}}
+    user.activate(window)
+    close_window(user, qtbot, window)
+
+
+@pytest.mark.xfail(strict=True, reason="a step whose saved arguments aren't a list stops puddletag from starting")
+def test_puddletag_starts_with_a_step_it_cant_read(mainwin, user, qtbot, restart):
+    # menus.txt, Actions: "a step puddletag can't read, one changed by hand
+    # say, as **Unreadable step:**. puddletag keeps both as the action's file
+    # holds them when you edit ... the action". Synthetic action.
+    original = write_steps('tidy.action', 'Tidy', UNREADABLE_STEP, UPPER_TITLE)
+    win = restart()
+    user = type(user)(qtbot, win)
+    user.click_menu('Actions')
+    [dock] = win.findChildren(ActionDialog)
+    qtbot.waitUntil(dock.isVisible)
+    assert names(dock.listbox) == DEFAULTS + ['Tidy']
+    editor = edit_action(user, qtbot, dock, 2)
+    assert names(editor.listbox) == ['Unreadable step: titleCase', 'Convert Case: title: UPPER CASE']
+    user.click(editor.okcancel.okButton)
+    qtbot.waitUntil(lambda: none_shown(CreateAction))
+    assert saved('tidy.action') == original
+
+
+@pytest.mark.xfail(strict=True, reason="saving an action drops a step of a plugin that is off")
+def test_kept_step_runs_once_its_plugin_is_on(example_plugin, loaded, user, qtbot, restart, tmp_path):
+    # plugins.txt: "To use a plugin, tick it on the Plugins page of
+    # Edit->Preferences, then restart puddletag." menus.txt, Actions:
+    # "puddletag keeps both ... when you edit, rename or duplicate the
+    # action ... Once the plugin is back, the step runs again." The example
+    # returns the artist followed by its text. Synthetic action and files.
+    table, paths = loaded
+    write_steps('tidy.action', 'Tidy', UPPER_TITLE, PLUGIN_STEP)
+    window = open_actions(user, qtbot)
+    rename(user, window, 2, 'Tidy up')
+    qtbot.waitUntil(lambda: window.listbox.item(2).text() == 'Tidy up')
+    close_window(user, qtbot, window)
+    dialog = user.open_preferences('Plugins')
+    tick_plugin(user, dialog.stack.currentWidget(), 'Example Functions')
+    user.close_preferences(dialog)
+    win = restart()
+    user = type(user)(qtbot, win)
+    win.openDir(str(tmp_path / 'music'), False)
+    qtbot.waitUntil(lambda: win._table.model().rowCount() == 2)
+    user.activate()
+    user.click_cell(user.cell(0, 'title'))
+    user.click_cell(user.cell(1, 'title'), Shift)
+    window = open_actions(user, qtbot)
+    run_checked(user, qtbot, window, 'Tidy up')
+    written(qtbot, user, paths[1], 'genre', ['artist 2_live'])
+    expected = [dict(upper(i), genre=[f'artist {i}_live']) for i in (1, 2)]
+    assert in_files(paths) == expected
+    assert in_table(win._table) == expected
