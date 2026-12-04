@@ -141,7 +141,7 @@ Chinese (Traditional) by &lt;b&gt;SunRock-png&lt;/b&gt;
   <context>
     <name>Actions</name>
     <message>
-      <location filename="../actiondlg.py" line="753" />
+      <location filename="../actiondlg.py" line="765" />
       <location filename="../action_shortcuts.py" line="257" />
       <source>Edit Shortcuts</source>
       <translation>Modifier les raccourcis</translation>
@@ -167,17 +167,17 @@ Chinese (Traditional) by &lt;b&gt;SunRock-png&lt;/b&gt;
       <translation>Modifier l'action</translation>
     </message>
     <message>
-      <location filename="../actiondlg.py" line="719" />
+      <location filename="../actiondlg.py" line="731" />
       <source>Actions</source>
       <translation>Actions</translation>
     </message>
     <message>
-      <location filename="../actiondlg.py" line="745" />
+      <location filename="../actiondlg.py" line="757" />
       <source>Assign &amp;Shortcut</source>
       <translation>&amp;Affecter le raccourci</translation>
     </message>
     <message>
-      <location filename="../actiondlg.py" line="748" />
+      <location filename="../actiondlg.py" line="760" />
       <source>&lt;p&gt;Creates a
             shortcut for the checked actions on the Actions menu.
             Use Edit Shortcuts (found by pressing down on this button)
@@ -188,50 +188,60 @@ Chinese (Traditional) by &lt;b&gt;SunRock-png&lt;/b&gt;
             pour modifier les raccourcis après coup.&lt;/p&gt;</translation>
     </message>
     <message>
-      <location filename="../actiondlg.py" line="864" />
+      <location filename="../actiondlg.py" line="876" />
       <source>An action's name can't be only spaces, dots or the characters / \ * ? " | :</source>
       <translation type="unfinished" />
     </message>
     <message>
-      <location filename="../actiondlg.py" line="868" />
+      <location filename="../actiondlg.py" line="880" />
       <source>An action named &lt;b&gt;{}&lt;/b&gt; already exists.</source>
       <translation type="unfinished" />
     </message>
     <message>
-      <location filename="../actiondlg.py" line="880" />
+      <location filename="../actiondlg.py" line="892" />
       <source>An action needs a name.</source>
       <translation type="unfinished" />
     </message>
     <message>
-      <location filename="../actiondlg.py" line="945" />
+      <location filename="../actiondlg.py" line="957" />
       <source>New Action</source>
       <translation>Nouvelle action</translation>
     </message>
     <message>
-      <location filename="../actiondlg.py" line="1042" />
-      <location filename="../actiondlg.py" line="946" />
+      <location filename="../actiondlg.py" line="1054" />
+      <location filename="../actiondlg.py" line="958" />
       <source>Enter a name for the new action.</source>
       <translation>Entrez un nom pour la nouvelle action.</translation>
     </message>
     <message>
-      <location filename="../actiondlg.py" line="964" />
+      <location filename="../actiondlg.py" line="976" />
       <source>Add Action: </source>
       <translation>Ajouter action: </translation>
     </message>
     <message>
-      <location filename="../actiondlg.py" line="982" />
+      <location filename="../actiondlg.py" line="994" />
       <source>Edit Action: </source>
       <translation>Modifier l'action: </translation>
     </message>
     <message>
-      <location filename="../actiondlg.py" line="1041" />
+      <location filename="../actiondlg.py" line="1053" />
       <source>Copy {} action</source>
       <translation type="unfinished" />
     </message>
     <message>
-      <location filename="../actiondlg.py" line="1059" />
+      <location filename="../actiondlg.py" line="1071" />
       <source>Edit Action: {}</source>
       <translation>Modifier l'action: {}</translation>
+    </message>
+    <message>
+      <location filename="../findfunc.py" line="935" />
+      <source>Unreadable step: {}</source>
+      <translation type="unfinished" />
+    </message>
+    <message>
+      <location filename="../findfunc.py" line="936" />
+      <source>Unknown function: {}</source>
+      <translation type="unfinished" />
     </message>
   </context>
   <context>
@@ -826,7 +836,7 @@ Double cliquer pour changer la couleur&lt;/p&gt;</translation>
       <translation>Oui</translation>
     </message>
     <message>
-      <location filename="../mainwin/funcs.py" line="169" />
+      <location filename="../mainwin/funcs.py" line="174" />
       <location filename="../constants.py" line="33" />
       <location filename="../constants.py" line="11" />
       <source>No</source>
@@ -873,8 +883,8 @@ Double cliquer pour changer la couleur&lt;/p&gt;</translation>
       <translation>Artistes divers</translation>
     </message>
     <message>
-      <location filename="../findfunc.py" line="289" />
-      <location filename="../findfunc.py" line="283" />
+      <location filename="../findfunc.py" line="301" />
+      <location filename="../findfunc.py" line="295" />
       <source>function does not exist.</source>
       <translation>la fonction n'existe pas.</translation>
     </message>
@@ -895,7 +905,7 @@ Double cliquer pour changer la couleur&lt;/p&gt;</translation>
       <translation>Go</translation>
     </message>
     <message>
-      <location filename="../mainwin/funcs.py" line="167" />
+      <location filename="../mainwin/funcs.py" line="172" />
       <source>&amp;Yes</source>
       <translation>&amp;Oui</translation>
     </message>
@@ -911,7 +921,7 @@ Double cliquer pour changer la couleur&lt;/p&gt;</translation>
       <translation>Champ</translation>
     </message>
     <message>
-      <location filename="../mainwin/tagsources.py" line="362" />
+      <location filename="../mainwin/tagsources.py" line="364" />
       <source>&amp;Edit</source>
       <translation type="unfinished">&amp;Edition</translation>
     </message>
@@ -1047,7 +1057,7 @@ Double cliquer pour changer la couleur&lt;/p&gt;</translation>
   <context>
     <name>Dir Renaming</name>
     <message>
-      <location filename="../mainwin/funcs.py" line="595" />
+      <location filename="../mainwin/funcs.py" line="600" />
       <source>Rename: &lt;b&gt;{}&lt;/b&gt; to: &lt;i&gt;{}&lt;/i&gt;</source>
       <translation>Renomme: &lt;b&gt;{}&lt;/b&gt; en: &lt;i&gt;{}&lt;/i&gt;</translation>
     </message>
@@ -1124,17 +1134,17 @@ Double cliquer pour changer la couleur&lt;/p&gt;</translation>
       <translation>Champ à utiliser pour l'ID Discogs</translation>
     </message>
     <message>
-      <location filename="../tagsources/discogs.py" line="327" />
+      <location filename="../tagsources/discogs.py" line="328" />
       <source>API Key (your Discogs personal access token; stored as plain text)</source>
       <translation type="unfinished" />
     </message>
     <message>
-      <location filename="../tagsources/discogs.py" line="336" />
+      <location filename="../tagsources/discogs.py" line="337" />
       <source>That is a Discogs master, not a release: use one of the master's releases instead.</source>
       <translation type="unfinished" />
     </message>
     <message>
-      <location filename="../tagsources/discogs.py" line="346" />
+      <location filename="../tagsources/discogs.py" line="347" />
       <source>Discogs release id should be an integer.</source>
       <translation type="unfinished" />
     </message>
@@ -1185,7 +1195,7 @@ Double cliquer pour changer la couleur&lt;/p&gt;</translation>
       <translation type="unfinished" />
     </message>
     <message>
-      <location filename="../findfunc.py" line="366" />
+      <location filename="../findfunc.py" line="378" />
       <source>No closing bracket found.</source>
       <translation>Parenthèse fermante introuvable.</translation>
     </message>
@@ -1303,7 +1313,7 @@ Double cliquer pour changer la couleur&lt;/p&gt;</translation>
   <context>
     <name>Functions</name>
     <message>
-      <location filename="../findfunc.py" line="63" />
+      <location filename="../findfunc.py" line="66" />
       <source>At least {} arguments expected. {} given.</source>
       <translation>Au moins {} paramètres attendus. {} trouvés.</translation>
     </message>
@@ -2775,6 +2785,36 @@ Double cliquer pour changer la couleur&lt;/p&gt;</translation>
       <translation type="unfinished" />
     </message>
     <message>
+      <location filename="../findfunc.py" line="958" />
+      <source>Action %s skipped step %d, %s: puddletag couldn't read the step (%s).</source>
+      <translation type="unfinished" />
+    </message>
+    <message>
+      <location filename="../findfunc.py" line="963" />
+      <source>Action %s skipped step %d, %s: puddletag has no such function. The action may come from a newer version of puddletag.</source>
+      <translation type="unfinished" />
+    </message>
+    <message>
+      <location filename="../findfunc.py" line="971" />
+      <source>Action %s skipped step %d, %s: it needs the plugin in the folder %s, which isn't installed. Put that folder in %s, tick the plugin on the Plugins page of Edit-&gt;Preferences, then restart puddletag.</source>
+      <translation type="unfinished" />
+    </message>
+    <message>
+      <location filename="../findfunc.py" line="977" />
+      <source>Action %s skipped step %d, %s: its plugin, %s, is off. Tick it on the Plugins page of Edit-&gt;Preferences, then restart puddletag.</source>
+      <translation type="unfinished" />
+    </message>
+    <message>
+      <location filename="../findfunc.py" line="984" />
+      <source>Action %s skipped step %d, %s: its plugin, %s, didn't load when puddletag started.</source>
+      <translation type="unfinished" />
+    </message>
+    <message>
+      <location filename="../findfunc.py" line="988" />
+      <source>Action %s skipped step %d, %s: its plugin, %s, has no such function.</source>
+      <translation type="unfinished" />
+    </message>
+    <message>
       <location filename="../loadshortcuts.py" line="181" />
       <source>Left %s as it is: can't keep a copy of it (%s)</source>
       <translation type="unfinished" />
@@ -2795,7 +2835,7 @@ Double cliquer pour changer la couleur&lt;/p&gt;</translation>
       <translation type="unfinished" />
     </message>
     <message>
-      <location filename="../settings_upgrade.py" line="103" />
+      <location filename="../settings_upgrade.py" line="207" />
       <location filename="../loadshortcuts.py" line="222" />
       <source>%s is version %d, newer than this puddletag's %d: left as it is</source>
       <translation type="unfinished" />
@@ -2826,7 +2866,7 @@ Double cliquer pour changer la couleur&lt;/p&gt;</translation>
       <translation type="unfinished" />
     </message>
     <message>
-      <location filename="../mainwin/funcs.py" line="161" />
+      <location filename="../mainwin/funcs.py" line="166" />
       <source>That's a large amount of data to copy.
 It may cause your system to lock up.
 
@@ -2837,17 +2877,17 @@ Cela risque de bloquer votre système.
 Continuer ?</translation>
     </message>
     <message>
-      <location filename="../mainwin/funcs.py" line="173" />
+      <location filename="../mainwin/funcs.py" line="178" />
       <source>Copy without images.</source>
       <translation>Copier sans les images.</translation>
     </message>
     <message>
-      <location filename="../mainwin/funcs.py" line="266" />
+      <location filename="../mainwin/funcs.py" line="271" />
       <source>Load a music library first.</source>
       <translation type="unfinished" />
     </message>
     <message>
-      <location filename="../mainwin/funcs.py" line="291" />
+      <location filename="../mainwin/funcs.py" line="296" />
       <source>No supported music libraries were found. Most likely the required dependencies aren't installed.</source>
       <translation type="unfinished" />
     </message>
@@ -2858,17 +2898,17 @@ Continuer ?</translation>
       <translation type="unfinished" />
     </message>
     <message>
-      <location filename="../mainwin/tagsources.py" line="561" />
+      <location filename="../mainwin/tagsources.py" line="578" />
       <source>Retrying search with %s</source>
       <translation type="unfinished" />
     </message>
     <message>
-      <location filename="../mainwin/tagsources.py" line="598" />
+      <location filename="../mainwin/tagsources.py" line="615" />
       <source>Couldn't load tag source %s</source>
       <translation type="unfinished" />
     </message>
     <message>
-      <location filename="../mainwin/tagsources.py" line="609" />
+      <location filename="../mainwin/tagsources.py" line="626" />
       <source>Couldn't apply the preferences of tag source %s</source>
       <translation type="unfinished" />
     </message>
@@ -2890,22 +2930,22 @@ Continuer ?</translation>
       <translation type="unfinished" />
     </message>
     <message>
-      <location filename="../pluginloader.py" line="42" />
+      <location filename="../pluginloader.py" line="59" />
       <source>Plugin %s not loaded: a plugin that comes with puddletag has its folder's name</source>
       <translation type="unfinished" />
     </message>
     <message>
-      <location filename="../pluginloader.py" line="52" />
+      <location filename="../pluginloader.py" line="69" />
       <source>Plugin %s not loaded: its info file can't be read (%s)</source>
       <translation type="unfinished" />
     </message>
     <message>
-      <location filename="../pluginloader.py" line="61" />
+      <location filename="../pluginloader.py" line="78" />
       <source>Plugin %s not loaded: its info file lacks %s</source>
       <translation type="unfinished" />
     </message>
     <message>
-      <location filename="../pluginloader.py" line="109" />
+      <location filename="../pluginloader.py" line="130" />
       <source>Plugin %s not loaded: %s</source>
       <translation type="unfinished" />
     </message>
@@ -2996,22 +3036,22 @@ Continuer ?</translation>
       <translation type="unfinished" />
     </message>
     <message>
-      <location filename="../settings_upgrade.py" line="94" />
+      <location filename="../settings_upgrade.py" line="191" />
       <source>Couldn't upgrade %s</source>
       <translation type="unfinished" />
     </message>
     <message>
-      <location filename="../settings_upgrade.py" line="114" />
+      <location filename="../settings_upgrade.py" line="218" />
       <source>%s has a version puddletag can't read, %s: upgraded it from version 0</source>
       <translation type="unfinished" />
     </message>
     <message>
-      <location filename="../settings_upgrade.py" line="130" />
+      <location filename="../settings_upgrade.py" line="234" />
       <source>Upgrade step %d of %s, %s, failed: the settings it changes are left as they were</source>
       <translation type="unfinished" />
     </message>
     <message>
-      <location filename="../settings_upgrade.py" line="140" />
+      <location filename="../settings_upgrade.py" line="244" />
       <source>Upgraded %s from version %d to %d; the old file is %s.bak</source>
       <translation type="unfinished" />
     </message>
@@ -3117,24 +3157,24 @@ Continuer ?</translation>
       <translation type="unfinished" />
     </message>
     <message>
-      <location filename="../tagsources/musicbrainz.py" line="560" />
+      <location filename="../tagsources/musicbrainz.py" line="561" />
       <location filename="../tagsources/musicbrainz.py" line="400" />
       <location filename="../tagsources/discogs.py" line="283" />
       <source>Error retrieving image: %s</source>
       <translation type="unfinished" />
     </message>
     <message>
-      <location filename="../tagsources/discogs.py" line="357" />
+      <location filename="../tagsources/discogs.py" line="358" />
       <source>Checking tracks for Discogs Album ID.</source>
       <translation type="unfinished">Recherche d'Album ID dans les pistes.</translation>
     </message>
     <message>
-      <location filename="../tagsources/discogs.py" line="362" />
+      <location filename="../tagsources/discogs.py" line="363" />
       <source>No Discogs ID found in tracks.</source>
       <translation type="unfinished">Aucun ID trouvé dans les pistes.</translation>
     </message>
     <message>
-      <location filename="../tagsources/discogs.py" line="364" />
+      <location filename="../tagsources/discogs.py" line="365" />
       <source>Found Discogs ID: %s</source>
       <translation type="unfinished" />
     </message>
@@ -3169,28 +3209,28 @@ Continuer ?</translation>
       <translation type="unfinished" />
     </message>
     <message>
-      <location filename="../tagsources/musicbrainz.py" line="486" />
+      <location filename="../tagsources/musicbrainz.py" line="487" />
       <source>Error: While retrieving %s: %s</source>
       <translation type="unfinished" />
     </message>
     <message>
-      <location filename="../tagsources/musicbrainz.py" line="531" />
-      <location filename="../tagsources/musicbrainz.py" line="493" />
+      <location filename="../tagsources/musicbrainz.py" line="532" />
+      <location filename="../tagsources/musicbrainz.py" line="494" />
       <source>Error: While retrieving Album ID %s (%s)</source>
       <translation type="unfinished" />
     </message>
     <message>
-      <location filename="../tagsources/musicbrainz.py" line="522" />
+      <location filename="../tagsources/musicbrainz.py" line="523" />
       <source>Searching for %s</source>
       <translation type="unfinished" />
     </message>
     <message>
-      <location filename="../tagsources/musicbrainz.py" line="528" />
+      <location filename="../tagsources/musicbrainz.py" line="529" />
       <source>Found album id %s in tracks. Retrieving</source>
       <translation type="unfinished" />
     </message>
     <message>
-      <location filename="../tagsources/musicbrainz.py" line="534" />
+      <location filename="../tagsources/musicbrainz.py" line="535" />
       <source>Retrieved search results.</source>
       <translation type="unfinished" />
     </message>
@@ -3527,27 +3567,27 @@ Continuer ?</translation>
   <context>
     <name>Plugin Settings</name>
     <message>
-      <location filename="../pluginloader.py" line="126" />
+      <location filename="../pluginloader.py" line="149" />
       <source>Name</source>
       <translation>Nom</translation>
     </message>
     <message>
-      <location filename="../pluginloader.py" line="127" />
+      <location filename="../pluginloader.py" line="150" />
       <source>Author</source>
       <translation>Auteur</translation>
     </message>
     <message>
-      <location filename="../pluginloader.py" line="128" />
+      <location filename="../pluginloader.py" line="151" />
       <source>Description</source>
       <translation>Description</translation>
     </message>
     <message>
-      <location filename="../pluginloader.py" line="129" />
+      <location filename="../pluginloader.py" line="152" />
       <source>Version</source>
       <translation>Version</translation>
     </message>
     <message>
-      <location filename="../pluginloader.py" line="151" />
+      <location filename="../pluginloader.py" line="174" />
       <source>&lt;b&gt;Loading/unloading plugins requires a restart.&lt;/b&gt;</source>
       <translation>&lt;b&gt;Un redémarrage est requis pour charger/décharger des plugins&lt;/b&gt;</translation>
     </message>
@@ -3561,7 +3601,7 @@ Continuer ?</translation>
       <translation>Certains fichiers ont des modifications non enregistrées. Ces changements seront perdus si vous charger un dossier. &lt;br /&gt;Voulez-vous charger un nouveau dossier ?&lt;br /&gt;</translation>
     </message>
     <message>
-      <location filename="../mainwin/tagsources.py" line="682" />
+      <location filename="../mainwin/tagsources.py" line="699" />
       <source>Clea&amp;r preview</source>
       <translation type="unfinished">&amp;Oublier les modifications</translation>
     </message>
@@ -3615,38 +3655,38 @@ Continuer ?</translation>
     <name>Profile Editor</name>
     <message>
       <location filename="../masstag/dialogs.py" line="231" />
-      <location filename="../mainwin/tagsources.py" line="369" />
+      <location filename="../mainwin/tagsources.py" line="371" />
       <source>Brute force unmatched files.</source>
       <translation>Forcer les fichiers non trouvés.</translation>
     </message>
     <message>
-      <location filename="../mainwin/tagsources.py" line="371" />
+      <location filename="../mainwin/tagsources.py" line="373" />
       <source>&lt;p&gt;If a proper match isn't found for a file, the files will get sorted by filename, the retrieved tag sources by filename and corresponding (unmatched) tracks will matched.&lt;/p&gt;</source>
       <translation type="unfinished">&lt;p&gt;Si au moins un fichier n'est pas trouvé, la correspondance sera tentée avec les noms des fichiers non trouvés.&lt;/p&gt;</translation>
     </message>
     <message>
-      <location filename="../mainwin/tagsources.py" line="378" />
+      <location filename="../mainwin/tagsources.py" line="380" />
       <source>&lt;p&gt;The fields listed here will be used in determining whether a track matches the retrieved track. Each field will be compared using a fuzzy matching algorithm. If the resulting average match percentage is greater than the "Minimum Percentage" it'll be considered to match.&lt;/p&gt;</source>
       <translation type="unfinished">&lt;p&gt;Les champs listés ici seront utilisé pour vérifier qu'une piste correspond à celle téléchargée. Chaque champ sera comparé avec un algorithme approximatif. Si le taux d'exactitude est supérieur au "Pourcentage minimum" le test sera considéré positif.&lt;/p&gt;</translation>
     </message>
     <message>
-      <location filename="../mainwin/tagsources.py" line="387" />
+      <location filename="../mainwin/tagsources.py" line="389" />
       <source>&lt;p&gt;The artist and album fields will be used in determining whether an album matches the retrieved one. Each field will be compared using a fuzzy matching algorithm. If the resulting average match percentage is greater or equal than what you specify here it'll be considered to match.&lt;/p&gt;</source>
       <translation>&lt;p&gt;Les champs Artiste et Album seront utilisés pour vérifier qu'un album correspond à celui récupéré. Chaque champ sera comparé avec un algorithme approximatif. Si la taux d'exactitude est supérieur ou égal à ce que vous entrez ici alors le test sera considéré positif.&lt;/p&gt;</translation>
     </message>
     <message>
-      <location filename="../mainwin/tagsources.py" line="424" />
+      <location filename="../mainwin/tagsources.py" line="426" />
       <source>Minimum &amp;percentage required for album matches.</source>
       <translation type="unfinished">&amp;Pourcentage minimum requis pour la correspondance d'album.</translation>
     </message>
     <message>
-      <location filename="../mainwin/tagsources.py" line="427" />
+      <location filename="../mainwin/tagsources.py" line="429" />
       <source>Match tracks using &amp;fields: </source>
       <translation type="unfinished">Correspondance avec les &amp;champs: </translation>
     </message>
     <message>
       <location filename="../masstag/dialogs.py" line="263" />
-      <location filename="../mainwin/tagsources.py" line="429" />
+      <location filename="../mainwin/tagsources.py" line="431" />
       <source>Minimum percentage required for track match.</source>
       <translation>Pourcentage minimum requis pour la correspondance de pistes.</translation>
     </message>
@@ -3823,7 +3863,7 @@ Par exemple, mettons que vous avez deux Sources. La première renvoie &lt;b&gt;a
       <translation>Panneau des Tags</translation>
     </message>
     <message>
-      <location filename="../mainwin/tagsources.py" line="346" />
+      <location filename="../mainwin/tagsources.py" line="348" />
       <source>Tag Sources</source>
       <translation type="unfinished">Sources des tags</translation>
     </message>
@@ -3990,12 +4030,12 @@ Par exemple, mettons que vous avez deux Sources. La première renvoie &lt;b&gt;a
   <context>
     <name>Status Bar</name>
     <message>
-      <location filename="../mainwin/funcs.py" line="577" />
+      <location filename="../mainwin/funcs.py" line="582" />
       <source>&lt;b&gt;{}&lt;/b&gt;</source>
       <translation />
     </message>
     <message>
-      <location filename="../mainwin/funcs.py" line="583" />
+      <location filename="../mainwin/funcs.py" line="588" />
       <source>New Filename: &lt;b&gt;{}&lt;/b&gt;</source>
       <translation>Nouveau nom: &lt;b&gt;{}&lt;/b&gt;</translation>
     </message>
@@ -4112,16 +4152,16 @@ Réel: {}</translation>
       <translation type="unfinished">Albums récupérés</translation>
     </message>
     <message>
-      <location filename="../mainwin/tagsources.py" line="923" />
-      <location filename="../mainwin/tagsources.py" line="898" />
+      <location filename="../mainwin/tagsources.py" line="940" />
+      <location filename="../mainwin/tagsources.py" line="915" />
       <location filename="../mainwin/releasewidget.py" line="475" />
       <location filename="../mainwin/releasewidget.py" line="370" />
       <source>An error occurred: {}</source>
       <translation type="unfinished">Une erreur s'est produite: {}</translation>
     </message>
     <message>
-      <location filename="../mainwin/tagsources.py" line="927" />
-      <location filename="../mainwin/tagsources.py" line="902" />
+      <location filename="../mainwin/tagsources.py" line="944" />
+      <location filename="../mainwin/tagsources.py" line="919" />
       <location filename="../mainwin/releasewidget.py" line="480" />
       <location filename="../mainwin/releasewidget.py" line="375" />
       <source>An unhandled error occurred: {}</source>
@@ -4159,123 +4199,123 @@ Par ex &lt;b&gt;artist, album, title&lt;/b&gt; ne va écrire que les champs Arti
 Si vous voulez exclure certains champs, et écrire les autres alors commencez par un tilde (~). Par ex &lt;b&gt;~composer,__image&lt;/b&gt; va écrire tous les champs sauf Compositeur et Image.</translation>
     </message>
     <message>
-      <location filename="../mainwin/tagsources.py" line="216" />
+      <location filename="../mainwin/tagsources.py" line="218" />
       <source>Configure: {}</source>
       <translation type="unfinished">Configurer: {}</translation>
     </message>
     <message>
-      <location filename="../mainwin/tagsources.py" line="306" />
+      <location filename="../mainwin/tagsources.py" line="308" />
       <source>Add sort option</source>
       <translation type="unfinished">Ajouter une option de tri</translation>
     </message>
     <message>
-      <location filename="../mainwin/tagsources.py" line="326" />
-      <location filename="../mainwin/tagsources.py" line="308" />
+      <location filename="../mainwin/tagsources.py" line="328" />
+      <location filename="../mainwin/tagsources.py" line="310" />
       <source>Enter a sorting option (a comma-separated list of fields. Eg. "artist, title")</source>
       <translation type="unfinished">Entrez les options de tri (une liste de champs séparés par des virgules. Par ex "artist, title")</translation>
     </message>
     <message>
-      <location filename="../mainwin/tagsources.py" line="325" />
+      <location filename="../mainwin/tagsources.py" line="327" />
       <source>Edit sort option</source>
       <translation type="unfinished">Modifier les options de tri</translation>
     </message>
     <message>
-      <location filename="../mainwin/tagsources.py" line="348" />
+      <location filename="../mainwin/tagsources.py" line="350" />
       <source>&amp;Display format for individual tracks.</source>
       <translation type="unfinished">Format d'affichage pour les pistes &amp;individuelles.</translation>
     </message>
     <message>
-      <location filename="../mainwin/tagsources.py" line="353" />
+      <location filename="../mainwin/tagsources.py" line="355" />
       <source>Display format for &amp;retrieved albums</source>
       <translation type="unfinished">Format d'affichage pour les &amp;albums récupérés</translation>
     </message>
     <message>
-      <location filename="../mainwin/tagsources.py" line="358" />
+      <location filename="../mainwin/tagsources.py" line="360" />
       <source>Sort retrieved albums using order:</source>
       <translation type="unfinished">Trier les albums récupérés avec cet ordre:</translation>
     </message>
     <message>
-      <location filename="../mainwin/tagsources.py" line="365" />
+      <location filename="../mainwin/tagsources.py" line="367" />
       <source>User-Agent to send when accessing web sites.</source>
       <translation type="unfinished">Agent utilisateur utilisé pour se connecter aux sites web.</translation>
     </message>
     <message>
-      <location filename="../mainwin/tagsources.py" line="626" />
+      <location filename="../mainwin/tagsources.py" line="643" />
       <source>Sour&amp;ce: </source>
       <translation type="unfinished">Sour&amp;ce: </translation>
     </message>
     <message>
-      <location filename="../mainwin/tagsources.py" line="632" />
+      <location filename="../mainwin/tagsources.py" line="649" />
       <source>Configure</source>
       <translation type="unfinished">Configurer</translation>
     </message>
     <message>
-      <location filename="../mainwin/tagsources.py" line="642" />
+      <location filename="../mainwin/tagsources.py" line="659" />
       <source>&amp;Search</source>
       <translation type="unfinished">&amp;Chercher</translation>
     </message>
     <message>
-      <location filename="../mainwin/tagsources.py" line="648" />
+      <location filename="../mainwin/tagsources.py" line="665" />
       <source>Select files and click on Search to retrieve metadata.</source>
       <translation type="unfinished">Sélectionnez les fichiers et cliquer sur Chercher pour récupérer les données.</translation>
     </message>
     <message>
-      <location filename="../mainwin/tagsources.py" line="653" />
+      <location filename="../mainwin/tagsources.py" line="670" />
       <source>Couldn't load tag source {}: {}</source>
       <translation type="unfinished" />
     </message>
     <message>
-      <location filename="../mainwin/tagsources.py" line="655" />
+      <location filename="../mainwin/tagsources.py" line="672" />
       <source>Couldn't load Mp3tag script {}: {}</source>
       <translation type="unfinished" />
     </message>
     <message>
-      <location filename="../mainwin/tagsources.py" line="673" />
+      <location filename="../mainwin/tagsources.py" line="690" />
       <source>S&amp;ubmit Tags</source>
       <translation type="unfinished">So&amp;umettre les Tags</translation>
     </message>
     <message>
-      <location filename="../mainwin/tagsources.py" line="678" />
+      <location filename="../mainwin/tagsources.py" line="695" />
       <source>&amp;Write</source>
       <translation type="unfinished">&amp;Écrire</translation>
     </message>
     <message>
-      <location filename="../mainwin/tagsources.py" line="692" />
+      <location filename="../mainwin/tagsources.py" line="709" />
       <source>Update empty fields only.</source>
       <translation type="unfinished">Ne mettre à jour que les champs vides.</translation>
     </message>
     <message>
-      <location filename="../mainwin/tagsources.py" line="699" />
+      <location filename="../mainwin/tagsources.py" line="716" />
       <source>Automatically retrieve matches.</source>
       <translation type="unfinished">Récupérer automatiquement les correspondances.</translation>
     </message>
     <message>
-      <location filename="../mainwin/tagsources.py" line="863" />
+      <location filename="../mainwin/tagsources.py" line="880" />
       <source>Searching complete.</source>
       <translation type="unfinished">Recherche terminée.</translation>
     </message>
     <message>
-      <location filename="../mainwin/tagsources.py" line="866" />
+      <location filename="../mainwin/tagsources.py" line="883" />
       <source>No matching albums were found.</source>
       <translation type="unfinished">Album non trouvé.</translation>
     </message>
     <message>
-      <location filename="../mainwin/tagsources.py" line="881" />
+      <location filename="../mainwin/tagsources.py" line="898" />
       <source>Searching...</source>
       <translation type="unfinished">Recherche...</translation>
     </message>
     <message>
-      <location filename="../mainwin/tagsources.py" line="886" />
+      <location filename="../mainwin/tagsources.py" line="903" />
       <source>&lt;b&gt;Select some files or enter search parameters.&lt;/b&gt;</source>
       <translation type="unfinished">&lt;b&gt;Sélectionnez quelques fichiers ou entrez des options de recherche.&lt;/b&gt;</translation>
     </message>
     <message>
-      <location filename="../mainwin/tagsources.py" line="930" />
+      <location filename="../mainwin/tagsources.py" line="947" />
       <source>Submission completed.</source>
       <translation type="unfinished">Soumission terminée.</translation>
     </message>
     <message>
-      <location filename="../mainwin/tagsources.py" line="963" />
+      <location filename="../mainwin/tagsources.py" line="980" />
       <source>&lt;b&gt;Tags were written.&lt;/b&gt;</source>
       <translation type="unfinished">&lt;b&gt;Les tags ont été écrits.&lt;/b&gt;</translation>
     </message>
@@ -4368,7 +4408,7 @@ Si vous voulez exclure certains champs, et écrire les autres alors commencez pa
       <translation type="unfinished">Récupération de l'album.</translation>
     </message>
     <message>
-      <location filename="../mainwin/tagsources.py" line="418" />
+      <location filename="../mainwin/tagsources.py" line="420" />
       <source>Automatic retrieval options</source>
       <translation type="unfinished">Options de récupération automatique</translation>
     </message>

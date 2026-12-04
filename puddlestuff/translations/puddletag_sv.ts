@@ -177,7 +177,7 @@ Kinesiska (traditionell): &lt;b&gt;SunRock-png&lt;/b&gt;
   <context>
     <name>Actions</name>
     <message>
-      <location filename="../actiondlg.py" line="753" />
+      <location filename="../actiondlg.py" line="765" />
       <location filename="../action_shortcuts.py" line="257" />
       <source>Edit Shortcuts</source>
       <translation>Redigera genvägar</translation>
@@ -203,17 +203,17 @@ Kinesiska (traditionell): &lt;b&gt;SunRock-png&lt;/b&gt;
       <translation>Ändra åtgärd</translation>
     </message>
     <message>
-      <location filename="../actiondlg.py" line="719" />
+      <location filename="../actiondlg.py" line="731" />
       <source>Actions</source>
       <translation>Åtgärder</translation>
     </message>
     <message>
-      <location filename="../actiondlg.py" line="745" />
+      <location filename="../actiondlg.py" line="757" />
       <source>Assign &amp;Shortcut</source>
       <translation>Tilldela &amp;genväg</translation>
     </message>
     <message>
-      <location filename="../actiondlg.py" line="748" />
+      <location filename="../actiondlg.py" line="760" />
       <source>&lt;p&gt;Creates a
             shortcut for the checked actions on the Actions menu.
             Use Edit Shortcuts (found by pressing down on this button)
@@ -223,50 +223,60 @@ Kinesiska (traditionell): &lt;b&gt;SunRock-png&lt;/b&gt;
             och väljer Redigera genvägar.&lt;/p&gt;</translation>
     </message>
     <message>
-      <location filename="../actiondlg.py" line="864" />
+      <location filename="../actiondlg.py" line="876" />
       <source>An action's name can't be only spaces, dots or the characters / \ * ? " | :</source>
       <translation>Åtgärdens namn får inte enbart bestå av mellanslag, punkter eller tecknen / \ * ? " | :</translation>
     </message>
     <message>
-      <location filename="../actiondlg.py" line="868" />
+      <location filename="../actiondlg.py" line="880" />
       <source>An action named &lt;b&gt;{}&lt;/b&gt; already exists.</source>
       <translation>Det finns redan en åtgärd med namnet &lt;b&gt;{}&lt;/b&gt;.</translation>
     </message>
     <message>
-      <location filename="../actiondlg.py" line="880" />
+      <location filename="../actiondlg.py" line="892" />
       <source>An action needs a name.</source>
       <translation>Åtgärden måste ha ett namn.</translation>
     </message>
     <message>
-      <location filename="../actiondlg.py" line="945" />
+      <location filename="../actiondlg.py" line="957" />
       <source>New Action</source>
       <translation>Ny åtgärd</translation>
     </message>
     <message>
-      <location filename="../actiondlg.py" line="1042" />
-      <location filename="../actiondlg.py" line="946" />
+      <location filename="../actiondlg.py" line="1054" />
+      <location filename="../actiondlg.py" line="958" />
       <source>Enter a name for the new action.</source>
       <translation>Ange ett namn för den nya åtgärden.</translation>
     </message>
     <message>
-      <location filename="../actiondlg.py" line="964" />
+      <location filename="../actiondlg.py" line="976" />
       <source>Add Action: </source>
       <translation>Lägg till åtgärd: </translation>
     </message>
     <message>
-      <location filename="../actiondlg.py" line="982" />
+      <location filename="../actiondlg.py" line="994" />
       <source>Edit Action: </source>
       <translation>Redigera åtgärd: </translation>
     </message>
     <message>
-      <location filename="../actiondlg.py" line="1041" />
+      <location filename="../actiondlg.py" line="1053" />
       <source>Copy {} action</source>
       <translation>Kopiera åtgärden {}</translation>
     </message>
     <message>
-      <location filename="../actiondlg.py" line="1059" />
+      <location filename="../actiondlg.py" line="1071" />
       <source>Edit Action: {}</source>
       <translation>Redigera åtgärd: {}</translation>
+    </message>
+    <message>
+      <location filename="../findfunc.py" line="935" />
+      <source>Unreadable step: {}</source>
+      <translation type="unfinished" />
+    </message>
+    <message>
+      <location filename="../findfunc.py" line="936" />
+      <source>Unknown function: {}</source>
+      <translation type="unfinished" />
     </message>
   </context>
   <context>
@@ -860,7 +870,7 @@ Kinesiska (traditionell): &lt;b&gt;SunRock-png&lt;/b&gt;
       <translation>Ja</translation>
     </message>
     <message>
-      <location filename="../mainwin/funcs.py" line="169" />
+      <location filename="../mainwin/funcs.py" line="174" />
       <location filename="../constants.py" line="33" />
       <location filename="../constants.py" line="11" />
       <source>No</source>
@@ -907,8 +917,8 @@ Kinesiska (traditionell): &lt;b&gt;SunRock-png&lt;/b&gt;
       <translation>Blandade artister</translation>
     </message>
     <message>
-      <location filename="../findfunc.py" line="289" />
-      <location filename="../findfunc.py" line="283" />
+      <location filename="../findfunc.py" line="301" />
+      <location filename="../findfunc.py" line="295" />
       <source>function does not exist.</source>
       <translation>Funktionen finns inte.</translation>
     </message>
@@ -929,7 +939,7 @@ Kinesiska (traditionell): &lt;b&gt;SunRock-png&lt;/b&gt;
       <translation>Kör</translation>
     </message>
     <message>
-      <location filename="../mainwin/funcs.py" line="167" />
+      <location filename="../mainwin/funcs.py" line="172" />
       <source>&amp;Yes</source>
       <translation>&amp;Ja</translation>
     </message>
@@ -945,7 +955,7 @@ Kinesiska (traditionell): &lt;b&gt;SunRock-png&lt;/b&gt;
       <translation>Fält</translation>
     </message>
     <message>
-      <location filename="../mainwin/tagsources.py" line="362" />
+      <location filename="../mainwin/tagsources.py" line="364" />
       <source>&amp;Edit</source>
       <translation>&amp;Redigera</translation>
     </message>
@@ -1081,7 +1091,7 @@ Kinesiska (traditionell): &lt;b&gt;SunRock-png&lt;/b&gt;
   <context>
     <name>Dir Renaming</name>
     <message>
-      <location filename="../mainwin/funcs.py" line="595" />
+      <location filename="../mainwin/funcs.py" line="600" />
       <source>Rename: &lt;b&gt;{}&lt;/b&gt; to: &lt;i&gt;{}&lt;/i&gt;</source>
       <translation>Byt namn på &lt;b&gt;{}&lt;/b&gt; till &lt;i&gt;{}&lt;/i&gt;</translation>
     </message>
@@ -1159,17 +1169,17 @@ Kinesiska (traditionell): &lt;b&gt;SunRock-png&lt;/b&gt;
       <translation>Fält att använda för discogs_id</translation>
     </message>
     <message>
-      <location filename="../tagsources/discogs.py" line="327" />
+      <location filename="../tagsources/discogs.py" line="328" />
       <source>API Key (your Discogs personal access token; stored as plain text)</source>
       <translation type="unfinished" />
     </message>
     <message>
-      <location filename="../tagsources/discogs.py" line="336" />
+      <location filename="../tagsources/discogs.py" line="337" />
       <source>That is a Discogs master, not a release: use one of the master's releases instead.</source>
       <translation type="unfinished" />
     </message>
     <message>
-      <location filename="../tagsources/discogs.py" line="346" />
+      <location filename="../tagsources/discogs.py" line="347" />
       <source>Discogs release id should be an integer.</source>
       <translation>Utgåvans Discogs-ID måste vara ett heltal.</translation>
     </message>
@@ -1220,7 +1230,7 @@ Kinesiska (traditionell): &lt;b&gt;SunRock-png&lt;/b&gt;
       <translation>Ytterligare {} fel inträffade medan det här meddelandet visades. Du hittar dem i loggen.</translation>
     </message>
     <message>
-      <location filename="../findfunc.py" line="366" />
+      <location filename="../findfunc.py" line="378" />
       <source>No closing bracket found.</source>
       <translation>Avslutande parentes saknas.</translation>
     </message>
@@ -1338,7 +1348,7 @@ Kinesiska (traditionell): &lt;b&gt;SunRock-png&lt;/b&gt;
   <context>
     <name>Functions</name>
     <message>
-      <location filename="../findfunc.py" line="63" />
+      <location filename="../findfunc.py" line="66" />
       <source>At least {} arguments expected. {} given.</source>
       <translation>Minst {} argument förväntades. {} angavs.</translation>
     </message>
@@ -2820,6 +2830,36 @@ Kinesiska (traditionell): &lt;b&gt;SunRock-png&lt;/b&gt;
       <translation type="unfinished" />
     </message>
     <message>
+      <location filename="../findfunc.py" line="958" />
+      <source>Action %s skipped step %d, %s: puddletag couldn't read the step (%s).</source>
+      <translation type="unfinished" />
+    </message>
+    <message>
+      <location filename="../findfunc.py" line="963" />
+      <source>Action %s skipped step %d, %s: puddletag has no such function. The action may come from a newer version of puddletag.</source>
+      <translation type="unfinished" />
+    </message>
+    <message>
+      <location filename="../findfunc.py" line="971" />
+      <source>Action %s skipped step %d, %s: it needs the plugin in the folder %s, which isn't installed. Put that folder in %s, tick the plugin on the Plugins page of Edit-&gt;Preferences, then restart puddletag.</source>
+      <translation type="unfinished" />
+    </message>
+    <message>
+      <location filename="../findfunc.py" line="977" />
+      <source>Action %s skipped step %d, %s: its plugin, %s, is off. Tick it on the Plugins page of Edit-&gt;Preferences, then restart puddletag.</source>
+      <translation type="unfinished" />
+    </message>
+    <message>
+      <location filename="../findfunc.py" line="984" />
+      <source>Action %s skipped step %d, %s: its plugin, %s, didn't load when puddletag started.</source>
+      <translation type="unfinished" />
+    </message>
+    <message>
+      <location filename="../findfunc.py" line="988" />
+      <source>Action %s skipped step %d, %s: its plugin, %s, has no such function.</source>
+      <translation type="unfinished" />
+    </message>
+    <message>
       <location filename="../loadshortcuts.py" line="181" />
       <source>Left %s as it is: can't keep a copy of it (%s)</source>
       <translation type="unfinished" />
@@ -2840,7 +2880,7 @@ Kinesiska (traditionell): &lt;b&gt;SunRock-png&lt;/b&gt;
       <translation type="unfinished" />
     </message>
     <message>
-      <location filename="../settings_upgrade.py" line="103" />
+      <location filename="../settings_upgrade.py" line="207" />
       <location filename="../loadshortcuts.py" line="222" />
       <source>%s is version %d, newer than this puddletag's %d: left as it is</source>
       <translation type="unfinished" />
@@ -2871,7 +2911,7 @@ Kinesiska (traditionell): &lt;b&gt;SunRock-png&lt;/b&gt;
       <translation type="unfinished" />
     </message>
     <message>
-      <location filename="../mainwin/funcs.py" line="161" />
+      <location filename="../mainwin/funcs.py" line="166" />
       <source>That's a large amount of data to copy.
 It may cause your system to lock up.
 
@@ -2882,17 +2922,17 @@ Det kan få systemet att låsa sig.
 Vill du fortsätta?</translation>
     </message>
     <message>
-      <location filename="../mainwin/funcs.py" line="173" />
+      <location filename="../mainwin/funcs.py" line="178" />
       <source>Copy without images.</source>
       <translation>Kopiera utan bilder.</translation>
     </message>
     <message>
-      <location filename="../mainwin/funcs.py" line="266" />
+      <location filename="../mainwin/funcs.py" line="271" />
       <source>Load a music library first.</source>
       <translation type="unfinished" />
     </message>
     <message>
-      <location filename="../mainwin/funcs.py" line="291" />
+      <location filename="../mainwin/funcs.py" line="296" />
       <source>No supported music libraries were found. Most likely the required dependencies aren't installed.</source>
       <translation type="unfinished" />
     </message>
@@ -2903,17 +2943,17 @@ Vill du fortsätta?</translation>
       <translation type="unfinished" />
     </message>
     <message>
-      <location filename="../mainwin/tagsources.py" line="561" />
+      <location filename="../mainwin/tagsources.py" line="578" />
       <source>Retrying search with %s</source>
       <translation type="unfinished" />
     </message>
     <message>
-      <location filename="../mainwin/tagsources.py" line="598" />
+      <location filename="../mainwin/tagsources.py" line="615" />
       <source>Couldn't load tag source %s</source>
       <translation type="unfinished" />
     </message>
     <message>
-      <location filename="../mainwin/tagsources.py" line="609" />
+      <location filename="../mainwin/tagsources.py" line="626" />
       <source>Couldn't apply the preferences of tag source %s</source>
       <translation type="unfinished" />
     </message>
@@ -2935,22 +2975,22 @@ Vill du fortsätta?</translation>
       <translation type="unfinished" />
     </message>
     <message>
-      <location filename="../pluginloader.py" line="42" />
+      <location filename="../pluginloader.py" line="59" />
       <source>Plugin %s not loaded: a plugin that comes with puddletag has its folder's name</source>
       <translation type="unfinished" />
     </message>
     <message>
-      <location filename="../pluginloader.py" line="52" />
+      <location filename="../pluginloader.py" line="69" />
       <source>Plugin %s not loaded: its info file can't be read (%s)</source>
       <translation type="unfinished" />
     </message>
     <message>
-      <location filename="../pluginloader.py" line="61" />
+      <location filename="../pluginloader.py" line="78" />
       <source>Plugin %s not loaded: its info file lacks %s</source>
       <translation type="unfinished" />
     </message>
     <message>
-      <location filename="../pluginloader.py" line="109" />
+      <location filename="../pluginloader.py" line="130" />
       <source>Plugin %s not loaded: %s</source>
       <translation type="unfinished" />
     </message>
@@ -3041,22 +3081,22 @@ Vill du fortsätta?</translation>
       <translation type="unfinished" />
     </message>
     <message>
-      <location filename="../settings_upgrade.py" line="94" />
+      <location filename="../settings_upgrade.py" line="191" />
       <source>Couldn't upgrade %s</source>
       <translation type="unfinished" />
     </message>
     <message>
-      <location filename="../settings_upgrade.py" line="114" />
+      <location filename="../settings_upgrade.py" line="218" />
       <source>%s has a version puddletag can't read, %s: upgraded it from version 0</source>
       <translation type="unfinished" />
     </message>
     <message>
-      <location filename="../settings_upgrade.py" line="130" />
+      <location filename="../settings_upgrade.py" line="234" />
       <source>Upgrade step %d of %s, %s, failed: the settings it changes are left as they were</source>
       <translation type="unfinished" />
     </message>
     <message>
-      <location filename="../settings_upgrade.py" line="140" />
+      <location filename="../settings_upgrade.py" line="244" />
       <source>Upgraded %s from version %d to %d; the old file is %s.bak</source>
       <translation type="unfinished" />
     </message>
@@ -3162,24 +3202,24 @@ Vill du fortsätta?</translation>
       <translation type="unfinished" />
     </message>
     <message>
-      <location filename="../tagsources/musicbrainz.py" line="560" />
+      <location filename="../tagsources/musicbrainz.py" line="561" />
       <location filename="../tagsources/musicbrainz.py" line="400" />
       <location filename="../tagsources/discogs.py" line="283" />
       <source>Error retrieving image: %s</source>
       <translation type="unfinished" />
     </message>
     <message>
-      <location filename="../tagsources/discogs.py" line="357" />
+      <location filename="../tagsources/discogs.py" line="358" />
       <source>Checking tracks for Discogs Album ID.</source>
       <translation type="unfinished">Söker efter albumets Discogs-ID i spåren.</translation>
     </message>
     <message>
-      <location filename="../tagsources/discogs.py" line="362" />
+      <location filename="../tagsources/discogs.py" line="363" />
       <source>No Discogs ID found in tracks.</source>
       <translation type="unfinished">Inget Discogs-ID hittades i spåren.</translation>
     </message>
     <message>
-      <location filename="../tagsources/discogs.py" line="364" />
+      <location filename="../tagsources/discogs.py" line="365" />
       <source>Found Discogs ID: %s</source>
       <translation type="unfinished" />
     </message>
@@ -3214,28 +3254,28 @@ Vill du fortsätta?</translation>
       <translation type="unfinished" />
     </message>
     <message>
-      <location filename="../tagsources/musicbrainz.py" line="486" />
+      <location filename="../tagsources/musicbrainz.py" line="487" />
       <source>Error: While retrieving %s: %s</source>
       <translation type="unfinished" />
     </message>
     <message>
-      <location filename="../tagsources/musicbrainz.py" line="531" />
-      <location filename="../tagsources/musicbrainz.py" line="493" />
+      <location filename="../tagsources/musicbrainz.py" line="532" />
+      <location filename="../tagsources/musicbrainz.py" line="494" />
       <source>Error: While retrieving Album ID %s (%s)</source>
       <translation type="unfinished" />
     </message>
     <message>
-      <location filename="../tagsources/musicbrainz.py" line="522" />
+      <location filename="../tagsources/musicbrainz.py" line="523" />
       <source>Searching for %s</source>
       <translation type="unfinished" />
     </message>
     <message>
-      <location filename="../tagsources/musicbrainz.py" line="528" />
+      <location filename="../tagsources/musicbrainz.py" line="529" />
       <source>Found album id %s in tracks. Retrieving</source>
       <translation type="unfinished" />
     </message>
     <message>
-      <location filename="../tagsources/musicbrainz.py" line="534" />
+      <location filename="../tagsources/musicbrainz.py" line="535" />
       <source>Retrieved search results.</source>
       <translation type="unfinished" />
     </message>
@@ -3578,27 +3618,27 @@ Vill du fortsätta?</translation>
   <context>
     <name>Plugin Settings</name>
     <message>
-      <location filename="../pluginloader.py" line="126" />
+      <location filename="../pluginloader.py" line="149" />
       <source>Name</source>
       <translation>Namn</translation>
     </message>
     <message>
-      <location filename="../pluginloader.py" line="127" />
+      <location filename="../pluginloader.py" line="150" />
       <source>Author</source>
       <translation>Upphovsperson</translation>
     </message>
     <message>
-      <location filename="../pluginloader.py" line="128" />
+      <location filename="../pluginloader.py" line="151" />
       <source>Description</source>
       <translation>Beskrivning</translation>
     </message>
     <message>
-      <location filename="../pluginloader.py" line="129" />
+      <location filename="../pluginloader.py" line="152" />
       <source>Version</source>
       <translation>Version</translation>
     </message>
     <message>
-      <location filename="../pluginloader.py" line="151" />
+      <location filename="../pluginloader.py" line="174" />
       <source>&lt;b&gt;Loading/unloading plugins requires a restart.&lt;/b&gt;</source>
       <translation>&lt;b&gt;Starta om puddletag för att aktivera eller inaktivera insticksmoduler.&lt;/b&gt;</translation>
     </message>
@@ -3612,7 +3652,7 @@ Vill du fortsätta?</translation>
       <translation>Vissa filer har förhandsgranskade ändringar som inte har sparats. Ändringarna går förlorade om du läser in en ny mapp. &lt;br /&gt;Vill du ändå läsa in mappen?&lt;br /&gt;</translation>
     </message>
     <message>
-      <location filename="../mainwin/tagsources.py" line="682" />
+      <location filename="../mainwin/tagsources.py" line="699" />
       <source>Clea&amp;r preview</source>
       <translation>&amp;Rensa förhandsgranskningen</translation>
     </message>
@@ -3666,38 +3706,38 @@ Vill du fortsätta?</translation>
     <name>Profile Editor</name>
     <message>
       <location filename="../masstag/dialogs.py" line="231" />
-      <location filename="../mainwin/tagsources.py" line="369" />
+      <location filename="../mainwin/tagsources.py" line="371" />
       <source>Brute force unmatched files.</source>
       <translation>Para ihop återstående filer och spår i sorteringsordning.</translation>
     </message>
     <message>
-      <location filename="../mainwin/tagsources.py" line="371" />
+      <location filename="../mainwin/tagsources.py" line="373" />
       <source>&lt;p&gt;If a proper match isn't found for a file, the files will get sorted by filename, the retrieved tag sources by filename and corresponding (unmatched) tracks will matched.&lt;/p&gt;</source>
       <translation>&lt;p&gt;Om en fil saknar en träff sorteras de återstående filerna och de hämtade spåren efter filnamn. Sedan paras de ihop i den ordningen.&lt;/p&gt;</translation>
     </message>
     <message>
-      <location filename="../mainwin/tagsources.py" line="378" />
+      <location filename="../mainwin/tagsources.py" line="380" />
       <source>&lt;p&gt;The fields listed here will be used in determining whether a track matches the retrieved track. Each field will be compared using a fuzzy matching algorithm. If the resulting average match percentage is greater than the "Minimum Percentage" it'll be considered to match.&lt;/p&gt;</source>
       <translation>&lt;p&gt;De angivna fälten jämförs för att avgöra om ett spår motsvarar det hämtade spåret. Värdena behöver inte vara identiska. Spåren räknas som en träff om fältens genomsnittliga likhet överstiger den angivna minimigränsen.&lt;/p&gt;</translation>
     </message>
     <message>
-      <location filename="../mainwin/tagsources.py" line="387" />
+      <location filename="../mainwin/tagsources.py" line="389" />
       <source>&lt;p&gt;The artist and album fields will be used in determining whether an album matches the retrieved one. Each field will be compared using a fuzzy matching algorithm. If the resulting average match percentage is greater or equal than what you specify here it'll be considered to match.&lt;/p&gt;</source>
       <translation>&lt;p&gt;Albumets artist och namn jämförs med uppgifterna i filerna. Värdena behöver inte vara identiska. Albumet räknas som en träff om likheten i genomsnitt når upp till den procentsats du anger här.&lt;/p&gt;</translation>
     </message>
     <message>
-      <location filename="../mainwin/tagsources.py" line="424" />
+      <location filename="../mainwin/tagsources.py" line="426" />
       <source>Minimum &amp;percentage required for album matches.</source>
       <translation>Minsta likhet för albumträff (i &amp;procent).</translation>
     </message>
     <message>
-      <location filename="../mainwin/tagsources.py" line="427" />
+      <location filename="../mainwin/tagsources.py" line="429" />
       <source>Match tracks using &amp;fields: </source>
       <translation>Matcha spår efter &amp;fält: </translation>
     </message>
     <message>
       <location filename="../masstag/dialogs.py" line="263" />
-      <location filename="../mainwin/tagsources.py" line="429" />
+      <location filename="../mainwin/tagsources.py" line="431" />
       <source>Minimum percentage required for track match.</source>
       <translation>Minsta likhet för spårträff (i procent).</translation>
     </message>
@@ -3864,7 +3904,7 @@ Vill du fortsätta?</translation>
       <translation>Taggpanel</translation>
     </message>
     <message>
-      <location filename="../mainwin/tagsources.py" line="346" />
+      <location filename="../mainwin/tagsources.py" line="348" />
       <source>Tag Sources</source>
       <translation>Taggkällor</translation>
     </message>
@@ -4031,12 +4071,12 @@ Vill du fortsätta?</translation>
   <context>
     <name>Status Bar</name>
     <message>
-      <location filename="../mainwin/funcs.py" line="577" />
+      <location filename="../mainwin/funcs.py" line="582" />
       <source>&lt;b&gt;{}&lt;/b&gt;</source>
       <translation>&lt;b&gt;{}&lt;/b&gt;</translation>
     </message>
     <message>
-      <location filename="../mainwin/funcs.py" line="583" />
+      <location filename="../mainwin/funcs.py" line="588" />
       <source>New Filename: &lt;b&gt;{}&lt;/b&gt;</source>
       <translation>Nytt filnamn: &lt;b&gt;{}&lt;/b&gt;</translation>
     </message>
@@ -4153,16 +4193,16 @@ Sparat värde: {}</translation>
       <translation>Hämtade album</translation>
     </message>
     <message>
-      <location filename="../mainwin/tagsources.py" line="923" />
-      <location filename="../mainwin/tagsources.py" line="898" />
+      <location filename="../mainwin/tagsources.py" line="940" />
+      <location filename="../mainwin/tagsources.py" line="915" />
       <location filename="../mainwin/releasewidget.py" line="475" />
       <location filename="../mainwin/releasewidget.py" line="370" />
       <source>An error occurred: {}</source>
       <translation>Ett fel inträffade: {}</translation>
     </message>
     <message>
-      <location filename="../mainwin/tagsources.py" line="927" />
-      <location filename="../mainwin/tagsources.py" line="902" />
+      <location filename="../mainwin/tagsources.py" line="944" />
+      <location filename="../mainwin/tagsources.py" line="919" />
       <location filename="../mainwin/releasewidget.py" line="480" />
       <location filename="../mainwin/releasewidget.py" line="375" />
       <source>An unhandled error occurred: {}</source>
@@ -4195,123 +4235,123 @@ Sparat värde: {}</translation>
       <translation>Ange vilka fält som ska skrivas, åtskilda med kommatecken. &lt;br /&gt;&lt;br /&gt;Med &lt;b&gt;artist, album, title&lt;/b&gt; skrivs bara artist, album och titel från de hämtade taggarna. &lt;br /&gt;&lt;br /&gt;Börja listan med ett tilde (~) för att skriva alla fält utom dem du anger. Med &lt;b&gt;~composer, __image&lt;/b&gt; skrivs alla fält utom kompositör och omslagsbild.</translation>
     </message>
     <message>
-      <location filename="../mainwin/tagsources.py" line="216" />
+      <location filename="../mainwin/tagsources.py" line="218" />
       <source>Configure: {}</source>
       <translation>Konfigurera: {}</translation>
     </message>
     <message>
-      <location filename="../mainwin/tagsources.py" line="306" />
+      <location filename="../mainwin/tagsources.py" line="308" />
       <source>Add sort option</source>
       <translation>Lägg till sorteringsalternativ</translation>
     </message>
     <message>
-      <location filename="../mainwin/tagsources.py" line="326" />
-      <location filename="../mainwin/tagsources.py" line="308" />
+      <location filename="../mainwin/tagsources.py" line="328" />
+      <location filename="../mainwin/tagsources.py" line="310" />
       <source>Enter a sorting option (a comma-separated list of fields. Eg. "artist, title")</source>
       <translation>Ange fälten som ska styra sorteringen, åtskilda med kommatecken (t.ex. ”artist, title”).</translation>
     </message>
     <message>
-      <location filename="../mainwin/tagsources.py" line="325" />
+      <location filename="../mainwin/tagsources.py" line="327" />
       <source>Edit sort option</source>
       <translation>Redigera sorteringsalternativ</translation>
     </message>
     <message>
-      <location filename="../mainwin/tagsources.py" line="348" />
+      <location filename="../mainwin/tagsources.py" line="350" />
       <source>&amp;Display format for individual tracks.</source>
       <translation>&amp;Visningsformat för enskilda spår.</translation>
     </message>
     <message>
-      <location filename="../mainwin/tagsources.py" line="353" />
+      <location filename="../mainwin/tagsources.py" line="355" />
       <source>Display format for &amp;retrieved albums</source>
       <translation>Visningsformat för &amp;hämtade album</translation>
     </message>
     <message>
-      <location filename="../mainwin/tagsources.py" line="358" />
+      <location filename="../mainwin/tagsources.py" line="360" />
       <source>Sort retrieved albums using order:</source>
       <translation>Sortera hämtade album efter:</translation>
     </message>
     <message>
-      <location filename="../mainwin/tagsources.py" line="365" />
+      <location filename="../mainwin/tagsources.py" line="367" />
       <source>User-Agent to send when accessing web sites.</source>
       <translation>User-Agent som ska skickas till webbplatser.</translation>
     </message>
     <message>
-      <location filename="../mainwin/tagsources.py" line="626" />
+      <location filename="../mainwin/tagsources.py" line="643" />
       <source>Sour&amp;ce: </source>
       <translation>K&amp;älla: </translation>
     </message>
     <message>
-      <location filename="../mainwin/tagsources.py" line="632" />
+      <location filename="../mainwin/tagsources.py" line="649" />
       <source>Configure</source>
       <translation>Konfigurera</translation>
     </message>
     <message>
-      <location filename="../mainwin/tagsources.py" line="642" />
+      <location filename="../mainwin/tagsources.py" line="659" />
       <source>&amp;Search</source>
       <translation>&amp;Sök</translation>
     </message>
     <message>
-      <location filename="../mainwin/tagsources.py" line="648" />
+      <location filename="../mainwin/tagsources.py" line="665" />
       <source>Select files and click on Search to retrieve metadata.</source>
       <translation>Markera filer och klicka på Sök för att hämta metadata.</translation>
     </message>
     <message>
-      <location filename="../mainwin/tagsources.py" line="653" />
+      <location filename="../mainwin/tagsources.py" line="670" />
       <source>Couldn't load tag source {}: {}</source>
       <translation>Det gick inte att läsa in taggkällan {}: {}</translation>
     </message>
     <message>
-      <location filename="../mainwin/tagsources.py" line="655" />
+      <location filename="../mainwin/tagsources.py" line="672" />
       <source>Couldn't load Mp3tag script {}: {}</source>
       <translation>Det gick inte att läsa in Mp3tag-skriptet {}: {}</translation>
     </message>
     <message>
-      <location filename="../mainwin/tagsources.py" line="673" />
+      <location filename="../mainwin/tagsources.py" line="690" />
       <source>S&amp;ubmit Tags</source>
       <translation>Skicka in &amp;taggar</translation>
     </message>
     <message>
-      <location filename="../mainwin/tagsources.py" line="678" />
+      <location filename="../mainwin/tagsources.py" line="695" />
       <source>&amp;Write</source>
       <translation>S&amp;kriv</translation>
     </message>
     <message>
-      <location filename="../mainwin/tagsources.py" line="692" />
+      <location filename="../mainwin/tagsources.py" line="709" />
       <source>Update empty fields only.</source>
       <translation>Uppdatera endast tomma fält.</translation>
     </message>
     <message>
-      <location filename="../mainwin/tagsources.py" line="699" />
+      <location filename="../mainwin/tagsources.py" line="716" />
       <source>Automatically retrieve matches.</source>
       <translation>Hämta matchningar automatiskt.</translation>
     </message>
     <message>
-      <location filename="../mainwin/tagsources.py" line="863" />
+      <location filename="../mainwin/tagsources.py" line="880" />
       <source>Searching complete.</source>
       <translation>Sökningen är klar.</translation>
     </message>
     <message>
-      <location filename="../mainwin/tagsources.py" line="866" />
+      <location filename="../mainwin/tagsources.py" line="883" />
       <source>No matching albums were found.</source>
       <translation>Inga matchande album hittades.</translation>
     </message>
     <message>
-      <location filename="../mainwin/tagsources.py" line="881" />
+      <location filename="../mainwin/tagsources.py" line="898" />
       <source>Searching...</source>
       <translation>Söker…</translation>
     </message>
     <message>
-      <location filename="../mainwin/tagsources.py" line="886" />
+      <location filename="../mainwin/tagsources.py" line="903" />
       <source>&lt;b&gt;Select some files or enter search parameters.&lt;/b&gt;</source>
       <translation>&lt;b&gt;Markera några filer eller ange sökvillkor.&lt;/b&gt;</translation>
     </message>
     <message>
-      <location filename="../mainwin/tagsources.py" line="930" />
+      <location filename="../mainwin/tagsources.py" line="947" />
       <source>Submission completed.</source>
       <translation>Taggarna har skickats in.</translation>
     </message>
     <message>
-      <location filename="../mainwin/tagsources.py" line="963" />
+      <location filename="../mainwin/tagsources.py" line="980" />
       <source>&lt;b&gt;Tags were written.&lt;/b&gt;</source>
       <translation>&lt;b&gt;Taggarna har sparats.&lt;/b&gt;</translation>
     </message>
@@ -4404,7 +4444,7 @@ Sparat värde: {}</translation>
       <translation>Hämtar album.</translation>
     </message>
     <message>
-      <location filename="../mainwin/tagsources.py" line="418" />
+      <location filename="../mainwin/tagsources.py" line="420" />
       <source>Automatic retrieval options</source>
       <translation>Alternativ för automatisk hämtning</translation>
     </message>
