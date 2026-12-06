@@ -858,14 +858,13 @@ def test_album_tooltip_shows_the_fields_to_write(mainwin, make_audio, tmp_path, 
 
 def test_source_list_offers_the_built_in_sources(user, qtbot):
     # tagsources.txt: "Included with puddletag are tag sources supporting
-    # lookups from Discogs, FreeDB, MusicBrainz and AcoustID." AcoustID is
-    # listed only where fpcalc is installed (tagsources.txt: "you need to
-    # have chromaprint (specifically the fpcalc binary) installed").
+    # lookups from Discogs, FreeDB, MusicBrainz and AcoustID", and its note:
+    # "Without it, AcoustID is still listed".
     user.click_menu('Tag Sources')
     window = tag_sources_window()
     qtbot.waitUntil(window.isVisible)
     listed = {window.sourcelist.itemText(n) for n in range(window.sourcelist.count())}
-    assert listed - {'AcoustID'} == {'Discogs.com', 'FreeDB', 'MusicBrainz', 'Synthetic'}
+    assert listed == {'AcoustID', 'Discogs.com', 'FreeDB', 'MusicBrainz', 'Synthetic'}
 
 
 @pytest.fixture(params=['AllMusic.com', 'Amazon'])
@@ -1908,12 +1907,9 @@ def acoustid_reply():
 
 
 @pytest.fixture
-def acoustid_listed(acoust_id, acoustid_service, synthetic):
-    """AcoustID in the window's list, as where fpcalc is installed, on the
-    local server; the synthetic fixture puts the list back. A test lists it
-    before mainwin."""
-    if acoust_id.AcoustID not in tagsources.tagsources:
-        tagsources.tagsources.append(acoust_id.AcoustID)
+def acoustid_listed(acoust_id, acoustid_service):
+    """AcoustID on the local server, with the stub fpcalc first on PATH. A
+    test lists it before mainwin."""
     acoustid_service.add(f'/ws/2/release/{ABBEY_ROAD}',
                          Path(__file__).parent.parent / 'data' / 'musicbrainz' / f'release-{ABBEY_ROAD}.xml',
                          content_type='application/xml')
@@ -2103,8 +2099,6 @@ def errors_listed(listed):
     return [(m.text(), m.details()) for m in listed.messages() if m.levelname == 'ERROR']
 
 
-@pytest.mark.xfail(strict=True, reason='each file logs "fpcalc not found" and the window says no album was found '
-                                       '(#1137)')
 def test_acoustid_search_without_fpcalc_says_what_to_install(acoustid_listed, mainwin, make_audio, tmp_path, qtbot,
                                                              user, listed, no_fpcalc):
     # tagsources.txt's note: "Without it, AcoustID is still listed, but
@@ -2123,8 +2117,6 @@ def test_acoustid_search_without_fpcalc_says_what_to_install(acoustid_listed, ma
     qtbot.waitUntil(mainwin._messages.isVisible)
 
 
-@pytest.mark.xfail(strict=True, reason='each file logs "fpcalc not found" and prints a traceback, and the window '
-                                       'says nothing was submitted (#1137)')
 def test_acoustid_submit_without_fpcalc_says_what_to_install(acoustid_listed, mainwin, make_audio, tmp_path, qtbot,
                                                              user, listed, no_fpcalc, capfd):
     # tagsources.txt: "The line under the results says when the submission has
@@ -2346,8 +2338,6 @@ def test_built_in_source_that_cant_load_is_a_warning(monkeypatch, listed):
     assert 'ImportError: synthetic' in message.details()
 
 
-@pytest.mark.xfail(strict=True, reason='the warning for a missing module carries the import\'s traceback, and '
-                                       'nothing is logged at debug level')
 def test_built_in_source_missing_a_module_names_it_without_a_traceback(monkeypatch, listed, caplog):
     # The docs are silent: a built-in source whose library isn't installed is
     # left out and the warning names the module, without the import's

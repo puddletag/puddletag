@@ -93,47 +93,47 @@ Chinese (Traditional) by &lt;b&gt;SunRock-png&lt;/b&gt;
   <context>
     <name>AcoustID</name>
     <message>
-      <location filename="../tagsources/acoust_id.py" line="17" />
+      <location filename="../tagsources/acoust_id.py" line="18" />
       <source>Retrieving AcoustID data: {} of {}.</source>
       <translation>Pobieranie danych AcousticID: {} z {}.</translation>
     </message>
     <message>
-      <location filename="../tagsources/acoust_id.py" line="18" />
+      <location filename="../tagsources/acoust_id.py" line="19" />
       <source>Retrieving MB album data: {}</source>
       <translation>Pobieranie danych albumu MB: {}</translation>
     </message>
     <message>
-      <location filename="../tagsources/acoust_id.py" line="19" />
+      <location filename="../tagsources/acoust_id.py" line="20" />
       <source>Error retrieving data: {}</source>
       <translation>Błąd pobierania danych: {}</translation>
     </message>
     <message>
-      <location filename="../tagsources/acoust_id.py" line="20" />
+      <location filename="../tagsources/acoust_id.py" line="21" />
       <source>Error submitting data: {}</source>
       <translation>Błąd przesyłania danych: {}</translation>
     </message>
     <message>
-      <location filename="../tagsources/acoust_id.py" line="21" />
+      <location filename="../tagsources/acoust_id.py" line="22" />
       <source>Submitting data to AcoustID: {} to {} of {}.</source>
       <translation>Przesyłanie danych do AcoustID: {} do {} z {}.</translation>
     </message>
     <message>
-      <location filename="../tagsources/acoust_id.py" line="22" />
+      <location filename="../tagsources/acoust_id.py" line="23" />
       <source>No files were submitted.</source>
       <translation type="unfinished" />
     </message>
     <message>
-      <location filename="../tagsources/acoust_id.py" line="268" />
+      <location filename="../tagsources/acoust_id.py" line="282" />
       <source>Minimum Score</source>
       <translation>Minimalna ocena</translation>
     </message>
     <message>
-      <location filename="../tagsources/acoust_id.py" line="269" />
+      <location filename="../tagsources/acoust_id.py" line="283" />
       <source>AcoustID Key</source>
       <translation>Klucz AcousticID</translation>
     </message>
     <message>
-      <location filename="../tagsources/acoust_id.py" line="325" />
+      <location filename="../tagsources/acoust_id.py" line="341" />
       <source>Please enter AcoustID user key in settings.</source>
       <translation>Proszę wprowadzić klucz użytkownika AcoustID w ustawieniach.</translation>
     </message>
@@ -989,8 +989,8 @@ Chinese (Traditional) by &lt;b&gt;SunRock-png&lt;/b&gt;
       <translation>Ładowanie </translation>
     </message>
     <message>
-      <location filename="../tagsources/__init__.py" line="139" />
-      <location filename="../tagsources/__init__.py" line="136" />
+      <location filename="../tagsources/__init__.py" line="144" />
+      <location filename="../tagsources/__init__.py" line="141" />
       <source>Connection Error: {}</source>
       <translation>Błąd połączenia: {}</translation>
     </message>
@@ -2263,7 +2263,7 @@ Chinese (Traditional) by &lt;b&gt;SunRock-png&lt;/b&gt;
       <translation>Zbiorcze tagowanie</translation>
     </message>
     <message>
-      <location filename="../masstag/dialogs.py" line="668" />
+      <location filename="../masstag/dialogs.py" line="672" />
       <location filename="../masstag/dialogs.py" line="616" />
       <location filename="../masstag/dialogs.py" line="496" />
       <source>&amp;Search</source>
@@ -2321,7 +2321,7 @@ Chinese (Traditional) by &lt;b&gt;SunRock-png&lt;/b&gt;
       <translation type="unfinished" />
     </message>
     <message>
-      <location filename="../masstag/dialogs.py" line="666" />
+      <location filename="../masstag/dialogs.py" line="670" />
       <source>&lt;b&gt;Lookups completed.&lt;/b&gt;</source>
       <translation>&lt;b&gt;Wyszukiwanie zakończone.&lt;/b&gt;</translation>
     </message>
@@ -2951,7 +2951,7 @@ Czy chcesz kontynuować?</translation>
       <translation type="unfinished" />
     </message>
     <message>
-      <location filename="../masstag/dialogs.py" line="658" />
+      <location filename="../masstag/dialogs.py" line="662" />
       <source>Mass Tagging failed on a group of files: %s</source>
       <translation type="unfinished" />
     </message>
@@ -3109,65 +3109,70 @@ Czy chcesz kontynuować?</translation>
     <message>
       <location filename="../tagsources/musicbrainz.py" line="365" />
       <location filename="../tagsources/discogs.py" line="279" />
-      <location filename="../tagsources/__init__.py" line="97" />
+      <location filename="../tagsources/__init__.py" line="102" />
       <source>Retrieving cover: %s</source>
       <translation type="unfinished" />
     </message>
     <message>
-      <location filename="../tagsources/__init__.py" line="159" />
+      <location filename="../tagsources/__init__.py" line="166" />
       <source>Tag source %s could not be loaded: %s</source>
       <translation type="unfinished" />
     </message>
     <message>
-      <location filename="../tagsources/acoust_id.py" line="244" />
+      <location filename="../tagsources/acoust_id.py" line="26" />
+      <source>AcoustID needs fpcalc, Chromaprint's fingerprinting program, and puddletag can't find it. pip and uv can't install it: on Debian, Ubuntu and Mint install the libchromaprint-tools package; elsewhere, get fpcalc from https://acoustid.org/chromaprint.</source>
+      <translation type="unfinished" />
+    </message>
+    <message>
+      <location filename="../tagsources/acoust_id.py" line="258" />
       <source>Retrieving MB album data: %s</source>
       <translation type="unfinished" />
     </message>
     <message>
-      <location filename="../tagsources/acoust_id.py" line="343" />
-      <location filename="../tagsources/acoust_id.py" line="286" />
+      <location filename="../tagsources/acoust_id.py" line="359" />
+      <location filename="../tagsources/acoust_id.py" line="300" />
       <source>Found AcoustID in file.</source>
       <translation type="unfinished">Znaleziono AcoustID w pliku.</translation>
     </message>
     <message>
-      <location filename="../tagsources/acoust_id.py" line="346" />
-      <location filename="../tagsources/acoust_id.py" line="289" />
+      <location filename="../tagsources/acoust_id.py" line="362" />
+      <location filename="../tagsources/acoust_id.py" line="303" />
       <source>Calculating ID</source>
       <translation type="unfinished">Obliczanie ID</translation>
     </message>
     <message>
-      <location filename="../tagsources/acoust_id.py" line="292" />
+      <location filename="../tagsources/acoust_id.py" line="306" />
       <source>Retrieving AcoustID data: %s of %s.</source>
       <translation type="unfinished" />
     </message>
     <message>
-      <location filename="../tagsources/acoust_id.py" line="296" />
+      <location filename="../tagsources/acoust_id.py" line="310" />
       <source>Parsing Data</source>
       <translation type="unfinished">Analiza danych</translation>
     </message>
     <message>
-      <location filename="../tagsources/acoust_id.py" line="350" />
-      <location filename="../tagsources/acoust_id.py" line="300" />
+      <location filename="../tagsources/acoust_id.py" line="368" />
+      <location filename="../tagsources/acoust_id.py" line="316" />
       <source>Error generating fingerprint: %s</source>
       <translation type="unfinished" />
     </message>
     <message>
-      <location filename="../tagsources/acoust_id.py" line="304" />
+      <location filename="../tagsources/acoust_id.py" line="320" />
       <source>Error retrieving data: %s</source>
       <translation type="unfinished" />
     </message>
     <message>
-      <location filename="../tagsources/acoust_id.py" line="338" />
+      <location filename="../tagsources/acoust_id.py" line="354" />
       <source>File #%s: %s</source>
       <translation type="unfinished" />
     </message>
     <message>
-      <location filename="../tagsources/acoust_id.py" line="376" />
+      <location filename="../tagsources/acoust_id.py" line="394" />
       <source>Submitting data to AcoustID: %s to %s of %s.</source>
       <translation type="unfinished" />
     </message>
     <message>
-      <location filename="../tagsources/acoust_id.py" line="384" />
+      <location filename="../tagsources/acoust_id.py" line="402" />
       <source>Error submitting data: %s</source>
       <translation type="unfinished" />
     </message>
@@ -4331,7 +4336,7 @@ Rzeczywiste: {}</translation>
       <translation>&lt;b&gt;Tagi zostały zapisane.&lt;/b&gt;</translation>
     </message>
     <message>
-      <location filename="../tagsources/__init__.py" line="92" />
+      <location filename="../tagsources/__init__.py" line="97" />
       <source>&lt;b&gt;Error parsing artist/album combinations.&lt;/b&gt;</source>
       <translation>&lt;b&gt;Błąd podczas przetwarzania kombinacji artysta/album.&lt;/b&gt;</translation>
     </message>

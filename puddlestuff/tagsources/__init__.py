@@ -31,6 +31,11 @@ class SubmissionError(WebServiceError):
         self.code = code
 
 
+class MissingProgramError(RetrievalError):
+    """A program the tag source runs isn't installed: every search fails
+    the same way until it is."""
+
+
 class _SignalObject(QObject):
     statusChanged = pyqtSignal(str, name='statusChanged')
     logappend = pyqtSignal(str, name='logappend')
@@ -156,8 +161,12 @@ def builtin_sources(names=('acoust_id', 'discogs', 'freedb', 'musicbrainz')):
                 import_module('puddlestuff.tagsources.' + source),
                 'info'))
         except ImportError as ie:
+            # A missing module is named in the text; only the log file keeps its traceback.
+            missing = isinstance(ie, ModuleNotFoundError)
             logging.warning(QT_TRANSLATE_NOOP('Messages', 'Tag source %s could not be loaded: %s'),
-                            source, ie, exc_info=True)
+                            source, ie, exc_info=not missing)
+            if missing:
+                logging.debug('Tag source %s import failed', source, exc_info=True)
     return sources
 
 

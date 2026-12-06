@@ -823,8 +823,8 @@ def test_clear_preview_discards_the_previews(mainwin, make_audio, user, qtbot, t
 def test_profile_editor_offers_the_built_in_sources(mainwin, user, qtbot):
     # tut5.txt: "Clicking on the Add Tag Source ("+") button should bring
     # up this dialog", whose Source box lists tagsources.txt's sources:
-    # Discogs, FreeDB, MusicBrainz and AcoustID (only where fpcalc is
-    # installed). The two other sources are synthetic.
+    # Discogs, FreeDB, MusicBrainz and AcoustID, with or without fpcalc. The
+    # two other sources are synthetic.
     window = open_mass_tagging(user, mainwin, qtbot)
     user.click(button(window, '&Configure Profiles'))
     profiles = opened(qtbot, MassTagEdit)
@@ -839,7 +839,7 @@ def test_profile_editor_offers_the_built_in_sources(mainwin, user, qtbot):
     user.click(button(editor, 'Cancel'))
     qtbot.waitUntil(lambda: QApplication.activeModalWidget() is profiles)
     user.click(button(profiles, 'Cancel'))
-    assert listed - {'AcoustID'} == {'Discogs.com', 'FreeDB', 'MusicBrainz', 'Second Source', 'Synthetic Source'}
+    assert listed == {'AcoustID', 'Discogs.com', 'FreeDB', 'MusicBrainz', 'Second Source', 'Synthetic Source'}
 
 
 def test_profile_skips_a_tag_source_that_is_gone(mainwin, make_audio, user, qtbot, tmp_path,
@@ -2132,8 +2132,6 @@ def test_a_source_polled_again_after_one_that_identifies_each_file_gets_its_data
         assert previews(mainwin)[str(f)]['title'] == [f'Found {n}']
 
 
-@pytest.mark.xfail(strict=True, reason='each file logs "fpcalc not found" and the run goes on with the next source '
-                                       'and folder (#1137)')
 def test_acoustid_without_fpcalc_stops_the_run_and_says_what_to_install(mainwin, make_audio, user, qtbot, tmp_path,
                                                                         listed, no_fpcalc):
     # tagsources.txt's note: "Without it, AcoustID is still listed, but

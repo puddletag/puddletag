@@ -15,7 +15,7 @@ from ..masstag import (NO_MATCH_OPTIONS, NO_VALID_FOUND, VALID_FOUND, fields_fro
 from ..masstag.config import (PROFILEDIR, load_all_mtps, save_mtp)
 from ..puddleobjects import (create_buddy, winsettings, ListButtons, ListBox, OKCancel, PuddleConfig, PuddleThread,
                             settings_not_saved, write_atomic)
-from ..tagsources import status_obj as tagsources_status_obj
+from ..tagsources import MissingProgramError, status_obj as tagsources_status_obj
 from ..translations import translate
 
 
@@ -629,6 +629,8 @@ class MassTagWindow(QWidget):
 
         def search_error(error, mtp):
             thread.statusChanged.emit(search_msg.format(str(error)))
+            # Every group fails the same way until the program is installed.
+            return isinstance(error, MissingProgramError)
 
         def retrieval_error(error, mtp):
             thread.statusChanged.emit(retrieve_msg.format(str(error)))
@@ -653,6 +655,8 @@ class MassTagWindow(QWidget):
                     if ret:
                         thread.enable_preview_mode.emit()
                         thread.setpreview.emit(ret)
+                except MissingProgramError:
+                    break
                 except Exception as e:
                     # An exception escaping the thread aborts puddletag.
                     logging.error(QT_TRANSLATE_NOOP('Messages', 'Mass Tagging failed on a group of files: %s'), e,

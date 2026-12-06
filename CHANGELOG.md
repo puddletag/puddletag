@@ -13,6 +13,16 @@ announces each new release.
 
 ## [Unreleased]
 
+### Fixed
+
+- Without Chromaprint's fpcalc program, every start of 3.0.0b1 opened
+  Messages with a warning that the AcoustID tag source couldn't be
+  loaded (#1137). AcoustID is now listed whether fpcalc is installed or
+  not, and a search, a Mass Tagging run or Submit Tags with it says what
+  to install: fpcalc isn't a Python package, so pip and uv can't install
+  it (`libchromaprint-tools` on Debian, Ubuntu and Mint). fpcalc is also
+  found where the `FPCALC` environment variable says.
+
 ## [3.0.0b1] - 2026-12-04
 
 ### Added

@@ -8,6 +8,7 @@ With puddletag you can tag your audio files using metadata from external **Tag S
 
 The following Tag Sources are distributed with puddletag:
 
+* AcoustID (it needs Chromaprint's fpcalc program: see :ref:`Using AcoustID <acoustid>`)
 * Discogs.com XML service
 * FreeDB
 * Musicbrainz

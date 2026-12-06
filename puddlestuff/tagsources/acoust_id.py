@@ -1,6 +1,5 @@
+import logging
 import os
-import shutil
-import traceback
 from itertools import chain, product, starmap
 
 import acoustid
@@ -9,7 +8,9 @@ from PyQt6.QtCore import QT_TRANSLATE_NOOP
 from puddlestuff import audioinfo, tagsources
 
 from puddlestuff.constants import SPINBOX, TEXT
-from puddlestuff.tagsources import set_status, write_log, RetrievalError, SubmissionError
+from puddlestuff.messages import Text, log_text
+from puddlestuff.tagsources import (MissingProgramError, RetrievalError, SubmissionError, set_status,
+                                    write_log)
 from puddlestuff.tagsources.musicbrainz import retrieve_album
 from puddlestuff.translations import translate
 from puddlestuff.util import escape_html, isempty, to_string
@@ -20,6 +21,14 @@ WEB_ERROR_MSG = translate('AcoustID', "Error retrieving data: {}")
 SUBMIT_ERROR_MSG = translate('AcoustID', "Error submitting data: {}")
 SUBMIT_MSG = translate('AcoustID', "Submitting data to AcoustID: {} to {} of {}.")
 NOTHING_SENT_MSG = translate('AcoustID', "No files were submitted.")
+
+# fpcalc isn't a Python package, so the text names the system's package.
+FPCALC_MISSING = QT_TRANSLATE_NOOP(
+    'Messages',
+    "AcoustID needs fpcalc, Chromaprint's fingerprinting program, and puddletag can't "
+    "find it. pip and uv can't install it: on Debian, Ubuntu and Mint install the "
+    "libchromaprint-tools package; elsewhere, get fpcalc from "
+    "https://acoustid.org/chromaprint.")
 
 API_KEY = "gT8GJxhO"
 # pyacoustid's default is plain http, which would carry the user's key unencrypted.
@@ -102,6 +111,11 @@ def convert_for_submit(tags):
     ret.update((name, text) for name, text in numbers.items() if text.isdecimal())
 
     return ret
+
+
+def fpcalc_missing():
+    """Logs the missing fpcalc once and returns its message, translated."""
+    return log_text(Text(FPCALC_MISSING))
 
 
 def fingerprint_file(fn):
@@ -296,6 +310,8 @@ class AcoustID(object):
                 write_log(QT_TRANSLATE_NOOP('Messages', 'Parsing Data'))
 
                 info = parse_lookup_result(data, fp=fp)
+            except acoustid.NoBackendError:
+                raise MissingProgramError(fpcalc_missing()) from None
             except acoustid.FingerprintGenerationError as e:
                 write_log(QT_TRANSLATE_NOOP('Messages', 'Error generating fingerprint: %s'), e)
                 continue
@@ -345,8 +361,10 @@ class AcoustID(object):
                 else:
                     write_log(QT_TRANSLATE_NOOP('Messages', 'Calculating ID'))
                     dur, fp = fingerprint_file(fn.filepath)
+            except acoustid.NoBackendError:
+                raise SubmissionError(fpcalc_missing()) from None
             except acoustid.FingerprintGenerationError as e:
-                traceback.print_exc()
+                logging.debug('Fingerprint failed: %s', disp_fn, exc_info=True)
                 write_log(QT_TRANSLATE_NOOP('Messages', 'Error generating fingerprint: %s'), e)
                 continue
 
@@ -379,7 +397,7 @@ class AcoustID(object):
         try:
             acoustid.submit(API_KEY, self.__user_key, data, timeout=tagsources.TIMEOUT)
         except acoustid.WebServiceError as e:
-            traceback.print_exc()
+            logging.debug('Submit failed', exc_info=True)
             message = SUBMIT_ERROR_MSG.format(str(e))
             write_log(QT_TRANSLATE_NOOP('Messages', 'Error submitting data: %s'), e)
             raise SubmissionError(message)
@@ -391,8 +409,5 @@ class AcoustID(object):
         self.min_score = args[0] / 100.0
         self.__user_key = args[1]
 
-
-if not shutil.which('fpcalc'):
-    raise ImportError("fpcalc not found on system")
 
 info = AcoustID

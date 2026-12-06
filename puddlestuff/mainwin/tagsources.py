@@ -936,7 +936,7 @@ class MainWin(QWidget):
             try:
                 message = self.curSource.submit(files)
             except SubmissionError as e:
-                traceback.print_exc()
+                logging.debug('Submit failed', exc_info=True)
                 return translate("Tag Sources",
                                  "An error occurred: {}").format(str(e))
             except Exception as e:

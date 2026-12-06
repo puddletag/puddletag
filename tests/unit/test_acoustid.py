@@ -173,7 +173,6 @@ def test_listed_with_fpcalc_installed(fpcalc):
     assert sources_listed(fpcalc.directory) == ['AcoustID', 'Discogs.com', 'FreeDB', 'MusicBrainz']
 
 
-@pytest.mark.xfail(strict=True, reason='AcoustID is left out when fpcalc is not on PATH (#1137)')
 def test_listed_without_fpcalc(tmp_path):
     # "tag sources supporting lookups from Discogs, FreeDB, MusicBrainz and
     # AcoustID"; the note: "Without it, AcoustID is still listed". PATH holds
@@ -905,7 +904,6 @@ def test_requests_go_to_the_services_https_address(acoust_id):
 
 # Without fpcalc --------------------------------------------------------------
 
-@pytest.mark.xfail(strict=True, reason='each file logs "fpcalc not found" and the search goes on (#1137)')
 def test_search_without_fpcalc_stops_at_the_first_file(source, acoustid_service, log, listed,
                                                        make_audio, no_fpcalc):
     # The note: "searching with it (in the Tag Sources window or a Mass
@@ -922,8 +920,6 @@ def test_search_without_fpcalc_stops_at_the_first_file(source, acoustid_service,
         (no_fpcalc.MESSAGE, '')]
 
 
-@pytest.mark.xfail(strict=True, reason='each file logs "fpcalc not found" and prints a traceback, '
-                                       'and the submit goes on (#1137)')
 def test_submit_without_fpcalc_stops_at_the_first_file_that_needs_it(
         submitter, acoustid_service, log, listed, make_audio, no_fpcalc):
     # "A fingerprint already in acoustid_fingerprint is sent as it is;
@@ -954,8 +950,6 @@ def test_fpcalc_named_in_the_environment_is_run(source, fpcalc, acoustid_service
     assert lookups(acoustid_service)[0]['fingerprint'] == ['AQABsynthetic']
 
 
-@pytest.mark.xfail(strict=True, reason="a search without fpcalc doesn't stop, so nothing shows "
-                                       "it's found later (#1137)")
 def test_search_runs_fpcalc_installed_after_a_failed_search(source, fpcalc, acoustid_service,
                                                             make_audio, no_fpcalc, monkeypatch):
     # The docs are silent: once fpcalc is installed, the next search runs it
@@ -971,8 +965,6 @@ def test_search_runs_fpcalc_installed_after_a_failed_search(source, fpcalc, acou
     assert len(lookups(acoustid_service)) == 1
 
 
-@pytest.mark.xfail(strict=True, reason='a submit prints the traceback of a file fpcalc fails on, '
-                                       'and of a refusal')
 def test_submit_prints_no_traceback(submitter, fpcalc, acoustid_service, make_audio, capfd):
     # The docs are silent on the terminal; the maintainer: no stack trace
     # for an expected error. Synthetic files.

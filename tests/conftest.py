@@ -516,11 +516,7 @@ def no_fpcalc(monkeypatch):
 
 @pytest.fixture
 def acoust_id(fpcalc):
-    """The AcoustID tag source's module, which won't import without fpcalc
-    on PATH. Without a real one it's imported here, under the stub, and
-    stays imported for the rest of the process: nothing but these tests
-    reads it. puddletag's list of sources isn't changed, it was built when
-    puddlestuff.tagsources was imported."""
+    """The AcoustID tag source's module, with the stub fpcalc first on PATH."""
     return importlib.import_module('puddlestuff.tagsources.acoust_id')
 
 

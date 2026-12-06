@@ -30,7 +30,7 @@ puddletag uses several third-party modules to performs its tasks:
 - [pyparsing](https://pypi.org/project/pyparsing/) , takes care of the parsing
 - [Mutagen](https://pypi.org/project/mutagen/), used as the tagging lib
 - [pyacoustid](https://pypi.org/project/pyacoustid/) (recommended), for AcoustID support
-- [Chromaprint](http://acoustid.org/chromaprint)'s fpcalc (recommended), for AcoustID support
+- [Chromaprint](https://acoustid.org/chromaprint)'s fpcalc program (recommended), for AcoustID support: a system package, not a Python one (`libchromaprint-tools` on Debian, Ubuntu and Mint)
 - [unidecode](https://pypi.org/project/Unidecode/)
 - [send2trash](https://pypi.org/project/Send2Trash/)
 
@@ -43,6 +43,8 @@ Puddletag is available on [PyPI](https://pypi.org/project/puddletag/).
 In addition to the full releases, every time we merge a PR or commit a change, we automatically release a new version on [TestPyPI](https://test.pypi.org/project/puddletag/), so if you want to try a brand new feature or a recent bugfix, you can give these pre-releases a try.
 
 There are several tools to install puddletag via PyPI, for example [pip](https://packaging.python.org/en/latest/tutorials/installing-packages/#installing-to-the-user-site), [pipx](https://pypa.github.io/pipx/installation/), [pipenv](https://pipenv.pypa.io/en/latest/), and several others. Choose the one that suits best your workflow, but we strongly recommend installing third-party software into an isolated environment, for example with `pipx install puddletag`, or with pip inside a [virtual environment](https://docs.python.org/3/library/venv.html).
+
+pip, pipx and uv install puddletag's Python modules only. For AcoustID lookups, also install Chromaprint's fpcalc program from your system's packages (`libchromaprint-tools` on Debian, Ubuntu and Mint) or from [acoustid.org/chromaprint](https://acoustid.org/chromaprint).
 
 ### Distributions package
 

@@ -564,8 +564,6 @@ def test_tag_source_preferences_are_converted_in_the_language_puddletag_starts_i
     assert any(str(conf) in line and 'version 0' in line for line in session_log().splitlines())
 
 
-@pytest.mark.xfail(strict=True, reason='AcoustID is left out, and a warning with a traceback opens '
-                                       'Messages (#1137)')
 def test_start_without_fpcalc_lists_acoustid_and_says_nothing(tmp_path, no_fpcalc):
     # tagsources.txt's note: "Without it, AcoustID is still listed". The
     # maintainer: nothing about fpcalc is reported at start.
