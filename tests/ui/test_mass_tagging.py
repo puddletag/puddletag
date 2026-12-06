@@ -2158,3 +2158,27 @@ def test_acoustid_without_fpcalc_stops_the_run_and_says_what_to_install(mainwin,
     assert [line for line in listed() if line[0] == 'ERROR'] == [('ERROR', no_fpcalc.MESSAGE)]
     assert [m.details() for m in listed.messages() if m.levelname == 'ERROR'] == ['']
     qtbot.waitUntil(mainwin._messages.isVisible)
+
+
+@pytest.mark.xfail(strict=True, reason="polling AcoustID again with another source's data fails the folder: "
+                                       "the copies it gets aren't files")
+def test_acoustid_polled_again_keeps_the_other_sources_match(acoust_id, acoustid_service, mainwin, make_audio, user,
+                                                             qtbot, tmp_path, listed):
+    # tut5 "How it works": "If a match wasn't found for one Tag Source, but for
+    # another the Tag Source will be polled again using the data retrieved from
+    # the matching source." and "When done and if matches were found, the
+    # metadata will be applied to the files and puddletag will be in Preview
+    # Mode". Synthetic files; AcoustID's reply has no results (synthetic, in
+    # its shape). The docs don't say whether the recheck asks AcoustID again,
+    # so the number of lookups isn't asserted.
+    acoustid_service.add('/v2/lookup', '{"results": [], "status": "ok"}', content_type='application/json')
+    files = album_files(make_audio, tmp_path / 'music' / 'One', count=2, **ALBUM_A)
+    load(mainwin, qtbot, tmp_path / 'music', 2)
+    SyntheticSource.albums = [(ALBUM_A, tracks(2, genre='Synth'))]
+    window = open_mass_tagging(user, mainwin, qtbot)
+    create_profile(user, qtbot, window, 'AcoustID first', [{'source': 'AcoustID'}, {'source': 'Synthetic Source'}])
+
+    search(user, qtbot, mainwin, window)
+
+    assert [previews(mainwin)[str(f)].get('genre') for f in files] == [['Synth']] * 2
+    assert [line for line in listed() if line[0] == 'ERROR'] == []
