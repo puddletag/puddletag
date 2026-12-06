@@ -487,6 +487,33 @@ def fpcalc(tmp_path_factory, monkeypatch):
     return StubFpcalc(directory)
 
 
+class NoFpcalc:
+    """A computer without chromaprint's fpcalc: hide() leaves PATH only the
+    folders that hold no fpcalc (the stub's and the system's both go) and
+    unsets FPCALC. Call it once the test's files are made: make_audio runs
+    ffmpeg, which sits beside the system's fpcalc. MESSAGE is what
+    puddletag says then, the maintainer's text."""
+
+    MESSAGE = ("AcoustID needs fpcalc, Chromaprint's fingerprinting program, and puddletag can't "
+               "find it. pip and uv can't install it: on Debian, Ubuntu and Mint install the "
+               "libchromaprint-tools package; elsewhere, get fpcalc from "
+               "https://acoustid.org/chromaprint.")
+
+    def __init__(self, monkeypatch):
+        self._monkeypatch = monkeypatch
+
+    def hide(self):
+        folders = os.environ['PATH'].split(os.pathsep)
+        self._monkeypatch.setenv('PATH', os.pathsep.join(
+            folder for folder in folders if not os.path.exists(os.path.join(folder, 'fpcalc'))))
+        self._monkeypatch.delenv('FPCALC', raising=False)
+
+
+@pytest.fixture
+def no_fpcalc(monkeypatch):
+    return NoFpcalc(monkeypatch)
+
+
 @pytest.fixture
 def acoust_id(fpcalc):
     """The AcoustID tag source's module, which won't import without fpcalc

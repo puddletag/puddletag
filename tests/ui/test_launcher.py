@@ -60,6 +60,7 @@ def shown(self=None):
         'messages_open': any(type(w).__name__ == 'MessagesWindow' and w.isVisible()
                              for w in QApplication.topLevelWidgets()),
         'table_font': font.pointSize() if font else None,
+        'tag_sources': [source.name for source in status['initialized_tagsources']],
         'title': status['mainwin'].windowTitle(),
         'translators': [os.path.basename(t.filePath()) for t in sys.modules['__main__'].translators],
     }}))
@@ -561,3 +562,17 @@ def test_tag_source_preferences_are_converted_in_the_language_puddletag_starts_i
     assert (Path(constants.CONFIGDIR) / 'tagsources.conf.bak').read_text() == before
     # The log is English; the window's messages are German.
     assert any(str(conf) in line and 'version 0' in line for line in session_log().splitlines())
+
+
+@pytest.mark.xfail(strict=True, reason='AcoustID is left out, and a warning with a traceback opens '
+                                       'Messages (#1137)')
+def test_start_without_fpcalc_lists_acoustid_and_says_nothing(tmp_path, no_fpcalc):
+    # tagsources.txt's note: "Without it, AcoustID is still listed". The
+    # maintainer: nothing about fpcalc is reported at start.
+    no_fpcalc.hide()
+    shown, result = start_full(tmp_path)
+    assert shown['tag_sources'] == ['AcoustID', 'Discogs.com', 'FreeDB', 'MusicBrainz']
+    assert [m for m in shown['messages'] if m[0] != 'INFO'] == []
+    assert not shown['messages_open']
+    assert 'Traceback' not in result.stderr
+    assert 'fpcalc' not in session_log()

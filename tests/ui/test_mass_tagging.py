@@ -2130,3 +2130,33 @@ def test_a_source_polled_again_after_one_that_identifies_each_file_gets_its_data
     assert SyntheticSource.searches[1] == ('Album X', ['Artist X'])
     for f, n in zip(files, (3, 2, 1)):
         assert previews(mainwin)[str(f)]['title'] == [f'Found {n}']
+
+
+@pytest.mark.xfail(strict=True, reason='each file logs "fpcalc not found" and the run goes on with the next source '
+                                       'and folder (#1137)')
+def test_acoustid_without_fpcalc_stops_the_run_and_says_what_to_install(mainwin, make_audio, user, qtbot, tmp_path,
+                                                                        listed, no_fpcalc):
+    # tagsources.txt's note: "Without it, AcoustID is still listed, but
+    # searching with it (in the Tag Sources window or a Mass Tagging run) or
+    # clicking **Submit Tags** stops with a message saying what to install."
+    # The docs are silent on the rest of the run: it stops, as the maintainer
+    # decided. Synthetic files in two folders; the Synthetic Source comes
+    # after AcoustID.
+    album_files(make_audio, tmp_path / 'music' / 'One', count=2, **ALBUM_A)
+    album_files(make_audio, tmp_path / 'music' / 'Two', count=2, album='Album B', artist='Artist B')
+    load(mainwin, qtbot, tmp_path / 'music', 4)
+    SyntheticSource.albums = [(ALBUM_A, tracks(2, genre='Synth'))]
+    window = open_mass_tagging(user, mainwin, qtbot)
+    create_profile(user, qtbot, window, 'AcoustID first', [{'source': 'AcoustID'}, {'source': 'Synthetic Source'}])
+    no_fpcalc.hide()
+
+    log = search(user, qtbot, mainwin, window)
+
+    assert log.count(no_fpcalc.MESSAGE) == 1
+    assert f'An error occurred during the search: {no_fpcalc.MESSAGE}' in log
+    assert 'Error generating fingerprint' not in log
+    assert SyntheticSource.searches == []
+    no_previews(mainwin)
+    assert [line for line in listed() if line[0] == 'ERROR'] == [('ERROR', no_fpcalc.MESSAGE)]
+    assert [m.details() for m in listed.messages() if m.levelname == 'ERROR'] == ['']
+    qtbot.waitUntil(mainwin._messages.isVisible)

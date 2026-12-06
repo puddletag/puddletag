@@ -2098,6 +2098,53 @@ def test_acoustid_submit_that_sends_nothing_says_so(acoustid_listed, fpcalc, mai
     assert sent(acoustid_listed) == []
 
 
+def errors_listed(listed):
+    """The errors in Messages, as (text, details) pairs."""
+    return [(m.text(), m.details()) for m in listed.messages() if m.levelname == 'ERROR']
+
+
+@pytest.mark.xfail(strict=True, reason='each file logs "fpcalc not found" and the window says no album was found '
+                                       '(#1137)')
+def test_acoustid_search_without_fpcalc_says_what_to_install(acoustid_listed, mainwin, make_audio, tmp_path, qtbot,
+                                                             user, listed, no_fpcalc):
+    # tagsources.txt's note: "Without it, AcoustID is still listed, but
+    # searching with it (in the Tag Sources window or a Mass Tagging run) or
+    # clicking **Submit Tags** stops with a message saying what to install."
+    # Two synthetic MP3s without tags.
+    window, _ = open_acoustid(mainwin, make_audio, tmp_path, qtbot, user, tags=[{}, {}])
+    no_fpcalc.hide()
+
+    search_ended(user, qtbot, window)
+
+    assert window.label.text() == f'An error occurred: {no_fpcalc.MESSAGE}'
+    assert acoustid_listed.requests == []
+    assert errors_listed(listed) == [(no_fpcalc.MESSAGE, '')]
+    assert 'Error generating fingerprint' not in logs_text()
+    qtbot.waitUntil(mainwin._messages.isVisible)
+
+
+@pytest.mark.xfail(strict=True, reason='each file logs "fpcalc not found" and prints a traceback, and the window '
+                                       'says nothing was submitted (#1137)')
+def test_acoustid_submit_without_fpcalc_says_what_to_install(acoustid_listed, mainwin, make_audio, tmp_path, qtbot,
+                                                             user, listed, no_fpcalc, capfd):
+    # tagsources.txt: "The line under the results says when the submission has
+    # finished, or what went wrong", and its note: "searching with it (in the
+    # Tag Sources window or a Mass Tagging run) or clicking **Submit Tags**
+    # stops with a message saying what to install." Two synthetic MP3s without
+    # tags.
+    window, _ = open_acoustid(mainwin, make_audio, tmp_path, qtbot, user, tags=[{}, {}])
+    enter_acoustid_key(user, qtbot, window, 'Typed key')
+    no_fpcalc.hide()
+    capfd.readouterr()
+
+    submit_and_wait(user, qtbot, window, f'An error occurred: {no_fpcalc.MESSAGE}')
+
+    assert sent(acoustid_listed) == []
+    assert errors_listed(listed) == [(no_fpcalc.MESSAGE, '')]
+    assert 'Traceback' not in capfd.readouterr().err
+    qtbot.waitUntil(mainwin._messages.isVisible)
+
+
 def test_click_on_the_album_keeps_the_exact_matches(mainwin, make_audio, tmp_path, qtbot, user):
     # tagsources.txt: "select an appropriate album. That album's metadata will
     # then be retrieved and the retrieved tags will be applied to the selected
@@ -2297,6 +2344,35 @@ def test_built_in_source_that_cant_load_is_a_warning(monkeypatch, listed):
     assert ('WARNING', 'Tag source discogs could not be loaded: synthetic') in listed()
     [message] = [m for m in listed.messages() if m.levelname == 'WARNING' and 'discogs' in m.english]
     assert 'ImportError: synthetic' in message.details()
+
+
+@pytest.mark.xfail(strict=True, reason='the warning for a missing module carries the import\'s traceback, and '
+                                       'nothing is logged at debug level')
+def test_built_in_source_missing_a_module_names_it_without_a_traceback(monkeypatch, listed, caplog):
+    # The docs are silent: a built-in source whose library isn't installed is
+    # left out and the warning names the module, without the import's
+    # traceback; the traceback goes to the log file at DEBUG, for anyone who
+    # needs it, as the maintainer decided. The error is synthetic, as
+    # pyacoustid's absence gives it.
+    import puddlestuff.tagsources
+    real = puddlestuff.tagsources.import_module
+
+    def import_module(name):
+        if name == 'puddlestuff.tagsources.acoust_id':
+            raise ModuleNotFoundError("No module named 'acoustid'", name='acoustid')
+        return real(name)
+
+    monkeypatch.setattr(puddlestuff.tagsources, 'import_module', import_module)
+    caplog.set_level(logging.DEBUG)
+
+    sources = puddlestuff.tagsources.builtin_sources()
+
+    assert [source.name for source in sources] == ['Discogs.com', 'FreeDB', 'MusicBrainz']
+    [message] = [m for m in listed.messages() if m.levelname == 'WARNING']
+    assert message.text() == "Tag source acoust_id could not be loaded: No module named 'acoustid'"
+    assert message.details() == ''
+    [debug] = [r for r in caplog.records if r.levelno == logging.DEBUG and r.exc_info]
+    assert isinstance(debug.exc_info[1], ModuleNotFoundError)
 
 
 # Corner cases.

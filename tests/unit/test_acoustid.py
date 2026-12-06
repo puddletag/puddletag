@@ -173,11 +173,12 @@ def test_listed_with_fpcalc_installed(fpcalc):
     assert sources_listed(fpcalc.directory) == ['AcoustID', 'Discogs.com', 'FreeDB', 'MusicBrainz']
 
 
-def test_absent_without_fpcalc(tmp_path):
+@pytest.mark.xfail(strict=True, reason='AcoustID is left out when fpcalc is not on PATH (#1137)')
+def test_listed_without_fpcalc(tmp_path):
     # "tag sources supporting lookups from Discogs, FreeDB, MusicBrainz and
-    # AcoustID"; "you need to have chromaprint (specifically the fpcalc
-    # binary) installed". PATH holds an empty folder, so there's no fpcalc.
-    assert sources_listed(tmp_path) == ['Discogs.com', 'FreeDB', 'MusicBrainz']
+    # AcoustID"; the note: "Without it, AcoustID is still listed". PATH holds
+    # an empty folder, so there's no fpcalc.
+    assert sources_listed(tmp_path) == ['AcoustID', 'Discogs.com', 'FreeDB', 'MusicBrainz']
 
 
 def test_preferences_offer_the_minimum_score_and_the_key(acoust_id):
@@ -900,6 +901,88 @@ def test_search_calculates_a_fingerprint_without_a_length(source, fpcalc, acoust
 def test_requests_go_to_the_services_https_address(acoust_id):
     # acoustid.org/webservice, Submit: https://api.acoustid.org/v2/submit
     assert acoustid.API_BASE_URL == 'https://api.acoustid.org/v2/'
+
+
+# Without fpcalc --------------------------------------------------------------
+
+@pytest.mark.xfail(strict=True, reason='each file logs "fpcalc not found" and the search goes on (#1137)')
+def test_search_without_fpcalc_stops_at_the_first_file(source, acoustid_service, log, listed,
+                                                       make_audio, no_fpcalc):
+    # The note: "searching with it (in the Tag Sources window or a Mass
+    # Tagging run) ... stops with a message saying what to install". The
+    # maintainer: one message, no traceback. Synthetic files.
+    paths = [make_audio('a.flac'), make_audio('b.flac')]
+    no_fpcalc.hide()
+    with pytest.raises(RetrievalError) as error:
+        list(source.search('', tags(*paths)))
+    assert str(error.value) == no_fpcalc.MESSAGE
+    assert lookups(acoustid_service) == []
+    assert not any(line.startswith('Error generating fingerprint') for line in log)
+    assert [(m.text(), m.details()) for m in listed.messages() if m.levelname == 'ERROR'] == [
+        (no_fpcalc.MESSAGE, '')]
+
+
+@pytest.mark.xfail(strict=True, reason='each file logs "fpcalc not found" and prints a traceback, '
+                                       'and the submit goes on (#1137)')
+def test_submit_without_fpcalc_stops_at_the_first_file_that_needs_it(
+        submitter, acoustid_service, log, listed, make_audio, no_fpcalc):
+    # "A fingerprint already in acoustid_fingerprint is sent as it is;
+    # otherwise one is calculated"; the note: "clicking **Submit Tags**
+    # stops with a message saying what to install". Synthetic files.
+    paths = [make_audio('a.flac', acoustid_fingerprint='AQABa'), make_audio('b.flac'),
+             make_audio('c.flac')]
+    no_fpcalc.hide()
+    with pytest.raises(SubmissionError) as error:
+        submitter.submit(tags(*paths))
+    assert str(error.value) == no_fpcalc.MESSAGE
+    assert submissions(acoustid_service) == []
+    assert not any(line.startswith('Error generating fingerprint') for line in log)
+    assert [(m.text(), m.details()) for m in listed.messages() if m.levelname == 'ERROR'] == [
+        (no_fpcalc.MESSAGE, '')]
+
+
+def test_fpcalc_named_in_the_environment_is_run(source, fpcalc, acoustid_service, make_audio,
+                                                no_fpcalc, monkeypatch):
+    # The note: "puddletag runs the fpcalc it finds on your PATH, or the one
+    # the ``FPCALC`` environment variable names." Synthetic file.
+    path = make_audio('a.flac')
+    no_fpcalc.hide()
+    monkeypatch.setenv('FPCALC', str(fpcalc.directory / 'fpcalc'))
+    answer(acoustid_service, reply())
+    list(source.search('', tags(path)))
+    assert fpcalc.files == [str(path)]
+    assert lookups(acoustid_service)[0]['fingerprint'] == ['AQABsynthetic']
+
+
+@pytest.mark.xfail(strict=True, reason="a search without fpcalc doesn't stop, so nothing shows "
+                                       "it's found later (#1137)")
+def test_search_runs_fpcalc_installed_after_a_failed_search(source, fpcalc, acoustid_service,
+                                                            make_audio, no_fpcalc, monkeypatch):
+    # The docs are silent: once fpcalc is installed, the next search runs it
+    # without a restart, as the maintainer decided. Synthetic file.
+    path = make_audio('a.flac')
+    no_fpcalc.hide()
+    with pytest.raises(RetrievalError):
+        list(source.search('', tags(path)))
+    monkeypatch.setenv('PATH', f'{fpcalc.directory}{os.pathsep}{os.environ["PATH"]}')
+    answer(acoustid_service, reply())
+    list(source.search('', tags(path)))
+    assert fpcalc.files == [str(path)]
+    assert len(lookups(acoustid_service)) == 1
+
+
+@pytest.mark.xfail(strict=True, reason='a submit prints the traceback of a file fpcalc fails on, '
+                                       'and of a refusal')
+def test_submit_prints_no_traceback(submitter, fpcalc, acoustid_service, make_audio, capfd):
+    # The docs are silent on the terminal; the maintainer: no stack trace
+    # for an expected error. Synthetic files.
+    fpcalc.fail()
+    paths = [make_audio('a.flac'), make_audio('b.flac', acoustid_fingerprint='AQABb')]
+    acoustid_service.add(SUBMIT, SUBMIT_ERROR, status=400, content_type='application/json')
+    capfd.readouterr()
+    with pytest.raises(SubmissionError):
+        submitter.submit(tags(*paths))
+    assert 'Traceback' not in capfd.readouterr().err
 
 
 # The real fpcalc -------------------------------------------------------------
