@@ -289,6 +289,8 @@ class AcoustID(object):
         tracks = []
         albums = []
 
+        # Mass Tagging's recheck passes copies of another source's data, not files.
+        fns = [fn for fn in fns if hasattr(fn, 'filepath')]
         fns_len = len(fns)
         for i, fn in enumerate(fns):
             disp_fn = audioinfo.decode_fn(fn.filepath)

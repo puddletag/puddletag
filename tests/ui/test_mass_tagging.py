@@ -2160,8 +2160,6 @@ def test_acoustid_without_fpcalc_stops_the_run_and_says_what_to_install(mainwin,
     qtbot.waitUntil(mainwin._messages.isVisible)
 
 
-@pytest.mark.xfail(strict=True, reason="polling AcoustID again with another source's data fails the folder: "
-                                       "the copies it gets aren't files")
 def test_acoustid_polled_again_keeps_the_other_sources_match(acoust_id, acoustid_service, mainwin, make_audio, user,
                                                              qtbot, tmp_path, listed):
     # tut5 "How it works": "If a match wasn't found for one Tag Source, but for

@@ -22,6 +22,9 @@ announces each new release.
   to install: fpcalc isn't a Python package, so pip and uv can't install
   it (`libchromaprint-tools` on Debian, Ubuntu and Mint). fpcalc is also
   found where the `FPCALC` environment variable says.
+- Mass Tagging with AcoustID and another tag source no longer fails a
+  folder when AcoustID finds nothing and the other source finds the
+  album: polling AcoustID again lost the other source's match.
 
 ## [3.0.0b1] - 2026-12-04
 
