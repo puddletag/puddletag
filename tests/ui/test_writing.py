@@ -11,10 +11,11 @@ import pytest
 from PyQt6.QtCore import Qt
 from PyQt6.QtWidgets import QApplication, QCheckBox, QMessageBox, QStyle, QStyleOptionButton
 
-from puddlestuff import audioinfo
+from puddlestuff import audioinfo, util
 
 pytestmark = pytest.mark.ui
 
+Ctrl = Qt.KeyboardModifier.ControlModifier
 Key = Qt.Key
 Shift = Qt.KeyboardModifier.ShiftModifier
 
@@ -318,3 +319,198 @@ def test_folder_time_that_cannot_be_set(mainwin, make_audio, tmp_path, qtbot, us
     # Help > Messages: the badge "counts the messages that came while the
     # window was closed (debug messages aside)": the one information line.
     qtbot.waitUntil(lambda: mainwin._messages_button.badge() == '1')
+
+
+# A write that renames a file and changes its tags (Write Previews, or an
+# Undo of one) renames it first: when the tags then can't be saved, the
+# file gets its old name back, so it stays where its row says. Before, it
+# kept the new name while its row showed the old one, and every later
+# write of it failed with "No such file or directory".
+
+@pytest.fixture
+def one_mp3(mainwin, make_audio, tmp_path, qtbot, user):
+    music = tmp_path / 'music'
+    path = make_audio('01.mp3', music, title='Title 1')
+    mainwin.openDir(str(music), False)
+    model = mainwin._table.model()
+    qtbot.waitUntil(lambda: model.rowCount() == 1)
+    user.activate()
+    mainwin._table.setFocus()
+    return model, path
+
+
+def shown(user, row, field):
+    """A cell's text and how it's shown: bold, italic or plain."""
+    model = user.table.model()
+    index = user.cell(row, field)
+    font = model.data(index, Qt.ItemDataRole.FontRole)
+    return model.data(index), 'bold' if font.bold() else 'italic' if font.italic() else 'plain'
+
+
+def type_into(user, qtbot, row, field, text):
+    """Types text into the row's cell."""
+    user.double_click_cell(user.cell(row, field))
+    QApplication.focusWidget().selectAll()
+    user.type(text)
+    user.press(Key.Key_Return)
+    qtbot.waitUntil(lambda: shown(user, row, field)[0] == text)
+    user.press(Key.Key_Escape)  # the next row's cell, which Enter opened
+
+
+def stage_new_name_and_title(user, qtbot, name='new.mp3'):
+    """Preview Mode on (Ctrl+Shift+P), then row 0's Filename typed as name
+    and its Title as New: one Write Previews writes both."""
+    user.press(Key.Key_P, Ctrl | Shift)
+    type_into(user, qtbot, 0, '__filename', name)
+    type_into(user, qtbot, 0, 'title', 'New')
+
+
+def on_disk(tmp_path):
+    return sorted(str(p.relative_to(tmp_path)) for p in tmp_path.rglob('*'))
+
+
+def title_on_disk(path):
+    return mutagen.File(str(path), easy=True)['title']
+
+
+# Write Previews: "they'll get written to the files, and Preview Mode is
+# disabled." Undo: "If a file can't be written, puddletag says so as it
+# does for any write". The docs are silent on a file whose rename worked
+# and whose tags then couldn't be saved: neither is done, the file keeps
+# its previews, as any file that can't be written does, and Write Previews
+# writes both once it can. Synthetic: the file is read-only (0444).
+@pytest.mark.skipif(os.geteuid() == 0, reason='root can write a read-only file')
+@pytest.mark.xfail(strict=True, reason='the file keeps its new name while its row shows the old one')
+def test_write_previews_that_cant_save_keeps_the_name(user, one_mp3, qtbot, tmp_path, dialogs, listed):
+    model, path = one_mp3
+    os.chmod(path, 0o444)
+    stage_new_name_and_title(user, qtbot)
+    user.press(Key.Key_W, Ctrl)
+    qtbot.waitUntil(lambda: listed() == [('ERROR', f"Couldn't write {path}: Permission denied")])
+    user.activate()
+    assert dialogs.calls == []
+    assert on_disk(tmp_path) == ['music', 'music/01.mp3']
+    assert title_on_disk(path) == ['Title 1']
+    assert model.taginfo[0].filepath == str(path)
+    assert model.previewMode
+    assert [shown(user, 0, f) for f in ('__filename', 'title')] == [('new.mp3', 'bold'), ('New', 'bold')]
+    os.chmod(path, 0o644)
+    user.press(Key.Key_W, Ctrl)
+    renamed = path.with_name('new.mp3')
+    qtbot.waitUntil(lambda: on_disk(tmp_path) == ['music', 'music/new.mp3'])
+    user.activate()
+    assert title_on_disk(renamed) == ['New']
+    assert model.taginfo[0].filepath == str(renamed)
+    assert not model.previewMode
+
+
+# Write Previews: "A single Undo then undoes the whole write." Undo: "If a
+# file can't be written, puddletag says so as it does for any write [...];
+# the files it couldn't restore stay in the undo history, so Undo stays
+# available: fix the file (its permissions, say) and undo again."
+# Synthetic: the renamed file is made read-only (0444).
+@pytest.mark.skipif(os.geteuid() == 0, reason='root can write a read-only file')
+@pytest.mark.xfail(strict=True, reason='the file gets its old name back while its row keeps the new one')
+def test_undo_that_cant_save_keeps_the_name(user, one_mp3, qtbot, tmp_path, dialogs, listed):
+    model, path = one_mp3
+    renamed = path.with_name('new.mp3')
+    stage_new_name_and_title(user, qtbot)
+    user.press(Key.Key_W, Ctrl)
+    qtbot.waitUntil(lambda: on_disk(tmp_path) == ['music', 'music/new.mp3'])
+    user.activate()
+    os.chmod(renamed, 0o444)
+    user.press(Key.Key_Z, Ctrl)
+    qtbot.waitUntil(lambda: listed() == [('ERROR', f"Couldn't write {renamed}: Permission denied")])
+    assert dialogs.calls == []
+    assert on_disk(tmp_path) == ['music', 'music/new.mp3']
+    assert title_on_disk(renamed) == ['New']
+    assert model.taginfo[0].filepath == str(renamed)
+    assert model.taginfo[0]['title'] == ['New']
+    assert user.action('&Undo').isEnabled()
+    os.chmod(renamed, 0o644)
+    user.press(Key.Key_Z, Ctrl)
+    assert on_disk(tmp_path) == ['music', 'music/01.mp3']
+    assert title_on_disk(path) == ['Title 1']
+    assert model.taginfo[0].filepath == str(path)
+    assert not user.action('&Undo').isEnabled()
+
+
+# "A field whose name its file's format can't take isn't saved: puddletag
+# reports it as it does a file it can't write, and the file keeps its
+# tags." The file keeps its name too: the rename written with it is
+# undone. In a VorbisComment, título isn't a valid name.
+@pytest.mark.xfail(strict=True, reason='the file keeps its new name while its row shows the old one')
+def test_field_the_format_cant_store_keeps_the_name(mainwin, make_audio, tmp_path, qtbot, user, listed):
+    music = tmp_path / 'music'
+    path = make_audio('01.flac', music, title='One')
+    mainwin.openDir(str(music), False)
+    table = mainwin._table
+    model = table.model()
+    qtbot.waitUntil(lambda: model.rowCount() == 1)
+    table.setHeaderTags(model.headerdata + [('Título', 'título')])
+    user.activate()
+    table.setFocus()
+    user.press(Key.Key_P, Ctrl | Shift)
+    type_into(user, qtbot, 0, '__filename', 'new.flac')
+    type_into(user, qtbot, 0, 'título', 'x')
+    user.press(Key.Key_W, Ctrl)
+    qtbot.waitUntil(lambda: len(listed()) == 1)
+    [(level, text)] = listed()
+    assert level == 'ERROR'
+    assert text.startswith(f"Couldn't write {path}: ") and 'título' in text and 'VorbisComment' in text
+    assert on_disk(tmp_path) == ['music', 'music/01.flac']
+    assert [(key.upper(), value) for key, value in mutagen.File(str(path)).tags] == [('TITLE', 'One')]
+    assert model.taginfo[0].filepath == str(path)
+
+
+# The docs are silent on a file whose tags couldn't be saved and whose new
+# name then couldn't be undone: the row shows the name the file has and
+# the tags it has, keeps its previews, and Messages says both. Synthetic:
+# the file is read-only (0444), and renaming it back is refused.
+@pytest.mark.skipif(os.geteuid() == 0, reason='root can write a read-only file')
+@pytest.mark.xfail(strict=True, reason='the row shows a name the file no longer has')
+def test_name_that_cant_be_put_back_is_shown(user, one_mp3, qtbot, tmp_path, monkeypatch, listed):
+    model, path = one_mp3
+    renamed = path.with_name('new.mp3')
+    real = util.rename
+
+    def refuse_back(oldpath, newpath):
+        if newpath == str(path):
+            raise util.RenameError(PermissionError(errno.EACCES, os.strerror(errno.EACCES), newpath),
+                                   oldpath, newpath)
+        return real(oldpath, newpath)
+
+    monkeypatch.setattr('puddlestuff.util.rename', refuse_back)
+    os.chmod(path, 0o444)
+    stage_new_name_and_title(user, qtbot)
+    user.press(Key.Key_W, Ctrl)
+    qtbot.waitUntil(lambda: len(listed()) >= 1)
+    user.activate()
+    assert listed() == [('ERROR', f"Couldn't rename {renamed} back to {path}: Permission denied"),
+                        ('ERROR', f"Couldn't write {renamed}: Permission denied")]
+    assert on_disk(tmp_path) == ['music', 'music/new.mp3']
+    assert title_on_disk(renamed) == ['Title 1']
+    assert model.taginfo[0].filepath == str(renamed)
+    assert model.previewMode
+    assert [shown(user, 0, f) for f in ('__filename', 'title')] == [('new.mp3', 'italic'), ('New', 'bold')]
+
+
+# tut3.txt: "Editing the **Filename** cell renames the file." The docs are
+# silent on a name another file has: nothing is written, the title with it
+# included, and puddletag says why.
+def test_name_taken_writes_nothing(mainwin, make_audio, tmp_path, qtbot, user, listed):
+    music = tmp_path / 'music'
+    paths = [make_audio('01.mp3', music, title='Title 1'), make_audio('02.mp3', music, title='Title 2')]
+    mainwin.openDir(str(music), False)
+    model = mainwin._table.model()
+    qtbot.waitUntil(lambda: model.rowCount() == 2)
+    user.activate()
+    mainwin._table.setFocus()
+    stage_new_name_and_title(user, qtbot, '02.mp3')
+    user.press(Key.Key_W, Ctrl)
+    qtbot.waitUntil(lambda: listed() == [('ERROR', f"Couldn't rename {paths[0]} to {paths[1]}: File exists")])
+    user.activate()
+    assert on_disk(tmp_path) == ['music', 'music/01.mp3', 'music/02.mp3']
+    assert [title_on_disk(p) for p in paths] == [['Title 1'], ['Title 2']]
+    assert [audio.filepath for audio in model.taginfo] == [str(p) for p in paths]
+    assert model.previewMode
