@@ -43,7 +43,6 @@ def test_write_over_a_preview(make_audio, tmp_path):
 # file in it moves along." When the file's own new name is taken there,
 # nothing is renamed, and the error names the file's path and the one it
 # was to get.
-@pytest.mark.xfail(strict=True, reason='the folder keeps its new name while the file says the old one')
 def test_folder_moved_back_when_the_name_is_taken(make_audio, tmp_path):
     music = tmp_path / 'music'
     path = make_audio('01.flac', music, title='One')
@@ -66,7 +65,6 @@ def test_folder_moved_back_when_the_name_is_taken(make_audio, tmp_path):
 # so as it does for any write": the folder moves back. Synthetic: the file
 # is read-only (0444).
 @pytest.mark.skipif(os.geteuid() == 0, reason='root can write a read-only file')
-@pytest.mark.xfail(strict=True, reason='the folder keeps its new name while the file says the old one')
 def test_folder_moved_back_when_the_tags_cant_be_saved(make_audio, tmp_path):
     music = tmp_path / 'music'
     path = make_audio('01.flac', music, title='One')

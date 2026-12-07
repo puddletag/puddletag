@@ -25,6 +25,11 @@ announces each new release.
 - Mass Tagging with AcoustID and another tag source no longer fails a
   folder when AcoustID finds nothing and the other source finds the
   album: polling AcoustID again lost the other source's match.
+- When a write that renames a file and changes its tags can't save the
+  tags (a read-only file, say), the file now keeps its old name and
+  folder. Before, it was renamed anyway while the table kept the old
+  name, so every later write or Undo of it failed with "No such file or
+  directory".
 
 ## [3.0.0b1] - 2026-12-04
 

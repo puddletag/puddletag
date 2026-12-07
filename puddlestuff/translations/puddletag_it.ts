@@ -133,7 +133,7 @@ Chinese (Traditional) by &lt;b&gt;SunRock-png&lt;/b&gt;
       <translation>Chiave AcoustID</translation>
     </message>
     <message>
-      <location filename="../tagsources/acoust_id.py" line="341" />
+      <location filename="../tagsources/acoust_id.py" line="343" />
       <source>Please enter AcoustID user key in settings.</source>
       <translation>Inserire username in impostazioni.</translation>
     </message>
@@ -3128,50 +3128,50 @@ Vuoi continuare?</translation>
       <translation type="unfinished" />
     </message>
     <message>
-      <location filename="../tagsources/acoust_id.py" line="359" />
-      <location filename="../tagsources/acoust_id.py" line="300" />
+      <location filename="../tagsources/acoust_id.py" line="361" />
+      <location filename="../tagsources/acoust_id.py" line="302" />
       <source>Found AcoustID in file.</source>
       <translation type="unfinished">Trovato AcoustID nel file.</translation>
     </message>
     <message>
-      <location filename="../tagsources/acoust_id.py" line="362" />
-      <location filename="../tagsources/acoust_id.py" line="303" />
+      <location filename="../tagsources/acoust_id.py" line="364" />
+      <location filename="../tagsources/acoust_id.py" line="305" />
       <source>Calculating ID</source>
       <translation type="unfinished">Calcolo ID</translation>
     </message>
     <message>
-      <location filename="../tagsources/acoust_id.py" line="306" />
+      <location filename="../tagsources/acoust_id.py" line="308" />
       <source>Retrieving AcoustID data: %s of %s.</source>
       <translation type="unfinished" />
     </message>
     <message>
-      <location filename="../tagsources/acoust_id.py" line="310" />
+      <location filename="../tagsources/acoust_id.py" line="312" />
       <source>Parsing Data</source>
       <translation type="unfinished">Analisi dati</translation>
     </message>
     <message>
-      <location filename="../tagsources/acoust_id.py" line="368" />
-      <location filename="../tagsources/acoust_id.py" line="316" />
+      <location filename="../tagsources/acoust_id.py" line="370" />
+      <location filename="../tagsources/acoust_id.py" line="318" />
       <source>Error generating fingerprint: %s</source>
       <translation type="unfinished" />
     </message>
     <message>
-      <location filename="../tagsources/acoust_id.py" line="320" />
+      <location filename="../tagsources/acoust_id.py" line="322" />
       <source>Error retrieving data: %s</source>
       <translation type="unfinished" />
     </message>
     <message>
-      <location filename="../tagsources/acoust_id.py" line="354" />
+      <location filename="../tagsources/acoust_id.py" line="356" />
       <source>File #%s: %s</source>
       <translation type="unfinished" />
     </message>
     <message>
-      <location filename="../tagsources/acoust_id.py" line="394" />
+      <location filename="../tagsources/acoust_id.py" line="396" />
       <source>Submitting data to AcoustID: %s to %s of %s.</source>
       <translation type="unfinished" />
     </message>
     <message>
-      <location filename="../tagsources/acoust_id.py" line="402" />
+      <location filename="../tagsources/acoust_id.py" line="404" />
       <source>Error submitting data: %s</source>
       <translation type="unfinished" />
     </message>
@@ -3275,18 +3275,23 @@ Vuoi continuare?</translation>
       <translation type="unfinished" />
     </message>
     <message>
-      <location filename="../util.py" line="351" />
+      <location filename="../util.py" line="236" />
+      <source>Couldn't rename %s back to %s: %s</source>
+      <translation type="unfinished" />
+    </message>
+    <message>
+      <location filename="../util.py" line="387" />
       <source>Couldn't keep the modification time of %s</source>
       <translation type="unfinished" />
     </message>
     <message>
-      <location filename="../util.py" line="354" />
+      <location filename="../util.py" line="390" />
       <source>Couldn't keep the modification time of the files in %s: %s</source>
       <translation type="unfinished" />
     </message>
     <message>
-      <location filename="../util.py" line="361" />
-      <location filename="../util.py" line="358" />
+      <location filename="../util.py" line="397" />
+      <location filename="../util.py" line="394" />
       <source>Couldn't update the modification time of %s: %s</source>
       <translation type="unfinished" />
     </message>

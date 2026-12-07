@@ -380,7 +380,6 @@ def title_on_disk(path):
 # its previews, as any file that can't be written does, and Write Previews
 # writes both once it can. Synthetic: the file is read-only (0444).
 @pytest.mark.skipif(os.geteuid() == 0, reason='root can write a read-only file')
-@pytest.mark.xfail(strict=True, reason='the file keeps its new name while its row shows the old one')
 def test_write_previews_that_cant_save_keeps_the_name(user, one_mp3, qtbot, tmp_path, dialogs, listed):
     model, path = one_mp3
     os.chmod(path, 0o444)
@@ -410,7 +409,6 @@ def test_write_previews_that_cant_save_keeps_the_name(user, one_mp3, qtbot, tmp_
 # available: fix the file (its permissions, say) and undo again."
 # Synthetic: the renamed file is made read-only (0444).
 @pytest.mark.skipif(os.geteuid() == 0, reason='root can write a read-only file')
-@pytest.mark.xfail(strict=True, reason='the file gets its old name back while its row keeps the new one')
 def test_undo_that_cant_save_keeps_the_name(user, one_mp3, qtbot, tmp_path, dialogs, listed):
     model, path = one_mp3
     renamed = path.with_name('new.mp3')
@@ -439,7 +437,6 @@ def test_undo_that_cant_save_keeps_the_name(user, one_mp3, qtbot, tmp_path, dial
 # reports it as it does a file it can't write, and the file keeps its
 # tags." The file keeps its name too: the rename written with it is
 # undone. In a VorbisComment, título isn't a valid name.
-@pytest.mark.xfail(strict=True, reason='the file keeps its new name while its row shows the old one')
 def test_field_the_format_cant_store_keeps_the_name(mainwin, make_audio, tmp_path, qtbot, user, listed):
     music = tmp_path / 'music'
     path = make_audio('01.flac', music, title='One')
@@ -468,7 +465,6 @@ def test_field_the_format_cant_store_keeps_the_name(mainwin, make_audio, tmp_pat
 # the tags it has, keeps its previews, and Messages says both. Synthetic:
 # the file is read-only (0444), and renaming it back is refused.
 @pytest.mark.skipif(os.geteuid() == 0, reason='root can write a read-only file')
-@pytest.mark.xfail(strict=True, reason='the row shows a name the file no longer has')
 def test_name_that_cant_be_put_back_is_shown(user, one_mp3, qtbot, tmp_path, monkeypatch, listed):
     model, path = one_mp3
     renamed = path.with_name('new.mp3')

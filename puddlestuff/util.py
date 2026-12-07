@@ -170,12 +170,13 @@ def pprint_tag(tags, fmt="<b>%s</b>: %s<br />", show_read_only=False):
         return "".join(map(map_func, items))
 
 
-def rename_file(audio, tags):
-    """If tags(a dictionary) contains a PATH key, then the file
-    in self.taginfo[row] is renamed based on that.
+def rename_file(audio, tags, moves):
+    """Renames the audio's folder and file as the file fields in tags say
+    (the folder first), setting audio's path after each move.
 
-    If successful, tags is returned(with the new filename as a key)
-    otherwise {} is returned."""
+    Each move made is appended to moves as (old path, new path, is_folder),
+    so the caller can undo them when something later fails. Returns whether
+    anything was renamed."""
     test_audio = MockTag()
     test_audio.filepath = audio.filepath
     renamed = False
@@ -195,22 +196,46 @@ def rename_file(audio, tags):
         newdir = safe_name(encode_fn(tags[DIRNAME]))
         newdir = os.path.join(os.path.dirname(audio.dirpath),
                               newdir)
-        if rename_dir(audio.filepath, audio.dirpath, newdir):
+        olddir = audio.dirpath
+        if rename_dir(audio.filepath, olddir, newdir):
+            moves.append((olddir, newdir, True))
             audio.dirpath = newdir
             test_audio.dirpath = newdir
             renamed = True
     elif DIRPATH in tags:
         newdir = encode_fn(to_string(tags[DIRPATH]))
-        if rename_dir(audio.filepath, audio.dirpath, newdir):
+        olddir = audio.dirpath
+        if rename_dir(audio.filepath, olddir, newdir):
+            moves.append((olddir, newdir, True))
             audio.dirpath = newdir
             renamed = True
             test_audio.dirpath = newdir
 
-    if rename(audio.filepath, test_audio.filepath):
+    oldpath = audio.filepath
+    if rename(oldpath, test_audio.filepath):
+        moves.append((oldpath, test_audio.filepath, False))
         audio.filepath = test_audio.filepath
         renamed = True
 
     return renamed
+
+
+def _move_back(audio, moves):
+    """Undoes the moves rename_file made, the last first, setting audio's
+    path after each. Stops at the first it can't undo, after logging it:
+    audio's path is then where the file is."""
+    for old, new, is_folder in reversed(moves):
+        try:
+            if is_folder:
+                rename_dir(audio.filepath, new, old)
+                audio.dirpath = old
+            else:
+                rename(new, old)
+                audio.filepath = old
+        except EnvironmentError as e:
+            logging.error(QT_TRANSLATE_NOOP('Messages', "Couldn't rename %s back to %s: %s"),
+                          new, old, e.strerror or str(e), exc_info=e)
+            return
 
 
 def split_by_tag(tracks, main='artist', secondary='album'):
@@ -300,12 +325,21 @@ def write(audio, tags, save_mtime=True, justrename=False):
         else:
             undo['__image'] = audio.images
 
+    def undo_write():
+        # audio's path matches the disk after the moves back: only its
+        # tags need putting back.
+        _move_back(audio, moves)
+        audio.update(without_file(undo))
+        audio.preview = preview
+
+    filepath = audio.filepath
+    moves = []
     try:
         if fn_fields:
             for key in fn_fields:
                 if key in fn_hash:
                     undo[key] = getattr(audio, fn_hash[key])
-            renamed = rename_file(audio, fn_fields)
+            renamed = rename_file(audio, fn_fields, moves)
 
         if not justrename:
             user_only = dict_diff(audio, without_file(tags))
@@ -315,14 +349,16 @@ def write(audio, tags, save_mtime=True, justrename=False):
             elif not user_only and not renamed:
                 return {}
     except EnvironmentError as e:
-        audio.update(undo)
-        audio.preview = preview
+        undo_write()
+        if moves and isinstance(e, RenameError):
+            # The file's rename was refused after its folder moved: the row's
+            # path is where the file was before the folder moved.
+            e.oldpath = filepath
         # The caller logs it, with the traceback, where it tells the user.
         raise
 
     except Exception as e:
-        audio.update(undo)
-        audio.preview = preview
+        undo_write()
         if isinstance(e, MutagenError) and e.args and isinstance(e.args[0], PermissionError):
             raise e.args[0]
         raise WriteError(e, audio.filepath) from e

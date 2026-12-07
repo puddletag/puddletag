@@ -282,7 +282,7 @@ If you've cleared any previews (but not exited Preview Mode), the last one will 
     
 Write Previews
 ^^^^^^^^^^^^^^
-If preview mode has been enabled and some changes were made, they'll get written to the files, and Preview Mode is disabled. A single Undo then undoes the whole write.
+If preview mode has been enabled and some changes were made, they'll get written to the files, and Preview Mode is disabled. A single Undo then undoes the whole write. A file that can't be written is left as it was, its name included, and keeps its previews.
 
 Clear Selected Files.
 ^^^^^^^^^^^^^^^^^^^^^
