@@ -1,6 +1,6 @@
 {
   "info": {
-    "version": "36"
+    "version": "37"
   },
   "shortcut13": {
     "name": "&Text File->Tag", 
@@ -135,8 +135,7 @@
     "control": "table", 
     "shortcut": "Del", 
     "enabled": "filesselected", 
-    "icon_name": "user-trash",
-    "icon": "edit-delete.png"
+    "icon_name": "user-trash"
   },
   "shortcut54": {
     "name": "Remove from &List",
