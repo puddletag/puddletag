@@ -13,6 +13,12 @@ announces each new release.
 
 ## [Unreleased]
 
+### Changed
+
+- puddletag now runs on Qt 6 instead of Qt 5: it needs PyQt6
+  (`python3-pyqt6` and `python3-pyqt6.qtsvg` on Debian and Ubuntu)
+  where it needed PyQt5.
+
 ### Fixed
 
 - Without Chromaprint's fpcalc program, every start of 3.0.0b1 opened
