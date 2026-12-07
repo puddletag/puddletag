@@ -405,3 +405,77 @@ def test_last_file_failing_is_a_warning(user, loaded, qtbot, dialogs, listed):
     assert [in_file(p)['title'] for p in paths] == [['Title 1'], ['Title 2'], ['Title 3']]
     assert [titles(table)[str(p)] for p in paths] == [['Title 1'], ['Title 2'], ['Title 3']]
     assert not user.action('&Undo').isEnabled()
+
+
+# A command that changes no file, or whose every file fails, is no edit:
+# Undo still undoes the edit before it. Before, it left an undo step with
+# no file in it, where Undo stopped: Undo stayed on, did nothing, and the
+# edits before it could no longer be undone.
+
+@pytest.mark.xfail(strict=True, reason='Undo stops at a command that changed nothing')
+def test_command_that_changes_nothing_isnt_an_edit(user, loaded, qtbot):
+    # "Undoes the last edit." Synthetic: the pattern 01 gives the file the
+    # name it has, so Tag->File (Ctrl+F) changes nothing.
+    table, paths = loaded
+    edit(user, qtbot, 0, 'New', paths[0])
+    user.click_cell(user.cell(0, 'title'))
+    set_pattern(user, '01')
+    user.press(Key.Key_F, Ctrl)
+    assert sorted(os.listdir(paths[0].parent)) == ['01.mp3', '02.mp3', '03.mp3']
+    user.press(Key.Key_Z, Ctrl)
+    assert in_file(paths[0])['title'] == ['Title 1']
+    assert titles(table)[str(paths[0])] == ['Title 1']
+    assert not user.action('&Undo').isEnabled()
+
+
+@pytest.mark.skipif(os.geteuid() == 0, reason='root can write in a read-only folder')
+@pytest.mark.xfail(strict=True, reason='Undo stops at a command whose every file failed')
+def test_command_whose_every_file_fails_isnt_an_edit(user, loaded, qtbot, listed):
+    # "Undoes the last edit." and "If a file can't be written, puddletag
+    # says so as it does for any write". Synthetic: the folder is
+    # read-only (0555), so Tag->File can't rename the file.
+    table, paths = loaded
+    music = paths[0].parent
+    edit(user, qtbot, 0, 'New', paths[0])
+    user.click_cell(user.cell(0, 'title'))
+    set_pattern(user, '%title%')
+    os.chmod(music, 0o555)
+    try:
+        user.press(Key.Key_F, Ctrl)
+    finally:
+        os.chmod(music, 0o755)
+    qtbot.waitUntil(lambda: listed() == [
+        ('ERROR', f"Couldn't rename {paths[0]} to {music / 'New.mp3'}: Permission denied")])
+    user.press(Key.Key_Z, Ctrl)
+    assert in_file(paths[0])['title'] == ['Title 1']
+    assert titles(table)[str(paths[0])] == ['Title 1']
+    assert not user.action('&Undo').isEnabled()
+
+
+@pytest.mark.xfail(strict=True, reason='Undo is on after a command that changed nothing')
+def test_nothing_to_undo_after_a_command_that_changes_nothing(user, loaded):
+    # "When there's nothing left to undo, Undo is greyed out."
+    table, paths = loaded
+    user.click_cell(user.cell(0, 'title'))
+    set_pattern(user, '01')
+    user.press(Key.Key_F, Ctrl)
+    assert not user.action('&Undo').isEnabled()
+
+
+@pytest.mark.xfail(strict=True, reason='Undo stops at a rename that changed nothing')
+def test_filename_that_stays_the_same_isnt_an_edit(user, loaded, qtbot):
+    # "If the name contains any of the characters, \*?"|:/, then they will
+    # be removed": `01.mp3?` is `01.mp3`, the name the file has; "Undoes
+    # the last edit."
+    table, paths = loaded
+    edit(user, qtbot, 0, 'New', paths[0])
+    user.double_click_cell(user.cell(0, '__filename'))
+    QApplication.focusWidget().selectAll()
+    user.type('01.mp3?')
+    user.press(Key.Key_Return)
+    qtbot.waitUntil(lambda: table.indexWidget(user.cell(1, '__filename')) is not None)
+    user.press(Key.Key_Escape)
+    assert sorted(os.listdir(paths[0].parent)) == ['01.mp3', '02.mp3', '03.mp3']
+    user.press(Key.Key_Z, Ctrl)
+    assert in_file(paths[0])['title'] == ['Title 1']
+    assert not user.action('&Undo').isEnabled()
