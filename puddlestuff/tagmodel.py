@@ -593,6 +593,13 @@ class TagModel(QAbstractTableModel):
             self.enableUndo.emit(True)
         self._undolevel = value
 
+    def endEdit(self):
+        """Ends the edit's undo step, if a file recorded one: an edit that
+        changed no file leaves nothing for Undo to stop at."""
+        undo = self._previewUndo if self.previewMode else self._undo
+        if self.undolevel in undo:
+            self.undolevel += 1
+
     def _addUndo(self, audio, undo):
         if self.previewMode:
             self._previewUndo[self.undolevel][audio] = undo
@@ -939,7 +946,7 @@ class TagModel(QAbstractTableModel):
                 raise
             if not self.previewMode and currentfile.library:
                 self.libfilesedited.emit([ret])
-            self.undolevel += 1
+            self.endEdit()
             self.fileChanged.emit()
             QApplication.restoreOverrideCursor()
             return True

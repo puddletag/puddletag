@@ -538,7 +538,7 @@ Chinese (Traditional) by &lt;b&gt;SunRock-png&lt;/b&gt;
       <translation>調整欄位的顯示狀態。</translation>
     </message>
     <message>
-      <location filename="../tagmodel.py" line="1244" />
+      <location filename="../tagmodel.py" line="1251" />
       <source>&amp;Select Columns</source>
       <translation>選取欄位(&amp;S)</translation>
     </message>
@@ -968,23 +968,23 @@ Chinese (Traditional) by &lt;b&gt;SunRock-png&lt;/b&gt;
       <translation>正在寫入 </translation>
     </message>
     <message>
-      <location filename="../tagmodel.py" line="1864" />
+      <location filename="../tagmodel.py" line="1871" />
       <source>Reading Directory: {}</source>
       <translation>正在讀取資料夾： {}</translation>
     </message>
     <message>
-      <location filename="../tagmodel.py" line="1866" />
+      <location filename="../tagmodel.py" line="1873" />
       <source>Reading Directory: {} + others</source>
       <translation>正在讀取資料夾： {} 及其他項目</translation>
     </message>
     <message>
-      <location filename="../tagmodel.py" line="1868" />
+      <location filename="../tagmodel.py" line="1875" />
       <source>Reading Dir</source>
       <translation>正在讀取資料夾</translation>
     </message>
     <message>
-      <location filename="../tagmodel.py" line="1950" />
-      <location filename="../tagmodel.py" line="1946" />
+      <location filename="../tagmodel.py" line="1957" />
+      <location filename="../tagmodel.py" line="1953" />
       <source>Loading </source>
       <translation>正在載入 </translation>
     </message>
@@ -2915,7 +2915,7 @@ Do you want to go ahead?</source>
       <translation type="unfinished" />
     </message>
     <message>
-      <location filename="../tagmodel.py" line="1521" />
+      <location filename="../tagmodel.py" line="1528" />
       <location filename="../mainwin/tagtools.py" line="59" />
       <source>Disable Preview Mode first to enable tag deletion.</source>
       <translation type="unfinished">請先關閉預覽模式，才能刪除標籤。</translation>
@@ -2995,7 +2995,7 @@ Do you want to go ahead?</source>
       <translation type="unfinished" />
     </message>
     <message>
-      <location filename="../tagmodel.py" line="1928" />
+      <location filename="../tagmodel.py" line="1935" />
       <location filename="../tagmodel.py" line="295" />
       <location filename="../puddleobjects.py" line="912" />
       <source>Couldn't read %s, so it isn't loaded</source>
@@ -3058,27 +3058,27 @@ Do you want to go ahead?</source>
       <translation type="unfinished" />
     </message>
     <message>
-      <location filename="../tagmodel.py" line="1542" />
+      <location filename="../tagmodel.py" line="1549" />
       <source>Couldn't remove the tag of %s: %s</source>
       <translation type="unfinished" />
     </message>
     <message>
-      <location filename="../tagmodel.py" line="1549" />
+      <location filename="../tagmodel.py" line="1556" />
       <source>Can't remove the tag of %s: tag removal isn't supported for %s files</source>
       <translation type="unfinished" />
     </message>
     <message>
-      <location filename="../tagmodel.py" line="1623" />
+      <location filename="../tagmodel.py" line="1630" />
       <source>Couldn't move %s to the trash: %s</source>
       <translation type="unfinished" />
     </message>
     <message>
-      <location filename="../tagmodel.py" line="2079" />
+      <location filename="../tagmodel.py" line="2086" />
       <source>Couldn't play the selected files: %s. Does the music player you set, %s, exist?</source>
       <translation type="unfinished" />
     </message>
     <message>
-      <location filename="../tagmodel.py" line="2084" />
+      <location filename="../tagmodel.py" line="2091" />
       <source>Couldn't play the selected files: the music player you set, %s, doesn't exist</source>
       <translation type="unfinished" />
     </message>
@@ -3639,13 +3639,13 @@ Do you want to go ahead?</source>
       <translation>是否要離開預覽模式？尚未儲存的變更將會被捨棄</translation>
     </message>
     <message>
-      <location filename="../tagmodel.py" line="1472" />
+      <location filename="../tagmodel.py" line="1479" />
       <source>Some files have uncommitted previews. Changes will be lost once you unload them. &lt;br /&gt;Do you still want to unload everything?&lt;br /&gt;</source>
       <translation>部分檔案有尚未寫入的預覽內容，卸載後這些變更將會遺失。&lt;br /&gt;是否仍要卸載全部？&lt;br /&gt;</translation>
     </message>
     <message>
-      <location filename="../tagmodel.py" line="2140" />
-      <location filename="../tagmodel.py" line="2113" />
+      <location filename="../tagmodel.py" line="2147" />
+      <location filename="../tagmodel.py" line="2120" />
       <source>There are unsaved changes pending. Do you want to discard and reload?</source>
       <translation>尚有未儲存的變更。是否要捨棄變更並重新載入？</translation>
     </message>
@@ -4054,24 +4054,24 @@ Do you want to go ahead?</source>
   <context>
     <name>Table</name>
     <message>
-      <location filename="../tagmodel.py" line="685" />
+      <location filename="../tagmodel.py" line="692" />
       <source>Preview: {}
 Real: {}</source>
       <translation>預覽：{}
 實際：{}</translation>
     </message>
     <message>
-      <location filename="../tagmodel.py" line="1558" />
+      <location filename="../tagmodel.py" line="1565" />
       <source>Deleting tag... </source>
       <translation>正在刪除標籤… </translation>
     </message>
     <message>
-      <location filename="../tagmodel.py" line="1592" />
+      <location filename="../tagmodel.py" line="1599" />
       <source>Are you sure you want to move the selected files to the trash?</source>
       <translation>確定要將選取的檔案移至垃圾桶嗎？</translation>
     </message>
     <message>
-      <location filename="../tagmodel.py" line="1642" />
+      <location filename="../tagmodel.py" line="1649" />
       <source>Moving to the trash </source>
       <translation>正在移至垃圾桶 </translation>
     </message>

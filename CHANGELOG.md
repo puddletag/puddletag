@@ -30,6 +30,10 @@ announces each new release.
   folder. Before, it was renamed anyway while the table kept the old
   name, so every later write or Undo of it failed with "No such file or
   directory".
+- Undo no longer stops working after a command that changed nothing
+  (Tag→File giving the files the names they already have, say) or whose
+  every file failed: Undo stayed on but did nothing, and the edits
+  before that command could no longer be undone.
 
 ## [3.0.0b1] - 2026-12-04
 

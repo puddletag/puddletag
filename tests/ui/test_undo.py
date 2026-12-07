@@ -412,7 +412,6 @@ def test_last_file_failing_is_a_warning(user, loaded, qtbot, dialogs, listed):
 # no file in it, where Undo stopped: Undo stayed on, did nothing, and the
 # edits before it could no longer be undone.
 
-@pytest.mark.xfail(strict=True, reason='Undo stops at a command that changed nothing')
 def test_command_that_changes_nothing_isnt_an_edit(user, loaded, qtbot):
     # "Undoes the last edit." Synthetic: the pattern 01 gives the file the
     # name it has, so Tag->File (Ctrl+F) changes nothing.
@@ -429,7 +428,6 @@ def test_command_that_changes_nothing_isnt_an_edit(user, loaded, qtbot):
 
 
 @pytest.mark.skipif(os.geteuid() == 0, reason='root can write in a read-only folder')
-@pytest.mark.xfail(strict=True, reason='Undo stops at a command whose every file failed')
 def test_command_whose_every_file_fails_isnt_an_edit(user, loaded, qtbot, listed):
     # "Undoes the last edit." and "If a file can't be written, puddletag
     # says so as it does for any write". Synthetic: the folder is
@@ -452,7 +450,6 @@ def test_command_whose_every_file_fails_isnt_an_edit(user, loaded, qtbot, listed
     assert not user.action('&Undo').isEnabled()
 
 
-@pytest.mark.xfail(strict=True, reason='Undo is on after a command that changed nothing')
 def test_nothing_to_undo_after_a_command_that_changes_nothing(user, loaded):
     # "When there's nothing left to undo, Undo is greyed out."
     table, paths = loaded
@@ -462,7 +459,6 @@ def test_nothing_to_undo_after_a_command_that_changes_nothing(user, loaded):
     assert not user.action('&Undo').isEnabled()
 
 
-@pytest.mark.xfail(strict=True, reason='Undo stops at a rename that changed nothing')
 def test_filename_that_stays_the_same_isnt_an_edit(user, loaded, qtbot):
     # "If the name contains any of the characters, \*?"|:/, then they will
     # be removed": `01.mp3?` is `01.mp3`, the name the file has; "Undoes

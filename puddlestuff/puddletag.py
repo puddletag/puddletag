@@ -737,7 +737,7 @@ class MainWin(QMainWindow):
             audios = [model.taginfo[row] for row in rows]
 
         def fin():
-            model.undolevel += 1
+            model.endEdit()
             self._table.selectionChanged()
             if not model.previewMode:
                 self.libfilesedited.emit(lib_updates)

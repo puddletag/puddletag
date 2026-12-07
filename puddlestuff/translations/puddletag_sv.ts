@@ -574,7 +574,7 @@ Kinesiska (traditionell): &lt;b&gt;SunRock-png&lt;/b&gt;
       <translation>Välj vilka kolumner som ska visas.</translation>
     </message>
     <message>
-      <location filename="../tagmodel.py" line="1244" />
+      <location filename="../tagmodel.py" line="1251" />
       <source>&amp;Select Columns</source>
       <translation>&amp;Välj kolumner</translation>
     </message>
@@ -1003,23 +1003,23 @@ Kinesiska (traditionell): &lt;b&gt;SunRock-png&lt;/b&gt;
       <translation>Skriver </translation>
     </message>
     <message>
-      <location filename="../tagmodel.py" line="1864" />
+      <location filename="../tagmodel.py" line="1871" />
       <source>Reading Directory: {}</source>
       <translation>Läser mappen: {}</translation>
     </message>
     <message>
-      <location filename="../tagmodel.py" line="1866" />
+      <location filename="../tagmodel.py" line="1873" />
       <source>Reading Directory: {} + others</source>
       <translation>Läser flera mappar: {} med flera</translation>
     </message>
     <message>
-      <location filename="../tagmodel.py" line="1868" />
+      <location filename="../tagmodel.py" line="1875" />
       <source>Reading Dir</source>
       <translation>Läser mapp</translation>
     </message>
     <message>
-      <location filename="../tagmodel.py" line="1950" />
-      <location filename="../tagmodel.py" line="1946" />
+      <location filename="../tagmodel.py" line="1957" />
+      <location filename="../tagmodel.py" line="1953" />
       <source>Loading </source>
       <translation>Läser in </translation>
     </message>
@@ -2958,7 +2958,7 @@ Vill du fortsätta?</translation>
       <translation type="unfinished" />
     </message>
     <message>
-      <location filename="../tagmodel.py" line="1521" />
+      <location filename="../tagmodel.py" line="1528" />
       <location filename="../mainwin/tagtools.py" line="59" />
       <source>Disable Preview Mode first to enable tag deletion.</source>
       <translation type="unfinished">Stäng av förhandsgranskningen innan du tar bort taggar.</translation>
@@ -3038,7 +3038,7 @@ Vill du fortsätta?</translation>
       <translation type="unfinished" />
     </message>
     <message>
-      <location filename="../tagmodel.py" line="1928" />
+      <location filename="../tagmodel.py" line="1935" />
       <location filename="../tagmodel.py" line="295" />
       <location filename="../puddleobjects.py" line="912" />
       <source>Couldn't read %s, so it isn't loaded</source>
@@ -3101,27 +3101,27 @@ Vill du fortsätta?</translation>
       <translation type="unfinished" />
     </message>
     <message>
-      <location filename="../tagmodel.py" line="1542" />
+      <location filename="../tagmodel.py" line="1549" />
       <source>Couldn't remove the tag of %s: %s</source>
       <translation type="unfinished" />
     </message>
     <message>
-      <location filename="../tagmodel.py" line="1549" />
+      <location filename="../tagmodel.py" line="1556" />
       <source>Can't remove the tag of %s: tag removal isn't supported for %s files</source>
       <translation type="unfinished" />
     </message>
     <message>
-      <location filename="../tagmodel.py" line="1623" />
+      <location filename="../tagmodel.py" line="1630" />
       <source>Couldn't move %s to the trash: %s</source>
       <translation type="unfinished" />
     </message>
     <message>
-      <location filename="../tagmodel.py" line="2079" />
+      <location filename="../tagmodel.py" line="2086" />
       <source>Couldn't play the selected files: %s. Does the music player you set, %s, exist?</source>
       <translation type="unfinished" />
     </message>
     <message>
-      <location filename="../tagmodel.py" line="2084" />
+      <location filename="../tagmodel.py" line="2091" />
       <source>Couldn't play the selected files: the music player you set, %s, doesn't exist</source>
       <translation type="unfinished" />
     </message>
@@ -3688,13 +3688,13 @@ Vill du fortsätta?</translation>
       <translation>Vill du avsluta förhandsgranskningen? Osparade ändringar går förlorade.</translation>
     </message>
     <message>
-      <location filename="../tagmodel.py" line="1472" />
+      <location filename="../tagmodel.py" line="1479" />
       <source>Some files have uncommitted previews. Changes will be lost once you unload them. &lt;br /&gt;Do you still want to unload everything?&lt;br /&gt;</source>
       <translation>Vissa filer har förhandsgranskade ändringar som inte har sparats. Ändringarna går förlorade om du tömmer fillistan. &lt;br /&gt;Vill du ändå tömma listan?&lt;br /&gt;</translation>
     </message>
     <message>
-      <location filename="../tagmodel.py" line="2140" />
-      <location filename="../tagmodel.py" line="2113" />
+      <location filename="../tagmodel.py" line="2147" />
+      <location filename="../tagmodel.py" line="2120" />
       <source>There are unsaved changes pending. Do you want to discard and reload?</source>
       <translation>Det finns osparade ändringar. Vill du förkasta dem och läsa in på nytt?</translation>
     </message>
@@ -4102,24 +4102,24 @@ Vill du fortsätta?</translation>
   <context>
     <name>Table</name>
     <message>
-      <location filename="../tagmodel.py" line="685" />
+      <location filename="../tagmodel.py" line="692" />
       <source>Preview: {}
 Real: {}</source>
       <translation>Förhandsgranskning: {}
 Sparat värde: {}</translation>
     </message>
     <message>
-      <location filename="../tagmodel.py" line="1558" />
+      <location filename="../tagmodel.py" line="1565" />
       <source>Deleting tag... </source>
       <translation>Tar bort taggen… </translation>
     </message>
     <message>
-      <location filename="../tagmodel.py" line="1592" />
+      <location filename="../tagmodel.py" line="1599" />
       <source>Are you sure you want to move the selected files to the trash?</source>
       <translation>Vill du flytta de markerade filerna till papperskorgen?</translation>
     </message>
     <message>
-      <location filename="../tagmodel.py" line="1642" />
+      <location filename="../tagmodel.py" line="1649" />
       <source>Moving to the trash </source>
       <translation>Flyttar till papperskorgen </translation>
     </message>

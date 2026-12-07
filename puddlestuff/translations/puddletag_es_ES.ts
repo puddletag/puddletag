@@ -539,7 +539,7 @@ Chinese (Traditional) by &lt;b&gt;SunRock-png&lt;/b&gt;
       <translation>Ajustar visibilidad de las columnas.</translation>
     </message>
     <message>
-      <location filename="../tagmodel.py" line="1244" />
+      <location filename="../tagmodel.py" line="1251" />
       <source>&amp;Select Columns</source>
       <translation>&amp;Seleccionar columnas</translation>
     </message>
@@ -968,23 +968,23 @@ Chinese (Traditional) by &lt;b&gt;SunRock-png&lt;/b&gt;
       <translation>Guardando </translation>
     </message>
     <message>
-      <location filename="../tagmodel.py" line="1864" />
+      <location filename="../tagmodel.py" line="1871" />
       <source>Reading Directory: {}</source>
       <translation>Leyendo directorio: {}</translation>
     </message>
     <message>
-      <location filename="../tagmodel.py" line="1866" />
+      <location filename="../tagmodel.py" line="1873" />
       <source>Reading Directory: {} + others</source>
       <translation>Leyendo directorio: {} + otros</translation>
     </message>
     <message>
-      <location filename="../tagmodel.py" line="1868" />
+      <location filename="../tagmodel.py" line="1875" />
       <source>Reading Dir</source>
       <translation>Leyendo directorio</translation>
     </message>
     <message>
-      <location filename="../tagmodel.py" line="1950" />
-      <location filename="../tagmodel.py" line="1946" />
+      <location filename="../tagmodel.py" line="1957" />
+      <location filename="../tagmodel.py" line="1953" />
       <source>Loading </source>
       <translation>Cargando </translation>
     </message>
@@ -2913,7 +2913,7 @@ Esto puedo causar el bloque de su ordenador.
       <translation type="unfinished" />
     </message>
     <message>
-      <location filename="../tagmodel.py" line="1521" />
+      <location filename="../tagmodel.py" line="1528" />
       <location filename="../mainwin/tagtools.py" line="59" />
       <source>Disable Preview Mode first to enable tag deletion.</source>
       <translation type="unfinished">Desactive el modo vista previa antes de activar el borrado de etiqueta.</translation>
@@ -2993,7 +2993,7 @@ Esto puedo causar el bloque de su ordenador.
       <translation type="unfinished" />
     </message>
     <message>
-      <location filename="../tagmodel.py" line="1928" />
+      <location filename="../tagmodel.py" line="1935" />
       <location filename="../tagmodel.py" line="295" />
       <location filename="../puddleobjects.py" line="912" />
       <source>Couldn't read %s, so it isn't loaded</source>
@@ -3056,27 +3056,27 @@ Esto puedo causar el bloque de su ordenador.
       <translation type="unfinished" />
     </message>
     <message>
-      <location filename="../tagmodel.py" line="1542" />
+      <location filename="../tagmodel.py" line="1549" />
       <source>Couldn't remove the tag of %s: %s</source>
       <translation type="unfinished" />
     </message>
     <message>
-      <location filename="../tagmodel.py" line="1549" />
+      <location filename="../tagmodel.py" line="1556" />
       <source>Can't remove the tag of %s: tag removal isn't supported for %s files</source>
       <translation type="unfinished" />
     </message>
     <message>
-      <location filename="../tagmodel.py" line="1623" />
+      <location filename="../tagmodel.py" line="1630" />
       <source>Couldn't move %s to the trash: %s</source>
       <translation type="unfinished" />
     </message>
     <message>
-      <location filename="../tagmodel.py" line="2079" />
+      <location filename="../tagmodel.py" line="2086" />
       <source>Couldn't play the selected files: %s. Does the music player you set, %s, exist?</source>
       <translation type="unfinished" />
     </message>
     <message>
-      <location filename="../tagmodel.py" line="2084" />
+      <location filename="../tagmodel.py" line="2091" />
       <source>Couldn't play the selected files: the music player you set, %s, doesn't exist</source>
       <translation type="unfinished" />
     </message>
@@ -3637,13 +3637,13 @@ Esto puedo causar el bloque de su ordenador.
       <translation type="unfinished" />
     </message>
     <message>
-      <location filename="../tagmodel.py" line="1472" />
+      <location filename="../tagmodel.py" line="1479" />
       <source>Some files have uncommitted previews. Changes will be lost once you unload them. &lt;br /&gt;Do you still want to unload everything?&lt;br /&gt;</source>
       <translation type="unfinished" />
     </message>
     <message>
-      <location filename="../tagmodel.py" line="2140" />
-      <location filename="../tagmodel.py" line="2113" />
+      <location filename="../tagmodel.py" line="2147" />
+      <location filename="../tagmodel.py" line="2120" />
       <source>There are unsaved changes pending. Do you want to discard and reload?</source>
       <translation type="unfinished" />
     </message>
@@ -4051,24 +4051,24 @@ Esto puedo causar el bloque de su ordenador.
   <context>
     <name>Table</name>
     <message>
-      <location filename="../tagmodel.py" line="685" />
+      <location filename="../tagmodel.py" line="692" />
       <source>Preview: {}
 Real: {}</source>
       <translation>Vista previa: {}
 Real: {}</translation>
     </message>
     <message>
-      <location filename="../tagmodel.py" line="1558" />
+      <location filename="../tagmodel.py" line="1565" />
       <source>Deleting tag... </source>
       <translation>Borrando etiqueta... </translation>
     </message>
     <message>
-      <location filename="../tagmodel.py" line="1592" />
+      <location filename="../tagmodel.py" line="1599" />
       <source>Are you sure you want to move the selected files to the trash?</source>
       <translation type="unfinished" />
     </message>
     <message>
-      <location filename="../tagmodel.py" line="1642" />
+      <location filename="../tagmodel.py" line="1649" />
       <source>Moving to the trash </source>
       <translation type="unfinished" />
     </message>
