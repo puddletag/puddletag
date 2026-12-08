@@ -16,7 +16,9 @@ from PyQt6.QtCore import PYQT_VERSION_STR, QPoint, Qt, QUrl
 from PyQt6.QtWidgets import QApplication, QCheckBox, QLabel, QLineEdit, QPlainTextEdit, QPushButton
 
 from puddlestuff import changeset, version_string
-from puddlestuff.bugreport import MAX_URL_LENGTH, STEPS_HEADER, ReviewWindow, drop_oldest_step, trim_traceback
+from puddlestuff.bugreport import MAX_URL_LENGTH, STEPS_HEADER, ReviewWindow, drop_oldest_step, sanitize, trim_traceback
+from puddlestuff.helperwin import ExTags
+from test_translated_window import SyntheticTranslation
 
 pytestmark = pytest.mark.ui
 
@@ -382,15 +384,70 @@ def test_steps_leave_out_tags_and_names(mainwin, make_audio, tmp_path, qtbot, us
     assert steps.splitlines()[1] == '1. Loaded 1 file (mp3) from 1 folder'
 
 
+@pytest.mark.xfail(strict=True, reason='a window opened is recorded by its title')
 def test_a_window_opened_is_a_step(mainwin, qtbot, user):
     # menus.txt, Help: "windows you opened". Synthetic: the Preferences
-    # window opened and closed, then the report.
+    # window opened and closed, then the report. The step names the window
+    # by its class.
     window = user.open_preferences()
     user.close_preferences(window, 'Cancel')
 
     review = open_review(mainwin, qtbot, user)
 
-    assert steps_text(review).splitlines()[1:] == ['1. Preferences (openPrefs)', '2. Opened window: puddletag settings']
+    assert steps_text(review).splitlines()[1:] == ['1. Preferences (openPrefs)', '2. Opened window: SettingsDialog']
+
+
+@pytest.mark.xfail(strict=True, reason="the steps give Extended Tags' title, the file's path")
+def test_report_after_extended_tags_names_no_file(mainwin, make_audio, tmp_path, qtbot, user):
+    # menus.txt, Help: "filled in with ... the last steps you took in
+    # puddletag: the last 20 commands you ran, windows you opened and
+    # folders you loaded (how many files, not their names or tags)".
+    # Synthetic folder and file names; the file opened in Extended Tags
+    # (Ctrl+E), the window cancelled, then the report copied.
+    music = tmp_path / 'Synthetic Private Folder'
+    paths = [make_audio('Synthetic Private Name.mp3', music, title='Title 1')]
+    load(mainwin, qtbot, user, paths)
+    select(user, [0])
+    user.press(Key.Key_E, Ctrl)
+    shown = lambda: [w for w in QApplication.topLevelWidgets() if isinstance(w, ExTags) and w.isVisible()]
+    qtbot.waitUntil(lambda: len(shown()) == 1)
+    [window] = shown()
+    user.activate(window)
+    user.click(window.okcancel.cancelButton)
+    qtbot.waitUntil(lambda: not window.isVisible())
+    user.activate()
+
+    review = open_review(mainwin, qtbot, user)
+    user.click(button(review, '&Copy'))
+
+    assert steps_text(review).splitlines()[1:] == ['1. Loaded 1 file (mp3) from 1 folder',
+                                                   '2. Extended Tags (extended_tags)',
+                                                   '3. Opened window: ExTags']
+    report = QApplication.clipboard().text()
+    # The report leaves the user name out of the temporary folder's path,
+    # so the path is looked for as the report would give it.
+    for private in ('Synthetic Private Folder', 'Synthetic Private Name', sanitize(str(paths[0]))):
+        assert private not in report
+
+
+@pytest.mark.xfail(strict=True, reason='a window opened is recorded by its title, in the language shown')
+def test_window_step_is_the_same_in_every_language(mainwin, qtbot, user):
+    # menus.txt, Help: "windows you opened"; translate.txt: "Open this file
+    # in Qt Linguist and translate to your heart's content." Synthetic
+    # translation of the Preferences window's title: the window shows it,
+    # the step doesn't.
+    translator = SyntheticTranslation({('Settings', 'puddletag settings'): 'Synthetic settings'})
+    QApplication.installTranslator(translator)
+    try:
+        window = user.open_preferences()
+        assert window.windowTitle() == 'Synthetic settings'
+        user.close_preferences(window, 'Cancel')
+    finally:
+        QApplication.removeTranslator(translator)
+
+    review = open_review(mainwin, qtbot, user)
+
+    assert steps_text(review).splitlines()[1:] == ['1. Preferences (openPrefs)', '2. Opened window: SettingsDialog']
 
 
 def system_lines(mainwin, qtbot, user):

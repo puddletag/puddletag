@@ -673,7 +673,7 @@ def test_steps_are_logged_at_debug(mainwin, user, qtbot, listed):
 
     assert ('DEBUG', 'Step: Preferences (openPrefs)') in listed(logging.DEBUG)
     user.click_menu('&Messages')
-    assert 'Opened window: Messages' not in steps.recent()
+    assert 'Opened window: MessagesWindow' not in steps.recent()
 
 
 # What puddletag logs
