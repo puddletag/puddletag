@@ -384,7 +384,6 @@ def test_steps_leave_out_tags_and_names(mainwin, make_audio, tmp_path, qtbot, us
     assert steps.splitlines()[1] == '1. Loaded 1 file (mp3) from 1 folder'
 
 
-@pytest.mark.xfail(strict=True, reason='a window opened is recorded by its title')
 def test_a_window_opened_is_a_step(mainwin, qtbot, user):
     # menus.txt, Help: "windows you opened". Synthetic: the Preferences
     # window opened and closed, then the report. The step names the window
@@ -397,7 +396,6 @@ def test_a_window_opened_is_a_step(mainwin, qtbot, user):
     assert steps_text(review).splitlines()[1:] == ['1. Preferences (openPrefs)', '2. Opened window: SettingsDialog']
 
 
-@pytest.mark.xfail(strict=True, reason="the steps give Extended Tags' title, the file's path")
 def test_report_after_extended_tags_names_no_file(mainwin, make_audio, tmp_path, qtbot, user):
     # menus.txt, Help: "filled in with ... the last steps you took in
     # puddletag: the last 20 commands you ran, windows you opened and
@@ -430,7 +428,6 @@ def test_report_after_extended_tags_names_no_file(mainwin, make_audio, tmp_path,
         assert private not in report
 
 
-@pytest.mark.xfail(strict=True, reason='a window opened is recorded by its title, in the language shown')
 def test_window_step_is_the_same_in_every_language(mainwin, qtbot, user):
     # menus.txt, Help: "windows you opened"; translate.txt: "Open this file
     # in Qt Linguist and translate to your heart's content." Synthetic

@@ -50,7 +50,9 @@ def record_loaded(files):
 
 class _WindowWatcher(QObject):
     """Records each dialog window that is shown, except the progress window,
-    messages, the Messages window and the problem report's own window."""
+    messages, the Messages window and the problem report's own window. A
+    window is named by its class, not its title: the title can hold a file's
+    path or be translated, the class name is the same in every language."""
 
     def eventFilter(self, obj, event):
         if event.type() == QEvent.Type.Show and isinstance(obj, QDialog) and obj.isWindow():
@@ -58,7 +60,7 @@ class _WindowWatcher(QObject):
             from .messageswindow import MessagesWindow
             from .puddleobjects import ProgressWin
             if not isinstance(obj, (MessagesWindow, ProgressWin, QMessageBox, ReviewWindow)):
-                record(f'Opened window: {obj.windowTitle()}')
+                record(f'Opened window: {type(obj).__name__}')
         return False
 
 

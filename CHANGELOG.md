@@ -40,6 +40,11 @@ announces each new release.
   (Tag→File giving the files the names they already have, say) or whose
   every file failed: Undo stayed on but did nothing, and the edits
   before that command could no longer be undone.
+- Help → Report a problem no longer shows the path of a file you opened
+  in Extended Tags. Its steps used to name each window you opened by
+  its title, which for Extended Tags was the file's full path; they now
+  give the window's internal name (`Opened window: ExTags`), the same
+  in every language.
 
 ## [3.0.0b1] - 2026-12-04
 
