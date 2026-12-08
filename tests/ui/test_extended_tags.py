@@ -1098,3 +1098,24 @@ def test_title_is_translated(load, user, qtbot):
         win.close()
     finally:
         QApplication.removeTranslator(translator)
+
+
+@pytest.mark.xfail(strict=True, reason="the full-size picture's title adds each size shown to the last")
+def test_full_size_picture_title_gives_the_size_shown(load, user, qtbot):
+    # tut3.txt: "Extended tags has buttons for these operations next to the
+    # picture." The docs don't name the window a click on the picture
+    # opens; the maintainer's call: its title gives the size of the picture
+    # it shows. Synthetic covers, 10 and 20 pixels wide.
+    load({'title': 'T1', 'covers': [FRONT, BACK]})
+    win = open_window(user, qtbot)
+    pic = win.piclabel
+    viewport = pic.label.viewport()
+    user.click(viewport, viewport.rect().center())
+    qtbot.waitUntil(pic.win.isVisible)
+    assert pic.win.windowTitle() == 'Album Art: 10x1'
+    user.click(pic.next)
+    assert pic.win.windowTitle() == 'Album Art: 20x1'
+    user.click(pic.prev)
+    assert pic.win.windowTitle() == 'Album Art: 10x1'
+    pic.win.close()
+    win.close()
