@@ -1100,7 +1100,6 @@ def test_plugin_page_that_refuses_leaves_the_pages_before_it_saved(mainwin, qtbo
     assert mainwin._table.showGrid() is False
 
 
-@pytest.mark.xfail(strict=True, reason='the sort options window has no title')
 def test_sort_options_window_has_a_title(mainwin, qtbot, user):
     # preferences.txt, Edit sort options: "With Sort Options you can sort
     # the file-view using a list of predefined fields. The window brought

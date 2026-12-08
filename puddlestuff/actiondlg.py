@@ -57,7 +57,7 @@ class ShortcutDialog(QDialog):
 
     def __init__(self, shortcuts=None, parent=None):
         super(ShortcutDialog, self).__init__(parent)
-        self.setWindowTitle('puddletag')
+        self.setWindowTitle(translate('Actions', 'Assign Shortcut'))
         self.ok = False
         label = QLabel(translate('Shortcut Editor', 'Enter a key sequence for the shortcut.'))
         self._text = ShortcutEditor(shortcuts)
@@ -96,7 +96,7 @@ class ShortcutDialog(QDialog):
 class ShortcutName(QDialog):
     def __init__(self, texts, default='', parent=None):
         super(ShortcutName, self).__init__(parent)
-        self.setWindowTitle('puddletag')
+        self.setWindowTitle(translate('Actions', 'Assign Shortcut'))
         self.ok = False
         self._texts = texts
         label = QLabel(translate('Actions', 'Enter a name for the shortcut.'))
@@ -809,13 +809,13 @@ class ActionWindow(QDialog):
         macros = self.checked()
         names = [m.name for m in macros]
         from .action_shortcuts import taken_names
-        (name, ok) = ShortcutName(self.shortcutNames() + taken_names(), names[0]).getText()
+        (name, ok) = ShortcutName(self.shortcutNames() + taken_names(), names[0], self).getText()
 
         if name and ok:
             from . import puddletag
             shortcuts = [k.toString() for z in puddletag.status['actions']
                          for k in z.shortcuts()]
-            (shortcut, ok) = ShortcutDialog(shortcuts).getShortcut()
+            (shortcut, ok) = ShortcutDialog(shortcuts, self).getShortcut()
             name = str(name)
 
             from .action_shortcuts import (

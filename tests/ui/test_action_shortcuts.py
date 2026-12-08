@@ -1445,7 +1445,6 @@ def test_shortcut_runs_an_action_with_an_unknown_step(mainwin, loaded, user, qtb
                               'The action may come from a newer version of puddletag.')
 
 
-@pytest.mark.xfail(strict=True, reason='the name and key windows are titled "puddletag" and have no parent')
 def test_assign_shortcut_windows_are_titled_after_the_button(loaded, user, qtbot, monkeypatch):
     # tut3.txt: "Use the Assign Shortcut button on the Actions Dialog." The
     # docs don't name its two windows; the maintainer's call: both are

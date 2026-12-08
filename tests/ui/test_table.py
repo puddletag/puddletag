@@ -88,7 +88,7 @@ def section_center(table, field):
 
 
 def column_windows():
-    """Select Columns opens a window without a parent."""
+    """The visible Select Columns windows."""
     return [w for w in QApplication.topLevelWidgets()
             if isinstance(w, ColumnSettings) and w.isVisible()]
 
@@ -1166,7 +1166,6 @@ def test_meta_drag_reorders_rows(mainwin, qtbot, user, music, monkeypatch, start
     untouched(before)
 
 
-@pytest.mark.xfail(strict=True, reason='Select Columns opens with no title and no parent')
 def test_select_columns_window_has_a_title_over_the_main_window(mainwin, qtbot, user):
     # preferences.txt, Columns: "In this panel you can modify the columns
     # listed in the file-view." The header's Select Columns opens the same

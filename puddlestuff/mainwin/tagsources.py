@@ -272,6 +272,7 @@ class SortOptionEditor(QDialog):
         """
 
         QDialog.__init__(self, parent)
+        self.setWindowTitle(translate('Tag Sources', 'Sort Options'))
         connect = lambda c, signal, s: getattr(c, signal).connect(s)
         self.listbox = ListBox()
         self.listbox.setSelectionMode(QAbstractItemView.SelectionMode.ExtendedSelection)

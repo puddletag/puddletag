@@ -380,8 +380,9 @@ class ColumnSettings(HeaderSetting):
 
         if showok:
             winsettings('columnsettings', self)
-
-        self.setWindowFlags(Qt.WindowType.Widget)
+            self.setWindowTitle(translate("Column Settings", 'Select Columns'))
+        else:
+            self.setWindowFlags(Qt.WindowType.Widget)
         label = QLabel(translate("Column Settings", 'Adjust visibility of columns.'))
         self.grid.addWidget(label, 0, 0)
         items = [self.listbox.item(z) for z in range(self.listbox.count())]
@@ -1254,7 +1255,9 @@ class TableHeader(QHeaderView):
         menu.exec(event.globalPos())
 
     def setTitles(self):
-        self.win = ColumnSettings(showok=True, table=self.parent())
+        if getattr(self, 'win', None) is not None:
+            self.win.deleteLater()
+        self.win = ColumnSettings(self.window(), showok=True, table=self.parent())
         self.win.setModal(True)
         self.win.show()
         self.win.headerChanged.connect(self.headerChanged)

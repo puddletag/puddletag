@@ -501,7 +501,7 @@ def test_open_extended_tags(load, user, qtbot, how):
     win = extended_tags(qtbot)
     assert rows(win) == [('album', 'Album'), ('title', 'Title 1')]
     assert win.piclabel.images[0]['description'] == 'Front'
-    assert win.windowTitle() == str(path)
+    assert win.windowTitle() == f'Extended Tags: {path.name}'
     win.close()
 
 

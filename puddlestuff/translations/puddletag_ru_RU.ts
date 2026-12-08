@@ -147,6 +147,12 @@ Chinese (Traditional) by &lt;b&gt;SunRock-png&lt;/b&gt;
       <translation>Редактировать Ярлыки</translation>
     </message>
     <message>
+      <location filename="../actiondlg.py" line="99" />
+      <location filename="../actiondlg.py" line="60" />
+      <source>Assign Shortcut</source>
+      <translation type="unfinished" />
+    </message>
+    <message>
       <location filename="../actiondlg.py" line="102" />
       <source>Enter a name for the shortcut.</source>
       <translation>Введите имя для ярлыка.</translation>
@@ -534,12 +540,17 @@ Chinese (Traditional) by &lt;b&gt;SunRock-png&lt;/b&gt;
       <translation>Колонки</translation>
     </message>
     <message>
-      <location filename="../tagmodel.py" line="385" />
+      <location filename="../tagmodel.py" line="383" />
+      <source>Select Columns</source>
+      <translation type="unfinished" />
+    </message>
+    <message>
+      <location filename="../tagmodel.py" line="386" />
       <source>Adjust visibility of columns.</source>
       <translation>Настроить видимость колонок.</translation>
     </message>
     <message>
-      <location filename="../tagmodel.py" line="1251" />
+      <location filename="../tagmodel.py" line="1252" />
       <source>&amp;Select Columns</source>
       <translation>&amp;Выбрать колонки</translation>
     </message>
@@ -920,7 +931,7 @@ Chinese (Traditional) by &lt;b&gt;SunRock-png&lt;/b&gt;
       <translation>Поле</translation>
     </message>
     <message>
-      <location filename="../mainwin/tagsources.py" line="364" />
+      <location filename="../mainwin/tagsources.py" line="365" />
       <source>&amp;Edit</source>
       <translation type="unfinished">&amp;Правка</translation>
     </message>
@@ -968,23 +979,23 @@ Chinese (Traditional) by &lt;b&gt;SunRock-png&lt;/b&gt;
       <translation>Запись </translation>
     </message>
     <message>
-      <location filename="../tagmodel.py" line="1871" />
+      <location filename="../tagmodel.py" line="1874" />
       <source>Reading Directory: {}</source>
       <translation>Чтение директории: {}</translation>
     </message>
     <message>
-      <location filename="../tagmodel.py" line="1873" />
+      <location filename="../tagmodel.py" line="1876" />
       <source>Reading Directory: {} + others</source>
       <translation>Чтение директории: {} + другие</translation>
     </message>
     <message>
-      <location filename="../tagmodel.py" line="1875" />
+      <location filename="../tagmodel.py" line="1878" />
       <source>Reading Dir</source>
       <translation>Чтение директории</translation>
     </message>
     <message>
-      <location filename="../tagmodel.py" line="1957" />
-      <location filename="../tagmodel.py" line="1953" />
+      <location filename="../tagmodel.py" line="1960" />
+      <location filename="../tagmodel.py" line="1956" />
       <source>Loading </source>
       <translation>Загрузка </translation>
     </message>
@@ -1227,9 +1238,14 @@ Chinese (Traditional) by &lt;b&gt;SunRock-png&lt;/b&gt;
       <translation>Сбросить выбранные значения к их оригинальному значению.</translation>
     </message>
     <message>
-      <location filename="../helperwin.py" line="939" />
-      <source>Different files.</source>
-      <translation>Различные файлы.</translation>
+      <location filename="../helperwin.py" line="938" />
+      <source>Extended Tags: {} files</source>
+      <translation type="unfinished" />
+    </message>
+    <message>
+      <location filename="../helperwin.py" line="1015" />
+      <source>Extended Tags: {}</source>
+      <translation type="unfinished" />
     </message>
   </context>
   <context>
@@ -2894,22 +2910,22 @@ Do you want to go ahead?</source>
       <translation type="unfinished" />
     </message>
     <message>
-      <location filename="../mainwin/tagsources.py" line="578" />
+      <location filename="../mainwin/tagsources.py" line="579" />
       <source>Retrying search with %s</source>
       <translation type="unfinished" />
     </message>
     <message>
-      <location filename="../mainwin/tagsources.py" line="615" />
+      <location filename="../mainwin/tagsources.py" line="616" />
       <source>Couldn't load tag source %s</source>
       <translation type="unfinished" />
     </message>
     <message>
-      <location filename="../mainwin/tagsources.py" line="626" />
+      <location filename="../mainwin/tagsources.py" line="627" />
       <source>Couldn't apply the preferences of tag source %s</source>
       <translation type="unfinished" />
     </message>
     <message>
-      <location filename="../tagmodel.py" line="1528" />
+      <location filename="../tagmodel.py" line="1531" />
       <location filename="../mainwin/tagtools.py" line="59" />
       <source>Disable Preview Mode first to enable tag deletion.</source>
       <translation type="unfinished">Выключить Режим предпросмотра сначала, чтобы включить удаление тегов.</translation>
@@ -2989,7 +3005,7 @@ Do you want to go ahead?</source>
       <translation type="unfinished" />
     </message>
     <message>
-      <location filename="../tagmodel.py" line="1935" />
+      <location filename="../tagmodel.py" line="1938" />
       <location filename="../tagmodel.py" line="295" />
       <location filename="../puddleobjects.py" line="912" />
       <source>Couldn't read %s, so it isn't loaded</source>
@@ -3052,27 +3068,27 @@ Do you want to go ahead?</source>
       <translation type="unfinished" />
     </message>
     <message>
-      <location filename="../tagmodel.py" line="1549" />
+      <location filename="../tagmodel.py" line="1552" />
       <source>Couldn't remove the tag of %s: %s</source>
       <translation type="unfinished" />
     </message>
     <message>
-      <location filename="../tagmodel.py" line="1556" />
+      <location filename="../tagmodel.py" line="1559" />
       <source>Can't remove the tag of %s: tag removal isn't supported for %s files</source>
       <translation type="unfinished" />
     </message>
     <message>
-      <location filename="../tagmodel.py" line="1630" />
+      <location filename="../tagmodel.py" line="1633" />
       <source>Couldn't move %s to the trash: %s</source>
       <translation type="unfinished" />
     </message>
     <message>
-      <location filename="../tagmodel.py" line="2086" />
+      <location filename="../tagmodel.py" line="2089" />
       <source>Couldn't play the selected files: %s. Does the music player you set, %s, exist?</source>
       <translation type="unfinished" />
     </message>
     <message>
-      <location filename="../tagmodel.py" line="2091" />
+      <location filename="../tagmodel.py" line="2094" />
       <source>Couldn't play the selected files: the music player you set, %s, doesn't exist</source>
       <translation type="unfinished" />
     </message>
@@ -3607,7 +3623,7 @@ Do you want to go ahead?</source>
       <translation>Некоторые файлы имеют незаписанные предпросмотры. Изменения будут потеряны как только вы загрузите директорию. &lt;br /&gt;Вы всё ещё хотите загрузить новую директорию?&lt;br /&gt;</translation>
     </message>
     <message>
-      <location filename="../mainwin/tagsources.py" line="699" />
+      <location filename="../mainwin/tagsources.py" line="700" />
       <source>Clea&amp;r preview</source>
       <translation type="unfinished">О&amp;чистить Предпросмотр</translation>
     </message>
@@ -3633,13 +3649,13 @@ Do you want to go ahead?</source>
       <translation type="unfinished" />
     </message>
     <message>
-      <location filename="../tagmodel.py" line="1479" />
+      <location filename="../tagmodel.py" line="1482" />
       <source>Some files have uncommitted previews. Changes will be lost once you unload them. &lt;br /&gt;Do you still want to unload everything?&lt;br /&gt;</source>
       <translation type="unfinished" />
     </message>
     <message>
-      <location filename="../tagmodel.py" line="2147" />
-      <location filename="../tagmodel.py" line="2120" />
+      <location filename="../tagmodel.py" line="2150" />
+      <location filename="../tagmodel.py" line="2123" />
       <source>There are unsaved changes pending. Do you want to discard and reload?</source>
       <translation type="unfinished" />
     </message>
@@ -3661,38 +3677,38 @@ Do you want to go ahead?</source>
     <name>Profile Editor</name>
     <message>
       <location filename="../masstag/dialogs.py" line="231" />
-      <location filename="../mainwin/tagsources.py" line="371" />
+      <location filename="../mainwin/tagsources.py" line="372" />
       <source>Brute force unmatched files.</source>
       <translation>Подобрать неопределённые файлы.</translation>
     </message>
     <message>
-      <location filename="../mainwin/tagsources.py" line="373" />
+      <location filename="../mainwin/tagsources.py" line="374" />
       <source>&lt;p&gt;If a proper match isn't found for a file, the files will get sorted by filename, the retrieved tag sources by filename and corresponding (unmatched) tracks will matched.&lt;/p&gt;</source>
       <translation type="unfinished">&lt;p&gt;Если подходящего значения не было найдено, то файлы будут отсортированы по имени файла, полученные теги будут отсортированы по имени файла и соответствующие (незаполненные) поля будут заполнены..&lt;/p&gt;</translation>
     </message>
     <message>
-      <location filename="../mainwin/tagsources.py" line="380" />
+      <location filename="../mainwin/tagsources.py" line="381" />
       <source>&lt;p&gt;The fields listed here will be used in determining whether a track matches the retrieved track. Each field will be compared using a fuzzy matching algorithm. If the resulting average match percentage is greater than the "Minimum Percentage" it'll be considered to match.&lt;/p&gt;</source>
       <translation type="unfinished">&lt;p&gt;Этот список полей будет использоваться для определения совпадение между треком и полученным треком. Каждое поле будет сравниваться с использованием нечёткого алгоритма. Если результирующий средний полученный процент больше чем "Минимальный процент", то будет считаться, что это одно и тоже.&lt;/p&gt;</translation>
     </message>
     <message>
-      <location filename="../mainwin/tagsources.py" line="389" />
+      <location filename="../mainwin/tagsources.py" line="390" />
       <source>&lt;p&gt;The artist and album fields will be used in determining whether an album matches the retrieved one. Each field will be compared using a fuzzy matching algorithm. If the resulting average match percentage is greater or equal than what you specify here it'll be considered to match.&lt;/p&gt;</source>
       <translation>&lt;p&gt;Поля исполнитель и альбом будут использоваться для определения того, что альбом соответствует полученному. Каждое поле будет сравниваться с использованием нечёткого алгоритма сравнения. Если результирующий средний процент совпадений больше или равен тому, что вы определили здесь, то будет принято совпадение.&lt;/p&gt;</translation>
     </message>
     <message>
-      <location filename="../mainwin/tagsources.py" line="426" />
+      <location filename="../mainwin/tagsources.py" line="427" />
       <source>Minimum &amp;percentage required for album matches.</source>
       <translation type="unfinished">Минимальный &amp;процент совпадений требуется для распознания названий альбомов.</translation>
     </message>
     <message>
-      <location filename="../mainwin/tagsources.py" line="429" />
+      <location filename="../mainwin/tagsources.py" line="430" />
       <source>Match tracks using &amp;fields: </source>
       <translation type="unfinished">&amp;Распознать треки, используя поля: </translation>
     </message>
     <message>
       <location filename="../masstag/dialogs.py" line="263" />
-      <location filename="../mainwin/tagsources.py" line="431" />
+      <location filename="../mainwin/tagsources.py" line="432" />
       <source>Minimum percentage required for track match.</source>
       <translation>Минимальный процент совпадений требуется для распознания названий треков.</translation>
     </message>
@@ -3859,7 +3875,7 @@ Do you want to go ahead?</source>
       <translation>Панель тегов</translation>
     </message>
     <message>
-      <location filename="../mainwin/tagsources.py" line="348" />
+      <location filename="../mainwin/tagsources.py" line="349" />
       <source>Tag Sources</source>
       <translation type="unfinished">Источники тегов</translation>
     </message>
@@ -4047,24 +4063,24 @@ Do you want to go ahead?</source>
   <context>
     <name>Table</name>
     <message>
-      <location filename="../tagmodel.py" line="692" />
+      <location filename="../tagmodel.py" line="693" />
       <source>Preview: {}
 Real: {}</source>
       <translation>Превью: {}
 На самом деле: {}</translation>
     </message>
     <message>
-      <location filename="../tagmodel.py" line="1565" />
+      <location filename="../tagmodel.py" line="1568" />
       <source>Deleting tag... </source>
       <translation>Удаление тега... </translation>
     </message>
     <message>
-      <location filename="../tagmodel.py" line="1599" />
+      <location filename="../tagmodel.py" line="1602" />
       <source>Are you sure you want to move the selected files to the trash?</source>
       <translation type="unfinished" />
     </message>
     <message>
-      <location filename="../tagmodel.py" line="1649" />
+      <location filename="../tagmodel.py" line="1652" />
       <source>Moving to the trash </source>
       <translation type="unfinished" />
     </message>
@@ -4148,16 +4164,16 @@ Real: {}</source>
       <translation type="unfinished">Полученные альбомы</translation>
     </message>
     <message>
-      <location filename="../mainwin/tagsources.py" line="940" />
-      <location filename="../mainwin/tagsources.py" line="915" />
+      <location filename="../mainwin/tagsources.py" line="941" />
+      <location filename="../mainwin/tagsources.py" line="916" />
       <location filename="../mainwin/releasewidget.py" line="475" />
       <location filename="../mainwin/releasewidget.py" line="370" />
       <source>An error occurred: {}</source>
       <translation type="unfinished">Произошла ошибка: {}</translation>
     </message>
     <message>
-      <location filename="../mainwin/tagsources.py" line="944" />
-      <location filename="../mainwin/tagsources.py" line="919" />
+      <location filename="../mainwin/tagsources.py" line="945" />
+      <location filename="../mainwin/tagsources.py" line="920" />
       <location filename="../mainwin/releasewidget.py" line="480" />
       <location filename="../mainwin/releasewidget.py" line="375" />
       <source>An unhandled error occurred: {}</source>
@@ -4195,118 +4211,123 @@ Real: {}</source>
       <translation type="unfinished">Конфигурация: {}</translation>
     </message>
     <message>
-      <location filename="../mainwin/tagsources.py" line="308" />
+      <location filename="../mainwin/tagsources.py" line="275" />
+      <source>Sort Options</source>
+      <translation type="unfinished" />
+    </message>
+    <message>
+      <location filename="../mainwin/tagsources.py" line="309" />
       <source>Add sort option</source>
       <translation type="unfinished">Добавить опцию сортировки</translation>
     </message>
     <message>
-      <location filename="../mainwin/tagsources.py" line="328" />
-      <location filename="../mainwin/tagsources.py" line="310" />
+      <location filename="../mainwin/tagsources.py" line="329" />
+      <location filename="../mainwin/tagsources.py" line="311" />
       <source>Enter a sorting option (a comma-separated list of fields. Eg. "artist, title")</source>
       <translation type="unfinished">Введите опцию сортировки (разделённый запятой список полей. Например, "исполнитель, название")</translation>
     </message>
     <message>
-      <location filename="../mainwin/tagsources.py" line="327" />
+      <location filename="../mainwin/tagsources.py" line="328" />
       <source>Edit sort option</source>
       <translation type="unfinished">Редактировать опции сортировки</translation>
     </message>
     <message>
-      <location filename="../mainwin/tagsources.py" line="350" />
+      <location filename="../mainwin/tagsources.py" line="351" />
       <source>&amp;Display format for individual tracks.</source>
       <translation type="unfinished">&amp;Отобразить формат для отдельных треков.</translation>
     </message>
     <message>
-      <location filename="../mainwin/tagsources.py" line="355" />
+      <location filename="../mainwin/tagsources.py" line="356" />
       <source>Display format for &amp;retrieved albums</source>
       <translation type="unfinished">Отобразить формат для &amp;полученных альбомов</translation>
     </message>
     <message>
-      <location filename="../mainwin/tagsources.py" line="360" />
+      <location filename="../mainwin/tagsources.py" line="361" />
       <source>Sort retrieved albums using order:</source>
       <translation type="unfinished">Сортировать полученные альбомы, используя порядок:</translation>
     </message>
     <message>
-      <location filename="../mainwin/tagsources.py" line="367" />
+      <location filename="../mainwin/tagsources.py" line="368" />
       <source>User-Agent to send when accessing web sites.</source>
       <translation type="unfinished">Юзер-агент для доступа к веб-сайтам.</translation>
     </message>
     <message>
-      <location filename="../mainwin/tagsources.py" line="643" />
+      <location filename="../mainwin/tagsources.py" line="644" />
       <source>Sour&amp;ce: </source>
       <translation type="unfinished">И&amp;сточник: </translation>
     </message>
     <message>
-      <location filename="../mainwin/tagsources.py" line="649" />
+      <location filename="../mainwin/tagsources.py" line="650" />
       <source>Configure</source>
       <translation type="unfinished">Конфигурация</translation>
     </message>
     <message>
-      <location filename="../mainwin/tagsources.py" line="659" />
+      <location filename="../mainwin/tagsources.py" line="660" />
       <source>&amp;Search</source>
       <translation type="unfinished">&amp;Поиск</translation>
     </message>
     <message>
-      <location filename="../mainwin/tagsources.py" line="665" />
+      <location filename="../mainwin/tagsources.py" line="666" />
       <source>Select files and click on Search to retrieve metadata.</source>
       <translation type="unfinished">Выбрать файлы и нажмите на Поиск, чтобы получить метаданные.</translation>
     </message>
     <message>
-      <location filename="../mainwin/tagsources.py" line="670" />
+      <location filename="../mainwin/tagsources.py" line="671" />
       <source>Couldn't load tag source {}: {}</source>
       <translation type="unfinished" />
     </message>
     <message>
-      <location filename="../mainwin/tagsources.py" line="672" />
+      <location filename="../mainwin/tagsources.py" line="673" />
       <source>Couldn't load Mp3tag script {}: {}</source>
       <translation type="unfinished" />
     </message>
     <message>
-      <location filename="../mainwin/tagsources.py" line="690" />
+      <location filename="../mainwin/tagsources.py" line="691" />
       <source>S&amp;ubmit Tags</source>
       <translation type="unfinished" />
     </message>
     <message>
-      <location filename="../mainwin/tagsources.py" line="695" />
+      <location filename="../mainwin/tagsources.py" line="696" />
       <source>&amp;Write</source>
       <translation type="unfinished">&amp;Запись</translation>
     </message>
     <message>
-      <location filename="../mainwin/tagsources.py" line="709" />
+      <location filename="../mainwin/tagsources.py" line="710" />
       <source>Update empty fields only.</source>
       <translation type="unfinished">Обновить только пустые поля.</translation>
     </message>
     <message>
-      <location filename="../mainwin/tagsources.py" line="716" />
+      <location filename="../mainwin/tagsources.py" line="717" />
       <source>Automatically retrieve matches.</source>
       <translation type="unfinished">Автоматически получить совпадения.</translation>
     </message>
     <message>
-      <location filename="../mainwin/tagsources.py" line="880" />
+      <location filename="../mainwin/tagsources.py" line="881" />
       <source>Searching complete.</source>
       <translation type="unfinished">Поиск завершён.</translation>
     </message>
     <message>
-      <location filename="../mainwin/tagsources.py" line="883" />
+      <location filename="../mainwin/tagsources.py" line="884" />
       <source>No matching albums were found.</source>
       <translation type="unfinished">Не найдено подходящего альбома.</translation>
     </message>
     <message>
-      <location filename="../mainwin/tagsources.py" line="898" />
+      <location filename="../mainwin/tagsources.py" line="899" />
       <source>Searching...</source>
       <translation type="unfinished">Поиск...</translation>
     </message>
     <message>
-      <location filename="../mainwin/tagsources.py" line="903" />
+      <location filename="../mainwin/tagsources.py" line="904" />
       <source>&lt;b&gt;Select some files or enter search parameters.&lt;/b&gt;</source>
       <translation type="unfinished">&lt;b&gt;Выберите несколько файлов или введите параметры поиска.&lt;/b&gt;</translation>
     </message>
     <message>
-      <location filename="../mainwin/tagsources.py" line="947" />
+      <location filename="../mainwin/tagsources.py" line="948" />
       <source>Submission completed.</source>
       <translation type="unfinished" />
     </message>
     <message>
-      <location filename="../mainwin/tagsources.py" line="980" />
+      <location filename="../mainwin/tagsources.py" line="981" />
       <source>&lt;b&gt;Tags were written.&lt;/b&gt;</source>
       <translation type="unfinished">&lt;b&gt;Теги были записаны.&lt;/b&gt;</translation>
     </message>
@@ -4399,7 +4420,7 @@ Real: {}</source>
       <translation type="unfinished">Получение информации об альбоме.</translation>
     </message>
     <message>
-      <location filename="../mainwin/tagsources.py" line="420" />
+      <location filename="../mainwin/tagsources.py" line="421" />
       <source>Automatic retrieval options</source>
       <translation type="unfinished">Опции автоматического поиска</translation>
     </message>

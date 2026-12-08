@@ -489,7 +489,7 @@ def test_several_files_show_each_field_once(load, user, qtbot):
     # some values and differ in others.
     load(*SEVERAL)
     win = open_window(user, qtbot)
-    assert win.windowTitle() == 'Different files.'
+    assert win.windowTitle() == 'Extended Tags: 2 files'
     assert rows(win) == [('album', 'Album'), ('artist', 'A'), ('artist', 'B'),
                          ('genre', '<keep>'), ('title', '<keep>')]
     assert entries(win, 'genre') == ['<keep>', 'Rock']
@@ -994,17 +994,17 @@ def test_previous_and_next_step_through_the_files(load, user, qtbot):
     win = open_window(user, qtbot)
 
     assert rows(win) == [('title', 'T1')]
-    assert win.windowTitle() == str(paths[0])
+    assert win.windowTitle() == f'Extended Tags: {paths[0].name}'
     assert move_button(win, '&>>').isVisible()
 
     user.click(move_button(win, '&>>'))
     assert rows(win) == [('title', 'T2')]
-    assert win.windowTitle() == str(paths[1])
+    assert win.windowTitle() == f'Extended Tags: {paths[1].name}'
     assert user.table.selectedRows == [1]
 
     user.click(move_button(win, '&<<'))
     assert rows(win) == [('title', 'T1')]
-    assert win.windowTitle() == str(paths[0])
+    assert win.windowTitle() == f'Extended Tags: {paths[0].name}'
     win.close()
 
 
@@ -1041,7 +1041,6 @@ def test_second_row_of_a_field_is_split(load, user, qtbot):
 
 # The window's title: the file's name, or how many files, never a folder.
 
-@pytest.mark.xfail(strict=True, reason="the title is the file's full path")
 def test_title_names_the_file_shown(load, user, qtbot):
     # menus.txt: "Open's the Extended Tags Dialog. With it you can edit/see
     # all the supported fields in a file." The docs don't name the title;
@@ -1056,7 +1055,6 @@ def test_title_names_the_file_shown(load, user, qtbot):
     win.close()
 
 
-@pytest.mark.xfail(strict=True, reason='the title of several files is "Different files."')
 def test_title_counts_the_files(load, user, qtbot):
     # menus.txt: "Open's the Extended Tags Dialog." The docs don't name the
     # title; the maintainer's call: "Extended Tags:" and how many files.
@@ -1067,7 +1065,6 @@ def test_title_counts_the_files(load, user, qtbot):
     win.close()
 
 
-@pytest.mark.xfail(strict=True, reason="the title is the file's full path")
 def test_title_names_a_rename_not_written(load, user, qtbot):
     # menus.txt, Preview Mode: "any values you change that differ from the
     # original will be shown as emboldened text in the File-View and
@@ -1083,7 +1080,6 @@ def test_title_names_a_rename_not_written(load, user, qtbot):
     win.close()
 
 
-@pytest.mark.xfail(strict=True, reason='the title is "Different files." or the path, not a translated text')
 def test_title_is_translated(load, user, qtbot):
     # translate.txt: "Open this file in Qt Linguist and translate to your
     # heart's content." Synthetic translation and files.

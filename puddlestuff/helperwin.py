@@ -932,11 +932,10 @@ class ExTags(QDialog):
 
         if len(audios) == 1:
             audio = audios[0]
-            self.setWindowTitle(audios[0].filepath)
             self._loadsingle(audio)
         else:
             self.setWindowTitle(
-                translate('Extended Tags', 'Different files.'))
+                translate('Extended Tags', 'Extended Tags: {} files').format(len(audios)))
 
             common, numvalues, imagetags = commontags(audios)
             images = common['__image']
@@ -1013,7 +1012,7 @@ class ExTags(QDialog):
                 else:
                     self.piclabel.setImages(None)
         self._checkListBox()
-        self.setWindowTitle(tags[PATH])
+        self.setWindowTitle(translate('Extended Tags', 'Extended Tags: {}').format(os.path.basename(tags[PATH])))
 
     def okClicked(self):
         self.save()
