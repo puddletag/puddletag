@@ -16,6 +16,7 @@ from puddlestuff import audioinfo
 from puddlestuff.helperwin import EditField, ExTags
 from puddlestuff.mainwin.artwork import ArtworkWidget
 from puddlestuff.puddleobjects import PuddleConfig
+from test_translated_window import SyntheticTranslation
 
 pytestmark = pytest.mark.ui
 
@@ -1036,3 +1037,68 @@ def test_second_row_of_a_field_is_split(load, user, qtbot):
 
     qtbot.waitUntil(lambda: len(in_file(path).get('artist', [])) > 1)
     assert in_file(path)['artist'] == ['A', 'B', 'C']
+
+
+# The window's title: the file's name, or how many files, never a folder.
+
+@pytest.mark.xfail(strict=True, reason="the title is the file's full path")
+def test_title_names_the_file_shown(load, user, qtbot):
+    # menus.txt: "Open's the Extended Tags Dialog. With it you can edit/see
+    # all the supported fields in a file." The docs don't name the title;
+    # the maintainer's call: "Extended Tags:" and the file's name, without
+    # its folder, following Previous and Next. Synthetic files.
+    load({'title': 'T1'}, {'title': 'T2'})
+    user.click_cell(user.cell(0, 'title'))
+    win = open_window(user, qtbot)
+    assert win.windowTitle() == 'Extended Tags: 01.mp3'
+    user.click(move_button(win, '&>>'))
+    assert win.windowTitle() == 'Extended Tags: 02.mp3'
+    win.close()
+
+
+@pytest.mark.xfail(strict=True, reason='the title of several files is "Different files."')
+def test_title_counts_the_files(load, user, qtbot):
+    # menus.txt: "Open's the Extended Tags Dialog." The docs don't name the
+    # title; the maintainer's call: "Extended Tags:" and how many files.
+    # Synthetic files, all three selected.
+    load({'title': 'T1'}, {'title': 'T2'}, {'title': 'T3'})
+    win = open_window(user, qtbot)
+    assert win.windowTitle() == 'Extended Tags: 3 files'
+    win.close()
+
+
+@pytest.mark.xfail(strict=True, reason="the title is the file's full path")
+def test_title_names_a_rename_not_written(load, user, qtbot):
+    # menus.txt, Preview Mode: "any values you change that differ from the
+    # original will be shown as emboldened text in the File-View and
+    # Extended Tags dialog." The docs don't name the title; the
+    # maintainer's call: it names the file as the Filename column shows it.
+    # Synthetic: new.mp3 typed into the first file's Filename cell.
+    load({'title': 'T1'}, {'title': 'T2'})
+    user.press(Key.Key_P, Ctrl | Shift)
+    type_cell(user, qtbot, 0, '__filename', 'new.mp3')
+    user.click_cell(user.cell(0, 'title'))
+    win = open_window(user, qtbot)
+    assert win.windowTitle() == 'Extended Tags: new.mp3'
+    win.close()
+
+
+@pytest.mark.xfail(strict=True, reason='the title is "Different files." or the path, not a translated text')
+def test_title_is_translated(load, user, qtbot):
+    # translate.txt: "Open this file in Qt Linguist and translate to your
+    # heart's content." Synthetic translation and files.
+    load({'title': 'T1'}, {'title': 'T2'})
+    translator = SyntheticTranslation({('Extended Tags', 'Extended Tags: {}'): 'Synthetic tags of {}',
+                                       ('Extended Tags', 'Extended Tags: {} files'): 'Synthetic {} files'})
+    QApplication.installTranslator(translator)
+    try:
+        win = open_window(user, qtbot)
+        assert win.windowTitle() == 'Synthetic 2 files'
+        win.close()
+        user.activate()
+        user.click_cell(user.cell(0, 'title'))
+        win = open_window(user, qtbot)
+        assert win.windowTitle() == 'Synthetic tags of 01.mp3'
+        win.close()
+    finally:
+        QApplication.removeTranslator(translator)

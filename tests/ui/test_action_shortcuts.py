@@ -1443,3 +1443,26 @@ def test_shortcut_runs_an_action_with_an_unknown_step(mainwin, loaded, user, qtb
     [warning] = listed.messages(logging.WARNING)
     assert warning.text() == ('Action Tidy skipped step 2, nosuch: puddletag has no such function. '
                               'The action may come from a newer version of puddletag.')
+
+
+@pytest.mark.xfail(strict=True, reason='the name and key windows are titled "puddletag" and have no parent')
+def test_assign_shortcut_windows_are_titled_after_the_button(loaded, user, qtbot, monkeypatch):
+    # tut3.txt: "Use the Assign Shortcut button on the Actions Dialog." The
+    # docs don't name its two windows; the maintainer's call: both are
+    # titled after the button and open over the Actions window. The name
+    # is synthetic.
+    window = open_actions(user, qtbot)
+    check(user, window, 'Case Conversion')
+    seen = []
+
+    def noting(steps):
+        def run(dialog):
+            seen.append((dialog.windowTitle(), dialog.parent() is window))
+            steps(dialog)
+        return run
+
+    answer(monkeypatch, user, ShortcutName, noting(naming(user, 'Synthetic')))
+    answer(monkeypatch, user, ShortcutDialog, noting(no_key(user)))
+    user.click(window.shortcutButton)
+    assert seen == [('Assign Shortcut', True), ('Assign Shortcut', True)]
+    close(user, window)

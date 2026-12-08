@@ -1164,3 +1164,17 @@ def test_meta_drag_reorders_rows(mainwin, qtbot, user, music, monkeypatch, start
     assert names(table) == expected
     assert table.model().rowCount() == 3
     untouched(before)
+
+
+@pytest.mark.xfail(strict=True, reason='Select Columns opens with no title and no parent')
+def test_select_columns_window_has_a_title_over_the_main_window(mainwin, qtbot, user):
+    # preferences.txt, Columns: "In this panel you can modify the columns
+    # listed in the file-view." The header's Select Columns opens the same
+    # list in a window; the docs don't name it. The maintainer's call: it is
+    # titled after the command and opens over the main window, as
+    # Preferences and Actions do.
+    window = select_columns(mainwin, qtbot, user)
+    assert {'parent': window.parent() is mainwin, 'title': window.windowTitle(),
+            'window': window.isWindow()} == {'parent': True, 'title': 'Select Columns', 'window': True}
+    user.click(window.okbuttons.cancelButton)
+    qtbot.waitUntil(lambda: not window.isVisible())

@@ -1098,3 +1098,21 @@ def test_plugin_page_that_refuses_leaves_the_pages_before_it_saved(mainwin, qtbo
     user.close_preferences(window, 'Cancel')
     assert saved('Show &gridlines', 'value', 'gensettings') is False
     assert mainwin._table.showGrid() is False
+
+
+@pytest.mark.xfail(strict=True, reason='the sort options window has no title')
+def test_sort_options_window_has_a_title(mainwin, qtbot, user):
+    # preferences.txt, Edit sort options: "With Sort Options you can sort
+    # the file-view using a list of predefined fields. The window brought
+    # up by clicking this button is pretty self explanatory." The docs
+    # don't name its title; the maintainer's call: "Sort Options".
+    window = user.open_preferences()
+    user.click(button(window.stack.currentWidget(), 'Edit sort options'))
+    qtbot.waitUntil(lambda: any(w.isVisible() for w in window.findChildren(SortOptionEditor)))
+    [editor] = [w for w in window.findChildren(SortOptionEditor) if w.isVisible()]
+    assert editor.windowTitle() == 'Sort Options'
+    user.activate(editor)
+    user.click(button(editor, 'Cancel'))
+    qtbot.waitUntil(lambda: not editor.isVisible())
+    user.activate(window)
+    user.close_preferences(window, 'Cancel')
