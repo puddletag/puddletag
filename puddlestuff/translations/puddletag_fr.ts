@@ -559,7 +559,7 @@ Double cliquer pour changer la couleur&lt;/p&gt;</translation>
   <context>
     <name>Combo Box</name>
     <message>
-      <location filename="../puddleobjects.py" line="2526" />
+      <location filename="../puddleobjects.py" line="2527" />
       <source>Remove current item.</source>
       <translation>Retirer l'élément.</translation>
     </message>
@@ -967,7 +967,7 @@ Double cliquer pour changer la couleur&lt;/p&gt;</translation>
       <translation>OK</translation>
     </message>
     <message>
-      <location filename="../puddleobjects.py" line="2453" />
+      <location filename="../puddleobjects.py" line="2454" />
       <location filename="../puddleobjects.py" line="1678" />
       <source>Cancel</source>
       <translation>Annuler</translation>
@@ -3830,12 +3830,12 @@ Par exemple, mettons que vous avez deux Sources. La première renvoie &lt;b&gt;a
   <context>
     <name>Progress Dialog</name>
     <message>
-      <location filename="../puddleobjects.py" line="2433" />
+      <location filename="../puddleobjects.py" line="2434" />
       <source>Please Wait...</source>
       <translation>Veuillez patienter...</translation>
     </message>
     <message>
-      <location filename="../puddleobjects.py" line="2434" />
+      <location filename="../puddleobjects.py" line="2435" />
       <source>{}{} of {}...</source>
       <translation>{}{} sur {}...</translation>
     </message>

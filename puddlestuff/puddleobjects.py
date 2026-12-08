@@ -2392,7 +2392,8 @@ class PicWin(QDialog):
         If you don't want to load an image when the class
         is created, let pixmap = None and call setImage later."""
         QDialog.__init__(self, parent)
-        self.setWindowTitle(QApplication.translate('Dialogs', 'Album Art'))
+        self._title = QApplication.translate('Dialogs', 'Album Art')
+        self.setWindowTitle(self._title)
         self.label = ArtworkLabel()
 
         vbox = QVBoxLayout()
@@ -2411,7 +2412,7 @@ class PicWin(QDialog):
         if hasattr(pixmap, 'size'):
             size = pixmap.size()
             res = ": %sx%s" % (size.width(), size.height())
-            self.setWindowTitle(self.windowTitle() + res)
+            self.setWindowTitle(self._title + res)
             if size.height() < maxsize.height() and size.width() < maxsize.width():
                 self.setMinimumSize(size)
                 self.setMaximumSize(size)

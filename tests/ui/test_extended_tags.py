@@ -1100,7 +1100,6 @@ def test_title_is_translated(load, user, qtbot):
         QApplication.removeTranslator(translator)
 
 
-@pytest.mark.xfail(strict=True, reason="the full-size picture's title adds each size shown to the last")
 def test_full_size_picture_title_gives_the_size_shown(load, user, qtbot):
     # tut3.txt: "Extended tags has buttons for these operations next to the
     # picture." The docs don't name the window a click on the picture

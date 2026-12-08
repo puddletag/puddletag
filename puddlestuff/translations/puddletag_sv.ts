@@ -593,7 +593,7 @@ Kinesiska (traditionell): &lt;b&gt;SunRock-png&lt;/b&gt;
   <context>
     <name>Combo Box</name>
     <message>
-      <location filename="../puddleobjects.py" line="2526" />
+      <location filename="../puddleobjects.py" line="2527" />
       <source>Remove current item.</source>
       <translation>Ta bort det aktuella objektet.</translation>
     </message>
@@ -1001,7 +1001,7 @@ Kinesiska (traditionell): &lt;b&gt;SunRock-png&lt;/b&gt;
       <translation>OK</translation>
     </message>
     <message>
-      <location filename="../puddleobjects.py" line="2453" />
+      <location filename="../puddleobjects.py" line="2454" />
       <location filename="../puddleobjects.py" line="1678" />
       <source>Cancel</source>
       <translation>Avbryt</translation>
@@ -3871,12 +3871,12 @@ Vill du fortsätta?</translation>
   <context>
     <name>Progress Dialog</name>
     <message>
-      <location filename="../puddleobjects.py" line="2433" />
+      <location filename="../puddleobjects.py" line="2434" />
       <source>Please Wait...</source>
       <translation>Vänta…</translation>
     </message>
     <message>
-      <location filename="../puddleobjects.py" line="2434" />
+      <location filename="../puddleobjects.py" line="2435" />
       <source>{}{} of {}...</source>
       <translation>{}{} av {}…</translation>
     </message>
