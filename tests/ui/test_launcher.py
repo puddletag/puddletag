@@ -36,7 +36,10 @@ SETTINGS_2_5_0 = {
 # JSON line and returns 0 instead of waiting for the user. With WARNINGS
 # set, each QMessageBox.warning is printed as one WARNING JSON line and
 # answered OK. With FAILING_STEP set, a synthetic upgrade step that raises
-# runs first, and the real steps each one number later.
+# runs first, and the real steps each one number later. With THEN set, its
+# code runs once the window holds the rows, before the window closes: a
+# user's steps, written with command, click, click_row, button and
+# folder_selected.
 WRAPPER = '''import json, os, runpy, sys, time
 sys.path.insert(0, {root!r})
 from PyQt6.QtCore import Qt
@@ -64,8 +67,47 @@ def shown(self=None):
         'title': status['mainwin'].windowTitle(),
         'translators': [os.path.basename(t.filePath()) for t in sys.modules['__main__'].translators],
     }}))
+    if os.environ.get('THEN'):
+        exec(os.environ['THEN'], dict(globals(), status=status))
     status['mainwin'].close()
     return 0
+
+
+def command(name):
+    # Runs the main window's command with this name, as its menu item does.
+    from PyQt6.QtGui import QAction
+    from puddlestuff.puddletag import status
+    [action] = [a for a in status['mainwin'].findChildren(QAction) if a.text() == name and not a.menu()]
+    action.trigger()
+
+
+def click(widget, pos=None):
+    from PyQt6.QtCore import QPoint
+    from PyQt6.QtTest import QTest
+    QTest.mouseClick(widget, Qt.MouseButton.LeftButton, Qt.KeyboardModifier.NoModifier, pos or QPoint())
+
+
+def click_row(row):
+    from puddlestuff.puddletag import status
+    table = status['mainwin']._table
+    click(table.viewport(), table.visualRect(table.model().index(row, 0)).center())
+
+
+def button(widget, text):
+    from PyQt6.QtWidgets import QPushButton
+    [found] = [b for b in widget.findChildren(QPushButton) if b.text() == text]
+    return found
+
+
+def folder_selected():
+    # Returns once the Filesystem dock has selected the folder just loaded:
+    # it's greyed out until then.
+    from puddlestuff.mainwin.dirview import DirView
+    from puddlestuff.puddletag import status
+    [dock] = status['mainwin'].findChildren(DirView)
+    end = time.monotonic() + 20
+    while not dock.isEnabled() and time.monotonic() < end:
+        QApplication.processEvents()
 
 
 if os.environ.get('SLOW_THREADS'):
@@ -171,6 +213,55 @@ runpy.run_path({launcher!r}, run_name='__main__')
 '''
 
 
+# A tag source as tagsources.txt's example plugin writes one, that finds
+# nothing: it prints each search, after waiting SYNTHETIC_SOURCE_WAIT
+# seconds, as a server slow to reply. Synthetic.
+SOURCE_PLUGIN = '''import os
+import time
+
+
+class Synthetic:
+    group_by = ['album', 'artist']
+    name = 'Synthetic'
+
+    def search(self, album, artists):
+        print('SEARCHED ' + album, flush=True)
+        time.sleep(float(os.environ.get('SYNTHETIC_SOURCE_WAIT', '0')))
+        return []
+
+    def retrieve(self, info):
+        return info, []
+
+
+tagsources = [Synthetic]
+'''
+
+# The steps each test runs in the launched puddletag (WRAPPER's THEN). The
+# Filesystem dock's own lookup ends first, so the thread the steps start is
+# the one running when the window closes.
+MASS_TAGGING_STEPS = """
+folder_selected()
+click_row(0)
+command('Mass Tagging')
+window = status['dialogs']['Mass Tagging']
+assert window.profile.name == 'Synthetic'
+click(button(window, '&Search'))
+"""
+SEARCH_STEPS = """
+folder_selected()
+click_row(0)
+command('Tag Sources')
+window = status['dialogs']['Tag Sources']
+assert window.curSource.name == 'Synthetic'
+click(window.searchButton)
+"""
+STORED_TAGS_STEPS = """
+folder_selected()
+click_row(0)
+command('Stored Tags')
+"""
+
+
 @pytest.fixture(autouse=True)
 def fresh_profile(clean_profile):
     """Each run starts on an empty profile."""
@@ -181,6 +272,24 @@ def session_log():
     run, as fresh_profile emptied the folder."""
     folder = Path(constants.LOGDIR)
     return '\n'.join(path.read_text(encoding='utf-8') for path in sorted(folder.glob('puddletag-*.log')))
+
+
+def synthetic_source():
+    """The synthetic tag source as an earlier session leaves it: a plugin
+    in the user's plugin folder (plugins.txt), ticked on the Plugins page,
+    picked in the Tag Sources window, and polled by the Mass Tagging
+    profile Synthetic. Synthetic."""
+    folder = Path(constants.PLUGINDIR) / 'synthetic_source'
+    folder.mkdir(parents=True)
+    (folder / 'info').write_text('[info]\nauthor = Synthetic Author\ndescription = A synthetic tag source\n'
+                                 'name = Synthetic Source\npuddletag_version = 2.5.0\nversion = 1.0\n')
+    (folder / '__init__.py').write_text(SOURCE_PLUGIN)
+    PuddleConfig().set('plugins', 'to_load', ['synthetic_source'])
+    PuddleConfig(os.path.join(constants.CONFIGDIR, 'tagsources.conf')).set('tagsources', 'lastsource', 'Synthetic')
+    profiles = Path(constants.CONFIGDIR) / 'masstagging'
+    profiles.mkdir()
+    (profiles / 'Synthetic.mtp').write_text(json.dumps(
+        {'config0': {'source': 'Synthetic'}, 'info': {'name': 'Synthetic', 'numsources': 1}}))
 
 
 def run(*args, env=None):
@@ -285,6 +394,72 @@ def test_quitting_while_the_filesystem_dock_selects_the_folder_exits_cleanly(mak
     env = dict(os.environ, SLOW_THREADS='1')
     shown, _ = start(tmp_path, str(music), rows=1, env=env)
     assert shown['files'] == [str(music / '01.mp3')]
+
+
+@pytest.mark.xfail(strict=True, reason='quitting while the folder loads aborts the process')
+def test_quitting_while_the_folder_loads_exits_cleanly(make_audio, tmp_path):
+    # menus.txt, File, Exit: "Closes puddletag. A command still running is
+    # stopped first. A write or a folder load stops after the file it is on,
+    # and puddletag waits for that file however long it takes." The load
+    # stops after the files being read, as Cancel stops it, and puddletag
+    # closes cleanly. The slow threads are synthetic (SLOW_THREADS), standing
+    # in for a big folder: the window closes before the load ends.
+    music = tmp_path / 'music'
+    make_audio('01.mp3', music, title='One')
+    shown, _ = start(tmp_path, str(music), env=dict(os.environ, SLOW_THREADS='1'))
+    assert shown['files'] == []
+
+
+@pytest.mark.xfail(strict=True, reason='quitting while Stored Tags reads the file aborts the process')
+def test_quitting_while_stored_tags_reads_the_file_exits_cleanly(make_audio, tmp_path):
+    # menus.txt, Windows, Stored Tags: "Note that the files are reloaded each
+    # time the selection changes." and File, Exit: "puddletag waits up to 5
+    # seconds for a lookup that hasn't answered, then closes without it." The
+    # docs are silent on quitting during the read: puddletag closes cleanly.
+    # The slow threads are synthetic (SLOW_THREADS).
+    music = tmp_path / 'music'
+    make_audio('01.mp3', music, title='One')
+    start(tmp_path, str(music), rows=1, env=dict(os.environ, SLOW_THREADS='1', THEN=STORED_TAGS_STEPS))
+
+
+@pytest.mark.xfail(strict=True, reason='quitting while a tag source searches aborts the process')
+def test_quitting_while_a_tag_source_searches_exits_cleanly(make_audio, tmp_path):
+    # menus.txt, File, Exit: "puddletag waits up to 5 seconds for a lookup
+    # that hasn't answered, then closes without it." The docs are silent on
+    # quitting during a search: puddletag closes cleanly. The slow threads
+    # and the source are synthetic.
+    synthetic_source()
+    music = tmp_path / 'music'
+    make_audio('01.mp3', music, album='Alpha', artist='Band', title='One')
+    start(tmp_path, str(music), rows=1, env=dict(os.environ, SLOW_THREADS='1', THEN=SEARCH_STEPS))
+
+
+@pytest.mark.xfail(strict=True, reason='quitting during Mass Tagging aborts the process')
+def test_quitting_during_mass_tagging_skips_the_rest_and_exits_cleanly(make_audio, tmp_path):
+    # tut5.txt: "To end a lookup, click **Stop**: the albums already found
+    # stay as previews, and the rest are skipped." menus.txt, File, Exit: "A
+    # Mass Tagging run stops as if you clicked **Stop**." Quitting ends the
+    # run as Stop does: no source is polled after the window closed. The
+    # slow threads and the source are synthetic.
+    synthetic_source()
+    music = tmp_path / 'music'
+    make_audio('01.mp3', music, album='Alpha', artist='Band', title='One')
+    _, stdout = start(tmp_path, str(music), rows=1,
+                      env=dict(os.environ, SLOW_THREADS='1', THEN=MASS_TAGGING_STEPS))
+    assert 'SEARCHED' not in stdout
+
+
+@pytest.mark.xfail(strict=True, reason="quitting while a tag source doesn't answer aborts the process")
+def test_quitting_while_a_tag_source_doesnt_answer_closes_after_a_wait(make_audio, tmp_path):
+    # menus.txt, File, Exit: "puddletag waits up to 5 seconds for a lookup
+    # that hasn't answered, then closes without it." puddletag closes cleanly
+    # without the answer, and its log says so. Synthetic: the source takes
+    # 20 s to answer.
+    synthetic_source()
+    music = tmp_path / 'music'
+    make_audio('01.mp3', music, album='Alpha', artist='Band', title='One')
+    start(tmp_path, str(music), rows=1, env=dict(os.environ, SYNTHETIC_SOURCE_WAIT='20', THEN=SEARCH_STEPS))
+    assert 'Quit without waiting longer for' in session_log()
 
 
 def test_missing_path_stops_before_the_window(tmp_path):

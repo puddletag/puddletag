@@ -10,8 +10,8 @@ from PyQt6 import sip
 from PyQt6.QtCore import Qt
 from PyQt6.QtWidgets import QApplication, QLineEdit, QMessageBox, QPushButton, QVBoxLayout, QWidget
 
-from puddlestuff import messages, steps
-from puddlestuff.puddleobjects import ProgressWin, progress
+from puddlestuff import messages, puddleobjects, steps
+from puddlestuff.puddleobjects import ProgressWin, PuddleThread, progress
 
 pytestmark = pytest.mark.ui
 
@@ -127,6 +127,36 @@ def test_cancel_stops_a_command_that_ignores_it(parent, qtbot):
     assert steps == ['closed']
     assert done == [True]
     assert not win.isVisible()
+
+
+@pytest.mark.xfail(strict=True, reason='puddleobjects has no stop_threads')
+def test_quitting_finishes_the_file_being_written_and_stops_there(parent, qtbot):
+    # Synthetic: the docs are silent on quitting during a command that
+    # works through several files. It stops as Cancel stops it, after the
+    # file it is on, and puddletag waits for that file even past its time
+    # limit, so no file is left half-written.
+    started, go = threading.Event(), threading.Event()
+    steps = []
+
+    def func():
+        for n in (1, 2, 3):
+            steps.append(f'start {n}')
+            started.set()
+            go.wait(5)
+            steps.append(f'end {n}')
+            yield None
+
+    progress(func, 'Writing ', 3)(parent)
+    [thread] = parent.findChildren(PuddleThread)
+    qtbot.waitUntil(started.is_set)
+    try:
+        # The file takes 0.5 s, past the 0.2-s limit.
+        threading.Timer(0.5, go.set).start()
+        puddleobjects.stop_threads(0.2)
+        assert steps == ['start 1', 'end 1']
+    finally:
+        go.set()
+        thread.wait()
 
 
 def test_focus_owner_deleted_during_a_run(parent, qtbot):

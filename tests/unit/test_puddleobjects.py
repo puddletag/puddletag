@@ -1,10 +1,11 @@
 """Helpers in puddleobjects."""
 import json
 import os
+import threading
 import time
 
 import pytest
-from PyQt6.QtCore import Qt
+from PyQt6.QtCore import QObject, Qt
 from PyQt6.QtGui import QAction, QStandardItemModel
 from PyQt6.QtWidgets import QLineEdit, QTreeView, QVBoxLayout
 
@@ -248,3 +249,40 @@ def test_unique(seq, stable, expected):
 def test_unique_of_a_set():
     # The docs don't say. Synthetic set.
     assert sorted(unique({2, 1})) == [1, 2]
+
+
+@pytest.mark.xfail(strict=True, reason='puddleobjects has no stop_threads')
+def test_quitting_asks_a_running_thread_to_stop_and_waits_for_it(qapp):
+    # Synthetic: a command that runs until it's told to stop, as Mass
+    # Tagging's Stop tells it.
+    stopping = threading.Event()
+    thread = PuddleThread(lambda: stopping.wait(10))
+    thread.stop = stopping.set
+    thread.start()
+    try:
+        puddleobjects.stop_threads()
+        assert stopping.is_set()
+        assert not thread.isRunning()
+    finally:
+        stopping.set()
+        thread.wait()
+
+
+@pytest.mark.xfail(strict=True, reason='puddleobjects has no stop_threads')
+def test_quitting_lets_go_of_a_thread_still_running_at_the_time_limit(qapp):
+    # Synthetic: a command that doesn't stop. puddletag stops waiting at
+    # the limit and takes the thread from its window, so closing the
+    # window can't destroy it while it runs (Qt aborts the process then).
+    window = QObject()
+    release = threading.Event()
+    thread = PuddleThread(lambda: release.wait(10), window)
+    thread.start()
+    try:
+        start = time.monotonic()
+        puddleobjects.stop_threads(0.2)
+        assert time.monotonic() - start < 5
+        assert thread.isRunning()
+        assert thread.parent() is None
+    finally:
+        release.set()
+        thread.wait()

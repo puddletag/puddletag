@@ -52,7 +52,7 @@ Clear's the File-View and unloads any files/directories that have been imported.
 
 Exit (Ctrl+Q)
 ^^^^^^^^^^^^^
-Closes puddletag.
+Closes puddletag. A command still running is stopped first. A write or a folder load stops after the file it is on, and puddletag waits for that file however long it takes. A Mass Tagging run stops as if you clicked **Stop**. puddletag waits up to 5 seconds for a lookup that hasn't answered, then closes without it.
 
 Edit
 ----
