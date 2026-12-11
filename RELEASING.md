@@ -161,6 +161,24 @@ Your direct pushes to `master` skip the branch protection's required
 check (`git push` reports "Bypassed rule violations"); the tests still
 run before anything is published.
 
+## The daily install check
+
+Every morning, `release-installs.yml` installs from PyPI the newest
+final release and, while a pre-release is newer, the newest
+pre-release, each in a new venv. It fails when pip can't install one,
+or when PyPI has yanked one of its pins: pip installs an exactly pinned
+version even once it's yanked, with only a warning. The run's summary
+names the release and the pins.
+
+A failure means re-lock and release: `venv/bin/pip-compile
+--upgrade-package <pin>` on the release's branch, then the next
+version.
+
+GitHub mails a failed run to whoever last changed the workflow's `cron`
+line, and turns the schedule off after 60 days without activity in the
+repository: its Actions page ("Enable workflow"), or `gh workflow
+enable release-installs.yml`, turns it back on.
+
 ## Fix releases from a maintenance branch
 
 To release a fix of 3.0.0 while `master` holds 3.1.0b1, make a

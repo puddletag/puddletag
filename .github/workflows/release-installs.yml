@@ -1,0 +1,110 @@
+name: Check that the releases install
+
+# Every morning, installs from PyPI the newest final release and, while a
+# pre-release is newer, the newest pre-release, each in a new venv, as pip or
+# pipx installs it for a user. The package pins every dependency exactly, and
+# pip installs an exactly pinned version even after PyPI has yanked it: only
+# this check tells. Red means re-lock and release (RELEASING.md).
+on:
+  # GitHub mails a failed run to whoever last changed the cron line, and turns
+  # the schedule off after 60 days without activity in the repository (the
+  # Actions page, or gh workflow enable, turns it back on). Off the hour:
+  # runs at the top of it can be delayed or dropped.
+  schedule:
+  - cron: '23 6 * * *'
+    timezone: America/New_York
+  workflow_dispatch:
+
+jobs:
+  # What pip install puddletag and pip install --pre puddletag pick on any
+  # Python (pip skips a yanked release, as it does for a user), each with the
+  # Python it's checked on.
+  find:
+    name: Find the newest releases
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    outputs:
+      matrix: ${{ steps.find.outputs.matrix }}
+    steps:
+    - name: Set up Python 3.15
+      uses: actions/setup-python@v7
+      with:
+        python-version: '3.15'
+    - name: Find the newest final release and the newest pre-release
+      id: find
+      shell: python
+      run: |
+        import json, os, re, subprocess, sys
+
+        def newest(*options):
+            report = subprocess.run(
+                [sys.executable, '-m', 'pip', 'install', '--dry-run', '--ignore-requires-python',
+                 '--no-deps', '--quiet', '--report', '-', *options, 'puddletag'],
+                check=True, stdout=subprocess.PIPE, text=True).stdout
+            [release] = json.loads(report)['install']
+            return release['metadata']
+
+        releases = []
+        for metadata in newest(), newest('--pre'):
+            # The newest Python its classifiers name, which are the Pythons tests.yml
+            # tested it on (tests/unit/test_packaging.py keeps the two equal). 2.5.0
+            # names none: its compiled pins have wheels up to 3.12. Once a 3.x final
+            # is out, 2.5.0 is no longer checked and 3.12 can go.
+            pythons = [m[1] for c in metadata['classifier']
+                       if (m := re.fullmatch(r'Programming Language :: Python :: (3\.\d+)', c))]
+            python = max(pythons, key=lambda v: int(v.split('.')[1]), default='3.12')
+            release = {'python': python, 'version': metadata['version']}
+            if release not in releases:
+                releases.append(release)
+        with open(os.environ['GITHUB_OUTPUT'], 'a') as output:
+            print(f"matrix={json.dumps({'include': releases})}", file=output)
+
+  check:
+    name: puddletag ${{ matrix.version }} on Python ${{ matrix.python }}
+    needs: find
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.find.outputs.matrix) }}
+    steps:
+    - name: Set up Python ${{ matrix.python }}
+      uses: actions/setup-python@v7
+      with:
+        python-version: ${{ matrix.python }}
+    - name: Install puddletag ${{ matrix.version }} in a new venv
+      env:
+        VERSION: ${{ matrix.version }}
+      run: |
+        python -m venv "$RUNNER_TEMP/venv"
+        "$RUNNER_TEMP/venv/bin/python" -m pip install --report "$RUNNER_TEMP/report.json" "puddletag==$VERSION"
+    # pip installed a yanked pin with only a warning; its report flags it.
+    - name: Check that PyPI has yanked none of its pins
+      shell: python
+      env:
+        PYTHON: ${{ matrix.python }}
+        VERSION: ${{ matrix.version }}
+      run: |
+        import json, os, sys
+
+        with open(os.path.join(os.environ['RUNNER_TEMP'], 'report.json')) as report:
+            installed = [(i['metadata']['name'], i['metadata']['version'], i['is_yanked'])
+                         for i in json.load(report)['install']]
+        assert ('puddletag', os.environ['VERSION'], False) in installed, installed
+        pins = [i for i in installed if i[0] != 'puddletag']
+        yanked = [(name, version) for name, version, is_yanked in pins if is_yanked]
+        title = f"puddletag {os.environ['VERSION']} on Python {os.environ['PYTHON']}"
+        if yanked:
+            text = f'{title}: PyPI has yanked {len(yanked)} of its {len(pins)} pins. Re-lock and release.\n\n'
+            text += ''.join(f'- [{name} {version}](https://pypi.org/project/{name}/{version}/)\n'
+                            for name, version in yanked)
+            print(f'::error title={title}::PyPI has yanked '
+                  + ', '.join(f'{name} {version}' for name, version in yanked))
+        else:
+            text = f'{title}: installed with its {len(pins)} pins; PyPI has yanked none.\n'
+        print(text)
+        with open(os.environ['GITHUB_STEP_SUMMARY'], 'a') as summary:
+            summary.write(text)
+        sys.exit(1 if yanked else 0)
