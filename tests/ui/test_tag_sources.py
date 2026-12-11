@@ -2259,7 +2259,6 @@ def test_click_on_the_album_after_a_failed_expand_retrieves_it(mainwin, make_aud
     assert the_source().retrieved == ['alpha', 'alpha']
 
 
-@pytest.mark.xfail(strict=True, reason='the window spins a CPU core while an album\'s tracks are retrieved')
 def test_expanding_an_album_waits_without_using_the_cpu(mainwin, make_audio, tmp_path, qtbot, user, monkeypatch):
     # tagsources.txt: "Lists the retrieved albums. Click on an album to
     # retrieve metadata." The docs say nothing of the expand arrow or of how

@@ -244,7 +244,6 @@ def test_music_library_that_fails_to_load_says_so_in_its_window(mainwin, qtbot, 
     cancel_music_library(qtbot, user, window)
 
 
-@pytest.mark.xfail(strict=True, reason='the window spins a CPU core while the library loads')
 def test_music_library_load_waits_without_using_the_cpu(mainwin, qtbot, user, monkeypatch):
     # menus.txt (Tools): "Import Music Library... Open's a dialog to allow
     # you to import a supported Music Library". The docs are silent on how

@@ -23,7 +23,7 @@ from . import libraries
 from .constants import RIGHTDOCK
 from .helperwin import RefusalLabel
 from .puddleobjects import (winsettings, OKCancel,
-                            ProgressWin, PuddleThread)
+                            ProgressWin, PuddleThread, wait_for)
 from .util import to_string
 from .translations import translate
 
@@ -206,11 +206,13 @@ class LibChooseDialog(QDialog):
         p.show()
         t = PuddleThread(self._loadLib, self)
         t.start()
-        while t.isRunning():
-            QApplication.processEvents()
+        finished = wait_for(t)
         library = t.retval
         p.close()
         QApplication.processEvents()
+        if not finished:
+            # puddletag is quitting: Qt ended the wait.
+            return
         if isinstance(library, str):
             self.refusal.refuse('MusicLib', QT_TRANSLATE_NOOP(
                 'MusicLib', "An error occurred while loading the {} library: <b>{}</b>"),
@@ -276,8 +278,7 @@ class LibraryDialog(QWidget):
             QApplication.processEvents()
             thread = PuddleThread(lambda: self._library.save(), parent)
             thread.start()
-            while thread.isRunning():
-                QApplication.processEvents()
+            wait_for(thread)
             QApplication.processEvents()
             win.close()
             QApplication.processEvents()

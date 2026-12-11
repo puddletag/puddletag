@@ -3,7 +3,7 @@ import os
 from mutagen import MutagenError
 from PyQt6.QtCore import QMutex, Qt
 from PyQt6.QtGui import QFont
-from PyQt6.QtWidgets import QApplication, QGridLayout, QLabel, QScrollArea, QVBoxLayout, QWidget
+from PyQt6.QtWidgets import QGridLayout, QLabel, QScrollArea, QVBoxLayout, QWidget
 
 from .. import audioinfo
 from ..audioinfo import tag_versions
@@ -37,7 +37,6 @@ class StoredTags(QScrollArea):
         self._init()
         self.setWidgetResizable(True)
         self._status = status
-        self._loading = False
         self._lastfilepath = None
         # Numbers the requests, so a slower, older thread's result is dropped.
         self._request = 0
@@ -99,43 +98,37 @@ class StoredTags(QScrollArea):
             if request != self._request:
                 return
             # print 'loading', time.time()
-            while self._loading:
-                QApplication.processEvents()
-            try:
-                self._loading = True
-                self._init()
-                if not tags:
-                    return
+            self._init()
+            if not tags:
+                return
 
-                grid = self._grid
+            grid = self._grid
 
-                offset = 1
-                for title, values in tags:
-                    if not values:
-                        continue
-                    t_label = QLabel(title)
-                    t_label.setFont(self._boldfont)
-                    grid.addWidget(t_label, offset - 1, 0)
-                    if isinstance(values, str):
-                        # A file that couldn't be read: the reason, under "Error".
-                        grid.addWidget(QLabel(values), offset, 0, 1, 2)
-                        offset += grid.rowCount() + 1
-                        continue
-                    for row, (tag, value) in enumerate(values):
-                        field = QLabel('%s:' % tag)
-                        field.setAlignment(Qt.AlignmentFlag.AlignTop | Qt.AlignmentFlag.AlignLeft)
-                        grid.addWidget(field, row + offset, 0)
-                        vlabel = QLabel(value)
-                        grid.addWidget(vlabel, row + offset, 1)
-                    grid.setRowMinimumHeight(grid.rowCount(),
-                                             vlabel.sizeHint().height())
+            offset = 1
+            for title, values in tags:
+                if not values:
+                    continue
+                t_label = QLabel(title)
+                t_label.setFont(self._boldfont)
+                grid.addWidget(t_label, offset - 1, 0)
+                if isinstance(values, str):
+                    # A file that couldn't be read: the reason, under "Error".
+                    grid.addWidget(QLabel(values), offset, 0, 1, 2)
                     offset += grid.rowCount() + 1
-                vbox = QVBoxLayout()
-                vbox.addStretch()
-                grid.addLayout(vbox, offset + 1 + offset, 0, -1, -1)
-                grid.setRowStretch(offset + 1, 1)
-            finally:
-                self._loading = False
+                    continue
+                for row, (tag, value) in enumerate(values):
+                    field = QLabel('%s:' % tag)
+                    field.setAlignment(Qt.AlignmentFlag.AlignTop | Qt.AlignmentFlag.AlignLeft)
+                    grid.addWidget(field, row + offset, 0)
+                    vlabel = QLabel(value)
+                    grid.addWidget(vlabel, row + offset, 1)
+                grid.setRowMinimumHeight(grid.rowCount(),
+                                         vlabel.sizeHint().height())
+                offset += grid.rowCount() + 1
+            vbox = QVBoxLayout()
+            vbox.addStretch()
+            grid.addLayout(vbox, offset + 1 + offset, 0, -1, -1)
+            grid.setRowStretch(offset + 1, 1)
 
         self._request += 1
         request = self._request

@@ -22,7 +22,7 @@ from io import StringIO
 from itertools import groupby  # for unique function.
 from typing import Any, Callable, Generator, List, NamedTuple, Optional, Tuple, Union
 
-from PyQt6.QtCore import QBuffer, QByteArray, QCollator, QDir, QEvent, QKeyCombination, QLocale, QLockFile, QMimeData, QObject, \
+from PyQt6.QtCore import QBuffer, QByteArray, QCollator, QDir, QEvent, QEventLoop, QKeyCombination, QLocale, QLockFile, QMimeData, QObject, \
     QRectF, QSettings, QSize, QThread, QTimer, Qt, pyqtSignal
 from PyQt6.QtCore import QFile, QIODevice, QT_TRANSLATE_NOOP
 from PyQt6.QtGui import QAction, QIcon, QBrush, QPixmap, QImage, \
@@ -1183,8 +1183,7 @@ def progress(func: Callable[..., Generator[Optional[Tuple[str, int]], None, None
                     messages.log_text(args[0])
                 if not win.isVisible():
                     win.show()
-                while thread.isRunning():
-                    pass
+                thread.wait()
                 thread.start()
             win.setValue(win.value + 1)
 
@@ -2700,6 +2699,30 @@ class PuddleThread(QThread):
 
     def _finish(self) -> None:
         self.threadfinished.emit(self.retval)
+
+
+def wait_for(thread: QThread, timeout: Optional[float] = None) -> bool:
+    """Returns once thread has finished, or after timeout seconds. The
+    window's events run meanwhile, as processEvents() runs them, but the
+    wait uses no CPU. True if the thread isn't running when it returns.
+    Slots connected to the thread's finished or threadfinished run before
+    it returns. Qt ends the wait early when puddletag quits (exit() ends
+    every event loop)."""
+    if not thread.isRunning():
+        return True
+    loop = QEventLoop()
+    thread.finished.connect(loop.quit)
+    timer = QTimer()
+    timer.setSingleShot(True)
+    timer.timeout.connect(loop.quit)
+    if timeout is not None:
+        timer.start(round(timeout * 1000))
+    # It may have ended between the first check and the connection, when
+    # nothing was connected to finished yet.
+    if thread.isRunning():
+        loop.exec()
+    thread.finished.disconnect(loop.quit)
+    return not thread.isRunning()
 
 
 MODIFIER_NAMES = {Qt.Key.Key_Alt: 'Alt', Qt.Key.Key_Control: 'Ctrl', Qt.Key.Key_Meta: 'Meta',

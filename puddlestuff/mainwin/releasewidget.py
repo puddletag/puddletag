@@ -9,7 +9,7 @@ from PyQt6.QtWidgets import QAbstractItemView, QApplication, QHeaderView, QMenu,
 
 from ..findfunc import parsefunc
 from ..puddleobjects import (PuddleThread,
-                            natural_sort_key)
+                            natural_sort_key, wait_for)
 from ..tagsources import RetrievalError
 from ..translations import translate
 from ..util import pprint_tag, to_string
@@ -379,8 +379,7 @@ class TreeModel(QtCore.QAbstractItemModel):
         thread = PuddleThread(fetch_func, self)
         self.statusChanged.emit(translate("Tag Sources", "Retrieving album tracks..."))
         thread.start()
-        while thread.isRunning():
-            QApplication.processEvents()
+        wait_for(thread)
         val = thread.retval
         if val:
             info, tracks = val

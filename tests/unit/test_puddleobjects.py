@@ -168,7 +168,6 @@ def test_thread_command_raising_stop_iteration(qtbot):
     thread.wait()
 
 
-@pytest.mark.xfail(strict=True, reason='puddleobjects has no wait_for')
 def test_waiting_for_a_thread_uses_almost_no_cpu(qapp):
     # Synthetic: a command that takes a second. Waiting for it keeps the
     # window's events running without spinning: puddletag's process uses
@@ -187,7 +186,6 @@ def test_waiting_for_a_thread_uses_almost_no_cpu(qapp):
         thread.wait()
 
 
-@pytest.mark.xfail(strict=True, reason='puddleobjects has no wait_for')
 def test_waiting_for_a_thread_gives_up_at_the_time_limit(qapp):
     # Synthetic.
     thread = PuddleThread(lambda: time.sleep(1))
@@ -201,7 +199,6 @@ def test_waiting_for_a_thread_gives_up_at_the_time_limit(qapp):
         thread.wait()
 
 
-@pytest.mark.xfail(strict=True, reason='puddleobjects has no wait_for')
 def test_waiting_for_a_thread_that_isnt_running_returns_at_once(qapp):
     # Synthetic: one already ended, one never started.
     ended = PuddleThread(lambda: None)
