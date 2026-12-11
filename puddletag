@@ -244,7 +244,7 @@ if __name__ == '__main__':
     from puddlestuff import errorhook
 
     migrate_settings()
-    from puddlestuff.puddleobjects import get_icon, get_languages, PuddleConfig
+    from puddlestuff.puddleobjects import get_icon, get_languages, PuddleConfig, stop_threads
 
     # Init.
     app = QApplication(sys.argv)
@@ -284,4 +284,9 @@ if __name__ == '__main__':
     elif load_gen_settings([('&Load last folder at startup', False)])[0][1]:
         if win._lastdir and os.path.exists(win._lastdir[0]):
             win.openDir(win._lastdir[0], False)
-    sys.exit(app.exec())
+    code = app.exec()
+    # A thread a queued call started after the window closed (Auto-retrieve
+    # after a search that ended meanwhile), or a quit that never closed the
+    # window (Ctrl+C in the terminal).
+    stop_threads()
+    sys.exit(code)

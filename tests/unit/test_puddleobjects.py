@@ -251,7 +251,6 @@ def test_unique_of_a_set():
     assert sorted(unique({2, 1})) == [1, 2]
 
 
-@pytest.mark.xfail(strict=True, reason='puddleobjects has no stop_threads')
 def test_quitting_asks_a_running_thread_to_stop_and_waits_for_it(qapp):
     # Synthetic: a command that runs until it's told to stop, as Mass
     # Tagging's Stop tells it.
@@ -268,7 +267,6 @@ def test_quitting_asks_a_running_thread_to_stop_and_waits_for_it(qapp):
         thread.wait()
 
 
-@pytest.mark.xfail(strict=True, reason='puddleobjects has no stop_threads')
 def test_quitting_lets_go_of_a_thread_still_running_at_the_time_limit(qapp):
     # Synthetic: a command that doesn't stop. puddletag stops waiting at
     # the limit and takes the thread from its window, so closing the

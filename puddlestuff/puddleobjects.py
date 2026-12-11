@@ -22,8 +22,9 @@ from io import StringIO
 from itertools import groupby  # for unique function.
 from typing import Any, Callable, Generator, List, NamedTuple, Optional, Tuple, Union
 
-from PyQt6.QtCore import QBuffer, QByteArray, QCollator, QDir, QEvent, QEventLoop, QKeyCombination, QLocale, QLockFile, QMimeData, QObject, \
-    QRectF, QSettings, QSize, QThread, QTimer, Qt, pyqtSignal
+from PyQt6 import sip
+from PyQt6.QtCore import QBuffer, QByteArray, QCollator, QDeadlineTimer, QDir, QEvent, QEventLoop, QKeyCombination, QLocale, \
+    QLockFile, QMimeData, QObject, QRectF, QSettings, QSize, QThread, QTimer, Qt, pyqtSignal
 from PyQt6.QtCore import QFile, QIODevice, QT_TRANSLATE_NOOP
 from PyQt6.QtGui import QAction, QIcon, QBrush, QPixmap, QImage, \
     QKeySequence
@@ -1196,6 +1197,10 @@ def progress(func: Callable[..., Generator[Optional[Tuple[str, int]], None, None
             win.pbar.setMaximum(value)
 
         thread = PuddleThread(threadfunc, parent)
+        # Quitting stops the command as Cancel does, after the file it is on,
+        # and waits for that file however long it takes.
+        thread.stop = win.cancel
+        thread.finish_at_quit = True
         thread.win.connect(threadexit)
         thread.error.connect(threadexit)
         thread.message.connect(set_message)
@@ -2671,10 +2676,53 @@ class PuddleStatus(object):
         return x
 
 
+# How long, in seconds, quitting waits for the threads still running
+# before puddletag closes without them.
+QUIT_WAIT = 5
+# The PuddleThreads started and not finished: start() adds one, _finish
+# takes it out.
+_running = set()
+
+
+def stop_threads(limit: float = QUIT_WAIT) -> None:
+    """Run when puddletag quits. Asks each running PuddleThread to stop
+    (its stop), then waits for them, limit seconds at most in all, but
+    for one with finish_at_quit until it ends. One still running then is
+    let go: taken from its parent, and from Python, so nothing destroys
+    it while it runs (Qt aborts the process then); it ends with the
+    process."""
+    running = []
+    for thread in list(_running):
+        if sip.isdeleted(thread) or not thread.isRunning():
+            _running.discard(thread)
+        else:
+            running.append(thread)
+    for thread in running:
+        if thread.stop is not None:
+            thread.stop()
+    deadline = QDeadlineTimer(round(limit * 1000))
+    for thread in running:
+        if thread.finish_at_quit:
+            thread.wait()
+        elif not thread.wait(deadline):
+            logging.debug('Quit without waiting longer for %s',
+                          getattr(thread.command, '__qualname__', thread.command))
+            _running.discard(thread)
+            thread.setParent(None)
+            sip.transferto(thread, None)
+
+
 class PuddleThread(QThread):
     """puddletag rudimentary threading.
     pass a command to run in another thread. The result
-    is stored in retval."""
+    is stored in retval.
+
+    When puddletag quits it waits for the threads still running
+    (stop_threads). Whoever starts one can set, before start(): stop, a
+    function run in the window's thread that asks the command to end
+    early; and finish_at_quit, True for a command that writes files and
+    stops between two of them, which quitting waits for however long it
+    takes."""
     threadfinished = pyqtSignal(object, name='threadfinished')
     statusChanged = pyqtSignal(str, name='statusChanged')
     enable_preview_mode = pyqtSignal(name='enable_preview_mode')
@@ -2683,12 +2731,18 @@ class PuddleThread(QThread):
     set_max = pyqtSignal(int, name='set_max')
     error = pyqtSignal(object, int, name='error')
     win = pyqtSignal(int, name='win')
+    stop = None
+    finish_at_quit = False
 
     def __init__(self, command: Callable[[], Any], parent: Optional[QObject] = None) -> None:
         QThread.__init__(self, parent)
         self.finished.connect(self._finish)
         self.command = command
         self.retval = None
+
+    def start(self, *args, **kwargs) -> None:
+        _running.add(self)
+        super().start(*args, **kwargs)
 
     def run(self) -> None:
         # print 'thread', self.command, time.time()
@@ -2698,6 +2752,10 @@ class PuddleThread(QThread):
             self.retval = 'STOP'
 
     def _finish(self) -> None:
+        # progress() starts the same thread again after an error: then it
+        # is running again, and stays.
+        if not self.isRunning():
+            _running.discard(self)
         self.threadfinished.emit(self.retval)
 
 

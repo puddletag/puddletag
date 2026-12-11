@@ -129,7 +129,6 @@ def test_cancel_stops_a_command_that_ignores_it(parent, qtbot):
     assert not win.isVisible()
 
 
-@pytest.mark.xfail(strict=True, reason='puddleobjects has no stop_threads')
 def test_quitting_finishes_the_file_being_written_and_stops_there(parent, qtbot):
     # Synthetic: the docs are silent on quitting during a command that
     # works through several files. It stops as Cancel stops it, after the

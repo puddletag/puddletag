@@ -51,6 +51,14 @@ announces each new release.
   Ctrl++, Move Selected Up's key (#1105). If you saved keys in Edit →
   Preferences → Shortcuts, yours still win: give Increase Font Ctrl+=
   there.
+- Quitting puddletag while it was still working (loading a folder,
+  writing tags, reading a file for Stored Tags, searching a tag source,
+  running Mass Tagging) no longer crashes it on the way out with
+  "QThread: Destroyed while thread is still running" and a core dump.
+  puddletag now stops the command first: a load or a write after the
+  file it is on, which it waits for however long it takes, and Mass
+  Tagging as if you clicked **Stop**. It waits up to 5 seconds for a
+  lookup that hasn't answered, then closes without it.
 
 ## [3.0.0b1] - 2026-12-04
 

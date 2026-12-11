@@ -679,6 +679,11 @@ class MassTagWindow(QWidget):
         thread.threadfinished.connect(finished)
         thread.statusChanged.connect(set_status)
 
+        # Quitting ends the run as Stop does.
+        def stop():
+            self.__flag.stop = True
+
+        thread.stop = stop
         thread.start()
 
     def writePreview(self):

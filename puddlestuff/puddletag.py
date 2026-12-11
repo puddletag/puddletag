@@ -18,7 +18,7 @@ from .messageswindow import MessagesButton, MessagesWindow
 from .mainwin import funcs as mainfuncs
 from .masstag import dialogs
 from .puddleobjects import (PuddleConfig, PuddleDock, winsettings,
-                            progress, PuddleStatus, errormsg, get_icon)
+                            progress, PuddleStatus, errormsg, get_icon, stop_threads)
 from .puddlesettings import SettingsDialog, load_gen_settings, update_settings
 from .tagmodel import TagTable
 
@@ -485,6 +485,7 @@ class MainWin(QMainWindow):
         headstate = user_columns[1] if user_columns else self._table.horizontalHeader().saveState()
         settings.setValue('table/header', headstate)
         genres.save_genres(status['genres'])
+        stop_threads()
         e.accept()
 
     def createStatusBar(self):

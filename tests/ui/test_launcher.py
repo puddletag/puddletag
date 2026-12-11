@@ -396,7 +396,6 @@ def test_quitting_while_the_filesystem_dock_selects_the_folder_exits_cleanly(mak
     assert shown['files'] == [str(music / '01.mp3')]
 
 
-@pytest.mark.xfail(strict=True, reason='quitting while the folder loads aborts the process')
 def test_quitting_while_the_folder_loads_exits_cleanly(make_audio, tmp_path):
     # menus.txt, File, Exit: "Closes puddletag. A command still running is
     # stopped first. A write or a folder load stops after the file it is on,
@@ -410,7 +409,6 @@ def test_quitting_while_the_folder_loads_exits_cleanly(make_audio, tmp_path):
     assert shown['files'] == []
 
 
-@pytest.mark.xfail(strict=True, reason='quitting while Stored Tags reads the file aborts the process')
 def test_quitting_while_stored_tags_reads_the_file_exits_cleanly(make_audio, tmp_path):
     # menus.txt, Windows, Stored Tags: "Note that the files are reloaded each
     # time the selection changes." and File, Exit: "puddletag waits up to 5
@@ -422,7 +420,6 @@ def test_quitting_while_stored_tags_reads_the_file_exits_cleanly(make_audio, tmp
     start(tmp_path, str(music), rows=1, env=dict(os.environ, SLOW_THREADS='1', THEN=STORED_TAGS_STEPS))
 
 
-@pytest.mark.xfail(strict=True, reason='quitting while a tag source searches aborts the process')
 def test_quitting_while_a_tag_source_searches_exits_cleanly(make_audio, tmp_path):
     # menus.txt, File, Exit: "puddletag waits up to 5 seconds for a lookup
     # that hasn't answered, then closes without it." The docs are silent on
@@ -434,7 +431,6 @@ def test_quitting_while_a_tag_source_searches_exits_cleanly(make_audio, tmp_path
     start(tmp_path, str(music), rows=1, env=dict(os.environ, SLOW_THREADS='1', THEN=SEARCH_STEPS))
 
 
-@pytest.mark.xfail(strict=True, reason='quitting during Mass Tagging aborts the process')
 def test_quitting_during_mass_tagging_skips_the_rest_and_exits_cleanly(make_audio, tmp_path):
     # tut5.txt: "To end a lookup, click **Stop**: the albums already found
     # stay as previews, and the rest are skipped." menus.txt, File, Exit: "A
@@ -449,7 +445,6 @@ def test_quitting_during_mass_tagging_skips_the_rest_and_exits_cleanly(make_audi
     assert 'SEARCHED' not in stdout
 
 
-@pytest.mark.xfail(strict=True, reason="quitting while a tag source doesn't answer aborts the process")
 def test_quitting_while_a_tag_source_doesnt_answer_closes_after_a_wait(make_audio, tmp_path):
     # menus.txt, File, Exit: "puddletag waits up to 5 seconds for a lookup
     # that hasn't answered, then closes without it." puddletag closes cleanly
