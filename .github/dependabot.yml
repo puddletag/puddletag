@@ -1,9 +1,35 @@
-# Options doc at: https://docs.github.com/en/code-security/supply-chain-security/configuration-options-for-dependency-updates
+# Options: https://docs.github.com/en/code-security/dependabot/working-with-dependabot/dependabot-options-reference
 
 version: 2
 updates:
-  # Enable version updates for pip (Python)
+  # The pip-compile locks (requirements*.txt), in one pull request. "all"
+  # takes in the pins only the locks list (certifi, idna, ...): by default
+  # Dependabot updates direct dependencies only.
   - package-ecosystem: "pip"
     directory: "/"
     schedule:
       interval: "daily"
+    allow:
+      - dependency-type: "all"
+    groups:
+      pip:
+        patterns:
+          - "*"
+    # Qt 6.12.0 and 6.12.1 no longer hide a line edit's completer popup when
+    # it's emptied (QTBUG-151991), which fails test_empty_output_field. A
+    # later 6.12 release still comes, and its tests show whether it's fixed.
+    ignore:
+      - dependency-name: "pyqt6"
+        versions: ["6.12.0", "6.12.1"]
+      - dependency-name: "pyqt6-qt6"
+        versions: ["6.12.0", "6.12.1"]
+
+  # The actions the workflows use, in a pull request of their own.
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "daily"
+    groups:
+      actions:
+        patterns:
+          - "*"
