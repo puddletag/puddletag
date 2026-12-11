@@ -1,5 +1,6 @@
 """What a pip install gets: the wheel built from this tree, as the
-publishing workflow builds it (python -m build --wheel)."""
+publishing workflow builds it (python -m build --wheel); and what the
+README tells a distribution's packager."""
 import email.parser
 import re
 import shutil
@@ -50,11 +51,16 @@ def test_wheel_holds_the_defaults_of_older_versions(tmp_path):
     assert sorted(expected - wheel_files(tmp_path)) == []
 
 
+def ci_pythons():
+    """The Python versions tests.yml runs the tests on."""
+    text = (ROOT / '.github' / 'workflows' / 'tests.yml').read_text()
+    return re.findall(r"'([^']+)'", re.search(r"python-version: \[([^\]]*)\]", text).group(1))
+
+
 def test_wheel_names_every_python_ci_tests(tmp_path):
     # tests.yml: "Every supported Python, from the oldest (python_requires in setup.py) to
     # the newest."; CONTRIBUTING.md: "Every pull request runs the tests on Python 3.14 and 3.15".
-    text = (ROOT / '.github' / 'workflows' / 'tests.yml').read_text()
-    versions = re.findall(r"'([^']+)'", re.search(r"python-version: \[([^\]]*)\]", text).group(1))
+    versions = ci_pythons()
     assert versions
     with zipfile.ZipFile(build_wheel(tmp_path)) as wheel:
         [name] = [n for n in wheel.namelist() if n.endswith('.dist-info/METADATA')]
@@ -64,3 +70,47 @@ def test_wheel_names_every_python_ci_tests(tmp_path):
     prefix = 'Programming Language :: Python :: '
     assert sorted(c for c in metadata.get_all('Classifier') if c.startswith(prefix + '3.')) == \
         sorted(prefix + v for v in versions)
+
+
+def normalized(name):
+    """A project's name as PyPI compares it (PEP 503)."""
+    return re.sub(r'[-_.]+', '-', name).lower()
+
+
+def requirements():
+    """The projects requirements.in names."""
+    lines = (ROOT / 'requirements.in').read_text(encoding='utf-8').splitlines()
+    return {normalized(re.match(r'[\w.-]+', line.strip()).group()) for line in lines
+            if line.strip() and not line.strip().startswith('#')}
+
+
+def packagers_section():
+    """README.md's For packagers section, up to the next section."""
+    text = (ROOT / 'README.md').read_text(encoding='utf-8')
+    return re.search(r'^## For packagers\n(.*?)(?=^## |\Z)', text, re.M | re.S).group(1)
+
+
+def packagers_links():
+    """The PyPI projects the For packagers section links to."""
+    return {normalized(name) for name in
+            re.findall(r'\(https://pypi\.org/project/([^/)]+)/?\)', packagers_section())}
+
+
+def test_packagers_section_links_every_requirement():
+    # CONTRIBUTING.md: "To change one, edit requirements.in (minimum versions only)"; README's
+    # For packagers: "requirements.in gives the minimum versions".
+    assert sorted(requirements() - packagers_links()) == []
+
+
+def test_packagers_section_links_only_requirements():
+    # README's For packagers lists what a distribution package needs, and nothing puddletag
+    # dropped: "puddletag no longer uses PyQt5, lxml or Levenshtein".
+    assert sorted(packagers_links() - requirements()) == []
+
+
+def test_packagers_section_gives_the_oldest_python():
+    # tests.yml: "Every supported Python, from the oldest (python_requires in setup.py) to
+    # the newest."; README's For packagers: "puddletag is developed and tested on Python 3.14
+    # and later".
+    oldest = min(ci_pythons(), key=lambda v: tuple(map(int, v.split('.'))))
+    assert f'tested on Python {oldest} and later' in packagers_section()

@@ -20,20 +20,6 @@ Then there’re _Functions_, which can do things like replace text, trim it, do 
 Supported formats: ID3v1, ID3v2 (mp3, and in AIFF, DSF and DSDIFF files), MP4 (mp4, m4a, etc.), VorbisComments (ogg, opus, flac), APEv2 (Musepack mpc, Monkey’s Audio ape, WavPack wv) and Windows Media (wma).
 
 
-## Dependencies
-
-puddletag uses several third-party modules to performs its tasks:
-
-- [Python](https://www.python.org/) 3.14 or later
-- [PyQt6](https://pypi.org/project/PyQt6/), for the GUI.
-- [configobj](https://pypi.org/project/configobj/)
-- [pyparsing](https://pypi.org/project/pyparsing/) , takes care of the parsing
-- [Mutagen](https://pypi.org/project/mutagen/), used as the tagging lib
-- [pyacoustid](https://pypi.org/project/pyacoustid/) (recommended), for AcoustID support
-- [Chromaprint](https://acoustid.org/chromaprint)'s fpcalc program (recommended), for AcoustID support: a system package, not a Python one (`libchromaprint-tools` on Debian, Ubuntu and Mint)
-- [unidecode](https://pypi.org/project/Unidecode/)
-- [send2trash](https://pypi.org/project/Send2Trash/)
-
 ## How to install
 
 ### PyPI
@@ -44,7 +30,7 @@ In addition to the full releases, every time we merge a PR or commit a change, w
 
 There are several tools to install puddletag via PyPI, for example [pip](https://packaging.python.org/en/latest/tutorials/installing-packages/#installing-to-the-user-site), [pipx](https://pypa.github.io/pipx/installation/), [pipenv](https://pipenv.pypa.io/en/latest/), and several others. Choose the one that suits best your workflow, but we strongly recommend installing third-party software into an isolated environment, for example with `pipx install puddletag`, or with pip inside a [virtual environment](https://docs.python.org/3/library/venv.html).
 
-pip, pipx and uv install puddletag's Python modules only. For AcoustID lookups, also install Chromaprint's fpcalc program from your system's packages (`libchromaprint-tools` on Debian, Ubuntu and Mint) or from [acoustid.org/chromaprint](https://acoustid.org/chromaprint).
+puddletag is developed and tested on Python 3.14 and later, and the package on PyPI installs only there. Where the system's Python is older (Debian 13, Ubuntu 24.04), `uv tool install --python 3.15 puddletag` downloads Python 3.15, the version releases are built on. pipx and uv install the `puddletag` command but no menu entry or icon: start it from a terminal, or install your distribution's package. And pip, pipx and uv install Python modules only: for AcoustID lookups, also install Chromaprint's fpcalc program from your system's packages (`libchromaprint-tools` on Debian, Ubuntu and Mint) or from [acoustid.org/chromaprint](https://acoustid.org/chromaprint).
 
 ### Distributions package
 
@@ -55,17 +41,15 @@ Here below is a list of the distributions and platforms where puddletag is avail
 
 `apt install puddletag`
 
+Debian 13 (stable) has puddletag 2.4.0 and keeps it: puddletag 3.0.0 and later are developed and tested on Python 3.14 and later, and Debian 13 has 3.13.
+
 Contact: @sandrotosi
 </details>
 
 <details>
 <summary><b>Gentoo</b></summary>
 
-1. overlay: https://github.com/istitov/stuff/
-1. add overlay: `sudo layman -a stuff`
-1. install: `sudo emerge -av puddletag`
-
-Contact: @DolphinStKom
+`emerge --ask media-sound/puddletag` (in testing: `~amd64`)
 </details>
 
 <details>
@@ -91,8 +75,6 @@ Available since Fedora 32.
 
 <details>
 <summary><b>Nix</b></summary>
-
-Available for channels 24.05 and unstable
 
 On NixOS:
 ```
@@ -134,7 +116,7 @@ _support needed, open an issue if interested in working on it_
 
 If you seek the bleeding edge of puddletag, or wanting to contribute (we welcome all contributions!) you can install and/or run via source code.
 
-First, you need to install the dependencies; this step is different depending on the distribution; on Debian testing or unstable (Debian 13's Python 3.13 is older than the 3.14 puddletag needs) you can run:
+First, install the libraries listed under [For packagers](#for-packagers), which gives their names on Debian, Fedora and Arch. On Debian testing or unstable:
 
 ```
 apt install python3 python3-mutagen python3-configobj python3-pyparsing python3-pyqt6 python3-pyqt6.qtsvg python3-unidecode python3-send2trash python3-acoustid libchromaprint-tools
@@ -157,9 +139,31 @@ venv/bin/pip3 install -r 'requirements.txt'
 venv/bin/python3 'puddletag'
 ```
 
+## For packagers
+
+What a distribution package of puddletag needs.
+
+puddletag is developed and tested on Python 3.14 and later: releases are built on Python 3.15, the tests run on 3.14 and 3.15, and the package's metadata declares 3.14 as the minimum.
+
+| Library | Debian | Fedora | Arch |
+|---|---|---|---|
+| [configobj](https://pypi.org/project/configobj/) | `python3-configobj` | `python3-configobj` | `python-configobj` |
+| [Mutagen](https://pypi.org/project/mutagen/) | `python3-mutagen` | `python3-mutagen` | `python-mutagen` |
+| [pyacoustid](https://pypi.org/project/pyacoustid/) | `python3-acoustid` | `python3-acoustid` | `python-pyacoustid` |
+| [pyparsing](https://pypi.org/project/pyparsing/) | `python3-pyparsing` | `python3-pyparsing` | `python-pyparsing` |
+| [PyQt6](https://pypi.org/project/PyQt6/), with QtSvg | `python3-pyqt6`, `python3-pyqt6.qtsvg` | `python3-pyqt6` | `python-pyqt6`, `qt6-svg` |
+| [Send2Trash](https://pypi.org/project/Send2Trash/) | `python3-send2trash` | `python3-send2trash` | `python-send2trash` |
+| [Unidecode](https://pypi.org/project/Unidecode/) | `python3-unidecode` | `python3-unidecode` | `python-unidecode` |
+
+All of them are required. [requirements.in](https://github.com/puddletag/puddletag/blob/master/requirements.in) gives the minimum versions. The package on PyPI pins the exact versions in [requirements.txt](https://github.com/puddletag/puddletag/blob/master/requirements.txt), the only ones the tests run with: a distribution that builds with its own libraries can relax those pins to requirements.in's minimums, and run the tests against them ([CONTRIBUTING.md](https://github.com/puddletag/puddletag/blob/master/CONTRIBUTING.md#running-the-tests) says how).
+
+Recommended: Chromaprint's fpcalc program (`libchromaprint-tools` on Debian, `chromaprint-tools` on Fedora, `chromaprint` on Arch). The AcoustID tag source fingerprints files with it; without it, AcoustID is still listed, but searching with it or submitting to it says what to install.
+
+puddletag no longer uses PyQt5, lxml or Levenshtein, which 2.5.0 needed.
+
 ## Contributing
 
-See [CONTRIBUTING.md](CONTRIBUTING.md): setting up, running the tests and sending a pull request.
+See [CONTRIBUTING.md](https://github.com/puddletag/puddletag/blob/master/CONTRIBUTING.md): setting up, running the tests and sending a pull request.
 
 ## License
 
