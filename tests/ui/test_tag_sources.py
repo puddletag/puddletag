@@ -7,6 +7,7 @@ files, albums and images.
 import json
 import logging
 import threading
+import time
 from pathlib import Path
 
 import mutagen.id3
@@ -2256,6 +2257,30 @@ def test_click_on_the_album_after_a_failed_expand_retrieves_it(mainwin, make_aud
     expand_with_the_arrow(user, window, 'Alpha')
     qtbot.waitUntil(lambda: window.listbox.isExpanded(album_index(window, 'Alpha')))
     assert the_source().retrieved == ['alpha', 'alpha']
+
+
+@pytest.mark.xfail(strict=True, reason='the window spins a CPU core while an album\'s tracks are retrieved')
+def test_expanding_an_album_waits_without_using_the_cpu(mainwin, make_audio, tmp_path, qtbot, user, monkeypatch):
+    # tagsources.txt: "Lists the retrieved albums. Click on an album to
+    # retrieve metadata." The docs say nothing of the expand arrow or of how
+    # the window waits for the tracks; it waits without spinning: puddletag
+    # uses under a quarter of the time in CPU. Synthetic: the source takes a
+    # second to send the tracks.
+    window, _ = load(mainwin, make_audio, tmp_path, qtbot, user)
+    search(user, qtbot, window)
+    retrieve = Synthetic.retrieve
+
+    def slow(self, info):
+        time.sleep(1)
+        return retrieve(self, info)
+
+    monkeypatch.setattr(Synthetic, 'retrieve', slow)
+    cpu, wall = time.process_time(), time.monotonic()
+    expand_with_the_arrow(user, window, 'Alpha')
+    qtbot.waitUntil(lambda: window.label.text() == 'Retrieval complete.')
+    cpu, wall = time.process_time() - cpu, time.monotonic() - wall
+    assert wall > 0.5
+    assert cpu < wall / 4
 
 
 def test_automatic_retrieval_with_no_matching_album(mainwin, make_audio, tmp_path, qtbot, user):

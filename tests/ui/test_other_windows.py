@@ -6,6 +6,7 @@ tested elsewhere. Synthetic files and keys.
 """
 import logging
 import os
+import time
 
 import pytest
 from PyQt6.QtCore import Qt
@@ -240,4 +241,26 @@ def test_music_library_that_fails_to_load_says_so_in_its_window(mainwin, qtbot, 
     assert window.isVisible()
     assert listed() == []
     assert ('DEBUG', f'Refused: {text}') in listed(logging.DEBUG)
+    cancel_music_library(qtbot, user, window)
+
+
+@pytest.mark.xfail(strict=True, reason='the window spins a CPU core while the library loads')
+def test_music_library_load_waits_without_using_the_cpu(mainwin, qtbot, user, monkeypatch):
+    # menus.txt (Tools): "Import Music Library... Open's a dialog to allow
+    # you to import a supported Music Library". The docs are silent on how
+    # the window waits for a load; it waits without spinning: puddletag uses
+    # under a quarter of the time in CPU. Synthetic: the library's load
+    # takes a second, then fails as in the test above.
+    def slow_load(self):
+        time.sleep(1)
+        return 'no such library'
+
+    monkeypatch.setattr(LibChooseDialog, '_loadLib', slow_load)
+    window = open_music_library(qtbot, user)
+    cpu, wall = time.process_time(), time.monotonic()
+    user.click(button(window, 'OK'))
+    qtbot.waitUntil(window.refusal.isVisible)
+    cpu, wall = time.process_time() - cpu, time.monotonic() - wall
+    assert wall > 0.5
+    assert cpu < wall / 4
     cancel_music_library(qtbot, user, window)

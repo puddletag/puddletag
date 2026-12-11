@@ -1,6 +1,7 @@
 """Helpers in puddleobjects."""
 import json
 import os
+import time
 
 import pytest
 from PyQt6.QtCore import Qt
@@ -165,6 +166,49 @@ def test_thread_command_raising_stop_iteration(qtbot):
         thread.start()
     assert blocker.args == ['STOP']
     thread.wait()
+
+
+@pytest.mark.xfail(strict=True, reason='puddleobjects has no wait_for')
+def test_waiting_for_a_thread_uses_almost_no_cpu(qapp):
+    # Synthetic: a command that takes a second. Waiting for it keeps the
+    # window's events running without spinning: puddletag's process uses
+    # under a quarter of that time in CPU (a loop on isRunning() used all
+    # of it).
+    thread = PuddleThread(lambda: time.sleep(1))
+    thread.start()
+    try:
+        cpu, wall = time.process_time(), time.monotonic()
+        assert puddleobjects.wait_for(thread)
+        cpu, wall = time.process_time() - cpu, time.monotonic() - wall
+        assert not thread.isRunning()
+        assert wall > 0.5
+        assert cpu < wall / 4
+    finally:
+        thread.wait()
+
+
+@pytest.mark.xfail(strict=True, reason='puddleobjects has no wait_for')
+def test_waiting_for_a_thread_gives_up_at_the_time_limit(qapp):
+    # Synthetic.
+    thread = PuddleThread(lambda: time.sleep(1))
+    thread.start()
+    try:
+        start = time.monotonic()
+        assert not puddleobjects.wait_for(thread, 0.2)
+        assert time.monotonic() - start < 0.9
+        assert thread.isRunning()
+    finally:
+        thread.wait()
+
+
+@pytest.mark.xfail(strict=True, reason='puddleobjects has no wait_for')
+def test_waiting_for_a_thread_that_isnt_running_returns_at_once(qapp):
+    # Synthetic: one already ended, one never started.
+    ended = PuddleThread(lambda: None)
+    ended.start()
+    ended.wait()
+    assert puddleobjects.wait_for(ended)
+    assert puddleobjects.wait_for(PuddleThread(lambda: None))
 
 
 def test_header_without_a_parent(qapp):
