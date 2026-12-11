@@ -45,6 +45,12 @@ announces each new release.
   its title, which for Extended Tags was the file's full path; they now
   give the window's internal name (`Opened window: ExTags`), the same
   in every language.
+- Increase Font now also answers to Ctrl+=, as in KDE (Ctrl+Shift+0 on a
+  German keyboard). On a US or French keyboard its Ctrl+Shift++ could
+  only be pressed with the numeric keypad's +: Qt reads Ctrl+Shift+= as
+  Ctrl++, Move Selected Up's key (#1105). If you saved keys in Edit →
+  Preferences → Shortcuts, yours still win: give Increase Font Ctrl+=
+  there.
 
 ## [3.0.0b1] - 2026-12-04
 

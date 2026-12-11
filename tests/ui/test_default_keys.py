@@ -82,8 +82,7 @@ DOWN = [
     pytest.param(Key.Key_Minus, Ctrl | Keypad, id='ctrl-keypad-minus'),
 ]
 INCREASE = [
-    pytest.param(Key.Key_Equal, Ctrl, id='ctrl-equals', marks=pytest.mark.xfail(
-        strict=True, reason='Increase Font has only Ctrl+Shift++')),
+    pytest.param(Key.Key_Equal, Ctrl, id='ctrl-equals'),
     pytest.param(Key.Key_Plus, Ctrl | Shift, id='ctrl-shift-plus'),
     pytest.param(Key.Key_Plus, Ctrl | Shift | Keypad, id='ctrl-shift-keypad-plus'),
 ]
@@ -172,7 +171,6 @@ def test_decrease_font_from_the_edit_menu(three, mainwin, user):
     assert font_size(table) == before - 1
 
 
-@pytest.mark.xfail(strict=True, reason='Increase Font has only Ctrl+Shift++')
 def test_font_commands_keys(mainwin, user):
     # "Increase Font Size (Ctrl+=)" and "Decrease Font (Ctrl+Shift+-)": the
     # first key is the one the Edit menu shows.
@@ -225,7 +223,6 @@ def test_no_two_commands_share_a_key(mainwin):
     assert {key: names for key, names in held.items() if len(names) > 1} == {}
 
 
-@pytest.mark.xfail(strict=True, reason='Increase Font has only Ctrl+Shift++')
 def test_every_command_with_a_key_has_one_a_us_keyboard_types(mainwin):
     # The docs are silent. #1105's report: "Ctrl+Shift+- decreases font size,
     # Ctrl+Shift++ does nothing". On a US keyboard + is Shift+=, and Qt reads
@@ -236,7 +233,6 @@ def test_every_command_with_a_key_has_one_a_us_keyboard_types(mainwin):
                   if a.shortcuts() and all(names_shift_on_shifted_symbol(k) for k in a.shortcuts())) == []
 
 
-@pytest.mark.xfail(strict=True, reason='Increase Font has only Ctrl+Shift++')
 def test_new_key_reaches_a_profile_of_an_earlier_version(earlier_profile, mainwin, user):
     # menus.txt: "When a new version of puddletag changes these files, it keeps
     # your changes: what you added, removed, moved or changed stays as you left

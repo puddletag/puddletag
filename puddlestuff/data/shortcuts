@@ -1,6 +1,6 @@
 {
   "info": {
-    "version": "37"
+    "version": "38"
   },
   "shortcut13": {
     "name": "&Text File->Tag", 
@@ -317,7 +317,10 @@
     "enabled": "always", 
     "command": "increaseFont", 
     "control": "table", 
-    "shortcut": "Ctrl+Shift++"
+    "shortcut": [
+      "Ctrl+=",
+      "Ctrl+Shift++"
+    ]
   }, 
   "shortcut20": {
     "name": "&Exit", 

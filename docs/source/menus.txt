@@ -137,13 +137,15 @@ files onto another row while holding Meta (the Windows key; Control on macOS)
 moves them there: dragged onto a row below them they land after it, onto a row
 above them they land before it.
 
-Increase Font Size (Ctrl+Shift+KP+)
-^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-Increases the File-View font.
+Increase Font Size (Ctrl+=)
+^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Makes the File-View's text one point bigger. Ctrl+Shift++ does it too: on a
+keyboard where + needs Shift (US, French), press it with the + of the numeric
+keypad.
 
-Decrease Font (Ctrl+Shift+KP-)
-^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-Increases the File-View font, but in reverse.
+Decrease Font (Ctrl+Shift+-)
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Makes the File-View's text one point smaller.
 
 Preferences
 ^^^^^^^^^^^
