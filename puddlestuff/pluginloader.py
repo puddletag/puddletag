@@ -1,6 +1,8 @@
+import configparser
 import html
 import logging
 import os
+import re
 import sys
 import traceback
 from os.path import exists
@@ -8,7 +10,6 @@ from importlib import import_module
 
 from PyQt6.QtCore import QT_TRANSLATE_NOOP, Qt
 from PyQt6.QtWidgets import QDialog, QHBoxLayout, QLabel, QListWidget, QListWidgetItem, QVBoxLayout
-from configobj import ConfigObj, ConfigObjError
 
 from . import plugins as plugins_package
 from .constants import (FUNCTIONS, TAGSOURCE, SAVEDIR, PLUGINDIR,
@@ -46,6 +47,34 @@ def plugin_state(folder):
     return None
 
 
+# A value in quotes, or followed by a # comment, as plugins written for
+# puddletag 2.5.0 and earlier (which read info files with configobj) may
+# have it.
+QUOTED = re.compile('(?:"""(.*)"""' "|'''(.*)'''" '|"([^"]*)"' "|'([^']*)')" r'\s*(?:#.*)?', re.S)
+
+
+def info_value(value):
+    """An info file's value without the quotes around it or a # comment
+    after it."""
+    quoted = QUOTED.fullmatch(value)
+    if quoted:
+        return next(text for text in quoted.groups() if text is not None)
+    return re.sub(r'\s+#.*', '', value)
+
+
+def read_info(path):
+    """The [info] section of a plugin's info file as {key: value}, {}
+    without one. Raises configparser.Error, OSError or
+    UnicodeDecodeError when the file can't be read."""
+    parser = configparser.RawConfigParser(delimiters=('=',))
+    parser.optionxform = str  # plugins.txt: "all keys are case sensitive"
+    with open(path, encoding='utf-8-sig') as f:
+        parser.read_file(f)
+    if not parser.has_section(INFO_SECTION):
+        return {}
+    return {key: info_value(value) for key, value in parser.items(INFO_SECTION)}
+
+
 def get_plugins(plugindir):
     if not os.path.exists(plugindir):
         try:
@@ -65,14 +94,12 @@ def get_plugins(plugindir):
         if not exists(info_path):
             continue
         try:
-            config_data = dict(ConfigObj(info_path))
-        except (ConfigObjError, OSError, UnicodeDecodeError) as error:
+            info = read_info(info_path)
+        except (configparser.Error, OSError, UnicodeDecodeError) as error:
             logging.warning(QT_TRANSLATE_NOOP(
                 'Messages', "Plugin %s not loaded: its info file can't be read (%s)"), module, error)
             continue
-        values = [config_data.get(INFO_SECTION, {}).get(prop, '') for prop in PROPERTIES]
-        # ConfigObj reads an unquoted comma as a list; give back what was written.
-        values = [', '.join(value) if isinstance(value, list) else value for value in values]
+        values = [info.get(prop, '') for prop in PROPERTIES]
 
         missing = sorted(prop for prop, value in zip(PROPERTIES, values) if not value)
         if missing:

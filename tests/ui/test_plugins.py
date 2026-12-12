@@ -492,27 +492,21 @@ def angle_bracket_plugin(clean_profile):
     pytest.param(MULTISTREAM_INFO, MULTISTREAM_SHOWN, id='commas-and-blank-lines'),
     pytest.param(DOCS_INFO.replace(f'description = {DOCS_DESCRIPTION}',
                                    'description = Description of what\n    the plugin has/does.'),
-                 DOCS_SHOWN, id='continued-value',
-                 marks=pytest.mark.xfail(strict=True, reason="configobj can't read a value continued on the "
-                                                             "next line")),
+                 DOCS_SHOWN, id='continued-value'),
     pytest.param(DOCS_INFO, DOCS_SHOWN, id='docs-example'),
     pytest.param(DOCS_INFO.replace('name = Plugin Name', 'name = "Plugin Name"'), DOCS_SHOWN,
                  id='double-quotes'),
     pytest.param(DOCS_INFO.replace('name = Plugin Name', 'name = "Plugin #1"'),
                  dict(DOCS_SHOWN, Name='Plugin #1'), id='hash-inside-quotes'),
     pytest.param(DOCS_INFO.replace(DOCS_DESCRIPTION, 'Looks up albums,quickly'),
-                 dict(DOCS_SHOWN, Description='Looks up albums,quickly'), id='no-space-after-a-comma',
-                 marks=pytest.mark.xfail(strict=True, reason="configobj splits an unquoted comma into a list, "
-                                                             "joined back with ', '")),
+                 dict(DOCS_SHOWN, Description='Looks up albums,quickly'), id='no-space-after-a-comma'),
     pytest.param(DOCS_INFO.replace('Author Name', 'Jörg Müller'), dict(DOCS_SHOWN, Author='Jörg Müller'),
                  id='non-ascii'),
     pytest.param(DOCS_INFO + '[other]\nname = Other Name\n', DOCS_SHOWN, id='other-section'),
     pytest.param(DOCS_INFO.replace(DOCS_DESCRIPTION, 'Tags 100% of the files.'),
                  dict(DOCS_SHOWN, Description='Tags 100% of the files.'), id='percent-sign'),
     pytest.param(DOCS_INFO.replace('[info]\n', '[info]\n; Shown on the Plugins page\n'), DOCS_SHOWN,
-                 id='semicolon-comment-line',
-                 marks=pytest.mark.xfail(strict=True, reason="configobj can't read a comment line that starts "
-                                                             "with ;")),
+                 id='semicolon-comment-line'),
     pytest.param(DOCS_INFO.replace('author = Author Name', "author = 'Author Name'"), DOCS_SHOWN,
                  id='single-quotes'),
     pytest.param(DOCS_INFO.replace(f'description = {DOCS_DESCRIPTION}', f'description = """{DOCS_DESCRIPTION}"""'),
@@ -548,9 +542,7 @@ def test_plugins_page_shows_the_info_files_values(info, shown, info_plugin, main
     pytest.param(DOCS_INFO + '[info]\nname = Other Name\n', CANT_BE_READ, id='section-twice'),
     pytest.param(DOCS_INFO.replace(f'description = {DOCS_DESCRIPTION}',
                                    'description = """Description of what\nthe plugin has/does."""'),
-                 CANT_BE_READ, id='triple-quotes-over-two-lines',
-                 marks=pytest.mark.xfail(strict=True, reason="configobj reads a value in triple quotes over "
-                                                             "several lines")),
+                 CANT_BE_READ, id='triple-quotes-over-two-lines'),
 ])
 def test_info_file_puddletag_cannot_use_leaves_the_plugin_out(info, reason, info_plugin, mainwin, user, qtbot,
                                                               caplog):
