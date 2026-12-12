@@ -6,17 +6,17 @@
 #
 alabaster==1.0.0
     # via sphinx
-babel==2.18.0
+babel==2.19.0
     # via sphinx
 certifi==2026.11.20
     # via requests
 charset-normalizer==3.5.3
     # via requests
-docutils==0.23
+docutils==0.23.1
     # via
     #   myst-parser
     #   sphinx
-idna==3.20
+idna==3.21
     # via requests
 imagesize==2.0.1
     # via sphinx
@@ -46,7 +46,7 @@ requests==2.34.2
     # via sphinx
 roman-numerals==4.1.0
     # via sphinx
-snowballstemmer==3.1.1
+snowballstemmer==3.2.1
     # via sphinx
 sphinx==9.2.0
     # via
