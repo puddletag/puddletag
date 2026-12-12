@@ -12,7 +12,7 @@ import mutagen.mp4
 import pytest
 from PyQt6.QtCore import QBuffer, QIODevice, QMimeData, QPointF, Qt, QUrl
 from PyQt6.QtGui import QDragEnterEvent, QDragMoveEvent, QDropEvent, QImage
-from PyQt6.QtWidgets import QApplication, QMessageBox, QPushButton
+from PyQt6.QtWidgets import QApplication, QPushButton
 
 from puddlestuff import audioinfo
 from puddlestuff.helperwin import EditField, ExTags

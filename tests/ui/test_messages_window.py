@@ -11,7 +11,7 @@ import re
 import threading
 
 import pytest
-from PyQt6.QtCore import QCoreApplication, QEvent, QPoint, Qt, QT_TRANSLATE_NOOP, QTimer, QTranslator
+from PyQt6.QtCore import QEvent, QPoint, Qt, QT_TRANSLATE_NOOP, QTimer, QTranslator
 from PyQt6.QtGui import QHelpEvent, QIcon
 from PyQt6.QtWidgets import QApplication, QMenu, QStyle, QStyleOptionButton, QToolTip
 
@@ -124,7 +124,8 @@ def info_at_start(clean_profile, monkeypatch):
 
 # The window ------------------------------------------------------------------
 
-from test_error_hook import error_hook, error_message, synthetic_error  # noqa: E402
+# error_hook is a fixture the tests take: "as" tells the linter it's used.
+from test_error_hook import error_hook as error_hook, error_message, synthetic_error  # noqa: E402
 
 from PyQt6.QtWidgets import QFrame, QSizeGrip, QWidget  # noqa: E402
 
@@ -738,7 +739,8 @@ def test_a_start_logs_no_config_reads(mainwin, listed):
 
 import mutagen  # noqa: E402
 
-from test_startup import config_file, menus_edited_in_2_5_0, version_33  # noqa: E402, F401
+# menus_edited_in_2_5_0 is a fixture: "as" tells the linter it's used.
+from test_startup import config_file, menus_edited_in_2_5_0 as menus_edited_in_2_5_0, version_33  # noqa: E402
 
 
 @pytest.fixture

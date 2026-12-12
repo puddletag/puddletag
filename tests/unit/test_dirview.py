@@ -1,9 +1,7 @@
 import os
-import sys
 from unittest.mock import patch
 
 import pytest
-from PyQt6.QtCore import QDir
 
 from puddlestuff.mainwin import dirview
 from puddlestuff.mainwin.dirview import (

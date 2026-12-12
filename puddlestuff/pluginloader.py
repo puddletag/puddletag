@@ -12,7 +12,7 @@ from PyQt6.QtCore import QT_TRANSLATE_NOOP, Qt
 from PyQt6.QtWidgets import QDialog, QHBoxLayout, QLabel, QListWidget, QListWidgetItem, QVBoxLayout
 
 from . import plugins as plugins_package
-from .constants import (FUNCTIONS, TAGSOURCE, SAVEDIR, PLUGINDIR,
+from .constants import (FUNCTIONS, TAGSOURCE, PLUGINDIR,
                         DIALOGS, MUSICLIBS, MODULES, FUNCTIONS_NO_PREVIEW)
 from .puddleobjects import PuddleConfig, settings_not_saved, winsettings
 from .translations import translate

@@ -3,9 +3,7 @@ import json
 import re
 import time
 import numbers
-import urllib.parse
 from copy import deepcopy
-from io import StringIO
 
 from PyQt6.QtCore import QT_TRANSLATE_NOOP
 

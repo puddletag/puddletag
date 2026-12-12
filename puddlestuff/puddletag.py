@@ -5,7 +5,7 @@ from functools import partial
 
 from PyQt6.QtCore import QDir, QSettings, QT_TRANSLATE_NOOP, QTimer, QUrl, pyqtRemoveInputHook, pyqtSignal
 from PyQt6.QtGui import QAction, QDesktopServices
-from PyQt6.QtWidgets import QApplication, QDockWidget, QFileDialog, QFrame, QLabel, QMainWindow, QMenu, QMessageBox, QSplitter, QVBoxLayout, QWidget
+from PyQt6.QtWidgets import QApplication, QDockWidget, QFileDialog, QFrame, QLabel, QMainWindow, QMenu, QSplitter, QVBoxLayout, QWidget
 
 from . import loadshortcuts as ls
 from . import m3u, genres

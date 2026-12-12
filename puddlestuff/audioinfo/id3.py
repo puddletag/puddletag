@@ -7,7 +7,7 @@ import mutagen.mp3
 
 from mutagen.aiff import AIFF, _IFFID3
 from mutagen.dsdiff import DSDIFF
-from mutagen.dsf import DSF, _DSFID3
+from mutagen.dsf import DSF
 from mutagen.id3 import (APIC, PairedTextFrame, TextFrame, TimeStampTextFrame,
                          UrlFrame)
 

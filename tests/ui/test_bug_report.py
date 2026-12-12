@@ -12,8 +12,8 @@ import types
 import urllib.parse
 
 import pytest
-from PyQt6.QtCore import PYQT_VERSION_STR, QPoint, Qt, QUrl
-from PyQt6.QtWidgets import QApplication, QCheckBox, QLabel, QLineEdit, QPlainTextEdit, QPushButton
+from PyQt6.QtCore import QPoint, Qt, QUrl
+from PyQt6.QtWidgets import QApplication, QCheckBox, QLabel, QPushButton
 
 from puddlestuff import changeset, version_string
 from puddlestuff.bugreport import MAX_URL_LENGTH, STEPS_HEADER, ReviewWindow, drop_oldest_step, sanitize, trim_traceback

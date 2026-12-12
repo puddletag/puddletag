@@ -4,7 +4,7 @@ import os
 from collections import OrderedDict
 from typing import List, Optional
 
-from PyQt6.QtCore import QByteArray, QMimeData, QT_TRANSLATE_NOOP, pyqtSignal, QObject
+from PyQt6.QtCore import QMimeData, QT_TRANSLATE_NOOP, pyqtSignal, QObject
 from PyQt6.QtWidgets import QApplication, QMessageBox
 
 from .. import actiondlg

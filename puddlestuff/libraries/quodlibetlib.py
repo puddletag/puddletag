@@ -7,7 +7,7 @@ from copy import deepcopy
 from functools import partial
 
 import quodlibet.config
-from PyQt6.QtCore import QDir, Qt
+from PyQt6.QtCore import QDir
 from PyQt6.QtGui import QFileSystemModel
 from PyQt6.QtWidgets import QCompleter, QFileDialog, QHBoxLayout, QLabel, QLineEdit, QPushButton, QVBoxLayout, QWidget
 from quodlibet.query import Query

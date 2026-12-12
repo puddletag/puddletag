@@ -8,7 +8,7 @@
 #for an Function. TEXT, COMBO and CHECKBOX correspond to a lineedit, combobox
 #and a checkbox respectively.
 from puddlestuff.constants import TEXT, COMBO, CHECKBOX
-from puddlestuff.functions import FuncError, format_value
+from puddlestuff.functions import FuncError
 
 #Your function can be any normal python function. If you want it to accept
 #the tags of a file, just name the first or last argument 'tags'.

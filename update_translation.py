@@ -5,7 +5,7 @@ import sys
 import tempfile
 import subprocess
 
-import puddlestuff.resource
+import puddlestuff.resource  # noqa: F401  registers the data:/icons: search paths
 import puddlestuff.findfunc as findfunc
 import puddlestuff.loadshortcuts as loadshortcuts
 from puddlestuff.puddleobjects import PuddleConfig
