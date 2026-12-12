@@ -90,6 +90,25 @@ jobs:
     - name: Check the spelling
       run: codespell
 
+  # ruff with pyproject.toml's settings, as tests/unit/test_lint.py runs it,
+  # at the dev lock's pin, read from it as for codespell. Its findings show
+  # on the pull request's lines.
+  lint:
+    name: Check the code with ruff
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+    - uses: actions/checkout@v7
+    - name: Set up Python 3.15
+      uses: actions/setup-python@v7
+      with:
+        python-version: '3.15'
+    - name: Install ruff
+      run: python -m pip install "$(grep '^ruff==' requirements-dev.txt)"
+    - name: Check the code
+      run: ruff check --output-format=github
+
   # Builds the docs (docs/) with every Sphinx warning an error, at the docs
   # lock's pins, into the site docs.puddletag.net serves. On a push to master
   # it uploads the site, and publish-to-pypi.yml deploys it to GitHub Pages
@@ -123,13 +142,13 @@ jobs:
         path: ${{ runner.temp }}/docs
 
   # master's branch protection requires this job, not the matrix jobs or the
-  # docs and spelling jobs, so they can change without touching the
+  # docs, lint and spelling jobs, so they can change without touching the
   # protection; keep its name. always() makes it run, and fail, when a job it
   # needs fails: a skipped required check would count as passed.
   all-tests:
     name: All tests passed
     if: always()
-    needs: [docs, spelling, tests]
+    needs: [docs, lint, spelling, tests]
     runs-on: ubuntu-latest
     steps:
-    - run: test "${{ needs.docs.result }}" = success && test "${{ needs.spelling.result }}" = success && test "${{ needs.tests.result }}" = success
+    - run: test "${{ needs.docs.result }}" = success && test "${{ needs.lint.result }}" = success && test "${{ needs.spelling.result }}" = success && test "${{ needs.tests.result }}" = success

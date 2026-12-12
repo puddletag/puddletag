@@ -14,11 +14,14 @@ is the launcher script, not a module.
   `requirements*`, `setup.py`, `release.py` or `.github/`. A push to
   `master` publishes a public pre-release to TestPyPI.
 - Tests (pytest, run headless):
-  - Spelling: codespell is the one linter. `venv/bin/codespell` from the
-    repo root (no arguments) checks the tree with `[tool.codespell]` in
-    `pyproject.toml`; `tests/unit/test_spelling.py` fails on what it
-    finds. CONTRIBUTING.md says how to accept a word or quote a
-    misspelling.
+  - Linting: codespell checks the spelling and ruff the code, each run
+    from the repo root with no arguments and set up in `pyproject.toml`
+    (`[tool.codespell]`, `[tool.ruff]`): `venv/bin/codespell` and
+    `venv/bin/ruff check`. `tests/unit/test_spelling.py` and
+    `tests/unit/test_lint.py` fail on what they find. CONTRIBUTING.md
+    says how to accept a word or quote a misspelling. Read every change
+    `ruff check --fix` makes: it drops an import kept for what it does
+    on import, or a fixture imported from another test module.
   - `venv/bin/pytest` runs everything. Add `-m "not ui"` to skip the tests that
     build the main window, or name one test:
     `venv/bin/pytest tests/ui/test_smoke.py::test_open_dir_loads_files_and_tags`.

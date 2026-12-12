@@ -51,6 +51,12 @@ that is right but flagged (a name, an ID3 frame) goes in
 after it or, where that would change a text the code uses,
 `# codespell:ignore <word>` at the end of the line.
 
+The code is checked by ruff: run `venv/bin/ruff check` from the repo
+root (its settings are `[tool.ruff]` in `pyproject.toml`). It finds
+unused imports and variables, undefined names and syntax errors. An
+import kept only for what it does when imported gets `# noqa: F401`
+and the reason at the end of its line.
+
 ## Sending a pull request
 
 - Branch from `master`, one topic to a pull request.
@@ -76,8 +82,8 @@ see and do) and name the issues it fixes (`#1105`).
 ## What CI checks
 
 Every pull request runs the tests on Python 3.14 and 3.15, builds the
-docs and checks the spelling. The required check, "All tests passed",
-passes only when all of them did. Coverage goes to
+docs, checks the spelling and runs ruff. The required check, "All tests
+passed", passes only when all of them did. Coverage goes to
 [Codecov](https://app.codecov.io/gh/puddletag/puddletag), whose checks
 only inform. To reproduce a failure, run the same pytest command
 locally; CI installs the system packages listed in

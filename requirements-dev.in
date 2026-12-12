@@ -13,5 +13,8 @@ pip-tools
 # checking the spelling (codespell; its settings are in pyproject.toml)
 codespell
 
+# checking the code (ruff; its settings are in pyproject.toml)
+ruff
+
 # the release command (release.py)
 packaging

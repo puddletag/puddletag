@@ -50,3 +50,21 @@ skip = [
     "./venv",
     "__pycache__",
 ]
+
+[tool.ruff]
+# The oldest Python that setup.py's python_requires allows.
+target-version = "py314"
+# The launcher, which has no .py extension.
+extend-include = ["puddletag"]
+
+[tool.ruff.lint]
+# The rules that find bugs: pyflakes' (F: unused imports and variables,
+# undefined and redefined names) and syntax errors (E9).
+select = ["E9", "F"]
+
+[tool.ruff.lint.per-file-ignores]
+# Their star imports hide where names come from; the two rules go on for
+# these files once those become explicit imports.
+"puddlestuff/audioinfo/__init__.py" = ["F403", "F405"]
+"puddlestuff/audioinfo/util.py" = ["F403", "F405"]
+"puddlestuff/mainwin/funcs.py" = ["F403", "F405"]

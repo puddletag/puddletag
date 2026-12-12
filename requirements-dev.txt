@@ -50,6 +50,8 @@ pytest-timeout==2.4.0
     # via -r requirements-dev.in
 pytest-xdist==3.8.0
     # via -r requirements-dev.in
+ruff==0.17.7
+    # via -r requirements-dev.in
 typing-extensions==4.16.0
     # via pytest-qt
 wheel==0.48.0
