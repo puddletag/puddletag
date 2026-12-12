@@ -744,20 +744,9 @@ def pic_to_bin(image):
 
 
 class ID3(CompatID3):
-    """ID3 reader to replace mutagen's just to allow the reading of APIC
-    tags with the same description, ala Mp3tag."""
+    """The ID3 tag of an MP3 file. mutagen keeps covers that share a
+    description by itself."""
     PEDANTIC = True
-
-    def loaded_frame(self, tag):
-        i = 0
-        try:
-            desc = tag.desc
-            while tag.HashKey in self:
-                tag.desc = desc + str(i)
-                i += 1
-        except AttributeError:
-            "Nothing to do"
-        self[tag.HashKey] = tag
 
 
 class ID3FileType(mutagen.mp3.MP3):

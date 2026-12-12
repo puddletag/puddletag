@@ -260,8 +260,6 @@ def write_id3v22(path, title, cover):
     path.write_bytes(b'ID3\x02\x00\x00' + size + frames + path.read_bytes())
 
 
-@pytest.mark.xfail(strict=True, reason='an MP3 cover named by its format (PNG, JPG) is read three '
-                                       'times, and saving the file copies it')
 @pytest.mark.parametrize('version', ['ID3v2.2', 'ID3v2.4'])
 def test_mp3_cover_named_by_its_format_read_once(make_audio, version):
     # tags.txt, __num_images: "Number of cover images found in the file."

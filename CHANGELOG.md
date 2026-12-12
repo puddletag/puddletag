@@ -59,6 +59,10 @@ announces each new release.
   file it is on, which it waits for however long it takes, and Mass
   Tagging as if you clicked **Stop**. It waits up to 5 seconds for a
   lookup that hasn't answered, then closes without it.
+- An MP3 cover whose tag names its format (`PNG` or `JPG`, as every
+  ID3v2.2 tag does) instead of giving its MIME type now shows once. It
+  showed three times, and every save wrote more copies of it into the
+  file.
 
 ## [3.0.0b1] - 2026-12-04
 
