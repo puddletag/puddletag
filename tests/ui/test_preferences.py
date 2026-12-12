@@ -449,6 +449,19 @@ def test_language_is_saved_and_shown_again(mainwin, qtbot, user, restart, shown,
     assert language_combo(window).currentText() == shown
 
 
+@pytest.mark.xfail(strict=True, reason='the Afrikaans file is still named afr and a saved afr is not read as af')
+def test_saved_old_afrikaans_name_shows_and_saves_af(mainwin, qtbot, user):
+    # preferences.txt, Language: "Choose the language puddletag is shown in
+    # ... the others are the translations puddletag found". The Afrikaans
+    # file was renamed from afr to af (the maintainer's decision), and a
+    # saved afr is read as the file for the same language (synthetic profile).
+    PuddleConfig().set('main', 'lang', 'afr')
+    window = user.open_preferences()
+    assert language_combo(window).currentText() == 'af'
+    user.close_preferences(window)
+    assert saved('main', 'lang') == 'af'
+
+
 def test_translation_in_the_data_folder_is_offered_after_a_restart(mainwin, qtbot, user, restart):
     # translate.txt:38: "Copy the .qm to ~/.local/share/puddletag/translations ... Next time you start
     # puddletag you'll have the option to switch to the language in Edit->Preferences". Synthetic: the

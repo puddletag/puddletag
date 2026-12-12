@@ -783,7 +783,8 @@ def system_row(system, files, line):
 
 
 @pytest.mark.parametrize('system, files, line', [
-    system_row('af_ZA', ['puddletag_afr.qm'], 'Language: afr'),
+    pytest.param('af_ZA', ['puddletag_af.qm'], 'Language: af', id='af_ZA',
+                 marks=pytest.mark.xfail(strict=True, reason='the Afrikaans file is still named afr')),
     system_row('cs_CZ', ['puddletag_cs.qm', 'qt_cs.qm'], 'Language: cs'),
     system_row('de_AT', ['puddletag_de.qm', 'qt_de.qm'], 'Language: de'),
     system_row('de_DE', ['puddletag_de.qm', 'qt_de.qm'], 'Language: de'),
@@ -836,7 +837,8 @@ def test_autodetect_takes_the_first_system_language_it_has(tmp_path, env, files,
 
 
 @pytest.mark.parametrize('lang, env, files', [
-    pytest.param('afr', {'LANG': 'de_DE.UTF-8'}, ['puddletag_afr.qm'], id='afr'),
+    pytest.param('af', {'LANG': 'de_DE.UTF-8'}, ['puddletag_af.qm'], id='af',
+                 marks=pytest.mark.xfail(strict=True, reason='the Afrikaans file is still named afr')),
     pytest.param('es_ES', {'LANG': 'de_DE.UTF-8'}, ['puddletag_es_ES.qm', 'qt_es.qm'], id='es_ES'),
     pytest.param('fr', {'LC_ALL': 'he_IL.UTF-8'}, ['puddletag_fr.qm', 'qt_fr.qm'], id='fr'),
     pytest.param('nl-nl', {'LANG': 'de_DE.UTF-8'}, ['puddletag_nl-nl.qm', 'qt_nl.qm'], id='nl-nl'),
@@ -851,6 +853,19 @@ def test_language_picked_in_preferences_shows_qts_texts_in_it(tmp_path, lang, en
     assert in_use(shown) == files
     assert shown['direction'] == 'LeftToRight'
     assert language_line(shown) == f'Language: {lang}'
+
+
+@pytest.mark.xfail(strict=True, reason='the Afrikaans file is still named afr and a saved afr is not read as af')
+def test_saved_old_afrikaans_name_loads_the_af_translation(tmp_path):
+    # preferences.txt, Language: "Choose the language puddletag is shown in
+    # ... the others are the translations puddletag found". The Afrikaans
+    # file was renamed from afr to af (the maintainer's decision), and a
+    # saved afr is read as the file for the same language. Synthetic: a
+    # system in another language.
+    PuddleConfig().set('main', 'lang', 'afr')
+    shown, _ = start(tmp_path, env=locale_env(LANG='de_DE.UTF-8'))
+    assert in_use(shown) == ['puddletag_af.qm']
+    assert language_line(shown) == 'Language: af'
 
 
 @pytest.mark.parametrize('name, files, line', [
