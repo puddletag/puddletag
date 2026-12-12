@@ -477,19 +477,6 @@ class RhythmDB(ContentHandler):
                                 break
         return [musiclib.Tag(self, z) for z in ret]
 
-    def updateSearch(self, term, tracks):
-        tags = ['artist', 'title', FILENAME, '__path', 'album', 'genre',
-                'comment', 'year']
-        term = term.lower()
-        tracks = []
-        for audio in files:
-            temp = audioinfo.stringtags(audio)
-            for tag in tags:
-                if term in temp[tag].lower():
-                    tracks.append(audio)
-                    break
-        return tracks
-
 
 class InitWidget(QWidget):
     def __init__(self, parent=None):
