@@ -1125,7 +1125,6 @@ class SyntheticDefault(QTranslator):
         return 'Synthetic Default' if (context, source) == ('GenSettings', 'Default') else None
 
 
-@pytest.mark.xfail(strict=True, reason='Preferences looks the saved Default up by its translated name')
 def test_default_language_stays_picked_in_a_translated_window(mainwin, qtbot, user):
     # preferences.txt, Language: "Default is English"; puddletag.1: "--langfile ... If valid,
     # this file'll be used to translate puddletag": the window is shown in another language

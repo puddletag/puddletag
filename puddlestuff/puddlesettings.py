@@ -135,9 +135,12 @@ class GeneralSettings(QWidget):
         lang = PuddleConfig().get('main', 'lang', 'auto')
         self._lang_combo.addItems(list(get_languages([TRANSDIR])))
 
-        if lang != 'auto':
+        # Default's text is translated with the window: row 1 stands for it
+        if lang == 'default':
+            self._lang_combo.setCurrentIndex(1)
+        elif lang != 'auto':
             i = self._lang_combo.findText(lang, Qt.MatchFlag.MatchFixedString)
-            if i > 0:
+            if i > 1:
                 self._lang_combo.setCurrentIndex(i)
 
         edit_sort_options.clicked.connect(
