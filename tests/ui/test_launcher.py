@@ -772,6 +772,142 @@ def users_translation(name, shipped):
     (folder / name).write_bytes((TRANSLATIONS / shipped).read_bytes())
 
 
+EXACT_NAME = pytest.mark.xfail(
+    strict=True, reason='<Autodetect> looks the system language up by the file name, exactly')
+
+
+def english(system):
+    """The Language line of a start with no puddletag translation."""
+    return f'Language: English (no puddletag translation for {system})'
+
+
+def system_row(system, files, line, marks=()):
+    """One system's expected translation files and Language line."""
+    return pytest.param(system, files, line, marks=marks, id=system)
+
+
+@pytest.mark.parametrize('system, files, line', [
+    system_row('af_ZA', ['puddletag_afr.qm'], 'Language: afr', EXACT_NAME),
+    system_row('cs_CZ', ['puddletag_cs.qm', 'qt_cs.qm'], 'Language: cs'),
+    system_row('de_AT', ['puddletag_de.qm', 'qt_de.qm'], 'Language: de'),
+    system_row('de_DE', ['puddletag_de.qm', 'qt_de.qm'], 'Language: de'),
+    system_row('en_GB', ['qt_en.qm'], english('en_GB')),
+    system_row('en_US', ['qt_en.qm'], english('en_US')),
+    system_row('es_ES', ['puddletag_es_ES.qm', 'qt_es.qm'], 'Language: es_ES', EXACT_NAME),
+    system_row('es_MX', ['puddletag_es_ES.qm', 'qt_es.qm'], 'Language: es_ES', EXACT_NAME),
+    system_row('fr_FR', ['puddletag_fr.qm', 'qt_fr.qm'], 'Language: fr'),
+    system_row('it_IT', ['puddletag_it.qm', 'qt_it.qm'], 'Language: it'),
+    system_row('nl_BE', ['puddletag_nl-nl.qm', 'qt_nl.qm'], 'Language: nl-nl', EXACT_NAME),
+    system_row('nl_NL', ['puddletag_nl-nl.qm', 'qt_nl.qm'], 'Language: nl-nl', EXACT_NAME),
+    system_row('pl_PL', ['puddletag_pl_PL.qm', 'qt_pl.qm'], 'Language: pl_PL', EXACT_NAME),
+    system_row('pt_BR', ['puddletag_pt_BR.qm', 'qt_pt_BR.qm'], 'Language: pt_BR', EXACT_NAME),
+    system_row('pt_PT', ['puddletag_pt_BR.qm', 'qt_pt_BR.qm'], 'Language: pt_BR', EXACT_NAME),
+    system_row('ru_RU', ['puddletag_ru_RU.qm', 'qt_ru.qm'], 'Language: ru_RU', EXACT_NAME),
+    system_row('sv_SE', ['puddletag_sv.qm', 'qt_sv.qm'], 'Language: sv'),
+    system_row('zh_CN', ['qt_zh_CN.qm'], english('zh_CN')),
+    system_row('zh_HK', ['puddletag_zh_TW.qm', 'qt_zh_TW.qm'], 'Language: zh_TW', EXACT_NAME),
+    system_row('zh_TW', ['puddletag_zh_TW.qm', 'qt_zh_TW.qm'], 'Language: zh_TW', EXACT_NAME),
+])
+def test_autodetect_uses_the_systems_language(tmp_path, system, files, line):
+    # preferences.txt, Language: "<Autodetect> uses your system's language";
+    # "puddletag takes the first language in your system's list that it has
+    # a translation for, or that language's translation for another country
+    # (Mexican Spanish gets the Spanish translation, Hong Kong Chinese the
+    # Traditional Chinese one)". Synthetic locales.
+    shown, _ = start(tmp_path, env=locale_env(LANG=f'{system}.UTF-8'))
+    assert in_use(shown) == files
+    assert language_line(shown) == line
+
+
+@pytest.mark.parametrize('env, files, line, direction', [
+    pytest.param({'LANG': 'de_DE.UTF-8', 'LANGUAGE': 'es_MX:fr'},
+                 ['puddletag_es_ES.qm', 'qt_es.qm'], 'Language: es_ES', 'LeftToRight',
+                 marks=pytest.mark.xfail(strict=True, reason='<Autodetect> takes French, the second language, '
+                                         'because the first has no file named es-MX')),
+    pytest.param({'LANG': 'de_DE.UTF-8', 'LANGUAGE': 'en:de'}, ['qt_en.qm'], english('en_US'), 'LeftToRight'),
+    pytest.param({'LANG': 'he_IL.UTF-8', 'LANGUAGE': 'he:fr'},
+                 ['puddletag_fr.qm', 'qt_fr.qm'], 'Language: fr', 'LeftToRight',
+                 marks=pytest.mark.xfail(strict=True, reason="Qt's texts load for the system's Hebrew, "
+                                         'and the window is laid out right to left')),
+    pytest.param({'LANG': 'en_US.UTF-8', 'LC_MESSAGES': 'es_MX.UTF-8'},
+                 ['puddletag_es_ES.qm', 'qt_es.qm'], 'Language: es_ES', 'LeftToRight',
+                 marks=pytest.mark.xfail(strict=True, reason='<Autodetect> finds no file named es-MX')),
+], ids=['LANGUAGE-es_MX-fr', 'LANGUAGE-en-de', 'LANGUAGE-he-fr', 'LC_MESSAGES-es_MX'])
+def test_autodetect_takes_the_first_system_language_it_has(tmp_path, env, files, line, direction):
+    # preferences.txt, Language: "<Autodetect> uses your system's language":
+    # "puddletag takes the first language in your system's list that it has
+    # a translation for"; "English before it in the list means English".
+    # Synthetic locale variables.
+    shown, _ = start(tmp_path, env=locale_env(**env))
+    assert in_use(shown) == files
+    assert language_line(shown) == line
+    assert shown['direction'] == direction
+
+
+@pytest.mark.parametrize('lang, env, files', [
+    pytest.param('afr', {'LANG': 'de_DE.UTF-8'}, ['puddletag_afr.qm'], id='afr'),
+    pytest.param('es_ES', {'LANG': 'de_DE.UTF-8'}, ['puddletag_es_ES.qm', 'qt_es.qm'], id='es_ES'),
+    pytest.param('fr', {'LC_ALL': 'he_IL.UTF-8'}, ['puddletag_fr.qm', 'qt_fr.qm'], id='fr'),
+    pytest.param('nl-nl', {'LANG': 'de_DE.UTF-8'}, ['puddletag_nl-nl.qm', 'qt_nl.qm'], id='nl-nl'),
+])
+@pytest.mark.xfail(strict=True, reason="Qt's texts load for the system's language too, and by the file's name")
+def test_language_picked_in_preferences_shows_qts_texts_in_it(tmp_path, lang, env, files):
+    # preferences.txt, Language: "Choose the language puddletag is shown
+    # in": "The buttons and dialogs that come from Qt, such as the file
+    # dialog's, follow the language puddletag is shown in, where Qt has it"
+    # (Qt has no Afrikaans). Synthetic: a system in another language.
+    PuddleConfig().set('main', 'lang', lang)
+    shown, _ = start(tmp_path, env=locale_env(**env))
+    assert in_use(shown) == files
+    assert shown['direction'] == 'LeftToRight'
+    assert language_line(shown) == f'Language: {lang}'
+
+
+@pytest.mark.parametrize('name, files, line', [
+    ('de.qm', ['de.qm', 'qt_de.qm'], 'Language: de'),
+    ('puddletag_nl-nl.qm', ['puddletag_nl-nl.qm', 'qt_nl.qm'], 'Language: nl-nl'),
+], ids=['named-de', 'named-nl-nl'])
+@pytest.mark.xfail(strict=True,
+                   reason="--langfile takes Qt's texts for the system, and by the file's name only for puddletag_ files")
+def test_langfile_shows_qts_texts_in_its_language(tmp_path, name, files, line):
+    # puddletag.1: "--langfile=LANGFILE Path to a translation (.qm) file. If
+    # valid, this file'll be used to translate puddletag."; translate.txt:
+    # "puddletag --langfile /path/to/your_locale.qm". Synthetic: a file
+    # named without puddletag_, a copy of the shipped German one.
+    if name.startswith('puddletag_'):
+        path = TRANSLATIONS / name
+    else:
+        path = tmp_path / name
+        path.write_bytes((TRANSLATIONS / 'puddletag_de.qm').read_bytes())
+    shown, _ = start(tmp_path, '--langfile', str(path), env=locale_env(LANG='fr_FR.UTF-8'))
+    assert in_use(shown) == files
+    assert language_line(shown) == line
+
+
+@pytest.mark.xfail(strict=True, reason="<Autodetect> compares the system's es-MX with the file's es_MX exactly")
+def test_autodetect_finds_a_translation_in_the_data_folder(tmp_path):
+    # translate.txt: "Copy the .qm to ~/.local/share/puddletag/translations
+    # (you'll need to create the translations dir). Next time you start
+    # puddletag you'll have the option to switch to the language in
+    # Edit->Preferences."; preferences.txt: "<Autodetect> uses your
+    # system's language". Synthetic: Spanish's file as Mexican Spanish.
+    users_translation('puddletag_es_MX.qm', 'puddletag_es_ES.qm')
+    shown, _ = start(tmp_path, env=locale_env(LANG='es_MX.UTF-8'))
+    assert in_use(shown) == ['puddletag_es_MX.qm', 'qt_es.qm']
+    assert language_line(shown) == 'Language: es_MX'
+
+
+def test_translation_named_after_no_language_is_never_autodetected(tmp_path):
+    # preferences.txt, Language: "<Autodetect> uses your system's language
+    # ..., and the others are the translations puddletag found": xx names
+    # no language, so it is only offered. Synthetic file name and locale
+    # (none: Qt says C).
+    users_translation('puddletag_xx.qm', 'puddletag_de.qm')
+    shown, _ = start(tmp_path, env=locale_env())
+    assert in_use(shown) == []
+    assert language_line(shown) == english('C')
+
+
 def test_translation_copied_to_the_data_folder_replaces_the_shipped_one(tmp_path):
     # translate.txt: "To test your translation, generate a .qm file using
     # File->Release in Qt Linguist. ... Copy the .qm to

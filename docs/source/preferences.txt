@@ -60,7 +60,7 @@ If you have more than one file selected, **only** the selected files will be sor
 
 Language (Requires a restart)
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-Choose the language puddletag is shown in: **<Autodetect>** uses your system's language, **Default** is English, and the others are the translations puddletag found. The change takes effect the next time you start puddletag. To add a translation, see :doc:`translate`.
+Choose the language puddletag is shown in: **<Autodetect>** uses your system's language, **Default** is English, and the others are the translations puddletag found. With **<Autodetect>**, puddletag takes the first language in your system's list that it has a translation for, or that language's translation for another country (Mexican Spanish gets the Spanish translation, Hong Kong Chinese the Traditional Chinese one); English before it in the list means English. The buttons and dialogs that come from Qt, such as the file dialog's, follow the language puddletag is shown in, where Qt has it. The change takes effect the next time you start puddletag. To add a translation, see :doc:`translate`.
 
 .. _confirmations_prefs:
 
