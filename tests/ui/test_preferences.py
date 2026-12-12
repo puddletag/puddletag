@@ -1115,3 +1115,29 @@ def test_sort_options_window_has_a_title(mainwin, qtbot, user):
     qtbot.waitUntil(lambda: not editor.isVisible())
     user.activate(window)
     user.close_preferences(window, 'Cancel')
+
+
+class SyntheticDefault(QTranslator):
+    """Translates the Language box's Default, as the window shows it in
+    another language (--langfile) while Default is saved. Synthetic."""
+
+    def translate(self, context, source, disambiguation=None, n=-1):
+        return 'Synthetic Default' if (context, source) == ('GenSettings', 'Default') else None
+
+
+@pytest.mark.xfail(strict=True, reason='Preferences looks the saved Default up by its translated name')
+def test_default_language_stays_picked_in_a_translated_window(mainwin, qtbot, user):
+    # preferences.txt, Language: "Default is English"; puddletag.1: "--langfile ... If valid,
+    # this file'll be used to translate puddletag": the window is shown in another language
+    # while Default stays saved.
+    PuddleConfig().set('main', 'lang', 'default')
+    translator = SyntheticDefault()
+    QApplication.installTranslator(translator)
+    try:
+        window = user.open_preferences()
+        shown = language_combo(window).currentText()
+        user.close_preferences(window)
+    finally:
+        QApplication.removeTranslator(translator)
+    assert shown == 'Synthetic Default'
+    assert saved('main', 'lang') == 'default'
