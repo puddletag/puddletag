@@ -12,7 +12,7 @@ from .constants import TRANSDIR
 from .helperwin import RefusalLabel
 from .pluginloader import PluginConfig
 from .puddleobjects import (ListButtons, OKCancel, PuddleConfig, savewinsize, winsettings, get_languages,
-                            create_buddy, settings_not_saved, write_atomic)
+                            saved_language, create_buddy, settings_not_saved, write_atomic)
 from .shortcutsettings import ActionEditorDialog
 from .translations import translate
 
@@ -133,13 +133,16 @@ class GeneralSettings(QWidget):
         self._lang_combo.setCurrentIndex(0)
 
         lang = PuddleConfig().get('main', 'lang', 'auto')
-        self._lang_combo.addItems(list(get_languages([TRANSDIR])))
+        langs = get_languages([TRANSDIR])
+        self._lang_combo.addItems(list(langs))
 
         # Default's text is translated with the window: row 1 stands for it
         if lang == 'default':
             self._lang_combo.setCurrentIndex(1)
         elif lang != 'auto':
             i = self._lang_combo.findText(lang, Qt.MatchFlag.MatchFixedString)
+            if i < 0:
+                i = self._lang_combo.findText(saved_language(lang, langs) or '', Qt.MatchFlag.MatchFixedString)
             if i > 1:
                 self._lang_combo.setCurrentIndex(i)
 

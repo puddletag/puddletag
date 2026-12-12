@@ -449,7 +449,6 @@ def test_language_is_saved_and_shown_again(mainwin, qtbot, user, restart, shown,
     assert language_combo(window).currentText() == shown
 
 
-@pytest.mark.xfail(strict=True, reason='the Afrikaans file is still named afr and a saved afr is not read as af')
 def test_saved_old_afrikaans_name_shows_and_saves_af(mainwin, qtbot, user):
     # preferences.txt, Language: "Choose the language puddletag is shown in
     # ... the others are the translations puddletag found". The Afrikaans

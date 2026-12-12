@@ -45,8 +45,8 @@ def every_file(failing=(), reason=''):
             for ts in TS_FILES]
 
 
-ALL = ('afr', 'cs', 'de', 'es_ES', 'fr', 'it', 'nl-nl', 'pl_PL', 'pt_BR', 'ru_RU', 'sv')
-TEN = ALL[1:]  # all but afr
+ALL = ('af', 'cs', 'de', 'es_ES', 'fr', 'it', 'nl-nl', 'pl_PL', 'pt_BR', 'ru_RU', 'sv')
+TEN = ALL[1:]  # all but af
 
 # The languages that translated each message before it was corrected. The
 # error boxes that became messages (their text moved to the Messages

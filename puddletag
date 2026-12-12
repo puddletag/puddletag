@@ -97,13 +97,6 @@ def init(options, qapp):
                 options.fontsize)
 
 
-def language_locale(name):
-    """The locale a translation's name stands for, as Qt reads a locale's
-    name (afr, de, es_ES, nl-nl); None for a name that is no language."""
-    locale = QLocale(name)
-    return None if locale.language() == QLocale.Language.C else locale
-
-
 def system_translation(langs):
     """The name, among langs, of the translation for the first of the
     system's languages that has one: for the same language, script and
@@ -168,9 +161,8 @@ def load_language(qapp, langfile=None):
         lang = PuddleConfig().get('main', 'lang', 'auto')
         langs = get_languages([TRANSDIR])
 
-        if lang in langs:
-            name = lang
-        elif lang != 'default':
+        name = saved_language(lang, langs)
+        if name is None and lang != 'default':
             name = system_translation(langs)
         if name:
             path = langs[name]
@@ -260,7 +252,8 @@ if __name__ == '__main__':
     from puddlestuff import errorhook
 
     migrate_settings()
-    from puddlestuff.puddleobjects import get_icon, get_languages, PuddleConfig, stop_threads
+    from puddlestuff.puddleobjects import (get_icon, get_languages, language_locale, PuddleConfig,
+                                           saved_language, stop_threads)
 
     # Init.
     app = QApplication(sys.argv)

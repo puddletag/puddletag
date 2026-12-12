@@ -695,6 +695,27 @@ def get_languages(dirs=None):
     return ret
 
 
+def language_locale(name):
+    """The locale a translation's name stands for, as Qt reads a locale's
+    name (af, de, es_ES, nl-nl); None for a name that is no language."""
+    locale = QLocale(name)
+    return None if locale.language() == QLocale.Language.C else locale
+
+
+def saved_language(lang, langs):
+    """The name, among langs, that a saved language setting stands for: the
+    name itself, else the translation for the same locale (a name an older
+    puddletag saved, such as afr for af). None when there is none."""
+    if lang in langs:
+        return lang
+    wanted = language_locale(lang)
+    if wanted is not None:
+        for name in sorted(langs):
+            if language_locale(name) == wanted:
+                return name
+    return None
+
+
 def singleerror(parent, msg):
     """Tells the user a command failed: the message is listed in the
     Messages window. msg is a messages.Text, or a plugin's str."""

@@ -89,7 +89,8 @@ announces each new release.
   language's translation for another country is taken too (Mexican
   Spanish gets the Spanish one, Portugal the Brazilian one), and Qt's
   own buttons and dialogs, such as the file dialog's, follow the
-  language puddletag is shown in instead of the system's.
+  language puddletag is shown in instead of the system's. The Afrikaans
+  translation is now called `af`; a saved `afr` choice carries over.
 
 ## [3.0.0b1] - 2026-12-04
 
