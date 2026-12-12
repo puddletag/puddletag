@@ -10,13 +10,13 @@ audioop-lts==0.2.2
     #   standard-sunau
 audioread==3.1.0
     # via pyacoustid
-certifi==2026.10.19
+certifi==2026.11.20
     # via requests
-charset-normalizer==3.5.2
+charset-normalizer==3.5.3
     # via requests
 configobj==5.0.9
     # via -r requirements.in
-idna==3.20
+idna==3.21
     # via requests
 mutagen==1.48.1
     # via -r requirements.in
@@ -28,7 +28,7 @@ pyqt6==6.11.0
     # via -r requirements.in
 pyqt6-qt6==6.11.2
     # via pyqt6
-pyqt6-sip==13.13.0
+pyqt6-sip==13.13.1
     # via pyqt6
 requests==2.34.2
     # via pyacoustid
