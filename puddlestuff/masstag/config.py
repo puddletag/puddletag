@@ -17,7 +17,6 @@ JFDI = 'jfdi'
 NAME = 'name'
 DESC = 'desc'
 EXISTING_ONLY = 'leave_existing'
-REPLACE_FIELDS = 'replace_fields'
 
 
 def load_all_mtps(dirpath=PROFILEDIR, tag_sources=None, errors=None):

@@ -48,9 +48,6 @@ class ParseError(Exception):
 class FuncError(ParseError): pass
 
 
-class MultiValueError(FuncError): pass
-
-
 from .functions import functions, no_fields
 
 

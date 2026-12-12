@@ -4,8 +4,6 @@ from html.parser import HTMLParser
 
 from puddlestuff.functions import replace_regex
 
-conditionals = set(['if', 'ifnot'])
-
 
 def debug(cursor, flag, filename=None, maxsize=None):
     if flag == 'on':

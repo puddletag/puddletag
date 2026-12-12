@@ -905,12 +905,6 @@ Kinesiska (traditionell): &lt;b&gt;SunRock-png&lt;/b&gt;
       <translation>Blandade</translation>
     </message>
     <message>
-      <location filename="../constants.py" line="37" />
-      <location filename="../constants.py" line="15" />
-      <source>MusicBrainz</source>
-      <translation>MusicBrainz</translation>
-    </message>
-    <message>
       <location filename="../constants.py" line="38" />
       <location filename="../constants.py" line="16" />
       <source>SYNTAX ERROR in ${}: {}</source>
@@ -2157,26 +2151,6 @@ Kinesiska (traditionell): &lt;b&gt;SunRock-png&lt;/b&gt;
       <location filename="../masstag/__init__.py" line="23" />
       <source>Stop</source>
       <translation>Stoppa</translation>
-    </message>
-    <message>
-      <location filename="../masstag/__init__.py" line="26" />
-      <source>Combine and continue</source>
-      <translation>Kombinera och fortsätt</translation>
-    </message>
-    <message>
-      <location filename="../masstag/__init__.py" line="27" />
-      <source>Replace and continue</source>
-      <translation>Ersätt och fortsätt</translation>
-    </message>
-    <message>
-      <location filename="../masstag/__init__.py" line="28" />
-      <source>Combine and stop</source>
-      <translation>Kombinera och stoppa</translation>
-    </message>
-    <message>
-      <location filename="../masstag/__init__.py" line="29" />
-      <source>Replace and stop</source>
-      <translation>Ersätt och stoppa</translation>
     </message>
     <message>
       <location filename="../masstag/__init__.py" line="54" />

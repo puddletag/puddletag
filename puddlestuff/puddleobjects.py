@@ -33,7 +33,7 @@ from PyQt6.QtSvgWidgets import QGraphicsSvgItem
 from PyQt6.QtWidgets import QAbstractItemDelegate, QAbstractItemView, QApplication, QComboBox, QDialog, QDialogButtonBox, \
     QDockWidget, QFileDialog, QFrame, QGraphicsPixmapItem, QGraphicsScene, QGraphicsView, QGridLayout, QHBoxLayout, \
     QHeaderView, QKeySequenceEdit, QLabel, QLayout, QLineEdit, QListWidget, QMenu, QMessageBox, QProgressBar, \
-    QPushButton, QScrollArea, QSizePolicy, QTextEdit, QToolButton, QVBoxLayout, QWidget
+    QPushButton, QScrollArea, QSizePolicy, QToolButton, QVBoxLayout, QWidget
 
 from . import audioinfo, messages, steps
 from .audioinfo import (IMAGETYPES, DESCRIPTION, DATA, IMAGETYPE, DEFAULT_COVER,
@@ -902,10 +902,6 @@ def getfiles(files: Union[str, List[str]], subfolders: bool = False) -> Generato
             dirnames.sort(key=natural_sort_key)
 
 
-def gettags(files):
-    return (gettag(audio) for audio in files)
-
-
 def gettag(f):
     try:
         return audioinfo.Tag(f)
@@ -1657,9 +1653,6 @@ class MoveButtons(QWidget):
     def prevClicked(self):
         self.index -= 1
 
-    def updateButtons(self):
-        self.index = self.index
-
 
 class OKCancel(QHBoxLayout):
     """Yes, I know about QDialogButtonBox, but I'm not using PyQt5.2 here."""
@@ -1694,34 +1687,6 @@ class OKCancel(QHBoxLayout):
 
     def no(self):
         self.cancel.emit()
-
-
-class LongInfoMessage(QDialog):
-    def __init__(self, title, question, html, parent=None):
-        QDialog.__init__(self, parent)
-        winsettings('infomessage', self)
-        question = QLabel(question)
-
-        text = QTextEdit()
-        text.setReadOnly(True)
-        # text.setWordWrapMode(QTextOption.WrapMode.NoWrap)
-        text.setHtml(html)
-
-        okcancel = OKCancel()
-
-        okcancel.ok.connect(self._ok)
-        okcancel.cancel.connect(self.close)
-
-        vbox = QVBoxLayout()
-        self.setWindowTitle(title)
-        vbox.addWidget(question)
-        vbox.addWidget(text)
-        vbox.addLayout(okcancel)
-        self.setLayout(vbox)
-
-    def _ok(self):
-        self.close()
-        self.accept()
 
 
 class ArtworkLabel(QGraphicsView):

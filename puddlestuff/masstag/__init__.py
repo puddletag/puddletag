@@ -22,33 +22,8 @@ NO_MATCH_OPTIONS = [
     translate('Masstagging', 'Continue'),
     translate('Masstagging', 'Stop')]
 
-SINGLE_MATCH_OPTIONS = [
-    translate('Masstagging', 'Combine and continue'),
-    translate('Masstagging', 'Replace and continue'),
-    translate('Masstagging', 'Combine and stop'),
-    translate('Masstagging', 'Replace and stop')]
-
-COMBINE_CONTINUE = 0
-REPLACE_CONTINUE = 1
-COMBINE_STOP = 2
-REPLACE_STOP = 3
-
 CONTINUE = 0
 STOP = 1
-
-USE_BEST = 0
-DO_NOTHING = 1
-RETRY = 2
-
-ALBUM_BOUND = 'album'
-TRACK_BOUND = 'track'
-PATTERN = 'pattern'
-SOURCE_CONFIGS = 'source_configs'
-FIELDS = 'fields'
-JFDI = 'jfdi'
-NAME = 'name'
-DESC = 'description'
-EXISTING_ONLY = 'field_exists'
 
 DEFAULT_PATTERN = '%artist% - %album%/%track% - %title%'
 DEFAULT_NAME = translate('Masstagging', 'Default Profile')

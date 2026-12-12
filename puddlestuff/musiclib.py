@@ -81,9 +81,6 @@ class ParentItem(TreeWidgetItem):
     def addChild(self, ch):
         TreeWidgetItem.addChild(self, ch)
 
-    def selectedAlbums(self):
-        return [ch.album for ch in self.children if ch.isSelected()]
-
 
 class ChildItem(TreeWidgetItem):
     def __init__(self, album, artist='', parent=None):

@@ -12,7 +12,6 @@ NO = translate('Defaults', 'No')
 BLANK = translate('Defaults', '<blank>')
 KEEP = translate('Defaults', '<keep>')
 VARIOUS = translate('Defaults', 'Various')
-MUSICBRAINZ = translate('Defaults', 'MusicBrainz')
 SYNTAX_ERROR = translate('Defaults', "SYNTAX ERROR in ${}: {}")
 SYNTAX_ARG_ERROR = translate('Defaults', 'SYNTAX ERROR: {} expects a number at argument {}.')
 
@@ -23,7 +22,6 @@ def trans_strings():
     global YES
     global NO
     global VARIOUS
-    global MUSICBRAINZ
     global BLANK
     global KEEP
     global SYNTAX_ERROR
@@ -34,7 +32,6 @@ def trans_strings():
     BLANK = translate('Defaults', '<blank>')
     KEEP = translate('Defaults', '<keep>')
     VARIOUS = translate('Defaults', 'Various Artists')
-    MUSICBRAINZ = translate('Defaults', 'MusicBrainz')
     SYNTAX_ERROR = translate('Defaults', "SYNTAX ERROR in ${}: {}")
     SYNTAX_ARG_ERROR = translate('Defaults', 'SYNTAX ERROR: {} expects a number at argument {}.')
 
@@ -45,7 +42,6 @@ FS_ENC = sys.getfilesystemencoding()
 
 # Paths
 
-PROGDIR = dirname(dirname(__file__))
 DATADIR = join(dirname(__file__), 'data')
 
 _config_dir = os.environ.get('XDG_CONFIG_HOME', os.path.join(os.path.expanduser("~"), '.config'))
@@ -69,11 +65,9 @@ TRANSDIR = join(SAVEDIR, 'translations')
 TEXT = 'text'
 COMBO = 'combo'
 CHECKBOX = 'check'
-TAGLIST = 'taglist'
 SPINBOX = 'spinbox'
 
 # Plugin constants
-FORMATFUNCTIONS = 'FORMATFUNCTIONS'
 FUNCTIONS = 'FUNCTIONS'
 FUNCTIONS_NO_PREVIEW = 'FUNCTIONS_NO_PREVIEW'
 TAGSOURCE = 'TAGSOURCE'
@@ -87,27 +81,9 @@ RIGHTDOCK = Qt.DockWidgetArea.RightDockWidgetArea
 BOTTOMDOCK = Qt.DockWidgetArea.BottomDockWidgetArea
 TOPDOCK = Qt.DockWidgetArea.TopDockWidgetArea
 
-# Tag constants
-PATH = "__path"
-FILENAME = "__filename"
-EXTENSION = '__ext'
-DIRPATH = '__dirpath'
-DIRNAME = '__dirname'
-FILENAME_NO_EXT = '__filename_no_ext'
-PARENT_DIR = '__parent_dir'
-READONLY = ('__bitrate', '__frequency', "__length",
-            "__modified", "__size", "__created", "__library")
-IMAGE = '__image'
-FILETAGS = [PATH, FILENAME, EXTENSION, DIRPATH, DIRNAME, FILENAME_NO_EXT,
-            PARENT_DIR]
-INFOTAGS = FILETAGS + list(READONLY)
-
 # SIGNALS
 SELECTIONCHANGED = "tagselectionchanged"
 
-# Signals used in enabling/disabling actions.
-# An actions default state is to be disabled.
-# and action can use these signals to enable
 # Signals used in enabling/disabling actions.
 # An actions default state is to be disabled.
 # and action can use these signals to enable
@@ -116,5 +92,3 @@ ALWAYS = 'always'
 FILESLOADED = 'filesloaded'
 VIEWFILLED = 'viewfilled'
 FILESSELECTED = 'filesselected'
-ENABLESIGNALS = dict((k, k) for k in
-                     [ALWAYS, FILESLOADED, VIEWFILLED, FILESSELECTED])

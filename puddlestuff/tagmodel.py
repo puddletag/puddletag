@@ -36,8 +36,6 @@ from .translations import translate
 from .util import rename_error_msg
 from .audio_filter import parse as filter_audio
 
-the_break = False
-
 # File-info fields shown in mixed units, and the field holding the value they show.
 _SORT_FIELDS = {'__file_size': '__size', '__length': '__length_seconds'}
 
@@ -52,7 +50,6 @@ def sort_key(field):
 
 status = {}
 
-LIBRARY = '__library'
 SHIFT_RETURN = 2
 RETURN_ONLY = 1
 

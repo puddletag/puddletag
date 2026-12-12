@@ -46,8 +46,6 @@ FIELDS = [
 FILETAGS = [PATH, FILENAME, EXTENSION, DIRPATH, DIRNAME, FILENAME_NO_EXT,
             PARENT_DIR]
 
-FILE_FIELDS = FILETAGS
-
 IMAGETAGS = (MIMETYPE, DESCRIPTION, DATA, IMAGETYPE)
 
 IMAGETYPES = ['Other', 'File Icon', 'Other File Icon', 'Cover (Front)',
@@ -74,14 +72,3 @@ READONLY = (PARENT_DIR, IMAGE_MIMETYPE, IMAGE_SIZE, IMAGE_TYPE_FIELD, NUM_IMAGES
             "__total", '__version')
 
 INFOTAGS = FILETAGS + list(READONLY)
-
-TEXT_FIELDS = ['album', 'albumartist', 'albumartistsortorder', 'albumsortorder', 'arranger',
-               'artist', 'audiodelay', 'audiolength', 'audiosize', 'author',
-               'bpm', 'composer', 'conductor', 'copyright', 'date', 'discnumber',
-               'encodedby', 'encodingsettings', 'filename', 'fileowner',
-               'filetype', 'grouping', 'initialkey', 'isrc',
-               'itunescompilationflag', 'itunescomposersortorder', 'language',
-               'lyricist', 'mediatype', 'mood', 'organization', 'originalalbum',
-               'originalartist', 'originalyear', 'peformersortorder', 'producednotice',
-               'radioowner', 'radiostationname', 'recordingdates', 'setsubtitle',
-               'time', 'title', 'titlesortorder', 'track', 'version', 'year']

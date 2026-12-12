@@ -869,13 +869,6 @@ Chinese (Traditional) by &lt;b&gt;SunRock-png&lt;/b&gt;
       <translation>各種</translation>
     </message>
     <message>
-      <location filename="../constants.py" line="37" />
-      <location filename="../constants.py" line="15" />
-      <source>MusicBrainz</source>
-      <translatorcomment>MusicBrainz 是一個開放資料、由社群維護的線上音樂資料庫，核心用途是提供標準化的音樂中繼資料（Metadata，如專輯、曲目、藝人、發行年份等）以自動整理數位音樂檔案。</translatorcomment>
-      <translation>MusicBrainz</translation>
-    </message>
-    <message>
       <location filename="../constants.py" line="38" />
       <location filename="../constants.py" line="16" />
       <source>SYNTAX ERROR in ${}: {}</source>
@@ -2114,26 +2107,6 @@ Chinese (Traditional) by &lt;b&gt;SunRock-png&lt;/b&gt;
       <location filename="../masstag/__init__.py" line="23" />
       <source>Stop</source>
       <translation>停止</translation>
-    </message>
-    <message>
-      <location filename="../masstag/__init__.py" line="26" />
-      <source>Combine and continue</source>
-      <translation>合併並繼續</translation>
-    </message>
-    <message>
-      <location filename="../masstag/__init__.py" line="27" />
-      <source>Replace and continue</source>
-      <translation>取代並繼續</translation>
-    </message>
-    <message>
-      <location filename="../masstag/__init__.py" line="28" />
-      <source>Combine and stop</source>
-      <translation>合併並停止</translation>
-    </message>
-    <message>
-      <location filename="../masstag/__init__.py" line="29" />
-      <source>Replace and stop</source>
-      <translation>取代並停止</translation>
     </message>
     <message>
       <location filename="../masstag/__init__.py" line="54" />

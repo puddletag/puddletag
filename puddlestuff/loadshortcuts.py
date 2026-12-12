@@ -21,9 +21,6 @@ from .translations import translate
 
 __version__ = 38
 
-files = [open_resourcefile(filename)
-         for filename in ['data:./caseconversion.action', 'data:./standard.action']]
-
 SEPARATOR = 'separator'
 ALWAYS = 'always'
 menu_path = os.path.join(CONFIGDIR, 'menus')

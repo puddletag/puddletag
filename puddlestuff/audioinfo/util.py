@@ -117,12 +117,6 @@ def commontags(audios):
     return combined, tags, imagetags
 
 
-def converttag(tag):
-    """Converts each value in tag to a list if the key doesn't begin with __."""
-    return dict((k, unicode_list(v)) if not k.startswith('__') else (k, v)
-                for k, v in tag.items())
-
-
 def cover_info(images, d=None):
     """Finds cover metadata in images.
 

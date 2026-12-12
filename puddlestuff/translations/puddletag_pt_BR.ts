@@ -870,12 +870,6 @@ Chinese (Traditional) by &lt;b&gt;SunRock-png&lt;/b&gt;
       <translation>Vários</translation>
     </message>
     <message>
-      <location filename="../constants.py" line="37" />
-      <location filename="../constants.py" line="15" />
-      <source>MusicBrainz</source>
-      <translation>MusicBrainz</translation>
-    </message>
-    <message>
       <location filename="../constants.py" line="38" />
       <location filename="../constants.py" line="16" />
       <source>SYNTAX ERROR in ${}: {}</source>
@@ -2111,26 +2105,6 @@ Chinese (Traditional) by &lt;b&gt;SunRock-png&lt;/b&gt;
       <location filename="../masstag/__init__.py" line="23" />
       <source>Stop</source>
       <translation>Parar</translation>
-    </message>
-    <message>
-      <location filename="../masstag/__init__.py" line="26" />
-      <source>Combine and continue</source>
-      <translation>Combinar e continuar</translation>
-    </message>
-    <message>
-      <location filename="../masstag/__init__.py" line="27" />
-      <source>Replace and continue</source>
-      <translation>Substituir e continuar</translation>
-    </message>
-    <message>
-      <location filename="../masstag/__init__.py" line="28" />
-      <source>Combine and stop</source>
-      <translation>Combinar e parar</translation>
-    </message>
-    <message>
-      <location filename="../masstag/__init__.py" line="29" />
-      <source>Replace and stop</source>
-      <translation>Substituir e parar</translation>
     </message>
     <message>
       <location filename="../masstag/__init__.py" line="54" />

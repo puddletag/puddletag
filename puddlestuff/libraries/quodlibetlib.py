@@ -254,13 +254,6 @@ class QuodLibet(object):
 
         return list(filter(getvalue, self._tracks))
 
-    def distinct_values(self, field):
-        return set([track.get(field, '') for track in self._tracks])
-
-    def distinct_children(self, parent, value, child):
-        return set([track.get(child, '') for track in
-                    self._tracks if track.get(parent, '') == value])
-
     @property
     def artists(self):
         return list(self._cached.keys())
@@ -374,20 +367,3 @@ class InitWidget(QWidget):
 
 
 name = 'Quodlibet'
-
-if __name__ == '__main__':
-    lib = QuodLibet('/home/keith/.quodlibet/songs')
-    artists = lib.artists
-    import random
-
-    d = defaultdict(lambda: defaultdict(lambda: []))
-    for nothing in range(20):
-        artist = artists[random.randint(0, len(artists))]
-        for album, tracks in lib._cached[artist].items():
-            d[artist][album] = [Tag(lib, t).usertags for t in tracks]
-    import pprint
-
-    f = {}
-    for z in d:
-        f[z] = dict(d[z])
-    pprint.pprint(f)

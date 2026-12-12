@@ -19,6 +19,23 @@ announces each new release.
   (`python3-pyqt6` and `python3-pyqt6.qtsvg` on Debian and Ubuntu)
   where it needed PyQt5.
 
+### Removed
+
+- Code that nothing in puddletag used is removed, so a plugin that
+  imported any of it needs its own copy: `puddleobjects.gettags` (call
+  `puddleobjects.gettag` on each file), `puddleobjects.LongInfoMessage`,
+  `audioinfo.converttag`, `audioinfo.FILE_FIELDS` (use `FILETAGS`),
+  `audioinfo.TEXT_FIELDS`, `findfunc.MultiValueError` (raise
+  `FuncError`), the constants `puddlestuff.masstag` defined but never
+  used (Mass Tagging's own are in `puddlestuff.masstag.config`), and
+  `ENABLESIGNALS`, `FORMATFUNCTIONS`, `MUSICBRAINZ`, `PROGDIR` and
+  `TAGLIST` from `puddlestuff.constants`. The field names that
+  `puddlestuff.constants` repeated (`DIRNAME`, `DIRPATH`, `EXTENSION`,
+  `FILENAME`, `FILENAME_NO_EXT`, `FILETAGS`, `IMAGE`, `INFOTAGS`,
+  `PARENT_DIR`, `PATH`, `READONLY`) are gone too: import them from
+  `puddlestuff.audioinfo`, whose `READONLY` and `INFOTAGS` list every
+  file-information field, and where `IMAGE` is called `IMAGE_FIELD`.
+
 ### Fixed
 
 - Without Chromaprint's fpcalc program, every start of 3.0.0b1 opened

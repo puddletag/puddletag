@@ -68,10 +68,6 @@ from . import tag_versions
 ATTRIBUTES = ('frequency', 'length', 'bitrate', 'accessed', 'size', 'created',
               'modified', 'filetype')
 
-WRITE_V1 = 1
-WRITE_V2 = 2
-WRITE_BOTH = 3
-
 v1_option = 2
 v2_option = 4
 
