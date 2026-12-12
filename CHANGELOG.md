@@ -83,6 +83,13 @@ announces each new release.
 - A translation copied into `~/.local/share/puddletag/translations`, as
   the docs' Translating page says, now replaces the shipped one
   of the same name, so a translator can try an update to it.
+- With the language left on **<Autodetect>**, a system in Afrikaans,
+  Spanish, Dutch, Polish, Brazilian Portuguese, Russian or Traditional
+  Chinese now gets puddletag in its language instead of English. A
+  language's translation for another country is taken too (Mexican
+  Spanish gets the Spanish one, Portugal the Brazilian one), and Qt's
+  own buttons and dialogs, such as the file dialog's, follow the
+  language puddletag is shown in instead of the system's.
 
 ## [3.0.0b1] - 2026-12-04
 

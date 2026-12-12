@@ -97,6 +97,46 @@ def init(options, qapp):
                 options.fontsize)
 
 
+def language_locale(name):
+    """The locale a translation's name stands for, as Qt reads a locale's
+    name (afr, de, es_ES, nl-nl); None for a name that is no language."""
+    locale = QLocale(name)
+    return None if locale.language() == QLocale.Language.C else locale
+
+
+def system_translation(langs):
+    """The name, among langs, of the translation for the first of the
+    system's languages that has one: for the same language, script and
+    country, else, unless that language is English, for the same language
+    and script. None when an English comes first or none has one."""
+    known = [(name, locale) for name in sorted(langs)
+             if (locale := language_locale(name)) is not None]
+    for tag in QLocale.system().uiLanguages():
+        wanted = language_locale(tag)
+        if wanted is None:
+            continue
+        for name, locale in known:
+            if ((locale.language(), locale.script(), locale.territory())
+                    == (wanted.language(), wanted.script(), wanted.territory())):
+                return name
+        if wanted.language() == QLocale.Language.English:
+            return None
+        for name, locale in known:
+            if (locale.language(), locale.script()) == (wanted.language(), wanted.script()):
+                return name
+    return None
+
+
+def qt_translators(locale):
+    """The translators holding Qt's own texts (buttons, dialogs) in this
+    locale's language, where Qt has them: none for a locale of None."""
+    translator = QTranslator()
+    if locale is not None and translator.load(
+            locale, 'qt', '_', QLibraryInfo.path(QLibraryInfo.LibraryPath.TranslationsPath)):
+        return [translator]
+    return []
+
+
 def load_language(qapp, langfile=None):
     """Loads the language file to be used by puddletag.
 
@@ -108,6 +148,8 @@ def load_language(qapp, langfile=None):
     global translators  # Needs to live throughout app.
     translators = []
 
+    path = None
+    name = None
     if langfile:
         if (not langfile.endswith('.qm')
                 or not QTranslator().load(os.path.basename(langfile), os.path.dirname(langfile))):
@@ -115,59 +157,35 @@ def load_language(qapp, langfile=None):
                 'Messages',
                 "Can't use the translation file %s; puddletag uses the language set in Preferences"),
                 langfile)
-            langargs = None
         else:
-            langargs = os.path.basename(langfile), os.path.dirname(langfile)
-    else:
-        langargs = None
+            path = langfile
+            name = os.path.splitext(os.path.basename(langfile))[0]
+            if name.startswith('puddletag_'):
+                name = name[len('puddletag_'):]
 
-    if not langargs:
-        cparser = PuddleConfig()
-        lang = cparser.get('main', 'lang', 'auto')
+    lang = None
+    if not path:
+        lang = PuddleConfig().get('main', 'lang', 'auto')
         langs = get_languages([TRANSDIR])
 
-        if lang != 'auto':
-            if lang in langs:
-                f = langs[lang]
-                langargs = os.path.basename(f), os.path.dirname(f)
+        if lang in langs:
+            name = lang
+        elif lang != 'default':
+            name = system_translation(langs)
+        if name:
+            path = langs[name]
 
-        if not langargs and lang != 'default':
-            for locale in QLocale.system().uiLanguages():
-                if locale == 'en':
-                    break
-                if locale in langs:
-                    f = langs[locale]
-                    langargs = os.path.basename(f), os.path.dirname(f)
-                    break
-
-        if not langargs and lang == 'default':
-            langargs = 'default'
-
-    if langargs and langargs != 'default':
+    if path:
+        translators.extend(qt_translators(language_locale(name)))
         translator = QTranslator()
-        translator.load("qt_" + QLocale.system().name(),
-                        QLibraryInfo.path(QLibraryInfo.LibraryPath.TranslationsPath))
-        translators.append(translator)
-
-        if 'puddletag_' in langargs[0]:
-            translator = QTranslator()
-            locale = langargs[0][len('puddletag_'):-len('.qm')]
-            translator.load("qt_" + locale,
-                            QLibraryInfo.path(QLibraryInfo.LibraryPath.TranslationsPath))
-            logging.info(QT_TRANSLATE_NOOP('Messages', 'Language: %s'), locale)
+        if translator.load(os.path.basename(path), os.path.dirname(path)):
             translators.append(translator)
+        logging.info(QT_TRANSLATE_NOOP('Messages', 'Language: %s'), name)
 
-        translator = QTranslator()
-        if translator.load(*langargs):
-            translators.append(translator)
-
-    elif langargs != 'default':
-        translator = QTranslator()
-        translator.load("qt_" + QLocale.system().name(),
-                        QLibraryInfo.path(QLibraryInfo.LibraryPath.TranslationsPath))
+    elif lang != 'default':
+        translators.extend(qt_translators(QLocale.system()))
         logging.info(QT_TRANSLATE_NOOP('Messages', 'Language: English (no puddletag translation for %s)'),
                      QLocale.system().name())
-        translators.append(translator)
 
     else:
         logging.info(QT_TRANSLATE_NOOP('Messages', 'Language: English, as set in Preferences'))
