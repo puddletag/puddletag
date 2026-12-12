@@ -104,7 +104,7 @@ def test_packagers_section_links_every_requirement():
 
 def test_packagers_section_links_only_requirements():
     # README's For packagers lists what a distribution package needs, and nothing puddletag
-    # dropped: "puddletag no longer uses PyQt5, lxml or Levenshtein".
+    # dropped: "puddletag no longer uses configobj, PyQt5, lxml or Levenshtein".
     assert sorted(packagers_links() - requirements()) == []
 
 

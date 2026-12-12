@@ -144,9 +144,10 @@ in `tagsources/__init__.py`, where an `ImportError` (e.g. a missing optional
 dependency) leaves the source out with a warning in Messages.
 `tagsources/mp3tag/` runs Mp3tag `.src` web-source scripts.
 
-**Plugins.** A directory with an `info` file (ConfigObj INI whose `[info]`
-section needs `name`, `author`, `description`, `version` and
-`puddletag_version`, or the plugin is skipped) and an `__init__.py` that may
+**Plugins.** A directory with an `info` file (an INI file, read with
+`configparser`, whose `[info]` section needs `name`, `author`,
+`description`, `version` and `puddletag_version`, or the plugin is
+skipped) and an `__init__.py` that may
 export `functions`, `functions_no_preview`, `tagsources`, `dialogs`,
 `musiclibs` and/or `init(parent)`. Plugins are found in `puddlestuff/plugins/`
 and in the user plugin dir, and imported as `puddlestuff.plugins.<dir>` only if

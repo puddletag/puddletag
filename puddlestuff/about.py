@@ -72,7 +72,6 @@ def versions():
         'Qt': qVersion(),
         'Mutagen': mutagen.version_string,
         'PyParsing': get_module_version('pyparsing'),
-        'ConfigObj': get_module_version('configobj'),
         'Unidecode': get_module_version('unidecode'),
         'pyacoustid': get_module_version('pyacoustid'),
         'Send2Trash': get_module_version('send2trash'),

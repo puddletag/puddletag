@@ -26,8 +26,6 @@ def check_libs():
     Exit if requirements aren't met."""
     _libs = [('mutagen', '(usually python3-mutagen or just mutagen)',
               'http://code.google.com/p/mutagen/'),
-             ('configobj', '(usually python3-configobj)',
-              'http://code.google.com/p/configobj/'),
              ('pyparsing', '(python3-pyparsing or python3-parsing in most distros)',
               'https://github.com/pyparsing/pyparsing/'),
              ('PyQt6', '(python3-pyqt6 usually)',
