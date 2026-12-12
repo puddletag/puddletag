@@ -29,8 +29,7 @@ DEFAULT_USERAGENT = f'puddletag/{version_string} ( https://github.com/puddletag/
 
 @pytest.fixture
 def no_wait(monkeypatch):
-    """Discogs' urlopen (Mp3tag scripts download through it too) without its
-    second between requests."""
+    """Discogs' urlopen without its second between requests."""
     monkeypatch.setattr(discogs, '_wait', lambda: None)
 
 

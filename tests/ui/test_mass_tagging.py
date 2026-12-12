@@ -16,7 +16,7 @@ from PyQt6.QtWidgets import QApplication, QMessageBox, QPushButton, QTextEdit
 from puddlestuff import audioinfo
 from puddlestuff.constants import CONFIGDIR
 from puddlestuff.masstag.dialogs import MassTagEdit, MassTagWindow, MTProfileEdit, TSProfileEdit
-from puddlestuff.tagsources import RetrievalError, discogs, write_log
+from puddlestuff.tagsources import RetrievalError, write_log
 
 pytestmark = pytest.mark.ui
 
@@ -1628,11 +1628,9 @@ say "Song 1|Song 2|Song 3"
 """
 
 
-def install_mp3tag_script(web_server, monkeypatch, search_by):
+def install_mp3tag_script(web_server, search_by):
     """A script in the user's mp3tag_sources folder, written before mainwin
-    builds the window, answered by the local web server. Its requests go
-    without Mp3tag scripts' second between them."""
-    monkeypatch.setattr(discogs, '_wait', lambda: None)
+    builds the window, answered by the local web server."""
     folder = Path(CONFIGDIR) / 'mp3tag_sources'
     folder.mkdir(exist_ok=True)
     (folder / 'Synthetic.src').write_text(
@@ -1642,14 +1640,14 @@ def install_mp3tag_script(web_server, monkeypatch, search_by):
 
 
 @pytest.fixture
-def mp3tag_script(clean_profile, web_server, monkeypatch):
-    install_mp3tag_script(web_server, monkeypatch, '%album%')
+def mp3tag_script(clean_profile, web_server):
+    install_mp3tag_script(web_server, '%album%')
     return web_server
 
 
 @pytest.fixture
-def mp3tag_script_several_fields(clean_profile, web_server, monkeypatch):
-    install_mp3tag_script(web_server, monkeypatch, 'Search for||%album%||%s')
+def mp3tag_script_several_fields(clean_profile, web_server):
+    install_mp3tag_script(web_server, 'Search for||%album%||%s')
     return web_server
 
 

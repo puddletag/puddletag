@@ -234,10 +234,8 @@ ITUNES = Path(__file__).parent.parent / 'data' / 'mp3tag' / 'iTunes#Spain.src'
 
 
 @pytest.fixture
-def server(web_server, monkeypatch):
-    """The local web server, without the second Mp3tag scripts wait between
-    requests: they download through Discogs' urlopen."""
-    monkeypatch.setattr(discogs, '_wait', lambda: None)
+def server(web_server):
+    """The local web server."""
     return web_server
 
 
@@ -674,8 +672,6 @@ def test_search_sends_puddletags_user_agent(folder, server, keys):
     assert server.requests[0].headers['User-Agent'] == DEFAULT_USERAGENT
 
 
-@pytest.mark.xfail(strict=True, reason="Mp3tag scripts download through Discogs' urlopen, "
-                                       "which keeps each request a second after Discogs' last")
 def test_script_requests_do_not_wait_for_discogs(folder, web_server, monkeypatch):
     # The maintainer's choice (not a quote): Discogs' second between its own
     # requests doesn't hold a script's, which asks another site. Discogs was

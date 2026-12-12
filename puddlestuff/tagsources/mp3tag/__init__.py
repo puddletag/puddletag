@@ -443,6 +443,3 @@ class Mp3TagSource(object):
         if not tracks:
             tracks = None
         return info, tracks
-
-
-from ..discogs import urlopen
