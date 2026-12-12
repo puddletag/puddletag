@@ -243,6 +243,43 @@ def test_covers_with_the_same_description_and_type(make_audio, ext):
     assert (stored(path), tag['__image']) == (covers, covers)
 
 
+def id3v22_frame(name, body):
+    """An ID3v2.2 frame: a three-letter name and a three-byte size."""
+    return name + len(body).to_bytes(3, 'big') + body
+
+
+def write_id3v22(path, title, cover):
+    """Replaces the file's tag with an ID3v2.2 one, which mutagen can't
+    write, built by hand: a title and a PIC frame, which names the
+    image's format (PNG) where later versions give its MIME type."""
+    mutagen.id3.delete(str(path))
+    frames = (id3v22_frame(b'TT2', b'\0' + title.encode('latin-1'))
+              + id3v22_frame(b'PIC', b'\0PNG' + bytes([cover['imagetype']])
+                             + cover['description'].encode('latin-1') + b'\0' + cover['data']))
+    size = bytes((len(frames) >> shift) & 0x7f for shift in (21, 14, 7, 0))  # syncsafe
+    path.write_bytes(b'ID3\x02\x00\x00' + size + frames + path.read_bytes())
+
+
+@pytest.mark.xfail(strict=True, reason='an MP3 cover named by its format (PNG, JPG) is read three '
+                                       'times, and saving the file copies it')
+@pytest.mark.parametrize('version', ['ID3v2.2', 'ID3v2.4'])
+def test_mp3_cover_named_by_its_format_read_once(make_audio, version):
+    # tags.txt, __num_images: "Number of cover images found in the file."
+    # Synthetic: ID3v2.2 names a picture's format, PNG or JPG, where later
+    # versions give its MIME type; mutagen gives the MIME type on reading.
+    if version == 'ID3v2.2':
+        path = make_audio('song.mp3')
+        write_id3v22(path, 'Song', FRONT)
+    else:
+        path = make_audio('song.mp3', title='Song')
+        audio = mutagen.File(str(path))
+        audio.tags.add(mutagen.id3.APIC(encoding=3, mime='PNG', type=FRONT['imagetype'],
+                                        desc=FRONT['description'], data=FRONT['data']))
+        audio.save()
+    tag = save(path, {'title': ['Song 2']})
+    assert (tag['__num_images'], tag['__image'], stored(path)) == ('1', [FRONT], [FRONT])
+
+
 def test_mp4_covers_without_descriptions(make_audio):
     path = make_audio('song.m4a', title='Song')
     tag = save(path, {'__image': [FRONT, BACK, ARTIST]})
