@@ -505,8 +505,6 @@ class MusicBrainz(object):
             return self.search(album, [artist], 100)
 
     def search(self, album, artists='', limit=40):
-        ret = []
-        check_matches = False
         if isempty(artists):
             artist = None
         if len(artists) > 1:

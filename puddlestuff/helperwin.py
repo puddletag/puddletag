@@ -884,7 +884,6 @@ class ExTags(QDialog):
         self._colors = {ADD: QBrush(add),
                         EDIT: QBrush(edit), REMOVE: QBrush(remove)}
 
-        item = self.table.item
         for row in range(self.table.rowCount()):
             field_item = self.get_item(row, 0)
             field_item.statusColors = self._colors

@@ -204,7 +204,7 @@ def parse(audio, expr):
         i[3].audio = audio
     try:
         res = bool_expr.parse_string(expr)[0]
-    except ParseException as e:
+    except ParseException:
         res = expr
     if isinstance(res, str):
         if len(res) > 1 and res[0] == res[-1] == '"':

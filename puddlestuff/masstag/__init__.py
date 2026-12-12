@@ -234,7 +234,6 @@ def match_files(files, tracks, minimum=0.7, keys=None, jfdi=False,
     replace_tracknumbers(files, tracks)
     assigned = {}
     matched = defaultdict(lambda: {})
-    b = False
 
     for f_index, f in enumerate(files):
         if any(key not in f for key in keys):

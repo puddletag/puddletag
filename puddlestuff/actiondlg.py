@@ -347,7 +347,7 @@ class FunctionDialog(QWidget):
         section = '%s_%s' % (function.__module__, function.__name__)
 
         cparser = PuddleConfig(filename)
-        args = self.argValues()
+        self.argValues()
         cparser.set(section, 'arguments', self.func.args)
         cparser.set(section, 'fields', self.func.tag)
 

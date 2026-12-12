@@ -127,7 +127,6 @@ def load_plugins(plugins=None, parent=None):
     modules = []
     functions_no_preview = []
 
-    join = os.path.join
     if plugins is None:
         plugins = []
         [plugins.extend(get_plugins(d)) for d in PLUGIN_DIRS]

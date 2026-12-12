@@ -58,7 +58,7 @@ def rename(oldpath, newpath):
     try:
         os.rename(oldpath, newpath)
         return True
-    except EnvironmentError as e:
+    except EnvironmentError:
         try:
             shutil.move(oldpath, newpath)
             return True
@@ -302,10 +302,6 @@ def write(audio, tags, save_mtime=True, justrename=False):
     """
     tags = deepcopy(tags)
     renamed = False
-    if audio.library and (ARTIST in tags or ALBUM in tags):
-        artist = audio.get(ARTIST, '')
-    else:
-        artist = None
 
     preview = {}
     if audio.preview:

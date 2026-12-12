@@ -40,7 +40,6 @@ def findinline(cursor, text, n=1, exit=None):
     cursor.log('findinline %s %d\n' % (text, n))
     line = cursor.line[cursor.charno:]
     i = 1
-    t_len = len(text)
     start = 0
     while line.find(text, start) != -1:
         pos = line.find(text, start) + len(text)

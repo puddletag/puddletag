@@ -859,7 +859,6 @@ def tag_dir(m_tags, pattern, r_tags, state=None):
     if r_tags.dirpath in state['tag_dir']:
         return
 
-    dirpath = r_tags.dirpath
     if pattern.endswith('/') and len(pattern) > 1:
         pattern = pattern[:-1]
 

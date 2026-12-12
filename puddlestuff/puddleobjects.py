@@ -290,7 +290,6 @@ class PuddleConfig(object):
         self.filename = filename
 
     def get(self, section, key, default, getint=False):
-        settings = self.data
         try:
             value = self.data[section][key]
         except (KeyError, TypeError):

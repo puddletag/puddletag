@@ -466,7 +466,6 @@ class MainWin(QMainWindow):
         if tagmodel.has_previews(parent=self, msg=preview_msg):
             e.ignore()
             return False
-        controls = PuddleDock._controls
         for control in PuddleDock._controls.values():
             if hasattr(control, 'saveSettings'):
                 try:
@@ -537,7 +536,7 @@ class MainWin(QMainWindow):
         except (OSError, IOError) as e:
             logging.error(QT_TRANSLATE_NOOP('Messages', "Couldn't read the playlist %s: %s"),
                           filename, e.strerror)
-        except (UnicodeError) as e:
+        except UnicodeError:
             logging.error(QT_TRANSLATE_NOOP('Messages', 'The playlist %s is not encoded in UTF-8'),
                           filename)
         except Exception as e:

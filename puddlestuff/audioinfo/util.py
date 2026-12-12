@@ -316,7 +316,6 @@ def info_to_dict(info):
     Ef. info.channels will become '__channels' in the returned
     dictionary. Info.length becomes '__length' and so on.
     """
-    attrs = dir(info)
     tags = {}
     try:
         sample_rate = info.sample_rate

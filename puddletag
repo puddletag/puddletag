@@ -47,7 +47,7 @@ def check_libs():
     try:
         if not found:
             from PyQt6.QtWidgets import QApplication, QMessageBox
-            app = QApplication([])
+            app = QApplication([])  # noqa: F841  kept alive while the message box shows
             QMessageBox.critical(None, 'puddletag', '\n'.join(errors))
     except:
         pass

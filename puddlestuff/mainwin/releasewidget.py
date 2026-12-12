@@ -603,7 +603,6 @@ class ReleaseWidget(QTreeView):
     def emitExactMatches(self, item, files):
         if not item.hasTracks:
             return
-        preview = {}
         from ..masstag import match_files
         tracks = item.tracks()
         copies = []

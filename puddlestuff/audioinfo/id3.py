@@ -1149,7 +1149,6 @@ def tag_factory(id3_filetype):
 
         def to_encoding(self, encoding=UTF8):
             frames = []
-            saved = []
             for frame in self._shown_frames().values():
                 if hasattr(frame, 'encoding'):
                     frames.append((frame, frame.encoding))

@@ -218,11 +218,8 @@ def parse_search_page(indexformat, page, search_source, url=None):
     cursor.url = url
     cursor.parse_page()
 
-    i = 0
     values = cursor.cache.split('\n')
     albums = []
-    exit_loop = False
-    max_i = len(values) - 1
     for cached in values:
         values = [z.strip() for z in cached.split('|')]
         album = dict(list(zip(fields, values)))

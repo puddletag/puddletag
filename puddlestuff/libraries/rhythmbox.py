@@ -171,7 +171,7 @@ class DBParser(ContentHandler):
         parser.setContentHandler(self)
         try:
             parser.parse(filename)
-        except ValueError as detail:
+        except ValueError:
             if not os.path.exists(filename):
                 msg = "%s does not exist." % filename
             else:
@@ -230,7 +230,7 @@ class RhythmDB(ContentHandler):
         parser.setContentHandler(self)
         try:
             parser.parse(filename)
-        except ValueError as detail:
+        except ValueError:
             if not os.path.exists(filename):
                 msg = "%s does not exist." % filename
             else:

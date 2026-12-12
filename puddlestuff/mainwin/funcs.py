@@ -127,7 +127,6 @@ def copy():
 def copy_whole():
     """ Save all tags of the selected files to the clipboard. """
     tags = []
-    mime = QMimeData()
 
     def usertags(f, images=True):
         ret = f.usertags
@@ -543,8 +542,6 @@ def tag_to_file():
 
 
 def text_file_to_tag(parent=None):
-    dirpath = status['selectedfiles'][0].dirpath
-
     win = helperwin.ImportTextFile(parent)
     cparser = PuddleConfig()
     last_dir = cparser.get('importwindow', 'lastdir', HOMEDIR)

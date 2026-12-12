@@ -205,7 +205,7 @@ def test_damaged_file_is_logged(tmp_path, caplog):
     path = tmp_path / 'puddletag.conf'
     path.write_bytes(TRUNCATED)
 
-    config = PuddleConfig(str(path))
+    PuddleConfig(str(path))
 
     [kept] = kept_copies(tmp_path)
     [record] = [record for record in caplog.records if str(path) in record.getMessage()

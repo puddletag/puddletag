@@ -2,7 +2,6 @@ import html
 import os
 import sys
 import threading
-import time
 from concurrent.futures import ThreadPoolExecutor, wait, FIRST_COMPLETED
 from contextlib import contextmanager
 from copy import copy, deepcopy
@@ -620,7 +619,6 @@ class TagModel(QAbstractTableModel):
             if hidden:
                 for field in self.sortFields:
                     self.taginfo.sort(key=sort_key(field), reverse=self.reverseSort)
-            taginfo = self.taginfo
             if not pattern:
                 return
 
@@ -978,7 +976,6 @@ class TagModel(QAbstractTableModel):
                 for field in tags:
                     if field not in audio._temp:
                         audio._temp[field] = audio.get(field, '')
-            preview = audio.preview
             undo_val = dict([(tag, copy(audio[tag])) if tag in audio
                              else (tag, []) for tag in tags])
             audio.update(tags)
@@ -1093,7 +1090,6 @@ class TagModel(QAbstractTableModel):
             return
         level = self.undolevel - 1
         oldfiles = []
-        newfiles = []
         rows = []
         edited = []
         if self.previewMode:
@@ -1549,7 +1545,7 @@ class TagTable(QTableView):
                     msg = messages.Text(QT_TRANSLATE_NOOP('Messages', "Couldn't remove the tag of %s: %s"),
                                         e.filename, e.strerror, exc_info=e)
                     yield msg, count
-                except NotImplementedError as e:
+                except NotImplementedError:
                     f = self.model().taginfo[row]
                     filename = f[PATH]
                     ext = f[EXTENSION]
@@ -2103,7 +2099,6 @@ class TagTable(QTableView):
     def reloadSelected(self, files=None):
         self._restore = self.saveSelection()
 
-        loaded_dirs = list(map(encode_fn, self.dirs))
         if files is None:
             files = self.model().taginfo + self.model()._filtered
 
@@ -2256,10 +2251,8 @@ class TagTable(QTableView):
 
         I've set selected an deselected as None, because I sometimes
         want self.selectedRows updated without hassle."""
-        t = time.time()
         if selected is not None and deselected is not None:
             QTableView.selectionChanged(self, selected, deselected)
-        taginfo = self.model().taginfo
         model = self.model()
 
         selectedRows = set()
@@ -2295,7 +2288,6 @@ class TagTable(QTableView):
         taginfo = self.model().taginfo
         fields = [field for title, field in self.model().headerdata]
         filenames = defaultdict(lambda: set())
-        selection = self.currentRowSelection()
         for row, columns in self.currentRowSelection().items():
             filenames[taginfo[row].filepath] = set(fields[c] for c in columns)
         self.__savedSelection = filenames

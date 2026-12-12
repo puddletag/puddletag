@@ -23,7 +23,6 @@ def loadsettings():
     settings.filename = os.path.join(CONFIGDIR, 'tagpanel')
     numrows = settings.get('panel', 'numrows', -1, True)
     if numrows > -1:
-        sections = settings.sections()
         d = {}
         for row in range(numrows):
             section = str(row)
@@ -268,7 +267,6 @@ class FrameCombo(QGroupBox):
         self.labels = {}
         self._hboxes = []
 
-        j = 0
         for row, tags in sorted(rowtags.items()):
             labelbox = QHBoxLayout()
             labelbox.setContentsMargins(6, 1, 1, 1)
