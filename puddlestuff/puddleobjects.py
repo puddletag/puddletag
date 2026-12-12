@@ -674,13 +674,15 @@ def get_icon(name: Optional[str] = None, fallback: Optional[str] = None) -> QIco
 
 def get_languages(dirs=None):
     files = []
-    if dirs is not None:
-        for d in dirs:
-            files.extend(glob(os.path.join(d, "*.qm")))
     d = QDir('translations:./')
     if not d.isEmpty():
         files.extend([os.path.join('translations:./', t) for t in
                       map(str, d.entryList(['*.qm']))])
+    # Later files replace earlier ones of the same name: a translation the
+    # user copied into a folder wins over the shipped one.
+    if dirs is not None:
+        for d in dirs:
+            files.extend(glob(os.path.join(d, "*.qm")))
 
     ret = {}
     get_name = lambda s: os.path.splitext(os.path.basename(s))[0]

@@ -80,6 +80,9 @@ announces each new release.
   ID3v2.2 tag does) instead of giving its MIME type now shows once. It
   showed three times, and every save wrote more copies of it into the
   file.
+- A translation copied into `~/.local/share/puddletag/translations`, as
+  the docs' Translating page says, now replaces the shipped one
+  of the same name, so a translator can try an update to it.
 
 ## [3.0.0b1] - 2026-12-04
 

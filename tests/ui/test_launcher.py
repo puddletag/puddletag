@@ -772,7 +772,6 @@ def users_translation(name, shipped):
     (folder / name).write_bytes((TRANSLATIONS / shipped).read_bytes())
 
 
-@pytest.mark.xfail(strict=True, reason="the shipped translation replaces the user's copy of the same name")
 def test_translation_copied_to_the_data_folder_replaces_the_shipped_one(tmp_path):
     # translate.txt: "To test your translation, generate a .qm file using
     # File->Release in Qt Linguist. ... Copy the .qm to
