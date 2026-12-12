@@ -1,3 +1,4 @@
+import html
 import logging
 import os
 import sys
@@ -152,7 +153,7 @@ class InfoWidget(QLabel):
                   translate('Plugin Settings', 'Version')]
         properties = [NAME, AUTHOR, DESC, VERSION]
 
-        text = '<br />'.join(['<b>%s:</b> %s' % (disp, info[prop]) for
+        text = '<br />'.join(['<b>%s:</b> %s' % (disp, html.escape(info[prop])) for
                               disp, prop in zip(labels, properties)])
         self.setText(text)
 

@@ -602,8 +602,6 @@ def test_info_file_puddletag_cannot_open_or_decode_is_logged_and_puddletag_start
     assert 'Unreadable Plugin' not in shown
 
 
-@pytest.mark.xfail(strict=True, reason="the Plugins page reads a plugin's info as HTML, dropping text in angle "
-                                       "brackets")
 def test_plugins_page_shows_angle_brackets_and_ampersands_as_written(angle_bracket_plugin, mainwin, user, qtbot):
     # plugins.txt: "**name**: The name of the plugin as it'll be displayed
     # to a puddletag user." and "**author**: Add the names of people
