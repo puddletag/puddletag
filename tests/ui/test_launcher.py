@@ -13,6 +13,7 @@ import sys
 from pathlib import Path
 
 import pytest
+from PyQt6.QtCore import QTranslator
 
 from puddlestuff import constants, loadshortcuts, version_string
 from puddlestuff.puddleobjects import PuddleConfig
@@ -744,3 +745,44 @@ def test_start_without_fpcalc_lists_acoustid_and_says_nothing(tmp_path, no_fpcal
     assert not shown['messages_open']
     assert 'Traceback' not in result.stderr
     assert 'fpcalc' not in session_log()
+
+
+# Language: <Autodetect>, the language picked in Preferences, --langfile.
+
+TRANSLATIONS = ROOT / 'puddlestuff' / 'translations'
+
+
+def in_use(shown):
+    """The translation files the window uses, by name: puddletag's and the
+    ones of Qt's own buttons and dialogs, each once."""
+    return sorted({name for name in shown['translators'] if name})
+
+
+def language_line(shown):
+    """The start's Language line in Messages."""
+    [text] = [text for _, text in shown['messages'] if text.startswith('Language: ')]
+    return text
+
+
+def users_translation(name, shipped):
+    """A translation copied into the data folder as translate.txt says,
+    under this file name: a copy of the shipped file. Synthetic."""
+    folder = Path(constants.TRANSDIR)
+    folder.mkdir(parents=True, exist_ok=True)
+    (folder / name).write_bytes((TRANSLATIONS / shipped).read_bytes())
+
+
+@pytest.mark.xfail(strict=True, reason="the shipped translation replaces the user's copy of the same name")
+def test_translation_copied_to_the_data_folder_replaces_the_shipped_one(tmp_path):
+    # translate.txt: "To test your translation, generate a .qm file using
+    # File->Release in Qt Linguist. ... Copy the .qm to
+    # ~/.local/share/puddletag/translations ... Next time you start puddletag
+    # you'll have the option to switch to the language in Edit->Preferences."
+    # Synthetic: the shipped French file stands in for a translator's update
+    # of the German one.
+    users_translation('puddletag_de.qm', 'puddletag_fr.qm')
+    PuddleConfig().set('main', 'lang', 'de')
+    shown, _ = start(tmp_path, env=locale_env(LANG='de_DE.UTF-8'))
+    french = QTranslator()
+    assert french.load(str(TRANSLATIONS / 'puddletag_fr.qm'))
+    assert shown['file_menu'] == french.translate('Menus', '&File')
