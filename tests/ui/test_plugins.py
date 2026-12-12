@@ -351,7 +351,7 @@ def comma_in_description(clean_profile):
 
 
 def test_unreadable_info_is_logged_and_puddletag_starts(mainwin, user, qtbot, restart, new_process, caplog):
-    # plugins.txt: "**info** is a INI file", "Your plugin will not be
+    # plugins.txt: "**info** is an INI file", "Your plugin will not be
     # loaded unless all this information is present." and "A plugin that
     # can't be loaded is left out, and the reason is listed in **Messages**
     # (Help menu)." The info file is synthetic.
@@ -520,8 +520,8 @@ def angle_bracket_plugin(clean_profile):
     pytest.param(DOCS_INFO.replace('\n', '\r\n'), DOCS_SHOWN, id='windows-line-ends'),
 ])
 def test_plugins_page_shows_the_info_files_values(info, shown, info_plugin, mainwin, user, qtbot, caplog):
-    # plugins.txt: "**info** is a INI file containing the plugin
-    # information. Use the following structure and keep in mind that all
+    # plugins.txt: "**info** is an INI file, saved as UTF-8, containing the
+    # plugin information. Use the following structure and keep in mind that all
     # keys are case sensitive." and "**name**: The name of the plugin as
     # it'll be displayed to a puddletag user." (with author, version and
     # description described after it). The docs' own example, and
@@ -574,14 +574,10 @@ def test_info_file_puddletag_cannot_use_leaves_the_plugin_out(info, reason, info
 
 @pytest.mark.parametrize('spoil', [
     pytest.param(lambda info: os.chmod(info, 0), id='no-read-permission',
-                 marks=[pytest.mark.skipif(os.geteuid() == 0, reason='root reads any file'),
-                        pytest.mark.xfail(strict=True, reason="puddletag doesn't start when a plugin's info "
-                                                              "file can't be opened")]),
+                 marks=pytest.mark.skipif(os.geteuid() == 0, reason='root reads any file')),
     pytest.param(lambda info: info.write_bytes(info.read_bytes().replace(b'Synthetic Author',
                                                                          'Jörg Synthetic'.encode('latin-1'))),
-                 id='not-utf-8',
-                 marks=pytest.mark.xfail(strict=True, reason="puddletag doesn't start when a plugin's info "
-                                                             "file isn't UTF-8")),
+                 id='not-utf-8'),
 ])
 def test_info_file_puddletag_cannot_open_or_decode_is_logged_and_puddletag_starts(
         spoil, mainwin, user, qtbot, restart, new_process, caplog):

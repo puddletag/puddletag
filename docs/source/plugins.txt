@@ -16,7 +16,7 @@ puddletag plugins are stored in **~/.local/share/puddletag/plugins** (or **$XDG_
 
 Plugins will be imported using **modulename**, as such only valid in Python module names (no spaces, periods, unicode, etc.) are allowed.
 
-**info** is a INI file containing the plugin information. Use the following structure and keep in mind that all keys are case sensitive.
+**info** is an INI file, saved as UTF-8, containing the plugin information. Use the following structure and keep in mind that all keys are case sensitive.
 
 .. code-block:: ini
 

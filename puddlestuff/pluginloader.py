@@ -65,7 +65,7 @@ def get_plugins(plugindir):
             continue
         try:
             config_data = dict(ConfigObj(info_path))
-        except ConfigObjError as error:
+        except (ConfigObjError, OSError, UnicodeDecodeError) as error:
             logging.warning(QT_TRANSLATE_NOOP(
                 'Messages', "Plugin %s not loaded: its info file can't be read (%s)"), module, error)
             continue
