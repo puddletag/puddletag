@@ -13,12 +13,12 @@ from send2trash import send2trash
 
 from PyQt6.QtCore import QAbstractTableModel, QEvent, QItemSelection, QItemSelectionModel, \
     QMetaObject, QMimeData, QModelIndex, QPoint, QT_TRANSLATE_NOOP, QUrl, Qt, pyqtSignal, pyqtSlot, Q_ARG
-from PyQt6.QtGui import QColor, QFont, QDrag, QPalette, QStandardItemModel
+from PyQt6.QtGui import QFont, QDrag, QStandardItemModel
 from PyQt6.QtWidgets import QAbstractItemDelegate, QAbstractItemView, QApplication, QDialog, QGridLayout, QGroupBox, \
     QHBoxLayout, QHeaderView, QLabel, QLineEdit, QMenu, QMessageBox, QPushButton, QStyledItemDelegate, QTableView, \
     QVBoxLayout
 
-from . import audioinfo, messages
+from . import audioinfo, colours, messages
 from .audioinfo import (PATH, FILENAME, DIRPATH, FILETAGS, READONLY, INFOTAGS, DIRNAME,
                         EXTENSION, FILENAME_NO_EXT, CaselessDict, encode_fn, decode_fn, get_filename_tags)
 from .puddleobjects import (partial, natural_sort_key, gettag,
@@ -468,12 +468,13 @@ class TagModel(QAbstractTableModel):
         self._filterPattern = None
         self._previewMode = False
         self._prevhighlight = []
-        self.permaColor = QColor(Qt.GlobalColor.green)
+        self._permaColor = None
         self._colored = []
         audioinfo.Tag = _Tag(self)
         audioinfo.model_tag = partial(model_tag, self)
         self.showToolTip = True
         status['previewmode'] = False
+        self._palette = QApplication.palette()
         self._previewBackground = None
         self._selectionBackground = None
         self._undo = defaultdict(lambda: {})
@@ -522,17 +523,51 @@ class TagModel(QAbstractTableModel):
         return {idx: field for idx, (title, field) in enumerate(self.headerdata)}
 
     @property
+    def palette(self):
+        """The palette the colours the user hasn't picked come from."""
+        return self._palette
+
+    @palette.setter
+    def palette(self, val):
+        self._palette = val
+        if self.taginfo:
+            self.dataChanged.emit(self.index(0, 0), self.index(len(self.taginfo) - 1, self.columnCount() - 1))
+
+    @property
+    def permaColor(self):
+        """The colour of the rows the highlight signal names."""
+        return self._permaColor or colours.derived('highlight', self._palette)
+
+    @permaColor.setter
+    def permaColor(self, val):
+        """val is a QColor, or None to follow the theme."""
+        self._permaColor = val
+
+    @property
     def previewBackground(self):
-        return self._previewBackground
+        """The colour of the rows with previews."""
+        return self._previewBackground or colours.derived('preview', self._palette)
 
     @previewBackground.setter
     def previewBackground(self, val):
+        """val is a QColor, or None to follow the theme."""
         self._previewBackground = val
         rows = [i for i, z in enumerate(self.taginfo) if z.preview]
         if rows:
             top = self.index(min(rows), 0)
             bottom = self.index(max(rows), self.columnCount() - 1)
             self.dataChanged.emit(top, bottom)
+
+    def _rowColour(self, audio):
+        """The colour a file's row is painted in, or None. A row's color
+        names its kind, so a change of palette reaches it."""
+        if audio.color == 'highlight':
+            return self.permaColor
+        if audio.color:
+            return self.selectionBackground
+        if self.previewMode and audio.preview:
+            return self.previewBackground
+        return None
 
     @property
     def previewMode(self):
@@ -563,10 +598,12 @@ class TagModel(QAbstractTableModel):
 
     @property
     def selectionBackground(self):
-        return self._selectionBackground
+        """The colour of the rest of a row with a selected cell."""
+        return self._selectionBackground or colours.derived('selection', self._palette)
 
     @selectionBackground.setter
     def selectionBackground(self, val):
+        """val is a QColor, or None to follow the theme."""
         self._selectionBackground = val
         rows = [i for i, z in enumerate(self.taginfo) if z.color]
         if rows:
@@ -693,11 +730,11 @@ class TagModel(QAbstractTableModel):
                 return tooltip
             return val
         elif role == Qt.ItemDataRole.BackgroundRole:
-            audio = self.taginfo[row]
-            if audio.color:
-                return audio.color
-            elif self.previewMode and audio.preview:
-                return self.previewBackground
+            return self._rowColour(self.taginfo[row])
+        elif role == Qt.ItemDataRole.ForegroundRole:
+            background = self._rowColour(self.taginfo[row])
+            if background is not None:
+                return colours.readable_text(background, self._palette)
         elif role == Qt.ItemDataRole.FontRole:
 
             field = self.headerdata[index.column()][1]
@@ -748,7 +785,6 @@ class TagModel(QAbstractTableModel):
 
     def highlight(self, rows):
         rows = rows[::]
-        hcolor = self.selectionBackground
         nolight = set(self._prevhighlight).difference(rows)
         self._prevhighlight = rows[::]
         rows.extend(nolight)
@@ -758,11 +794,11 @@ class TagModel(QAbstractTableModel):
             if row < len(taginfo):
                 if row in nolight:
                     if taginfo[row] in self._colored:
-                        taginfo[row].color = self.permaColor
+                        taginfo[row].color = 'highlight'
                     else:
                         taginfo[row].color = None
                 else:
-                    taginfo[row].color = hcolor
+                    taginfo[row].color = 'selection'
 
         [set_color(row) for row in rows]
         if rows:
@@ -861,7 +897,7 @@ class TagModel(QAbstractTableModel):
         for f in self._colored:
             f.color = None
         for tag in tags:
-            tag.color = self.permaColor
+            tag.color = 'highlight'
         index = self.taginfo.index
 
         def row_index(tag):
@@ -1991,14 +2027,10 @@ class TagTable(QTableView):
             self.verticalHeader().setDefaultSectionSize(rowsize)
 
         cparser = PuddleConfig()
-        preview_color = cparser.get('table', 'preview_color', [192, 255, 192], True)
-        default = QPalette().color(QPalette.ColorRole.Mid).getRgb()[:-1]
-        selection_color = cparser.get('table', 'selected_color', default, True)
-
         model = self.model()
-
-        model.previewBackground = QColor.fromRgb(*preview_color)
-        model.selectionBackground = QColor.fromRgb(*selection_color)
+        model.palette = self.palette()
+        model.previewBackground = colours.saved(cparser, 'table', 'preview_color')
+        model.selectionBackground = colours.saved(cparser, 'table', 'selected_color')
 
         sort_fields = cparser.get('table', 'sort_fields', [])
         reverse = cparser.get('table', 'sort_reverse', False, True)
@@ -2171,8 +2203,14 @@ class TagTable(QTableView):
         self.selectionModel().select(selection, QItemSelectionModel.SelectionFlag.Select)
         self.setCurrentIndex(topLeft)
 
+    def changeEvent(self, event):
+        QTableView.changeEvent(self, event)
+        if event.type() == QEvent.Type.PaletteChange and self.model() is not None:
+            self.model().palette = self.palette()
+
     def setModel(self, model):
         QTableView.setModel(self, model)
+        model.palette = self.palette()
         self.updateRow = model.setRowData
         model.modelReset.connect(self.selectionChanged)
         model.setDataError.connect(self.writeError)

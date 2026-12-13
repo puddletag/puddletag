@@ -26,7 +26,7 @@ from PyQt6 import sip
 from PyQt6.QtCore import QBuffer, QByteArray, QCollator, QDeadlineTimer, QDir, QEvent, QEventLoop, QKeyCombination, QLocale, \
     QLockFile, QMimeData, QObject, QRectF, QSettings, QSize, QThread, QTimer, Qt, pyqtSignal
 from PyQt6.QtCore import QFile, QIODevice, QT_TRANSLATE_NOOP
-from PyQt6.QtGui import QAction, QIcon, QBrush, QPixmap, QImage, \
+from PyQt6.QtGui import QAction, QIcon, QPalette, QPixmap, QImage, \
     QKeySequence
 from PyQt6.QtSvg import QSvgRenderer
 from PyQt6.QtSvgWidgets import QGraphicsSvgItem
@@ -1718,10 +1718,10 @@ class ArtworkLabel(QGraphicsView):
     def __init__(self, *args, **kwargs):
         super(ArtworkLabel, self).__init__(*args, **kwargs)
 
-        pal = self.palette()
-        pal.setBrush(self.backgroundRole(), QBrush(pal.window()))
+        # Roles, not a copy of the palette, so a change of theme shows.
+        self.setBackgroundRole(QPalette.ColorRole.Window)
+        self.viewport().setBackgroundRole(QPalette.ColorRole.Window)
         self.setAutoFillBackground(True)
-        self.setPalette(pal)
 
         self._svg = QGraphicsSvgItem()
         self._pixmap = QGraphicsPixmapItem()

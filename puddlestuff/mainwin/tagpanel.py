@@ -8,6 +8,7 @@ from PyQt6.QtWidgets import QApplication, QComboBox, QCompleter, QGroupBox, QHBo
     QLabel, QLineEdit, QTableWidget, QTableWidgetItem, QVBoxLayout, QWidget
 
 from ..audioinfo import INFOTAGS
+from ..colours import derived, readable_text
 from ..puddleobjects import ListButtons, PuddleConfig
 
 pyqtRemoveInputHook()
@@ -390,7 +391,6 @@ class PuddleTable(QTableWidget):
 
 
 TABLEWIDGETBG = QTableWidgetItem().background()
-RED = QBrush(Qt.GlobalColor.red)
 
 TITLE = translate("Defaults", 'Title')
 FIELD = translate("Defaults", 'Field')
@@ -478,9 +478,13 @@ class SettingsWin(QWidget):
             try:
                 int(table.text(row, column))
                 table.item(row, column).setBackground(TABLEWIDGETBG)
+                table.item(row, column).setForeground(QBrush())
             except ValueError:
                 i = table.item(row, column)
-                i.setBackground(RED)
+                red = derived('error', table.palette())
+                i.setBackground(QBrush(red))
+                text = readable_text(red, table.palette())
+                i.setForeground(QBrush() if text is None else QBrush(text))
 
     def _enableButtons(self):
         table = self._table

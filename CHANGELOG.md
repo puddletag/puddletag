@@ -13,11 +13,19 @@ announces each new release.
 
 ## [Unreleased]
 
+### Added
+
+- Edit → Preferences → Colours has a **Default** button, which puts a
+  colour you picked back to the theme's.
+
 ### Changed
 
 - puddletag now runs on Qt 6 instead of Qt 5: it needs PyQt6
   (`python3-pyqt6` and `python3-pyqt6.qtsvg` on Debian and Ubuntu)
   where it needed PyQt5.
+- The rest of a row with a selected cell is shaded in a light tint of
+  the theme's selection colour instead of grey, so every selected file
+  shows in the selection's colour, its selected cells in full.
 
 ### Removed
 
@@ -91,6 +99,17 @@ announces each new release.
   own buttons and dialogs, such as the file dialog's, follow the
   language puddletag is shown in instead of the system's. The Afrikaans
   translation is now called `af`; a saved `afr` choice carries over.
+- In a dark desktop theme, the colours puddletag paints itself can now
+  be read: the File-View's rows with previews, the rest of a selected
+  row and the rows Dupe highlight marks, Extended Tags' added, edited
+  and removed fields, and the Artwork window's **<keep>** and
+  **<blank>** pictures. They come from the theme and change with it
+  when the desktop switches between light and dark; a light theme looks
+  as before. A colour you picked in Edit → Preferences → Colours still
+  wins, with its text in black or white, whichever reads. Pressing OK
+  in Preferences used to save every colour, even the ones you never
+  picked: those now follow the theme too, and OK saves only the colours
+  you pick.
 
 ## [3.0.0b1] - 2026-12-04
 

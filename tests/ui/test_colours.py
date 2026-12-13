@@ -226,7 +226,6 @@ def switch_to_dark(qtbot, mainwin):
 
 
 @pytest.mark.usefixtures('dark')
-@pytest.mark.xfail(strict=True, reason="rows with previews keep a pale green fixed in the code, under the theme's light text")
 def test_preview_row_reads_in_a_dark_theme(mainwin, qtbot, user, make_audio, tmp_path):
     # preferences.txt, Colours: "Until you pick one, each comes from your
     # desktop's theme, light or dark, with its text kept readable, and
@@ -248,7 +247,6 @@ def test_preview_row_reads_in_a_dark_theme(mainwin, qtbot, user, make_audio, tmp
     assert in_file(paths[0])['title'] == ['T1']
 
 
-@pytest.mark.xfail(strict=True, reason="rows with previews keep a pale green fixed in the code, under the theme's light text")
 def test_preview_row_follows_a_switch_to_dark(mainwin, qtbot, user, make_audio, tmp_path, palette_restored):
     # Docs silent on a switch while running; the maintainer's call: the
     # File-View follows the desktop's switch at once.
@@ -279,7 +277,6 @@ def test_rest_of_a_selected_row_reads_in_a_dark_theme(mainwin, qtbot, user, make
     assert rgb(background) != rgb(mainwin._table.palette().color(Role.Base))
 
 
-@pytest.mark.xfail(strict=True, reason="the rest of a selected row keeps the grey read at start-up, under the dark theme's light text")
 def test_rest_of_a_selected_row_follows_a_switch_to_dark(mainwin, qtbot, user, make_audio, tmp_path, palette_restored):
     # Docs silent on a switch while running; the maintainer's call: the
     # File-View follows the desktop's switch at once.
@@ -295,7 +292,6 @@ def test_rest_of_a_selected_row_follows_a_switch_to_dark(mainwin, qtbot, user, m
 
 
 @pytest.mark.usefixtures('dark', 'dupe_highlight')
-@pytest.mark.xfail(strict=True, reason="Dupe highlight paints pure green under the theme's light text")
 def test_dupe_highlight_reads_in_a_dark_theme(mainwin, qtbot, user, dialogs, make_audio, tmp_path):
     # plugins.txt: "**Plugins->Dupe highlight** asks for a field and colours
     # every selected file that has the same value for it as another selected
@@ -344,7 +340,6 @@ def test_dupe_highlight_keeps_its_green_in_a_light_theme(mainwin, qtbot, user, d
 
 
 @pytest.mark.usefixtures('dark', 'picked_pink')
-@pytest.mark.xfail(strict=True, reason="a picked colour keeps the theme's light text")
 def test_picked_preview_colour_keeps_readable_text_in_a_dark_theme(mainwin, qtbot, user, make_audio, tmp_path):
     # preferences.txt, Colours: a colour picked there is the user's choice,
     # which wins. Docs silent on its text; the maintainer's call: where the
@@ -358,7 +353,6 @@ def test_picked_preview_colour_keeps_readable_text_in_a_dark_theme(mainwin, qtbo
 
 
 @pytest.mark.usefixtures('dark', 'old_defaults')
-@pytest.mark.xfail(strict=True, reason="defaults an earlier OK saved are taken as picked colours")
 def test_colours_an_earlier_ok_saved_follow_a_dark_theme(mainwin, qtbot, user, make_audio, tmp_path):
     # Docs silent; the maintainer's call: the values an earlier OK in
     # Preferences saved with no colour picked count as not saved, so they
@@ -374,7 +368,6 @@ def test_colours_an_earlier_ok_saved_follow_a_dark_theme(mainwin, qtbot, user, m
     assert contrast(background, text) >= READABLE
 
 
-@pytest.mark.xfail(strict=True, reason="the rest of a selected row is grey, not a shade of the selection")
 def test_rest_of_a_selected_row_takes_the_selection_hue(mainwin, qtbot, user, make_audio, tmp_path):
     # Docs silent; the maintainer's call: the rest of a row with a selected
     # cell is 25% of the selection colour blended into the theme's
@@ -392,7 +385,6 @@ def test_rest_of_a_selected_row_takes_the_selection_hue(mainwin, qtbot, user, ma
 
 
 @pytest.mark.usefixtures('dark')
-@pytest.mark.xfail(strict=True, reason="the rest of a selected row is grey, not a shade of the selection")
 def test_rest_of_a_selected_row_takes_the_selection_hue_in_a_dark_theme(mainwin, qtbot, user, make_audio, tmp_path):
     # Docs silent; the maintainer's call: as in a light theme, a darker
     # shade of the selection colour, nearer the dark background.
@@ -433,7 +425,6 @@ def placeholder(name, user, mainwin, qtbot, make_audio, tmp_path):
     return pic
 
 
-@pytest.mark.xfail(strict=True, reason='the <keep> and <blank> pictures are black with white text, whatever the theme')
 @pytest.mark.parametrize('name', sorted(PLACEHOLDERS))
 def test_placeholder_takes_the_theme_colours(name, user, mainwin, qtbot, make_audio, tmp_path):
     # tut3.txt: "If the picture should **<blank>** artwork will be removed
@@ -447,7 +438,6 @@ def test_placeholder_takes_the_theme_colours(name, user, mainwin, qtbot, make_au
     assert (rgb(box), rgb(text)) == (rgb(palette.color(Role.Base)), rgb(palette.color(Role.Text)))
 
 
-@pytest.mark.xfail(strict=True, reason='the <keep> and <blank> pictures are black with white text, whatever the theme')
 @pytest.mark.usefixtures('dark')
 @pytest.mark.parametrize('name', sorted(PLACEHOLDERS))
 def test_placeholder_takes_the_theme_colours_in_a_dark_theme(name, user, mainwin, qtbot, make_audio, tmp_path):
@@ -462,7 +452,6 @@ def test_placeholder_takes_the_theme_colours_in_a_dark_theme(name, user, mainwin
     assert (rgb(box), rgb(text)) == (rgb(palette.color(Role.Base)), rgb(palette.color(Role.Text)))
 
 
-@pytest.mark.xfail(strict=True, reason='the pictures are drawn once, and the window around them keeps the colour it started with')
 def test_placeholder_follows_a_switch_to_dark(palette_restored, user, mainwin, qtbot, make_audio, tmp_path):
     # tut3.txt: "If the picture should **<blank>** artwork will be removed
     # upon saving." Docs silent on a theme switch; the maintainer's call:
@@ -496,7 +485,6 @@ def reads(page, row):
 
 
 @pytest.mark.usefixtures('dark')
-@pytest.mark.xfail(strict=True, reason="the page shows the light defaults under the theme's light text")
 def test_colours_page_reads_in_a_dark_theme(user):
     # preferences.txt: "Until you pick one, each comes from your desktop's
     # theme, light or dark, with its text kept readable"
@@ -507,7 +495,6 @@ def test_colours_page_reads_in_a_dark_theme(user):
     user.close_preferences(window, 'Cancel')
 
 
-@pytest.mark.xfail(strict=True, reason='OK saves every colour, picked or not')
 def test_ok_saves_no_colour_nobody_picked(user):
     # preferences.txt: "Only the colours you pick are saved."
     window = user.open_preferences()
@@ -517,7 +504,6 @@ def test_ok_saves_no_colour_nobody_picked(user):
             saved('extendedtags', 'remove')] == [None] * 5
 
 
-@pytest.mark.xfail(strict=True, reason='OK saves every colour, picked or not')
 def test_ok_saves_only_the_picked_colour(user, qtbot):
     # preferences.txt: "Only the colours you pick are saved."
     window, page = colours_page(user)
@@ -529,7 +515,6 @@ def test_ok_saves_only_the_picked_colour(user, qtbot):
 
 
 @pytest.mark.usefixtures('dark', 'picked_pink')
-@pytest.mark.xfail(strict=True, reason="a picked colour keeps the theme's light text")
 def test_picked_colour_keeps_readable_text_on_the_page(user):
     # preferences.txt: "A colour you pick stays whatever the theme, and the
     # text on it is shown in black or white, whichever reads better."
@@ -541,7 +526,6 @@ def test_picked_colour_keeps_readable_text_on_the_page(user):
 
 
 @pytest.mark.usefixtures('picked_pink')
-@pytest.mark.xfail(strict=True, reason="the page has no way back to the theme's colour")
 def test_default_gives_back_the_theme_colour(user):
     # preferences.txt: "select a row and click Default to go back to the
     # theme's."
@@ -556,7 +540,6 @@ def test_default_gives_back_the_theme_colour(user):
 
 
 @pytest.mark.usefixtures('dark', 'old_defaults')
-@pytest.mark.xfail(strict=True, reason='defaults an earlier OK saved show as picked colours')
 def test_colours_an_earlier_ok_saved_follow_the_theme_on_the_page(user):
     # preferences.txt: "Only the colours you pick are saved." Synthetic
     # profile: the values an OK on a fresh profile writes.
@@ -596,8 +579,6 @@ def open_with_status(user, qtbot, mainwin, make_audio, tmp_path, action):
 
 @pytest.mark.usefixtures('dark')
 @pytest.mark.parametrize('action', sorted(STATUS))
-@pytest.mark.xfail(strict=True, reason="Extended Tags paints yellow, green and red fixed in the code, "
-                                       "under the theme's light text")
 def test_extended_tags_field_reads_in_a_dark_theme(action, mainwin, user, make_audio, tmp_path, qtbot):
     # menus.txt: "Open's the Extended Tags Dialog. With it you can edit/see
     # all the supported fields in a file."; "any values you change that
@@ -619,8 +600,6 @@ def test_extended_tags_field_reads_in_a_dark_theme(action, mainwin, user, make_a
 
 
 @pytest.mark.usefixtures('dark')
-@pytest.mark.xfail(strict=True, reason="Extended Tags paints yellow, green and red fixed in the code, "
-                                       "under the theme's light text")
 def test_extended_tags_list_cell_reads_in_a_dark_theme(mainwin, user, make_audio, tmp_path, qtbot):
     # menus.txt: "any values you change that differ from the original will
     # be shown as emboldened text in the File-View and Extended Tags
@@ -645,7 +624,6 @@ def test_extended_tags_list_cell_reads_in_a_dark_theme(mainwin, user, make_audio
 
 
 @pytest.mark.usefixtures('dark')
-@pytest.mark.xfail(strict=True, reason="the refused Row cell is pure red under the theme's light text")
 def test_refused_row_cell_reads_in_a_dark_theme(mainwin, user, qtbot):
     # preferences.txt: "Row refers to the row number in which to show the
     # field."; "If the values on a page can't be saved (for instance a row
@@ -677,7 +655,6 @@ def test_refused_row_cell_keeps_its_red_in_a_light_theme(mainwin, user, qtbot):
 
 
 @pytest.mark.usefixtures('dark', 'picked_pink')
-@pytest.mark.xfail(strict=True, reason="a picked colour keeps the theme's light text")
 def test_picked_field_colour_keeps_readable_text_in_a_dark_theme(mainwin, user, make_audio, tmp_path, qtbot):
     # preferences.txt, Colours: "A colour you pick stays whatever the theme,
     # and the text on it is shown in black or white, whichever reads

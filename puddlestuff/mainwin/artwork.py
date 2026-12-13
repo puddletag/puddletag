@@ -1,9 +1,8 @@
 # -*- coding: utf-8 -*-
-import tempfile
 from copy import deepcopy
 
-from PyQt6.QtCore import QRect, Qt
-from PyQt6.QtGui import QFont, QFontMetrics, QPainter, QBrush
+from PyQt6.QtCore import QBuffer, QEvent, QIODevice, QRect, Qt
+from PyQt6.QtGui import QFont, QFontMetrics, QPainter, QBrush, QPalette
 from PyQt6.QtSvg import QSvgGenerator
 from PyQt6.QtWidgets import QHBoxLayout, QVBoxLayout, QWidget
 
@@ -29,13 +28,14 @@ def get_font(rect, *text):
     return font
 
 
-def create_svg(text, font, rect=None):
+def create_svg(text, font, box, ink, rect=None):
     if not rect:
         rect = QRect(0, 0, 200, 200)
-    f = tempfile.NamedTemporaryFile()
+    buffer = QBuffer()
+    buffer.open(QIODevice.OpenModeFlag.WriteOnly)
 
     generator = QSvgGenerator()
-    generator.setFileName(f.name)
+    generator.setOutputDevice(buffer)
     generator.setSize(rect.size())
     generator.setViewBox(rect)
     generator.setTitle("puddletag image")
@@ -43,16 +43,14 @@ def create_svg(text, font, rect=None):
 
     painter = QPainter()
     painter.begin(generator)
-    painter.fillRect(rect, Qt.GlobalColor.black)
+    painter.fillRect(rect, box)
     painter.setFont(font)
-    painter.setPen(Qt.GlobalColor.white)
-    painter.setBrush(QBrush(Qt.GlobalColor.white))
+    painter.setPen(ink)
+    painter.setBrush(QBrush(ink))
     painter.drawText(rect, Qt.AlignmentFlag.AlignCenter, text)
     painter.end()
 
-    svg = open(f.name).read()
-    f.close()
-    return svg
+    return bytes(buffer.data()).decode()
 
 
 class ArtworkWidget(QWidget):
@@ -117,10 +115,25 @@ class ArtworkWidget(QWidget):
     def _readOnlyPics(self):
         if not self._readOnly:
             font = get_font(QRect(0, 0, 200, 200), KEEP, BLANK)
-            data = (create_svg(KEEP, font), create_svg(BLANK, font))
+            palette = self.palette()
+            box = palette.color(QPalette.ColorRole.Base)
+            ink = palette.color(QPalette.ColorRole.Text)
+            data = (create_svg(KEEP, font, box, ink), create_svg(BLANK, font, box, ink))
             self._readOnly = tuple([svg_to_pic(datum, desc) for datum, desc
                                     in zip(data, (KEEP, BLANK))])
         return self._readOnly
+
+    def changeEvent(self, event):
+        QWidget.changeEvent(self, event)
+        if event.type() != QEvent.Type.PaletteChange or self._readOnly is None:
+            return
+        self._readOnly = None
+        pic = self.picwidget
+        if len(pic.images) < 2 or pic.images[0]['description'] != KEEP:
+            return
+        # Keep currentImage: a refill would lose a pending <blank>.
+        pic.images[0:2] = self._readOnlyPics()
+        pic.currentImage = pic.currentImage
 
     def images(self):
         images = None

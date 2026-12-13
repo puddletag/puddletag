@@ -2,12 +2,12 @@ import os
 
 from PyQt6.QtCore import QAbstractListModel, QItemSelection, QItemSelectionModel, QModelIndex, QT_TRANSLATE_NOOP, Qt, \
     pyqtSignal
-from PyQt6.QtGui import QBrush, QColor, QPalette
+from PyQt6.QtGui import QBrush
 from PyQt6.QtWidgets import QAbstractItemView, QCheckBox, QColorDialog, QComboBox, QDialog, QFrame, \
     QGridLayout, QGroupBox, QHBoxLayout, QLabel, QLineEdit, QListView, QPushButton, QRadioButton, \
     QStackedWidget, QTableWidget, QTableWidgetItem, QVBoxLayout, QWidget
 
-from . import genres, confirmations, audioinfo
+from . import audioinfo, colours, confirmations, genres
 from .constants import TRANSDIR
 from .helperwin import RefusalLabel
 from .pluginloader import PluginConfig
@@ -512,29 +512,27 @@ class StatusWidgetItem(QTableWidgetItem):
 
 class ColorEdit(QWidget):
 
+    # (section, key, kind) of each row, top to bottom
+    ROWS = (
+        ('table', 'selected_color', 'selection'),
+        ('table', 'preview_color', 'preview'),
+        ('extendedtags', 'add', 'added'),
+        ('extendedtags', 'edit', 'edited'),
+        ('extendedtags', 'remove', 'removed'),
+    )
+
     def __init__(self, parent=None):
         QWidget.__init__(self, parent)
         cparser = PuddleConfig()
-        get_color = lambda key, default: QColor.fromRgb(
-            *cparser.get('extendedtags', key, default, True))
-        add = get_color('add', [255, 255, 0])
-        edit = get_color('edit', [0, 255, 0])
-        remove = get_color('remove', [255, 0, 0])
-
-        get_color = lambda key, default: QColor.fromRgb(
-            *cparser.get('table', key, default, True))
-
-        preview = get_color('preview_color', [192, 255, 192])
-        selection_default = QPalette().color(QPalette.ColorRole.Mid).getRgb()[:-1]
-
-        selection = get_color('selected_color', selection_default)
-
-        colors = (add, edit, remove, preview, selection)
+        self._picked = {}  # row -> the colour picked in this window
+        self._reset = set()  # rows put back to the theme's colour
+        self.listbox = QTableWidget(0, 1, self)
+        colors = [colours.saved(cparser, section, key) or colours.derived(kind, self.listbox.palette())
+                  for section, key, kind in self.ROWS]
 
         text = translate("Colour Settings", '<p>Below are the backgrounds used for various controls in puddletag. <br /> Double click the desired action to change its colour.</p>')
         label = QLabel(text)
 
-        self.listbox = QTableWidget(0, 1, self)
         self.listbox.setEditTriggers(QAbstractItemView.EditTrigger.NoEditTriggers)
         header = self.listbox.horizontalHeader()
         self.listbox.setSortingEnabled(False)
@@ -544,20 +542,36 @@ class ColorEdit(QWidget):
         self.listbox.setRowCount(len(colors))
 
         titles = [
-            (translate("Colour Settings", 'Row selected in file-view.'), selection),
-            (translate("Colour Settings", 'Row colour for files with previews.'), preview),
-            (translate("Colour Settings", 'Field added in Extended Tags.'), add),
-            (translate("Colour Settings", 'Field edited in Extended Tags.'), edit),
-            (translate("Colour Settings", 'Field removed in Extended Tags.'), remove), ]
+            translate("Colour Settings", 'Row selected in file-view.'),
+            translate("Colour Settings", 'Row colour for files with previews.'),
+            translate("Colour Settings", 'Field added in Extended Tags.'),
+            translate("Colour Settings", 'Field edited in Extended Tags.'),
+            translate("Colour Settings", 'Field removed in Extended Tags.'), ]
 
-        for i, z in enumerate(titles):
-            self.listbox.setItem(i, 0, StatusWidgetItem(*z))
+        for i, (title, color) in enumerate(zip(titles, colors)):
+            self.listbox.setItem(i, 0, StatusWidgetItem(title, color))
+            self._paint(i, color)
+
+        self.default = QPushButton(translate("Colour Settings", '&Default'))
+        self.default.setEnabled(False)
+        self.default.clicked.connect(self.setDefault)
+        self.listbox.itemSelectionChanged.connect(
+            lambda: self.default.setEnabled(self.listbox.currentRow() >= 0 and bool(self.listbox.selectedItems())))
 
         vbox = QVBoxLayout()
         vbox.addWidget(label)
         vbox.addWidget(self.listbox)
+        vbox.addWidget(self.default)
         self.setLayout(vbox)
         self.listbox.cellDoubleClicked.connect(self.edit)
+
+    def _paint(self, row, color):
+        """The row on its colour, with the text in black or white where the
+        theme's text doesn't read on it."""
+        item = self.listbox.item(row, 0)
+        item.setBackground(QBrush(color))
+        text = colours.readable_text(color, self.listbox.palette())
+        item.setForeground(QBrush() if text is None else QBrush(text))
 
     def edit(self, row, column):
         self._status = (row, self.listbox.item(row, column).background())
@@ -565,31 +579,41 @@ class ColorEdit(QWidget):
         win.setCurrentColor(self.listbox.item(row, column).background().color())
         win.currentColorChanged.connect(
             self.intermediateColor)
+        win.accepted.connect(lambda: self._pick(row, win.currentColor()))
         win.rejected.connect(self.setColor)
         win.open()
 
+    def _pick(self, row, color):
+        self._picked[row] = color
+        self._reset.discard(row)
+
     def setColor(self):
         row = self._status[0]
-        self.listbox.item(row, 0).setBackground(self._status[1])
+        self._paint(row, self._status[1].color())
 
     def intermediateColor(self, color):
         row = self._status[0]
         if color.isValid():
-            self.listbox.item(row, 0).setBackground(QBrush(color))
+            self._paint(row, color)
+
+    def setDefault(self):
+        for row in {i.row() for i in self.listbox.selectedItems()}:
+            self._paint(row, colours.derived(self.ROWS[row][2], self.listbox.palette()))
+            self._picked.pop(row, None)
+            self._reset.add(row)
 
     def applySettings(self, control=None):
         cparser = PuddleConfig()
-        x = lambda c: c.getRgb()[:-1]
-        colors = [x(self.listbox.item(z, 0).background().color())
-                  for z in range(self.listbox.rowCount())]
-        cparser.set('table', 'selected_color', colors[0])
-        cparser.set('table', 'preview_color', colors[1])
-        cparser.set('extendedtags', 'add', colors[2])
-        cparser.set('extendedtags', 'edit', colors[3])
-        cparser.set('extendedtags', 'remove', colors[4])
+        for row, (section, key, kind) in enumerate(self.ROWS):
+            if row in self._picked:
+                cparser.set(section, key, self._picked[row].getRgb()[:-1])
+            elif row in self._reset or colours.saved(cparser, section, key) is None:
+                cparser.data[section].pop(key, None)
+        cparser.save()
 
-        control.model().selectionBackground = QColor.fromRgb(*colors[0])
-        control.model().previewBackground = QColor.fromRgb(*colors[1])
+        model = control.model()
+        model.selectionBackground = colours.saved(cparser, 'table', 'selected_color')
+        model.previewBackground = colours.saved(cparser, 'table', 'preview_color')
 
 
 SETTINGSWIN = 'settingsdialog'

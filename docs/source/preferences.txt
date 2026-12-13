@@ -111,7 +111,15 @@ The default filename pattern to use when saving playlists.
 Colours
 -------
 
-Defines the background colours to used in various puddletag dialogs. Use it when needed (you'll need to if you're using a dark theme).
+The background colours puddletag paints itself: in the File-View, the
+rows of files with previews and the rest of a row that has a selected
+cell; in Extended Tags, the fields added, edited and removed. Until you
+pick one, each comes from your desktop's theme, light or dark, with its
+text kept readable, and changes when the theme does. Double-click a
+row to pick a colour; select a row and click **Default** to go back to
+the theme's. Only the colours you pick are saved. A colour you pick
+stays whatever the theme, and the text on it is shown in black or
+white, whichever reads better.
 
 
 Genres

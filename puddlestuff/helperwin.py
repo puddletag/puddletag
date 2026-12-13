@@ -6,13 +6,15 @@ import os
 from copy import deepcopy
 
 from PyQt6.QtCore import QItemSelectionModel, QT_TRANSLATE_NOOP, Qt, pyqtSignal
-from PyQt6.QtGui import QPalette, QBrush, QColor
+from PyQt6.QtGui import QPalette, QBrush
 from PyQt6.QtWidgets import QAbstractItemView, QApplication, QCheckBox, QComboBox, QCompleter, \
     QDialog, QFileDialog, QFrame, QGridLayout, QHBoxLayout, QHeaderView, QLabel, QLineEdit, QMessageBox, \
     QPlainTextEdit, QPushButton, QSpinBox, QTableWidget, QTableWidgetItem, QTextEdit, QToolButton, QVBoxLayout
 
 from . import findfunc, steps
 from .audioinfo import commontags, FILETAGS, PATH
+from .colours import derived, readable_text
+from .colours import saved as colours_saved
 from .constants import HOMEDIR, KEEP
 from .puddleobjects import (
     get_icon, gettaglist, partial,
@@ -514,6 +516,14 @@ class StatusWidgetItem(QTableWidgetItem):
         self._original = (text, preview, status)
         self.linked = []
 
+    def setBackground(self, brush):
+        QTableWidgetItem.setBackground(self, brush)
+        text = None
+        if brush.style() != Qt.BrushStyle.NoBrush:
+            table = self.tableWidget()
+            text = readable_text(brush.color(), (table or QApplication).palette())
+        self.setForeground(QBrush() if text is None else QBrush(text))
+
     @property
     def preview(self):
         font = self.font()
@@ -601,11 +611,16 @@ class StatusWidgetCombo(QComboBox):
             self._status = None
 
     def setBackground(self, brush=None):
+        text = None
         if brush is None:
             color = QLineEdit().palette().color(QPalette.ColorRole.Base).name()
         else:
             color = brush.color().name()
-        self.setStyleSheet("QComboBox { background-color: %s; }" % color)
+            text = readable_text(brush.color(), self.palette())
+        sheet = "background-color: %s;" % color
+        if text is not None:
+            sheet += " color: %s;" % text.name()
+        self.setStyleSheet("QComboBox { %s }" % sheet)
 
     def reset(self):
         self.clear()
@@ -643,13 +658,8 @@ class ExTags(QDialog):
         self.previewMode = preview_mode
         self._keep_renames = []
 
-        add = QColor.fromRgb(255, 255, 0)
-        edit = QColor.fromRgb(0, 255, 0)
-        remove = QColor.fromRgb(255, 0, 0)
-        self._colors = {ADD: QBrush(add),
-                        EDIT: QBrush(edit), REMOVE: QBrush(remove)}
-
         self.table = QTableWidget(0, 2, self)
+        self._colors = self._statusColors()
         self.table.setVerticalHeader(VerticalHeader())
         self.table.verticalHeader().setVisible(False)
         self.table.setSortingEnabled(True)
@@ -873,16 +883,20 @@ class ExTags(QDialog):
         if self.piclabel.images:
             self.coversdiffer = False
 
-    def loadSettings(self):
+    def _statusColors(self):
+        """The saved colours, or ones derived from the table's palette."""
         cparser = PuddleConfig()
-        self.get_fieldlist = gettaglist()
-        get = lambda k, v: cparser.get('extendedtags', k, v, True)
-        add = QColor.fromRgb(*get('add', [255, 255, 0]))
-        edit = QColor.fromRgb(*get('edit', [0, 255, 0]))
-        remove = QColor.fromRgb(*get('remove', [255, 0, 0]))
+        palette = self.table.palette()
+        colours = {}
+        for status, key, kind in ((ADD, 'add', 'added'), (EDIT, 'edit', 'edited'),
+                                  (REMOVE, 'remove', 'removed')):
+            colour = colours_saved(cparser, 'extendedtags', key) or derived(kind, palette)
+            colours[status] = QBrush(colour)
+        return colours
 
-        self._colors = {ADD: QBrush(add),
-                        EDIT: QBrush(edit), REMOVE: QBrush(remove)}
+    def loadSettings(self):
+        self.get_fieldlist = gettaglist()
+        self._colors = self._statusColors()
 
         for row in range(self.table.rowCount()):
             field_item = self.get_item(row, 0)

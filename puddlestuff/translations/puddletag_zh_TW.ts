@@ -60,32 +60,32 @@ Chinese (Traditional) by &lt;b&gt;SunRock-png&lt;/b&gt;
       <translation />
     </message>
     <message>
-      <location filename="../about.py" line="105" />
+      <location filename="../about.py" line="104" />
       <source>About puddletag</source>
       <translation />
     </message>
     <message>
-      <location filename="../about.py" line="113" />
+      <location filename="../about.py" line="112" />
       <source>&lt;h2&gt;puddletag {}&lt;/h2&gt;Changeset {}</source>
       <translation />
     </message>
     <message>
-      <location filename="../about.py" line="117" />
+      <location filename="../about.py" line="116" />
       <source>&lt;h2&gt;puddletag {}&lt;/h2&gt;</source>
       <translation />
     </message>
     <message>
-      <location filename="../about.py" line="123" />
+      <location filename="../about.py" line="122" />
       <source>&amp;About</source>
       <translation />
     </message>
     <message>
-      <location filename="../about.py" line="125" />
+      <location filename="../about.py" line="124" />
       <source>&amp;Thanks</source>
       <translation />
     </message>
     <message>
-      <location filename="../about.py" line="127" />
+      <location filename="../about.py" line="126" />
       <source>&amp;Libraries</source>
       <translation />
     </message>
@@ -239,12 +239,12 @@ Chinese (Traditional) by &lt;b&gt;SunRock-png&lt;/b&gt;
       <translation>編輯操作：{}</translation>
     </message>
     <message>
-      <location filename="../findfunc.py" line="935" />
+      <location filename="../findfunc.py" line="932" />
       <source>Unreadable step: {}</source>
       <translation type="unfinished" />
     </message>
     <message>
-      <location filename="../findfunc.py" line="936" />
+      <location filename="../findfunc.py" line="933" />
       <source>Unknown function: {}</source>
       <translation type="unfinished" />
     </message>
@@ -260,78 +260,78 @@ Chinese (Traditional) by &lt;b&gt;SunRock-png&lt;/b&gt;
   <context>
     <name>Artwork</name>
     <message>
-      <location filename="../puddleobjects.py" line="2233" />
-      <location filename="../puddleobjects.py" line="1858" />
+      <location filename="../puddleobjects.py" line="2224" />
+      <location filename="../puddleobjects.py" line="1849" />
       <source>Enter a description</source>
       <translation>輸入描述</translation>
     </message>
     <message>
-      <location filename="../puddleobjects.py" line="1861" />
+      <location filename="../puddleobjects.py" line="1852" />
       <source>&lt;p&gt;Enter a description for the current cover.&lt;/p&gt;&lt;p&gt;For ID3 tags the description has to be different for each cover as per the ID3 spec. If they don't differ then spaces are appended to the description when the tag is saved.&lt;/p&gt;</source>
       <translation>&lt;p&gt;輸入目前封面的描述。&lt;/p&gt;&lt;p&gt;依照 ID3 規格，ID3 標籤中每張封面的描述都必須不同。若描述相同，儲存標籤時會在描述後面附加空格。&lt;/p&gt;</translation>
     </message>
     <message>
-      <location filename="../puddleobjects.py" line="1871" />
+      <location filename="../puddleobjects.py" line="1862" />
       <source>&amp;Description</source>
       <translation>描述(&amp;D)</translation>
     </message>
     <message>
-      <location filename="../puddleobjects.py" line="1879" />
+      <location filename="../puddleobjects.py" line="1870" />
       <source>&amp;Type</source>
       <translation>類型(&amp;T)</translation>
     </message>
     <message>
-      <location filename="../puddleobjects.py" line="1891" />
+      <location filename="../puddleobjects.py" line="1882" />
       <source>&lt;p&gt;Select a cover type for the artwork.&lt;/p&gt;</source>
       <translation>&lt;p&gt;選取此圖片的封面類型。&lt;/p&gt;</translation>
     </message>
     <message>
-      <location filename="../puddleobjects.py" line="1985" />
+      <location filename="../puddleobjects.py" line="1976" />
       <source>&amp;Save cover to file</source>
       <translation>將封面儲存為檔案(&amp;S)</translation>
     </message>
     <message>
-      <location filename="../puddleobjects.py" line="1988" />
+      <location filename="../puddleobjects.py" line="1979" />
       <source>&amp;Add cover</source>
       <translation>新增封面(&amp;A)</translation>
     </message>
     <message>
-      <location filename="../puddleobjects.py" line="1991" />
+      <location filename="../puddleobjects.py" line="1982" />
       <source>C&amp;opy cover</source>
       <translation>複製封面(&amp;O)</translation>
     </message>
     <message>
-      <location filename="../puddleobjects.py" line="1994" />
+      <location filename="../puddleobjects.py" line="1985" />
       <source>&amp;Paste cover</source>
       <translation>貼上封面(&amp;P)</translation>
     </message>
     <message>
-      <location filename="../puddleobjects.py" line="1997" />
+      <location filename="../puddleobjects.py" line="1988" />
       <source>&amp;Remove cover</source>
       <translation>移除封面(&amp;R)</translation>
     </message>
     <message>
-      <location filename="../puddleobjects.py" line="2000" />
+      <location filename="../puddleobjects.py" line="1991" />
       <source>&amp;Change cover</source>
       <translation>更換封面(&amp;C)</translation>
     </message>
     <message>
-      <location filename="../puddleobjects.py" line="2067" />
+      <location filename="../puddleobjects.py" line="2058" />
       <source>Select Image...</source>
       <translation>選取圖片…</translation>
     </message>
     <message>
-      <location filename="../puddleobjects.py" line="2068" />
+      <location filename="../puddleobjects.py" line="2059" />
       <source>JPEG &amp; PNG Images (*.jpg *.jpeg *.png);;JPEG Images (*.jpg *.jpeg);;PNG Images (*.png);;All Files(*.*)</source>
       <translation>JPEG 與 PNG 圖片 (*.jpg *.jpeg *.png);;JPEG 圖片 (*.jpg *.jpeg);;PNG 圖片 (*.png);;所有檔案(*.*)</translation>
     </message>
     <message>
-      <location filename="../puddleobjects.py" line="2279" />
+      <location filename="../puddleobjects.py" line="2270" />
       <source>Save artwork as...</source>
       <translation>封面圖片另存為…</translation>
     </message>
     <message>
-      <location filename="../puddleobjects.py" line="2281" />
+      <location filename="../puddleobjects.py" line="2272" />
       <source>JPEG Images (*.jpg);;PNG Images (*.png);;All Files(*.*)</source>
       <translation>JPEG 圖片 (*.jpg);;PNG 圖片 (*.png);;所有檔案(*.*)</translation>
     </message>
@@ -339,7 +339,7 @@ Chinese (Traditional) by &lt;b&gt;SunRock-png&lt;/b&gt;
   <context>
     <name>Artwork Context</name>
     <message>
-      <location filename="../puddleobjects.py" line="1830" />
+      <location filename="../puddleobjects.py" line="1821" />
       <source>{}/{}</source>
       <translation>{}/{}</translation>
     </message>
@@ -357,13 +357,13 @@ Chinese (Traditional) by &lt;b&gt;SunRock-png&lt;/b&gt;
   <context>
     <name>Autonumbering Wizard</name>
     <message>
-      <location filename="../helperwin.py" line="80" />
+      <location filename="../helperwin.py" line="82" />
       <location filename="../functions_dialogs.py" line="33" />
       <source>&amp;Start: </source>
       <translation>起始值(&amp;S)： </translation>
     </message>
     <message>
-      <location filename="../helperwin.py" line="90" />
+      <location filename="../helperwin.py" line="92" />
       <location filename="../functions_dialogs.py" line="41" />
       <source>Max length after padding with zeroes: </source>
       <translation>補零後的最大長度： </translation>
@@ -374,48 +374,48 @@ Chinese (Traditional) by &lt;b&gt;SunRock-png&lt;/b&gt;
       <translation>每個資料夾重新開始編號(&amp;R)。</translation>
     </message>
     <message>
-      <location filename="../helperwin.py" line="65" />
+      <location filename="../helperwin.py" line="67" />
       <source>Autonumbering Wizard</source>
       <translation>自動編號精靈</translation>
     </message>
     <message>
-      <location filename="../helperwin.py" line="170" />
-      <location filename="../helperwin.py" line="96" />
+      <location filename="../helperwin.py" line="172" />
+      <location filename="../helperwin.py" line="98" />
       <source>Add track &amp;separator ['/']: Number of tracks</source>
       <translation>加入音軌分隔符號 ['/']：音軌總數(&amp;S)</translation>
     </message>
     <message>
-      <location filename="../helperwin.py" line="103" />
+      <location filename="../helperwin.py" line="105" />
       <source>&amp;Restart numbering at each directory group.</source>
       <translation>每個資料夾群組重新開始編號(&amp;R)。</translation>
     </message>
     <message>
-      <location filename="../helperwin.py" line="113" />
+      <location filename="../helperwin.py" line="115" />
       <source>Group tracks using pattern: </source>
       <translation>使用以下樣式將音軌分組： </translation>
     </message>
     <message>
-      <location filename="../helperwin.py" line="121" />
+      <location filename="../helperwin.py" line="123" />
       <source>Output field: </source>
       <translation>輸出欄位： </translation>
     </message>
     <message>
-      <location filename="../helperwin.py" line="136" />
+      <location filename="../helperwin.py" line="138" />
       <source>Increase counter only on group change</source>
       <translation>僅在群組變更時遞增計數</translation>
     </message>
     <message>
-      <location filename="../helperwin.py" line="166" />
+      <location filename="../helperwin.py" line="168" />
       <source>Add track &amp;separator ['/']</source>
       <translation>加入音軌分隔符號 ['/'](&amp;S)</translation>
     </message>
     <message>
-      <location filename="../helperwin.py" line="177" />
+      <location filename="../helperwin.py" line="179" />
       <source>The field specified to use as a directory splitter was invalid. Please check your values.</source>
       <translation>指定用來分隔資料夾的欄位無效，請檢查您輸入的值。</translation>
     </message>
     <message>
-      <location filename="../helperwin.py" line="184" />
+      <location filename="../helperwin.py" line="186" />
       <source>The output field specified was invalid. Please check your values.</source>
       <translation>指定的輸出欄位無效，請檢查您輸入的值。</translation>
     </message>
@@ -496,60 +496,65 @@ Chinese (Traditional) by &lt;b&gt;SunRock-png&lt;/b&gt;
   <context>
     <name>Colour Settings</name>
     <message>
-      <location filename="../puddlesettings.py" line="529" />
+      <location filename="../puddlesettings.py" line="533" />
       <source>&lt;p&gt;Below are the backgrounds used for various controls in puddletag. &lt;br /&gt; Double click the desired action to change its colour.&lt;/p&gt;</source>
       <translation>&lt;p&gt;以下列出 puddletag 中各種控制項所使用的背景顏色。&lt;br /&gt;連按兩下要變更的項目即可修改其顏色。&lt;/p&gt;</translation>
     </message>
     <message>
-      <location filename="../puddlesettings.py" line="542" />
+      <location filename="../puddlesettings.py" line="545" />
       <source>Row selected in file-view.</source>
       <translation>檔案檢視中已選取的列。</translation>
     </message>
     <message>
-      <location filename="../puddlesettings.py" line="543" />
+      <location filename="../puddlesettings.py" line="546" />
       <source>Row colour for files with previews.</source>
       <translation>有預覽內容的檔案列顏色。</translation>
     </message>
     <message>
-      <location filename="../puddlesettings.py" line="544" />
+      <location filename="../puddlesettings.py" line="547" />
       <source>Field added in Extended Tags.</source>
       <translation>在延伸標籤中新增欄位時。</translation>
     </message>
     <message>
-      <location filename="../puddlesettings.py" line="545" />
+      <location filename="../puddlesettings.py" line="548" />
       <source>Field edited in Extended Tags.</source>
       <translation>在延伸標籤中編輯欄位時。</translation>
     </message>
     <message>
-      <location filename="../puddlesettings.py" line="546" />
+      <location filename="../puddlesettings.py" line="549" />
       <source>Field removed in Extended Tags.</source>
       <translation>在延伸標籤中移除欄位時。</translation>
+    </message>
+    <message>
+      <location filename="../puddlesettings.py" line="555" />
+      <source>&amp;Default</source>
+      <translation type="unfinished" />
     </message>
   </context>
   <context>
     <name>Column Settings</name>
     <message>
-      <location filename="../puddleobjects.py" line="1231" />
+      <location filename="../puddleobjects.py" line="1253" />
       <source>Title</source>
       <translation>標題</translation>
     </message>
     <message>
-      <location filename="../tagmodel.py" line="357" />
+      <location filename="../tagmodel.py" line="353" />
       <source>Columns</source>
       <translation>欄位</translation>
     </message>
     <message>
-      <location filename="../tagmodel.py" line="383" />
+      <location filename="../tagmodel.py" line="379" />
       <source>Select Columns</source>
       <translation type="unfinished" />
     </message>
     <message>
-      <location filename="../tagmodel.py" line="386" />
+      <location filename="../tagmodel.py" line="382" />
       <source>Adjust visibility of columns.</source>
       <translation>調整欄位的顯示狀態。</translation>
     </message>
     <message>
-      <location filename="../tagmodel.py" line="1252" />
+      <location filename="../tagmodel.py" line="1281" />
       <source>&amp;Select Columns</source>
       <translation>選取欄位(&amp;S)</translation>
     </message>
@@ -557,7 +562,7 @@ Chinese (Traditional) by &lt;b&gt;SunRock-png&lt;/b&gt;
   <context>
     <name>Combo Box</name>
     <message>
-      <location filename="../puddleobjects.py" line="2527" />
+      <location filename="../puddleobjects.py" line="2518" />
       <source>Remove current item.</source>
       <translation>移除目前項目。</translation>
     </message>
@@ -578,254 +583,254 @@ Chinese (Traditional) by &lt;b&gt;SunRock-png&lt;/b&gt;
   <context>
     <name>Cover Type</name>
     <message>
-      <location filename="../puddleobjects.py" line="89" />
-      <location filename="../puddleobjects.py" line="63" />
+      <location filename="../puddleobjects.py" line="90" />
+      <location filename="../puddleobjects.py" line="64" />
       <source>Other</source>
       <translation>其他</translation>
     </message>
     <message>
-      <location filename="../puddleobjects.py" line="89" />
-      <location filename="../puddleobjects.py" line="63" />
+      <location filename="../puddleobjects.py" line="90" />
+      <location filename="../puddleobjects.py" line="64" />
       <source>O</source>
       <translation>O</translation>
     </message>
     <message>
-      <location filename="../puddleobjects.py" line="90" />
-      <location filename="../puddleobjects.py" line="64" />
+      <location filename="../puddleobjects.py" line="91" />
+      <location filename="../puddleobjects.py" line="65" />
       <source>File Icon</source>
       <translation>檔案圖示</translation>
     </message>
     <message>
-      <location filename="../puddleobjects.py" line="90" />
-      <location filename="../puddleobjects.py" line="64" />
+      <location filename="../puddleobjects.py" line="91" />
+      <location filename="../puddleobjects.py" line="65" />
       <source>I</source>
       <translation>I</translation>
     </message>
     <message>
-      <location filename="../puddleobjects.py" line="91" />
-      <location filename="../puddleobjects.py" line="65" />
+      <location filename="../puddleobjects.py" line="92" />
+      <location filename="../puddleobjects.py" line="66" />
       <source>Other File Icon</source>
       <translation>其他檔案圖示</translation>
     </message>
     <message>
-      <location filename="../puddleobjects.py" line="91" />
-      <location filename="../puddleobjects.py" line="65" />
+      <location filename="../puddleobjects.py" line="92" />
+      <location filename="../puddleobjects.py" line="66" />
       <source>OI</source>
       <translation>OI</translation>
     </message>
     <message>
-      <location filename="../puddleobjects.py" line="92" />
-      <location filename="../puddleobjects.py" line="66" />
+      <location filename="../puddleobjects.py" line="93" />
+      <location filename="../puddleobjects.py" line="67" />
       <source>Cover (front)</source>
       <translation>封面（正面）</translation>
     </message>
     <message>
-      <location filename="../puddleobjects.py" line="92" />
-      <location filename="../puddleobjects.py" line="66" />
+      <location filename="../puddleobjects.py" line="93" />
+      <location filename="../puddleobjects.py" line="67" />
       <source>CF</source>
       <translation>CF</translation>
     </message>
     <message>
-      <location filename="../puddleobjects.py" line="93" />
-      <location filename="../puddleobjects.py" line="67" />
+      <location filename="../puddleobjects.py" line="94" />
+      <location filename="../puddleobjects.py" line="68" />
       <source>Cover (back)</source>
       <translation>封面（背面）</translation>
     </message>
     <message>
-      <location filename="../puddleobjects.py" line="93" />
-      <location filename="../puddleobjects.py" line="67" />
+      <location filename="../puddleobjects.py" line="94" />
+      <location filename="../puddleobjects.py" line="68" />
       <source>CB</source>
       <translation>CB</translation>
     </message>
     <message>
-      <location filename="../puddleobjects.py" line="94" />
-      <location filename="../puddleobjects.py" line="68" />
+      <location filename="../puddleobjects.py" line="95" />
+      <location filename="../puddleobjects.py" line="69" />
       <source>Leaflet page</source>
       <translation>內頁小冊</translation>
     </message>
     <message>
-      <location filename="../puddleobjects.py" line="94" />
-      <location filename="../puddleobjects.py" line="68" />
+      <location filename="../puddleobjects.py" line="95" />
+      <location filename="../puddleobjects.py" line="69" />
       <source>LF</source>
       <translation>LF</translation>
     </message>
     <message>
-      <location filename="../puddleobjects.py" line="95" />
-      <location filename="../puddleobjects.py" line="69" />
+      <location filename="../puddleobjects.py" line="96" />
+      <location filename="../puddleobjects.py" line="70" />
       <source>Media (e.g. label side of CD)</source>
       <translation>媒體（例如 CD 的標籤面）</translation>
     </message>
     <message>
-      <location filename="../puddleobjects.py" line="95" />
-      <location filename="../puddleobjects.py" line="69" />
+      <location filename="../puddleobjects.py" line="96" />
+      <location filename="../puddleobjects.py" line="70" />
       <source>M</source>
       <translation>M</translation>
     </message>
     <message>
-      <location filename="../puddleobjects.py" line="96" />
-      <location filename="../puddleobjects.py" line="70" />
+      <location filename="../puddleobjects.py" line="97" />
+      <location filename="../puddleobjects.py" line="71" />
       <source>Lead artist</source>
       <translation>主要演出者</translation>
     </message>
     <message>
-      <location filename="../puddleobjects.py" line="96" />
-      <location filename="../puddleobjects.py" line="70" />
+      <location filename="../puddleobjects.py" line="97" />
+      <location filename="../puddleobjects.py" line="71" />
       <source>LA</source>
       <translation>LA</translation>
     </message>
     <message>
-      <location filename="../puddleobjects.py" line="97" />
-      <location filename="../puddleobjects.py" line="71" />
+      <location filename="../puddleobjects.py" line="98" />
+      <location filename="../puddleobjects.py" line="72" />
       <source>Artist</source>
       <translation>演出者</translation>
     </message>
     <message>
-      <location filename="../puddleobjects.py" line="97" />
-      <location filename="../puddleobjects.py" line="71" />
+      <location filename="../puddleobjects.py" line="98" />
+      <location filename="../puddleobjects.py" line="72" />
       <source>A</source>
       <translation>A</translation>
     </message>
     <message>
-      <location filename="../puddleobjects.py" line="98" />
-      <location filename="../puddleobjects.py" line="72" />
+      <location filename="../puddleobjects.py" line="99" />
+      <location filename="../puddleobjects.py" line="73" />
       <source>Conductor</source>
       <translation>指揮</translation>
     </message>
     <message>
-      <location filename="../puddleobjects.py" line="98" />
-      <location filename="../puddleobjects.py" line="72" />
+      <location filename="../puddleobjects.py" line="99" />
+      <location filename="../puddleobjects.py" line="73" />
       <source>C</source>
       <translation>C</translation>
     </message>
     <message>
-      <location filename="../puddleobjects.py" line="99" />
-      <location filename="../puddleobjects.py" line="73" />
+      <location filename="../puddleobjects.py" line="100" />
+      <location filename="../puddleobjects.py" line="74" />
       <source>Band</source>
       <translation>樂團</translation>
     </message>
     <message>
-      <location filename="../puddleobjects.py" line="99" />
-      <location filename="../puddleobjects.py" line="73" />
+      <location filename="../puddleobjects.py" line="100" />
+      <location filename="../puddleobjects.py" line="74" />
       <source>B</source>
       <translation>B</translation>
     </message>
     <message>
-      <location filename="../puddleobjects.py" line="100" />
-      <location filename="../puddleobjects.py" line="74" />
+      <location filename="../puddleobjects.py" line="101" />
+      <location filename="../puddleobjects.py" line="75" />
       <source>Composer</source>
       <translation>作曲者</translation>
     </message>
     <message>
-      <location filename="../puddleobjects.py" line="100" />
-      <location filename="../puddleobjects.py" line="74" />
+      <location filename="../puddleobjects.py" line="101" />
+      <location filename="../puddleobjects.py" line="75" />
       <source>CP</source>
       <translation>CP</translation>
     </message>
     <message>
-      <location filename="../puddleobjects.py" line="101" />
-      <location filename="../puddleobjects.py" line="75" />
+      <location filename="../puddleobjects.py" line="102" />
+      <location filename="../puddleobjects.py" line="76" />
       <source>Lyricist</source>
       <translation>作詞者</translation>
     </message>
     <message>
-      <location filename="../puddleobjects.py" line="101" />
-      <location filename="../puddleobjects.py" line="75" />
+      <location filename="../puddleobjects.py" line="102" />
+      <location filename="../puddleobjects.py" line="76" />
       <source>L</source>
       <translation>L</translation>
     </message>
     <message>
-      <location filename="../puddleobjects.py" line="102" />
-      <location filename="../puddleobjects.py" line="76" />
+      <location filename="../puddleobjects.py" line="103" />
+      <location filename="../puddleobjects.py" line="77" />
       <source>Recording Location</source>
       <translation>錄音地點</translation>
     </message>
     <message>
-      <location filename="../puddleobjects.py" line="102" />
-      <location filename="../puddleobjects.py" line="76" />
+      <location filename="../puddleobjects.py" line="103" />
+      <location filename="../puddleobjects.py" line="77" />
       <source>RL</source>
       <translation>RL</translation>
     </message>
     <message>
-      <location filename="../puddleobjects.py" line="103" />
-      <location filename="../puddleobjects.py" line="77" />
+      <location filename="../puddleobjects.py" line="104" />
+      <location filename="../puddleobjects.py" line="78" />
       <source>During recording</source>
       <translation>錄音期間</translation>
     </message>
     <message>
-      <location filename="../puddleobjects.py" line="103" />
-      <location filename="../puddleobjects.py" line="77" />
+      <location filename="../puddleobjects.py" line="104" />
+      <location filename="../puddleobjects.py" line="78" />
       <source>DR</source>
       <translation>DR</translation>
     </message>
     <message>
-      <location filename="../puddleobjects.py" line="104" />
-      <location filename="../puddleobjects.py" line="78" />
+      <location filename="../puddleobjects.py" line="105" />
+      <location filename="../puddleobjects.py" line="79" />
       <source>During performance</source>
       <translation>演出期間</translation>
     </message>
     <message>
-      <location filename="../puddleobjects.py" line="104" />
-      <location filename="../puddleobjects.py" line="78" />
+      <location filename="../puddleobjects.py" line="105" />
+      <location filename="../puddleobjects.py" line="79" />
       <source>DP</source>
       <translation>DP</translation>
     </message>
     <message>
-      <location filename="../puddleobjects.py" line="105" />
-      <location filename="../puddleobjects.py" line="79" />
+      <location filename="../puddleobjects.py" line="106" />
+      <location filename="../puddleobjects.py" line="80" />
       <source>Movie/video screen capture</source>
       <translation>電影／影片截圖</translation>
     </message>
     <message>
-      <location filename="../puddleobjects.py" line="105" />
-      <location filename="../puddleobjects.py" line="79" />
+      <location filename="../puddleobjects.py" line="106" />
+      <location filename="../puddleobjects.py" line="80" />
       <source>MC</source>
       <translation>MC</translation>
     </message>
     <message>
-      <location filename="../puddleobjects.py" line="106" />
-      <location filename="../puddleobjects.py" line="80" />
+      <location filename="../puddleobjects.py" line="107" />
+      <location filename="../puddleobjects.py" line="81" />
       <source>A bright coloured fish</source>
       <translation>一尾色彩鮮豔的魚</translation>
     </message>
     <message>
-      <location filename="../puddleobjects.py" line="106" />
-      <location filename="../puddleobjects.py" line="80" />
+      <location filename="../puddleobjects.py" line="107" />
+      <location filename="../puddleobjects.py" line="81" />
       <source>F</source>
       <translation>F</translation>
     </message>
     <message>
-      <location filename="../puddleobjects.py" line="107" />
-      <location filename="../puddleobjects.py" line="81" />
+      <location filename="../puddleobjects.py" line="108" />
+      <location filename="../puddleobjects.py" line="82" />
       <source>Illustration</source>
       <translation>插圖</translation>
     </message>
     <message>
-      <location filename="../puddleobjects.py" line="107" />
-      <location filename="../puddleobjects.py" line="81" />
+      <location filename="../puddleobjects.py" line="108" />
+      <location filename="../puddleobjects.py" line="82" />
       <source>P</source>
       <translation>P</translation>
     </message>
     <message>
-      <location filename="../puddleobjects.py" line="108" />
-      <location filename="../puddleobjects.py" line="82" />
+      <location filename="../puddleobjects.py" line="109" />
+      <location filename="../puddleobjects.py" line="83" />
       <source>Band/artist logotype</source>
       <translation>樂團／演出者標誌</translation>
     </message>
     <message>
-      <location filename="../puddleobjects.py" line="108" />
-      <location filename="../puddleobjects.py" line="82" />
+      <location filename="../puddleobjects.py" line="109" />
+      <location filename="../puddleobjects.py" line="83" />
       <source>BL</source>
       <translation>BL</translation>
     </message>
     <message>
-      <location filename="../puddleobjects.py" line="109" />
-      <location filename="../puddleobjects.py" line="83" />
+      <location filename="../puddleobjects.py" line="110" />
+      <location filename="../puddleobjects.py" line="84" />
       <source>Publisher/Studio logotype</source>
       <translation>發行商／工作室標誌</translation>
     </message>
     <message>
-      <location filename="../puddleobjects.py" line="109" />
-      <location filename="../puddleobjects.py" line="83" />
+      <location filename="../puddleobjects.py" line="110" />
+      <location filename="../puddleobjects.py" line="84" />
       <source>PL</source>
       <translation>PL</translation>
     </message>
@@ -839,26 +844,26 @@ Chinese (Traditional) by &lt;b&gt;SunRock-png&lt;/b&gt;
       <translation>欄位(&amp;F)</translation>
     </message>
     <message>
-      <location filename="../constants.py" line="32" />
+      <location filename="../constants.py" line="30" />
       <location filename="../constants.py" line="10" />
       <source>Yes</source>
       <translation>是</translation>
     </message>
     <message>
-      <location filename="../mainwin/funcs.py" line="174" />
-      <location filename="../constants.py" line="33" />
+      <location filename="../mainwin/funcs.py" line="173" />
+      <location filename="../constants.py" line="31" />
       <location filename="../constants.py" line="11" />
       <source>No</source>
       <translation>否</translation>
     </message>
     <message>
-      <location filename="../constants.py" line="34" />
+      <location filename="../constants.py" line="32" />
       <location filename="../constants.py" line="12" />
       <source>&lt;blank&gt;</source>
       <translation>&lt;空白&gt;</translation>
     </message>
     <message>
-      <location filename="../constants.py" line="35" />
+      <location filename="../constants.py" line="33" />
       <location filename="../constants.py" line="13" />
       <source>&lt;keep&gt;</source>
       <translation>&lt;保留&gt;</translation>
@@ -869,25 +874,25 @@ Chinese (Traditional) by &lt;b&gt;SunRock-png&lt;/b&gt;
       <translation>各種</translation>
     </message>
     <message>
-      <location filename="../constants.py" line="38" />
-      <location filename="../constants.py" line="16" />
+      <location filename="../constants.py" line="35" />
+      <location filename="../constants.py" line="15" />
       <source>SYNTAX ERROR in ${}: {}</source>
       <translation>${} 發生語法錯誤： {}</translation>
     </message>
     <message>
-      <location filename="../constants.py" line="39" />
-      <location filename="../constants.py" line="17" />
+      <location filename="../constants.py" line="36" />
+      <location filename="../constants.py" line="16" />
       <source>SYNTAX ERROR: {} expects a number at argument {}.</source>
       <translation>語法錯誤：{} 的第 {} 個引數必須是數字。</translation>
     </message>
     <message>
-      <location filename="../constants.py" line="36" />
+      <location filename="../constants.py" line="34" />
       <source>Various Artists</source>
       <translation>群星合輯</translation>
     </message>
     <message>
-      <location filename="../findfunc.py" line="301" />
-      <location filename="../findfunc.py" line="295" />
+      <location filename="../findfunc.py" line="298" />
+      <location filename="../findfunc.py" line="292" />
       <source>function does not exist.</source>
       <translation>找不到指定函式。</translation>
     </message>
@@ -908,18 +913,18 @@ Chinese (Traditional) by &lt;b&gt;SunRock-png&lt;/b&gt;
       <translation>篩選</translation>
     </message>
     <message>
-      <location filename="../mainwin/funcs.py" line="172" />
+      <location filename="../mainwin/funcs.py" line="171" />
       <source>&amp;Yes</source>
       <translation>是(&amp;Y)</translation>
     </message>
     <message>
-      <location filename="../mainwin/tagpanel.py" line="397" />
+      <location filename="../mainwin/tagpanel.py" line="395" />
       <source>Title</source>
       <translation>Title (曲名)</translation>
     </message>
     <message>
-      <location filename="../puddleobjects.py" line="1233" />
-      <location filename="../mainwin/tagpanel.py" line="398" />
+      <location filename="../puddleobjects.py" line="1255" />
+      <location filename="../mainwin/tagpanel.py" line="396" />
       <source>Field</source>
       <translation>欄位</translation>
     </message>
@@ -929,7 +934,7 @@ Chinese (Traditional) by &lt;b&gt;SunRock-png&lt;/b&gt;
       <translation>編輯(&amp;E)</translation>
     </message>
     <message>
-      <location filename="../masstag/dialogs.py" line="383" />
+      <location filename="../masstag/dialogs.py" line="381" />
       <source>Fields: </source>
       <translation>欄位： </translation>
     </message>
@@ -944,23 +949,23 @@ Chinese (Traditional) by &lt;b&gt;SunRock-png&lt;/b&gt;
       <translation>排序(&amp;S)</translation>
     </message>
     <message>
-      <location filename="../puddleobjects.py" line="718" />
+      <location filename="../puddleobjects.py" line="741" />
       <source>Error</source>
       <translation>錯誤</translation>
     </message>
     <message>
-      <location filename="../puddleobjects.py" line="719" />
+      <location filename="../puddleobjects.py" line="742" />
       <source>&lt;br /&gt; Do you want to continue?</source>
       <translation>&lt;br /&gt; 是否要繼續？</translation>
     </message>
     <message>
-      <location filename="../puddleobjects.py" line="1677" />
+      <location filename="../puddleobjects.py" line="1696" />
       <source>OK</source>
       <translation>確定</translation>
     </message>
     <message>
-      <location filename="../puddleobjects.py" line="2454" />
-      <location filename="../puddleobjects.py" line="1678" />
+      <location filename="../puddleobjects.py" line="2445" />
+      <location filename="../puddleobjects.py" line="1697" />
       <source>Cancel</source>
       <translation>取消</translation>
     </message>
@@ -972,23 +977,23 @@ Chinese (Traditional) by &lt;b&gt;SunRock-png&lt;/b&gt;
       <translation>正在寫入 </translation>
     </message>
     <message>
-      <location filename="../tagmodel.py" line="1874" />
+      <location filename="../tagmodel.py" line="1903" />
       <source>Reading Directory: {}</source>
       <translation>正在讀取資料夾： {}</translation>
     </message>
     <message>
-      <location filename="../tagmodel.py" line="1876" />
+      <location filename="../tagmodel.py" line="1905" />
       <source>Reading Directory: {} + others</source>
       <translation>正在讀取資料夾： {} 及其他項目</translation>
     </message>
     <message>
-      <location filename="../tagmodel.py" line="1878" />
+      <location filename="../tagmodel.py" line="1907" />
       <source>Reading Dir</source>
       <translation>正在讀取資料夾</translation>
     </message>
     <message>
-      <location filename="../tagmodel.py" line="1960" />
-      <location filename="../tagmodel.py" line="1956" />
+      <location filename="../tagmodel.py" line="1989" />
+      <location filename="../tagmodel.py" line="1985" />
       <source>Loading </source>
       <translation>正在載入 </translation>
     </message>
@@ -1007,7 +1012,7 @@ Chinese (Traditional) by &lt;b&gt;SunRock-png&lt;/b&gt;
   <context>
     <name>Dialogs</name>
     <message>
-      <location filename="../puddleobjects.py" line="2395" />
+      <location filename="../puddleobjects.py" line="2386" />
       <source>Album Art</source>
       <translation>專輯封面</translation>
     </message>
@@ -1060,7 +1065,7 @@ Chinese (Traditional) by &lt;b&gt;SunRock-png&lt;/b&gt;
   <context>
     <name>Dir Renaming</name>
     <message>
-      <location filename="../mainwin/funcs.py" line="600" />
+      <location filename="../mainwin/funcs.py" line="597" />
       <source>Rename: &lt;b&gt;{}&lt;/b&gt; to: &lt;i&gt;{}&lt;/i&gt;</source>
       <translation>重新命名： &lt;b&gt;{}&lt;/b&gt; 為: &lt;i&gt;{}&lt;/i&gt;</translation>
     </message>
@@ -1068,27 +1073,27 @@ Chinese (Traditional) by &lt;b&gt;SunRock-png&lt;/b&gt;
   <context>
     <name>Dirview</name>
     <message>
-      <location filename="../mainwin/dirview.py" line="179" />
+      <location filename="../mainwin/dirview.py" line="178" />
       <source>Refresh Directory</source>
       <translation>重新整理資料夾</translation>
     </message>
     <message>
-      <location filename="../mainwin/dirview.py" line="187" />
+      <location filename="../mainwin/dirview.py" line="186" />
       <source>Show Header</source>
       <translation>顯示標題列</translation>
     </message>
     <message>
-      <location filename="../mainwin/dirview.py" line="191" />
+      <location filename="../mainwin/dirview.py" line="190" />
       <source>Hide Header</source>
       <translation>隱藏標題列</translation>
     </message>
     <message>
-      <location filename="../mainwin/dirview.py" line="195" />
+      <location filename="../mainwin/dirview.py" line="194" />
       <source>Open in File Manager</source>
       <translation>在檔案管理員中開啟</translation>
     </message>
     <message>
-      <location filename="../mainwin/dirview.py" line="484" />
+      <location filename="../mainwin/dirview.py" line="475" />
       <source>Subfolders</source>
       <translation>子資料夾</translation>
     </message>
@@ -1096,58 +1101,58 @@ Chinese (Traditional) by &lt;b&gt;SunRock-png&lt;/b&gt;
   <context>
     <name>Discogs</name>
     <message>
-      <location filename="../tagsources/discogs.py" line="254" />
+      <location filename="../tagsources/discogs.py" line="252" />
       <source>Discogs refused the personal access token in the tag source's API Key preference (the Configure button beside Discogs.com). Check it, or make a new one at {} and paste that in.</source>
       <translation type="unfinished" />
     </message>
     <message>
-      <location filename="../tagsources/discogs.py" line="260" />
+      <location filename="../tagsources/discogs.py" line="258" />
       <source>Discogs needs a personal access token. Make one at {} and paste it into the tag source's API Key preference (the Configure button beside Discogs.com).</source>
       <translation type="unfinished" />
     </message>
     <message>
-      <location filename="../tagsources/discogs.py" line="313" />
+      <location filename="../tagsources/discogs.py" line="311" />
       <source>&lt;p&gt;&lt;b&gt;Discogs only supports searching by release id&lt;/b&gt;&lt;/p&gt;
         &lt;p&gt;Enter the release id Eg. "1257896" to search.&lt;/p&gt;</source>
       <translation>&lt;p&gt;&lt;b&gt;Discogs 僅支援以發行版本 ID 搜尋&lt;/b&gt;&lt;/p&gt;&lt;p&gt;請輸入發行版本 ID 進行搜尋，例如 "1257896"。&lt;/p&gt;</translation>
     </message>
     <message>
-      <location filename="../tagsources/discogs.py" line="322" />
+      <location filename="../tagsources/discogs.py" line="320" />
       <source>Retrieve Cover</source>
       <translation>取得封面</translation>
     </message>
     <message>
-      <location filename="../tagsources/discogs.py" line="323" />
+      <location filename="../tagsources/discogs.py" line="321" />
       <source>Cover size to retrieve</source>
       <translation>要取得的封面大小</translation>
     </message>
     <message>
-      <location filename="../tagsources/discogs.py" line="324" />
+      <location filename="../tagsources/discogs.py" line="322" />
       <source>Small</source>
       <translation>小</translation>
     </message>
     <message>
-      <location filename="../tagsources/discogs.py" line="325" />
+      <location filename="../tagsources/discogs.py" line="323" />
       <source>Large</source>
       <translation>大</translation>
     </message>
     <message>
-      <location filename="../tagsources/discogs.py" line="326" />
+      <location filename="../tagsources/discogs.py" line="324" />
       <source>Field to use for discogs_id</source>
       <translation>用於 discogs_id 的欄位</translation>
     </message>
     <message>
-      <location filename="../tagsources/discogs.py" line="328" />
+      <location filename="../tagsources/discogs.py" line="326" />
       <source>API Key (your Discogs personal access token; stored as plain text)</source>
       <translation type="unfinished" />
     </message>
     <message>
-      <location filename="../tagsources/discogs.py" line="337" />
+      <location filename="../tagsources/discogs.py" line="335" />
       <source>That is a Discogs master, not a release: use one of the master's releases instead.</source>
       <translation type="unfinished" />
     </message>
     <message>
-      <location filename="../tagsources/discogs.py" line="347" />
+      <location filename="../tagsources/discogs.py" line="345" />
       <source>Discogs release id should be an integer.</source>
       <translation>Discogs 發行版本 ID 必須是整數。</translation>
     </message>
@@ -1155,27 +1160,27 @@ Chinese (Traditional) by &lt;b&gt;SunRock-png&lt;/b&gt;
   <context>
     <name>Edit Field</name>
     <message>
-      <location filename="../helperwin.py" line="446" />
+      <location filename="../helperwin.py" line="448" />
       <source>Edit Field</source>
       <translation>編輯標籤欄位</translation>
     </message>
     <message>
-      <location filename="../helperwin.py" line="451" />
+      <location filename="../helperwin.py" line="453" />
       <source>&amp;Field</source>
       <translation>欄位(&amp;F)</translation>
     </message>
     <message>
-      <location filename="../helperwin.py" line="463" />
+      <location filename="../helperwin.py" line="465" />
       <source>&amp;Value</source>
       <translation>值(&amp;V)</translation>
     </message>
     <message>
-      <location filename="../helperwin.py" line="469" />
+      <location filename="../helperwin.py" line="471" />
       <source>A&amp;dd</source>
       <translation>新增(&amp;D)</translation>
     </message>
     <message>
-      <location filename="../helperwin.py" line="480" />
+      <location filename="../helperwin.py" line="482" />
       <source>E&amp;dit</source>
       <translation>編輯(&amp;E)</translation>
     </message>
@@ -1198,7 +1203,7 @@ Chinese (Traditional) by &lt;b&gt;SunRock-png&lt;/b&gt;
       <translation>此訊息開啟期間又發生了 {} 個錯誤，詳情請見記錄檔。</translation>
     </message>
     <message>
-      <location filename="../findfunc.py" line="378" />
+      <location filename="../findfunc.py" line="375" />
       <source>No closing bracket found.</source>
       <translation>找不到右括號。</translation>
     </message>
@@ -1216,27 +1221,27 @@ Chinese (Traditional) by &lt;b&gt;SunRock-png&lt;/b&gt;
   <context>
     <name>Extended Tags</name>
     <message>
-      <location filename="../helperwin.py" line="658" />
+      <location filename="../helperwin.py" line="668" />
       <source>Field</source>
       <translation>欄位</translation>
     </message>
     <message>
-      <location filename="../helperwin.py" line="659" />
+      <location filename="../helperwin.py" line="669" />
       <source>Value</source>
       <translation>值</translation>
     </message>
     <message>
-      <location filename="../helperwin.py" line="687" />
+      <location filename="../helperwin.py" line="697" />
       <source>Resets the selected fields to their original value.</source>
       <translation>將選取的欄位還原為原始值。</translation>
     </message>
     <message>
-      <location filename="../helperwin.py" line="938" />
+      <location filename="../helperwin.py" line="951" />
       <source>Extended Tags: {} files</source>
       <translation type="unfinished" />
     </message>
     <message>
-      <location filename="../helperwin.py" line="1015" />
+      <location filename="../helperwin.py" line="1028" />
       <source>Extended Tags: {}</source>
       <translation type="unfinished" />
     </message>
@@ -1244,57 +1249,57 @@ Chinese (Traditional) by &lt;b&gt;SunRock-png&lt;/b&gt;
   <context>
     <name>Fields</name>
     <message>
-      <location filename="../tagmodel.py" line="81" />
+      <location filename="../tagmodel.py" line="77" />
       <source>Filename</source>
       <translation>檔名</translation>
     </message>
     <message>
-      <location filename="../tagmodel.py" line="81" />
+      <location filename="../tagmodel.py" line="77" />
       <source>Artist</source>
       <translation>Artist（演出者）</translation>
     </message>
     <message>
-      <location filename="../tagmodel.py" line="82" />
+      <location filename="../tagmodel.py" line="78" />
       <source>Title</source>
       <translation>Title（曲目名稱）</translation>
     </message>
     <message>
-      <location filename="../tagmodel.py" line="82" />
+      <location filename="../tagmodel.py" line="78" />
       <source>Album</source>
       <translation>Album（專輯）</translation>
     </message>
     <message>
-      <location filename="../tagmodel.py" line="83" />
+      <location filename="../tagmodel.py" line="79" />
       <source>Track</source>
       <translation>Track（音軌）</translation>
     </message>
     <message>
-      <location filename="../tagmodel.py" line="83" />
+      <location filename="../tagmodel.py" line="79" />
       <source>Length</source>
       <translation>長度</translation>
     </message>
     <message>
-      <location filename="../tagmodel.py" line="84" />
+      <location filename="../tagmodel.py" line="80" />
       <source>Year</source>
       <translation>Year（年份）</translation>
     </message>
     <message>
-      <location filename="../tagmodel.py" line="84" />
+      <location filename="../tagmodel.py" line="80" />
       <source>Bitrate</source>
       <translation>Bitrate（位元率）</translation>
     </message>
     <message>
-      <location filename="../tagmodel.py" line="85" />
+      <location filename="../tagmodel.py" line="81" />
       <source>Genre</source>
       <translation>Genre（類型）</translation>
     </message>
     <message>
-      <location filename="../tagmodel.py" line="85" />
+      <location filename="../tagmodel.py" line="81" />
       <source>Comment</source>
       <translation>Comment（註解）</translation>
     </message>
     <message>
-      <location filename="../tagmodel.py" line="86" />
+      <location filename="../tagmodel.py" line="82" />
       <source>Dirpath</source>
       <translation>目錄路徑</translation>
     </message>
@@ -1321,7 +1326,7 @@ Chinese (Traditional) by &lt;b&gt;SunRock-png&lt;/b&gt;
   <context>
     <name>Functions</name>
     <message>
-      <location filename="../findfunc.py" line="66" />
+      <location filename="../findfunc.py" line="63" />
       <source>At least {} arguments expected. {} given.</source>
       <translation>至少需要 {} 個引數，但只給了 {} 個。</translation>
     </message>
@@ -1910,7 +1915,7 @@ Chinese (Traditional) by &lt;b&gt;SunRock-png&lt;/b&gt;
       <translation>預設</translation>
     </message>
     <message>
-      <location filename="../puddlesettings.py" line="153" />
+      <location filename="../puddlesettings.py" line="159" />
       <source>Language (Requires a restart)</source>
       <translation>Language（需要重新啟動）</translation>
     </message>
@@ -1971,52 +1976,52 @@ Chinese (Traditional) by &lt;b&gt;SunRock-png&lt;/b&gt;
   <context>
     <name>List Buttons</name>
     <message>
-      <location filename="../puddleobjects.py" line="1517" />
+      <location filename="../puddleobjects.py" line="1539" />
       <source>Add</source>
       <translation>新增</translation>
     </message>
     <message>
-      <location filename="../puddleobjects.py" line="1520" />
+      <location filename="../puddleobjects.py" line="1542" />
       <source>Remove</source>
       <translation>移除</translation>
     </message>
     <message>
-      <location filename="../puddleobjects.py" line="1524" />
+      <location filename="../puddleobjects.py" line="1546" />
       <source>Move Up</source>
       <translation>上移</translation>
     </message>
     <message>
-      <location filename="../puddleobjects.py" line="1527" />
+      <location filename="../puddleobjects.py" line="1549" />
       <source>Move Down</source>
       <translation>下移</translation>
     </message>
     <message>
-      <location filename="../puddleobjects.py" line="1530" />
+      <location filename="../puddleobjects.py" line="1552" />
       <source>Edit</source>
       <translation>編輯</translation>
     </message>
     <message>
-      <location filename="../puddleobjects.py" line="1533" />
+      <location filename="../puddleobjects.py" line="1555" />
       <source>Duplicate</source>
       <translation>複製項目</translation>
     </message>
     <message>
-      <location filename="../puddleobjects.py" line="1535" />
+      <location filename="../puddleobjects.py" line="1557" />
       <source>Copy to clipboard</source>
       <translation>複製到剪貼簿</translation>
     </message>
     <message>
-      <location filename="../puddleobjects.py" line="1537" />
+      <location filename="../puddleobjects.py" line="1559" />
       <source>Paste from clipboard</source>
       <translation>從剪貼簿貼上</translation>
     </message>
     <message>
-      <location filename="../puddleobjects.py" line="1598" />
+      <location filename="../puddleobjects.py" line="1620" />
       <source>&amp;&gt;&gt;</source>
       <translation>&amp;&gt;&gt;</translation>
     </message>
     <message>
-      <location filename="../puddleobjects.py" line="1599" />
+      <location filename="../puddleobjects.py" line="1621" />
       <source>&amp;&lt;&lt;</source>
       <translation>&amp;&lt;&lt;</translation>
     </message>
@@ -2042,7 +2047,7 @@ Chinese (Traditional) by &lt;b&gt;SunRock-png&lt;/b&gt;
   <context>
     <name>Mapping Settings</name>
     <message>
-      <location filename="../puddlesettings.py" line="252" />
+      <location filename="../puddlesettings.py" line="257" />
       <source>&lt;ul&gt;&lt;li&gt;Tag is the format that the mapping applies to.
                             One of &lt;b&gt;ID3, APEv2, MP4, or VorbisComment&lt;/b&gt;.
                             &lt;/li&gt;&lt;li&gt;Fields will be mapped from Source to Target,
@@ -2061,37 +2066,37 @@ Chinese (Traditional) by &lt;b&gt;SunRock-png&lt;/b&gt;
 &lt;li&gt;也支援標籤來源的欄位對應，只要將 Tag 設為標籤來源的名稱即可。例如：&lt;b&gt;Tag=MusicBrainz、Source=artist、Target=performer&lt;/b&gt;。&lt;/li&gt;&lt;/ul&gt;</translation>
     </message>
     <message>
-      <location filename="../puddlesettings.py" line="333" />
-      <location filename="../puddlesettings.py" line="315" />
-      <location filename="../puddlesettings.py" line="270" />
+      <location filename="../puddlesettings.py" line="338" />
+      <location filename="../puddlesettings.py" line="320" />
+      <location filename="../puddlesettings.py" line="275" />
       <source>Tag</source>
       <translation>Tag (標籤格式)</translation>
     </message>
     <message>
-      <location filename="../puddlesettings.py" line="271" />
+      <location filename="../puddlesettings.py" line="276" />
       <source>Original Field</source>
       <translation>Original Field (原始欄位)</translation>
     </message>
     <message>
-      <location filename="../puddlesettings.py" line="335" />
-      <location filename="../puddlesettings.py" line="317" />
-      <location filename="../puddlesettings.py" line="272" />
+      <location filename="../puddlesettings.py" line="340" />
+      <location filename="../puddlesettings.py" line="322" />
+      <location filename="../puddlesettings.py" line="277" />
       <source>Target</source>
       <translation>Target (目標欄位)</translation>
     </message>
     <message>
-      <location filename="../puddlesettings.py" line="288" />
+      <location filename="../puddlesettings.py" line="293" />
       <source>&lt;b&gt;A restart is required to apply these settings.&lt;/b&gt;</source>
       <translation>&lt;b&gt;必須重新啟動程式才能套用這些設定。&lt;/b&gt;</translation>
     </message>
     <message>
-      <location filename="../puddlesettings.py" line="334" />
-      <location filename="../puddlesettings.py" line="316" />
+      <location filename="../puddlesettings.py" line="339" />
+      <location filename="../puddlesettings.py" line="321" />
       <source>Source</source>
       <translation>Source (來源欄位)</translation>
     </message>
     <message>
-      <location filename="../puddlesettings.py" line="345" />
+      <location filename="../puddlesettings.py" line="350" />
       <source>A field can't hold a comma: {}</source>
       <translation>欄位 (Field) 名稱不能包含逗號： {}</translation>
     </message>
@@ -2109,185 +2114,185 @@ Chinese (Traditional) by &lt;b&gt;SunRock-png&lt;/b&gt;
       <translation>停止</translation>
     </message>
     <message>
-      <location filename="../masstag/__init__.py" line="54" />
+      <location filename="../masstag/__init__.py" line="29" />
       <source>Default Profile</source>
       <translation>預設設定檔</translation>
     </message>
     <message>
-      <location filename="../masstag/__init__.py" line="56" />
+      <location filename="../masstag/__init__.py" line="31" />
       <source>&lt;b&gt;Polling: {}&lt;/b&gt;</source>
       <translation>&lt;b&gt;正在查詢：{}&lt;/b&gt;</translation>
     </message>
     <message>
-      <location filename="../masstag/__init__.py" line="57" />
+      <location filename="../masstag/__init__.py" line="32" />
       <source>Tag source &lt;b&gt;{}&lt;/b&gt; not found: skipped.</source>
       <translation>找不到標籤來源 &lt;b&gt;{}&lt;/b&gt;：已略過。</translation>
     </message>
     <message>
-      <location filename="../masstag/__init__.py" line="58" />
+      <location filename="../masstag/__init__.py" line="33" />
       <source>Retrieving matching album. &lt;b&gt;{} - {}&lt;/b&gt;</source>
       <translation>正在取得相符的專輯。&lt;b&gt;{} - {}&lt;/b&gt;</translation>
     </message>
     <message>
-      <location filename="../masstag/__init__.py" line="60" />
+      <location filename="../masstag/__init__.py" line="35" />
       <source>Retrieving matching album. Artist=&lt;b&gt;{}&lt;/b&gt;</source>
       <translation>正在取得相符的專輯。演出者(Artist)=&lt;b&gt;{}&lt;/b&gt;</translation>
     </message>
     <message>
-      <location filename="../masstag/__init__.py" line="62" />
+      <location filename="../masstag/__init__.py" line="37" />
       <source>Retrieving matching album. Album=&lt;b&gt;{}&lt;/b&gt;</source>
       <translation>正在取得相符的專輯。專輯(Album)=&lt;b&gt;{}&lt;/b&gt;</translation>
     </message>
     <message>
-      <location filename="../masstag/__init__.py" line="64" />
+      <location filename="../masstag/__init__.py" line="39" />
       <source>Retrieving matching album.</source>
       <translation>正在取得相符的專輯。</translation>
     </message>
     <message>
-      <location filename="../masstag/__init__.py" line="66" />
+      <location filename="../masstag/__init__.py" line="41" />
       <source>Starting search for: &lt;br /&gt;artist=&lt;b&gt;{}&lt;/b&gt; &lt;br /&gt;album=&lt;b&gt;{}&lt;/b&gt;&lt;br /&gt;</source>
       <translation>開始搜尋：&lt;br /&gt;演出者(Artist)=&lt;b&gt;{}&lt;/b&gt; &lt;br /&gt;專輯(Album)=&lt;b&gt;{}&lt;/b&gt;&lt;br /&gt;</translation>
     </message>
     <message>
-      <location filename="../masstag/__init__.py" line="69" />
+      <location filename="../masstag/__init__.py" line="44" />
       <source>Starting search for: &lt;br /&gt;artist=&lt;b&gt;{}&lt;/b&gt;&lt;br /&gt;album=No album name found.</source>
       <translation>開始搜尋：&lt;br /&gt;演出者(Artist)=&lt;b&gt;{}&lt;/b&gt;&lt;br /&gt;專輯(Album)=找不到專輯名稱。</translation>
     </message>
     <message>
-      <location filename="../masstag/__init__.py" line="72" />
+      <location filename="../masstag/__init__.py" line="47" />
       <source>Starting search for: &lt;br /&gt;album=&lt;b&gt;{}&lt;/b&gt;&lt;br /&gt;artist=No artist found.</source>
       <translation>開始搜尋：&lt;br /&gt;專輯(Album)=&lt;b&gt;{}&lt;/b&gt;&lt;br /&gt;演出者(Artist)=找不到演出者。</translation>
     </message>
     <message>
-      <location filename="../masstag/__init__.py" line="75" />
+      <location filename="../masstag/__init__.py" line="50" />
       <source>No artist or album info found in files. Starting search.</source>
       <translation>檔案中找不到演出者或專輯資訊，開始搜尋。</translation>
     </message>
     <message>
-      <location filename="../masstag/__init__.py" line="78" />
+      <location filename="../masstag/__init__.py" line="53" />
       <source>&lt;b&gt;{}&lt;/b&gt; results found.</source>
       <translation>找到 &lt;b&gt;{}&lt;/b&gt; 筆結果。</translation>
     </message>
     <message>
-      <location filename="../masstag/__init__.py" line="79" />
+      <location filename="../masstag/__init__.py" line="54" />
       <source>&lt;b&gt;No results were found.&lt;/b&gt;</source>
       <translation>&lt;b&gt;找不到任何結果。&lt;/b&gt;</translation>
     </message>
     <message>
-      <location filename="../masstag/__init__.py" line="80" />
+      <location filename="../masstag/__init__.py" line="55" />
       <source>&lt;b&gt;One&lt;/b&gt; result found.</source>
       <translation>找到 &lt;b&gt;1&lt;/b&gt; 筆結果。</translation>
     </message>
     <message>
-      <location filename="../masstag/__init__.py" line="82" />
+      <location filename="../masstag/__init__.py" line="57" />
       <source>&lt;b&gt;{}&lt;/b&gt; possibly matching albums found.</source>
       <translation>找到 &lt;b&gt;{}&lt;/b&gt; 張可能相符的專輯。</translation>
     </message>
     <message>
-      <location filename="../masstag/__init__.py" line="84" />
+      <location filename="../masstag/__init__.py" line="59" />
       <source>&lt;b&gt;One&lt;/b&gt; possibly matching album found.</source>
       <translation>找到 &lt;b&gt;1&lt;/b&gt; 張可能相符的專輯。</translation>
     </message>
     <message>
-      <location filename="../masstag/__init__.py" line="86" />
+      <location filename="../masstag/__init__.py" line="61" />
       <source>No matches found for tag source &lt;b&gt;{}&lt;/b&gt;</source>
       <translation>標籤來源 &lt;b&gt;{}&lt;/b&gt; 找不到相符的結果</translation>
     </message>
     <message>
-      <location filename="../masstag/__init__.py" line="89" />
+      <location filename="../masstag/__init__.py" line="64" />
       <source>Previously retrieved result does not match. Retrieving next matching album.</source>
       <translation>先前取得的結果不相符，正在取得下一個相符的專輯。</translation>
     </message>
     <message>
-      <location filename="../masstag/__init__.py" line="93" />
+      <location filename="../masstag/__init__.py" line="68" />
       <source>&lt;br /&gt;Rechecking with results from &lt;b&gt;{}&lt;/b&gt;.&lt;br /&gt;</source>
       <translation>&lt;br /&gt;正在以 &lt;b&gt;{}&lt;/b&gt; 的結果重新檢查。&lt;br /&gt;</translation>
     </message>
     <message>
-      <location filename="../masstag/__init__.py" line="96" />
+      <location filename="../masstag/__init__.py" line="71" />
       <source>&lt;br /&gt;Valid matches were found for the album.</source>
       <translation>&lt;br /&gt;已找到此專輯的有效配對。</translation>
     </message>
     <message>
-      <location filename="../masstag/__init__.py" line="99" />
+      <location filename="../masstag/__init__.py" line="74" />
       <source>&lt;b&gt;No valid matches were found for the album.&lt;/b&gt;</source>
       <translation>&lt;b&gt;找不到此專輯的有效配對。&lt;/b&gt;</translation>
     </message>
     <message>
-      <location filename="../masstag/__init__.py" line="468" />
+      <location filename="../masstag/__init__.py" line="442" />
       <source>Rechecking</source>
       <translation>重新檢查</translation>
     </message>
     <message>
-      <location filename="../masstag/__init__.py" line="596" />
+      <location filename="../masstag/__init__.py" line="570" />
       <source>Retrying search with album name: &lt;b&gt;{}&lt;/b&gt;</source>
       <translation>改用專輯名稱重試搜尋：&lt;b&gt;{}&lt;/b&gt;</translation>
     </message>
     <message>
-      <location filename="../masstag/dialogs.py" line="494" />
+      <location filename="../masstag/dialogs.py" line="492" />
       <source>Mass Tagging</source>
       <translation>批次標籤</translation>
     </message>
     <message>
-      <location filename="../masstag/dialogs.py" line="672" />
-      <location filename="../masstag/dialogs.py" line="616" />
-      <location filename="../masstag/dialogs.py" line="496" />
+      <location filename="../masstag/dialogs.py" line="669" />
+      <location filename="../masstag/dialogs.py" line="614" />
+      <location filename="../masstag/dialogs.py" line="494" />
       <source>&amp;Search</source>
       <translation>搜尋(&amp;S)</translation>
     </message>
     <message>
-      <location filename="../masstag/dialogs.py" line="497" />
+      <location filename="../masstag/dialogs.py" line="495" />
       <source>&amp;Configure Profiles</source>
       <translation>管理設定檔(&amp;C)</translation>
     </message>
     <message>
-      <location filename="../masstag/dialogs.py" line="498" />
+      <location filename="../masstag/dialogs.py" line="496" />
       <source>&amp;Write Previews</source>
       <translation>寫入預覽(&amp;W)</translation>
     </message>
     <message>
-      <location filename="../masstag/dialogs.py" line="499" />
+      <location filename="../masstag/dialogs.py" line="497" />
       <source>Clear &amp;Preview</source>
       <translation>清除預覽(&amp;P)</translation>
     </message>
     <message>
-      <location filename="../masstag/dialogs.py" line="523" />
+      <location filename="../masstag/dialogs.py" line="521" />
       <source>&amp;Profile:</source>
       <translation>設定檔(&amp;F)：</translation>
     </message>
     <message>
-      <location filename="../masstag/dialogs.py" line="571" />
-      <location filename="../masstag/dialogs.py" line="568" />
+      <location filename="../masstag/dialogs.py" line="569" />
+      <location filename="../masstag/dialogs.py" line="566" />
       <source>&amp;Stop</source>
       <translation>停止(&amp;T)</translation>
     </message>
     <message>
-      <location filename="../masstag/dialogs.py" line="587" />
+      <location filename="../masstag/dialogs.py" line="585" />
       <source>The profile file &lt;b&gt;{}&lt;/b&gt; can't be read and was skipped: {}</source>
       <translation>無法讀取設定檔 &lt;b&gt;{}&lt;/b&gt;，已略過：{}</translation>
     </message>
     <message>
-      <location filename="../masstag/dialogs.py" line="614" />
+      <location filename="../masstag/dialogs.py" line="612" />
       <source>&lt;b&gt;Please choose a tagging profile.&lt;/b&gt;</source>
       <translation>&lt;b&gt;請選擇批次標籤設定檔。&lt;/b&gt;</translation>
     </message>
     <message>
-      <location filename="../masstag/dialogs.py" line="622" />
+      <location filename="../masstag/dialogs.py" line="620" />
       <source>An error occurred during the search: &lt;b&gt;{}&lt;/b&gt;</source>
       <translation>搜尋時發生錯誤：&lt;b&gt;{}&lt;/b&gt;</translation>
     </message>
     <message>
-      <location filename="../masstag/dialogs.py" line="625" />
+      <location filename="../masstag/dialogs.py" line="623" />
       <source>An error occurred during album retrieval: &lt;b&gt;{}&lt;/b&gt;</source>
       <translation>取得專輯時發生錯誤：&lt;b&gt;{}&lt;/b&gt;</translation>
     </message>
     <message>
-      <location filename="../masstag/dialogs.py" line="628" />
+      <location filename="../masstag/dialogs.py" line="626" />
       <source>An error occurred: &lt;b&gt;{}&lt;/b&gt;</source>
       <translation>發生錯誤：&lt;b&gt;{}&lt;/b&gt;</translation>
     </message>
     <message>
-      <location filename="../masstag/dialogs.py" line="670" />
+      <location filename="../masstag/dialogs.py" line="667" />
       <source>&lt;b&gt;Lookups completed.&lt;/b&gt;</source>
       <translation>&lt;b&gt;查詢完成。&lt;/b&gt;</translation>
     </message>
@@ -2776,78 +2781,78 @@ Chinese (Traditional) by &lt;b&gt;SunRock-png&lt;/b&gt;
       <translation type="unfinished" />
     </message>
     <message>
-      <location filename="../findfunc.py" line="958" />
+      <location filename="../findfunc.py" line="955" />
       <source>Action %s skipped step %d, %s: puddletag couldn't read the step (%s).</source>
       <translation type="unfinished" />
     </message>
     <message>
-      <location filename="../findfunc.py" line="963" />
+      <location filename="../findfunc.py" line="960" />
       <source>Action %s skipped step %d, %s: puddletag has no such function. The action may come from a newer version of puddletag.</source>
       <translation type="unfinished" />
     </message>
     <message>
-      <location filename="../findfunc.py" line="971" />
+      <location filename="../findfunc.py" line="968" />
       <source>Action %s skipped step %d, %s: it needs the plugin in the folder %s, which isn't installed. Put that folder in %s, tick the plugin on the Plugins page of Edit-&gt;Preferences, then restart puddletag.</source>
       <translation type="unfinished" />
     </message>
     <message>
-      <location filename="../findfunc.py" line="977" />
+      <location filename="../findfunc.py" line="974" />
       <source>Action %s skipped step %d, %s: its plugin, %s, is off. Tick it on the Plugins page of Edit-&gt;Preferences, then restart puddletag.</source>
       <translation type="unfinished" />
     </message>
     <message>
-      <location filename="../findfunc.py" line="984" />
+      <location filename="../findfunc.py" line="981" />
       <source>Action %s skipped step %d, %s: its plugin, %s, didn't load when puddletag started.</source>
       <translation type="unfinished" />
     </message>
     <message>
-      <location filename="../findfunc.py" line="988" />
+      <location filename="../findfunc.py" line="985" />
       <source>Action %s skipped step %d, %s: its plugin, %s, has no such function.</source>
       <translation type="unfinished" />
     </message>
     <message>
-      <location filename="../loadshortcuts.py" line="181" />
+      <location filename="../loadshortcuts.py" line="178" />
       <source>Left %s as it is: can't keep a copy of it (%s)</source>
       <translation type="unfinished" />
     </message>
     <message>
-      <location filename="../loadshortcuts.py" line="202" />
+      <location filename="../loadshortcuts.py" line="199" />
       <source>puddletag has no %s: left %s as it is</source>
       <translation type="unfinished" />
     </message>
     <message>
-      <location filename="../loadshortcuts.py" line="209" />
+      <location filename="../loadshortcuts.py" line="206" />
       <source>Replaced %s with version %d: it can't be read; the old file is %s.bak</source>
       <translation type="unfinished" />
     </message>
     <message>
-      <location filename="../loadshortcuts.py" line="217" />
+      <location filename="../loadshortcuts.py" line="214" />
       <source>Replaced %s with version %d: puddletag can't start with it (%s); the old file is %s.bak</source>
       <translation type="unfinished" />
     </message>
     <message>
       <location filename="../settings_upgrade.py" line="207" />
-      <location filename="../loadshortcuts.py" line="222" />
+      <location filename="../loadshortcuts.py" line="219" />
       <source>%s is version %d, newer than this puddletag's %d: left as it is</source>
       <translation type="unfinished" />
     </message>
     <message>
-      <location filename="../loadshortcuts.py" line="228" />
+      <location filename="../loadshortcuts.py" line="225" />
       <source>Replaced %s with version %d: version %d has no defaults to merge with; the old file is %s.bak</source>
       <translation type="unfinished" />
     </message>
     <message>
-      <location filename="../loadshortcuts.py" line="234" />
+      <location filename="../loadshortcuts.py" line="231" />
       <source>Replaced version %d file %s with version %d</source>
       <translation type="unfinished" />
     </message>
     <message>
-      <location filename="../loadshortcuts.py" line="242" />
+      <location filename="../loadshortcuts.py" line="239" />
       <source>Replaced %s with version %d: the merge failed; the old file is %s.bak</source>
       <translation type="unfinished" />
     </message>
     <message>
-      <location filename="../loadshortcuts.py" line="247" />
+      <location filename="../loadshortcuts.py" line="244" />
       <source>Merged your changes to %s into version %d; the old file is %s.bak</source>
       <translation type="unfinished" />
     </message>
@@ -2857,7 +2862,7 @@ Chinese (Traditional) by &lt;b&gt;SunRock-png&lt;/b&gt;
       <translation type="unfinished" />
     </message>
     <message>
-      <location filename="../mainwin/funcs.py" line="166" />
+      <location filename="../mainwin/funcs.py" line="165" />
       <source>That's a large amount of data to copy.
 It may cause your system to lock up.
 
@@ -2868,17 +2873,17 @@ Do you want to go ahead?</source>
 是否要繼續？</translation>
     </message>
     <message>
-      <location filename="../mainwin/funcs.py" line="178" />
+      <location filename="../mainwin/funcs.py" line="177" />
       <source>Copy without images.</source>
       <translation>複製時不含圖片。</translation>
     </message>
     <message>
-      <location filename="../mainwin/funcs.py" line="271" />
+      <location filename="../mainwin/funcs.py" line="270" />
       <source>Load a music library first.</source>
       <translation type="unfinished" />
     </message>
     <message>
-      <location filename="../mainwin/funcs.py" line="296" />
+      <location filename="../mainwin/funcs.py" line="295" />
       <source>No supported music libraries were found. Most likely the required dependencies aren't installed.</source>
       <translation type="unfinished" />
     </message>
@@ -2904,7 +2909,7 @@ Do you want to go ahead?</source>
       <translation type="unfinished" />
     </message>
     <message>
-      <location filename="../tagmodel.py" line="1531" />
+      <location filename="../tagmodel.py" line="1560" />
       <location filename="../mainwin/tagtools.py" line="59" />
       <source>Disable Preview Mode first to enable tag deletion.</source>
       <translation type="unfinished">請先關閉預覽模式，才能刪除標籤。</translation>
@@ -2916,27 +2921,27 @@ Do you want to go ahead?</source>
       <translation type="unfinished" />
     </message>
     <message>
-      <location filename="../masstag/dialogs.py" line="662" />
+      <location filename="../masstag/dialogs.py" line="659" />
       <source>Mass Tagging failed on a group of files: %s</source>
       <translation type="unfinished" />
     </message>
     <message>
-      <location filename="../pluginloader.py" line="59" />
+      <location filename="../pluginloader.py" line="89" />
       <source>Plugin %s not loaded: a plugin that comes with puddletag has its folder's name</source>
       <translation type="unfinished" />
     </message>
     <message>
-      <location filename="../pluginloader.py" line="69" />
+      <location filename="../pluginloader.py" line="99" />
       <source>Plugin %s not loaded: its info file can't be read (%s)</source>
       <translation type="unfinished" />
     </message>
     <message>
-      <location filename="../pluginloader.py" line="78" />
+      <location filename="../pluginloader.py" line="106" />
       <source>Plugin %s not loaded: its info file lacks %s</source>
       <translation type="unfinished" />
     </message>
     <message>
-      <location filename="../pluginloader.py" line="130" />
+      <location filename="../pluginloader.py" line="157" />
       <source>Plugin %s not loaded: %s</source>
       <translation type="unfinished" />
     </message>
@@ -2959,17 +2964,17 @@ Do you want to go ahead?</source>
       <translation type="unfinished" />
     </message>
     <message>
-      <location filename="../puddleobjects.py" line="155" />
+      <location filename="../puddleobjects.py" line="156" />
       <source>Saving %s without waiting any longer for another puddletag, which has been saving it for %d seconds</source>
       <translation type="unfinished" />
     </message>
     <message>
-      <location filename="../puddleobjects.py" line="241" />
+      <location filename="../puddleobjects.py" line="242" />
       <source>Settings not saved: %s (%s)</source>
       <translation type="unfinished" />
     </message>
     <message>
-      <location filename="../puddleobjects.py" line="244" />
+      <location filename="../puddleobjects.py" line="245" />
       <source>Can't save puddletag's settings in %s: %s. Settings you change won't be kept.</source>
       <translation type="unfinished" />
     </message>
@@ -2984,14 +2989,14 @@ Do you want to go ahead?</source>
       <translation type="unfinished" />
     </message>
     <message>
-      <location filename="../tagmodel.py" line="1938" />
-      <location filename="../tagmodel.py" line="295" />
-      <location filename="../puddleobjects.py" line="912" />
+      <location filename="../tagmodel.py" line="1967" />
+      <location filename="../tagmodel.py" line="291" />
+      <location filename="../puddleobjects.py" line="931" />
       <source>Couldn't read %s, so it isn't loaded</source>
       <translation type="unfinished" />
     </message>
     <message>
-      <location filename="../puddleobjects.py" line="2289" />
+      <location filename="../puddleobjects.py" line="2280" />
       <source>Couldn't write the cover to %s</source>
       <translation type="unfinished" />
     </message>
@@ -3047,33 +3052,33 @@ Do you want to go ahead?</source>
       <translation type="unfinished" />
     </message>
     <message>
-      <location filename="../tagmodel.py" line="1552" />
+      <location filename="../tagmodel.py" line="1581" />
       <source>Couldn't remove the tag of %s: %s</source>
       <translation type="unfinished" />
     </message>
     <message>
-      <location filename="../tagmodel.py" line="1559" />
+      <location filename="../tagmodel.py" line="1588" />
       <source>Can't remove the tag of %s: tag removal isn't supported for %s files</source>
       <translation type="unfinished" />
     </message>
     <message>
-      <location filename="../tagmodel.py" line="1633" />
+      <location filename="../tagmodel.py" line="1662" />
       <source>Couldn't move %s to the trash: %s</source>
       <translation type="unfinished" />
     </message>
     <message>
-      <location filename="../tagmodel.py" line="2089" />
+      <location filename="../tagmodel.py" line="2114" />
       <source>Couldn't play the selected files: %s. Does the music player you set, %s, exist?</source>
       <translation type="unfinished" />
     </message>
     <message>
-      <location filename="../tagmodel.py" line="2094" />
+      <location filename="../tagmodel.py" line="2119" />
       <source>Couldn't play the selected files: the music player you set, %s, doesn't exist</source>
       <translation type="unfinished" />
     </message>
     <message>
       <location filename="../tagsources/musicbrainz.py" line="365" />
-      <location filename="../tagsources/discogs.py" line="279" />
+      <location filename="../tagsources/discogs.py" line="277" />
       <location filename="../tagsources/__init__.py" line="102" />
       <source>Retrieving cover: %s</source>
       <translation type="unfinished" />
@@ -3142,60 +3147,60 @@ Do you want to go ahead?</source>
       <translation type="unfinished" />
     </message>
     <message>
-      <location filename="../tagsources/discogs.py" line="235" />
-      <location filename="../tagsources/discogs.py" line="230" />
+      <location filename="../tagsources/discogs.py" line="233" />
+      <location filename="../tagsources/discogs.py" line="228" />
       <source>Retrieving using Release ID: %s</source>
       <translation type="unfinished" />
     </message>
     <message>
-      <location filename="../tagsources/discogs.py" line="241" />
+      <location filename="../tagsources/discogs.py" line="239" />
       <source>Retrieving album %s</source>
       <translation type="unfinished" />
     </message>
     <message>
-      <location filename="../tagsources/musicbrainz.py" line="561" />
+      <location filename="../tagsources/musicbrainz.py" line="559" />
       <location filename="../tagsources/musicbrainz.py" line="400" />
-      <location filename="../tagsources/discogs.py" line="283" />
+      <location filename="../tagsources/discogs.py" line="281" />
       <source>Error retrieving image: %s</source>
       <translation type="unfinished" />
     </message>
     <message>
-      <location filename="../tagsources/discogs.py" line="358" />
+      <location filename="../tagsources/discogs.py" line="356" />
       <source>Checking tracks for Discogs Album ID.</source>
       <translation type="unfinished">正在檢查音軌中的 Discogs 專輯 ID。</translation>
     </message>
     <message>
-      <location filename="../tagsources/discogs.py" line="363" />
+      <location filename="../tagsources/discogs.py" line="361" />
       <source>No Discogs ID found in tracks.</source>
       <translation type="unfinished">音軌中找不到 Discogs ID。</translation>
     </message>
     <message>
-      <location filename="../tagsources/discogs.py" line="365" />
+      <location filename="../tagsources/discogs.py" line="363" />
       <source>Found Discogs ID: %s</source>
       <translation type="unfinished" />
     </message>
     <message>
-      <location filename="../tagsources/mp3tag/__init__.py" line="401" />
+      <location filename="../tagsources/mp3tag/__init__.py" line="398" />
       <source>Retrieving search page: %s</source>
       <translation type="unfinished" />
     </message>
     <message>
-      <location filename="../tagsources/mp3tag/__init__.py" line="405" />
+      <location filename="../tagsources/mp3tag/__init__.py" line="402" />
       <source>Parsing search page.</source>
       <translation type="unfinished">正在解析搜尋頁面。</translation>
     </message>
     <message>
-      <location filename="../tagsources/mp3tag/__init__.py" line="425" />
+      <location filename="../tagsources/mp3tag/__init__.py" line="422" />
       <source>Retrieving album page: %s</source>
       <translation type="unfinished" />
     </message>
     <message>
-      <location filename="../tagsources/mp3tag/__init__.py" line="429" />
+      <location filename="../tagsources/mp3tag/__init__.py" line="426" />
       <source>Parsing album page.</source>
       <translation type="unfinished">正在解析專輯頁面。</translation>
     </message>
     <message>
-      <location filename="../tagsources/mp3tag/__init__.py" line="442" />
+      <location filename="../tagsources/mp3tag/__init__.py" line="439" />
       <source>Couldn't retrieve the cover: %s</source>
       <translation type="unfinished" />
     </message>
@@ -3210,23 +3215,23 @@ Do you want to go ahead?</source>
       <translation type="unfinished" />
     </message>
     <message>
-      <location filename="../tagsources/musicbrainz.py" line="532" />
+      <location filename="../tagsources/musicbrainz.py" line="530" />
       <location filename="../tagsources/musicbrainz.py" line="494" />
       <source>Error: While retrieving Album ID %s (%s)</source>
       <translation type="unfinished" />
     </message>
     <message>
-      <location filename="../tagsources/musicbrainz.py" line="523" />
+      <location filename="../tagsources/musicbrainz.py" line="521" />
       <source>Searching for %s</source>
       <translation type="unfinished" />
     </message>
     <message>
-      <location filename="../tagsources/musicbrainz.py" line="529" />
+      <location filename="../tagsources/musicbrainz.py" line="527" />
       <source>Found album id %s in tracks. Retrieving</source>
       <translation type="unfinished" />
     </message>
     <message>
-      <location filename="../tagsources/musicbrainz.py" line="535" />
+      <location filename="../tagsources/musicbrainz.py" line="533" />
       <source>Retrieved search results.</source>
       <translation type="unfinished" />
     </message>
@@ -3246,18 +3251,18 @@ Do you want to go ahead?</source>
       <translation type="unfinished" />
     </message>
     <message>
-      <location filename="../util.py" line="387" />
+      <location filename="../util.py" line="383" />
       <source>Couldn't keep the modification time of %s</source>
       <translation type="unfinished" />
     </message>
     <message>
-      <location filename="../util.py" line="390" />
+      <location filename="../util.py" line="386" />
       <source>Couldn't keep the modification time of the files in %s: %s</source>
       <translation type="unfinished" />
     </message>
     <message>
-      <location filename="../util.py" line="397" />
-      <location filename="../util.py" line="394" />
+      <location filename="../util.py" line="393" />
+      <location filename="../util.py" line="390" />
       <source>Couldn't update the modification time of %s: %s</source>
       <translation type="unfinished" />
     </message>
@@ -3349,42 +3354,42 @@ Do you want to go ahead?</source>
       <translation>第 {} 行使用了 puddletag 沒有的指令：{}</translation>
     </message>
     <message>
-      <location filename="../tagsources/mp3tag/__init__.py" line="353" />
+      <location filename="../tagsources/mp3tag/__init__.py" line="350" />
       <source>&lt;p&gt;Enter search keywords here. If empty, the selected files are used.&lt;br /&gt;&lt;br /&gt;Searches are done by &lt;b&gt;{}&lt;/b&gt;&lt;/p&gt;</source>
       <translation>&lt;p&gt;在此輸入搜尋關鍵字。若留空，則使用已選取的檔案。&lt;br /&gt;&lt;br /&gt;搜尋依據：&lt;b&gt;{}&lt;/b&gt;&lt;/p&gt;</translation>
     </message>
     <message>
-      <location filename="../tagsources/mp3tag/__init__.py" line="368" />
+      <location filename="../tagsources/mp3tag/__init__.py" line="365" />
       <source>This script has no [SearchBy] line. Type the search in the Search box.</source>
       <translation>此指令碼沒有 [SearchBy] 行，請在搜尋框中輸入搜尋內容。</translation>
     </message>
     <message>
-      <location filename="../tagsources/mp3tag/__init__.py" line="371" />
+      <location filename="../tagsources/mp3tag/__init__.py" line="368" />
       <source>[SearchBy] with several search fields (||) isn't supported. Type the search in the Search box.</source>
       <translation>不支援含有多個搜尋欄位 (||) 的 [SearchBy]，請在搜尋框中輸入搜尋內容。</translation>
     </message>
     <message>
-      <location filename="../tagsources/mp3tag/__init__.py" line="383" />
+      <location filename="../tagsources/mp3tag/__init__.py" line="380" />
       <source>[SearchBy] uses a function puddletag doesn't have ({}). Type the search in the Search box.</source>
       <translation>[SearchBy] 使用了 puddletag 沒有的函式（{}），請在搜尋框中輸入搜尋內容。</translation>
     </message>
     <message>
-      <location filename="../tagsources/mp3tag/__init__.py" line="402" />
+      <location filename="../tagsources/mp3tag/__init__.py" line="399" />
       <source>Retrieving search page...</source>
       <translation>正在取得搜尋頁面…</translation>
     </message>
     <message>
-      <location filename="../tagsources/mp3tag/__init__.py" line="406" />
+      <location filename="../tagsources/mp3tag/__init__.py" line="403" />
       <source>Parsing search page...</source>
       <translation>正在解析搜尋頁面…</translation>
     </message>
     <message>
-      <location filename="../tagsources/mp3tag/__init__.py" line="426" />
+      <location filename="../tagsources/mp3tag/__init__.py" line="423" />
       <source>Retrieving album page...</source>
       <translation>正在取得專輯頁面…</translation>
     </message>
     <message>
-      <location filename="../tagsources/mp3tag/__init__.py" line="430" />
+      <location filename="../tagsources/mp3tag/__init__.py" line="427" />
       <source>Parsing album page...</source>
       <translation>正在解析專輯頁面…</translation>
     </message>
@@ -3451,66 +3456,66 @@ Do you want to go ahead?</source>
   <context>
     <name>MusicLib</name>
     <message>
-      <location filename="../musiclib.py" line="121" />
+      <location filename="../musiclib.py" line="118" />
       <source>Import Music Library</source>
       <translation>匯入音樂庫</translation>
     </message>
     <message>
-      <location filename="../musiclib.py" line="130" />
+      <location filename="../musiclib.py" line="127" />
       <source>Invalid library</source>
       <translation>無效的音樂庫</translation>
     </message>
     <message>
-      <location filename="../musiclib.py" line="132" />
+      <location filename="../musiclib.py" line="129" />
       <source>Error loading {}: {}
 </source>
       <translation>載入錯誤 {}: {}
 </translation>
     </message>
     <message>
-      <location filename="../musiclib.py" line="140" />
+      <location filename="../musiclib.py" line="137" />
       <source>Anonymous Library</source>
       <translation>匿名音樂庫</translation>
     </message>
     <message>
-      <location filename="../musiclib.py" line="145" />
+      <location filename="../musiclib.py" line="142" />
       <source>Description was left out.</source>
       <translation>未填寫描述。</translation>
     </message>
     <message>
-      <location filename="../musiclib.py" line="150" />
+      <location filename="../musiclib.py" line="147" />
       <source>Anonymous author.</source>
       <translation>匿名作者。</translation>
     </message>
     <message>
-      <location filename="../musiclib.py" line="205" />
+      <location filename="../musiclib.py" line="202" />
       <source>Loading music library...</source>
       <translation>載入音樂庫…</translation>
     </message>
     <message>
-      <location filename="../musiclib.py" line="215" />
+      <location filename="../musiclib.py" line="214" />
       <source>An error occurred while loading the {} library: &lt;b&gt;{}&lt;/b&gt;</source>
       <translation>載入音樂庫 {} 時發生錯誤：&lt;b&gt;{}&lt;/b&gt;</translation>
     </message>
     <message>
-      <location filename="../musiclib.py" line="475" />
       <location filename="../musiclib.py" line="473" />
-      <location filename="../musiclib.py" line="221" />
+      <location filename="../musiclib.py" line="471" />
+      <location filename="../musiclib.py" line="220" />
       <source>Music Library</source>
       <translation>音樂庫</translation>
     </message>
     <message>
-      <location filename="../musiclib.py" line="243" />
+      <location filename="../musiclib.py" line="242" />
       <source>&amp;Search</source>
       <translation>搜尋音樂庫(&amp;S)</translation>
     </message>
     <message>
-      <location filename="../musiclib.py" line="273" />
+      <location filename="../musiclib.py" line="272" />
       <source>Saving music library...</source>
       <translation>儲存音樂庫…</translation>
     </message>
     <message>
-      <location filename="../musiclib.py" line="296" />
+      <location filename="../musiclib.py" line="294" />
       <source>Library Artists</source>
       <translation>音樂庫演出者</translation>
     </message>
@@ -3545,22 +3550,22 @@ Do you want to go ahead?</source>
   <context>
     <name>Playlist Settings</name>
     <message>
-      <location filename="../puddlesettings.py" line="207" />
+      <location filename="../puddlesettings.py" line="213" />
       <source>&amp;Write extended info</source>
       <translation>寫入擴充資訊(&amp;W)</translation>
     </message>
     <message>
-      <location filename="../puddlesettings.py" line="212" />
+      <location filename="../puddlesettings.py" line="218" />
       <source>Entries &amp;relative to the playlist's folder</source>
       <translation>使用相對於播放清單資料夾的路徑(&amp;R)</translation>
     </message>
     <message>
-      <location filename="../puddlesettings.py" line="215" />
+      <location filename="../puddlesettings.py" line="221" />
       <source>Use windows path separator (\)</source>
       <translation>使用 Windows 路徑分隔符號（\）</translation>
     </message>
     <message>
-      <location filename="../puddlesettings.py" line="220" />
+      <location filename="../puddlesettings.py" line="226" />
       <source>&amp;Filename pattern.</source>
       <translation>檔名樣式(&amp;F)。</translation>
     </message>
@@ -3568,27 +3573,27 @@ Do you want to go ahead?</source>
   <context>
     <name>Plugin Settings</name>
     <message>
-      <location filename="../pluginloader.py" line="149" />
+      <location filename="../pluginloader.py" line="176" />
       <source>Name</source>
       <translation>名稱</translation>
     </message>
     <message>
-      <location filename="../pluginloader.py" line="150" />
+      <location filename="../pluginloader.py" line="177" />
       <source>Author</source>
       <translation>作者</translation>
     </message>
     <message>
-      <location filename="../pluginloader.py" line="151" />
+      <location filename="../pluginloader.py" line="178" />
       <source>Description</source>
       <translation>描述</translation>
     </message>
     <message>
-      <location filename="../pluginloader.py" line="152" />
+      <location filename="../pluginloader.py" line="179" />
       <source>Version</source>
       <translation>版本</translation>
     </message>
     <message>
-      <location filename="../pluginloader.py" line="174" />
+      <location filename="../pluginloader.py" line="201" />
       <source>&lt;b&gt;Loading/unloading plugins requires a restart.&lt;/b&gt;</source>
       <translation>&lt;b&gt;載入或卸載外掛需要重新啟動程式。&lt;/b&gt;</translation>
     </message>
@@ -3597,7 +3602,7 @@ Do you want to go ahead?</source>
     <name>Previews</name>
     <message>
       <location filename="../puddletag.py" line="564" />
-      <location filename="../mainwin/dirview.py" line="158" />
+      <location filename="../mainwin/dirview.py" line="157" />
       <source>Some files have uncommitted previews. Changes will be lost once you load a directory. &lt;br /&gt;Do you still want to load a new directory?&lt;br /&gt;</source>
       <translation>部分檔案有尚未寫入的預覽內容，載入資料夾後這些變更將會遺失。&lt;br /&gt;是否仍要載入新的資料夾？&lt;br /&gt;</translation>
     </message>
@@ -3623,18 +3628,18 @@ Do you want to go ahead?</source>
       <translation>&lt;b&gt;預覽模式：開啟&lt;/b&gt;</translation>
     </message>
     <message>
-      <location filename="../tagmodel.py" line="119" />
+      <location filename="../tagmodel.py" line="115" />
       <source>Do you want to exit Preview Mode? Unsaved changes will be discarded</source>
       <translation>是否要離開預覽模式？尚未儲存的變更將會被捨棄</translation>
     </message>
     <message>
-      <location filename="../tagmodel.py" line="1482" />
+      <location filename="../tagmodel.py" line="1511" />
       <source>Some files have uncommitted previews. Changes will be lost once you unload them. &lt;br /&gt;Do you still want to unload everything?&lt;br /&gt;</source>
       <translation>部分檔案有尚未寫入的預覽內容，卸載後這些變更將會遺失。&lt;br /&gt;是否仍要卸載全部？&lt;br /&gt;</translation>
     </message>
     <message>
-      <location filename="../tagmodel.py" line="2150" />
-      <location filename="../tagmodel.py" line="2123" />
+      <location filename="../tagmodel.py" line="2174" />
+      <location filename="../tagmodel.py" line="2147" />
       <source>There are unsaved changes pending. Do you want to discard and reload?</source>
       <translation>尚有未儲存的變更。是否要捨棄變更並重新載入？</translation>
     </message>
@@ -3655,7 +3660,7 @@ Do you want to go ahead?</source>
   <context>
     <name>Profile Editor</name>
     <message>
-      <location filename="../masstag/dialogs.py" line="231" />
+      <location filename="../masstag/dialogs.py" line="230" />
       <location filename="../mainwin/tagsources.py" line="372" />
       <source>Brute force unmatched files.</source>
       <translation>強制配對未符合的檔案。</translation>
@@ -3686,108 +3691,108 @@ Do you want to go ahead?</source>
       <translation>使用以下欄位比對音軌(&amp;F): </translation>
     </message>
     <message>
-      <location filename="../masstag/dialogs.py" line="263" />
+      <location filename="../masstag/dialogs.py" line="262" />
       <location filename="../mainwin/tagsources.py" line="432" />
       <source>Minimum percentage required for track match.</source>
       <translation>音軌比對所需的最低百分比。</translation>
     </message>
     <message>
-      <location filename="../masstag/dialogs.py" line="184" />
+      <location filename="../masstag/dialogs.py" line="183" />
       <source>Edit Masstagging Profile</source>
       <translation>編輯批次標籤設定檔</translation>
     </message>
     <message>
-      <location filename="../masstag/dialogs.py" line="190" />
+      <location filename="../masstag/dialogs.py" line="189" />
       <source>Masstagging Profile</source>
       <translation>批次標籤設定檔</translation>
     </message>
     <message>
-      <location filename="../masstag/dialogs.py" line="203" />
+      <location filename="../masstag/dialogs.py" line="202" />
       <source>&lt;p&gt;If no tag information is found in a file, the tags retrieved using this pattern will be used instead.&lt;/p&gt;</source>
       <translation>&lt;p&gt;若檔案中找不到任何標籤資訊，則改用依此樣式取得的標籤。&lt;/p&gt;</translation>
     </message>
     <message>
-      <location filename="../masstag/dialogs.py" line="210" />
+      <location filename="../masstag/dialogs.py" line="209" />
       <source>&lt;p&gt;The album's artist and album name are each compared with the files' by fuzzy matching. The album matches when both are at least this percentage alike. A search result with as many tracks as the selected files also matches, whatever its names.&lt;/p&gt;</source>
       <translation>&lt;p&gt;專輯的演出者與專輯名稱會分別與檔案中的對應內容進行模糊比對。兩者的相似度都至少達到此百分比時，即視為專輯相符。此外，搜尋結果的音軌數若與所選檔案數相同，無論名稱為何，也視為相符。&lt;/p&gt;</translation>
     </message>
     <message>
-      <location filename="../masstag/dialogs.py" line="218" />
+      <location filename="../masstag/dialogs.py" line="217" />
       <source>&lt;p&gt;The fields listed here are compared between each file and each retrieved track by fuzzy matching; a track lacking one of them is skipped. The field with the lowest match percentage decides, and the track matches when that is at least the "Minimum percentage required for track match". An empty box means artist and title; track is ignored beside other fields.&lt;/p&gt;</source>
       <translation>&lt;p&gt;此處列出的欄位，會在每個檔案與每個取得的音軌之間以模糊比對進行比較；缺少其中任一欄位的音軌會被略過。以相似度百分比最低的欄位為準，當該百分比至少達到「音軌比對所需的最低百分比」時，即視為音軌相符。若留空，則使用演出者與標題；音軌 (track) 欄位與其他欄位並用時會被忽略。&lt;/p&gt;</translation>
     </message>
     <message>
-      <location filename="../masstag/dialogs.py" line="233" />
+      <location filename="../masstag/dialogs.py" line="232" />
       <source>&lt;p&gt;Check to enable brute forcing matches.  If a proper match isn't found for a file, the unmatched files are sorted by discnumber, then track (or by filename without them), the retrieved tracks by discnumber, then track, and paired in order.&lt;/p&gt;</source>
       <translation>&lt;p&gt;勾選以啟用強制配對。若找不到檔案的適當配對，會將未符合的檔案依光碟編號 (discnumber)、再依音軌 (track) 排序（若沒有這些欄位則依檔名排序），並將取得的音軌同樣依光碟編號、再依音軌排序，然後依序一一配對。&lt;/p&gt;</translation>
     </message>
     <message>
-      <location filename="../masstag/dialogs.py" line="241" />
+      <location filename="../masstag/dialogs.py" line="240" />
       <source>Update empty fields only.</source>
       <translation>僅更新空白欄位。</translation>
     </message>
     <message>
-      <location filename="../masstag/dialogs.py" line="248" />
+      <location filename="../masstag/dialogs.py" line="247" />
       <source>&amp;Name:</source>
       <translation>名稱(&amp;N)：</translation>
     </message>
     <message>
-      <location filename="../masstag/dialogs.py" line="250" />
+      <location filename="../masstag/dialogs.py" line="249" />
       <source>&amp;Description</source>
       <translation>描述(&amp;D)</translation>
     </message>
     <message>
-      <location filename="../masstag/dialogs.py" line="254" />
+      <location filename="../masstag/dialogs.py" line="253" />
       <source>Pattern to match filenames against.</source>
       <translation>用來比對檔名的樣式。</translation>
     </message>
     <message>
-      <location filename="../masstag/dialogs.py" line="257" />
+      <location filename="../masstag/dialogs.py" line="256" />
       <source>Minimum percentage required for album matches.</source>
       <translation>專輯比對所需的最低百分比。</translation>
     </message>
     <message>
-      <location filename="../masstag/dialogs.py" line="260" />
+      <location filename="../masstag/dialogs.py" line="259" />
       <source>Match tracks using fields: </source>
       <translation>使用以下欄位比對音軌： </translation>
     </message>
     <message>
-      <location filename="../masstag/dialogs.py" line="357" />
+      <location filename="../masstag/dialogs.py" line="355" />
       <source>{} (not found)</source>
       <translation>{}（找不到）</translation>
     </message>
     <message>
-      <location filename="../masstag/dialogs.py" line="373" />
+      <location filename="../masstag/dialogs.py" line="371" />
       <source>Edit Tag Source Config</source>
       <translation>編輯標籤來源設定</translation>
     </message>
     <message>
-      <location filename="../masstag/dialogs.py" line="384" />
+      <location filename="../masstag/dialogs.py" line="382" />
       <source>&lt;p&gt;Enter a comma-separated list of fields to retrieve. Leave empty to retrieve all available fields/values. &lt;br /&gt;&lt;br /&gt;Eg. &lt;b&gt;artist, album, title&lt;/b&gt; will only retrieve the artist, album and title fields of from the Tag Source. &lt;br /&gt;&lt;br /&gt;Start the list with the tilde (~) character to write all retrieved fields , but the ones listed. Eg the field list &lt;b&gt;~composer,__image&lt;/b&gt; will write all fields but the composer and __image (aka cover art) fields.&lt;/p&gt;&lt;p&gt;If a field has been retrieved in a previous Tag Source the values will be combined if they differ. Eg. If genre=&lt;b&gt;Rock&lt;/b&gt; for the first tag source polled and genre=&lt;b&gt;Alternative&lt;/b&gt; for the tag source polled second then the resulting field will have multiple-values ie. genre=&lt;b&gt;Rock\\Rap&lt;/b&gt;</source>
       <translation>&lt;p&gt;輸入以逗號分隔的欄位清單，指定要取得的欄位。留空則取得所有可用的欄位與值。&lt;br /&gt;&lt;br /&gt;例如：&lt;b&gt;artist, album, title&lt;/b&gt; 只會從標籤來源取得 artist、album 與 title 欄位。&lt;br /&gt;&lt;br /&gt;清單開頭加上波浪號 (~)，表示寫入除所列欄位以外的所有已取得欄位。例如欄位清單 &lt;b&gt;~composer,__image&lt;/b&gt; 會寫入除了 composer 與 __image（即封面圖片）以外的所有欄位。&lt;/p&gt;&lt;p&gt;若欄位已在先前查詢的標籤來源中取得，且值不同，則這些值會合併。例如：第一個查詢的標籤來源 genre=&lt;b&gt;Rock&lt;/b&gt;，第二個查詢的標籤來源 genre=&lt;b&gt;Alternative&lt;/b&gt;，則結果欄位會有多個值，即 genre=&lt;b&gt;Rock\\Rap&lt;/b&gt;</translation>
     </message>
     <message>
-      <location filename="../masstag/dialogs.py" line="406" />
+      <location filename="../masstag/dialogs.py" line="404" />
       <source>Fields to replace: </source>
       <translation>要取代的欄位： </translation>
     </message>
     <message>
-      <location filename="../masstag/dialogs.py" line="408" />
+      <location filename="../masstag/dialogs.py" line="406" />
       <source>Enter a comma-separated lists of fields that'll replace any retrieved from previously polled tag sources. &lt;br /&gt;Start the list with the tilde (~) character to replace all but the fields you list. &lt;br /&gt;&lt;b&gt;NB: Fields listed here must also be listed in the list of fields to retrieve.&lt;/b&gt;&lt;br /&gt;&lt;br /&gt;Eg. Assume you have two Tag Sources. The first retrieves &lt;b&gt;artist=Freshlyground, album=Nomvula, genre=Afro Pop&lt;/b&gt;. The second source gets &lt;b&gt;artist=Freshly Ground, album=Nomvula, genre=Pop&lt;/b&gt;. For the second Tag Source, setting just &lt;b&gt;artist&lt;/b&gt; as the list of fields to replace will overwrite the artist field retrieved from the first tag source. The resulting retrieved fields/values as shown in puddletag will then be &lt;b&gt;artist=Freshly Ground, album=Nomvula, genre=Afro Pop\\Pop&lt;/b&gt;.</source>
       <translation>輸入以逗號分隔的欄位清單，這些欄位的值會取代先前查詢的標籤來源所取得的值。&lt;br /&gt;清單開頭加上波浪號 (~)，表示取代除所列欄位以外的所有欄位。&lt;br /&gt;&lt;b&gt;注意：此處列出的欄位，也必須列在要取得的欄位清單中。&lt;/b&gt;&lt;br /&gt;&lt;br /&gt;例如：假設有兩個標籤來源，第一個取得 &lt;b&gt;artist=Freshlyground, album=Nomvula, genre=Afro Pop&lt;/b&gt;，第二個取得 &lt;b&gt;artist=Freshly Ground, album=Nomvula, genre=Pop&lt;/b&gt;。對第二個標籤來源而言，若只將 &lt;b&gt;artist&lt;/b&gt; 設為要取代的欄位，就會覆寫第一個標籤來源所取得的 artist 欄位。最後在 puddletag 中顯示的欄位與值會是 &lt;b&gt;artist=Freshly Ground, album=Nomvula, genre=Afro Pop\\Pop&lt;/b&gt;。</translation>
     </message>
     <message>
-      <location filename="../masstag/dialogs.py" line="432" />
+      <location filename="../masstag/dialogs.py" line="430" />
       <source>&amp;Source</source>
       <translation>來源(&amp;S)</translation>
     </message>
     <message>
-      <location filename="../masstag/dialogs.py" line="436" />
+      <location filename="../masstag/dialogs.py" line="434" />
       <source>&amp;If no results found: </source>
       <translation>找不到結果時(&amp;I)： </translation>
     </message>
     <message>
-      <location filename="../masstag/dialogs.py" line="438" />
+      <location filename="../masstag/dialogs.py" line="436" />
       <source>&lt;p&gt;&lt;b&gt;Continue&lt;/b&gt;: The lookup for the current album will continue by checking the other tag sources if no matching results were found for this tag source.&lt;/p&gt;&lt;p&gt;&lt;b&gt;Stop:&lt;/b&gt; The lookup for the current album will stop and any previously retrieved results will be used.&lt;/p&gt;</source>
       <translation>&lt;p&gt;&lt;b&gt;繼續&lt;/b&gt;：若此標籤來源找不到符合的結果，目前專輯的查詢會繼續檢查其他標籤來源。&lt;/p&gt;&lt;p&gt;&lt;b&gt;停止：&lt;/b&gt;目前專輯的查詢會停止，並使用先前已取得的結果。&lt;/p&gt;</translation>
     </message>
@@ -3795,12 +3800,12 @@ Do you want to go ahead?</source>
   <context>
     <name>Progress Dialog</name>
     <message>
-      <location filename="../puddleobjects.py" line="2434" />
+      <location filename="../puddleobjects.py" line="2425" />
       <source>Please Wait...</source>
       <translation>請稍候…</translation>
     </message>
     <message>
-      <location filename="../puddleobjects.py" line="2435" />
+      <location filename="../puddleobjects.py" line="2426" />
       <source>{}{} of {}...</source>
       <translation>{}{} / {}…</translation>
     </message>
@@ -3808,27 +3813,27 @@ Do you want to go ahead?</source>
   <context>
     <name>QuodLibet</name>
     <message>
-      <location filename="../libraries/quodlibetlib.py" line="343" />
+      <location filename="../libraries/quodlibetlib.py" line="336" />
       <source>&amp;Library Path</source>
       <translation>音樂庫路徑(&amp;L)</translation>
     </message>
     <message>
-      <location filename="../libraries/quodlibetlib.py" line="346" />
+      <location filename="../libraries/quodlibetlib.py" line="339" />
       <source>...</source>
       <translation>...</translation>
     </message>
     <message>
-      <location filename="../libraries/quodlibetlib.py" line="357" />
+      <location filename="../libraries/quodlibetlib.py" line="350" />
       <source>Select QuodLibet library file...</source>
       <translation>選擇 QuodLibet 音樂庫檔案…</translation>
     </message>
     <message>
-      <location filename="../libraries/quodlibetlib.py" line="368" />
+      <location filename="../libraries/quodlibetlib.py" line="361" />
       <source>{} ({})</source>
       <translation>{} ({})</translation>
     </message>
     <message>
-      <location filename="../libraries/quodlibetlib.py" line="371" />
+      <location filename="../libraries/quodlibetlib.py" line="364" />
       <source>{} is an invalid QuodLibet music library file.</source>
       <translation>{} 不是有效的 QuodLibet 音樂庫檔案。</translation>
     </message>
@@ -3836,7 +3841,7 @@ Do you want to go ahead?</source>
   <context>
     <name>Rhythmbox</name>
     <message>
-      <location filename="../libraries/rhythmbox.py" line="530" />
+      <location filename="../libraries/rhythmbox.py" line="517" />
       <source>{} is an invalid Rhythmbox music library file.</source>
       <translation>{} 不是有效的 Rhythmbox 音樂庫檔案。</translation>
     </message>
@@ -3849,7 +3854,7 @@ Do you want to go ahead?</source>
       <translation>樣式設定</translation>
     </message>
     <message>
-      <location filename="../mainwin/tagpanel.py" line="406" />
+      <location filename="../mainwin/tagpanel.py" line="404" />
       <source>Tag Panel</source>
       <translation>標籤面板</translation>
     </message>
@@ -3859,58 +3864,58 @@ Do you want to go ahead?</source>
       <translation>標籤來源</translation>
     </message>
     <message>
-      <location filename="../puddlesettings.py" line="598" />
+      <location filename="../puddlesettings.py" line="627" />
       <source>puddletag settings</source>
       <translation>puddletag 設定</translation>
     </message>
     <message>
-      <location filename="../puddlesettings.py" line="602" />
+      <location filename="../puddlesettings.py" line="631" />
       <source>General</source>
       <translation>一般</translation>
     </message>
     <message>
-      <location filename="../puddlesettings.py" line="604" />
+      <location filename="../puddlesettings.py" line="633" />
       <source>Confirmations</source>
       <translation>確認提示</translation>
     </message>
     <message>
-      <location filename="../puddlesettings.py" line="606" />
+      <location filename="../puddlesettings.py" line="635" />
       <source>Mappings</source>
       <translatorcomment>對應設定</translatorcomment>
       <translation>對應設定</translation>
     </message>
     <message>
-      <location filename="../puddlesettings.py" line="607" />
+      <location filename="../puddlesettings.py" line="636" />
       <source>Playlist</source>
       <translation>播放清單</translation>
     </message>
     <message>
-      <location filename="../puddlesettings.py" line="608" />
+      <location filename="../puddlesettings.py" line="637" />
       <source>Colours</source>
       <translation>色彩設定</translation>
     </message>
     <message>
-      <location filename="../puddlesettings.py" line="609" />
+      <location filename="../puddlesettings.py" line="638" />
       <source>Genres</source>
       <translation>類型</translation>
     </message>
     <message>
-      <location filename="../puddlesettings.py" line="611" />
+      <location filename="../puddlesettings.py" line="640" />
       <source>Tags</source>
       <translation>標籤設定</translation>
     </message>
     <message>
-      <location filename="../puddlesettings.py" line="613" />
+      <location filename="../puddlesettings.py" line="642" />
       <source>Plugins</source>
       <translation>外掛程式</translation>
     </message>
     <message>
-      <location filename="../puddlesettings.py" line="614" />
+      <location filename="../puddlesettings.py" line="643" />
       <source>Shortcuts</source>
       <translation>快速鍵</translation>
     </message>
     <message>
-      <location filename="../puddlesettings.py" line="693" />
+      <location filename="../puddlesettings.py" line="722" />
       <source>An error occurred while saving the settings of &lt;b&gt;{}&lt;/b&gt;: {}</source>
       <translation>儲存 &lt;b&gt;{}&lt;/b&gt; 的設定時發生錯誤：{}</translation>
     </message>
@@ -3951,7 +3956,7 @@ Do you want to go ahead?</source>
       <translation>已將 {key} 從 {old} 移至 {new}。</translation>
     </message>
     <message>
-      <location filename="../tagmodel.py" line="326" />
+      <location filename="../tagmodel.py" line="322" />
       <source>File Properties</source>
       <translation>檔案資訊</translation>
     </message>
@@ -4022,12 +4027,12 @@ Do you want to go ahead?</source>
   <context>
     <name>Status Bar</name>
     <message>
-      <location filename="../mainwin/funcs.py" line="582" />
+      <location filename="../mainwin/funcs.py" line="579" />
       <source>&lt;b&gt;{}&lt;/b&gt;</source>
       <translation>&lt;b&gt;{}&lt;/b&gt;</translation>
     </message>
     <message>
-      <location filename="../mainwin/funcs.py" line="588" />
+      <location filename="../mainwin/funcs.py" line="585" />
       <source>New Filename: &lt;b&gt;{}&lt;/b&gt;</source>
       <translation>新檔名： &lt;b&gt;{}&lt;/b&gt;</translation>
     </message>
@@ -4035,7 +4040,7 @@ Do you want to go ahead?</source>
   <context>
     <name>Stored Tags</name>
     <message>
-      <location filename="../mainwin/storedtags.py" line="75" />
+      <location filename="../mainwin/storedtags.py" line="74" />
       <source>Error</source>
       <translation>錯誤</translation>
     </message>
@@ -4043,24 +4048,24 @@ Do you want to go ahead?</source>
   <context>
     <name>Table</name>
     <message>
-      <location filename="../tagmodel.py" line="693" />
+      <location filename="../tagmodel.py" line="725" />
       <source>Preview: {}
 Real: {}</source>
       <translation>預覽：{}
 實際：{}</translation>
     </message>
     <message>
-      <location filename="../tagmodel.py" line="1568" />
+      <location filename="../tagmodel.py" line="1597" />
       <source>Deleting tag... </source>
       <translation>正在刪除標籤… </translation>
     </message>
     <message>
-      <location filename="../tagmodel.py" line="1602" />
+      <location filename="../tagmodel.py" line="1631" />
       <source>Are you sure you want to move the selected files to the trash?</source>
       <translation>確定要將選取的檔案移至垃圾桶嗎？</translation>
     </message>
     <message>
-      <location filename="../tagmodel.py" line="1652" />
+      <location filename="../tagmodel.py" line="1681" />
       <source>Moving to the trash </source>
       <translation>正在移至垃圾桶 </translation>
     </message>
@@ -4068,12 +4073,12 @@ Real: {}</source>
   <context>
     <name>Tag Panel Settings</name>
     <message>
-      <location filename="../mainwin/tagpanel.py" line="399" />
+      <location filename="../mainwin/tagpanel.py" line="397" />
       <source>Row</source>
       <translation>列</translation>
     </message>
     <message>
-      <location filename="../mainwin/tagpanel.py" line="453" />
+      <location filename="../mainwin/tagpanel.py" line="451" />
       <source>All row numbers must be integers.</source>
       <translation>所有列號都必須是整數。</translation>
     </message>
@@ -4081,47 +4086,47 @@ Real: {}</source>
   <context>
     <name>Tag Settings</name>
     <message>
-      <location filename="../puddlesettings.py" line="387" />
+      <location filename="../puddlesettings.py" line="392" />
       <source>&amp;Restrict incoming files to (eg. "*.mp3; *.ogg; *.aac")</source>
       <translation>限制匯入檔案的格式（例如：*.mp3; *.ogg; *.aac）(&amp;R)</translation>
     </message>
     <message>
-      <location filename="../puddlesettings.py" line="391" />
+      <location filename="../puddlesettings.py" line="396" />
       <source>Remove ID3v1 tag.</source>
       <translation>移除 ID3v1 標籤。</translation>
     </message>
     <message>
-      <location filename="../puddlesettings.py" line="392" />
+      <location filename="../puddlesettings.py" line="397" />
       <source>Update the ID3v1 tag's values only if an ID3v1 tag is present.</source>
       <translation>僅在 ID3v1 標籤已存在時更新其內容。</translation>
     </message>
     <message>
-      <location filename="../puddlesettings.py" line="394" />
+      <location filename="../puddlesettings.py" line="399" />
       <source>Create an ID3v1 tag if it's not present. Otherwise update it.</source>
       <translation>如果尚無 ID3v1 標籤，則建立標籤；否則更新現有標籤。</translation>
     </message>
     <message>
-      <location filename="../puddlesettings.py" line="399" />
+      <location filename="../puddlesettings.py" line="404" />
       <source>puddletag writes only &amp;ID3v2 tags.&lt;br /&gt;What should be done with the ID3v1 tag upon saving?</source>
       <translation>puddletag 僅寫入 &amp;ID3v2 標籤。&lt;br /&gt;儲存時應如何處理 ID3v1 標籤？</translation>
     </message>
     <message>
-      <location filename="../puddlesettings.py" line="405" />
+      <location filename="../puddlesettings.py" line="410" />
       <source>Default &amp;pattern to use when saving artwork.</source>
       <translation>儲存封面圖片時使用的預設檔名樣式(&amp;P)。</translation>
     </message>
     <message>
-      <location filename="../puddlesettings.py" line="421" />
+      <location filename="../puddlesettings.py" line="426" />
       <source>ID3 Options</source>
       <translation>ID3 選項</translation>
     </message>
     <message>
-      <location filename="../puddlesettings.py" line="423" />
+      <location filename="../puddlesettings.py" line="428" />
       <source>Write ID3v2.&amp;4</source>
       <translation>寫入 ID3v2.&amp;4</translation>
     </message>
     <message>
-      <location filename="../puddlesettings.py" line="426" />
+      <location filename="../puddlesettings.py" line="431" />
       <source>Write ID3v2.&amp;3</source>
       <translation>寫入 ID3v2.&amp;3</translation>
     </message>
@@ -4144,17 +4149,17 @@ Real: {}</source>
       <translation>已取得的專輯</translation>
     </message>
     <message>
-      <location filename="../mainwin/tagsources.py" line="941" />
-      <location filename="../mainwin/tagsources.py" line="916" />
-      <location filename="../mainwin/releasewidget.py" line="475" />
+      <location filename="../mainwin/tagsources.py" line="940" />
+      <location filename="../mainwin/tagsources.py" line="915" />
+      <location filename="../mainwin/releasewidget.py" line="474" />
       <location filename="../mainwin/releasewidget.py" line="370" />
       <source>An error occurred: {}</source>
       <translation>發生錯誤：{}</translation>
     </message>
     <message>
-      <location filename="../mainwin/tagsources.py" line="945" />
-      <location filename="../mainwin/tagsources.py" line="920" />
-      <location filename="../mainwin/releasewidget.py" line="480" />
+      <location filename="../mainwin/tagsources.py" line="944" />
+      <location filename="../mainwin/tagsources.py" line="919" />
+      <location filename="../mainwin/releasewidget.py" line="479" />
       <location filename="../mainwin/releasewidget.py" line="375" />
       <source>An unhandled error occurred: {}</source>
       <translation>發生未處理的錯誤：{}</translation>
@@ -4165,13 +4170,13 @@ Real: {}</source>
       <translation>正在取得專輯音軌…</translation>
     </message>
     <message>
-      <location filename="../mainwin/releasewidget.py" line="491" />
-      <location filename="../mainwin/releasewidget.py" line="388" />
+      <location filename="../mainwin/releasewidget.py" line="490" />
+      <location filename="../mainwin/releasewidget.py" line="387" />
       <source>Retrieval complete.</source>
       <translation>取得完成。</translation>
     </message>
     <message>
-      <location filename="../mainwin/releasewidget.py" line="497" />
+      <location filename="../mainwin/releasewidget.py" line="496" />
       <source>Retrieving tracks...</source>
       <translation>正在取得音軌…</translation>
     </message>
@@ -4302,12 +4307,12 @@ Real: {}</source>
       <translation>&lt;b&gt;請選取檔案或輸入搜尋參數。&lt;/b&gt;</translation>
     </message>
     <message>
-      <location filename="../mainwin/tagsources.py" line="948" />
+      <location filename="../mainwin/tagsources.py" line="947" />
       <source>Submission completed.</source>
       <translation>提交完成。</translation>
     </message>
     <message>
-      <location filename="../mainwin/tagsources.py" line="981" />
+      <location filename="../mainwin/tagsources.py" line="980" />
       <source>&lt;b&gt;Tags were written.&lt;/b&gt;</source>
       <translation>&lt;b&gt;標籤已寫入。&lt;/b&gt;</translation>
     </message>
@@ -4328,37 +4333,37 @@ Real: {}</source>
   <context>
     <name>Text File -&gt; Tag</name>
     <message>
-      <location filename="../helperwin.py" line="275" />
+      <location filename="../helperwin.py" line="277" />
       <source>Import tags from text file</source>
       <translation>從文字檔匯入標籤</translation>
     </message>
     <message>
-      <location filename="../helperwin.py" line="280" />
+      <location filename="../helperwin.py" line="282" />
       <source>Text</source>
       <translation>文字</translation>
     </message>
     <message>
-      <location filename="../helperwin.py" line="283" />
+      <location filename="../helperwin.py" line="285" />
       <source>Tag preview</source>
       <translation>標籤預覽</translation>
     </message>
     <message>
-      <location filename="../helperwin.py" line="304" />
+      <location filename="../helperwin.py" line="306" />
       <source>&amp;Select File</source>
       <translation>選取檔案(&amp;S)</translation>
     </message>
     <message>
-      <location filename="../helperwin.py" line="306" />
+      <location filename="../helperwin.py" line="308" />
       <source>&amp;Paste Clipboard</source>
       <translation>貼上剪貼簿(&amp;P)</translation>
     </message>
     <message>
-      <location filename="../helperwin.py" line="371" />
+      <location filename="../helperwin.py" line="373" />
       <source>The file &lt;b&gt;{}&lt;/b&gt; couldn't be loaded.&lt;br /&gt; Do you want to choose another?</source>
       <translation>無法載入檔案 &lt;b&gt;{}&lt;/b&gt;。&lt;br /&gt;是否要選擇其他檔案？</translation>
     </message>
     <message>
-      <location filename="../helperwin.py" line="377" />
+      <location filename="../helperwin.py" line="379" />
       <source>Error</source>
       <translation>錯誤</translation>
     </message>
@@ -4385,17 +4390,17 @@ Real: {}</source>
   <context>
     <name>WebDB</name>
     <message>
-      <location filename="../mainwin/releasewidget.py" line="730" />
+      <location filename="../mainwin/releasewidget.py" line="728" />
       <source>No matching albums were found.</source>
       <translation>找不到相符的專輯。</translation>
     </message>
     <message>
-      <location filename="../mainwin/releasewidget.py" line="733" />
+      <location filename="../mainwin/releasewidget.py" line="731" />
       <source>More than one album matches. None will be retrieved.</source>
       <translation>有多張專輯相符，將不會取得任何專輯。</translation>
     </message>
     <message>
-      <location filename="../mainwin/releasewidget.py" line="736" />
+      <location filename="../mainwin/releasewidget.py" line="734" />
       <source>Retrieving album.</source>
       <translation>正在取得專輯。</translation>
     </message>

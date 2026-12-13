@@ -891,8 +891,7 @@ def test_artwork_pattern_is_kept_after_a_restart(mainwin, user, qtbot, restart):
 
 
 def test_picked_colour_reaches_the_table(mainwin, user, qtbot, make_audio, tmp_path):
-    # preferences.txt: "Defines the background colours to used in various
-    # puddletag dialogs."
+    # preferences.txt: "Double-click a row to pick a colour"
     one_song(make_audio, tmp_path)
     load(mainwin, qtbot, tmp_path / 'music', 1)
     window = user.open_preferences('Colours')
@@ -912,8 +911,9 @@ def test_picked_colour_reaches_the_table(mainwin, user, qtbot, make_audio, tmp_p
 
 
 def test_colour_window_cancel_reverts_the_colour(mainwin, user, qtbot):
-    # preferences.txt: "Defines the background colours to used in various
-    # puddletag dialogs." The colour window's Cancel leaves the colour as it was.
+    # preferences.txt: "Only the colours you pick are saved." The colour
+    # window's Cancel leaves the colour as it was, and OK saves only the
+    # colours picked.
     window = user.open_preferences('Colours')
     page = window.stack.currentWidget()
     live = pick_colour(user, qtbot, page, 1, '#010203', 'Cancel')
@@ -921,12 +921,11 @@ def test_colour_window_cancel_reverts_the_colour(mainwin, user, qtbot):
     assert live == (1, 2, 3)
     assert page.listbox.item(1, 0).background().color().getRgb()[:3] == (192, 255, 192)
     user.close_preferences(window)
-    assert saved('table', 'preview_color') == [192, 255, 192]
+    assert saved('table', 'preview_color') is None
 
 
 def test_picked_colours_survive_a_restart(mainwin, user, qtbot, restart):
-    # preferences.txt: "Defines the background colours to used in various
-    # puddletag dialogs."
+    # preferences.txt: "A colour you pick stays whatever the theme"
     window = user.open_preferences('Colours')
     page = window.stack.currentWidget()
     pick_colour(user, qtbot, page, 1, '#010203')

@@ -966,8 +966,8 @@ def test_delete_removes_the_field_when_a_cover_is_shown(load, user, qtbot):
 
 
 def test_window_colours_match_preferences(mainwin, user):
-    # preferences.txt: "Defines the background colours to used in various
-    # puddletag dialogs." The Extended Tags window paints added rows yellow,
+    # preferences.txt: "in Extended Tags, the fields added, edited and
+    # removed." The Extended Tags window paints added rows yellow,
     # edited ones green and removed ones red on a fresh profile; the Colours
     # page shows the same.
     window = user.open_preferences('Colours')
