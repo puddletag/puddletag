@@ -1,17 +1,17 @@
 """The Windows menu and the main window's layout, used as menus.txt
 describes them: each tool window shown and hidden from the Windows menu,
-the layout kept from one session to the next, Lock Layout's key, and the
-window fitting the screen. Synthetic files and keys.
+the layout kept from one session to the next, Lock Layout's key, Reset
+Layout, and the window fitting the screen. Synthetic files and keys.
 """
 import os
 
 import pytest
-from PyQt6.QtCore import QEvent, QPoint, QPointF, Qt
+from PyQt6.QtCore import QEvent, QPoint, QPointF, QSettings, Qt
 from PyQt6.QtGui import QMouseEvent, QWheelEvent
-from PyQt6.QtWidgets import QApplication, QDockWidget, QMenu, QWidget
+from PyQt6.QtWidgets import QApplication, QDockWidget, QMenu, QToolBar, QWidget
 
 from puddlestuff import audioinfo
-from puddlestuff.constants import CONFIGDIR
+from puddlestuff.constants import CONFIGDIR, QT_CONFIG
 from puddlestuff.mainwin.tagpanel import FrameCombo, savesettings
 from puddlestuff.puddleobjects import PuddleConfig
 
@@ -80,17 +80,21 @@ def windows_menu(mainwin):
     return menu
 
 
-def test_windows_menu_lists_the_tool_windows(mainwin):
+@pytest.mark.xfail(strict=True, reason="Windows has no Reset Layout")
+def test_windows_menu_lists_the_tool_windows_then_reset_layout(mainwin):
     # menus.txt's Windows headings are Filter (F3), Tag Panel, Artwork,
-    # Filesystem, Tag Sources, Stored Tags, Mass Tagging, Functions and
-    # Actions. The test checks the menu's own names and order.
+    # Filesystem, Tag Sources, Stored Tags, Mass Tagging, Functions, Actions
+    # and Reset Layout. The test checks the menu's own names and order.
     menu = windows_menu(mainwin)
     entries = [a for a in menu.actions() if not a.isSeparator()]
     assert [(a.text(), a.shortcut().toString()) for a in entries] == [
         ('Filter', 'F3'), ('Tag Panel', ''), ('Artwork', ''), ('Filesystem', ''),
         ('Tag Sources', ''), ('Stored Tags', ''), ('Mass Tagging', ''),
-        ('Functions', ''), ('Actions', '')]
-    assert all(a.isCheckable() for a in entries)
+        ('Functions', ''), ('Actions', ''), ('&Reset Layout', '')]
+    assert all(a.isCheckable() for a in entries[:-1])
+    assert not entries[-1].isCheckable()
+    actions = menu.actions()
+    assert actions[actions.index(entries[-1]) - 1].isSeparator()
 
 
 def test_fresh_start_shows_the_filesystem_filter_and_tag_panel(mainwin, user):
@@ -347,3 +351,220 @@ def test_wheel_over_a_clicked_tag_panel_field_changes_its_value(mainwin, make_au
     user.click(combo.lineEdit())
     wheel(combo, 1)
     assert combo.currentText() == '<blank>'
+
+
+# Reset Layout
+
+LEFT = Qt.DockWidgetArea.LeftDockWidgetArea
+RIGHT = Qt.DockWidgetArea.RightDockWidgetArea
+NO_RESET = "Windows has no Reset Layout"
+
+
+def toolbar(win):
+    [bar] = win.findChildren(QToolBar)
+    return bar
+
+
+def layout(win):
+    """{tool window: (its area, whether it's shown, whether it floats)},
+    and the toolbar's (area, shown) under 'toolbar'."""
+    found = {name: (win.dockWidgetArea(dock), dock.isVisible(), dock.isFloating())
+             for name, dock in docks(win).items()}
+    found['toolbar'] = (win.toolBarArea(toolbar(win)), toolbar(win).isVisible())
+    return found
+
+
+def reset_layout(user):
+    """Windows > Reset Layout, clicked with the main window active."""
+    user.activate()
+    user.click_menu('&Reset Layout')
+
+
+def right_hand_tabs(win, user, qtbot):
+    """Shows the four right-hand tool windows from the Windows menu (Qt
+    reports a tab only between shown windows) and returns the windows
+    sharing Functions' and Tag Sources' places as tabs."""
+    for name in ['Actions', 'Functions', 'Mass Tagging', 'Tag Sources']:
+        if not docks(win)[name].isVisible():
+            toggle(user, name)
+            qtbot.waitUntil(docks(win)[name].isVisible)
+    return {name: [d.objectName() for d in win.tabifiedDockWidgets(docks(win)[name])]
+            for name in ['Functions', 'Tag Sources']}
+
+
+def saved_layout():
+    """Whether qt.conf holds a layout for the next start."""
+    return QSettings(QT_CONFIG, QSettings.Format.IniFormat).contains('main/state')
+
+
+class SyntheticWindow(QWidget):
+    """A tool window's widget, added after start-up as a music library's
+    window is (synthetic)."""
+
+    def __init__(self, parent=None, status=None):
+        super().__init__(parent)
+        self.emits = []
+        self.receives = []
+
+
+@pytest.fixture
+def extended_tags_plugin(clean_profile):
+    """The Extended Tags plugin ticked on the Plugins page in an earlier
+    session. Name it before mainwin."""
+    PuddleConfig().set('plugins', 'to_load', ['extended_tags'])
+
+
+@pytest.mark.xfail(strict=True, reason=NO_RESET)
+def test_reset_layout_docks_a_floating_window(mainwin, user, qtbot):
+    # menus.txt (Reset Layout): "Puts the tool windows back as puddletag
+    # first lays them out: each docked in its place, shown or hidden as on a
+    # first start, and the toolbar back at the top." #762: "I think a fix can
+    # be some button to re-dock the windows".
+    before = layout(mainwin)
+    user.activate()
+    fs = docks(mainwin)['Filesystem']
+    double_click_title(user, fs)
+    qtbot.waitUntil(fs.isFloating)
+
+    reset_layout(user)
+    qtbot.waitUntil(lambda: not fs.isFloating())
+
+    assert mainwin.dockWidgetArea(fs) == LEFT
+    assert fs.isVisible()
+    assert layout(mainwin) == before
+    assert user.action('Filesystem').isChecked()
+
+
+@pytest.mark.xfail(strict=True, reason=NO_RESET)
+def test_reset_layout_puts_every_window_back(mainwin, user, qtbot):
+    # menus.txt (Reset Layout): "Puts the tool windows back as puddletag
+    # first lays them out: each docked in its place, shown or hidden as on a
+    # first start, and the toolbar back at the top." CHANGELOG (3.0.0b1,
+    # #768): "On a fresh profile, Tag Sources and Mass Tagging share their
+    # place as tabs, and so do Functions and Actions".
+    before = layout(mainwin)
+    toggle(user, 'Filesystem')
+    qtbot.waitUntil(lambda: not docks(mainwin)['Filesystem'].isVisible())
+    for name in ['Stored Tags', 'Artwork', 'Actions']:
+        toggle(user, name)
+        qtbot.waitUntil(docks(mainwin)[name].isVisible)
+    # Stands in for the user dragging the window there, which the offscreen
+    # platform doesn't carry out.
+    actions = docks(mainwin)['Actions']
+    mainwin.addDockWidget(LEFT, actions)
+    qtbot.waitUntil(lambda: mainwin.dockWidgetArea(actions) == LEFT)
+    # A stand-in for dragging the toolbar.
+    mainwin.addToolBar(Qt.ToolBarArea.LeftToolBarArea, toolbar(mainwin))
+    # The Toolbar entry of the window's right-click menu, which the test's
+    # right-click doesn't open (probed).
+    toolbar(mainwin).toggleViewAction().trigger()
+    qtbot.waitUntil(lambda: not toolbar(mainwin).isVisible())
+    assert layout(mainwin) != before
+
+    reset_layout(user)
+    qtbot.waitUntil(lambda: layout(mainwin) == before)
+
+    assert layout(mainwin) == before
+    assert right_hand_tabs(mainwin, user, qtbot) == {'Functions': ['Actions'], 'Tag Sources': ['Mass Tagging']}
+
+
+@pytest.mark.xfail(strict=True, reason=NO_RESET)
+def test_reset_layout_forgets_the_saved_layout_at_once(mainwin, user, qtbot, restart):
+    # menus.txt (Reset Layout): "The layout you had is forgotten at once, so
+    # puddletag starts with this one next time, even if it doesn't close
+    # normally."
+    user.activate()
+    double_click_title(user, docks(mainwin)['Filesystem'])
+    qtbot.waitUntil(docks(mainwin)['Filesystem'].isFloating)
+    win = restart()
+    user2 = type(user)(qtbot, win)
+    fs2 = docks(win)['Filesystem']
+    assert fs2.isFloating()
+    assert saved_layout()
+
+    reset_layout(user2)
+    qtbot.waitUntil(lambda: not fs2.isFloating())
+
+    assert win.dockWidgetArea(fs2) == LEFT
+    assert not saved_layout()
+
+
+@pytest.mark.xfail(strict=True, reason=NO_RESET)
+def test_layout_after_a_reset_is_kept_after_a_restart(mainwin, user, qtbot, restart):
+    # menus.txt (Reset Layout): "The layout you had is forgotten at once, so
+    # puddletag starts with this one next time, even if it doesn't close
+    # normally."
+    before = layout(mainwin)
+    user.activate()
+    fs = docks(mainwin)['Filesystem']
+    double_click_title(user, fs)
+    qtbot.waitUntil(fs.isFloating)
+    reset_layout(user)
+    qtbot.waitUntil(lambda: not fs.isFloating())
+
+    win = restart()
+
+    assert layout(win) == before
+
+
+@pytest.mark.xfail(strict=True, reason=NO_RESET)
+def test_reset_layout_keeps_the_lock(lock_key, mainwin, user, qtbot):
+    # menus.txt (Reset Layout): "Puts the tool windows back as puddletag
+    # first lays them out: each docked in its place, shown or hidden as on a
+    # first start, and the toolbar back at the top." The docs don't say what
+    # happens to a locked layout; as the maintainer decided, it stays locked.
+    user.activate()
+    fs = docks(mainwin)['Filesystem']
+    double_click_title(user, fs)
+    qtbot.waitUntil(fs.isFloating)
+    lock_with_key(mainwin, user, qtbot)
+
+    reset_layout(user)
+    qtbot.waitUntil(lambda: not fs.isFloating())
+
+    assert mainwin.dockWidgetArea(fs) == LEFT
+    assert fs.isVisible()
+    assert all(type(d.titleBarWidget()) is QWidget for d in docks(mainwin).values())
+
+
+@pytest.mark.xfail(strict=True, reason=NO_RESET)
+def test_reset_layout_docks_a_plugin_window(extended_tags_plugin, mainwin, user, qtbot):
+    # menus.txt (Reset Layout): "Puts the tool windows back as puddletag
+    # first lays them out: each docked in its place, shown or hidden as on a
+    # first start, and the toolbar back at the top." plugins.txt: "**Extended
+    # Tags**: the Extended Tags dialog as a tool window (Windows->Extended
+    # Tags)."
+    before = layout(mainwin)
+    toggle(user, 'Extended Tags')
+    ext = docks(mainwin)['Extended Tags']
+    qtbot.waitUntil(ext.isVisible)
+    user.activate()
+    double_click_title(user, ext)
+    qtbot.waitUntil(ext.isFloating)
+
+    reset_layout(user)
+    qtbot.waitUntil(lambda: layout(mainwin) == before)
+
+    assert layout(mainwin) == before
+
+
+@pytest.mark.xfail(strict=True, reason=NO_RESET)
+def test_reset_layout_docks_a_window_added_later(mainwin, user, qtbot):
+    # menus.txt (Reset Layout): "Puts the tool windows back as puddletag
+    # first lays them out: each docked in its place, shown or hidden as on a
+    # first start, and the toolbar back at the top." Synthetic: the window
+    # stands in for a music library's, which comes through addDock once
+    # Tools > Import Music Library... loads one. No library can load in the
+    # tests, and a loaded one gets no window today: Qt refuses the place
+    # addDock is given.
+    mainwin.addDock('Synthetic Window', SyntheticWindow, RIGHT)
+    window = docks(mainwin)['Synthetic Window']
+    qtbot.waitUntil(window.isVisible)
+    user.activate()
+    double_click_title(user, window)
+    qtbot.waitUntil(window.isFloating)
+
+    reset_layout(user)
+    qtbot.waitUntil(lambda: not window.isFloating())
+
+    assert (mainwin.dockWidgetArea(window), window.isVisible()) == (RIGHT, True)

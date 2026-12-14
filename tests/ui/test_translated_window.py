@@ -5,13 +5,19 @@ translate.txt: "A translation file will be created in
 puddlestuff/translations/puddletag_your_locale.ts. Open this file in Qt
 Linguist and translate to your heart's content." Synthetic files.
 """
+import json
+import os
+from pathlib import Path
+
 import pytest
 from PyQt6.QtCore import Qt, QTranslator
 from PyQt6.QtWidgets import QApplication
 
-from puddlestuff import audioinfo
+import puddlestuff
+from puddlestuff import audioinfo, constants
 from puddlestuff.puddleobjects import ProgressWin
 from test_bundled_plugins import load, tick
+from test_windows_menu import windows_menu
 
 pytestmark = pytest.mark.ui
 
@@ -134,3 +140,33 @@ def test_help_menu_has_an_alt_letter(mainwin, user, qtbot):
         qtbot.waitUntil(help.menu().isVisible)
     finally:
         help.menu().hide()
+
+
+@pytest.fixture
+def windows_menu_in_another_language(clean_profile):
+    """Lock Layout added by hand at the end of the Windows menu, and a
+    translation of it and of the Filter window's name installed before the
+    window is built (synthetic). Name it before mainwin."""
+    menus = json.loads((Path(puddlestuff.__file__).parent / 'data' / 'menus').read_text(encoding='utf-8'))
+    menus['menu']['&Windows'].append('&Lock Layout')
+    with open(os.path.join(constants.CONFIGDIR, 'menus'), 'w', encoding='utf-8') as f:
+        json.dump(menus, f)
+    translator = SyntheticTranslation({('Dialogs', 'Filter'): 'Synthetic filter',
+                                       ('Menus', '&Lock Layout'): 'Synthetic lock layout'})
+    QApplication.installTranslator(translator)
+    yield
+    QApplication.removeTranslator(translator)
+
+
+@pytest.mark.xfail(strict=True, reason="the Windows menu looks a command's name up among the tool windows' names")
+def test_commands_in_the_windows_menu_are_translated(windows_menu_in_another_language, mainwin):
+    # translate.txt: "Open this file in Qt Linguist and translate to your
+    # heart's content." menus.txt (Changing the menus and the toolbar): "In
+    # ``menus``, each menu and each toolbar group lists its commands by their
+    # names in ``shortcuts``". Like every other menu's commands, a command in
+    # the Windows menu is translated, and so are its tool windows' names
+    # (synthetic translation).
+    texts = [a.text() for a in windows_menu(mainwin).actions() if not a.isSeparator()]
+    assert 'Synthetic filter' in texts
+    assert 'Synthetic lock layout' in texts
+    assert '&Lock Layout' not in texts
