@@ -14,7 +14,7 @@ certifi==2026.11.20
     # via requests
 charset-normalizer==3.5.3
     # via requests
-idna==3.21
+idna==3.22
     # via requests
 mutagen==1.48.1
     # via -r requirements.in
