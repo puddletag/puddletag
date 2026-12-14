@@ -12,7 +12,7 @@ import tempfile
 
 from PyQt6.QtCore import QT_TRANSLATE_NOOP
 from PyQt6.QtGui import QAction
-from PyQt6.QtWidgets import QMenu, QMenuBar, QToolBar
+from PyQt6.QtWidgets import QDockWidget, QMenu, QMenuBar, QToolBar
 
 from . import messages
 from .constants import CONFIGDIR
@@ -289,12 +289,11 @@ def menubar(menus, actions):
         _menus[title] = [menu]
         if title == '&Windows':
             winmenu = menu
-            tr_section = 'Dialogs'
-        else:
-            tr_section = 'Menus'
         for action in actionlist:
             if action in texts:
                 shortcut = actions[texts.index(action)]
+                # A tool window's entry is its window's name; a command's is its own.
+                tr_section = 'Dialogs' if isinstance(shortcut.parent(), QDockWidget) else 'Menus'
                 shortcut.setText(translate(tr_section, action))
                 menu.addAction(shortcut)
                 _menus[title].append(shortcut)

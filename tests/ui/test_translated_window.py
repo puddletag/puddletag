@@ -158,7 +158,6 @@ def windows_menu_in_another_language(clean_profile):
     QApplication.removeTranslator(translator)
 
 
-@pytest.mark.xfail(strict=True, reason="the Windows menu looks a command's name up among the tool windows' names")
 def test_commands_in_the_windows_menu_are_translated(windows_menu_in_another_language, mainwin):
     # translate.txt: "Open this file in Qt Linguist and translate to your
     # heart's content." menus.txt (Changing the menus and the toolbar): "In
