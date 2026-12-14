@@ -1,6 +1,6 @@
 {
   "info": {
-    "version": "38"
+    "version": "39"
   }, 
   "shortcuts": {
     "__dirpath/album/track": "Alt+Meta+1"
@@ -98,7 +98,9 @@
       "Mass Tagging", 
       "separator", 
       "Functions", 
-      "Actions"
+      "Actions",
+      "separator",
+      "&Reset Layout"
     ]
   }, 
   "winshortcuts": {

@@ -271,6 +271,8 @@ class MainWin(QMainWindow):
 
         self.__updateDirs = True
         self.__dirsToUpdate = []
+        self._default_layout = None
+        self._added_docks = []
 
         global add_shortcuts
         global remove_shortcuts
@@ -385,6 +387,10 @@ class MainWin(QMainWindow):
             connect_control(PuddleDock._controls[name], controls)
         dock.setVisible(visibility)
         self.restoreDockWidget(dock)
+        if self._default_layout is not None:
+            # Added after start-up, so not in the first start's layout:
+            # Reset Layout docks it where it came.
+            self._added_docks.append((dock, position, visibility))
         return PuddleDock._controls[name]
 
     def addShortcuts(self, menu_title, actions, toolbar=False, save=False):
@@ -656,14 +662,16 @@ class MainWin(QMainWindow):
             h.restoreState(settings.value('table/header'))
         if fields:
             model.sortFields, model.reverseSort = fields, reverse
+        # Stacked, the right-hand docks make the window taller than the
+        # screen. This is a first start's layout, which Reset Layout puts
+        # back; a saved layout wins.
+        tool = {dock.objectName(): dock for dock in self.findChildren(QDockWidget)}
+        self.tabifyDockWidget(tool['Tag Sources'], tool['Mass Tagging'])
+        self.tabifyDockWidget(tool['Functions'], tool['Actions'])
+        self._default_layout = self.saveState()
         state = settings.value('main/state')
-        if not (state and self.restoreState(state)):
-            # Stacked, the right-hand docks make the window taller than the
-            # screen. A saved layout wins, so this is only the first start
-            # or a saved state that can't be restored.
-            tool = {dock.objectName(): dock for dock in self.findChildren(QDockWidget)}
-            self.tabifyDockWidget(tool['Tag Sources'], tool['Mass Tagging'])
-            self.tabifyDockWidget(tool['Functions'], tool['Actions'])
+        if state:
+            self.restoreState(state)
 
         confirmations.load()
         shortcutsettings.ActionEditorDialog._loadSettings(status['actions'])
@@ -717,6 +725,17 @@ class MainWin(QMainWindow):
     def lockLayout(self):
         for dw in self._docks:
             dw.setTitleBarWidget(QWidget())
+
+    def resetLayout(self):
+        self.restoreState(self._default_layout)
+        for dock, area, visible in self._added_docks:
+            dock.setFloating(False)
+            self.addDockWidget(area, dock)
+            dock.setVisible(visible)
+        # Forgotten at once, so the next start has it even after a crash.
+        settings = QSettings(constants.QT_CONFIG, QSettings.Format.IniFormat)
+        settings.remove('main/state')
+        settings.sync()
 
     def updateSelectedStats(self, *args):
         self._selectedstats.setText(self._updateStatus(status['selectedfiles']))

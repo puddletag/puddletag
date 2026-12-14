@@ -75,6 +75,8 @@ RELEASED = {
          'shortcuts': '89610f5a4ab55991be1025a81c1d05e9179423a113d099e1a097fbe9009b5dd7'},
     38: {'menus': '54fd038c65b0d0332299ab6c8db3bb23bd399ac415de6387c9bcac1fd28951f6',
          'shortcuts': '07a86dd26214269172fe04d65f11dcfc7f3d09416fb6952af265a23efe8600ff'},
+    39: {'menus': '67176a480f27513da3cd6a97311f64e5b72549d34b3e4ec13a5ba9af305fec19',
+         'shortcuts': '5f07f36dbda20afa417440e9db4867d1ad552a7e609ac2f71ac642f2d5470b2c'},
 }
 
 # Synthetic hand edits, applied to a menus file of either version.
@@ -455,7 +457,6 @@ def test_version_35_menus_listing_logs_merge_without_it(clean_profile):
     assert 'Logs' not in read(M)['menu']['&Windows']
 
 
-@pytest.mark.xfail(strict=True, reason="Windows has no Reset Layout")
 def test_version_38_windows_menu_edited_by_hand_gets_reset_layout(clean_profile):
     # menus.txt: "When a new version of puddletag changes these files, it keeps your changes:
     # what you added, removed, moved or changed stays as you left it, and the new version's
@@ -474,7 +475,6 @@ def test_version_38_windows_menu_edited_by_hand_gets_reset_layout(clean_profile)
     assert read(M)['menu']['&Windows'][-3:] == ['Actions', 'separator', '&Reset Layout']
 
 
-@pytest.mark.xfail(strict=True, reason="Windows has no Reset Layout")
 def test_version_38_shortcuts_edited_by_hand_get_reset_layout(clean_profile):
     # menus.txt: "When a new version of puddletag changes these files, it keeps your changes:
     # what you added, removed, moved or changed stays as you left it, and the new version's

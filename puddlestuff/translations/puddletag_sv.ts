@@ -1006,9 +1006,9 @@ Kinesiska (traditionell): &lt;b&gt;SunRock-png&lt;/b&gt;
       <translation>Avbryt</translation>
     </message>
     <message>
+      <location filename="../puddletag.py" line="858" />
+      <location filename="../puddletag.py" line="848" />
       <location filename="../puddletag.py" line="839" />
-      <location filename="../puddletag.py" line="829" />
-      <location filename="../puddletag.py" line="820" />
       <source>Writing </source>
       <translation>Skriver </translation>
     </message>
@@ -1053,47 +1053,47 @@ Kinesiska (traditionell): &lt;b&gt;SunRock-png&lt;/b&gt;
       <translation>Albumomslag</translation>
     </message>
     <message>
-      <location filename="../translations.py" line="221" />
+      <location filename="../translations.py" line="222" />
       <source>Tag Panel</source>
       <translation>Taggpanel</translation>
     </message>
     <message>
-      <location filename="../translations.py" line="222" />
+      <location filename="../translations.py" line="223" />
       <source>Artwork</source>
       <translation>Omslagsbild</translation>
     </message>
     <message>
-      <location filename="../translations.py" line="223" />
+      <location filename="../translations.py" line="224" />
       <source>Filesystem</source>
       <translation>Filsystem</translation>
     </message>
     <message>
-      <location filename="../translations.py" line="224" />
+      <location filename="../translations.py" line="225" />
       <source>Filter</source>
       <translation>Filter</translation>
     </message>
     <message>
-      <location filename="../translations.py" line="225" />
+      <location filename="../translations.py" line="226" />
       <source>Tag Sources</source>
       <translation>Taggkällor</translation>
     </message>
     <message>
-      <location filename="../translations.py" line="226" />
+      <location filename="../translations.py" line="227" />
       <source>Stored Tags</source>
       <translation>Lagrade taggar</translation>
     </message>
     <message>
-      <location filename="../translations.py" line="227" />
+      <location filename="../translations.py" line="228" />
       <source>Mass Tagging</source>
       <translation>Masstaggning</translation>
     </message>
     <message>
-      <location filename="../translations.py" line="228" />
+      <location filename="../translations.py" line="229" />
       <source>Functions</source>
       <translation>Funktioner</translation>
     </message>
     <message>
-      <location filename="../translations.py" line="229" />
+      <location filename="../translations.py" line="230" />
       <source>Actions</source>
       <translation>Åtgärder</translation>
     </message>
@@ -1368,531 +1368,531 @@ Kinesiska (traditionell): &lt;b&gt;SunRock-png&lt;/b&gt;
       <translation>Minst {} argument förväntades. {} angavs.</translation>
     </message>
     <message>
-      <location filename="../translations.py" line="105" />
+      <location filename="../translations.py" line="106" />
       <source>Artwork: Filenames='$1', Description='$2', Case Sensitive=$3</source>
       <translation>Omslagsbilder: filnamn='$1', beskrivning='$2', skiftlägeskänslig sökning=$3</translation>
     </message>
     <message>
-      <location filename="../translations.py" line="106" />
+      <location filename="../translations.py" line="107" />
       <source>Load Artwork</source>
       <translation>Läs in omslagsbilder</translation>
     </message>
     <message>
-      <location filename="../translations.py" line="107" />
+      <location filename="../translations.py" line="108" />
       <source>&amp;Filenames to check (;-separated, shell wildcards [eg. *] allowed)</source>
       <translation>&amp;Filnamn att söka efter (avgränsa med semikolon, jokertecken som * är tillåtna)</translation>
     </message>
     <message>
-      <location filename="../translations.py" line="108" />
+      <location filename="../translations.py" line="109" />
       <source>&amp;Default description (can be pattern):</source>
       <translation>&amp;Standardbeskrivning (kan vara ett mönster):</translation>
     </message>
     <message>
-      <location filename="../translations.py" line="109" />
+      <location filename="../translations.py" line="110" />
       <source>Match filename's &amp;case:</source>
       <translation>Skilj på stora och små bokstäver i fil&amp;namn:</translation>
     </message>
     <message>
-      <location filename="../translations.py" line="110" />
+      <location filename="../translations.py" line="111" />
       <source>Autonumbering: $0, Start: $1, Restart for dir: $2, Padding: $3</source>
       <translation>Automatisk numrering: $0, startnummer: $1, börja om för varje mapp: $2, minsta antal siffror: $3</translation>
     </message>
     <message>
-      <location filename="../translations.py" line="111" />
+      <location filename="../translations.py" line="112" />
       <source>Autonumbering</source>
       <translation>Automatisk numrering</translation>
     </message>
     <message>
-      <location filename="../translations.py" line="112" />
+      <location filename="../translations.py" line="113" />
       <source>oi</source>
       <translation>Startnummer</translation>
     </message>
     <message>
-      <location filename="../translations.py" line="117" />
-      <location filename="../translations.py" line="113" />
+      <location filename="../translations.py" line="118" />
+      <location filename="../translations.py" line="114" />
       <source>1</source>
       <translation>1</translation>
     </message>
     <message>
-      <location filename="../translations.py" line="114" />
+      <location filename="../translations.py" line="115" />
       <source>aoeu</source>
       <translation>Börja om för varje mapp</translation>
     </message>
     <message>
-      <location filename="../translations.py" line="115" />
+      <location filename="../translations.py" line="116" />
       <source>False</source>
       <translation>Falskt</translation>
     </message>
     <message>
-      <location filename="../translations.py" line="116" />
+      <location filename="../translations.py" line="117" />
       <source>au</source>
       <translation>Minsta antal siffror</translation>
     </message>
     <message>
-      <location filename="../translations.py" line="118" />
+      <location filename="../translations.py" line="119" />
       <source>Convert to encoding: $0, Encoding: $1</source>
       <translation>Konvertera teckenkodningen för $0 med $1</translation>
     </message>
     <message>
-      <location filename="../translations.py" line="119" />
+      <location filename="../translations.py" line="120" />
       <source>Convert from non-standard encoding</source>
       <translation>Konvertera från en avvikande teckenkodning</translation>
     </message>
     <message>
-      <location filename="../translations.py" line="120" />
+      <location filename="../translations.py" line="121" />
       <source>&amp;Encoding</source>
       <translation>&amp;Teckenkodning</translation>
     </message>
     <message>
-      <location filename="../translations.py" line="121" />
+      <location filename="../translations.py" line="122" />
       <source>cp1250</source>
       <translation>cp1250</translation>
     </message>
     <message>
-      <location filename="../translations.py" line="122" />
+      <location filename="../translations.py" line="123" />
       <source>cp1251</source>
       <translation>cp1251</translation>
     </message>
     <message>
-      <location filename="../translations.py" line="123" />
+      <location filename="../translations.py" line="124" />
       <source>cp1252</source>
       <translation>cp1252</translation>
     </message>
     <message>
-      <location filename="../translations.py" line="124" />
+      <location filename="../translations.py" line="125" />
       <source>cp1253</source>
       <translation>cp1253</translation>
     </message>
     <message>
-      <location filename="../translations.py" line="125" />
+      <location filename="../translations.py" line="126" />
       <source>cp1254</source>
       <translation>cp1254</translation>
     </message>
     <message>
-      <location filename="../translations.py" line="126" />
+      <location filename="../translations.py" line="127" />
       <source>cp1255</source>
       <translation>cp1255</translation>
     </message>
     <message>
-      <location filename="../translations.py" line="127" />
+      <location filename="../translations.py" line="128" />
       <source>cp1256</source>
       <translation>cp1256</translation>
     </message>
     <message>
-      <location filename="../translations.py" line="128" />
+      <location filename="../translations.py" line="129" />
       <source>cp1257</source>
       <translation>cp1257</translation>
     </message>
     <message>
-      <location filename="../translations.py" line="129" />
+      <location filename="../translations.py" line="130" />
       <source>cp1258</source>
       <translation>cp1258</translation>
     </message>
     <message>
-      <location filename="../translations.py" line="130" />
+      <location filename="../translations.py" line="131" />
       <source>euc_jp</source>
       <translation>euc_jp</translation>
     </message>
     <message>
-      <location filename="../translations.py" line="131" />
+      <location filename="../translations.py" line="132" />
       <source>cp932</source>
       <translation>cp932</translation>
     </message>
     <message>
-      <location filename="../translations.py" line="132" />
+      <location filename="../translations.py" line="133" />
       <source>euc_jis_2004</source>
       <translation>euc_jis_2004</translation>
     </message>
     <message>
-      <location filename="../translations.py" line="133" />
+      <location filename="../translations.py" line="134" />
       <source>shift_jis</source>
       <translation>shift_jis</translation>
     </message>
     <message>
-      <location filename="../translations.py" line="134" />
+      <location filename="../translations.py" line="135" />
       <source>johab</source>
       <translation>johab</translation>
     </message>
     <message>
-      <location filename="../translations.py" line="135" />
+      <location filename="../translations.py" line="136" />
       <source>big5</source>
       <translation>big5</translation>
     </message>
     <message>
-      <location filename="../translations.py" line="136" />
+      <location filename="../translations.py" line="137" />
       <source>big5hkscs</source>
       <translation>big5hkscs</translation>
     </message>
     <message>
-      <location filename="../translations.py" line="137" />
+      <location filename="../translations.py" line="138" />
       <source>gb2312</source>
       <translation>gb2312</translation>
     </message>
     <message>
-      <location filename="../translations.py" line="138" />
+      <location filename="../translations.py" line="139" />
       <source>gb18030</source>
       <translation>gb18030</translation>
     </message>
     <message>
-      <location filename="../translations.py" line="139" />
+      <location filename="../translations.py" line="140" />
       <source>gbk</source>
       <translation>gbk</translation>
     </message>
     <message>
-      <location filename="../translations.py" line="140" />
+      <location filename="../translations.py" line="141" />
       <source>hz</source>
       <translation>hz</translation>
     </message>
     <message>
-      <location filename="../translations.py" line="141" />
+      <location filename="../translations.py" line="142" />
       <source>File-&gt;Tag '$1'</source>
       <translation>Filnamn till tagg: '$1'</translation>
     </message>
     <message>
-      <location filename="../translations.py" line="142" />
+      <location filename="../translations.py" line="143" />
       <source>Filename to Tag</source>
       <translation>Filnamn till tagg</translation>
     </message>
     <message>
-      <location filename="../translations.py" line="199" />
-      <location filename="../translations.py" line="157" />
-      <location filename="../translations.py" line="143" />
+      <location filename="../translations.py" line="200" />
+      <location filename="../translations.py" line="158" />
+      <location filename="../translations.py" line="144" />
       <source>&amp;Pattern</source>
       <translation>&amp;Mönster</translation>
     </message>
     <message>
-      <location filename="../translations.py" line="144" />
+      <location filename="../translations.py" line="145" />
       <source>Format $0 using $1</source>
       <translation>Formatera $0 med $1</translation>
     </message>
     <message>
-      <location filename="../translations.py" line="145" />
+      <location filename="../translations.py" line="146" />
       <source>Format value</source>
       <translation>Formatera värde</translation>
     </message>
     <message>
-      <location filename="../translations.py" line="146" />
+      <location filename="../translations.py" line="147" />
       <source>&amp;Format string</source>
       <translation>&amp;Formatsträng</translation>
     </message>
     <message>
-      <location filename="../translations.py" line="147" />
+      <location filename="../translations.py" line="148" />
       <source>Text File: $0, '$1'</source>
       <translation>Textfil: $0, '$1'</translation>
     </message>
     <message>
-      <location filename="../translations.py" line="148" />
+      <location filename="../translations.py" line="149" />
       <source>Import text file</source>
       <translation>Importera textfil</translation>
     </message>
     <message>
-      <location filename="../translations.py" line="194" />
-      <location filename="../translations.py" line="149" />
+      <location filename="../translations.py" line="195" />
+      <location filename="../translations.py" line="150" />
       <source>&amp;Pattern (can be relative path)</source>
       <translation>&amp;Mönster (kan vara en relativ sökväg)</translation>
     </message>
     <message>
-      <location filename="../translations.py" line="150" />
+      <location filename="../translations.py" line="151" />
       <source>lyrics.txt</source>
       <translation>lyrics.txt</translation>
     </message>
     <message>
-      <location filename="../translations.py" line="151" />
+      <location filename="../translations.py" line="152" />
       <source>Merge field: $0, sep='$1'</source>
       <translation>Sammanfoga värden i $0 med avgränsaren '$1'</translation>
     </message>
     <message>
-      <location filename="../translations.py" line="152" />
+      <location filename="../translations.py" line="153" />
       <source>Merge field</source>
       <translation>Sammanfoga fältvärden</translation>
     </message>
     <message>
-      <location filename="../translations.py" line="188" />
-      <location filename="../translations.py" line="153" />
+      <location filename="../translations.py" line="189" />
+      <location filename="../translations.py" line="154" />
       <source>&amp;Separator</source>
       <translation>&amp;Avgränsare</translation>
     </message>
     <message>
-      <location filename="../translations.py" line="189" />
-      <location filename="../translations.py" line="154" />
+      <location filename="../translations.py" line="190" />
+      <location filename="../translations.py" line="155" />
       <source>;</source>
       <translation>;</translation>
     </message>
     <message>
-      <location filename="../translations.py" line="155" />
+      <location filename="../translations.py" line="156" />
       <source>Tag-&gt;File: $1</source>
       <translation>Tagg till filnamn: $1</translation>
     </message>
     <message>
-      <location filename="../translations.py" line="156" />
+      <location filename="../translations.py" line="157" />
       <source>Tag to filename</source>
       <translation>Tagg till filnamn</translation>
     </message>
     <message>
-      <location filename="../translations.py" line="158" />
+      <location filename="../translations.py" line="159" />
       <source>Remove Dupes: $0, Match Case $1</source>
       <translation>Ta bort dubbletter i $0, skilj på stora och små bokstäver: $1</translation>
     </message>
     <message>
-      <location filename="../translations.py" line="159" />
+      <location filename="../translations.py" line="160" />
       <source>Remove duplicate values</source>
       <translation>Ta bort dubbla värden</translation>
     </message>
     <message>
-      <location filename="../translations.py" line="185" />
-      <location filename="../translations.py" line="175" />
-      <location filename="../translations.py" line="160" />
+      <location filename="../translations.py" line="186" />
+      <location filename="../translations.py" line="176" />
+      <location filename="../translations.py" line="161" />
       <source>Match &amp;Case</source>
       <translation>Skilj på stora och små &amp;bokstäver</translation>
     </message>
     <message>
-      <location filename="../translations.py" line="161" />
+      <location filename="../translations.py" line="162" />
       <source>Remove fields except: $1</source>
       <translation>Ta bort fält utom: $1</translation>
     </message>
     <message>
-      <location filename="../translations.py" line="162" />
+      <location filename="../translations.py" line="163" />
       <source>Remove all fields except</source>
       <translation>Ta bort alla fält utom</translation>
     </message>
     <message>
-      <location filename="../translations.py" line="213" />
-      <location filename="../translations.py" line="163" />
+      <location filename="../translations.py" line="214" />
+      <location filename="../translations.py" line="164" />
       <source>&amp;Field list (; separated):</source>
       <translation>&amp;Fältlista (avgränsa med semikolon):</translation>
     </message>
     <message>
-      <location filename="../translations.py" line="165" />
+      <location filename="../translations.py" line="166" />
       <source>Replace $0: '$1' -&gt; '$2', Match Case: $3, Words Only: $4</source>
       <translation>Ersätt '$1' med '$2' i $0, skilj på stora och små bokstäver: $3, endast hela ord: $4</translation>
     </message>
     <message>
-      <location filename="../translations.py" line="166" />
+      <location filename="../translations.py" line="167" />
       <source>Replace</source>
       <translation>Ersätt</translation>
     </message>
     <message>
-      <location filename="../translations.py" line="167" />
+      <location filename="../translations.py" line="168" />
       <source>&amp;Replace</source>
       <translation>&amp;Ersätt</translation>
     </message>
     <message>
-      <location filename="../translations.py" line="168" />
+      <location filename="../translations.py" line="169" />
       <source>w&amp;ith:</source>
       <translation>me&amp;d:</translation>
     </message>
     <message>
-      <location filename="../translations.py" line="169" />
+      <location filename="../translations.py" line="170" />
       <source>Match c&amp;ase:</source>
       <translation>Skilj på stora och små &amp;bokstäver:</translation>
     </message>
     <message>
-      <location filename="../translations.py" line="170" />
+      <location filename="../translations.py" line="171" />
       <source>only as &amp;whole word</source>
       <translation>Endast &amp;hela ord</translation>
     </message>
     <message>
-      <location filename="../translations.py" line="171" />
+      <location filename="../translations.py" line="172" />
       <source>RegReplace $0: RegExp '$1' with '$2', Match Case: $3</source>
       <translation>Ersätt i $0: reguljärt uttryck '$1', ersättning '$2', skilj på stora och små bokstäver: $3</translation>
     </message>
     <message>
-      <location filename="../translations.py" line="172" />
+      <location filename="../translations.py" line="173" />
       <source>Replace with RegExp</source>
       <translation>Ersätt med reguljärt uttryck</translation>
     </message>
     <message>
-      <location filename="../translations.py" line="173" />
+      <location filename="../translations.py" line="174" />
       <source>&amp;Regular Expression</source>
       <translation>&amp;Reguljärt uttryck</translation>
     </message>
     <message>
-      <location filename="../translations.py" line="174" />
+      <location filename="../translations.py" line="175" />
       <source>Replace &amp;matches with:</source>
       <translation>Ersätt &amp;träffar med:</translation>
     </message>
     <message>
-      <location filename="../translations.py" line="176" />
+      <location filename="../translations.py" line="177" />
       <source>Export Art: pattern='$1'</source>
       <translation>Exportera omslagsbilder: mönster='$1'</translation>
     </message>
     <message>
-      <location filename="../translations.py" line="177" />
+      <location filename="../translations.py" line="178" />
       <source>Export artwork to file</source>
       <translation>Exportera omslagsbilder till fil</translation>
     </message>
     <message>
-      <location filename="../translations.py" line="178" />
+      <location filename="../translations.py" line="179" />
       <source>&amp;Pattern (extension not required)</source>
       <translation>&amp;Mönster (filändelse behövs inte)</translation>
     </message>
     <message>
-      <location filename="../translations.py" line="179" />
+      <location filename="../translations.py" line="180" />
       <source>folder_%img_counter%</source>
       <translation>folder_%img_counter%</translation>
     </message>
     <message>
-      <location filename="../translations.py" line="180" />
+      <location filename="../translations.py" line="181" />
       <source>Sort $0, order='$1', Match Case='$2'</source>
       <translation>Sortera $0, ordning: '$1', skilj på stora och små bokstäver: '$2'</translation>
     </message>
     <message>
-      <location filename="../translations.py" line="181" />
+      <location filename="../translations.py" line="182" />
       <source>Sort values</source>
       <translation>Sortera värden</translation>
     </message>
     <message>
-      <location filename="../translations.py" line="182" />
+      <location filename="../translations.py" line="183" />
       <source>&amp;Order</source>
       <translation>&amp;Sorteringsordning</translation>
     </message>
     <message>
-      <location filename="../translations.py" line="183" />
+      <location filename="../translations.py" line="184" />
       <source>Ascending</source>
       <translation>Stigande</translation>
     </message>
     <message>
-      <location filename="../translations.py" line="184" />
+      <location filename="../translations.py" line="185" />
       <source>Descending</source>
       <translation>Fallande</translation>
     </message>
     <message>
-      <location filename="../translations.py" line="186" />
+      <location filename="../translations.py" line="187" />
       <source>Split using separator $0: sep='$1'</source>
       <translation>Dela upp $0 med avgränsaren '$1'</translation>
     </message>
     <message>
-      <location filename="../translations.py" line="187" />
+      <location filename="../translations.py" line="188" />
       <source>Split fields using separator</source>
       <translation>Dela upp fält med avgränsare</translation>
     </message>
     <message>
-      <location filename="../translations.py" line="190" />
+      <location filename="../translations.py" line="191" />
       <source>Trim $0</source>
       <translation>Ta bort inledande och avslutande blanktecken i $0</translation>
     </message>
     <message>
-      <location filename="../translations.py" line="191" />
+      <location filename="../translations.py" line="192" />
       <source>Trim whitespace</source>
       <translation>Ta bort inledande och avslutande blanktecken</translation>
     </message>
     <message>
-      <location filename="../translations.py" line="192" />
+      <location filename="../translations.py" line="193" />
       <source>Tag-&gt;Dir: $1</source>
       <translation>Tagg till mapp: $1</translation>
     </message>
     <message>
-      <location filename="../translations.py" line="193" />
+      <location filename="../translations.py" line="194" />
       <source>Tag to Dir</source>
       <translation>Tagg till mapp</translation>
     </message>
     <message>
-      <location filename="../translations.py" line="195" />
+      <location filename="../translations.py" line="196" />
       <source>%artist% - %album%</source>
       <translation>%artist% - %album%</translation>
     </message>
     <message>
-      <location filename="../translations.py" line="196" />
+      <location filename="../translations.py" line="197" />
       <source>Text to Tag: $0 -&gt; $1, $2</source>
       <translation>Text till tagg: $0 → $1, $2</translation>
     </message>
     <message>
-      <location filename="../translations.py" line="197" />
+      <location filename="../translations.py" line="198" />
       <source>Text to Tag</source>
       <translation>Text till tagg</translation>
     </message>
     <message>
-      <location filename="../translations.py" line="198" />
+      <location filename="../translations.py" line="199" />
       <source>&amp;Text</source>
       <translation>&amp;Text</translation>
     </message>
     <message>
-      <location filename="../translations.py" line="200" />
+      <location filename="../translations.py" line="201" />
       <source>&amp;Output</source>
       <translation>&amp;Utdata</translation>
     </message>
     <message>
-      <location filename="../translations.py" line="201" />
+      <location filename="../translations.py" line="202" />
       <source>Convert Case: $0: $1</source>
       <translation>Ändra skiftläge i $0 till $1</translation>
     </message>
     <message>
-      <location filename="../translations.py" line="202" />
+      <location filename="../translations.py" line="203" />
       <source>Case conversion</source>
       <translation>Ändra skiftläge</translation>
     </message>
     <message>
-      <location filename="../translations.py" line="203" />
+      <location filename="../translations.py" line="204" />
       <source>&amp;Type</source>
       <translation>&amp;Typ</translation>
     </message>
     <message>
-      <location filename="../translations.py" line="204" />
+      <location filename="../translations.py" line="205" />
       <source>Mixed Case</source>
       <translation>Blandat skiftläge</translation>
     </message>
     <message>
-      <location filename="../translations.py" line="205" />
+      <location filename="../translations.py" line="206" />
       <source>UPPER CASE</source>
       <translation>VERSALER</translation>
     </message>
     <message>
-      <location filename="../translations.py" line="206" />
+      <location filename="../translations.py" line="207" />
       <source>lower case</source>
       <translation>gemener</translation>
     </message>
     <message>
-      <location filename="../translations.py" line="207" />
+      <location filename="../translations.py" line="208" />
       <source>For &amp;Mixed Case, after any of:</source>
       <translation>Vid &amp;blandat skiftläge, använd stor bokstav efter dessa tecken:</translation>
     </message>
     <message>
-      <location filename="../translations.py" line="208" />
+      <location filename="../translations.py" line="209" />
       <source>., !</source>
       <translation>., !</translation>
     </message>
     <message>
-      <location filename="../translations.py" line="209" />
+      <location filename="../translations.py" line="210" />
       <source>&lt;blank&gt; $0</source>
       <translation>Töm $0</translation>
     </message>
     <message>
-      <location filename="../translations.py" line="210" />
+      <location filename="../translations.py" line="211" />
       <source>Remove Fields</source>
       <translation>Ta bort fält</translation>
     </message>
     <message>
-      <location filename="../translations.py" line="211" />
+      <location filename="../translations.py" line="212" />
       <source>Update from $2, Fields: $1</source>
       <translation>Uppdatera fälten $1 från $2</translation>
     </message>
     <message>
-      <location filename="../translations.py" line="212" />
+      <location filename="../translations.py" line="213" />
       <source>Update from tag</source>
       <translation>Uppdatera från tagg</translation>
     </message>
     <message>
-      <location filename="../translations.py" line="214" />
+      <location filename="../translations.py" line="215" />
       <source>&amp;Tag</source>
       <translation>&amp;Tagg</translation>
     </message>
     <message>
-      <location filename="../translations.py" line="215" />
+      <location filename="../translations.py" line="216" />
       <source>APEv2</source>
       <translation>APEv2</translation>
     </message>
     <message>
-      <location filename="../translations.py" line="216" />
+      <location filename="../translations.py" line="217" />
       <source>ID3</source>
       <translation>ID3</translation>
     </message>
     <message>
-      <location filename="../translations.py" line="217" />
+      <location filename="../translations.py" line="218" />
       <source>Convert $0 to ASCII</source>
       <translation>Konvertera $0 till ASCII</translation>
     </message>
     <message>
-      <location filename="../translations.py" line="218" />
+      <location filename="../translations.py" line="219" />
       <source>Convert to ASCII</source>
       <translation>Konvertera till ASCII</translation>
     </message>
@@ -2073,17 +2073,17 @@ Kinesiska (traditionell): &lt;b&gt;SunRock-png&lt;/b&gt;
   <context>
     <name>Main Window</name>
     <message>
-      <location filename="../puddletag.py" line="432" />
+      <location filename="../puddletag.py" line="438" />
       <source>puddletag: {} + others</source>
       <translation>puddletag: {} med flera</translation>
     </message>
     <message>
-      <location filename="../puddletag.py" line="434" />
+      <location filename="../puddletag.py" line="440" />
       <source>puddletag: {}</source>
       <translation>puddletag: {}</translation>
     </message>
     <message>
-      <location filename="../puddletag.py" line="444" />
+      <location filename="../puddletag.py" line="450" />
       <source>Import directory...</source>
       <translation>Importera mapp…</translation>
     </message>
@@ -2426,7 +2426,7 @@ Kinesiska (traditionell): &lt;b&gt;SunRock-png&lt;/b&gt;
       <translation>Om Qt</translation>
     </message>
     <message>
-      <location filename="../puddletag.py" line="339" />
+      <location filename="../puddletag.py" line="341" />
       <source>Toolbar</source>
       <translation>Verktygsfält</translation>
     </message>
@@ -2526,7 +2526,7 @@ Kinesiska (traditionell): &lt;b&gt;SunRock-png&lt;/b&gt;
       <translation>Inst&amp;ällningar</translation>
     </message>
     <message>
-      <location filename="../translations.py" line="98" />
+      <location filename="../translations.py" line="99" />
       <location filename="../translations.py" line="46" />
       <source>&amp;Actions</source>
       <translation>&amp;Åtgärder</translation>
@@ -2773,36 +2773,41 @@ Kinesiska (traditionell): &lt;b&gt;SunRock-png&lt;/b&gt;
     </message>
     <message>
       <location filename="../translations.py" line="95" />
+      <source>&amp;Reset Layout</source>
+      <translation type="unfinished" />
+    </message>
+    <message>
+      <location filename="../translations.py" line="96" />
       <source>&amp;File</source>
       <translation>&amp;Arkiv</translation>
     </message>
     <message>
-      <location filename="../translations.py" line="96" />
+      <location filename="../translations.py" line="97" />
       <source>&amp;Edit</source>
       <translation>&amp;Redigera</translation>
     </message>
     <message>
-      <location filename="../translations.py" line="97" />
+      <location filename="../translations.py" line="98" />
       <source>&amp;Convert</source>
       <translation>&amp;Konvertera</translation>
     </message>
     <message>
-      <location filename="../translations.py" line="99" />
+      <location filename="../translations.py" line="100" />
       <source>&amp;Tools</source>
       <translation>&amp;Verktyg</translation>
     </message>
     <message>
-      <location filename="../translations.py" line="100" />
+      <location filename="../translations.py" line="101" />
       <source>&amp;Preview Mode</source>
       <translation>&amp;Förhandsgranskning</translation>
     </message>
     <message>
-      <location filename="../translations.py" line="101" />
+      <location filename="../translations.py" line="102" />
       <source>Ta&amp;g Tools</source>
       <translation>&amp;Taggverktyg</translation>
     </message>
     <message>
-      <location filename="../translations.py" line="102" />
+      <location filename="../translations.py" line="103" />
       <source>&amp;Windows</source>
       <translation>F&amp;önster</translation>
     </message>
@@ -3045,33 +3050,33 @@ Vill du fortsätta?</translation>
       <translation type="unfinished" />
     </message>
     <message>
-      <location filename="../puddletag.py" line="366" />
+      <location filename="../puddletag.py" line="368" />
       <source>Plugin %s failed to start</source>
       <translation type="unfinished" />
     </message>
     <message>
-      <location filename="../puddletag.py" line="373" />
+      <location filename="../puddletag.py" line="375" />
       <source>Plugin window %s couldn't be added</source>
       <translation type="unfinished" />
     </message>
     <message>
+      <location filename="../puddletag.py" line="549" />
       <location filename="../puddletag.py" line="543" />
-      <location filename="../puddletag.py" line="537" />
       <source>Couldn't read the playlist %s: %s</source>
       <translation type="unfinished" />
     </message>
     <message>
-      <location filename="../puddletag.py" line="540" />
+      <location filename="../puddletag.py" line="546" />
       <source>The playlist %s is not encoded in UTF-8</source>
       <translation type="unfinished" />
     </message>
     <message>
-      <location filename="../puddletag.py" line="642" />
+      <location filename="../puddletag.py" line="648" />
       <source>Your filesystem encoding was detected as ASCII. You won't be able to rename files using accented, Cyrillic or any characters outside the ASCII alphabet.</source>
       <translation type="unfinished" />
     </message>
     <message>
-      <location filename="../puddletag.py" line="700" />
+      <location filename="../puddletag.py" line="708" />
       <source>Couldn't write the playlist %s: %s</source>
       <translation type="unfinished" />
     </message>
@@ -3587,12 +3592,12 @@ Vill du fortsätta?</translation>
   <context>
     <name>Playlist</name>
     <message>
-      <location filename="../puddletag.py" line="528" />
+      <location filename="../puddletag.py" line="534" />
       <source>Select m3u file...</source>
       <translation>Välj M3U-fil…</translation>
     </message>
     <message>
-      <location filename="../puddletag.py" line="687" />
+      <location filename="../puddletag.py" line="695" />
       <source>Save Playlist...</source>
       <translation>Spara spellista…</translation>
     </message>
@@ -3651,7 +3656,7 @@ Vill du fortsätta?</translation>
   <context>
     <name>Previews</name>
     <message>
-      <location filename="../puddletag.py" line="564" />
+      <location filename="../puddletag.py" line="570" />
       <location filename="../mainwin/dirview.py" line="157" />
       <source>Some files have uncommitted previews. Changes will be lost once you load a directory. &lt;br /&gt;Do you still want to load a new directory?&lt;br /&gt;</source>
       <translation>Vissa filer har förhandsgranskade ändringar som inte har sparats. Ändringarna går förlorade om du läser in en ny mapp. &lt;br /&gt;Vill du ändå läsa in mappen?&lt;br /&gt;</translation>
@@ -3662,18 +3667,18 @@ Vill du fortsätta?</translation>
       <translation>&amp;Rensa förhandsgranskningen</translation>
     </message>
     <message>
-      <location filename="../puddletag.py" line="462" />
+      <location filename="../puddletag.py" line="468" />
       <source>Some files have uncommitted previews. These changes will be lost once you exit puddletag. &lt;br /&gt;Do you want to exit without writing those changes?&lt;br /&gt;</source>
       <translation>Vissa filer har förhandsgranskade ändringar som inte har sparats. Ändringarna går förlorade när du avslutar puddletag. &lt;br /&gt;Vill du avsluta utan att spara dem?&lt;br /&gt;</translation>
     </message>
     <message>
-      <location filename="../puddletag.py" line="512" />
-      <location filename="../puddletag.py" line="498" />
+      <location filename="../puddletag.py" line="518" />
+      <location filename="../puddletag.py" line="504" />
       <source>Preview Mode: Off</source>
       <translation>Förhandsgranskning: av</translation>
     </message>
     <message>
-      <location filename="../puddletag.py" line="510" />
+      <location filename="../puddletag.py" line="516" />
       <source>&lt;b&gt;Preview Mode: On&lt;/b&gt;</source>
       <translation>&lt;b&gt;Förhandsgranskning: på&lt;/b&gt;</translation>
     </message>

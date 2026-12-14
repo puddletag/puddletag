@@ -17,6 +17,8 @@ announces each new release.
 
 - Edit → Preferences → Colours has a **Default** button, which puts a
   colour you picked back to the theme's.
+- Windows → Reset Layout puts the tool windows back as puddletag first
+  lays them out, with the toolbar at the top.
 
 ### Changed
 

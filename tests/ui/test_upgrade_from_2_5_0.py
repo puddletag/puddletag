@@ -334,7 +334,6 @@ def test_window_state_it_cannot_restore_falls_back_to_the_built_in_layout(damage
     assert layout['Functions'][2] == ['Actions']
 
 
-@pytest.mark.xfail(strict=True, reason="Windows has no Reset Layout")
 def test_reset_layout_turns_the_2_5_0_layout_into_a_first_starts(upgraded, mainwin, user, qtbot):
     # menus.txt (Reset Layout): "Puts the tool windows back as puddletag
     # first lays them out: each docked in its place, shown or hidden as on a

@@ -80,7 +80,6 @@ def windows_menu(mainwin):
     return menu
 
 
-@pytest.mark.xfail(strict=True, reason="Windows has no Reset Layout")
 def test_windows_menu_lists_the_tool_windows_then_reset_layout(mainwin):
     # menus.txt's Windows headings are Filter (F3), Tag Panel, Artwork,
     # Filesystem, Tag Sources, Stored Tags, Mass Tagging, Functions, Actions
@@ -357,7 +356,6 @@ def test_wheel_over_a_clicked_tag_panel_field_changes_its_value(mainwin, make_au
 
 LEFT = Qt.DockWidgetArea.LeftDockWidgetArea
 RIGHT = Qt.DockWidgetArea.RightDockWidgetArea
-NO_RESET = "Windows has no Reset Layout"
 
 
 def toolbar(win):
@@ -414,7 +412,6 @@ def extended_tags_plugin(clean_profile):
     PuddleConfig().set('plugins', 'to_load', ['extended_tags'])
 
 
-@pytest.mark.xfail(strict=True, reason=NO_RESET)
 def test_reset_layout_docks_a_floating_window(mainwin, user, qtbot):
     # menus.txt (Reset Layout): "Puts the tool windows back as puddletag
     # first lays them out: each docked in its place, shown or hidden as on a
@@ -435,7 +432,6 @@ def test_reset_layout_docks_a_floating_window(mainwin, user, qtbot):
     assert user.action('Filesystem').isChecked()
 
 
-@pytest.mark.xfail(strict=True, reason=NO_RESET)
 def test_reset_layout_puts_every_window_back(mainwin, user, qtbot):
     # menus.txt (Reset Layout): "Puts the tool windows back as puddletag
     # first lays them out: each docked in its place, shown or hidden as on a
@@ -468,7 +464,6 @@ def test_reset_layout_puts_every_window_back(mainwin, user, qtbot):
     assert right_hand_tabs(mainwin, user, qtbot) == {'Functions': ['Actions'], 'Tag Sources': ['Mass Tagging']}
 
 
-@pytest.mark.xfail(strict=True, reason=NO_RESET)
 def test_reset_layout_forgets_the_saved_layout_at_once(mainwin, user, qtbot, restart):
     # menus.txt (Reset Layout): "The layout you had is forgotten at once, so
     # puddletag starts with this one next time, even if it doesn't close
@@ -489,7 +484,6 @@ def test_reset_layout_forgets_the_saved_layout_at_once(mainwin, user, qtbot, res
     assert not saved_layout()
 
 
-@pytest.mark.xfail(strict=True, reason=NO_RESET)
 def test_layout_after_a_reset_is_kept_after_a_restart(mainwin, user, qtbot, restart):
     # menus.txt (Reset Layout): "The layout you had is forgotten at once, so
     # puddletag starts with this one next time, even if it doesn't close
@@ -507,7 +501,6 @@ def test_layout_after_a_reset_is_kept_after_a_restart(mainwin, user, qtbot, rest
     assert layout(win) == before
 
 
-@pytest.mark.xfail(strict=True, reason=NO_RESET)
 def test_reset_layout_keeps_the_lock(lock_key, mainwin, user, qtbot):
     # menus.txt (Reset Layout): "Puts the tool windows back as puddletag
     # first lays them out: each docked in its place, shown or hidden as on a
@@ -527,7 +520,6 @@ def test_reset_layout_keeps_the_lock(lock_key, mainwin, user, qtbot):
     assert all(type(d.titleBarWidget()) is QWidget for d in docks(mainwin).values())
 
 
-@pytest.mark.xfail(strict=True, reason=NO_RESET)
 def test_reset_layout_docks_a_plugin_window(extended_tags_plugin, mainwin, user, qtbot):
     # menus.txt (Reset Layout): "Puts the tool windows back as puddletag
     # first lays them out: each docked in its place, shown or hidden as on a
@@ -548,7 +540,6 @@ def test_reset_layout_docks_a_plugin_window(extended_tags_plugin, mainwin, user,
     assert layout(mainwin) == before
 
 
-@pytest.mark.xfail(strict=True, reason=NO_RESET)
 def test_reset_layout_docks_a_window_added_later(mainwin, user, qtbot):
     # menus.txt (Reset Layout): "Puts the tool windows back as puddletag
     # first lays them out: each docked in its place, shown or hidden as on a

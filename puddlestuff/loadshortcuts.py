@@ -19,7 +19,7 @@ from .constants import CONFIGDIR
 from .puddleobjects import PuddleConfig, get_icon, open_resourcefile, settings_not_saved, write_atomic
 from .translations import translate
 
-__version__ = 38
+__version__ = 39
 
 SEPARATOR = 'separator'
 ALWAYS = 'always'

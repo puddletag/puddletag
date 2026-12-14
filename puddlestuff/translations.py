@@ -92,6 +92,7 @@ def dont_execute():
     translate("Menus", "&Clipboard->Tag")
     translate("Menus", "&Go to parent folder")
     translate("Menus", "Focuses the current file's parent folder in the Filesystem view")
+    translate("Menus", "&Reset Layout")
     translate("Menus", "&File")
     translate("Menus", "&Edit")
     translate("Menus", "&Convert")

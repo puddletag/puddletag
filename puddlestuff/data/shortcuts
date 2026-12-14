@@ -1,6 +1,6 @@
 {
   "info": {
-    "version": "38"
+    "version": "39"
   },
   "shortcut13": {
     "name": "&Text File->Tag", 
@@ -375,5 +375,11 @@
     "enabled": "filesselected",
     "tooltip": "Focuses the current file's parent folder in the Filesystem view",
     "icon_name": "view-sidetree"
+  },
+  "shortcut55": {
+    "name": "&Reset Layout",
+    "command": "resetLayout",
+    "control": "mainwin",
+    "enabled": "always"
   }
 }

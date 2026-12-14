@@ -359,6 +359,10 @@ Actions
 ^^^^^^^
 Shows the Actions dialog as a tool window. Click **Apply** to apply changes to the selected files.
 
+Reset Layout
+^^^^^^^^^^^^
+Puts the tool windows back as puddletag first lays them out: each docked in its place, shown or hidden as on a first start, and the toolbar back at the top. It leaves the window's size and the File-View's columns as they are. The layout you had is forgotten at once, so puddletag starts with this one next time, even if it doesn't close normally.
+
 Help
 ----
 
