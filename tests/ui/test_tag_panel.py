@@ -571,6 +571,23 @@ def test_preview_mode_toggled_connects_the_fields_once(user, loaded, qtbot):
     assert seen == [{'album': ''}]
 
 
+@pytest.mark.xfail(strict=True, reason="#1140: clearing the fields sends {field: ''} for each one")
+def test_clearing_the_selection_in_preview_mode_sends_no_preview(user, loaded):
+    # The docs don't say; #1140: "Programmatic clearing of the Tag Panel
+    # should not emit preview events."
+    panel, paths = loaded
+    preview(user)
+    seen = []
+    panel.manypreview.connect(seen.append)
+    panel.onetomanypreview.connect(seen.append)
+    user.click_cell(user.cell(0, 'title'))
+    user.click_cell(user.cell(0, 'title'), Ctrl)
+    assert user.table.selectedRows == []
+    assert seen == []
+    assert shown(panel) == dict.fromkeys(panel.combos, '')
+    assert not any(combo.isEnabled() for combo in panel.combos.values())
+
+
 @pytest.fixture
 def differing_genres(mainwin, make_audio, tmp_path, qtbot, user):
     """Two MP3s with the genres Aa and Bb, both selected."""
