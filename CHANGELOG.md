@@ -22,6 +22,8 @@ announces each new release.
 
 ### Changed
 
+- The Polish translation is reviewed and complete,
+  by Tomasz "Ludvick" Niedzielski.
 - puddletag now runs on Qt 6 instead of Qt 5: it needs PyQt6
   (`python3-pyqt6` and `python3-pyqt6.qtsvg` on Debian and Ubuntu)
   where it needed PyQt5.
