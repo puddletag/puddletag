@@ -4,7 +4,7 @@ name: Publish Python 🐍 distributions 📦 to PyPI and TestPyPI
 # docs site; a tag that release.py made publishes the release to PyPI and
 # GitHub Releases; a push to a maintenance branch (3.0.x) only runs the
 # tests. PyPI's and TestPyPI's trusted publishers for puddletag name this
-# file: keep its name.
+# file: keep its name. In a fork every push only runs the tests.
 on:
   push:
     branches:
@@ -66,10 +66,16 @@ jobs:
       id-token: write
 
   # The sdist and the wheel, built once: TestPyPI gets master's, with
-  # .post<run>; PyPI and the GitHub Release get the tag's.
+  # .post<run>; PyPI and the GitHub Release get the tag's. Not in a fork,
+  # so neither are the jobs that need it: a pull request from a fork's
+  # master runs this file there on every push to it, the contributor's or
+  # a maintainer's, and the trusted publishers refuse the fork, failing
+  # the run and mailing whoever pushed.
   build:
     needs: tests
-    if: github.ref == 'refs/heads/master' || startsWith(github.ref, 'refs/tags/')
+    if: >-
+      github.repository == 'puddletag/puddletag'
+      && (github.ref == 'refs/heads/master' || startsWith(github.ref, 'refs/tags/'))
     name: Build the sdist and the wheel
     runs-on: ubuntu-latest
     permissions:
@@ -174,11 +180,12 @@ jobs:
         --verify-tag
 
   # Deploys the site that tests.yml's docs job built to GitHub Pages
-  # (docs.puddletag.net), on pushes to master only. The repository's Pages
-  # settings take their source from GitHub Actions and hold the custom domain.
+  # (docs.puddletag.net), on pushes to master only, and not in a fork, which
+  # has no Pages site. The repository's Pages settings take their source
+  # from GitHub Actions and hold the custom domain.
   deploy-docs:
     needs: tests
-    if: github.ref == 'refs/heads/master'
+    if: github.repository == 'puddletag/puddletag' && github.ref == 'refs/heads/master'
     name: Publish the docs to GitHub Pages
     runs-on: ubuntu-latest
     permissions:
