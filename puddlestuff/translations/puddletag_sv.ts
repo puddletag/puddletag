@@ -54,7 +54,8 @@ Russian by &lt;b&gt;Viktor Yu. Kovalskiy&lt;/b&gt;.&lt;br /&gt;
 Czech by &lt;b&gt;Pavel Fric&lt;/b&gt;.&lt;br /&gt;
 Spanish by &lt;b&gt;José Vidal&lt;/b&gt;&lt;br /&gt;
 Swedish by &lt;b&gt;Åke Engelbrektson&lt;/b&gt;&lt;br /&gt;
-Chinese (Traditional) by &lt;b&gt;SunRock-png&lt;/b&gt;
+Chinese (Traditional) by &lt;b&gt;SunRock-png&lt;/b&gt;&lt;br /&gt;
+Polish by &lt;b&gt;Tomasz "Ludvick" Niedzielski&lt;/b&gt;
 </source>
       <translation>&lt;b&gt;Tack&lt;/b&gt;&lt;br /&gt;&lt;br /&gt;
 
@@ -82,46 +83,47 @@ Ryska: &lt;b&gt;Viktor Yu. Kovalskiy&lt;/b&gt;.&lt;br /&gt;
 Tjeckiska: &lt;b&gt;Pavel Fric&lt;/b&gt;.&lt;br /&gt;
 Spanska: &lt;b&gt;José Vidal&lt;/b&gt;&lt;br /&gt;
 Svenska: &lt;b&gt;Åke Engelbrektson&lt;/b&gt;&lt;br /&gt;
-Kinesiska (traditionell): &lt;b&gt;SunRock-png&lt;/b&gt;
+Kinesiska (traditionell): &lt;b&gt;SunRock-png&lt;/b&gt;&lt;br /&gt;
+Polska: &lt;b&gt;Tomasz "Ludvick" Niedzielski&lt;/b&gt;
 </translation>
     </message>
     <message>
-      <location filename="../about.py" line="65" />
+      <location filename="../about.py" line="66" />
       <source>unknown version</source>
       <translation>okänd version</translation>
     </message>
     <message>
-      <location filename="../about.py" line="67" />
+      <location filename="../about.py" line="68" />
       <source>not installed</source>
       <translation>inte installerat</translation>
     </message>
     <message>
-      <location filename="../about.py" line="104" />
+      <location filename="../about.py" line="105" />
       <source>About puddletag</source>
       <translation>Om puddletag</translation>
     </message>
     <message>
-      <location filename="../about.py" line="112" />
+      <location filename="../about.py" line="113" />
       <source>&lt;h2&gt;puddletag {}&lt;/h2&gt;Changeset {}</source>
       <translation>&lt;h2&gt;puddletag {}&lt;/h2&gt;Ändringsuppsättning {}</translation>
     </message>
     <message>
-      <location filename="../about.py" line="116" />
+      <location filename="../about.py" line="117" />
       <source>&lt;h2&gt;puddletag {}&lt;/h2&gt;</source>
       <translation>&lt;h2&gt;puddletag {}&lt;/h2&gt;</translation>
     </message>
     <message>
-      <location filename="../about.py" line="122" />
+      <location filename="../about.py" line="123" />
       <source>&amp;About</source>
       <translation>&amp;Om</translation>
     </message>
     <message>
-      <location filename="../about.py" line="124" />
+      <location filename="../about.py" line="125" />
       <source>&amp;Thanks</source>
       <translation>&amp;Tack</translation>
     </message>
     <message>
-      <location filename="../about.py" line="126" />
+      <location filename="../about.py" line="127" />
       <source>&amp;Libraries</source>
       <translation>&amp;Bibliotek</translation>
     </message>
