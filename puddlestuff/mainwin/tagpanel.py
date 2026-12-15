@@ -150,13 +150,14 @@ class FrameCombo(QGroupBox):
         self._audios = [z.usertags for z in audios]
         combos = self.combos
 
+        [combo.blockSignals(True) for combo in combos.values()]
         if not audios:
             for combo in combos.values():
                 combo.clear()
                 combo.setEnabled(False)
+            [combo.blockSignals(False) for combo in combos.values()]
             return
 
-        [combo.blockSignals(True) for combo in combos.values()]
         self.initCombos(True)
         tags = dict((tag, set()) for tag in combos)
         for audio in audios:

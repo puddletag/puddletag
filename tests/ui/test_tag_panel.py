@@ -571,7 +571,6 @@ def test_preview_mode_toggled_connects_the_fields_once(user, loaded, qtbot):
     assert seen == [{'album': ''}]
 
 
-@pytest.mark.xfail(strict=True, reason="#1140: clearing the fields sends {field: ''} for each one")
 def test_clearing_the_selection_in_preview_mode_sends_no_preview(user, loaded):
     # The docs don't say; #1140: "Programmatic clearing of the Tag Panel
     # should not emit preview events."
