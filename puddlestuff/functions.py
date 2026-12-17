@@ -48,6 +48,7 @@ import pyparsing
 from . import audioinfo
 from .audioinfo import encode_fn, tag_versions
 from .puddleobjects import (safe_name, fnmatch, natural_sort_key)
+from .translations import translate
 
 PATH = audioinfo.PATH
 DIRPATH = audioinfo.DIRPATH
@@ -159,7 +160,7 @@ def char(text):
 
 def div(n_numerator, n_divisor):
     if n_divisor == 0:
-        raise FuncError("Cannot divide by zero.")
+        raise FuncError(translate('Functions', 'Cannot divide by zero.'))
     return _plain(D(n_numerator) / D(n_divisor))
 
 
@@ -266,7 +267,7 @@ def left(text, n):
     try:
         n = int(n)
     except (TypeError, ValueError):
-        raise FuncError('Integer expected, got "%s"' % str(n))
+        raise FuncError(translate('Functions', 'Integer expected, got "{}"').format(n))
     return text[:n]
 
 
@@ -738,7 +739,7 @@ def right(text, n):
     try:
         n = int(n)
     except (TypeError, ValueError):
-        raise FuncError('Integer expected, got "%s"' % str(n))
+        raise FuncError(translate('Functions', 'Integer expected, got "{}"').format(n))
     if n == 0:
         return ''
     return text[-int(n):]

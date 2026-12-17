@@ -499,6 +499,11 @@ Polish by &lt;b&gt;Tomasz "Ludvick" Niedzielski&lt;/b&gt;
       <translation>&lt;p&gt;以下列出 puddletag 中各種控制項所使用的背景顏色。&lt;br /&gt;連按兩下要變更的項目即可修改其顏色。&lt;/p&gt;</translation>
     </message>
     <message>
+      <location filename="../puddlesettings.py" line="541" />
+      <source>Action</source>
+      <translation type="unfinished" />
+    </message>
+    <message>
       <location filename="../puddlesettings.py" line="545" />
       <source>Row selected in file-view.</source>
       <translation>檔案檢視中已選取的列。</translation>
@@ -999,6 +1004,11 @@ Polish by &lt;b&gt;Tomasz "Ludvick" Niedzielski&lt;/b&gt;
   <context>
     <name>Dialogs</name>
     <message>
+      <location filename="../plugins/extended_tags/__init__.py" line="118" />
+      <source>Extended Tags</source>
+      <translation type="unfinished" />
+    </message>
+    <message>
       <location filename="../puddleobjects.py" line="2381" />
       <source>Album Art</source>
       <translation>專輯封面</translation>
@@ -1145,6 +1155,14 @@ Polish by &lt;b&gt;Tomasz "Ludvick" Niedzielski&lt;/b&gt;
     </message>
   </context>
   <context>
+    <name>Dupe Highlight</name>
+    <message>
+      <location filename="../plugins/dupe_fields/__init__.py" line="20" />
+      <source>Field to compare</source>
+      <translation type="unfinished" />
+    </message>
+  </context>
+  <context>
     <name>Edit Field</name>
     <message>
       <location filename="../helperwin.py" line="448" />
@@ -1203,6 +1221,14 @@ Polish by &lt;b&gt;Tomasz "Ludvick" Niedzielski&lt;/b&gt;
       <location filename="../util.py" line="105" />
       <source>Cannot move directory to a subdirectory within itself.</source>
       <translation>無法將資料夾移至它自己的子資料夾內。</translation>
+    </message>
+  </context>
+  <context>
+    <name>Export Tags</name>
+    <message>
+      <location filename="../plugins/save_tags/__init__.py" line="31" />
+      <source>Save tags</source>
+      <translation type="unfinished" />
     </message>
   </context>
   <context>
@@ -1316,6 +1342,17 @@ Polish by &lt;b&gt;Tomasz "Ludvick" Niedzielski&lt;/b&gt;
       <location filename="../findfunc.py" line="63" />
       <source>At least {} arguments expected. {} given.</source>
       <translation>至少需要 {} 個引數，但只給了 {} 個。</translation>
+    </message>
+    <message>
+      <location filename="../functions.py" line="163" />
+      <source>Cannot divide by zero.</source>
+      <translation type="unfinished" />
+    </message>
+    <message>
+      <location filename="../functions.py" line="742" />
+      <location filename="../functions.py" line="270" />
+      <source>Integer expected, got "{}"</source>
+      <translation type="unfinished" />
     </message>
     <message>
       <location filename="../translations.py" line="85" />
@@ -2241,6 +2278,12 @@ Polish by &lt;b&gt;Tomasz "Ludvick" Niedzielski&lt;/b&gt;
       <translation>回報問題(&amp;R)</translation>
     </message>
     <message>
+      <location filename="../puddletag.py" line="341" />
+      <location filename="../loadshortcuts.py" line="327" />
+      <source>Toolbar</source>
+      <translation>工具列</translation>
+    </message>
+    <message>
       <location filename="../mainwin/previews.py" line="74" />
       <location filename="../mainwin/previews.py" line="19" />
       <source>Enabl&amp;e Preview Mode</source>
@@ -2349,11 +2392,6 @@ Polish by &lt;b&gt;Tomasz "Ludvick" Niedzielski&lt;/b&gt;
       <location filename="../puddletag.py" line="212" />
       <source>About Qt</source>
       <translation>關於 Qt</translation>
-    </message>
-    <message>
-      <location filename="../puddletag.py" line="341" />
-      <source>Toolbar</source>
-      <translation>工具列</translation>
     </message>
     <message>
       <location filename="../translations.py" line="10" />
@@ -2853,12 +2891,12 @@ Do you want to go ahead?</source>
       <translation type="unfinished" />
     </message>
     <message>
-      <location filename="../mainwin/tagsources.py" line="616" />
+      <location filename="../mainwin/tagsources.py" line="614" />
       <source>Couldn't load tag source %s</source>
       <translation type="unfinished" />
     </message>
     <message>
-      <location filename="../mainwin/tagsources.py" line="627" />
+      <location filename="../mainwin/tagsources.py" line="625" />
       <source>Couldn't apply the preferences of tag source %s</source>
       <translation type="unfinished" />
     </message>
@@ -3353,6 +3391,11 @@ Do you want to go ahead?</source>
       <translation>第 {} 行使用了 puddletag 沒有的指令：{}</translation>
     </message>
     <message>
+      <location filename="../tagsources/mp3tag/__init__.py" line="336" />
+      <source>Retrieve Covers</source>
+      <translation type="unfinished" />
+    </message>
+    <message>
       <location filename="../tagsources/mp3tag/__init__.py" line="350" />
       <source>&lt;p&gt;Enter search keywords here. If empty, the selected files are used.&lt;br /&gt;&lt;br /&gt;Searches are done by &lt;b&gt;{}&lt;/b&gt;&lt;/p&gt;</source>
       <translation>&lt;p&gt;在此輸入搜尋關鍵字。若留空，則使用已選取的檔案。&lt;br /&gt;&lt;br /&gt;搜尋依據：&lt;b&gt;{}&lt;/b&gt;&lt;/p&gt;</translation>
@@ -3450,6 +3493,11 @@ Do you want to go ahead?</source>
       <location filename="../tagsources/musicbrainz.py" line="476" />
       <source>All (can take a while)</source>
       <translation>全部（可能需要一段時間）</translation>
+    </message>
+    <message>
+      <location filename="../tagsources/musicbrainz.py" line="519" />
+      <source>Album or Artist required.</source>
+      <translation type="unfinished" />
     </message>
   </context>
   <context>
@@ -3606,7 +3654,7 @@ Do you want to go ahead?</source>
       <translation>部分檔案有尚未寫入的預覽內容，載入資料夾後這些變更將會遺失。&lt;br /&gt;是否仍要載入新的資料夾？&lt;br /&gt;</translation>
     </message>
     <message>
-      <location filename="../mainwin/tagsources.py" line="700" />
+      <location filename="../mainwin/tagsources.py" line="698" />
       <source>Clea&amp;r preview</source>
       <translation>清除預覽(&amp;R)</translation>
     </message>
@@ -3860,7 +3908,33 @@ Do you want to go ahead?</source>
   <context>
     <name>Rhythmbox</name>
     <message>
-      <location filename="../libraries/rhythmbox.py" line="517" />
+      <location filename="../libraries/rhythmbox.py" line="241" />
+      <location filename="../libraries/rhythmbox.py" line="235" />
+      <source>{} does not exist.</source>
+      <translation type="unfinished" />
+    </message>
+    <message>
+      <location filename="../libraries/rhythmbox.py" line="237" />
+      <source>{} is not a valid Rhythmbox XML database.</source>
+      <translation type="unfinished" />
+    </message>
+    <message>
+      <location filename="../libraries/rhythmbox.py" line="487" />
+      <source>&amp;Database Path</source>
+      <translation type="unfinished" />
+    </message>
+    <message>
+      <location filename="../libraries/rhythmbox.py" line="492" />
+      <source>&amp;Browse...</source>
+      <translation type="unfinished" />
+    </message>
+    <message>
+      <location filename="../libraries/rhythmbox.py" line="504" />
+      <source>Select RhythmBox database file.</source>
+      <translation type="unfinished" />
+    </message>
+    <message>
+      <location filename="../libraries/rhythmbox.py" line="518" />
       <source>{} is an invalid Rhythmbox music library file.</source>
       <translation>{} 不是有效的 Rhythmbox 音樂庫檔案。</translation>
     </message>
@@ -4046,6 +4120,11 @@ Do you want to go ahead?</source>
   <context>
     <name>Status Bar</name>
     <message>
+      <location filename="../mainwin/funcs.py" line="197" />
+      <source>&lt;b&gt;Error: Pattern does not match filename.&lt;/b&gt;</source>
+      <translation type="unfinished" />
+    </message>
+    <message>
       <location filename="../mainwin/funcs.py" line="579" />
       <source>&lt;b&gt;{}&lt;/b&gt;</source>
       <translation>&lt;b&gt;{}&lt;/b&gt;</translation>
@@ -4054,6 +4133,11 @@ Do you want to go ahead?</source>
       <location filename="../mainwin/funcs.py" line="585" />
       <source>New Filename: &lt;b&gt;{}&lt;/b&gt;</source>
       <translation>新檔名： &lt;b&gt;{}&lt;/b&gt;</translation>
+    </message>
+    <message>
+      <location filename="../mainwin/funcs.py" line="589" />
+      <source>&lt;b&gt;No change&lt;/b&gt;</source>
+      <translation type="unfinished" />
     </message>
   </context>
   <context>
@@ -4168,16 +4252,16 @@ Real: {}</source>
       <translation>已取得的專輯</translation>
     </message>
     <message>
-      <location filename="../mainwin/tagsources.py" line="940" />
-      <location filename="../mainwin/tagsources.py" line="915" />
+      <location filename="../mainwin/tagsources.py" line="938" />
+      <location filename="../mainwin/tagsources.py" line="913" />
       <location filename="../mainwin/releasewidget.py" line="474" />
       <location filename="../mainwin/releasewidget.py" line="370" />
       <source>An error occurred: {}</source>
       <translation>發生錯誤：{}</translation>
     </message>
     <message>
-      <location filename="../mainwin/tagsources.py" line="944" />
-      <location filename="../mainwin/tagsources.py" line="919" />
+      <location filename="../mainwin/tagsources.py" line="942" />
+      <location filename="../mainwin/tagsources.py" line="917" />
       <location filename="../mainwin/releasewidget.py" line="479" />
       <location filename="../mainwin/releasewidget.py" line="375" />
       <source>An unhandled error occurred: {}</source>
@@ -4256,82 +4340,82 @@ Real: {}</source>
       <translation>存取網站時傳送的 User-Agent。</translation>
     </message>
     <message>
-      <location filename="../mainwin/tagsources.py" line="644" />
+      <location filename="../mainwin/tagsources.py" line="642" />
       <source>Sour&amp;ce: </source>
       <translation>來源(&amp;C)： </translation>
     </message>
     <message>
-      <location filename="../mainwin/tagsources.py" line="650" />
+      <location filename="../mainwin/tagsources.py" line="648" />
       <source>Configure</source>
       <translation>設定</translation>
     </message>
     <message>
-      <location filename="../mainwin/tagsources.py" line="660" />
+      <location filename="../mainwin/tagsources.py" line="658" />
       <source>&amp;Search</source>
       <translation>搜尋(&amp;S)</translation>
     </message>
     <message>
-      <location filename="../mainwin/tagsources.py" line="666" />
+      <location filename="../mainwin/tagsources.py" line="664" />
       <source>Select files and click on Search to retrieve metadata.</source>
       <translation>選取檔案後按一下「搜尋」，即可取得中繼資料。</translation>
     </message>
     <message>
-      <location filename="../mainwin/tagsources.py" line="671" />
+      <location filename="../mainwin/tagsources.py" line="669" />
       <source>Couldn't load tag source {}: {}</source>
       <translation>無法載入標籤來源 {}：{}</translation>
     </message>
     <message>
-      <location filename="../mainwin/tagsources.py" line="673" />
+      <location filename="../mainwin/tagsources.py" line="671" />
       <source>Couldn't load Mp3tag script {}: {}</source>
       <translation>無法載入 Mp3tag 指令碼 {}：{}</translation>
     </message>
     <message>
-      <location filename="../mainwin/tagsources.py" line="691" />
+      <location filename="../mainwin/tagsources.py" line="689" />
       <source>S&amp;ubmit Tags</source>
       <translation>提交標籤(&amp;U)</translation>
     </message>
     <message>
-      <location filename="../mainwin/tagsources.py" line="696" />
+      <location filename="../mainwin/tagsources.py" line="694" />
       <source>&amp;Write</source>
       <translation>寫入(&amp;W)</translation>
     </message>
     <message>
-      <location filename="../mainwin/tagsources.py" line="710" />
+      <location filename="../mainwin/tagsources.py" line="708" />
       <source>Update empty fields only.</source>
       <translation>僅更新空白欄位。</translation>
     </message>
     <message>
-      <location filename="../mainwin/tagsources.py" line="717" />
+      <location filename="../mainwin/tagsources.py" line="715" />
       <source>Automatically retrieve matches.</source>
       <translation>自動取得相符結果。</translation>
     </message>
     <message>
-      <location filename="../mainwin/tagsources.py" line="881" />
+      <location filename="../mainwin/tagsources.py" line="879" />
       <source>Searching complete.</source>
       <translation>搜尋完成。</translation>
     </message>
     <message>
-      <location filename="../mainwin/tagsources.py" line="884" />
+      <location filename="../mainwin/tagsources.py" line="882" />
       <source>No matching albums were found.</source>
       <translation>找不到相符的專輯。</translation>
     </message>
     <message>
-      <location filename="../mainwin/tagsources.py" line="899" />
+      <location filename="../mainwin/tagsources.py" line="897" />
       <source>Searching...</source>
       <translation>正在搜尋…</translation>
     </message>
     <message>
-      <location filename="../mainwin/tagsources.py" line="904" />
+      <location filename="../mainwin/tagsources.py" line="902" />
       <source>&lt;b&gt;Select some files or enter search parameters.&lt;/b&gt;</source>
       <translation>&lt;b&gt;請選取檔案或輸入搜尋參數。&lt;/b&gt;</translation>
     </message>
     <message>
-      <location filename="../mainwin/tagsources.py" line="947" />
+      <location filename="../mainwin/tagsources.py" line="945" />
       <source>Submission completed.</source>
       <translation>提交完成。</translation>
     </message>
     <message>
-      <location filename="../mainwin/tagsources.py" line="980" />
+      <location filename="../mainwin/tagsources.py" line="978" />
       <source>&lt;b&gt;Tags were written.&lt;/b&gt;</source>
       <translation>&lt;b&gt;標籤已寫入。&lt;/b&gt;</translation>
     </message>
@@ -4375,6 +4459,11 @@ Real: {}</source>
       <location filename="../helperwin.py" line="308" />
       <source>&amp;Paste Clipboard</source>
       <translation>貼上剪貼簿(&amp;P)</translation>
+    </message>
+    <message>
+      <location filename="../helperwin.py" line="363" />
+      <source>Select Text File...</source>
+      <translation type="unfinished" />
     </message>
     <message>
       <location filename="../helperwin.py" line="373" />

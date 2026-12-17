@@ -115,4 +115,4 @@ class ExTagsPlugin(ExTags):
         self.onetomany.emit(tags)
 
 
-dialogs = [('Extended Tags', ExTagsPlugin, LEFTDOCK, False), ]
+dialogs = [(QT_TRANSLATE_NOOP('Dialogs', 'Extended Tags'), ExTagsPlugin, LEFTDOCK, False), ]

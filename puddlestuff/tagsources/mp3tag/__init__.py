@@ -333,7 +333,7 @@ class Mp3TagSource(object):
 
         self._get_cover = True
         self.preferences = [
-            ['Retrieve Covers', CHECKBOX, self._get_cover, 'Retrieve Covers']]
+            [translate('Mp3tag', 'Retrieve Covers'), CHECKBOX, self._get_cover, 'Retrieve Covers']]
 
         self.search_source = search_source
         self.album_source = album_source

@@ -360,7 +360,7 @@ class ImportTextFile(QDialog):
 
         if not filename:
             selectedFile = QFileDialog.getOpenFileName(self,
-                                                       'OpenFolder', dirpath)
+                                                       translate('Text File -> Tag', 'Select Text File...'), dirpath)
             filename = selectedFile[0]
 
         if not filename:

@@ -232,13 +232,13 @@ class RhythmDB(ContentHandler):
             parser.parse(filename)
         except ValueError:
             if not os.path.exists(filename):
-                msg = "%s does not exist." % filename
+                msg = translate('Rhythmbox', '{} does not exist.').format(filename)
             else:
-                msg = "%s is not a valid Rhythmbox XML database." % filename
+                msg = translate('Rhythmbox', '{} is not a valid Rhythmbox XML database.').format(filename)
             raise musiclib.MusicLibError(0, msg)
         except (IOError, OSError) as detail:
             if not os.path.exists(filename):
-                msg = "%s does not exist." % filename
+                msg = translate('Rhythmbox', '{} does not exist.').format(filename)
             else:
                 msg = detail.strerror()
             raise musiclib.MusicLibError(0, msg)
@@ -484,12 +484,12 @@ class InitWidget(QWidget):
         self.dbpath = QLineEdit(path.join(str(QDir.homePath()), ".gnome2/rhythmbox/rhythmdb.xml"))
 
         vbox = QVBoxLayout()
-        label = QLabel('&Database Path')
+        label = QLabel(translate('Rhythmbox', '&Database Path'))
         label.setBuddy(self.dbpath)
         [vbox.addWidget(z) for z in [label, self.dbpath]]
 
         hbox = QHBoxLayout()
-        openfile = QPushButton("&Browse...")
+        openfile = QPushButton(translate('Rhythmbox', '&Browse...'))
         hbox.addStretch()
         hbox.addWidget(openfile)
         vbox.addLayout(hbox)
@@ -501,7 +501,8 @@ class InitWidget(QWidget):
 
     def getFile(self):
         selectedFile = QFileDialog.getOpenFileName(self,
-                                                   'Select RhythmBox database file.', self.dbpath.text())
+                                                   translate('Rhythmbox', 'Select RhythmBox database file.'),
+                                                   self.dbpath.text())
         filename = selectedFile[0]
         if filename:
             self.dbpath.setText(filename)

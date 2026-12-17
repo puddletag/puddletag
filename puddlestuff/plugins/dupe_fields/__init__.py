@@ -17,7 +17,7 @@ obj = _SignalObject()
 
 
 def highlight_dupe_field(action):
-    field, ok = QInputDialog.getText(None, 'puddletag', 'Field to compare')
+    field, ok = QInputDialog.getText(None, 'puddletag', translate('Dupe Highlight', 'Field to compare'))
     if not ok:
         action.setChecked(False)
         return

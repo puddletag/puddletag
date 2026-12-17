@@ -228,7 +228,6 @@ def test_cover_types_are_translated(cover_types, mainwin, make_audio, tmp_path, 
     assert types.itemText(3) == 'Synthetic front'
 
 
-@pytest.mark.xfail(strict=True, reason="Rhythmbox's errors are in English in every language")
 def test_rhythmbox_error_is_translated(mainwin, user, qtbot, tmp_path):
     # menus.txt (Tools): "Import Music Library... Open's a dialog to allow
     # you to import a supported Music Library into puddletag to edit its

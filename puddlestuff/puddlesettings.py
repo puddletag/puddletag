@@ -538,7 +538,7 @@ class ColorEdit(QWidget):
         self.listbox.setSortingEnabled(False)
         header.setVisible(True)
         header.setStretchLastSection(True)
-        self.listbox.setHorizontalHeaderLabels(['Action'])
+        self.listbox.setHorizontalHeaderLabels([translate('Colour Settings', 'Action')])
         self.listbox.setRowCount(len(colors))
 
         titles = [

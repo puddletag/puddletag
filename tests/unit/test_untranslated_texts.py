@@ -7,8 +7,6 @@ import ast
 import re
 from pathlib import Path
 
-import pytest
-
 import puddlestuff
 
 PACKAGE = Path(puddlestuff.__file__).parent
@@ -66,7 +64,6 @@ def is_text(string):
     return re.search(r'[^\W\d_]{2}', string) and not re.fullmatch(r'[a-z_]+', string)
 
 
-@pytest.mark.xfail(strict=True, reason='some texts are shown without translate()')
 def test_texts_shown_go_through_translate():
     found = {}
     for path in [*sorted(PACKAGE.rglob('*.py')), ROOT / 'puddletag']:

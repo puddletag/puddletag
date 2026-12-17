@@ -500,6 +500,11 @@ Polish by &lt;b&gt;Tomasz "Ludvick" Niedzielski&lt;/b&gt;
       <translation>&lt;p&gt;Abaixo estão os planos de fundo usados por uma vários controles no puddletag. &lt;br /&gt; Dê dois cliques na ação desejada para mudar sua cor.&lt;/p&gt;</translation>
     </message>
     <message>
+      <location filename="../puddlesettings.py" line="541" />
+      <source>Action</source>
+      <translation type="unfinished" />
+    </message>
+    <message>
       <location filename="../puddlesettings.py" line="545" />
       <source>Row selected in file-view.</source>
       <translation>Linha selecionada em visualização de arquivo.</translation>
@@ -1000,6 +1005,11 @@ Polish by &lt;b&gt;Tomasz "Ludvick" Niedzielski&lt;/b&gt;
   <context>
     <name>Dialogs</name>
     <message>
+      <location filename="../plugins/extended_tags/__init__.py" line="118" />
+      <source>Extended Tags</source>
+      <translation type="unfinished" />
+    </message>
+    <message>
       <location filename="../puddleobjects.py" line="2381" />
       <source>Album Art</source>
       <translation>Arte do Álbum</translation>
@@ -1146,6 +1156,14 @@ Polish by &lt;b&gt;Tomasz "Ludvick" Niedzielski&lt;/b&gt;
     </message>
   </context>
   <context>
+    <name>Dupe Highlight</name>
+    <message>
+      <location filename="../plugins/dupe_fields/__init__.py" line="20" />
+      <source>Field to compare</source>
+      <translation type="unfinished" />
+    </message>
+  </context>
+  <context>
     <name>Edit Field</name>
     <message>
       <location filename="../helperwin.py" line="448" />
@@ -1204,6 +1222,14 @@ Polish by &lt;b&gt;Tomasz "Ludvick" Niedzielski&lt;/b&gt;
       <location filename="../util.py" line="105" />
       <source>Cannot move directory to a subdirectory within itself.</source>
       <translation>Não é possível mover diretório para um subdiretório dentro de si.</translation>
+    </message>
+  </context>
+  <context>
+    <name>Export Tags</name>
+    <message>
+      <location filename="../plugins/save_tags/__init__.py" line="31" />
+      <source>Save tags</source>
+      <translation type="unfinished" />
     </message>
   </context>
   <context>
@@ -1317,6 +1343,17 @@ Polish by &lt;b&gt;Tomasz "Ludvick" Niedzielski&lt;/b&gt;
       <location filename="../findfunc.py" line="63" />
       <source>At least {} arguments expected. {} given.</source>
       <translation>No mínimo {} argumentos esperado. {} dado(s).</translation>
+    </message>
+    <message>
+      <location filename="../functions.py" line="163" />
+      <source>Cannot divide by zero.</source>
+      <translation type="unfinished" />
+    </message>
+    <message>
+      <location filename="../functions.py" line="742" />
+      <location filename="../functions.py" line="270" />
+      <source>Integer expected, got "{}"</source>
+      <translation type="unfinished" />
     </message>
     <message>
       <location filename="../translations.py" line="85" />
@@ -2239,6 +2276,12 @@ Polish by &lt;b&gt;Tomasz "Ludvick" Niedzielski&lt;/b&gt;
       <translation type="unfinished" />
     </message>
     <message>
+      <location filename="../puddletag.py" line="341" />
+      <location filename="../loadshortcuts.py" line="327" />
+      <source>Toolbar</source>
+      <translation>Barra de ferramentas</translation>
+    </message>
+    <message>
       <location filename="../mainwin/previews.py" line="74" />
       <location filename="../mainwin/previews.py" line="19" />
       <source>Enabl&amp;e Preview Mode</source>
@@ -2347,11 +2390,6 @@ Polish by &lt;b&gt;Tomasz "Ludvick" Niedzielski&lt;/b&gt;
       <location filename="../puddletag.py" line="212" />
       <source>About Qt</source>
       <translation>Sobre o Qt</translation>
-    </message>
-    <message>
-      <location filename="../puddletag.py" line="341" />
-      <source>Toolbar</source>
-      <translation>Barra de ferramentas</translation>
     </message>
     <message>
       <location filename="../translations.py" line="10" />
@@ -2851,12 +2889,12 @@ Você quer continuar?</translation>
       <translation type="unfinished" />
     </message>
     <message>
-      <location filename="../mainwin/tagsources.py" line="616" />
+      <location filename="../mainwin/tagsources.py" line="614" />
       <source>Couldn't load tag source %s</source>
       <translation type="unfinished" />
     </message>
     <message>
-      <location filename="../mainwin/tagsources.py" line="627" />
+      <location filename="../mainwin/tagsources.py" line="625" />
       <source>Couldn't apply the preferences of tag source %s</source>
       <translation type="unfinished" />
     </message>
@@ -3351,6 +3389,11 @@ Você quer continuar?</translation>
       <translation type="unfinished" />
     </message>
     <message>
+      <location filename="../tagsources/mp3tag/__init__.py" line="336" />
+      <source>Retrieve Covers</source>
+      <translation type="unfinished" />
+    </message>
+    <message>
       <location filename="../tagsources/mp3tag/__init__.py" line="350" />
       <source>&lt;p&gt;Enter search keywords here. If empty, the selected files are used.&lt;br /&gt;&lt;br /&gt;Searches are done by &lt;b&gt;{}&lt;/b&gt;&lt;/p&gt;</source>
       <translation type="unfinished" />
@@ -3448,6 +3491,11 @@ Você quer continuar?</translation>
       <location filename="../tagsources/musicbrainz.py" line="476" />
       <source>All (can take a while)</source>
       <translation>Tudo (pode demorar um pouco)</translation>
+    </message>
+    <message>
+      <location filename="../tagsources/musicbrainz.py" line="519" />
+      <source>Album or Artist required.</source>
+      <translation type="unfinished" />
     </message>
   </context>
   <context>
@@ -3604,7 +3652,7 @@ Você quer continuar?</translation>
       <translation>Alguns arquivos possuem visualizações não submetidas. Mudanças serão perdidas assim que você carregar um diretório. &lt;br /&gt;Você ainda deseja carregar um novo diretório?&lt;br /&gt;</translation>
     </message>
     <message>
-      <location filename="../mainwin/tagsources.py" line="700" />
+      <location filename="../mainwin/tagsources.py" line="698" />
       <source>Clea&amp;r preview</source>
       <translation type="unfinished">Limpar &amp;Visualização</translation>
     </message>
@@ -3858,7 +3906,33 @@ Você quer continuar?</translation>
   <context>
     <name>Rhythmbox</name>
     <message>
-      <location filename="../libraries/rhythmbox.py" line="517" />
+      <location filename="../libraries/rhythmbox.py" line="241" />
+      <location filename="../libraries/rhythmbox.py" line="235" />
+      <source>{} does not exist.</source>
+      <translation type="unfinished" />
+    </message>
+    <message>
+      <location filename="../libraries/rhythmbox.py" line="237" />
+      <source>{} is not a valid Rhythmbox XML database.</source>
+      <translation type="unfinished" />
+    </message>
+    <message>
+      <location filename="../libraries/rhythmbox.py" line="487" />
+      <source>&amp;Database Path</source>
+      <translation type="unfinished" />
+    </message>
+    <message>
+      <location filename="../libraries/rhythmbox.py" line="492" />
+      <source>&amp;Browse...</source>
+      <translation type="unfinished" />
+    </message>
+    <message>
+      <location filename="../libraries/rhythmbox.py" line="504" />
+      <source>Select RhythmBox database file.</source>
+      <translation type="unfinished" />
+    </message>
+    <message>
+      <location filename="../libraries/rhythmbox.py" line="518" />
       <source>{} is an invalid Rhythmbox music library file.</source>
       <translation type="unfinished" />
     </message>
@@ -4043,6 +4117,11 @@ Você quer continuar?</translation>
   <context>
     <name>Status Bar</name>
     <message>
+      <location filename="../mainwin/funcs.py" line="197" />
+      <source>&lt;b&gt;Error: Pattern does not match filename.&lt;/b&gt;</source>
+      <translation type="unfinished" />
+    </message>
+    <message>
       <location filename="../mainwin/funcs.py" line="579" />
       <source>&lt;b&gt;{}&lt;/b&gt;</source>
       <translation>&lt;b&gt;{}&lt;/b&gt;</translation>
@@ -4051,6 +4130,11 @@ Você quer continuar?</translation>
       <location filename="../mainwin/funcs.py" line="585" />
       <source>New Filename: &lt;b&gt;{}&lt;/b&gt;</source>
       <translation>Novo nome do arquivo: &lt;b&gt;{}&lt;/b&gt;</translation>
+    </message>
+    <message>
+      <location filename="../mainwin/funcs.py" line="589" />
+      <source>&lt;b&gt;No change&lt;/b&gt;</source>
+      <translation type="unfinished" />
     </message>
   </context>
   <context>
@@ -4165,16 +4249,16 @@ Real: {}</translation>
       <translation type="unfinished">Álbuns Obtidos</translation>
     </message>
     <message>
-      <location filename="../mainwin/tagsources.py" line="940" />
-      <location filename="../mainwin/tagsources.py" line="915" />
+      <location filename="../mainwin/tagsources.py" line="938" />
+      <location filename="../mainwin/tagsources.py" line="913" />
       <location filename="../mainwin/releasewidget.py" line="474" />
       <location filename="../mainwin/releasewidget.py" line="370" />
       <source>An error occurred: {}</source>
       <translation type="unfinished">Um erro ocorreu: {}</translation>
     </message>
     <message>
-      <location filename="../mainwin/tagsources.py" line="944" />
-      <location filename="../mainwin/tagsources.py" line="919" />
+      <location filename="../mainwin/tagsources.py" line="942" />
+      <location filename="../mainwin/tagsources.py" line="917" />
       <location filename="../mainwin/releasewidget.py" line="479" />
       <location filename="../mainwin/releasewidget.py" line="375" />
       <source>An unhandled error occurred: {}</source>
@@ -4253,82 +4337,82 @@ Real: {}</translation>
       <translation type="unfinished">Agente-Usuário a ser usado ao acessar paginas web.</translation>
     </message>
     <message>
-      <location filename="../mainwin/tagsources.py" line="644" />
+      <location filename="../mainwin/tagsources.py" line="642" />
       <source>Sour&amp;ce: </source>
       <translation type="unfinished">&amp;Fonte: </translation>
     </message>
     <message>
-      <location filename="../mainwin/tagsources.py" line="650" />
+      <location filename="../mainwin/tagsources.py" line="648" />
       <source>Configure</source>
       <translation type="unfinished">Configurar</translation>
     </message>
     <message>
-      <location filename="../mainwin/tagsources.py" line="660" />
+      <location filename="../mainwin/tagsources.py" line="658" />
       <source>&amp;Search</source>
       <translation type="unfinished">&amp;Buscar</translation>
     </message>
     <message>
-      <location filename="../mainwin/tagsources.py" line="666" />
+      <location filename="../mainwin/tagsources.py" line="664" />
       <source>Select files and click on Search to retrieve metadata.</source>
       <translation type="unfinished">Escolha os arquivos e clique em Buscar para obter metadados.</translation>
     </message>
     <message>
-      <location filename="../mainwin/tagsources.py" line="671" />
+      <location filename="../mainwin/tagsources.py" line="669" />
       <source>Couldn't load tag source {}: {}</source>
       <translation type="unfinished" />
     </message>
     <message>
-      <location filename="../mainwin/tagsources.py" line="673" />
+      <location filename="../mainwin/tagsources.py" line="671" />
       <source>Couldn't load Mp3tag script {}: {}</source>
       <translation type="unfinished" />
     </message>
     <message>
-      <location filename="../mainwin/tagsources.py" line="691" />
+      <location filename="../mainwin/tagsources.py" line="689" />
       <source>S&amp;ubmit Tags</source>
       <translation>E&amp;nviar tags</translation>
     </message>
     <message>
-      <location filename="../mainwin/tagsources.py" line="696" />
+      <location filename="../mainwin/tagsources.py" line="694" />
       <source>&amp;Write</source>
       <translation type="unfinished">&amp;Escrever</translation>
     </message>
     <message>
-      <location filename="../mainwin/tagsources.py" line="710" />
+      <location filename="../mainwin/tagsources.py" line="708" />
       <source>Update empty fields only.</source>
       <translation type="unfinished">Atualizar apenas campos vazios.</translation>
     </message>
     <message>
-      <location filename="../mainwin/tagsources.py" line="717" />
+      <location filename="../mainwin/tagsources.py" line="715" />
       <source>Automatically retrieve matches.</source>
       <translation type="unfinished">Obter correspondências automaticamente.</translation>
     </message>
     <message>
-      <location filename="../mainwin/tagsources.py" line="881" />
+      <location filename="../mainwin/tagsources.py" line="879" />
       <source>Searching complete.</source>
       <translation type="unfinished">Busca completa.</translation>
     </message>
     <message>
-      <location filename="../mainwin/tagsources.py" line="884" />
+      <location filename="../mainwin/tagsources.py" line="882" />
       <source>No matching albums were found.</source>
       <translation type="unfinished">Nenhum album correspondente foi encontrado.</translation>
     </message>
     <message>
-      <location filename="../mainwin/tagsources.py" line="899" />
+      <location filename="../mainwin/tagsources.py" line="897" />
       <source>Searching...</source>
       <translation type="unfinished">Buscando...</translation>
     </message>
     <message>
-      <location filename="../mainwin/tagsources.py" line="904" />
+      <location filename="../mainwin/tagsources.py" line="902" />
       <source>&lt;b&gt;Select some files or enter search parameters.&lt;/b&gt;</source>
       <translation type="unfinished">&lt;b&gt;Selecione alguns arquivos ou insira parâmetros de busca.&lt;/b&gt;</translation>
     </message>
     <message>
-      <location filename="../mainwin/tagsources.py" line="947" />
+      <location filename="../mainwin/tagsources.py" line="945" />
       <source>Submission completed.</source>
       <translation>Envio concluído</translation>
     </message>
     <message>
-      <location filename="../mainwin/tagsources.py" line="980" />
+      <location filename="../mainwin/tagsources.py" line="978" />
       <source>&lt;b&gt;Tags were written.&lt;/b&gt;</source>
       <translation type="unfinished">&lt;b&gt;Tags foram escritas.&lt;/b&gt;</translation>
     </message>
@@ -4372,6 +4456,11 @@ Real: {}</translation>
       <location filename="../helperwin.py" line="308" />
       <source>&amp;Paste Clipboard</source>
       <translation>&amp;Colar</translation>
+    </message>
+    <message>
+      <location filename="../helperwin.py" line="363" />
+      <source>Select Text File...</source>
+      <translation type="unfinished" />
     </message>
     <message>
       <location filename="../helperwin.py" line="373" />

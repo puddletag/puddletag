@@ -1587,7 +1587,6 @@ class Translated(QTranslator):
         return {('Mp3tag', 'Retrieve Covers'): 'Synthetic covers'}.get((context, source))
 
 
-@pytest.mark.xfail(strict=True, reason="an Mp3tag source's preference is in English in every language")
 def test_the_cover_preference_is_translated(folder, qapp):
     # Docs-silent: the Retrieve Covers preference is puddletag's own. It is
     # shown translated (synthetic) and saved under its English name.

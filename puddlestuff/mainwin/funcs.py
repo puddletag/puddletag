@@ -194,7 +194,7 @@ def check_copy_data(data):
 def display_tag(tag):
     """Used to display tags in the status bar in a human parseable format."""
     if not tag:
-        return "<b>Error: Pattern does not match filename.</b>"
+        return translate('Status Bar', '<b>Error: Pattern does not match filename.</b>')
     s = "%s: <b>%s</b>, "
     tostr = lambda i: i if isinstance(i, str) else i[0]
     return "".join([s % (z, tostr(v)) for z, v in tag.items()])[:-2]
@@ -586,7 +586,7 @@ def update_status(enable=True):
                                        "New Filename: <b>{}</b>"
                                        ).format(decode_fn(newfilename)))
         else:
-            emit('tfstatus', '<b>No change</b>')
+            emit('tfstatus', translate('Status Bar', '<b>No change</b>'))
     except findfunc.ParseError as e:
         emit('tfstatus', bold_error.format(e.message))
 

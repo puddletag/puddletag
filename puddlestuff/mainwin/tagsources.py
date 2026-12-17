@@ -597,8 +597,6 @@ class MainWin(QWidget):
 
         connect = lambda obj, sig, slot: getattr(obj, sig).connect(slot)
 
-        self.setWindowTitle("Tag Sources")
-
         self.receives = []
         self.emits = ['writepreview', 'setpreview', 'clearpreview',
                       'enable_preview_mode', 'disable_preview_mode']
