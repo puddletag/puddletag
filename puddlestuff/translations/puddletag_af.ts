@@ -954,23 +954,23 @@ Polish by &lt;b&gt;Tomasz "Ludvick" Niedzielski&lt;/b&gt;
         <translation>Besig om te skryf </translation>
     </message>
     <message>
-        <location filename="../tagmodel.py" line="1938" />
+        <location filename="../tagmodel.py" line="1941" />
         <source>Reading Directory: {}</source>
         <translation type="unfinished" />
     </message>
     <message>
-        <location filename="../tagmodel.py" line="1940" />
+        <location filename="../tagmodel.py" line="1943" />
         <source>Reading Directory: {} + others</source>
         <translation type="unfinished" />
     </message>
     <message>
-        <location filename="../tagmodel.py" line="1942" />
+        <location filename="../tagmodel.py" line="1945" />
         <source>Reading Dir</source>
         <translation type="unfinished" />
     </message>
     <message>
-        <location filename="../tagmodel.py" line="2024" />
-        <location filename="../tagmodel.py" line="2020" />
+        <location filename="../tagmodel.py" line="2027" />
+        <location filename="../tagmodel.py" line="2023" />
         <source>Loading </source>
         <translation>Lading </translation>
     </message>
@@ -1072,7 +1072,7 @@ Polish by &lt;b&gt;Tomasz "Ludvick" Niedzielski&lt;/b&gt;
         <translation>Maak oop in leêr manipuleerder</translation>
     </message>
     <message>
-        <location filename="../mainwin/dirview.py" line="475" />
+        <location filename="../mainwin/dirview.py" line="476" />
         <source>Subfolders</source>
         <translation type="unfinished" />
     </message>
@@ -1322,8 +1322,13 @@ Polish by &lt;b&gt;Tomasz "Ludvick" Niedzielski&lt;/b&gt;
         <translation type="unfinished" />
     </message>
     <message>
-        <location filename="../functions.py" line="742" />
-        <location filename="../functions.py" line="270" />
+        <location filename="../functions.py" line="181" />
+        <source>Unknown encoding: "{}"</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../functions.py" line="748" />
+        <location filename="../functions.py" line="276" />
         <source>Integer expected, got "{}"</source>
         <translation type="unfinished" />
     </message>
@@ -2939,7 +2944,7 @@ Do you want to go ahead?</source>
         <translation type="unfinished" />
     </message>
     <message>
-        <location filename="../tagmodel.py" line="2002" />
+        <location filename="../tagmodel.py" line="2005" />
         <location filename="../tagmodel.py" line="291" />
         <location filename="../puddleobjects.py" line="931" />
         <source>Couldn't read %s, so it isn't loaded</source>
@@ -3017,12 +3022,12 @@ Do you want to go ahead?</source>
         <translation type="unfinished" />
     </message>
     <message>
-        <location filename="../tagmodel.py" line="2149" />
+        <location filename="../tagmodel.py" line="2152" />
         <source>Couldn't play the selected files: %s. Does the music player you set, %s, exist?</source>
         <translation type="unfinished" />
     </message>
     <message>
-        <location filename="../tagmodel.py" line="2154" />
+        <location filename="../tagmodel.py" line="2157" />
         <source>Couldn't play the selected files: the music player you set, %s, doesn't exist</source>
         <translation type="unfinished" />
     </message>
@@ -3634,8 +3639,8 @@ Do you want to go ahead?</source>
         <translation type="unfinished" />
     </message>
     <message>
-        <location filename="../tagmodel.py" line="2209" />
-        <location filename="../tagmodel.py" line="2182" />
+        <location filename="../tagmodel.py" line="2212" />
+        <location filename="../tagmodel.py" line="2185" />
         <source>There are unsaved changes pending. Do you want to discard and reload?</source>
         <translation type="unfinished" />
     </message>

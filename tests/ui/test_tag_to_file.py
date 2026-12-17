@@ -192,6 +192,27 @@ def test_tag_to_file_with_a_syntax_error(user, loaded, mainwin, dialogs, qtbot, 
     assert [audio.filepath for audio in table.model().taginfo] == [str(p) for p in paths]
 
 
+def test_tag_to_file_with_an_unknown_encoding(user, mainwin, make_audio, tmp_path, dialogs, qtbot, listed):
+    # function.txt, Convert from non-standard encoding: "If your files were
+    # written using non-standard encoding (eg cp1251 on Windows) you can use
+    # this Function to fix 'em." Silent on an encoding that doesn't exist: the
+    # message is the maintainer's choice. Synthetic pattern and titles, the
+    # first beyond Latin-1.
+    paths = [make_audio(name, tmp_path / 'music', title=title)
+             for name, title in [('1.mp3', 'Группа крови'), ('2.mp3', 'Song')]]
+    table = load(mainwin, qtbot, user, paths)
+    select_all_rows(user, 2)
+    set_pattern(user, '$enconvert(%title%,cp-1251)')
+    message = 'SYNTAX ERROR in $enconvert: Unknown encoding: "cp-1251"'
+    assert user.action('&Tag->File').statusTip() == f'<b>{message}</b>'
+    user.press(Key.Key_F, Ctrl)
+    qtbot.waitUntil(lambda: listed() == [('WARNING', message)])
+    user.activate()
+    assert dialogs.calls == []
+    assert all(p.exists() for p in paths)
+    assert [audio.filepath for audio in table.model().taginfo] == [str(p) for p in paths]
+
+
 def test_rename_to_another_filesystem(user, loaded, qtbot):
     # #252 reports "link between devices" when Tag->File moves a file to
     # another filesystem. function.txt: "Files can also be moved, by

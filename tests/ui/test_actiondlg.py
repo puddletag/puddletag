@@ -739,6 +739,31 @@ def test_previews_show_a_parse_error(loaded, user, qtbot):
     assert in_table(table) == [tags(1), tags(2)]
 
 
+def test_action_with_an_unknown_encoding(loaded, user, qtbot, dialogs, listed):
+    # function.txt, Convert from non-standard encoding: "If your files were
+    # written using non-standard encoding (eg cp1251 on Windows) you can use
+    # this Function to fix 'em." Synthetic: the docs are silent on an encoding
+    # that doesn't exist. The window's Encoding list has no such name; a
+    # hand-edited action file can.
+    table, paths = loaded
+    write_action('broken.action', 'Broken', [('enconvert', ['title'], ['cp-1251'])])
+    window = open_actions(user, qtbot)
+    check(user, window, 'Broken')
+    message = 'Unknown encoding: "cp-1251"'
+    assert window._examplelabel.text() == message
+    editor = edit_action(user, qtbot, window, 0)
+    assert editor._examplelabel.text() == message
+    user.click(editor.okcancel.cancelButton)
+    qtbot.waitUntil(lambda: not editor.isVisible())
+    user.activate(window)
+    user.click(window.okcancel.okButton)
+    qtbot.waitUntil(lambda: listed() == [('WARNING', message)])
+    user.activate()
+    assert dialogs.calls == []
+    assert in_files(paths) == [tags(1), tags(2)]
+    assert in_table(table) == [tags(1), tags(2)]
+
+
 def test_ticked_match_case_reopens_ticked(loaded, user, qtbot):
     # function.txt:289-299 (Replace with RegExp's arguments). Synthetic: the
     # docs are silent on the window keeping the last settings.

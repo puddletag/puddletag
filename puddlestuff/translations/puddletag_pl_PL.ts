@@ -994,23 +994,23 @@ Polski: &lt;b&gt;Tomasz „Ludvick” Niedzielski&lt;/b&gt;.
         <translation>Zapis </translation>
     </message>
     <message>
-        <location filename="../tagmodel.py" line="1938" />
+        <location filename="../tagmodel.py" line="1941" />
         <source>Reading Directory: {}</source>
         <translation>Odczyt katalogu: {}</translation>
     </message>
     <message>
-        <location filename="../tagmodel.py" line="1940" />
+        <location filename="../tagmodel.py" line="1943" />
         <source>Reading Directory: {} + others</source>
         <translation>Odczyt katalogu: {} + inne</translation>
     </message>
     <message>
-        <location filename="../tagmodel.py" line="1942" />
+        <location filename="../tagmodel.py" line="1945" />
         <source>Reading Dir</source>
         <translation>Odczyt katalogu</translation>
     </message>
     <message>
-        <location filename="../tagmodel.py" line="2024" />
-        <location filename="../tagmodel.py" line="2020" />
+        <location filename="../tagmodel.py" line="2027" />
+        <location filename="../tagmodel.py" line="2023" />
         <source>Loading </source>
         <translation>Ładowanie </translation>
     </message>
@@ -1112,7 +1112,7 @@ Polski: &lt;b&gt;Tomasz „Ludvick” Niedzielski&lt;/b&gt;.
         <translation>Otwórz w menedżerze plików</translation>
     </message>
     <message>
-        <location filename="../mainwin/dirview.py" line="475" />
+        <location filename="../mainwin/dirview.py" line="476" />
         <source>Subfolders</source>
         <translation>Podkatalogi</translation>
     </message>
@@ -1363,8 +1363,13 @@ Polski: &lt;b&gt;Tomasz „Ludvick” Niedzielski&lt;/b&gt;.
         <translation>Nie można dzielić przez zero.</translation>
     </message>
     <message>
-        <location filename="../functions.py" line="742" />
-        <location filename="../functions.py" line="270" />
+        <location filename="../functions.py" line="181" />
+        <source>Unknown encoding: "{}"</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../functions.py" line="748" />
+        <location filename="../functions.py" line="276" />
         <source>Integer expected, got "{}"</source>
         <translation>Oczekiwano liczby całkowitej, otrzymano „{}”</translation>
     </message>
@@ -3009,7 +3014,7 @@ Czy chcesz kontynuować?</translation>
         <translation>Nie udało się odczytać %s, więc puddletag działa dalej bez zapisanych w nim ustawień; plik zachowano jako %s</translation>
     </message>
     <message>
-        <location filename="../tagmodel.py" line="2002" />
+        <location filename="../tagmodel.py" line="2005" />
         <location filename="../tagmodel.py" line="291" />
         <location filename="../puddleobjects.py" line="931" />
         <source>Couldn't read %s, so it isn't loaded</source>
@@ -3087,12 +3092,12 @@ Czy chcesz kontynuować?</translation>
         <translation>Nie udało się przenieść %s do kosza: %s</translation>
     </message>
     <message>
-        <location filename="../tagmodel.py" line="2149" />
+        <location filename="../tagmodel.py" line="2152" />
         <source>Couldn't play the selected files: %s. Does the music player you set, %s, exist?</source>
         <translation>Nie udało się odtworzyć zaznaczonych plików: %s. Czy ustawiony odtwarzacz (%s) istnieje?</translation>
     </message>
     <message>
-        <location filename="../tagmodel.py" line="2154" />
+        <location filename="../tagmodel.py" line="2157" />
         <source>Couldn't play the selected files: the music player you set, %s, doesn't exist</source>
         <translation>Nie udało się odtworzyć zaznaczonych plików: ustawiony odtwarzacz (%s) nie istnieje</translation>
     </message>
@@ -3710,8 +3715,8 @@ Czy chcesz kontynuować?</translation>
         <translation>Niektóre pliki mają niezapisane zmiany w podglądzie. Zostaną one utracone po zamknięciu plików. &lt;br /&gt;Czy nadal chcesz zamknąć wszystko?&lt;br /&gt;</translation>
     </message>
     <message>
-        <location filename="../tagmodel.py" line="2209" />
-        <location filename="../tagmodel.py" line="2182" />
+        <location filename="../tagmodel.py" line="2212" />
+        <location filename="../tagmodel.py" line="2185" />
         <source>There are unsaved changes pending. Do you want to discard and reload?</source>
         <translation>Masz niezapisane zmiany. Czy chcesz je odrzucić i wczytać ponownie?</translation>
     </message>

@@ -502,6 +502,32 @@ def test_function_error_messages(script, message):
         run(script)
 
 
+@pytest.mark.parametrize('text, encoding', [
+    ('', 'cp-1251'),
+    ('title', ''),
+    ('title', 'base64'),
+    ('title', 'cp-1251'),
+    ('title', 'idna'),
+    ('Группа крови', 'cp-1251'),
+])
+def test_unknown_encoding(text, encoding):
+    # function.txt, Convert from non-standard encoding: "If your files were
+    # written using non-standard encoding (eg cp1251 on Windows) you can use
+    # this Function to fix 'em." Silent on an encoding that doesn't exist:
+    # the message is the maintainer's choice. Synthetic names and text.
+    message = f'SYNTAX ERROR in $enconvert: Unknown encoding: "{encoding}"'
+    with pytest.raises(ParseError, match=re.escape(message)):
+        run(f'$enconvert({text},{encoding})')
+
+
+@pytest.mark.parametrize('encoding', ['CP1251', 'windows-1251'])
+def test_encoding_by_another_name(encoding):
+    # function.txt: "(eg cp1251 on Windows)"; Python knows the name in other
+    # spellings. Synthetic text, read as Latin-1.
+    misread = 'Группа крови'.encode('cp1251').decode('latin-1')
+    assert run(f'$enconvert({misread},{encoding})') == 'Группа крови'
+
+
 @pytest.mark.parametrize('script, expected', [
     (truth('$geql(,5)'), 'no'),
     (truth('$geql(5,abc)'), 'no'),  # '5' (53) before 'a' (97)
