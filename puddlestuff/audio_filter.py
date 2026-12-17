@@ -174,7 +174,7 @@ class Matches(BoolOperand):
     def __bool__(self):
         try:
             return not re.search(self.args[1].lower(), self.args[0].lower()) is None
-        except re.error:  # e.g. still being typed
+        except (OverflowError, re.error):  # e.g. still being typed
             return False
 
 

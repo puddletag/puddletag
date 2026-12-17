@@ -685,7 +685,7 @@ Match &Case, check"""
     def replace_matches(value):
         try:
             return re.sub(regex, replace_tokens, value, count=0, flags=flags)
-        except re.error as e:
+        except (OverflowError, re.error) as e:
             raise findfunc.FuncError(str(e))
 
     if not multiple:

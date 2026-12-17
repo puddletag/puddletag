@@ -528,6 +528,22 @@ def test_encoding_by_another_name(encoding):
     assert run(f'$enconvert({misread},{encoding})') == 'Группа крови'
 
 
+@pytest.mark.parametrize('script, message', [
+    ('$add(1e999999999,1)', 'SYNTAX ERROR in $add: Number too large.'),
+    ('$div(1,1e-999999999)', 'SYNTAX ERROR in $div: Number too large.'),
+    ('$mul(1e-99999999999999999999,1)', 'SYNTAX ERROR: mul expects a number at argument 1.'),
+    ('$num(5,1e300)', 'SYNTAX ERROR in $num: Number too large.'),
+    ('$odd(1e30)', 'SYNTAX ERROR in $odd: Number too large.'),
+    ('$regex(abc,"a{4294967295}",x)', 'SYNTAX ERROR in $regex: the repetition number is too large'),
+    ('$round(12345678901234567890123456789)', 'SYNTAX ERROR in $round: Number too large.'),
+])
+def test_number_too_large(script, message):
+    # Docs silent on a number too large for a function: it is reported like
+    # any other script error. Synthetic scripts.
+    with pytest.raises(ParseError, match=re.escape(message)):
+        run(script)
+
+
 @pytest.mark.parametrize('script, expected', [
     (truth('$geql(,5)'), 'no'),
     (truth('$geql(5,abc)'), 'no'),  # '5' (53) before 'a' (97)

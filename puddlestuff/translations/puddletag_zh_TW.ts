@@ -238,12 +238,12 @@ Polish by &lt;b&gt;Tomasz "Ludvick" Niedzielski&lt;/b&gt;
         <translation>編輯操作：{}</translation>
     </message>
     <message>
-        <location filename="../findfunc.py" line="932" />
+        <location filename="../findfunc.py" line="934" />
         <source>Unreadable step: {}</source>
         <translation type="unfinished" />
     </message>
     <message>
-        <location filename="../findfunc.py" line="933" />
+        <location filename="../findfunc.py" line="935" />
         <source>Unknown function: {}</source>
         <translation type="unfinished" />
     </message>
@@ -1188,7 +1188,7 @@ Polish by &lt;b&gt;Tomasz "Ludvick" Niedzielski&lt;/b&gt;
         <translation>此訊息開啟期間又發生了 {} 個錯誤，詳情請見記錄檔。</translation>
     </message>
     <message>
-        <location filename="../findfunc.py" line="375" />
+        <location filename="../findfunc.py" line="377" />
         <source>No closing bracket found.</source>
         <translation>找不到右括號。</translation>
     </message>
@@ -1317,6 +1317,11 @@ Polish by &lt;b&gt;Tomasz "Ludvick" Niedzielski&lt;/b&gt;
         <location filename="../findfunc.py" line="63" />
         <source>At least {} arguments expected. {} given.</source>
         <translation>至少需要 {} 個引數，但只給了 {} 個。</translation>
+    </message>
+    <message>
+        <location filename="../findfunc.py" line="320" />
+        <source>Number too large.</source>
+        <translation type="unfinished" />
     </message>
     <message>
         <location filename="../functions.py" line="163" />
@@ -2744,32 +2749,32 @@ Polish by &lt;b&gt;Tomasz "Ludvick" Niedzielski&lt;/b&gt;
         <translation type="unfinished" />
     </message>
     <message>
-        <location filename="../findfunc.py" line="955" />
+        <location filename="../findfunc.py" line="957" />
         <source>Action %s skipped step %d, %s: puddletag couldn't read the step (%s).</source>
         <translation type="unfinished" />
     </message>
     <message>
-        <location filename="../findfunc.py" line="960" />
+        <location filename="../findfunc.py" line="962" />
         <source>Action %s skipped step %d, %s: puddletag has no such function. The action may come from a newer version of puddletag.</source>
         <translation type="unfinished" />
     </message>
     <message>
-        <location filename="../findfunc.py" line="968" />
+        <location filename="../findfunc.py" line="970" />
         <source>Action %s skipped step %d, %s: it needs the plugin in the folder %s, which isn't installed. Put that folder in %s, tick the plugin on the Plugins page of Edit-&gt;Preferences, then restart puddletag.</source>
         <translation type="unfinished" />
     </message>
     <message>
-        <location filename="../findfunc.py" line="974" />
+        <location filename="../findfunc.py" line="976" />
         <source>Action %s skipped step %d, %s: its plugin, %s, is off. Tick it on the Plugins page of Edit-&gt;Preferences, then restart puddletag.</source>
         <translation type="unfinished" />
     </message>
     <message>
-        <location filename="../findfunc.py" line="981" />
+        <location filename="../findfunc.py" line="983" />
         <source>Action %s skipped step %d, %s: its plugin, %s, didn't load when puddletag started.</source>
         <translation type="unfinished" />
     </message>
     <message>
-        <location filename="../findfunc.py" line="985" />
+        <location filename="../findfunc.py" line="987" />
         <source>Action %s skipped step %d, %s: its plugin, %s, has no such function.</source>
         <translation type="unfinished" />
     </message>

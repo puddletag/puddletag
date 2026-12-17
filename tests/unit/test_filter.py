@@ -106,6 +106,8 @@ def test_invalid_regex_does_not_crash(matches):
     # #665, #929: a filter the user is still typing must not crash
     # puddletag; it matches nothing. Synthetic expression, missing a "(".
     assert matches('title MATCHES "live)$"', title='Song (Live)') is False
+    # A repetition count too large for the regex engine, synthetic.
+    assert matches('title MATCHES "a{4294967295}"', title='Song (Live)') is False
 
 
 def test_word_search_skips_the_cover(make_audio, tmp_path):
