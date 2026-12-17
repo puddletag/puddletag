@@ -10,6 +10,7 @@ import logging
 from pathlib import Path
 
 import pytest
+from PyQt6.QtCore import QTranslator
 
 from puddlestuff import messages
 from puddlestuff.mainwin.tagsources import load_mp3tag_sources, tag_source_search
@@ -1579,3 +1580,21 @@ def test_nested_loops(folder):
 
     assert album_fields(folder, parser, page='a 1\nb 1\nb 2\na 2\nb 3\nend') == {
         'album': 'a 1/b 1;b 2;a 2/b 3;'}
+
+
+class Translated(QTranslator):
+    def translate(self, context, source, disambiguation=None, n=-1):
+        return {('Mp3tag', 'Retrieve Covers'): 'Synthetic covers'}.get((context, source))
+
+
+@pytest.mark.xfail(strict=True, reason="an Mp3tag source's preference is in English in every language")
+def test_the_cover_preference_is_translated(folder, qapp):
+    # Docs-silent: the Retrieve Covers preference is puddletag's own. It is
+    # shown translated (synthetic) and saved under its English name.
+    translator = Translated()
+    qapp.installTranslator(translator)
+    try:
+        [preference] = load_one(folder, script()).preferences
+    finally:
+        qapp.removeTranslator(translator)
+    assert (preference[0], preference[3]) == ('Synthetic covers', 'Retrieve Covers')

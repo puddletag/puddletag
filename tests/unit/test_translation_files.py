@@ -161,3 +161,19 @@ def test_corrected_messages_keep_their_translations(context, source, languages):
     translated = {language(ts) for ts in TS_FILES
                   if any(c == context and s == source and t for c, s, t in messages(ts))}
     assert set(languages) <= translated
+
+
+LAUNCHER = Path(update_translation.__file__).with_name('puddletag')
+
+
+@pytest.mark.xfail(strict=True, reason="the launcher's messages never reach the .ts files")
+@pytest.mark.parametrize('ts', every_file())
+def test_launchers_messages_are_in_every_ts_file(ts):
+    # menus.txt, Help, Messages: "Lists what puddletag told you since it
+    # started": the launcher's messages are listed there too, in the
+    # language puddletag is shown in.
+    marked = {tuple(ast.literal_eval(arg) for arg in node.args)
+              for node in ast.walk(ast.parse(LAUNCHER.read_text(encoding='utf-8')))
+              if isinstance(node, ast.Call) and getattr(node.func, 'id', '') == 'QT_TRANSLATE_NOOP'}
+    assert marked
+    assert marked - {(context, source) for context, source, _ in messages(ts)} == set()

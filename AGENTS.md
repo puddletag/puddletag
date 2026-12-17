@@ -67,7 +67,8 @@ is the launcher script, not a module.
   has the build command. `make html` there builds a local copy into
   `docs/_build/`, which git ignores.
 - Translations: `python update_translation.py <locale>` runs `pylupdate6` to
-  refresh `puddlestuff/translations/puddletag_<locale>.ts`. User-visible
+  refresh the generated part of `puddlestuff/translations.py` and every `.ts` file
+  in `puddlestuff/translations/`. User-visible
   strings go through `translate(context, text)` from `puddlestuff.translations`.
 
 ## Architecture

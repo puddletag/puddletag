@@ -91,10 +91,17 @@ locally; CI installs the system packages listed in
 
 ## Translations
 
-When you add or change a text in `translate()`, run `venv/bin/python
-update_translation.py de` (any existing language): it refreshes every
-`.ts` file in `puddlestuff/translations/`, and
-`tests/unit/test_translation_files.py` fails until you do. When you
+When you add, change or remove a text in `translate()`, in
+`data/shortcuts` or `data/menus`, in a function's docstring, in a tool
+window's name or in the launcher, run `venv/bin/python
+update_translation.py de` (any existing language): it refreshes
+`puddlestuff/translations.py` and every `.ts` file in
+`puddlestuff/translations/`, and `tests/unit/test_translation_files.py`
+fails until you do. A text that is also a key or a saved name is marked
+where it is written with `QT_TRANSLATE_NOOP(context, text)` and
+translated where it is shown. A text shown without either fails
+`tests/unit/test_untranslated_texts.py` or
+`tests/ui/test_shown_texts.py`. When you
 correct a text that already has translations, correct its `<source>` in
 every `.ts` file as well (a refresh would drop its translations), then
 rebuild the `.qm` files with `lrelease puddlestuff/translations/*.ts`
