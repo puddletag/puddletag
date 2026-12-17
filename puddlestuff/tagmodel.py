@@ -1931,6 +1931,9 @@ class TagTable(QTableView):
             self.dirs = dirs
 
         if not files and not dirs:
+            # All loaded already. The Filesystem dock waits for every load's
+            # dirschanged.
+            self.dirschanged.emit(self.dirs[::])
             return
 
         tags = []

@@ -2,6 +2,7 @@
 folders clicked in its tree, its right-click menu and Go to parent
 folder. Each load is checked in the table and on disk. Synthetic files.
 """
+import shutil
 import threading
 
 import pytest
@@ -295,6 +296,57 @@ def test_ctrl_click_unloads_a_folder(mainwin, music, tmp_path, qtbot, user):
     assert titles(mainwin._table) == ['Title b']
     assert in_file(music['a'])['title'] == ['Title a']
     assert in_file(music['b'])['title'] == ['Title b']
+
+
+def test_open_folder_selects_it_after_a_folder_was_deleted(mainwin, music, tmp_path, qtbot, user):
+    # Synthetic (docs-silent): the dock shows the folder that was opened,
+    # also after another program deleted a folder listed above the one
+    # selected. Qt reports that as a selection change with nothing in it.
+    set_subfolders(mainwin, qtbot, user, False)
+    view = tree(mainwin)
+    model = view.model()
+    click_folder(user, qtbot, view, tmp_path / 'c')
+    wait_for_rows(qtbot, mainwin._table, [music['c']])
+    user.activate()
+    qtbot.waitUntil(lambda: model.rowCount(model.index(str(tmp_path))) == 3)
+    shutil.rmtree(tmp_path / 'a')
+    qtbot.waitUntil(lambda: model.rowCount(model.index(str(tmp_path))) == 2)
+    assert selected_folders(view) == [str(tmp_path / 'c')]
+    mainwin.openDir(str(tmp_path / 'b'), False)
+    wait_for_rows(qtbot, mainwin._table, [music['b']])
+    qtbot.waitUntil(lambda: selected_folders(view) == [str(tmp_path / 'b')])
+
+
+def test_open_folder_selects_it_after_a_ctrl_click_unloaded_one(mainwin, music, tmp_path, qtbot, user):
+    # Synthetic (docs-silent): as above, after a Ctrl-click that only
+    # unselected a folder.
+    set_subfolders(mainwin, qtbot, user, False)
+    view = tree(mainwin)
+    click_folder(user, qtbot, view, tmp_path / 'a')
+    wait_for_rows(qtbot, mainwin._table, [music['a']])
+    user.activate()
+    click_folder(user, qtbot, view, tmp_path / 'a', Ctrl)
+    wait_for_rows(qtbot, mainwin._table, [])
+    assert selected_folders(view) == []
+    mainwin.openDir(str(tmp_path / 'b'), False)
+    wait_for_rows(qtbot, mainwin._table, [music['b']])
+    qtbot.waitUntil(lambda: selected_folders(view) == [str(tmp_path / 'b')])
+
+
+def test_open_folder_selects_it_after_a_ctrl_click_on_a_loaded_subfolder(mainwin, music, tmp_path, qtbot,
+                                                                         user):
+    # Synthetic (docs-silent): as above, after a Ctrl-click on a folder
+    # whose files Subfolders had already loaded with its parent's.
+    set_subfolders(mainwin, qtbot, user, True)
+    view = tree(mainwin)
+    click_folder(user, qtbot, view, tmp_path / 'a')
+    wait_for_rows(qtbot, mainwin._table, [music['a'], music['a/sub']])
+    user.activate()
+    click_folder(user, qtbot, view, tmp_path / 'a' / 'sub', Ctrl)
+    assert selected_folders(view) == [str(tmp_path / 'a'), str(tmp_path / 'a' / 'sub')]
+    mainwin.openDir(str(tmp_path / 'b'), False)
+    wait_for_rows(qtbot, mainwin._table, [music['b']])
+    qtbot.waitUntil(lambda: selected_folders(view) == [str(tmp_path / 'b')])
 
 
 def test_click_non_ascii_folder(mainwin, make_audio, tmp_path, qtbot, user):

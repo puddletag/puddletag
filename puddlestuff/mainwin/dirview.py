@@ -432,9 +432,13 @@ class DirView(QTreeView):
             self.removeFolders.emit(old, False)
 
         if dirs:
+            # The load ends with a dirschanged, and the selection is already
+            # right: selectDirs skips that one. Without a load there is none,
+            # e.g. when Qt reports a folder deleted above the selected one as
+            # a selection change with nothing in it.
+            self._select = False
             self.loadFiles.emit(None, dirs, append)
         self._lastselection = len(self.selectedIndexes())
-        self._select = False
 
     def selectIndex(self, index):
         if not index.isValid():
@@ -447,9 +451,6 @@ class DirView(QTreeView):
 
     def focusDir(self, dir_path):
         """Focuses the component on the given path """
-        # selectionChanged clears _select expecting a load's dirschanged;
-        # a click that loaded nothing would make selectDirs swallow this.
-        self._select = True
         self.selectDirs(dir_path)
 
 
