@@ -36,7 +36,7 @@ from PyQt6.QtWidgets import QAbstractItemDelegate, QAbstractItemView, QApplicati
     QPushButton, QScrollArea, QSizePolicy, QToolButton, QVBoxLayout, QWidget
 
 from . import audioinfo, messages, steps
-from .audioinfo import (IMAGETYPES, DESCRIPTION, DATA, IMAGETYPE, DEFAULT_COVER,
+from .audioinfo import (DESCRIPTION, DATA, IMAGETYPE, DEFAULT_COVER,
                         INFOTAGS, get_mime)
 from . import constants
 from .constants import ACTIONDIR, CONFIGDIR
@@ -1860,7 +1860,7 @@ class PicWidget(QWidget):
             dbox.addWidget(self._image_desc)
             controls.addLayout(dbox)
             self._image_type = QComboBox(self)
-            self._image_type.addItems(IMAGETYPES)
+            self._image_type.addItems([title for title, short in imagetypes])
             dbox = QVBoxLayout()
             label = QLabel(translate("Artwork", '&Type'))
             label.setBuddy(self._image_type)

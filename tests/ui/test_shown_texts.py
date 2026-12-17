@@ -112,7 +112,6 @@ def bracketed(clean_profile, monkeypatch):
     QApplication.removeTranslator(translator)
 
 
-@pytest.mark.xfail(strict=True, reason='some windows show texts without translate()')
 def test_windows_show_only_texts_translators_get(bracketed, mainwin, make_audio, tmp_path, qtbot):
     from puddlestuff import about, action_shortcuts, bugreport, helperwin, musiclib, tagmodel
     from puddlestuff.actiondlg import ActionWindow, CreateAction, CreateFunction, ShortcutDialog, ShortcutName
@@ -212,7 +211,6 @@ def cover_types(clean_profile, monkeypatch):
     QApplication.removeTranslator(translator)
 
 
-@pytest.mark.xfail(strict=True, reason="the Extended Tags window's cover Type list is in English in every language")
 def test_cover_types_are_translated(cover_types, mainwin, make_audio, tmp_path, qtbot, user):
     # translate.txt: "Open this file in Qt Linguist and translate to your
     # heart's content." The list holds ID3's types by number: 3 is the

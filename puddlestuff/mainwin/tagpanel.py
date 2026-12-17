@@ -31,7 +31,10 @@ def loadsettings():
             titles = settings.get(section, 'titles', [''])
             d[row] = list(zip(titles, tags))
     else:
-        titles = ['&Artist', '&Title', 'Al&bum', 'T&rack', '&Year', "&Genre", '&Comment']
+        titles = [translate('Tag Panel', '&Artist'), translate('Tag Panel', '&Title'),
+                  translate('Tag Panel', 'Al&bum'), translate('Tag Panel', 'T&rack'),
+                  translate('Tag Panel', '&Year'), translate('Tag Panel', '&Genre'),
+                  translate('Tag Panel', '&Comment')]
         tags = ['artist', 'title', 'album', 'track', 'year', 'genre', 'comment']
         newtags = list(zip(titles, tags))
         d = {0: [newtags[0]], 1: [newtags[1]], 2: [newtags[2]],

@@ -922,13 +922,13 @@ Polish by &lt;b&gt;Tomasz "Ludvick" Niedzielski&lt;/b&gt;
       <translation>&amp;Sí</translation>
     </message>
     <message>
-      <location filename="../mainwin/tagpanel.py" line="396" />
+      <location filename="../mainwin/tagpanel.py" line="399" />
       <source>Title</source>
       <translation>Título</translation>
     </message>
     <message>
       <location filename="../puddleobjects.py" line="1255" />
-      <location filename="../mainwin/tagpanel.py" line="397" />
+      <location filename="../mainwin/tagpanel.py" line="400" />
       <source>Field</source>
       <translation>Campo</translation>
     </message>
@@ -4074,7 +4074,7 @@ Esto puedo causar el bloque de su ordenador.
       <translation>Patrones</translation>
     </message>
     <message>
-      <location filename="../mainwin/tagpanel.py" line="405" />
+      <location filename="../mainwin/tagpanel.py" line="408" />
       <source>Tag Panel</source>
       <translation>Panel etiquetas</translation>
     </message>
@@ -4295,14 +4295,52 @@ Real: {}</translation>
     </message>
   </context>
   <context>
+    <name>Tag Panel</name>
+    <message>
+      <location filename="../mainwin/tagpanel.py" line="34" />
+      <source>&amp;Artist</source>
+      <translation type="unfinished" />
+    </message>
+    <message>
+      <location filename="../mainwin/tagpanel.py" line="34" />
+      <source>&amp;Title</source>
+      <translation type="unfinished" />
+    </message>
+    <message>
+      <location filename="../mainwin/tagpanel.py" line="35" />
+      <source>Al&amp;bum</source>
+      <translation type="unfinished" />
+    </message>
+    <message>
+      <location filename="../mainwin/tagpanel.py" line="35" />
+      <source>T&amp;rack</source>
+      <translation type="unfinished" />
+    </message>
+    <message>
+      <location filename="../mainwin/tagpanel.py" line="36" />
+      <source>&amp;Year</source>
+      <translation type="unfinished" />
+    </message>
+    <message>
+      <location filename="../mainwin/tagpanel.py" line="36" />
+      <source>&amp;Genre</source>
+      <translation type="unfinished" />
+    </message>
+    <message>
+      <location filename="../mainwin/tagpanel.py" line="37" />
+      <source>&amp;Comment</source>
+      <translation type="unfinished" />
+    </message>
+  </context>
+  <context>
     <name>Tag Panel Settings</name>
     <message>
-      <location filename="../mainwin/tagpanel.py" line="398" />
+      <location filename="../mainwin/tagpanel.py" line="401" />
       <source>Row</source>
       <translation>Fila</translation>
     </message>
     <message>
-      <location filename="../mainwin/tagpanel.py" line="452" />
+      <location filename="../mainwin/tagpanel.py" line="455" />
       <source>All row numbers must be integers.</source>
       <translation>Todos los números de fila deben ser enteros.</translation>
     </message>
