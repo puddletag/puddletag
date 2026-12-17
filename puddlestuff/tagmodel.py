@@ -295,6 +295,36 @@ def _Tag(model):
     return ReplacementTag
 
 
+# The titles and labels of the `info` of audioinfo's formats. They stay
+# English there, so that Properties alone translates what it shows.
+PROPERTY_TEXTS = (
+    QT_TRANSLATE_NOOP('Properties', 'APEv2 Info'),
+    QT_TRANSLATE_NOOP('Properties', 'ASF Info'),
+    QT_TRANSLATE_NOOP('Properties', 'Bitrate'),
+    QT_TRANSLATE_NOOP('Properties', 'Bits per sample'),
+    QT_TRANSLATE_NOOP('Properties', 'Channels'),
+    QT_TRANSLATE_NOOP('Properties', 'File'),
+    QT_TRANSLATE_NOOP('Properties', 'Filename'),
+    QT_TRANSLATE_NOOP('Properties', 'FLAC Info'),
+    QT_TRANSLATE_NOOP('Properties', 'Frequency'),
+    QT_TRANSLATE_NOOP('Properties', 'ID3 Version'),
+    QT_TRANSLATE_NOOP('Properties', 'Length'),
+    QT_TRANSLATE_NOOP('Properties', 'Mode'),
+    QT_TRANSLATE_NOOP('Properties', 'Modified'),
+    QT_TRANSLATE_NOOP('Properties', "Monkey's Audio"),
+    QT_TRANSLATE_NOOP('Properties', 'MP4 Info'),
+    QT_TRANSLATE_NOOP('Properties', 'Musepack Info'),
+    QT_TRANSLATE_NOOP('Properties', 'Ogg Info'),
+    QT_TRANSLATE_NOOP('Properties', 'Opus Info'),
+    QT_TRANSLATE_NOOP('Properties', 'Path'),
+    QT_TRANSLATE_NOOP('Properties', 'Size'),
+    QT_TRANSLATE_NOOP('Properties', 'Stream Version'),
+    QT_TRANSLATE_NOOP('Properties', 'Type'),
+    QT_TRANSLATE_NOOP('Properties', 'Version'),
+    QT_TRANSLATE_NOOP('Properties', 'WavPack Info'),
+)
+
+
 class Properties(QDialog):
     def __init__(self, info, parent=None):
         """Shows a window with the properties in info.
@@ -319,18 +349,18 @@ class Properties(QDialog):
         """
         QDialog.__init__(self, parent)
         winsettings('fileinfo', self)
-        self.setWindowTitle(translate("Shortcut Settings", 'File Properties'))
+        self.setWindowTitle(translate('Properties', 'File Properties'))
         self._load(info)
 
     def _load(self, info):
         vbox = QVBoxLayout()
         interaction = Qt.TextInteractionFlag.TextSelectableByMouse | Qt.TextInteractionFlag.TextSelectableByKeyboard
         for title, items in info:
-            frame = QGroupBox(title)
+            frame = QGroupBox(translate('Properties', title))
             framegrid = QGridLayout()
             framegrid.setColumnStretch(1, 1)
             for row, value in enumerate(items):
-                prop = QLabel(value[0] + ':')
+                prop = QLabel(translate('Properties', value[0]) + ':')
                 prop.setTextInteractionFlags(interaction)
                 framegrid.addWidget(prop, row, 0)
                 propvalue = QLabel('<b>%s</b>' % html.escape(value[1]))

@@ -314,7 +314,7 @@ class FLAC_Tag(vorbis_tag(FLAC, 'FLAC')):
 
         ogginfo = [('Bitrate', 'Lossless'),
                    ('Frequency', self.frequency),
-                   ('Bits Per Sample', self.bitspersample),
+                   ('Bits per sample', self.bitspersample),
                    ('Channels', str(info.channels)),
                    ('Length', self.length)]
         return [('File', fileinfo), ('FLAC Info', ogginfo)]
