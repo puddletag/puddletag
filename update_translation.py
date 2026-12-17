@@ -3,7 +3,6 @@ import ast
 import glob
 import os
 import sys
-import subprocess
 from pathlib import Path
 
 import puddlestuff.resource  # noqa: F401  registers the data:/icons: search paths
@@ -159,22 +158,16 @@ def main():
     if verbose:
         print('Updating translation keys in `*.ts` files from application sourcecode...')
     try:
-        translation_files, ts_file = get_translation_files(lang)
-
-        def argument_generator():
-            """Return all arguments to call pylupdate."""
-            yield 'pylupdate6'
-            yield '--no-obsolete'
-            if verbose:
-                yield '--verbose'
-            for file in translation_files:
-                yield '--ts'
-                yield file
-            yield from get_source_files()
-        subprocess.run(argument_generator(), check=True)
-    except OSError:
+        # The extractor of the PyQt6 puddletag pins, not whichever pylupdate6
+        # is first on PATH: another version indents the .ts files differently.
+        from PyQt6.lupdate import lupdate
+    except ImportError:
         print('Error: pylupdate6 is not installed.')
         sys.exit(2)
+
+    translation_files, ts_file = get_translation_files(lang)
+    lupdate(get_source_files(), translation_files, no_obsolete=True, no_summary=not verbose,
+            verbose=verbose)
 
     if verbose:
         print(f'\nOpen {ts_file} in Qt Linguist in order to edit the translation.')

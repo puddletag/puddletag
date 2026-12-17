@@ -66,9 +66,9 @@ is the launcher script, not a module.
   docs.puddletag.net, on every push to master; CONTRIBUTING.md's Docs section
   has the build command. `make html` there builds a local copy into
   `docs/_build/`, which git ignores.
-- Translations: `python update_translation.py <locale>` runs `pylupdate6` to
-  refresh the generated part of `puddlestuff/translations.py` and every `.ts` file
-  in `puddlestuff/translations/`. User-visible
+- Translations: `venv/bin/python update_translation.py <locale>` refreshes the
+  generated part of `puddlestuff/translations.py` and every `.ts` file in
+  `puddlestuff/translations/`, with the pinned PyQt6's `lupdate`. User-visible
   strings go through `translate(context, text)` from `puddlestuff.translations`.
 
 ## Architecture
