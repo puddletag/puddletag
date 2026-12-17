@@ -63,15 +63,16 @@ def russian():
     QApplication.removeTranslator(translator)
 
 
-def test_russian_loading_text_keeps_its_space(mainwin, russian, make_audio, tmp_path, qtbot):
+def test_russian_loading_text_keeps_its_space(mainwin, russian, make_audio, tmp_path, qtbot, translation):
     # #588: "There must be a space after translated word": the progress
     # window shows the Russian for "Loading " followed by the count.
     for name in ('01.mp3', '02.mp3', '03.mp3'):
         make_audio(name, tmp_path, title='Title')
     mainwin.openDir(str(tmp_path), False)
     qtbot.waitUntil(lambda: mainwin._table.model().rowCount() == 3)
-    [label] = [text for text in progress_labels(mainwin) if text.startswith('Загрузка')]
-    assert label.startswith('Загрузка ')
+    loading = translation('ru_RU', 'Defaults', 'Loading ')
+    assert loading.endswith(' ')
+    assert len([text for text in progress_labels(mainwin) if loading in text]) == 1
     assert [audio['title'] for audio in mainwin._table.model().taginfo] == [['Title']] * 3
 
 
@@ -233,16 +234,21 @@ def test_ok_and_cancel_read_as_qts_own(mainwin, user, name):
         assert ok_and_cancel(user) == qts_own()
 
 
-@pytest.mark.parametrize('name, texts', [
-    ('af', ('OK', 'Kanselleer')),
-    ('ru_RU', ('OK', 'Отмена')),
-])
-def test_ok_and_cancel_where_qt_has_no_translation(mainwin, user, name, texts):
+def puddletags_own(name):
+    """What puddletag's own translation names OK and Cancel, in English
+    where it has none yet, so translating them breaks no test."""
+    translator = QTranslator()
+    assert translator.load(f'translations:puddletag_{name}.qm')
+    return tuple(translator.translate('QPlatformTheme', text) or text for text in ('OK', 'Cancel'))
+
+
+@pytest.mark.parametrize('name', ['af', 'ru_RU'])
+def test_ok_and_cancel_where_qt_has_no_translation(mainwin, user, name):
     # Qt ships no Afrikaans; the Russian here, shown without Qt's files, is
     # synthetic: a system that lacks them. The words are puddletag's own,
     # as in Qt's.
     with shown_in(name, qts=False):
-        assert ok_and_cancel(user) == texts
+        assert ok_and_cancel(user) == puddletags_own(name)
 
 
 def test_ok_and_cancel_where_puddletag_has_no_translation(mainwin, user):

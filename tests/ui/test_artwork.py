@@ -607,7 +607,7 @@ def test_value_set_back_shown_in_italics(mainwin, user, load, qtbot):
     window.close()
 
 
-def test_edit_keeps_covers_that_differ_in_a_translated_window(load, mainwin, qtbot, user):
+def test_edit_keeps_covers_that_differ_in_a_translated_window(load, mainwin, qtbot, user, translation):
     # menus.txt: "With it you can edit/see all the supported fields in a
     # file", and tut3.txt: "<keep> will leave artwork unmodified for each
     # file." (#656: editing a field must not delete the covers.) Synthetic
@@ -621,7 +621,7 @@ def test_edit_keeps_covers_that_differ_in_a_translated_window(load, mainwin, qtb
         select(user, 2)
         user.press(Key.Key_E, Ctrl)
         win = extended_tags(qtbot)
-        assert win.piclabel.context == 'Coverauswahl'
+        assert win.piclabel.context == translation('de', 'Artwork Context', 'Cover Varies')
         user.activate(win)
         # edit_value presses the English 'E&dit'; the dialog's button
         # is German here, so the dialog is driven by hand.
@@ -635,7 +635,8 @@ def test_edit_keeps_covers_that_differ_in_a_translated_window(load, mainwin, qtb
         user.activate(dialog)
         user.press(Key.Key_A, Ctrl)
         user.type('New')
-        [button] = [b for b in dialog.findChildren(QPushButton) if b.text() == '&Bearbeiten']
+        edit = translation('de', 'Edit Field', 'E&dit')
+        [button] = [b for b in dialog.findChildren(QPushButton) if b.text() == edit]
         user.click(button)
         assert ('album', 'New') in rows(win)
         user.click(win.okcancel.okButton)

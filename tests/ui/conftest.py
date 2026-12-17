@@ -4,7 +4,7 @@ command runs from its menu, its toolbar button, its shortcut or a
 right-click menu.
 """
 import pytest
-from PyQt6.QtCore import QPoint, Qt, QTimer
+from PyQt6.QtCore import QPoint, Qt, QTimer, QTranslator
 from PyQt6.QtGui import QAction
 from PyQt6.QtWidgets import QApplication, QMenu, QToolBar, QWidget
 
@@ -162,3 +162,18 @@ class User:
 @pytest.fixture
 def user(qtbot, mainwin):
     return User(qtbot, mainwin)
+
+
+@pytest.fixture
+def translation():
+    """translation(code, context, text): the text in puddletag's own
+    translation for that language, for a test to expect in the window. The
+    test needs it translated: the whole of it must differ from the English."""
+    def shipped(code, context, text):
+        translator = QTranslator()
+        assert translator.load(f'translations:puddletag_{code}.qm')
+        translated = translator.translate(context, text)
+        assert translated and translated != text, f'puddletag_{code} has no translation of {context}: {text!r}'
+        return translated
+
+    return shipped

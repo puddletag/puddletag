@@ -60,7 +60,8 @@ def shown(self=None):
         'direction': QApplication.layoutDirection().name,
         'file_menu': QApplication.translate('Menus', '&File'),
         'files': [audio.filepath for audio in model.taginfo],
-        'messages': [[m.levelname, m.text()] for m in messages.session.messages()],
+        'language_lines': [m.text() for m in messages.session.messages() if m.english.startswith('Language: ')],
+        'messages':[[m.levelname, m.text()] for m in messages.session.messages()],
         'messages_open': any(type(w).__name__ == 'MessagesWindow' and w.isVisible()
                              for w in QApplication.topLevelWidgets()),
         'table_font': font.pointSize() if font else None,
@@ -558,8 +559,7 @@ def test_langfile_that_isnt_qm_keeps_the_chosen_language(tmp_path):
     bad = tmp_path / 'x.txt'
     bad.write_text('')
     shown, _ = start(tmp_path, '--langfile', str(bad))
-    assert ['WARNING', f"Can't use the translation file {bad}; puddletag uses the language set in Preferences"
-            ] in shown['messages']
+    assert ['WARNING', message_in(['puddletag_fr.qm'], CANT_USE, bad)] in shown['messages']
     assert 'puddletag_fr.qm' in shown['translators']
 
 
@@ -570,8 +570,7 @@ def test_langfile_that_doesnt_load_keeps_the_chosen_language(tmp_path):
     PuddleConfig().set('main', 'lang', 'fr')
     missing = tmp_path / 'missing.qm'
     shown, _ = start(tmp_path, '--langfile', str(missing))
-    assert ['WARNING', f"Can't use the translation file {missing}; puddletag uses the language set in Preferences"
-            ] in shown['messages']
+    assert ['WARNING', message_in(['puddletag_fr.qm'], CANT_USE, missing)] in shown['messages']
     assert 'puddletag_fr.qm' in shown['translators']
 
 
@@ -749,6 +748,7 @@ def test_start_without_fpcalc_lists_acoustid_and_says_nothing(tmp_path, no_fpcal
 
 # Language: <Autodetect>, the language picked in Preferences, --langfile.
 
+CANT_USE = "Can't use the translation file %s; puddletag uses the language set in Preferences"
 TRANSLATIONS = ROOT / 'puddlestuff' / 'translations'
 
 
@@ -759,9 +759,21 @@ def in_use(shown):
 
 
 def language_line(shown):
-    """The start's Language line in Messages."""
-    [text] = [text for _, text in shown['messages'] if text.startswith('Language: ')]
+    """The start's Language line in Messages, in the language shown."""
+    [text] = shown['language_lines']
     return text
+
+
+def message_in(files, text, *args):
+    """A message as Messages shows it with these translation files in use:
+    the translation in puddletag's shipped one, or the English text where
+    it has none yet, so translating a message breaks no test."""
+    for name in files:
+        if name.startswith('puddletag_'):
+            translator = QTranslator()
+            assert translator.load(str(TRANSLATIONS / name))
+            text = translator.translate('Messages', text) or text
+    return text % args
 
 
 def users_translation(name, shipped):
@@ -772,9 +784,16 @@ def users_translation(name, shipped):
     (folder / name).write_bytes((TRANSLATIONS / shipped).read_bytes())
 
 
+def uses(name):
+    """The Language line of a start with this puddletag translation, for
+    message_in: its text and the value in it."""
+    return 'Language: %s', name
+
+
 def english(system):
-    """The Language line of a start with no puddletag translation."""
-    return f'Language: English (no puddletag translation for {system})'
+    """The Language line of a start with no puddletag translation, as
+    uses."""
+    return 'Language: English (no puddletag translation for %s)', system
 
 
 def system_row(system, files, line):
@@ -783,26 +802,26 @@ def system_row(system, files, line):
 
 
 @pytest.mark.parametrize('system, files, line', [
-    system_row('af_ZA', ['puddletag_af.qm'], 'Language: af'),
-    system_row('cs_CZ', ['puddletag_cs.qm', 'qt_cs.qm'], 'Language: cs'),
-    system_row('de_AT', ['puddletag_de.qm', 'qt_de.qm'], 'Language: de'),
-    system_row('de_DE', ['puddletag_de.qm', 'qt_de.qm'], 'Language: de'),
+    system_row('af_ZA', ['puddletag_af.qm'], uses('af')),
+    system_row('cs_CZ', ['puddletag_cs.qm', 'qt_cs.qm'], uses('cs')),
+    system_row('de_AT', ['puddletag_de.qm', 'qt_de.qm'], uses('de')),
+    system_row('de_DE', ['puddletag_de.qm', 'qt_de.qm'], uses('de')),
     system_row('en_GB', ['qt_en.qm'], english('en_GB')),
     system_row('en_US', ['qt_en.qm'], english('en_US')),
-    system_row('es_ES', ['puddletag_es_ES.qm', 'qt_es.qm'], 'Language: es_ES'),
-    system_row('es_MX', ['puddletag_es_ES.qm', 'qt_es.qm'], 'Language: es_ES'),
-    system_row('fr_FR', ['puddletag_fr.qm', 'qt_fr.qm'], 'Language: fr'),
-    system_row('it_IT', ['puddletag_it.qm', 'qt_it.qm'], 'Language: it'),
-    system_row('nl_BE', ['puddletag_nl-nl.qm', 'qt_nl.qm'], 'Language: nl-nl'),
-    system_row('nl_NL', ['puddletag_nl-nl.qm', 'qt_nl.qm'], 'Language: nl-nl'),
-    system_row('pl_PL', ['puddletag_pl_PL.qm', 'qt_pl.qm'], 'Language: pl_PL'),
-    system_row('pt_BR', ['puddletag_pt_BR.qm', 'qt_pt_BR.qm'], 'Language: pt_BR'),
-    system_row('pt_PT', ['puddletag_pt_BR.qm', 'qt_pt_BR.qm'], 'Language: pt_BR'),
-    system_row('ru_RU', ['puddletag_ru_RU.qm', 'qt_ru.qm'], 'Language: ru_RU'),
-    system_row('sv_SE', ['puddletag_sv.qm', 'qt_sv.qm'], 'Language: sv'),
+    system_row('es_ES', ['puddletag_es_ES.qm', 'qt_es.qm'], uses('es_ES')),
+    system_row('es_MX', ['puddletag_es_ES.qm', 'qt_es.qm'], uses('es_ES')),
+    system_row('fr_FR', ['puddletag_fr.qm', 'qt_fr.qm'], uses('fr')),
+    system_row('it_IT', ['puddletag_it.qm', 'qt_it.qm'], uses('it')),
+    system_row('nl_BE', ['puddletag_nl-nl.qm', 'qt_nl.qm'], uses('nl-nl')),
+    system_row('nl_NL', ['puddletag_nl-nl.qm', 'qt_nl.qm'], uses('nl-nl')),
+    system_row('pl_PL', ['puddletag_pl_PL.qm', 'qt_pl.qm'], uses('pl_PL')),
+    system_row('pt_BR', ['puddletag_pt_BR.qm', 'qt_pt_BR.qm'], uses('pt_BR')),
+    system_row('pt_PT', ['puddletag_pt_BR.qm', 'qt_pt_BR.qm'], uses('pt_BR')),
+    system_row('ru_RU', ['puddletag_ru_RU.qm', 'qt_ru.qm'], uses('ru_RU')),
+    system_row('sv_SE', ['puddletag_sv.qm', 'qt_sv.qm'], uses('sv')),
     system_row('zh_CN', ['qt_zh_CN.qm'], english('zh_CN')),
-    system_row('zh_HK', ['puddletag_zh_TW.qm', 'qt_zh_TW.qm'], 'Language: zh_TW'),
-    system_row('zh_TW', ['puddletag_zh_TW.qm', 'qt_zh_TW.qm'], 'Language: zh_TW'),
+    system_row('zh_HK', ['puddletag_zh_TW.qm', 'qt_zh_TW.qm'], uses('zh_TW')),
+    system_row('zh_TW', ['puddletag_zh_TW.qm', 'qt_zh_TW.qm'], uses('zh_TW')),
 ])
 def test_autodetect_uses_the_systems_language(tmp_path, system, files, line):
     # preferences.txt, Language: "<Autodetect> uses your system's language";
@@ -812,17 +831,17 @@ def test_autodetect_uses_the_systems_language(tmp_path, system, files, line):
     # Traditional Chinese one)". Synthetic locales.
     shown, _ = start(tmp_path, env=locale_env(LANG=f'{system}.UTF-8'))
     assert in_use(shown) == files
-    assert language_line(shown) == line
+    assert language_line(shown) == message_in(files, *line)
 
 
 @pytest.mark.parametrize('env, files, line, direction', [
     ({'LANG': 'de_DE.UTF-8', 'LANGUAGE': 'es_MX:fr'},
-     ['puddletag_es_ES.qm', 'qt_es.qm'], 'Language: es_ES', 'LeftToRight'),
+     ['puddletag_es_ES.qm', 'qt_es.qm'], uses('es_ES'), 'LeftToRight'),
     ({'LANG': 'de_DE.UTF-8', 'LANGUAGE': 'en:de'}, ['qt_en.qm'], english('en_US'), 'LeftToRight'),
     ({'LANG': 'he_IL.UTF-8', 'LANGUAGE': 'he:fr'},
-     ['puddletag_fr.qm', 'qt_fr.qm'], 'Language: fr', 'LeftToRight'),
+     ['puddletag_fr.qm', 'qt_fr.qm'], uses('fr'), 'LeftToRight'),
     ({'LANG': 'en_US.UTF-8', 'LC_MESSAGES': 'es_MX.UTF-8'},
-     ['puddletag_es_ES.qm', 'qt_es.qm'], 'Language: es_ES', 'LeftToRight'),
+     ['puddletag_es_ES.qm', 'qt_es.qm'], uses('es_ES'), 'LeftToRight'),
 ], ids=['LANGUAGE-es_MX-fr', 'LANGUAGE-en-de', 'LANGUAGE-he-fr', 'LC_MESSAGES-es_MX'])
 def test_autodetect_takes_the_first_system_language_it_has(tmp_path, env, files, line, direction):
     # preferences.txt, Language: "<Autodetect> uses your system's language":
@@ -831,7 +850,7 @@ def test_autodetect_takes_the_first_system_language_it_has(tmp_path, env, files,
     # Synthetic locale variables.
     shown, _ = start(tmp_path, env=locale_env(**env))
     assert in_use(shown) == files
-    assert language_line(shown) == line
+    assert language_line(shown) == message_in(files, *line)
     assert shown['direction'] == direction
 
 
@@ -850,7 +869,7 @@ def test_language_picked_in_preferences_shows_qts_texts_in_it(tmp_path, lang, en
     shown, _ = start(tmp_path, env=locale_env(**env))
     assert in_use(shown) == files
     assert shown['direction'] == 'LeftToRight'
-    assert language_line(shown) == f'Language: {lang}'
+    assert language_line(shown) == message_in(files, *uses(lang))
 
 
 def test_saved_old_afrikaans_name_loads_the_af_translation(tmp_path):
@@ -862,26 +881,25 @@ def test_saved_old_afrikaans_name_loads_the_af_translation(tmp_path):
     PuddleConfig().set('main', 'lang', 'afr')
     shown, _ = start(tmp_path, env=locale_env(LANG='de_DE.UTF-8'))
     assert in_use(shown) == ['puddletag_af.qm']
-    assert language_line(shown) == 'Language: af'
+    assert language_line(shown) == message_in(['puddletag_af.qm'], *uses('af'))
 
 
-@pytest.mark.parametrize('name, files, line', [
-    ('de.qm', ['de.qm', 'qt_de.qm'], 'Language: de'),
-    ('puddletag_nl-nl.qm', ['puddletag_nl-nl.qm', 'qt_nl.qm'], 'Language: nl-nl'),
+@pytest.mark.parametrize('name, shipped, files, line', [
+    ('de.qm', 'puddletag_de.qm', ['de.qm', 'qt_de.qm'], uses('de')),
+    ('puddletag_nl-nl.qm', 'puddletag_nl-nl.qm', ['puddletag_nl-nl.qm', 'qt_nl.qm'], uses('nl-nl')),
 ], ids=['named-de', 'named-nl-nl'])
-def test_langfile_shows_qts_texts_in_its_language(tmp_path, name, files, line):
+def test_langfile_shows_qts_texts_in_its_language(tmp_path, name, shipped, files, line):
     # puddletag.1: "--langfile=LANGFILE Path to a translation (.qm) file. If
     # valid, this file'll be used to translate puddletag."; translate.txt:
     # "puddletag --langfile /path/to/your_locale.qm". Synthetic: a file
     # named without puddletag_, a copy of the shipped German one.
-    if name.startswith('puddletag_'):
-        path = TRANSLATIONS / name
-    else:
+    path = TRANSLATIONS / shipped
+    if name != shipped:
         path = tmp_path / name
-        path.write_bytes((TRANSLATIONS / 'puddletag_de.qm').read_bytes())
+        path.write_bytes((TRANSLATIONS / shipped).read_bytes())
     shown, _ = start(tmp_path, '--langfile', str(path), env=locale_env(LANG='fr_FR.UTF-8'))
     assert in_use(shown) == files
-    assert language_line(shown) == line
+    assert language_line(shown) == message_in([shipped], *line)
 
 
 def test_autodetect_finds_a_translation_in_the_data_folder(tmp_path):
@@ -893,7 +911,7 @@ def test_autodetect_finds_a_translation_in_the_data_folder(tmp_path):
     users_translation('puddletag_es_MX.qm', 'puddletag_es_ES.qm')
     shown, _ = start(tmp_path, env=locale_env(LANG='es_MX.UTF-8'))
     assert in_use(shown) == ['puddletag_es_MX.qm', 'qt_es.qm']
-    assert language_line(shown) == 'Language: es_MX'
+    assert language_line(shown) == message_in(['puddletag_es_ES.qm'], *uses('es_MX'))
 
 
 def test_translation_named_after_no_language_is_never_autodetected(tmp_path):
@@ -904,7 +922,7 @@ def test_translation_named_after_no_language_is_never_autodetected(tmp_path):
     users_translation('puddletag_xx.qm', 'puddletag_de.qm')
     shown, _ = start(tmp_path, env=locale_env())
     assert in_use(shown) == []
-    assert language_line(shown) == english('C')
+    assert language_line(shown) == message_in([], *english('C'))
 
 
 def test_translation_copied_to_the_data_folder_replaces_the_shipped_one(tmp_path):

@@ -889,9 +889,9 @@ def test_saved_source_that_is_gone_opens_on_musicbrainz(gone_source_saved, mainw
     assert window.sourcelist.currentText() == 'MusicBrainz'
 
 
-def test_musicbrainz_cover_sizes_keep_their_translation(qtbot):
+def test_musicbrainz_cover_sizes_keep_their_translation(qtbot, translation):
     # The docs are silent on translations. The expected words are the German
-    # translators' (puddletag_de.ts). These are the sizes MusicBrainz's
+    # translators', whatever they are today. These are the sizes MusicBrainz's
     # Configure dialog (the button beside the Source combo) offers.
     from puddlestuff.tagsources.musicbrainz import MusicBrainz
     translator = QTranslator()
@@ -901,7 +901,7 @@ def test_musicbrainz_cover_sizes_keep_their_translation(qtbot):
         [label, kind, (sizes, default), name] = MusicBrainz().preferences[1]
     finally:
         QApplication.removeTranslator(translator)
-    assert sizes == ['klein', 'groß', 'Ursprüngliche Größe']
+    assert sizes == [translation('de', 'MusicBrainz', size) for size in ('Small', 'Large', 'Original Size')]
 
 
 # Mp3tag scripts.
@@ -2589,7 +2589,8 @@ def musicbrainz_saved_in_english(clean_profile):
     config.set('MusicBrainz', 'Retrieve Cover', False)
 
 
-def test_preferences_saved_in_german_show_after_switching_to_english(german, mainwin, qtbot, user, restart):
+def test_preferences_saved_in_german_show_after_switching_to_english(german, mainwin, qtbot, user, restart,
+                                                                     translation):
     # preferences.txt, Language: "Choose the language puddletag is shown in
     # ... The change takes effect the next time you start puddletag."; tut4.txt:
     # "You can configure the Tag Source's behaviour ... by clicking on the
@@ -2600,13 +2601,13 @@ def test_preferences_saved_in_german_show_after_switching_to_english(german, mai
     user.activate()
     dialog = configure_dialog(user, qtbot, window)
     check, size, amount = dialog._controls
-    assert check.text() == 'Hole das Cover'
+    assert check.text() == translation('de', 'MusicBrainz', 'Retrieve Cover')
     user.click(check, QPoint(8, check.height() // 2))
     pick(user, qtbot, size, size.itemText(0))
     user.activate(dialog)
     pick(user, qtbot, amount, amount.itemText(1))
     user.activate(dialog)
-    user.click(push_button(dialog, 'OK'))
+    user.click(push_button(dialog, QApplication.translate('QPlatformTheme', 'OK')))
     qtbot.waitUntil(lambda: not dialog.isVisible())
     saved = saved_section('MusicBrainz')
 
@@ -2627,7 +2628,7 @@ def test_preferences_saved_in_german_show_after_switching_to_english(german, mai
 
 
 def test_preferences_saved_in_english_show_in_a_new_translation(musicbrainz_saved_in_english, italian, mainwin,
-                                                                qtbot, user):
+                                                                qtbot, user, translation):
     # preferences.txt, Language: "<Autodetect> uses your system's language";
     # 2.5.0 had no Italian translation. The docs don't say the values stay;
     # the maintainer's decision. Synthetic values.
@@ -2640,7 +2641,7 @@ def test_preferences_saved_in_english_show_in_a_new_translation(musicbrainz_save
     shown = (check.text(), check.isChecked(), size.currentIndex(), amount.currentIndex())
 
     user.click(push_button(dialog, QApplication.translate('QPlatformTheme', 'Cancel')))
-    assert shown == ('Recupera Copertina', False, 0, 1)
+    assert shown == (translation('it', 'MusicBrainz', 'Retrieve Cover'), False, 0, 1)
 
 
 def test_preference_with_a_name_of_its_own_is_saved_under_it(named_source, mainwin, qtbot, user):
