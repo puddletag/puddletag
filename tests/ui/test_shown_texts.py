@@ -258,7 +258,6 @@ def test_rhythmbox_error_is_translated(mainwin, user, qtbot, tmp_path):
             window.close()
 
 
-@pytest.mark.xfail(strict=True, reason='a database that cannot be read is called invalid instead of giving the reason')
 def test_rhythmbox_unreadable_database_gives_the_reason(mainwin, user, qtbot, tmp_path):
     if os.geteuid() == 0:
         pytest.skip('root can read a file of mode 000')

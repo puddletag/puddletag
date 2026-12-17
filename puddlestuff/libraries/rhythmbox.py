@@ -240,7 +240,7 @@ class RhythmDB(ContentHandler):
             if not os.path.exists(filename):
                 msg = translate('Rhythmbox', '{} does not exist.').format(filename)
             else:
-                msg = detail.strerror()
+                msg = detail.strerror
             raise musiclib.MusicLibError(0, msg)
         self.filename = filename
 
