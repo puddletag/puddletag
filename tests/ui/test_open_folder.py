@@ -32,9 +32,10 @@ def loaded(mainwin, make_audio, tmp_path, qtbot, user):
     paths = [make_audio('01.mp3', a, title='Title 1'),
              make_audio('02.mp3', a, title='Title 2'),
              make_audio('03.mp3', b, title='Title 3')]
-    mainwin.openDir(str(a), False)
-    mainwin.openDir(str(b), True)
     table = mainwin._table
+    mainwin.openDir(str(a), False)
+    qtbot.waitUntil(lambda: table.model().rowCount() == 2)
+    mainwin.openDir(str(b), True)
     qtbot.waitUntil(lambda: table.model().rowCount() == 3)
     assert [audio.filepath for audio in table.model().taginfo] == [str(p) for p in paths]
     user.activate()
