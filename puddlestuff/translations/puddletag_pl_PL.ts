@@ -59,21 +59,21 @@ Polish by &lt;b&gt;Tomasz "Ludvick" Niedzielski&lt;/b&gt;
 </source>
         <translation>&lt;b&gt;Podziękowania&lt;/b&gt;&lt;br /&gt;&lt;br /&gt;
 
-Przede wszystkim wielkie podziękowania dla &lt;b&gt;Evana Devetzisa&lt;/b&gt; za niestrudzoną pomoc w ulepszaniu puddletag, mnóstwo świetnych pomysłów i za to, że jest znakomitym łowcą błędów.&lt;br /&gt;&lt;br /&gt;
+Przede wszystkim serdecznie dziękuję &lt;b&gt;Evanowi Devetzisowi&lt;/b&gt; za nieocenioną pomoc w rozwijaniu puddletag, mnóstwo świetnych pomysłów i za to, że był znakomitym łowcą błędów.&lt;br /&gt;&lt;br /&gt;
 
-Dziękuję też autorom bibliotek, z których korzysta puddletag (bez nich pewnie wciąż pisałbym czytnik id3).&lt;br /&gt;&lt;br /&gt;
+Dziękuję też autorom bibliotek, z których korzysta puddletag (bez nich pewnie wciąż pisałbym program do odczytu znaczników ID3).&lt;br /&gt;&lt;br /&gt;
 
-&lt;b&gt;Paul McGuire&lt;/b&gt; – za PyParsing i za niezwykłą pomocność.&lt;br /&gt;
-&lt;b&gt;Michael Urman&lt;/b&gt; i &lt;b&gt;Joe Wreschnig&lt;/b&gt; – za Mutagen (Jest. Po prostu. Świetny.).&lt;br /&gt;
-&lt;b&gt;Phil Thompson&lt;/b&gt; i Riverbank Computing – za PyQt, a &lt;b&gt;The Qt Company&lt;/b&gt; – za Qt.&lt;br /&gt;
-&lt;b&gt;Michael Foord&lt;/b&gt; i &lt;b&gt;Nicola Larosa&lt;/b&gt; – za ConfigObj (serio, powinni nim zastąpić ConfigParser).&lt;br /&gt;
+&lt;b&gt;Paul McGuire&lt;/b&gt; – za PyParsing i za ogromną pomoc.&lt;br /&gt;
+&lt;b&gt;Michael Urman&lt;/b&gt; i &lt;b&gt;Joe Wreschnig&lt;/b&gt; – za Mutagen (jest po prostu świetny).&lt;br /&gt;
+&lt;b&gt;Phil Thompson&lt;/b&gt; i firma Riverbank Computing – za PyQt, &lt;b&gt;The Qt Company&lt;/b&gt; – za Qt.&lt;br /&gt;
+&lt;b&gt;Michael Foord&lt;/b&gt; i &lt;b&gt;Nicola Larosa&lt;/b&gt; – za ConfigObj (serio, powinien zastąpić ConfigParser).&lt;br /&gt;
 &lt;b&gt;Zespół Oxygen&lt;/b&gt; – za ikony Oxygen.&lt;br /&gt;&lt;br /&gt;
 
-Wszystkim, którzy wnieśli swój wkład, ludziom, których kod podkradłem, tym, którzy pomogli mi na forach dyskusyjnych, oraz twórcom open source – &lt;b&gt;wielkie dzięki&lt;/b&gt;.&lt;br /&gt;&lt;br /&gt;
+Wszystkim, którzy dołożyli swoją cegiełkę, autorom kodu, który podkradłem, osobom, które pomagały mi na forach, i twórcom otwartego oprogramowania – &lt;b&gt;wielkie dzięki&lt;/b&gt;.&lt;br /&gt;&lt;br /&gt;
 
 &lt;b&gt;Tłumacze&lt;/b&gt;&lt;br /&gt;&lt;br /&gt;
 
-Dziękuję poniższym tłumaczom za ich wkład.&lt;br /&gt;&lt;br /&gt;
+Dziękuję wymienionym niżej tłumaczom za ich pracę.&lt;br /&gt;&lt;br /&gt;
 
 Niderlandzki (Nederlands): &lt;b&gt;Fabian Bakkum&lt;/b&gt;.&lt;br /&gt;
 Francuski: &lt;b&gt;Raphaël Rochet&lt;/b&gt;.&lt;br /&gt;
@@ -84,7 +84,7 @@ Czeski: &lt;b&gt;Pavel Fric&lt;/b&gt;.&lt;br /&gt;
 Hiszpański: &lt;b&gt;José Vidal&lt;/b&gt;.&lt;br /&gt;
 Szwedzki: &lt;b&gt;Åke Engelbrektson&lt;/b&gt;.&lt;br /&gt;
 Chiński (tradycyjny): &lt;b&gt;SunRock-png&lt;/b&gt;.&lt;br /&gt;
-Polski: &lt;b&gt;Tomasz "Ludvick" Niedzielski&lt;/b&gt;
+Polski: &lt;b&gt;Tomasz „Ludvick” Niedzielski&lt;/b&gt;.
 </translation>
     </message>
     <message>
@@ -172,7 +172,7 @@ Polski: &lt;b&gt;Tomasz "Ludvick" Niedzielski&lt;/b&gt;
     <message>
         <location filename="../tagsources/acoust_id.py" line="343" />
         <source>Please enter AcoustID user key in settings.</source>
-        <translation>Proszę wprowadzić klucz użytkownika AcoustID w ustawieniach.</translation>
+        <translation>Wprowadź klucz użytkownika AcoustID w ustawieniach.</translation>
     </message>
 </context><context>
     <name>Actions</name>
@@ -303,7 +303,7 @@ Polski: &lt;b&gt;Tomasz "Ludvick" Niedzielski&lt;/b&gt;
     <message>
         <location filename="../puddleobjects.py" line="1847" />
         <source>&lt;p&gt;Enter a description for the current cover.&lt;/p&gt;&lt;p&gt;For ID3 tags the description has to be different for each cover as per the ID3 spec. If they don't differ then spaces are appended to the description when the tag is saved.&lt;/p&gt;</source>
-        <translation>&lt;p&gt;Wprowadź opis bieżącej okładki.&lt;/p&gt;&lt;p&gt;W przypadku tagów ID3 opis musi być inny dla każdej okładki, zgodnie ze specyfikacją ID3. Jeśli opisy nie różnią się, do opisu dodawane są spacje podczas zapisywania tagu.&lt;/p&gt;</translation>
+        <translation>&lt;p&gt;Wprowadź opis bieżącej okładki.&lt;/p&gt;&lt;p&gt;W przypadku tagów ID3 opis musi być inny dla każdej okładki, zgodnie ze specyfikacją ID3. Jeśli opisy się powtarzają, podczas zapisywania tagu puddletag dopisuje do nich spacje.&lt;/p&gt;</translation>
     </message>
     <message>
         <location filename="../puddleobjects.py" line="1857" />
@@ -526,12 +526,12 @@ Polski: &lt;b&gt;Tomasz "Ludvick" Niedzielski&lt;/b&gt;
     <message>
         <location filename="../puddlesettings.py" line="533" />
         <source>&lt;p&gt;Below are the backgrounds used for various controls in puddletag. &lt;br /&gt; Double click the desired action to change its colour.&lt;/p&gt;</source>
-        <translation>&lt;p&gt;Poniżej znajdują się tła używane dla różnych elementów puddletag. &lt;br /&gt; Kliknij dwukrotnie żądane działanie, aby zmienić jego kolor.&lt;/p&gt;</translation>
+        <translation>&lt;p&gt;Poniżej znajdują się tła używane dla różnych elementów puddletag. &lt;br /&gt; Kliknij dwukrotnie element, aby zmienić jego kolor.&lt;/p&gt;</translation>
     </message>
     <message>
         <location filename="../puddlesettings.py" line="541" />
         <source>Action</source>
-        <translation type="unfinished" />
+        <translation>Element</translation>
     </message>
     <message>
         <location filename="../puddlesettings.py" line="545" />
@@ -546,17 +546,17 @@ Polski: &lt;b&gt;Tomasz "Ludvick" Niedzielski&lt;/b&gt;
     <message>
         <location filename="../puddlesettings.py" line="547" />
         <source>Field added in Extended Tags.</source>
-        <translation>Pole dodane w rozszerzonych tagach.</translation>
+        <translation>Pole dodane w tagach rozszerzonych.</translation>
     </message>
     <message>
         <location filename="../puddlesettings.py" line="548" />
         <source>Field edited in Extended Tags.</source>
-        <translation>Pole edytowane w rozszerzonych tagach.</translation>
+        <translation>Pole edytowane w tagach rozszerzonych.</translation>
     </message>
     <message>
         <location filename="../puddlesettings.py" line="549" />
         <source>Field removed in Extended Tags.</source>
-        <translation>Pole usunięte w rozszerzonych tagach.</translation>
+        <translation>Pole usunięte w tagach rozszerzonych.</translation>
     </message>
     <message>
         <location filename="../puddlesettings.py" line="555" />
@@ -1030,7 +1030,7 @@ Polski: &lt;b&gt;Tomasz "Ludvick" Niedzielski&lt;/b&gt;
     <message>
         <location filename="../plugins/extended_tags/__init__.py" line="118" />
         <source>Extended Tags</source>
-        <translation type="unfinished" />
+        <translation>Tagi rozszerzone</translation>
     </message>
     <message>
         <location filename="../puddleobjects.py" line="2381" />
@@ -1180,7 +1180,7 @@ Polski: &lt;b&gt;Tomasz "Ludvick" Niedzielski&lt;/b&gt;
     <message>
         <location filename="../plugins/dupe_fields/__init__.py" line="20" />
         <source>Field to compare</source>
-        <translation type="unfinished" />
+        <translation>Pole do porównania</translation>
     </message>
 </context><context>
     <name>Edit Field</name>
@@ -1224,7 +1224,7 @@ Polski: &lt;b&gt;Tomasz "Ludvick" Niedzielski&lt;/b&gt;
     <message>
         <location filename="../errorhook.py" line="133" />
         <source>{} more errors happened while this message was open; they are in the log.</source>
-        <translation>Liczba kolejnych błędów, które wystąpiły podczas wyświetlania tego komunikatu: {}; znajdziesz je w logu.</translation>
+        <translation>Gdy ten komunikat był wyświetlany, wystąpiły kolejne błędy ({}); znajdziesz je w logu.</translation>
     </message>
     <message>
         <location filename="../findfunc.py" line="375" />
@@ -1246,7 +1246,7 @@ Polski: &lt;b&gt;Tomasz "Ludvick" Niedzielski&lt;/b&gt;
     <message>
         <location filename="../plugins/save_tags/__init__.py" line="31" />
         <source>Save tags</source>
-        <translation type="unfinished" />
+        <translation>Zapisz tagi</translation>
     </message>
 </context><context>
     <name>Extended Tags</name>
@@ -1263,17 +1263,17 @@ Polski: &lt;b&gt;Tomasz "Ludvick" Niedzielski&lt;/b&gt;
     <message>
         <location filename="../helperwin.py" line="697" />
         <source>Resets the selected fields to their original value.</source>
-        <translation>Przywraca wybrane pola do ich oryginalnych wartości.</translation>
+        <translation>Przywraca w wybranych polach wartości sprzed zmian.</translation>
     </message>
     <message>
         <location filename="../helperwin.py" line="951" />
         <source>Extended Tags: {} files</source>
-        <translation>Rozszerzone tagi (liczba plików: {})</translation>
+        <translation>Tagi rozszerzone (liczba plików: {})</translation>
     </message>
     <message>
         <location filename="../helperwin.py" line="1028" />
         <source>Extended Tags: {}</source>
-        <translation>Rozszerzone tagi: {}</translation>
+        <translation>Tagi rozszerzone: {}</translation>
     </message>
 </context><context>
     <name>Fields</name>
@@ -1360,13 +1360,13 @@ Polski: &lt;b&gt;Tomasz "Ludvick" Niedzielski&lt;/b&gt;
     <message>
         <location filename="../functions.py" line="163" />
         <source>Cannot divide by zero.</source>
-        <translation type="unfinished" />
+        <translation>Nie można dzielić przez zero.</translation>
     </message>
     <message>
         <location filename="../functions.py" line="742" />
         <location filename="../functions.py" line="270" />
         <source>Integer expected, got "{}"</source>
-        <translation type="unfinished" />
+        <translation>Oczekiwano liczby całkowitej, otrzymano „{}”</translation>
     </message>
     <message>
         <location filename="../translations.py" line="85" />
@@ -1538,7 +1538,7 @@ Polski: &lt;b&gt;Tomasz "Ludvick" Niedzielski&lt;/b&gt;
     <message>
         <location filename="../translations.py" line="118" />
         <source>Format $0 using $1</source>
-        <translation>Formatuj $0 używając $1</translation>
+        <translation>Formatuj $0 według $1</translation>
     </message>
     <message>
         <location filename="../translations.py" line="119" />
@@ -1548,7 +1548,7 @@ Polski: &lt;b&gt;Tomasz "Ludvick" Niedzielski&lt;/b&gt;
     <message>
         <location filename="../translations.py" line="120" />
         <source>&amp;Format string</source>
-        <translation>&amp;Formatowany ciąg znaków</translation>
+        <translation>Ciąg &amp;formatujący</translation>
     </message>
     <message>
         <location filename="../translations.py" line="121" />
@@ -1595,7 +1595,7 @@ Polski: &lt;b&gt;Tomasz "Ludvick" Niedzielski&lt;/b&gt;
     <message>
         <location filename="../translations.py" line="130" />
         <source>Remove Dupes: $0, Match Case $1</source>
-        <translation>Usuń duplikaty: $0, uwzględniając wielkość liter $1</translation>
+        <translation>Usuń duplikaty: $0, Wielkość liter: $1</translation>
     </message>
     <message>
         <location filename="../translations.py" line="131" />
@@ -1628,7 +1628,7 @@ Polski: &lt;b&gt;Tomasz "Ludvick" Niedzielski&lt;/b&gt;
     <message>
         <location filename="../translations.py" line="136" />
         <source>Replace $0: '$1' -&gt; '$2', Match Case: $3, Words Only: $4</source>
-        <translation>Zamień $0: '$1' -&gt; '$2', Uwzględniając wielkość liter: $3, Tylko całe wyrazy: $4</translation>
+        <translation>Zamień $0: '$1' -&gt; '$2', Wielkość liter: $3, Tylko całe wyrazy: $4</translation>
     </message>
     <message>
         <location filename="../translations.py" line="137" />
@@ -1658,12 +1658,12 @@ Polski: &lt;b&gt;Tomasz "Ludvick" Niedzielski&lt;/b&gt;
     <message>
         <location filename="../translations.py" line="142" />
         <source>RegReplace $0: RegExp '$1' with '$2', Match Case: $3</source>
-        <translation>Zamiana wyrażenia regularnego $0: „$1” na „$2”, uwzględniaj wielkość liter: $3</translation>
+        <translation>Zamiana wyrażenia regularnego $0: „$1” na „$2”, Wielkość liter: $3</translation>
     </message>
     <message>
         <location filename="../translations.py" line="143" />
         <source>Replace with RegExp</source>
-        <translation>Zamień używając wyrażenia regularnego</translation>
+        <translation>Zamień za pomocą wyrażenia regularnego</translation>
     </message>
     <message>
         <location filename="../translations.py" line="144" />
@@ -1693,7 +1693,7 @@ Polski: &lt;b&gt;Tomasz "Ludvick" Niedzielski&lt;/b&gt;
     <message>
         <location filename="../translations.py" line="150" />
         <source>Sort $0, order='$1', Match Case='$2'</source>
-        <translation>Sortuj $0, w trybie '$1', uwzględniając wielkości liter: '$2'</translation>
+        <translation>Sortuj $0, Kolejność: '$1', Wielkość liter: '$2'</translation>
     </message>
     <message>
         <location filename="../translations.py" line="151" />
@@ -1728,12 +1728,12 @@ Polski: &lt;b&gt;Tomasz "Ludvick" Niedzielski&lt;/b&gt;
     <message>
         <location filename="../translations.py" line="159" />
         <source>Trim $0</source>
-        <translation>Przytnij $0</translation>
+        <translation>Usuń białe znaki z $0</translation>
     </message>
     <message>
         <location filename="../translations.py" line="160" />
         <source>Trim whitespace</source>
-        <translation>Przytnij białe znaki</translation>
+        <translation>Usuń białe znaki z początku i końca</translation>
     </message>
     <message>
         <location filename="../translations.py" line="161" />
@@ -1748,12 +1748,12 @@ Polski: &lt;b&gt;Tomasz "Ludvick" Niedzielski&lt;/b&gt;
     <message>
         <location filename="../translations.py" line="164" />
         <source>Text to Tag: $0 -&gt; $1, $2</source>
-        <translation>Tekst na Tag: $0 -&gt; $1, $2</translation>
+        <translation>Tekst na tag: $0 -&gt; $1, $2</translation>
     </message>
     <message>
         <location filename="../translations.py" line="165" />
         <source>Text to Tag</source>
-        <translation>Tekst na Tag</translation>
+        <translation>Tekst na tag</translation>
     </message>
     <message>
         <location filename="../translations.py" line="166" />
@@ -1950,7 +1950,7 @@ Polski: &lt;b&gt;Tomasz "Ludvick" Niedzielski&lt;/b&gt;
     <message>
         <location filename="../tagmodel.py" line="1441" />
         <source>&amp;Preserve file modification times (if supported)</source>
-        <translation type="unfinished">&amp;Zachowaj czas modyfikacji pliku</translation>
+        <translation>&amp;Zachowaj czas modyfikacji plików (jeśli to możliwe)</translation>
     </message>
     <message>
         <location filename="../tagmodel.py" line="1442" />
@@ -2054,17 +2054,17 @@ Polski: &lt;b&gt;Tomasz "Ludvick" Niedzielski&lt;/b&gt;
                             tag sources are also supported, just use the name of the
                             tag source as Tag, eg. &lt;b&gt;Tag=MusicBrainz,
                             Source=artist,Target=performer&lt;/b&gt;.&lt;/li&gt;&lt;/ul&gt;</source>
-        <translation>&lt;ul&gt;&lt;li&gt;Tag, to format, do którego stosuje się mapowanie.
-                            Może to być jeden z typów: &lt;b&gt;ID3, APEv2, MP4 lub VorbisComment&lt;/b&gt;.
-                            &lt;/li&gt;&lt;li&gt;Pola będą mapowane ze Źródła na Cel,
-                            co oznacza, że jeśli źródło zostanie znalezione w tagu,
-                            będzie można je edytować w puddletag za pomocą elementu docelowego.&lt;/li&gt;
-                            &lt;li&gt;Np. dla &lt;b&gt;Tag=VorbisComment, Źródło=organization,
-                            a Cel=publisher&lt;/b&gt; oznacza to, że edycja pola publisher
-                            w tagach VorbisComment, w puddletag,
-                            zapisze dane w polu organization.&lt;/li&gt;&lt;li&gt;Mapowanie
-                            dla źródeł tagów również jest obsługiwane. Wystarczy użyć
-                            nazwy źródła tagów jako Tag, np. &lt;b&gt;Tag=MusicBrainz,
+        <translation>&lt;ul&gt;&lt;li&gt;Tag to format, którego dotyczy mapowanie.
+                            Jeden z: &lt;b&gt;ID3, APEv2, MP4 lub VorbisComment&lt;/b&gt;.
+                            &lt;/li&gt;&lt;li&gt;Pola będą mapowane ze Źródła na Cel:
+                            jeśli w tagu jest pole Źródło,
+                            w puddletag edytujesz je pod nazwą Cel.&lt;/li&gt;
+                            &lt;li&gt;Np. &lt;b&gt;Tag=VorbisComment, Źródło=organization,
+                            Cel=publisher&lt;/b&gt; oznacza, że zapis w polu publisher
+                            w tagach VorbisComment, w rzeczywistości, trafi
+                            do pola organization.&lt;/li&gt;&lt;li&gt;Mapowania
+                            działają też dla źródeł tagów:
+                             jako Tag podaj nazwę źródła, np. &lt;b&gt;Tag=MusicBrainz,
                             Źródło=artist, Cel=performer&lt;/b&gt;.&lt;/li&gt;&lt;/ul&gt;</translation>
     </message>
     <message>
@@ -2089,7 +2089,7 @@ Polski: &lt;b&gt;Tomasz "Ludvick" Niedzielski&lt;/b&gt;
     <message>
         <location filename="../puddlesettings.py" line="293" />
         <source>&lt;b&gt;A restart is required to apply these settings.&lt;/b&gt;</source>
-        <translation>&lt;b&gt;Wymagany jest restart, aby zastosować te ustawienia.&lt;/b&gt;</translation>
+        <translation>&lt;b&gt;Te ustawienia zaczną działać po ponownym uruchomieniu programu.&lt;/b&gt;</translation>
     </message>
     <message>
         <location filename="../puddlesettings.py" line="339" />
@@ -2152,22 +2152,22 @@ Polski: &lt;b&gt;Tomasz "Ludvick" Niedzielski&lt;/b&gt;
     <message>
         <location filename="../masstag/__init__.py" line="41" />
         <source>Starting search for: &lt;br /&gt;artist=&lt;b&gt;{}&lt;/b&gt; &lt;br /&gt;album=&lt;b&gt;{}&lt;/b&gt;&lt;br /&gt;</source>
-        <translation>Rozpoczęcie wyszukiwania: &lt;br /&gt;wykonawca=&lt;b&gt;{}&lt;/b&gt; &lt;br /&gt;album=&lt;b&gt;{}&lt;/b&gt;&lt;br /&gt;</translation>
+        <translation>Rozpoczynanie wyszukiwania: &lt;br /&gt;wykonawca=&lt;b&gt;{}&lt;/b&gt; &lt;br /&gt;album=&lt;b&gt;{}&lt;/b&gt;&lt;br /&gt;</translation>
     </message>
     <message>
         <location filename="../masstag/__init__.py" line="44" />
         <source>Starting search for: &lt;br /&gt;artist=&lt;b&gt;{}&lt;/b&gt;&lt;br /&gt;album=No album name found.</source>
-        <translation>Rozpoczęcie wyszukiwania: &lt;br /&gt;wykonawca=&lt;b&gt;{}&lt;/b&gt;&lt;br /&gt;album=Nie znaleziono nazwy albumu.</translation>
+        <translation>Rozpoczynanie wyszukiwania: &lt;br /&gt;wykonawca=&lt;b&gt;{}&lt;/b&gt;&lt;br /&gt;album=Nie znaleziono nazwy albumu.</translation>
     </message>
     <message>
         <location filename="../masstag/__init__.py" line="47" />
         <source>Starting search for: &lt;br /&gt;album=&lt;b&gt;{}&lt;/b&gt;&lt;br /&gt;artist=No artist found.</source>
-        <translation>Rozpoczęcie wyszukiwania: &lt;br /&gt;album=&lt;b&gt;{}&lt;/b&gt;&lt;br /&gt;wykonawca=Nie znaleziono wykonawcy.</translation>
+        <translation>Rozpoczynanie wyszukiwania: &lt;br /&gt;album=&lt;b&gt;{}&lt;/b&gt;&lt;br /&gt;wykonawca=Nie znaleziono wykonawcy.</translation>
     </message>
     <message>
         <location filename="../masstag/__init__.py" line="50" />
         <source>No artist or album info found in files. Starting search.</source>
-        <translation>Nie znaleziono żadnych informacji o wykonawcy ani albumie w plikach. Rozpoczynanie wyszukiwania.</translation>
+        <translation>Nie znaleziono w plikach żadnych informacji o wykonawcy ani albumie. Rozpoczynanie wyszukiwania.</translation>
     </message>
     <message>
         <location filename="../masstag/__init__.py" line="53" />
@@ -2249,7 +2249,7 @@ Polski: &lt;b&gt;Tomasz "Ludvick" Niedzielski&lt;/b&gt;
     <message>
         <location filename="../masstag/dialogs.py" line="496" />
         <source>&amp;Write Previews</source>
-        <translation>&amp;Zapisz podglądy</translation>
+        <translation>&amp;Zapisz zmiany z podglądu</translation>
     </message>
     <message>
         <location filename="../masstag/dialogs.py" line="497" />
@@ -2330,7 +2330,7 @@ Polski: &lt;b&gt;Tomasz "Ludvick" Niedzielski&lt;/b&gt;
     <message>
         <location filename="../mainwin/previews.py" line="82" />
         <source>&amp;Write Previews</source>
-        <translation>&amp;Zapisz podglądy</translation>
+        <translation>&amp;Zapisz zmiany z podglądu</translation>
     </message>
     <message>
         <location filename="../mainwin/previews.py" line="87" />
@@ -2364,7 +2364,7 @@ Polski: &lt;b&gt;Tomasz "Ludvick" Niedzielski&lt;/b&gt;
     <message>
         <location filename="../plugins/extended_tags/__init__.py" line="43" />
         <source>Save Extended</source>
-        <translation>Zapisz rozszerzone tagi</translation>
+        <translation>Zapisz tagi rozszerzone</translation>
     </message>
     <message>
         <location filename="../plugins/id3_tools/__init__.py" line="88" />
@@ -2434,7 +2434,7 @@ Polski: &lt;b&gt;Tomasz "Ludvick" Niedzielski&lt;/b&gt;
     <message>
         <location filename="../translations.py" line="12" />
         <source>Format the selected field(s) using the pattern.</source>
-        <translation>Formatuj wybrane pola za pomocą wzorca.</translation>
+        <translation>Formatuje wybrane pola według wzorca.</translation>
     </message>
     <message>
         <location filename="../translations.py" line="13" />
@@ -2444,7 +2444,7 @@ Polski: &lt;b&gt;Tomasz "Ludvick" Niedzielski&lt;/b&gt;
     <message>
         <location filename="../translations.py" line="14" />
         <source>Reloads directories of selected files.</source>
-        <translation>Przeładowuje katalogi wybranych plików.</translation>
+        <translation>Ponownie wczytuje katalogi wybranych plików.</translation>
     </message>
     <message>
         <location filename="../translations.py" line="15" />
@@ -2536,12 +2536,12 @@ Polski: &lt;b&gt;Tomasz "Ludvick" Niedzielski&lt;/b&gt;
     <message>
         <location filename="../translations.py" line="32" />
         <source>Open Folder in File &amp;Manager</source>
-        <translation type="unfinished" />
+        <translation>Otwórz k&amp;atalog w menedżerze plików</translation>
     </message>
     <message>
         <location filename="../translations.py" line="33" />
         <source>Opens the selected file's folder in the desktop's file manager.</source>
-        <translation type="unfinished" />
+        <translation>Otwiera katalog zaznaczonego pliku w menedżerze plików.</translation>
     </message>
     <message>
         <location filename="../translations.py" line="34" />
@@ -2561,7 +2561,7 @@ Polski: &lt;b&gt;Tomasz "Ludvick" Niedzielski&lt;/b&gt;
     <message>
         <location filename="../translations.py" line="37" />
         <source>Update the selected files from their filename using the pattern.</source>
-        <translation>Aktualizuj wybrane pliki na podstawie nazw plików za pomocą wzorca.</translation>
+        <translation>Aktualizuje wybrane pliki na podstawie ich nazw, według wzorca.</translation>
     </message>
     <message>
         <location filename="../translations.py" line="38" />
@@ -2571,7 +2571,7 @@ Polski: &lt;b&gt;Tomasz "Ludvick" Niedzielski&lt;/b&gt;
     <message>
         <location filename="../translations.py" line="39" />
         <source>Import an m3u playlist into puddletag.</source>
-        <translation>Importuj playlistę m3u do puddletag.</translation>
+        <translation>Importuje playlistę m3u do puddletag.</translation>
     </message>
     <message>
         <location filename="../translations.py" line="40" />
@@ -2581,7 +2581,7 @@ Polski: &lt;b&gt;Tomasz "Ludvick" Niedzielski&lt;/b&gt;
     <message>
         <location filename="../translations.py" line="41" />
         <source>Append a directory to current file-view.</source>
-        <translation>Dołącz katalog do aktualnego widoku plików.</translation>
+        <translation>Dołącza katalog do bieżącego widoku plików.</translation>
     </message>
     <message>
         <location filename="../translations.py" line="42" />
@@ -2601,7 +2601,7 @@ Polski: &lt;b&gt;Tomasz "Ludvick" Niedzielski&lt;/b&gt;
     <message>
         <location filename="../translations.py" line="45" />
         <source>Plays the selected files in the predefined music player.</source>
-        <translation>Odtwarza wybrane pliki w domyślnym odtwarzaczu muzyki.</translation>
+        <translation>Odtwarza wybrane pliki w odtwarzaczu ustawionym w preferencjach.</translation>
     </message>
     <message>
         <location filename="../translations.py" line="46" />
@@ -2616,7 +2616,7 @@ Polski: &lt;b&gt;Tomasz "Ludvick" Niedzielski&lt;/b&gt;
     <message>
         <location filename="../translations.py" line="48" />
         <source>Refresh current file-view.</source>
-        <translation>Odśwież aktualny widok plików.</translation>
+        <translation>Odświeża bieżący widok plików.</translation>
     </message>
     <message>
         <location filename="../translations.py" line="49" />
@@ -2631,7 +2631,7 @@ Polski: &lt;b&gt;Tomasz "Ludvick" Niedzielski&lt;/b&gt;
     <message>
         <location filename="../translations.py" line="51" />
         <source>E&amp;xtended Tags</source>
-        <translation>&amp;Rozszerzone tagi</translation>
+        <translation>Tagi &amp;rozszerzone</translation>
     </message>
     <message>
         <location filename="../translations.py" line="52" />
@@ -2646,7 +2646,7 @@ Polski: &lt;b&gt;Tomasz "Ludvick" Niedzielski&lt;/b&gt;
     <message>
         <location filename="../translations.py" line="54" />
         <source>Select all files belonging to the directories of those selected. Otherwise (if only a single directory is selected) selects all the files in the previous directory.</source>
-        <translation>Zaznacz wszystkie pliki znajdujące się w wybranych katalogach. W przeciwnym razie (jeśli wybrano jeden katalog) zaznacz wszystkie pliki w poprzednim katalogu.</translation>
+        <translation>Zaznacza wszystkie pliki z katalogów zaznaczonych plików. Jeśli zaznaczony jest tylko jeden katalog, zaznacza wszystkie pliki w poprzednim katalogu.</translation>
     </message>
     <message>
         <location filename="../translations.py" line="55" />
@@ -2711,7 +2711,7 @@ Polski: &lt;b&gt;Tomasz "Ludvick" Niedzielski&lt;/b&gt;
     <message>
         <location filename="../translations.py" line="67" />
         <source>Rename the selected files using the pattern.</source>
-        <translation>Zmień nazwy wybranych plików za pomocą wzorca.</translation>
+        <translation>Zmienia nazwy wybranych plików według wzorca.</translation>
     </message>
     <message>
         <location filename="../translations.py" line="68" />
@@ -3187,17 +3187,17 @@ Czy chcesz kontynuować?</translation>
     <message>
         <location filename="../tagsources/discogs.py" line="356" />
         <source>Checking tracks for Discogs Album ID.</source>
-        <translation>Szukanie Discogs Album ID w utworach.</translation>
+        <translation>Szukanie identyfikatora albumu Discogs w utworach.</translation>
     </message>
     <message>
         <location filename="../tagsources/discogs.py" line="361" />
         <source>No Discogs ID found in tracks.</source>
-        <translation>Nie znaleziono Discogs ID w utworach.</translation>
+        <translation>Nie znaleziono identyfikatora Discogs w utworach.</translation>
     </message>
     <message>
         <location filename="../tagsources/discogs.py" line="363" />
         <source>Found Discogs ID: %s</source>
-        <translation>Znaleziono Discogs ID: %s</translation>
+        <translation>Znaleziono identyfikator Discogs: %s</translation>
     </message>
     <message>
         <location filename="../tagsources/mp3tag/__init__.py" line="398" />
@@ -3258,47 +3258,47 @@ Czy chcesz kontynuować?</translation>
     <message>
         <location filename="../translations.py" line="199" />
         <source>puddletag %s (%s)</source>
-        <translation type="unfinished" />
+        <translation>puddletag %s (%s)</translation>
     </message>
     <message>
         <location filename="../translations.py" line="200" />
         <source>puddletag %s</source>
-        <translation type="unfinished" />
+        <translation>puddletag %s</translation>
     </message>
     <message>
         <location filename="../translations.py" line="201" />
         <source>This session's log is %s</source>
-        <translation type="unfinished" />
+        <translation>Log tej sesji: %s</translation>
     </message>
     <message>
         <location filename="../translations.py" line="202" />
         <source>Language: %s</source>
-        <translation type="unfinished" />
+        <translation>Język: %s</translation>
     </message>
     <message>
         <location filename="../translations.py" line="203" />
         <source>Can't use the translation file %s; puddletag uses the language set in Preferences</source>
-        <translation type="unfinished" />
+        <translation>Nie można użyć pliku tłumaczenia %s; puddletag używa języka ustawionego w Preferencjach</translation>
     </message>
     <message>
         <location filename="../translations.py" line="204" />
         <source>Language: English (no puddletag translation for %s)</source>
-        <translation type="unfinished" />
+        <translation>Język: angielski (brak tłumaczenia puddletag dla %s)</translation>
     </message>
     <message>
         <location filename="../translations.py" line="205" />
         <source>Language: English, as set in Preferences</source>
-        <translation type="unfinished" />
+        <translation>Język: angielski, zgodnie z ustawieniem w Preferencjach</translation>
     </message>
     <message>
         <location filename="../translations.py" line="206" />
         <source>Directory or file %s does not exist.</source>
-        <translation type="unfinished" />
+        <translation>Katalog lub plik %s nie istnieje.</translation>
     </message>
     <message>
         <location filename="../translations.py" line="207" />
         <source>The font size %s can't be used; puddletag keeps its usual font</source>
-        <translation type="unfinished" />
+        <translation>Nie można użyć rozmiaru czcionki %s; puddletag używa zwykłej czcionki</translation>
     </message>
     <message>
         <location filename="../util.py" line="31" />
@@ -3419,7 +3419,7 @@ Czy chcesz kontynuować?</translation>
     <message>
         <location filename="../tagsources/mp3tag/__init__.py" line="336" />
         <source>Retrieve Covers</source>
-        <translation type="unfinished" />
+        <translation>Pobierz okładki</translation>
     </message>
     <message>
         <location filename="../tagsources/mp3tag/__init__.py" line="350" />
@@ -3528,7 +3528,7 @@ Czy chcesz kontynuować?</translation>
     <message>
         <location filename="../tagsources/musicbrainz.py" line="519" />
         <source>Album or Artist required.</source>
-        <translation type="unfinished" />
+        <translation>Podaj album lub wykonawcę.</translation>
     </message>
 </context><context>
     <name>MusicLib</name>
@@ -3552,17 +3552,17 @@ Czy chcesz kontynuować?</translation>
     <message>
         <location filename="../musiclib.py" line="137" />
         <source>Anonymous Library</source>
-        <translation>Anonimowa biblioteka</translation>
+        <translation>Biblioteka bez nazwy</translation>
     </message>
     <message>
         <location filename="../musiclib.py" line="142" />
         <source>Description was left out.</source>
-        <translation>Opis został pominięty.</translation>
+        <translation>Brak opisu.</translation>
     </message>
     <message>
         <location filename="../musiclib.py" line="147" />
         <source>Anonymous author.</source>
-        <translation>Anonimowy autor.</translation>
+        <translation>Autor nieznany.</translation>
     </message>
     <message>
         <location filename="../musiclib.py" line="202" />
@@ -3676,7 +3676,7 @@ Czy chcesz kontynuować?</translation>
         <location filename="../puddletag.py" line="570" />
         <location filename="../mainwin/dirview.py" line="157" />
         <source>Some files have uncommitted previews. Changes will be lost once you load a directory. &lt;br /&gt;Do you still want to load a new directory?&lt;br /&gt;</source>
-        <translation>Niektóre pliki mają niezatwierdzone podglądy. Zmiany zostaną utracone po załadowaniu katalogu. &lt;br /&gt;Czy nadal chcesz załadować nowy katalog?&lt;br /&gt;</translation>
+        <translation>Niektóre pliki mają niezapisane zmiany w podglądzie. Zostaną one utracone po załadowaniu katalogu. &lt;br /&gt;Czy nadal chcesz załadować nowy katalog?&lt;br /&gt;</translation>
     </message>
     <message>
         <location filename="../mainwin/tagsources.py" line="698" />
@@ -3686,18 +3686,18 @@ Czy chcesz kontynuować?</translation>
     <message>
         <location filename="../puddletag.py" line="468" />
         <source>Some files have uncommitted previews. These changes will be lost once you exit puddletag. &lt;br /&gt;Do you want to exit without writing those changes?&lt;br /&gt;</source>
-        <translation>Niektóre pliki mają niezatwierdzone podglądy. Te zmiany zostaną utracone po wyjściu z puddletag. &lt;br /&gt;Czy chcesz wyjść bez zapisywania tych zmian?&lt;br /&gt;</translation>
+        <translation>Niektóre pliki mają niezapisane zmiany w podglądzie. Zostaną one utracone po wyjściu z puddletag. &lt;br /&gt;Czy chcesz wyjść bez zapisywania tych zmian?&lt;br /&gt;</translation>
     </message>
     <message>
         <location filename="../puddletag.py" line="518" />
         <location filename="../puddletag.py" line="504" />
         <source>Preview Mode: Off</source>
-        <translation>Tryb podglądu: Wyłączony</translation>
+        <translation>Tryb podglądu: wyłączony</translation>
     </message>
     <message>
         <location filename="../puddletag.py" line="516" />
         <source>&lt;b&gt;Preview Mode: On&lt;/b&gt;</source>
-        <translation>&lt;b&gt;Tryb podglądu: Włączony&lt;/b&gt;</translation>
+        <translation>&lt;b&gt;Tryb podglądu: włączony&lt;/b&gt;</translation>
     </message>
     <message>
         <location filename="../tagmodel.py" line="115" />
@@ -3707,13 +3707,13 @@ Czy chcesz kontynuować?</translation>
     <message>
         <location filename="../tagmodel.py" line="1541" />
         <source>Some files have uncommitted previews. Changes will be lost once you unload them. &lt;br /&gt;Do you still want to unload everything?&lt;br /&gt;</source>
-        <translation>Niektóre pliki mają niezatwierdzone podglądy. Zmiany zostaną utracone po ich zamknięciu. &lt;br /&gt;Czy nadal chcesz zamknąć wszystko?&lt;br /&gt;</translation>
+        <translation>Niektóre pliki mają niezapisane zmiany w podglądzie. Zostaną one utracone po zamknięciu plików. &lt;br /&gt;Czy nadal chcesz zamknąć wszystko?&lt;br /&gt;</translation>
     </message>
     <message>
         <location filename="../tagmodel.py" line="2209" />
         <location filename="../tagmodel.py" line="2182" />
         <source>There are unsaved changes pending. Do you want to discard and reload?</source>
-        <translation>Istnieją oczekujące niezapisane zmiany. Czy chcesz je odrzucić i przeładować?</translation>
+        <translation>Masz niezapisane zmiany. Czy chcesz je odrzucić i wczytać ponownie?</translation>
     </message>
 </context><context>
     <name>Profile Config</name>
@@ -3743,7 +3743,7 @@ Czy chcesz kontynuować?</translation>
     <message>
         <location filename="../mainwin/tagsources.py" line="381" />
         <source>&lt;p&gt;The fields listed here will be used in determining whether a track matches the retrieved track. Each field will be compared using a fuzzy matching algorithm. If the resulting average match percentage is greater than the "Minimum Percentage" it'll be considered to match.&lt;/p&gt;</source>
-        <translation>&lt;p&gt;Wymienione tutaj pola zostaną użyte do określenia, czy utwór pasuje do pobranego. Każde pole zostanie porównane za pomocą algorytmu dopasowania rozmytego. Jeśli uzyskany średni procent dopasowania będzie większy niż "Minimalny procent", utwór zostanie uznany za pasujący.&lt;/p&gt;</translation>
+        <translation>&lt;p&gt;Wymienione tutaj pola zostaną użyte do określenia, czy utwór pasuje do pobranego. Każde pole zostanie porównane za pomocą algorytmu dopasowania rozmytego. Jeśli uzyskany średni procent dopasowania będzie większy niż „Minimalny procent”, utwór zostanie uznany za pasujący.&lt;/p&gt;</translation>
     </message>
     <message>
         <location filename="../mainwin/tagsources.py" line="390" />
@@ -3753,7 +3753,7 @@ Czy chcesz kontynuować?</translation>
     <message>
         <location filename="../mainwin/tagsources.py" line="427" />
         <source>Minimum &amp;percentage required for album matches.</source>
-        <translation>Minimalny &amp;procent zgodności dopasowania albumu.</translation>
+        <translation>Minimalny &amp;procent zgodności albumu.</translation>
     </message>
     <message>
         <location filename="../mainwin/tagsources.py" line="430" />
@@ -3764,7 +3764,7 @@ Czy chcesz kontynuować?</translation>
         <location filename="../masstag/dialogs.py" line="262" />
         <location filename="../mainwin/tagsources.py" line="432" />
         <source>Minimum percentage required for track match.</source>
-        <translation>Minimalny procent zgodności dopasowania utworu.</translation>
+        <translation>Minimalny procent zgodności utworu.</translation>
     </message>
     <message>
         <location filename="../masstag/dialogs.py" line="183" />
@@ -3789,7 +3789,7 @@ Czy chcesz kontynuować?</translation>
     <message>
         <location filename="../masstag/dialogs.py" line="217" />
         <source>&lt;p&gt;The fields listed here are compared between each file and each retrieved track by fuzzy matching; a track lacking one of them is skipped. The field with the lowest match percentage decides, and the track matches when that is at least the "Minimum percentage required for track match". An empty box means artist and title; track is ignored beside other fields.&lt;/p&gt;</source>
-        <translation>&lt;p&gt;Wymienione tutaj pola są porównywane między każdym plikiem a każdym pobranym utworem za pomocą dopasowania rozmytego; utwór, w którym brakuje któregoś z nich, jest pomijany. Decyduje pole o najniższym procencie dopasowania, a utwór jest uznawany za pasujący, gdy wynosi on co najmniej „Minimalny procent zgodności dopasowania utworu”. Puste pole oznacza artist i title; pole track jest pomijane, jeśli podano też inne pola.&lt;/p&gt;</translation>
+        <translation>&lt;p&gt;Wymienione tutaj pola są porównywane między każdym plikiem a każdym pobranym utworem za pomocą dopasowania rozmytego; utwór, w którym brakuje któregoś z nich, jest pomijany. Decyduje pole o najniższym procencie dopasowania, a utwór jest uznawany za pasujący, gdy wynosi on co najmniej „Minimalny procent zgodności utworu”. Puste pole oznacza artist i title; pole track jest pomijane, jeśli podano też inne pola.&lt;/p&gt;</translation>
     </message>
     <message>
         <location filename="../masstag/dialogs.py" line="232" />
@@ -3819,7 +3819,7 @@ Czy chcesz kontynuować?</translation>
     <message>
         <location filename="../masstag/dialogs.py" line="256" />
         <source>Minimum percentage required for album matches.</source>
-        <translation>Minimalny procent zgodności dopasowania albumu.</translation>
+        <translation>Minimalny procent zgodności albumu.</translation>
     </message>
     <message>
         <location filename="../masstag/dialogs.py" line="259" />
@@ -3864,7 +3864,7 @@ Czy chcesz kontynuować?</translation>
     <message>
         <location filename="../masstag/dialogs.py" line="436" />
         <source>&lt;p&gt;&lt;b&gt;Continue&lt;/b&gt;: The lookup for the current album will continue by checking the other tag sources if no matching results were found for this tag source.&lt;/p&gt;&lt;p&gt;&lt;b&gt;Stop:&lt;/b&gt; The lookup for the current album will stop and any previously retrieved results will be used.&lt;/p&gt;</source>
-        <translation>&lt;p&gt;&lt;b&gt;Kontynuuj:&lt;/b&gt; Wyszukiwanie dla bieżącego albumu będzie kontynuowane poprzez sprawdzanie innych źródeł tagów, jeśli to źródło nie znalazło pasujących wyników.&lt;/p&gt;&lt;p&gt;&lt;b&gt;Przerwij:&lt;/b&gt; Wyszukiwanie dla bieżącego albumu zostanie zatrzymane, a użyte zostaną tylko wcześniej pobrane wyniki.&lt;/p&gt;</translation>
+        <translation>&lt;p&gt;&lt;b&gt;Kontynuuj:&lt;/b&gt; Wyszukiwanie dla bieżącego albumu będzie kontynuowane w kolejnych źródłach tagów, jeśli to źródło nie znalazło pasujących wyników.&lt;/p&gt;&lt;p&gt;&lt;b&gt;Zatrzymaj:&lt;/b&gt; Wyszukiwanie dla bieżącego albumu zostanie zatrzymane, a użyte zostaną tylko wcześniej pobrane wyniki.&lt;/p&gt;</translation>
     </message>
 </context><context>
     <name>Progress Dialog</name>
@@ -3883,127 +3883,127 @@ Czy chcesz kontynuować?</translation>
     <message>
         <location filename="../tagmodel.py" line="301" />
         <source>APEv2 Info</source>
-        <translation type="unfinished" />
+        <translation>Informacje APEv2</translation>
     </message>
     <message>
         <location filename="../tagmodel.py" line="302" />
         <source>ASF Info</source>
-        <translation type="unfinished" />
+        <translation>Informacje ASF</translation>
     </message>
     <message>
         <location filename="../tagmodel.py" line="303" />
         <source>Bitrate</source>
-        <translation type="unfinished">Bitrate</translation>
+        <translation>Bitrate</translation>
     </message>
     <message>
         <location filename="../tagmodel.py" line="304" />
         <source>Bits per sample</source>
-        <translation type="unfinished" />
+        <translation>Bitów na próbkę</translation>
     </message>
     <message>
         <location filename="../tagmodel.py" line="305" />
         <source>Channels</source>
-        <translation type="unfinished" />
+        <translation>Kanały</translation>
     </message>
     <message>
         <location filename="../tagmodel.py" line="306" />
         <source>File</source>
-        <translation type="unfinished" />
+        <translation>Plik</translation>
     </message>
     <message>
         <location filename="../tagmodel.py" line="307" />
         <source>Filename</source>
-        <translation type="unfinished">Nazwa pliku</translation>
+        <translation>Nazwa pliku</translation>
     </message>
     <message>
         <location filename="../tagmodel.py" line="308" />
         <source>FLAC Info</source>
-        <translation type="unfinished" />
+        <translation>Informacje FLAC</translation>
     </message>
     <message>
         <location filename="../tagmodel.py" line="309" />
         <source>Frequency</source>
-        <translation type="unfinished" />
+        <translation>Częstotliwość próbkowania</translation>
     </message>
     <message>
         <location filename="../tagmodel.py" line="310" />
         <source>ID3 Version</source>
-        <translation type="unfinished" />
+        <translation>Wersja ID3</translation>
     </message>
     <message>
         <location filename="../tagmodel.py" line="311" />
         <source>Length</source>
-        <translation type="unfinished">Długość</translation>
+        <translation>Długość</translation>
     </message>
     <message>
         <location filename="../tagmodel.py" line="312" />
         <source>Mode</source>
-        <translation type="unfinished" />
+        <translation>Tryb</translation>
     </message>
     <message>
         <location filename="../tagmodel.py" line="313" />
         <source>Modified</source>
-        <translation type="unfinished" />
+        <translation>Data modyfikacji</translation>
     </message>
     <message>
         <location filename="../tagmodel.py" line="314" />
         <source>Monkey's Audio</source>
-        <translation type="unfinished" />
+        <translation>Monkey's Audio</translation>
     </message>
     <message>
         <location filename="../tagmodel.py" line="315" />
         <source>MP4 Info</source>
-        <translation type="unfinished" />
+        <translation>Informacje MP4</translation>
     </message>
     <message>
         <location filename="../tagmodel.py" line="316" />
         <source>Musepack Info</source>
-        <translation type="unfinished" />
+        <translation>Informacje Musepack</translation>
     </message>
     <message>
         <location filename="../tagmodel.py" line="317" />
         <source>Ogg Info</source>
-        <translation type="unfinished" />
+        <translation>Informacje Ogg</translation>
     </message>
     <message>
         <location filename="../tagmodel.py" line="318" />
         <source>Opus Info</source>
-        <translation type="unfinished" />
+        <translation>Informacje Opus</translation>
     </message>
     <message>
         <location filename="../tagmodel.py" line="319" />
         <source>Path</source>
-        <translation type="unfinished" />
+        <translation>Ścieżka</translation>
     </message>
     <message>
         <location filename="../tagmodel.py" line="320" />
         <source>Size</source>
-        <translation type="unfinished" />
+        <translation>Rozmiar</translation>
     </message>
     <message>
         <location filename="../tagmodel.py" line="321" />
         <source>Stream Version</source>
-        <translation type="unfinished" />
+        <translation>Wersja strumienia</translation>
     </message>
     <message>
         <location filename="../tagmodel.py" line="322" />
         <source>Type</source>
-        <translation type="unfinished" />
+        <translation>Typ</translation>
     </message>
     <message>
         <location filename="../tagmodel.py" line="323" />
         <source>Version</source>
-        <translation type="unfinished">Wersja</translation>
+        <translation>Wersja</translation>
     </message>
     <message>
         <location filename="../tagmodel.py" line="324" />
         <source>WavPack Info</source>
-        <translation type="unfinished" />
+        <translation>Informacje WavPack</translation>
     </message>
     <message>
         <location filename="../tagmodel.py" line="352" />
         <source>File Properties</source>
-        <translation type="unfinished">Właściwości pliku</translation>
+        <translation>Właściwości pliku</translation>
     </message>
 </context><context>
     <name>QPlatformTheme</name>
@@ -4057,27 +4057,27 @@ Czy chcesz kontynuować?</translation>
         <location filename="../libraries/rhythmbox.py" line="241" />
         <location filename="../libraries/rhythmbox.py" line="235" />
         <source>{} does not exist.</source>
-        <translation type="unfinished" />
+        <translation>{} nie istnieje.</translation>
     </message>
     <message>
         <location filename="../libraries/rhythmbox.py" line="237" />
         <source>{} is not a valid Rhythmbox XML database.</source>
-        <translation type="unfinished" />
+        <translation>{} nie jest prawidłową bazą danych XML Rhythmbox.</translation>
     </message>
     <message>
         <location filename="../libraries/rhythmbox.py" line="487" />
         <source>&amp;Database Path</source>
-        <translation type="unfinished" />
+        <translation>Ścieżka &amp;bazy danych</translation>
     </message>
     <message>
         <location filename="../libraries/rhythmbox.py" line="492" />
         <source>&amp;Browse...</source>
-        <translation type="unfinished" />
+        <translation>&amp;Przeglądaj...</translation>
     </message>
     <message>
         <location filename="../libraries/rhythmbox.py" line="504" />
         <source>Select RhythmBox database file.</source>
-        <translation type="unfinished" />
+        <translation>Wybierz plik bazy danych Rhythmbox.</translation>
     </message>
     <message>
         <location filename="../libraries/rhythmbox.py" line="518" />
@@ -4173,7 +4173,7 @@ Czy chcesz kontynuować?</translation>
     <message>
         <location filename="../shortcutsettings.py" line="115" />
         <source>&lt;b&gt;Double click a cell in the Shortcut Column to &lt;br /&gt;modify the key sequence.&lt;/b&gt;</source>
-        <translation>&lt;b&gt;Kliknij dwukrotnie komórkę w kolumnie Skrót, &lt;br /&gt;aby zmodyfikować sekwencję klawiszy.&lt;/b&gt;</translation>
+        <translation>&lt;b&gt;Kliknij dwukrotnie komórkę w kolumnie Skrót, &lt;br /&gt;aby zmienić sekwencję klawiszy.&lt;/b&gt;</translation>
     </message>
     <message>
         <location filename="../shortcutsettings.py" line="123" />
@@ -4257,7 +4257,7 @@ Czy chcesz kontynuować?</translation>
     <message>
         <location filename="../mainwin/funcs.py" line="197" />
         <source>&lt;b&gt;Error: Pattern does not match filename.&lt;/b&gt;</source>
-        <translation type="unfinished" />
+        <translation>&lt;b&gt;Błąd: wzorzec nie pasuje do nazwy pliku.&lt;/b&gt;</translation>
     </message>
     <message>
         <location filename="../mainwin/funcs.py" line="579" />
@@ -4272,7 +4272,7 @@ Czy chcesz kontynuować?</translation>
     <message>
         <location filename="../mainwin/funcs.py" line="589" />
         <source>&lt;b&gt;No change&lt;/b&gt;</source>
-        <translation type="unfinished" />
+        <translation>&lt;b&gt;Bez zmian&lt;/b&gt;</translation>
     </message>
 </context><context>
     <name>Stored Tags</name>
@@ -4288,7 +4288,7 @@ Czy chcesz kontynuować?</translation>
         <source>Preview: {}
 Real: {}</source>
         <translation>Podgląd: {}
-Rzeczywiste: {}</translation>
+Zapisane: {}</translation>
     </message>
     <message>
         <location filename="../tagmodel.py" line="1627" />
@@ -4310,37 +4310,37 @@ Rzeczywiste: {}</translation>
     <message>
         <location filename="../mainwin/tagpanel.py" line="34" />
         <source>&amp;Artist</source>
-        <translation type="unfinished" />
+        <translation>&amp;Wykonawca</translation>
     </message>
     <message>
         <location filename="../mainwin/tagpanel.py" line="34" />
         <source>&amp;Title</source>
-        <translation type="unfinished" />
+        <translation>&amp;Tytuł</translation>
     </message>
     <message>
         <location filename="../mainwin/tagpanel.py" line="35" />
         <source>Al&amp;bum</source>
-        <translation type="unfinished" />
+        <translation>Al&amp;bum</translation>
     </message>
     <message>
         <location filename="../mainwin/tagpanel.py" line="35" />
         <source>T&amp;rack</source>
-        <translation type="unfinished" />
+        <translation>&amp;Utwór</translation>
     </message>
     <message>
         <location filename="../mainwin/tagpanel.py" line="36" />
         <source>&amp;Year</source>
-        <translation type="unfinished" />
+        <translation>&amp;Rok</translation>
     </message>
     <message>
         <location filename="../mainwin/tagpanel.py" line="36" />
         <source>&amp;Genre</source>
-        <translation type="unfinished" />
+        <translation>&amp;Gatunek</translation>
     </message>
     <message>
         <location filename="../mainwin/tagpanel.py" line="37" />
         <source>&amp;Comment</source>
-        <translation type="unfinished" />
+        <translation>&amp;Komentarz</translation>
     </message>
 </context><context>
     <name>Tag Panel Settings</name>
@@ -4359,7 +4359,7 @@ Rzeczywiste: {}</translation>
     <message>
         <location filename="../puddlesettings.py" line="392" />
         <source>&amp;Restrict incoming files to (eg. "*.mp3; *.ogg; *.aac")</source>
-        <translation>&amp;Ogranicz pliki przychodzące do (np. „*.mp3; *.ogg; *.aac”)</translation>
+        <translation>Wczytuj &amp;tylko pliki pasujące do (np. „*.mp3; *.ogg; *.aac”)</translation>
     </message>
     <message>
         <location filename="../puddlesettings.py" line="396" />
@@ -4369,12 +4369,12 @@ Rzeczywiste: {}</translation>
     <message>
         <location filename="../puddlesettings.py" line="397" />
         <source>Update the ID3v1 tag's values only if an ID3v1 tag is present.</source>
-        <translation>Aktualizuj wartości tagu ID3v1 tylko, jeśli tag ID3v1 jest obecny.</translation>
+        <translation>Aktualizuj tag ID3v1 tylko wtedy, gdy już istnieje.</translation>
     </message>
     <message>
         <location filename="../puddlesettings.py" line="399" />
         <source>Create an ID3v1 tag if it's not present. Otherwise update it.</source>
-        <translation>Utwórz tag ID3v1, jeśli nie jest obecny. W przeciwnym razie zaktualizuj go.</translation>
+        <translation>Utwórz tag ID3v1, jeśli go nie ma; jeśli jest, zaktualizuj go.</translation>
     </message>
     <message>
         <location filename="../puddlesettings.py" line="404" />
@@ -4384,7 +4384,7 @@ Rzeczywiste: {}</translation>
     <message>
         <location filename="../puddlesettings.py" line="410" />
         <source>Default &amp;pattern to use when saving artwork.</source>
-        <translation>Domyślny &amp;wzorzec do użycia podczas zapisu okładki.</translation>
+        <translation>Domyślny &amp;wzorzec nazwy przy zapisywaniu okładki.</translation>
     </message>
     <message>
         <location filename="../puddlesettings.py" line="426" />
@@ -4432,7 +4432,7 @@ Rzeczywiste: {}</translation>
         <location filename="../mainwin/releasewidget.py" line="479" />
         <location filename="../mainwin/releasewidget.py" line="375" />
         <source>An unhandled error occurred: {}</source>
-        <translation>Wystąpił nieobsługiwany błąd: {}</translation>
+        <translation>Wystąpił nieoczekiwany błąd: {}</translation>
     </message>
     <message>
         <location filename="../mainwin/releasewidget.py" line="380" />
@@ -4504,7 +4504,7 @@ Rzeczywiste: {}</translation>
     <message>
         <location filename="../mainwin/tagsources.py" line="368" />
         <source>User-Agent to send when accessing web sites.</source>
-        <translation>User-Agent używany podczas uzyskiwania dostępu do stron internetowych.</translation>
+        <translation>User-Agent wysyłany do stron internetowych.</translation>
     </message>
     <message>
         <location filename="../mainwin/tagsources.py" line="642" />
@@ -4628,7 +4628,7 @@ Rzeczywiste: {}</translation>
     <message>
         <location filename="../helperwin.py" line="363" />
         <source>Select Text File...</source>
-        <translation type="unfinished" />
+        <translation>Wybierz plik tekstowy...</translation>
     </message>
     <message>
         <location filename="../helperwin.py" line="373" />
@@ -4668,7 +4668,7 @@ Rzeczywiste: {}</translation>
     <message>
         <location filename="../mainwin/releasewidget.py" line="731" />
         <source>More than one album matches. None will be retrieved.</source>
-        <translation>Więcej niż jeden album pasuje. Żaden nie zostanie pobrany.</translation>
+        <translation>Pasuje kilka albumów, więc żaden nie zostanie pobrany.</translation>
     </message>
     <message>
         <location filename="../mainwin/releasewidget.py" line="734" />
