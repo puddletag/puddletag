@@ -3234,6 +3234,51 @@ Você quer continuar?</translation>
       <translation type="unfinished" />
     </message>
     <message>
+      <location filename="../translations.py" line="235" />
+      <source>puddletag %s (%s)</source>
+      <translation type="unfinished" />
+    </message>
+    <message>
+      <location filename="../translations.py" line="236" />
+      <source>puddletag %s</source>
+      <translation type="unfinished" />
+    </message>
+    <message>
+      <location filename="../translations.py" line="237" />
+      <source>This session's log is %s</source>
+      <translation type="unfinished" />
+    </message>
+    <message>
+      <location filename="../translations.py" line="238" />
+      <source>Language: %s</source>
+      <translation type="unfinished" />
+    </message>
+    <message>
+      <location filename="../translations.py" line="239" />
+      <source>Can't use the translation file %s; puddletag uses the language set in Preferences</source>
+      <translation type="unfinished" />
+    </message>
+    <message>
+      <location filename="../translations.py" line="240" />
+      <source>Language: English (no puddletag translation for %s)</source>
+      <translation type="unfinished" />
+    </message>
+    <message>
+      <location filename="../translations.py" line="241" />
+      <source>Language: English, as set in Preferences</source>
+      <translation type="unfinished" />
+    </message>
+    <message>
+      <location filename="../translations.py" line="242" />
+      <source>Directory or file %s does not exist.</source>
+      <translation type="unfinished" />
+    </message>
+    <message>
+      <location filename="../translations.py" line="243" />
+      <source>The font size %s can't be used; puddletag keeps its usual font</source>
+      <translation type="unfinished" />
+    </message>
+    <message>
       <location filename="../util.py" line="31" />
       <source>Couldn't rename the folder %s to %s: %s</source>
       <translation type="unfinished" />

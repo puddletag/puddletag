@@ -230,3 +230,14 @@ def dont_execute():
     translate("Dialogs", "Mass Tagging")
     translate("Dialogs", "Functions")
     translate("Dialogs", "Actions")
+
+    # Messages
+    translate("Messages", "puddletag %s (%s)")
+    translate("Messages", "puddletag %s")
+    translate("Messages", "This session's log is %s")
+    translate("Messages", "Language: %s")
+    translate("Messages", "Can't use the translation file %s; puddletag uses the language set in Preferences")
+    translate("Messages", "Language: English (no puddletag translation for %s)")
+    translate("Messages", "Language: English, as set in Preferences")
+    translate("Messages", "Directory or file %s does not exist.")
+    translate("Messages", "The font size %s can't be used; puddletag keeps its usual font")

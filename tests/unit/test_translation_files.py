@@ -166,7 +166,6 @@ def test_corrected_messages_keep_their_translations(context, source, languages):
 LAUNCHER = Path(update_translation.__file__).with_name('puddletag')
 
 
-@pytest.mark.xfail(strict=True, reason="the launcher's messages never reach the .ts files")
 @pytest.mark.parametrize('ts', every_file())
 def test_launchers_messages_are_in_every_ts_file(ts):
     # menus.txt, Help, Messages: "Lists what puddletag told you since it
