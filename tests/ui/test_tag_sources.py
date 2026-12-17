@@ -813,6 +813,73 @@ def test_preferences_ok_keeps_the_header_sort(mainwin, make_audio, tmp_path, qtb
     assert albums(window) == ['Moe - A', 'Zed - B', 'Abe - C']
 
 
+MISTAKE = '$upper(%artist%'
+MISTAKE_SHOWN = 'SYNTAX ERROR in $upper: No closing bracket found.'
+
+# The field of Preferences' Tag Sources page, then the album rows and Alpha's
+# track rows once the mistake is in it.
+MISTAKES = {
+    'albums': ('_albumdisp', [MISTAKE_SHOWN] * 2, ['1 - One', '2 - Two', '3 - Three']),
+    'tracks': ('_text', ['Band - Alpha [3]', 'Band - Zeta'], [MISTAKE_SHOWN] * 3),
+}
+
+
+def set_display_format(user, field, pattern):
+    """Types the pattern into a field of Preferences' Tag Sources page."""
+    dialog = user.open_preferences('Tag Sources')
+    line = getattr(dialog.stack.currentWidget(), field)
+    user.click(line)
+    line.selectAll()
+    user.type(pattern)
+    user.close_preferences(dialog)
+
+
+def first_albums_tracks(window):
+    model = window.listbox.model()
+    album = model.index(0, 0, QModelIndex())
+    return [model.index(row, 0, album).data() for row in range(model.rowCount(album))]
+
+
+@pytest.mark.parametrize('field, album_rows, track_rows', MISTAKES.values(), ids=MISTAKES.keys())
+def test_script_error_in_a_display_format(mainwin, make_audio, tmp_path, qtbot, user, listed, field, album_rows,
+                                          track_rows):
+    # "Enter a pattern to be used to display the metadata for individual
+    # tracks in the Tag Sources dialog's album list." and "As above but for
+    # the album." (preferences.txt) The docs are silent on a mistake in the
+    # pattern; the pattern and albums are synthetic. Each row shows the
+    # message, and picking an album still previews its tracks.
+    window, paths = load(mainwin, make_audio, tmp_path, qtbot, user)
+    set_display_format(user, field, MISTAKE)
+    user.click_cell(user.cell(0, 'title'))
+    user.press(Key.Key_A, Ctrl)
+    search(user, qtbot, window)
+    # click_album finds an album by its text, which may be the message.
+    tree = window.listbox
+    user.click(tree.viewport(), tree.visualRect(tree.model().index(0, 0, QModelIndex())).center())
+    qtbot.waitUntil(lambda: previews(mainwin) == ALPHA_PREVIEWS)
+    qtbot.waitUntil(tree.isEnabled)
+
+    assert albums(window) == album_rows
+    assert first_albums_tracks(window) == track_rows
+    assert [entry for entry in listed() if entry[0] != 'INFO'] == []
+
+
+@pytest.mark.parametrize('field, album_rows, track_rows', MISTAKES.values(), ids=MISTAKES.keys())
+def test_script_error_in_a_display_format_with_albums_listed(mainwin, make_audio, tmp_path, qtbot, user, field,
+                                                             album_rows, track_rows):
+    # "Enter a pattern to be used to display the metadata for individual
+    # tracks in the Tag Sources dialog's album list." and "As above but for
+    # the album." (preferences.txt) The docs are silent on a mistake in the
+    # pattern; the pattern and albums are synthetic. Set while albums are
+    # listed, Preferences closes and the rows show the message.
+    window, paths, source = picked_alpha(mainwin, make_audio, tmp_path, qtbot, user)
+    # Waits for Preferences to close.
+    set_display_format(user, field, MISTAKE)
+
+    assert albums(window) == album_rows
+    assert first_albums_tracks(window) == track_rows
+
+
 # Automatic retrieval, the default source and the album tooltip.
 
 def test_automatic_retrieval_previews_the_best_album(mainwin, make_audio, tmp_path, qtbot, user):

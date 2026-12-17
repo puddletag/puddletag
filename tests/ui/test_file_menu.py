@@ -644,6 +644,21 @@ def test_save_playlist_suggests_the_filename_pattern(mainwin, qtbot, user, dialo
     assert not (music / 'Artist 1.m3u').exists()
 
 
+def test_save_playlist_with_a_script_error_in_the_filename_pattern(user, qtbot, dialogs, listed, loaded, tmp_path):
+    # "Filename pattern: The default filename pattern to use when saving
+    # playlists." The docs are silent on a mistake in the pattern; the
+    # pattern is synthetic. The dialog still suggests puddletag.m3u and
+    # puddletag warns once it closes.
+    table, (p1, p2) = loaded
+    window = user.open_preferences('Playlist')
+    set_text(user, labelled(window, '&Filename pattern.'), '$upper(%artist%')
+    user.close_preferences(window)
+    assert save_playlist(user, dialogs, tmp_path / 'out.m3u') == [
+        '#EXTM3U', '#EXTINF: 1, Artist 1 - Title 1', str(p1)]
+    assert dialogs.calls[-1][1][2] == str(p1.parent / 'puddletag.m3u')
+    assert listed() == [('WARNING', 'SYNTAX ERROR in $upper: No closing bracket found.')]
+
+
 def test_save_playlist_without_extended_info(mainwin, qtbot, user, dialogs, unicode_music, tmp_path):
     # "Write extended info: When enabled, the pattern below it is used to
     # write extended info for M3U playlists."
@@ -666,6 +681,23 @@ def test_save_playlist_extended_info_pattern(mainwin, qtbot, user, dialogs, unic
     select_rows(user, 0, 1)
     assert save_playlist(user, dialogs, tmp_path / 'lists' / 'out.m3u') == [
         '#EXTM3U', '#EXTINF: 1, Tïtle 1', str(p1), '#EXTINF: 1, Title 2', str(p2)]
+
+
+def test_save_playlist_with_a_script_error_in_the_extended_info(user, qtbot, dialogs, listed, loaded, tmp_path):
+    # "Write extended info: When enabled, the pattern below it is used to
+    # write extended info for M3U playlists." The docs are silent on a
+    # mistake in the pattern; the pattern is synthetic. The playlist that was
+    # there stays as it was and puddletag says it couldn't write it.
+    window = user.open_preferences('Playlist')
+    set_text(user, window.stack.currentWidget().extpattern, '$upper(%artist%')
+    user.close_preferences(window)
+    out = tmp_path / 'out.m3u'
+    out.write_text('an older playlist\n')
+    dialogs.answer('QFileDialog.getSaveFileName', (str(out), ''))
+    user.click_menu('Sa&ve playlist')
+    assert listed() == [('ERROR', f"Couldn't write the playlist {out}: "
+                                  'SYNTAX ERROR in $upper: No closing bracket found.')]
+    assert out.read_text() == 'an older playlist\n'
 
 
 def test_save_playlist_relative_entries(mainwin, qtbot, user, dialogs, unicode_music, tmp_path):

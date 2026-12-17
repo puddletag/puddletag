@@ -7,7 +7,7 @@ from PyQt6.QtCore import QModelIndex, QPersistentModelIndex, Qt, QTimer, pyqtRem
 from PyQt6.QtGui import QAction
 from PyQt6.QtWidgets import QAbstractItemView, QApplication, QHeaderView, QMenu, QStyle, QTreeView, QWidget
 
-from ..findfunc import parsefunc
+from ..findfunc import ParseError, parsefunc
 from ..puddleobjects import (PuddleThread,
                             natural_sort_key, wait_for)
 from ..tagsources import RetrievalError
@@ -27,7 +27,10 @@ pyqtRemoveInputHook()
 
 
 def inline_display(pattern, tags):
-    return parsefunc(pattern, tags)
+    try:
+        return parsefunc(pattern, tags)
+    except ParseError as e:
+        return e.message
 
 
 def fillItem(item, info, tracks, trackpattern):

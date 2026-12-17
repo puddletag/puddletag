@@ -2248,11 +2248,16 @@ class PicWidget(QWidget):
     def saveToFile(self):
         """Opens a dialog that allows the user to save,
         the image in the current file to disk."""
-        from .functions import save_artwork
+        from .functions import ParseError, save_artwork
 
+        error = None
         if self.currentFile is not None and self.filePattern:
-            tempfilename = save_artwork(self.currentFile,
-                                        self.filePattern, self.currentFile, write=False)
+            try:
+                tempfilename = save_artwork(self.currentFile,
+                                            self.filePattern, self.currentFile, write=False)
+            except ParseError as e:
+                error = e.message
+                tempfilename = save_artwork(self.currentFile, 'folder', self.currentFile, write=False)
             if not tempfilename:
                 tempfilename = os.path.join(self.currentFile.dirpath,
                                             'folder.jpg')
@@ -2265,6 +2270,9 @@ class PicWidget(QWidget):
                 translate("Artwork", 'Save artwork as...'),
                 tempfilename,
                 translate("Artwork", "JPEG Images (*.jpg);;PNG Images (*.png);;All Files(*.*)"))
+            if error:
+                # Listed only now: the Messages window would open over the dialog.
+                errormsg(self, error, 1)
             filename = selectedFile[0]
             if not filename:
                 return

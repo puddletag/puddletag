@@ -690,9 +690,17 @@ class MainWin(QMainWindow):
         settings = PuddleConfig()
         dirname = self._lastdir[0]
         filepattern = settings.get('playlist', 'filepattern', 'puddletag.m3u')
-        default = encode_fn(findfunc.tagtofilename(filepattern, tags[0]))
+        error = None
+        try:
+            default = encode_fn(findfunc.tagtofilename(filepattern, tags[0]))
+        except findfunc.ParseError as e:
+            error = e.message
+            default = 'puddletag.m3u'
         selectedFile = QFileDialog.getSaveFileName(self,
                                                    translate("Playlist", 'Save Playlist...'), os.path.join(dirname, default))
+        if error:
+            # Listed only now: the Messages window would open over the dialog.
+            errormsg(self, error, 1)
         f = selectedFile[0]
         if f:
             if settings.get('playlist', 'extinfo', 1, True):
@@ -704,9 +712,10 @@ class MainWin(QMainWindow):
             windows_separator = settings.get('playlist', 'windows_separator', 0, False)
             try:
                 m3u.exportm3u(tags, f, pattern, reldir, windows_separator)
-            except OSError as e:
+            except (OSError, findfunc.ParseError) as e:
+                reason = e.message if isinstance(e, findfunc.ParseError) else e.strerror
                 logging.error(QT_TRANSLATE_NOOP('Messages', "Couldn't write the playlist %s: %s"),
-                              f, e.strerror)
+                              f, reason)
 
     def _viewFilled(self, val):
         self.viewfilled.emit(val)

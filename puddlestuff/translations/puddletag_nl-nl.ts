@@ -324,12 +324,12 @@ Polish by &lt;b&gt;Tomasz "Ludvick" Niedzielski&lt;/b&gt;
         <translation type="unfinished" />
     </message>
     <message>
-        <location filename="../puddleobjects.py" line="2265" />
+        <location filename="../puddleobjects.py" line="2270" />
         <source>Save artwork as...</source>
         <translation>Cover opslaan als...</translation>
     </message>
     <message>
-        <location filename="../puddleobjects.py" line="2267" />
+        <location filename="../puddleobjects.py" line="2272" />
         <source>JPEG Images (*.jpg);;PNG Images (*.png);;All Files(*.*)</source>
         <translation>JPEG afbeeldingen. (*.jpg);;PNG afbeeldingen (*.png);;Alle bestanden(*.*)</translation>
     </message>
@@ -342,7 +342,7 @@ Polish by &lt;b&gt;Tomasz "Ludvick" Niedzielski&lt;/b&gt;
         <translation>De covers variëren</translation>
     </message>
     <message>
-        <location filename="../puddleobjects.py" line="2289" />
+        <location filename="../puddleobjects.py" line="2297" />
         <location filename="../helperwin.py" line="1105" />
         <source>No Images</source>
         <translation>Geen afbeeldingen</translation>
@@ -556,7 +556,7 @@ Polish by &lt;b&gt;Tomasz "Ludvick" Niedzielski&lt;/b&gt;
 </context><context>
     <name>Combo Box</name>
     <message>
-        <location filename="../puddleobjects.py" line="2513" />
+        <location filename="../puddleobjects.py" line="2521" />
         <source>Remove current item.</source>
         <translation>Huidige object verwijderen.</translation>
     </message>
@@ -950,9 +950,9 @@ Polish by &lt;b&gt;Tomasz "Ludvick" Niedzielski&lt;/b&gt;
         <translation>&lt;br /&gt; Wilt u doorgaan?</translation>
     </message>
     <message>
-        <location filename="../puddletag.py" line="858" />
+        <location filename="../puddletag.py" line="867" />
+        <location filename="../puddletag.py" line="857" />
         <location filename="../puddletag.py" line="848" />
-        <location filename="../puddletag.py" line="839" />
         <source>Writing </source>
         <translation>Schrijven </translation>
     </message>
@@ -996,7 +996,7 @@ Polish by &lt;b&gt;Tomasz "Ludvick" Niedzielski&lt;/b&gt;
         <translation type="unfinished" />
     </message>
     <message>
-        <location filename="../puddleobjects.py" line="2381" />
+        <location filename="../puddleobjects.py" line="2389" />
         <source>Album Art</source>
         <translation>Cover</translation>
     </message>
@@ -1048,7 +1048,7 @@ Polish by &lt;b&gt;Tomasz "Ludvick" Niedzielski&lt;/b&gt;
 </context><context>
     <name>Dir Renaming</name>
     <message>
-        <location filename="../mainwin/funcs.py" line="597" />
+        <location filename="../mainwin/funcs.py" line="601" />
         <source>Rename: &lt;b&gt;{}&lt;/b&gt; to: &lt;i&gt;{}&lt;/i&gt;</source>
         <translation>Hernoem: &lt;b&gt;{}&lt;/b&gt; naar:&lt;i&gt;{}&lt;/i&gt;</translation>
     </message>
@@ -2959,7 +2959,7 @@ Do you want to go ahead?</source>
         <translation type="unfinished" />
     </message>
     <message>
-        <location filename="../puddleobjects.py" line="2275" />
+        <location filename="../puddleobjects.py" line="2283" />
         <source>Couldn't write the cover to %s</source>
         <translation type="unfinished" />
     </message>
@@ -2990,7 +2990,7 @@ Do you want to go ahead?</source>
         <translation type="unfinished" />
     </message>
     <message>
-        <location filename="../puddletag.py" line="708" />
+        <location filename="../puddletag.py" line="717" />
         <source>Couldn't write the playlist %s: %s</source>
         <translation type="unfinished" />
     </message>
@@ -3554,7 +3554,7 @@ Do you want to go ahead?</source>
         <translation>M3U bestand selecteren...</translation>
     </message>
     <message>
-        <location filename="../puddletag.py" line="695" />
+        <location filename="../puddletag.py" line="700" />
         <source>Save Playlist...</source>
         <translation>Afspeellijst opslaan...</translation>
     </message>
@@ -3806,12 +3806,12 @@ Do you want to go ahead?</source>
 </context><context>
     <name>Progress Dialog</name>
     <message>
-        <location filename="../puddleobjects.py" line="2420" />
+        <location filename="../puddleobjects.py" line="2428" />
         <source>Please Wait...</source>
         <translation>Een ogenblik geduld...</translation>
     </message>
     <message>
-        <location filename="../puddleobjects.py" line="2421" />
+        <location filename="../puddleobjects.py" line="2429" />
         <source>{}{} of {}...</source>
         <translation>{}{} van {}...</translation>
     </message>
@@ -3945,7 +3945,7 @@ Do you want to go ahead?</source>
 </context><context>
     <name>QPlatformTheme</name>
     <message>
-        <location filename="../puddleobjects.py" line="2440" />
+        <location filename="../puddleobjects.py" line="2448" />
         <location filename="../puddleobjects.py" line="1697" />
         <location filename="../bugreport.py" line="315" />
         <source>Cancel</source>
@@ -4197,17 +4197,17 @@ Do you want to go ahead?</source>
         <translation type="unfinished" />
     </message>
     <message>
-        <location filename="../mainwin/funcs.py" line="579" />
+        <location filename="../mainwin/funcs.py" line="583" />
         <source>&lt;b&gt;{}&lt;/b&gt;</source>
         <translation>&lt;b&gt;{}&lt;/b&gt;</translation>
     </message>
     <message>
-        <location filename="../mainwin/funcs.py" line="585" />
+        <location filename="../mainwin/funcs.py" line="589" />
         <source>New Filename: &lt;b&gt;{}&lt;/b&gt;</source>
         <translation>Nieuwe bestandsnaam: &lt;b&gt;{}&lt;/b&gt;</translation>
     </message>
     <message>
-        <location filename="../mainwin/funcs.py" line="589" />
+        <location filename="../mainwin/funcs.py" line="593" />
         <source>&lt;b&gt;No change&lt;/b&gt;</source>
         <translation type="unfinished" />
     </message>
@@ -4346,44 +4346,44 @@ Echt: {}</translation>
         <translation type="unfinished" />
     </message>
     <message>
-        <location filename="../mainwin/releasewidget.py" line="79" />
+        <location filename="../mainwin/releasewidget.py" line="82" />
         <source>&lt;b&gt;Error in pattern&lt;/b&gt;</source>
         <translation type="unfinished">&lt;b&gt;Fout in patroon&lt;/b&gt;</translation>
     </message>
     <message>
-        <location filename="../mainwin/releasewidget.py" line="260" />
+        <location filename="../mainwin/releasewidget.py" line="263" />
         <source>Retrieved Albums</source>
         <translation type="unfinished">Albums ophalen</translation>
     </message>
     <message>
         <location filename="../mainwin/tagsources.py" line="938" />
         <location filename="../mainwin/tagsources.py" line="913" />
-        <location filename="../mainwin/releasewidget.py" line="474" />
-        <location filename="../mainwin/releasewidget.py" line="370" />
+        <location filename="../mainwin/releasewidget.py" line="477" />
+        <location filename="../mainwin/releasewidget.py" line="373" />
         <source>An error occurred: {}</source>
         <translation type="unfinished">Er is een fout opgetreden: {}</translation>
     </message>
     <message>
         <location filename="../mainwin/tagsources.py" line="942" />
         <location filename="../mainwin/tagsources.py" line="917" />
-        <location filename="../mainwin/releasewidget.py" line="479" />
-        <location filename="../mainwin/releasewidget.py" line="375" />
+        <location filename="../mainwin/releasewidget.py" line="482" />
+        <location filename="../mainwin/releasewidget.py" line="378" />
         <source>An unhandled error occurred: {}</source>
         <translation type="unfinished">Er is een onafgehandelde fout opgetreden: {}</translation>
     </message>
     <message>
-        <location filename="../mainwin/releasewidget.py" line="380" />
+        <location filename="../mainwin/releasewidget.py" line="383" />
         <source>Retrieving album tracks...</source>
         <translation type="unfinished">Bezig met ontvangen van album nummers...</translation>
     </message>
     <message>
-        <location filename="../mainwin/releasewidget.py" line="490" />
-        <location filename="../mainwin/releasewidget.py" line="387" />
+        <location filename="../mainwin/releasewidget.py" line="493" />
+        <location filename="../mainwin/releasewidget.py" line="390" />
         <source>Retrieval complete.</source>
         <translation type="unfinished">Ophalen is voltooit.</translation>
     </message>
     <message>
-        <location filename="../mainwin/releasewidget.py" line="496" />
+        <location filename="../mainwin/releasewidget.py" line="499" />
         <source>Retrieving tracks...</source>
         <translation type="unfinished">Nummers ophalen...</translation>
     </message>
@@ -4598,17 +4598,17 @@ Echt: {}</translation>
 </context><context>
     <name>WebDB</name>
     <message>
-        <location filename="../mainwin/releasewidget.py" line="728" />
+        <location filename="../mainwin/releasewidget.py" line="731" />
         <source>No matching albums were found.</source>
         <translation type="unfinished" />
     </message>
     <message>
-        <location filename="../mainwin/releasewidget.py" line="731" />
+        <location filename="../mainwin/releasewidget.py" line="734" />
         <source>More than one album matches. None will be retrieved.</source>
         <translation type="unfinished">Meer dan één album komt overeen. Geen zal worden opgehaald.</translation>
     </message>
     <message>
-        <location filename="../mainwin/releasewidget.py" line="734" />
+        <location filename="../mainwin/releasewidget.py" line="737" />
         <source>Retrieving album.</source>
         <translation type="unfinished">Album aan het ophalen.</translation>
     </message>

@@ -11,7 +11,7 @@ from .. import actiondlg
 from .. import findfunc
 from .. import helperwin
 from .. import steps
-from ..puddleobjects import (PuddleConfig, PuddleDock)
+from ..puddleobjects import (PuddleConfig, PuddleDock, errormsg)
 
 from ..audioinfo import PATH, DIRNAME, DIRPATH, FILETAGS, AbstractTag, tag_to_json, encode_fn, decode_fn
 from ..audioinfo.util import b64_to_img
@@ -320,7 +320,11 @@ def number_tracks(tags: List[AbstractTag], parent: Optional[QObject], offset: in
     if restartdirs:  # Restart dir numbering
         folders = OrderedDict()
         for tag_index, tag in enumerate(tags):
-            key = findfunc.parsefunc(split_field, tag)
+            try:
+                key = findfunc.parsefunc(split_field, tag)
+            except findfunc.ParseError as e:
+                errormsg(parent, e.message, 1)
+                return
             if not isinstance(key, str):
                 key = tag.stringtags().get(split_field)
 

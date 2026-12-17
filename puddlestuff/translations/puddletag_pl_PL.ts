@@ -361,12 +361,12 @@ Polski: &lt;b&gt;Tomasz „Ludvick” Niedzielski&lt;/b&gt;.
         <translation>Obrazy JPEG &amp; PNG (*.jpg *.jpeg *.png);;Obrazy JPEG (*.jpg *.jpeg);;Obrazy PNG (*.png);;Wszystkie pliki(*.*)</translation>
     </message>
     <message>
-        <location filename="../puddleobjects.py" line="2265" />
+        <location filename="../puddleobjects.py" line="2270" />
         <source>Save artwork as...</source>
         <translation>Zapisz okładkę jako...</translation>
     </message>
     <message>
-        <location filename="../puddleobjects.py" line="2267" />
+        <location filename="../puddleobjects.py" line="2272" />
         <source>JPEG Images (*.jpg);;PNG Images (*.png);;All Files(*.*)</source>
         <translation>Obrazy JPEG (*.jpg);;Obrazy PNG (*.png);;Wszystkie pliki(*.*)</translation>
     </message>
@@ -379,7 +379,7 @@ Polski: &lt;b&gt;Tomasz „Ludvick” Niedzielski&lt;/b&gt;.
         <translation>Różne okładki</translation>
     </message>
     <message>
-        <location filename="../puddleobjects.py" line="2289" />
+        <location filename="../puddleobjects.py" line="2297" />
         <location filename="../helperwin.py" line="1105" />
         <source>No Images</source>
         <translation>Brak obrazów</translation>
@@ -593,7 +593,7 @@ Polski: &lt;b&gt;Tomasz „Ludvick” Niedzielski&lt;/b&gt;.
 </context><context>
     <name>Combo Box</name>
     <message>
-        <location filename="../puddleobjects.py" line="2513" />
+        <location filename="../puddleobjects.py" line="2521" />
         <source>Remove current item.</source>
         <translation>Usuń bieżący element.</translation>
     </message>
@@ -987,9 +987,9 @@ Polski: &lt;b&gt;Tomasz „Ludvick” Niedzielski&lt;/b&gt;.
         <translation>&lt;br /&gt; Czy chcesz kontynuować?</translation>
     </message>
     <message>
-        <location filename="../puddletag.py" line="858" />
+        <location filename="../puddletag.py" line="867" />
+        <location filename="../puddletag.py" line="857" />
         <location filename="../puddletag.py" line="848" />
-        <location filename="../puddletag.py" line="839" />
         <source>Writing </source>
         <translation>Zapis </translation>
     </message>
@@ -1033,7 +1033,7 @@ Polski: &lt;b&gt;Tomasz „Ludvick” Niedzielski&lt;/b&gt;.
         <translation>Tagi rozszerzone</translation>
     </message>
     <message>
-        <location filename="../puddleobjects.py" line="2381" />
+        <location filename="../puddleobjects.py" line="2389" />
         <source>Album Art</source>
         <translation>Okładka albumu</translation>
     </message>
@@ -1085,7 +1085,7 @@ Polski: &lt;b&gt;Tomasz „Ludvick” Niedzielski&lt;/b&gt;.
 </context><context>
     <name>Dir Renaming</name>
     <message>
-        <location filename="../mainwin/funcs.py" line="597" />
+        <location filename="../mainwin/funcs.py" line="601" />
         <source>Rename: &lt;b&gt;{}&lt;/b&gt; to: &lt;i&gt;{}&lt;/i&gt;</source>
         <translation>Zmień nazwę: &lt;b&gt;{}&lt;/b&gt; na: &lt;i&gt;{}&lt;/i&gt;</translation>
     </message>
@@ -3026,7 +3026,7 @@ Czy chcesz kontynuować?</translation>
         <translation>Nie udało się odczytać %s, więc nie został załadowany</translation>
     </message>
     <message>
-        <location filename="../puddleobjects.py" line="2275" />
+        <location filename="../puddleobjects.py" line="2283" />
         <source>Couldn't write the cover to %s</source>
         <translation>Nie udało się zapisać okładki do %s</translation>
     </message>
@@ -3057,7 +3057,7 @@ Czy chcesz kontynuować?</translation>
         <translation>Wykryto kodowanie systemu plików ASCII. Nie będzie można zmieniać nazw plików przy użyciu znaków diakrytycznych, cyrylicy ani innych znaków spoza alfabetu ASCII.</translation>
     </message>
     <message>
-        <location filename="../puddletag.py" line="708" />
+        <location filename="../puddletag.py" line="717" />
         <source>Couldn't write the playlist %s: %s</source>
         <translation>Nie udało się zapisać playlisty %s: %s</translation>
     </message>
@@ -3627,7 +3627,7 @@ Czy chcesz kontynuować?</translation>
         <translation>Wybierz plik m3u...</translation>
     </message>
     <message>
-        <location filename="../puddletag.py" line="695" />
+        <location filename="../puddletag.py" line="700" />
         <source>Save Playlist...</source>
         <translation>Zapisz playlistę...</translation>
     </message>
@@ -3879,12 +3879,12 @@ Czy chcesz kontynuować?</translation>
 </context><context>
     <name>Progress Dialog</name>
     <message>
-        <location filename="../puddleobjects.py" line="2420" />
+        <location filename="../puddleobjects.py" line="2428" />
         <source>Please Wait...</source>
         <translation>Proszę czekać...</translation>
     </message>
     <message>
-        <location filename="../puddleobjects.py" line="2421" />
+        <location filename="../puddleobjects.py" line="2429" />
         <source>{}{} of {}...</source>
         <translation>{}{} z {}...</translation>
     </message>
@@ -4018,7 +4018,7 @@ Czy chcesz kontynuować?</translation>
 </context><context>
     <name>QPlatformTheme</name>
     <message>
-        <location filename="../puddleobjects.py" line="2440" />
+        <location filename="../puddleobjects.py" line="2448" />
         <location filename="../puddleobjects.py" line="1697" />
         <location filename="../bugreport.py" line="315" />
         <source>Cancel</source>
@@ -4270,17 +4270,17 @@ Czy chcesz kontynuować?</translation>
         <translation>&lt;b&gt;Błąd: wzorzec nie pasuje do nazwy pliku.&lt;/b&gt;</translation>
     </message>
     <message>
-        <location filename="../mainwin/funcs.py" line="579" />
+        <location filename="../mainwin/funcs.py" line="583" />
         <source>&lt;b&gt;{}&lt;/b&gt;</source>
         <translation>&lt;b&gt;{}&lt;/b&gt;</translation>
     </message>
     <message>
-        <location filename="../mainwin/funcs.py" line="585" />
+        <location filename="../mainwin/funcs.py" line="589" />
         <source>New Filename: &lt;b&gt;{}&lt;/b&gt;</source>
         <translation>Nowa nazwa pliku: &lt;b&gt;{}&lt;/b&gt;</translation>
     </message>
     <message>
-        <location filename="../mainwin/funcs.py" line="589" />
+        <location filename="../mainwin/funcs.py" line="593" />
         <source>&lt;b&gt;No change&lt;/b&gt;</source>
         <translation>&lt;b&gt;Bez zmian&lt;/b&gt;</translation>
     </message>
@@ -4419,44 +4419,44 @@ Zapisane: {}</translation>
         <translation>Pobrane albumy (posortowane według {})</translation>
     </message>
     <message>
-        <location filename="../mainwin/releasewidget.py" line="79" />
+        <location filename="../mainwin/releasewidget.py" line="82" />
         <source>&lt;b&gt;Error in pattern&lt;/b&gt;</source>
         <translation>&lt;b&gt;Błąd we wzorcu&lt;/b&gt;</translation>
     </message>
     <message>
-        <location filename="../mainwin/releasewidget.py" line="260" />
+        <location filename="../mainwin/releasewidget.py" line="263" />
         <source>Retrieved Albums</source>
         <translation>Pobrane albumy</translation>
     </message>
     <message>
         <location filename="../mainwin/tagsources.py" line="938" />
         <location filename="../mainwin/tagsources.py" line="913" />
-        <location filename="../mainwin/releasewidget.py" line="474" />
-        <location filename="../mainwin/releasewidget.py" line="370" />
+        <location filename="../mainwin/releasewidget.py" line="477" />
+        <location filename="../mainwin/releasewidget.py" line="373" />
         <source>An error occurred: {}</source>
         <translation>Wystąpił błąd: {}</translation>
     </message>
     <message>
         <location filename="../mainwin/tagsources.py" line="942" />
         <location filename="../mainwin/tagsources.py" line="917" />
-        <location filename="../mainwin/releasewidget.py" line="479" />
-        <location filename="../mainwin/releasewidget.py" line="375" />
+        <location filename="../mainwin/releasewidget.py" line="482" />
+        <location filename="../mainwin/releasewidget.py" line="378" />
         <source>An unhandled error occurred: {}</source>
         <translation>Wystąpił nieoczekiwany błąd: {}</translation>
     </message>
     <message>
-        <location filename="../mainwin/releasewidget.py" line="380" />
+        <location filename="../mainwin/releasewidget.py" line="383" />
         <source>Retrieving album tracks...</source>
         <translation>Pobieranie utworów albumu...</translation>
     </message>
     <message>
-        <location filename="../mainwin/releasewidget.py" line="490" />
-        <location filename="../mainwin/releasewidget.py" line="387" />
+        <location filename="../mainwin/releasewidget.py" line="493" />
+        <location filename="../mainwin/releasewidget.py" line="390" />
         <source>Retrieval complete.</source>
         <translation>Pobieranie zakończone.</translation>
     </message>
     <message>
-        <location filename="../mainwin/releasewidget.py" line="496" />
+        <location filename="../mainwin/releasewidget.py" line="499" />
         <source>Retrieving tracks...</source>
         <translation>Pobieranie utworów...</translation>
     </message>
@@ -4671,17 +4671,17 @@ Zapisane: {}</translation>
 </context><context>
     <name>WebDB</name>
     <message>
-        <location filename="../mainwin/releasewidget.py" line="728" />
+        <location filename="../mainwin/releasewidget.py" line="731" />
         <source>No matching albums were found.</source>
         <translation>Nie znaleziono żadnych pasujących albumów.</translation>
     </message>
     <message>
-        <location filename="../mainwin/releasewidget.py" line="731" />
+        <location filename="../mainwin/releasewidget.py" line="734" />
         <source>More than one album matches. None will be retrieved.</source>
         <translation>Pasuje kilka albumów, więc żaden nie zostanie pobrany.</translation>
     </message>
     <message>
-        <location filename="../mainwin/releasewidget.py" line="734" />
+        <location filename="../mainwin/releasewidget.py" line="737" />
         <source>Retrieving album.</source>
         <translation>Pobieranie albumu.</translation>
     </message>

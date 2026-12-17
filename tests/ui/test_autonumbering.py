@@ -184,6 +184,28 @@ def test_grouped_by_discnumber(user, discs, qtbot):
     assert in_files(paths, 'discnumber') == [['1'], ['1'], ['1'], ['2'], ['2']]
 
 
+def test_script_error_in_the_pattern(user, discs, qtbot, listed):
+    # "Group tracks using pattern: Enter a pattern to group the tracks by."
+    # (menus.txt) The docs are silent on a mistake in the pattern; the
+    # pattern is synthetic. The wizard closes, puddletag warns and numbers
+    # nothing, and the wizard shows the pattern again.
+    table, paths = discs
+    select_all(user)
+    dialog = wizard(user, qtbot)
+    tick(user, dialog._restart_numbering)
+    retype(user, dialog.grouping, '$upper(%artist%')
+    run(user, dialog)
+    message = 'SYNTAX ERROR in $upper: No closing bracket found.'
+    qtbot.waitUntil(lambda: listed() == [('WARNING', message)])
+    user.activate()
+    assert in_files(paths, 'track') == [['9']] * 5
+    assert in_table(table, paths, 'track') == [['9']] * 5
+    select_all(user)
+    dialog = wizard(user, qtbot)
+    assert dialog.grouping.text() == '$upper(%artist%'
+    cancel(user, dialog)
+
+
 def test_discnumber_per_folder(user, folders, qtbot):
     # "Eg if you split the tracks by %__dirpath% and output field
     # %discnumber%. ... All tracks in the first folder will have

@@ -832,6 +832,30 @@ def test_save_cover_to_file_fails(load, mainwin, user, qtbot, dialogs, listed, t
     assert 'FileNotFoundError' in message.details()
 
 
+def test_save_cover_to_file_with_a_script_error_in_the_pattern(load, mainwin, user, qtbot, dialogs, listed, tmp_path):
+    # "The pattern used for the name of an image file when you save artwork.
+    # The default is **folder**." (preferences.txt) The docs are silent on a
+    # mistake in the pattern; the pattern is synthetic. The dialog suggests
+    # folder with the cover's extension and puddletag warns once it closes.
+    window = user.open_preferences('Tags')
+    pattern = window.stack.currentWidget().coverPattern
+    user.click(pattern)
+    pattern.selectAll()
+    user.type('$upper(%artist%')
+    user.close_preferences(window)
+    paths = load('mp3', [FRONT])
+    pic = artwork(user, mainwin, qtbot)
+    select(user, 1)
+    out = tmp_path / 'saved.png'
+    dialogs.answer('QFileDialog.getSaveFileName', (str(out), ''))
+    right_click(user, pic, '&Save cover to file')
+
+    [(name, args, kwargs)] = [c for c in dialogs.calls if c[0] == 'QFileDialog.getSaveFileName']
+    assert args[2] == str(paths[0].parent / 'folder.png')
+    assert out.read_bytes() == FRONT['data']
+    assert listed() == [('WARNING', 'SYNTAX ERROR in $upper: No closing bracket found.')]
+
+
 def test_save_cover_from_extended_tags_of_two_files(load, user, qtbot, dialogs):
     # Synthetic: the docs don't describe Save cover to file, and don't say
     # what name it suggests; puddletag suggests the cover pattern in the
