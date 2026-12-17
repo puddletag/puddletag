@@ -314,7 +314,7 @@ def run_format_func(funcname, arguments, m_audio, s_audio=None, extra=None,
                                       arglen_error(e, topass, func, False))
         raise ParseError(message)
     except FuncError as e:
-        message = SYNTAX_ERROR.format(funcname, e.message)
+        message = SYNTAX_ERROR.format(funcname, e.message.replace(_PATH_SEP_MARK, '/'))
         raise ParseError(message)
 
 

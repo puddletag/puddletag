@@ -6,11 +6,12 @@ the linked reports. Folders and tag values that a source doesn't give are
 synthetic.
 """
 import os
+import re
 
 import pytest
 
 from puddlestuff import audioinfo, functions
-from puddlestuff.findfunc import filenametotag
+from puddlestuff.findfunc import ParseError, filenametotag
 
 
 def file_to_tag(pattern, path):
@@ -284,6 +285,18 @@ def test_slash_written_in_a_function_makes_a_folder(tag_to_file, pattern, path, 
     # function.txt: "Files can also be moved, by specifying '/' as a
     # directory delimiter", inside a function too. Synthetic tags.
     assert tag_to_file(pattern, path, **tags) == expected
+
+
+@pytest.mark.parametrize('pattern, message', [
+    ('$enconvert(%title%,a/b)', 'SYNTAX ERROR in $enconvert: Unknown encoding: "a/b"'),
+    ('$left(%title%,1/2)', 'SYNTAX ERROR in $left: Integer expected, got "1/2"'),
+])
+def test_error_quotes_a_slash_as_typed(tag_to_file, pattern, message):
+    # function.txt: "Files can also be moved, by specifying '/' as a
+    # directory delimiter." Silent on a slash inside a function's argument in
+    # an error message: it should read as typed. Synthetic patterns and tags.
+    with pytest.raises(ParseError, match=re.escape(message)):
+        tag_to_file(pattern, 'music/x.mp3', title='Song')
 
 
 @pytest.mark.parametrize('pattern, expected', [
