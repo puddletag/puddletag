@@ -52,6 +52,8 @@ def dont_execute():
     translate("Menus", "&Properties")
     translate("Menus", "Move to &Trash")
     translate("Menus", "Remove from &List")
+    translate("Menus", "Open Folder in File &Manager")
+    translate("Menus", "Opens the selected file's folder in the desktop's file manager.")
     translate("Menus", "Paste &Onto Selection")
     translate("Menus", "&Undo")
     translate("Menus", "&File->Tag")

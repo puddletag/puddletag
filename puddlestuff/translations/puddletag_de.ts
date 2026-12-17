@@ -920,13 +920,13 @@ Polish by &lt;b&gt;Tomasz "Ludvick" Niedzielski&lt;/b&gt;
       <translation>&amp;Ja</translation>
     </message>
     <message>
-      <location filename="../mainwin/tagpanel.py" line="395" />
+      <location filename="../mainwin/tagpanel.py" line="396" />
       <source>Title</source>
       <translation>Titel</translation>
     </message>
     <message>
       <location filename="../puddleobjects.py" line="1255" />
-      <location filename="../mainwin/tagpanel.py" line="396" />
+      <location filename="../mainwin/tagpanel.py" line="397" />
       <source>Field</source>
       <translation>Feld</translation>
     </message>
@@ -979,23 +979,23 @@ Polish by &lt;b&gt;Tomasz "Ludvick" Niedzielski&lt;/b&gt;
       <translation>Schreibe </translation>
     </message>
     <message>
-      <location filename="../tagmodel.py" line="1903" />
+      <location filename="../tagmodel.py" line="1908" />
       <source>Reading Directory: {}</source>
       <translation>Lese Ordner: {}</translation>
     </message>
     <message>
-      <location filename="../tagmodel.py" line="1905" />
+      <location filename="../tagmodel.py" line="1910" />
       <source>Reading Directory: {} + others</source>
       <translation>Lese Ordner: {} + andere</translation>
     </message>
     <message>
-      <location filename="../tagmodel.py" line="1907" />
+      <location filename="../tagmodel.py" line="1912" />
       <source>Reading Dir</source>
       <translation>Lese Ordner</translation>
     </message>
     <message>
-      <location filename="../tagmodel.py" line="1989" />
-      <location filename="../tagmodel.py" line="1985" />
+      <location filename="../tagmodel.py" line="1994" />
+      <location filename="../tagmodel.py" line="1990" />
       <source>Loading </source>
       <translation>Lade </translation>
     </message>
@@ -1019,47 +1019,47 @@ Polish by &lt;b&gt;Tomasz "Ludvick" Niedzielski&lt;/b&gt;
       <translation>Albumcover</translation>
     </message>
     <message>
-      <location filename="../translations.py" line="222" />
+      <location filename="../translations.py" line="224" />
       <source>Tag Panel</source>
       <translation>Tag</translation>
     </message>
     <message>
-      <location filename="../translations.py" line="223" />
+      <location filename="../translations.py" line="225" />
       <source>Artwork</source>
       <translation>Cover</translation>
     </message>
     <message>
-      <location filename="../translations.py" line="224" />
+      <location filename="../translations.py" line="226" />
       <source>Filesystem</source>
       <translation>Dateisystem</translation>
     </message>
     <message>
-      <location filename="../translations.py" line="225" />
+      <location filename="../translations.py" line="227" />
       <source>Filter</source>
       <translation />
     </message>
     <message>
-      <location filename="../translations.py" line="226" />
+      <location filename="../translations.py" line="228" />
       <source>Tag Sources</source>
       <translation>Tagquellen</translation>
     </message>
     <message>
-      <location filename="../translations.py" line="227" />
+      <location filename="../translations.py" line="229" />
       <source>Stored Tags</source>
       <translation>Gespeicherte Tags</translation>
     </message>
     <message>
-      <location filename="../translations.py" line="228" />
+      <location filename="../translations.py" line="230" />
       <source>Mass Tagging</source>
       <translation>Stapelverarbeitung</translation>
     </message>
     <message>
-      <location filename="../translations.py" line="229" />
+      <location filename="../translations.py" line="231" />
       <source>Functions</source>
       <translation>Funktionen</translation>
     </message>
     <message>
-      <location filename="../translations.py" line="230" />
+      <location filename="../translations.py" line="232" />
       <source>Actions</source>
       <translation>Aktionen</translation>
     </message>
@@ -1333,531 +1333,531 @@ Polish by &lt;b&gt;Tomasz "Ludvick" Niedzielski&lt;/b&gt;
       <translation>Mindestens {} Argument erwartet. {} gegeben.</translation>
     </message>
     <message>
-      <location filename="../translations.py" line="106" />
+      <location filename="../translations.py" line="108" />
       <source>Artwork: Filenames='$1', Description='$2', Case Sensitive=$3</source>
       <translation>Cover: Dateinamen='$1', Beschreibung='$2', Groß-/Kleinschreibung=$3</translation>
     </message>
     <message>
-      <location filename="../translations.py" line="107" />
+      <location filename="../translations.py" line="109" />
       <source>Load Artwork</source>
       <translation>Lade Cover</translation>
     </message>
     <message>
-      <location filename="../translations.py" line="108" />
+      <location filename="../translations.py" line="110" />
       <source>&amp;Filenames to check (;-separated, shell wildcards [eg. *] allowed)</source>
       <translation>&amp;Dateinamen überprüfen (;-getrennt, Platzhalter [z.B.. *] erlaubt)</translation>
     </message>
     <message>
-      <location filename="../translations.py" line="109" />
+      <location filename="../translations.py" line="111" />
       <source>&amp;Default description (can be pattern):</source>
       <translation>&amp;Standardbeschreibung (kann Vorlage sein):</translation>
     </message>
     <message>
-      <location filename="../translations.py" line="110" />
+      <location filename="../translations.py" line="112" />
       <source>Match filename's &amp;case:</source>
       <translation>&amp;Groß-/Kleinschreibung der Dateinamen:</translation>
     </message>
     <message>
-      <location filename="../translations.py" line="111" />
+      <location filename="../translations.py" line="113" />
       <source>Autonumbering: $0, Start: $1, Restart for dir: $2, Padding: $3</source>
       <translation>Nummerierung: $0, Start: $1, Neustart für Ordner: $2, Auffüllen: $3</translation>
     </message>
     <message>
-      <location filename="../translations.py" line="112" />
+      <location filename="../translations.py" line="114" />
       <source>Autonumbering</source>
       <translation>Nummerierung</translation>
     </message>
     <message>
-      <location filename="../translations.py" line="113" />
+      <location filename="../translations.py" line="115" />
       <source>oi</source>
       <translation type="unfinished" />
     </message>
     <message>
-      <location filename="../translations.py" line="118" />
-      <location filename="../translations.py" line="114" />
+      <location filename="../translations.py" line="120" />
+      <location filename="../translations.py" line="116" />
       <source>1</source>
       <translation type="unfinished" />
     </message>
     <message>
-      <location filename="../translations.py" line="115" />
+      <location filename="../translations.py" line="117" />
       <source>aoeu</source>
       <translation type="unfinished" />
     </message>
     <message>
-      <location filename="../translations.py" line="116" />
+      <location filename="../translations.py" line="118" />
       <source>False</source>
       <translation>Falsch</translation>
     </message>
     <message>
-      <location filename="../translations.py" line="117" />
+      <location filename="../translations.py" line="119" />
       <source>au</source>
       <translation type="unfinished" />
     </message>
     <message>
-      <location filename="../translations.py" line="119" />
+      <location filename="../translations.py" line="121" />
       <source>Convert to encoding: $0, Encoding: $1</source>
       <translation>Konvertierung zu Kodierung: $0, Kodiere: $1</translation>
     </message>
     <message>
-      <location filename="../translations.py" line="120" />
+      <location filename="../translations.py" line="122" />
       <source>Convert from non-standard encoding</source>
       <translation>Konvertierung einer nicht-standard Kodierung</translation>
     </message>
     <message>
-      <location filename="../translations.py" line="121" />
+      <location filename="../translations.py" line="123" />
       <source>&amp;Encoding</source>
       <translation>&amp;Kodierung</translation>
     </message>
     <message>
-      <location filename="../translations.py" line="122" />
+      <location filename="../translations.py" line="124" />
       <source>cp1250</source>
       <translation />
     </message>
     <message>
-      <location filename="../translations.py" line="123" />
+      <location filename="../translations.py" line="125" />
       <source>cp1251</source>
       <translation />
     </message>
     <message>
-      <location filename="../translations.py" line="124" />
+      <location filename="../translations.py" line="126" />
       <source>cp1252</source>
       <translation />
     </message>
     <message>
-      <location filename="../translations.py" line="125" />
+      <location filename="../translations.py" line="127" />
       <source>cp1253</source>
       <translation />
     </message>
     <message>
-      <location filename="../translations.py" line="126" />
+      <location filename="../translations.py" line="128" />
       <source>cp1254</source>
       <translation />
     </message>
     <message>
-      <location filename="../translations.py" line="127" />
+      <location filename="../translations.py" line="129" />
       <source>cp1255</source>
       <translation />
     </message>
     <message>
-      <location filename="../translations.py" line="128" />
+      <location filename="../translations.py" line="130" />
       <source>cp1256</source>
       <translation />
     </message>
     <message>
-      <location filename="../translations.py" line="129" />
+      <location filename="../translations.py" line="131" />
       <source>cp1257</source>
       <translation />
     </message>
     <message>
-      <location filename="../translations.py" line="130" />
+      <location filename="../translations.py" line="132" />
       <source>cp1258</source>
       <translation />
     </message>
     <message>
-      <location filename="../translations.py" line="131" />
+      <location filename="../translations.py" line="133" />
       <source>euc_jp</source>
       <translation type="unfinished" />
     </message>
     <message>
-      <location filename="../translations.py" line="132" />
+      <location filename="../translations.py" line="134" />
       <source>cp932</source>
       <translation type="unfinished" />
     </message>
     <message>
-      <location filename="../translations.py" line="133" />
+      <location filename="../translations.py" line="135" />
       <source>euc_jis_2004</source>
       <translation type="unfinished" />
     </message>
     <message>
-      <location filename="../translations.py" line="134" />
+      <location filename="../translations.py" line="136" />
       <source>shift_jis</source>
       <translation type="unfinished" />
     </message>
     <message>
-      <location filename="../translations.py" line="135" />
+      <location filename="../translations.py" line="137" />
       <source>johab</source>
       <translation type="unfinished" />
     </message>
     <message>
-      <location filename="../translations.py" line="136" />
+      <location filename="../translations.py" line="138" />
       <source>big5</source>
       <translation type="unfinished" />
     </message>
     <message>
-      <location filename="../translations.py" line="137" />
+      <location filename="../translations.py" line="139" />
       <source>big5hkscs</source>
       <translation type="unfinished" />
     </message>
     <message>
-      <location filename="../translations.py" line="138" />
+      <location filename="../translations.py" line="140" />
       <source>gb2312</source>
       <translation type="unfinished" />
     </message>
     <message>
-      <location filename="../translations.py" line="139" />
+      <location filename="../translations.py" line="141" />
       <source>gb18030</source>
       <translation type="unfinished" />
     </message>
     <message>
-      <location filename="../translations.py" line="140" />
+      <location filename="../translations.py" line="142" />
       <source>gbk</source>
       <translation type="unfinished" />
     </message>
     <message>
-      <location filename="../translations.py" line="141" />
+      <location filename="../translations.py" line="143" />
       <source>hz</source>
       <translation type="unfinished" />
     </message>
     <message>
-      <location filename="../translations.py" line="142" />
+      <location filename="../translations.py" line="144" />
       <source>File-&gt;Tag '$1'</source>
       <translation>Dateiname-&gt; Tag '$1'</translation>
     </message>
     <message>
-      <location filename="../translations.py" line="143" />
+      <location filename="../translations.py" line="145" />
       <source>Filename to Tag</source>
       <translation>Dateiname nach Tag</translation>
     </message>
     <message>
-      <location filename="../translations.py" line="200" />
-      <location filename="../translations.py" line="158" />
-      <location filename="../translations.py" line="144" />
+      <location filename="../translations.py" line="202" />
+      <location filename="../translations.py" line="160" />
+      <location filename="../translations.py" line="146" />
       <source>&amp;Pattern</source>
       <translation>&amp;Vorlagen</translation>
     </message>
     <message>
-      <location filename="../translations.py" line="145" />
+      <location filename="../translations.py" line="147" />
       <source>Format $0 using $1</source>
       <translation />
     </message>
     <message>
-      <location filename="../translations.py" line="146" />
+      <location filename="../translations.py" line="148" />
       <source>Format value</source>
       <translation>Formatwert</translation>
     </message>
     <message>
-      <location filename="../translations.py" line="147" />
+      <location filename="../translations.py" line="149" />
       <source>&amp;Format string</source>
       <translation>&amp;Format Zeichenfolge</translation>
     </message>
     <message>
-      <location filename="../translations.py" line="148" />
+      <location filename="../translations.py" line="150" />
       <source>Text File: $0, '$1'</source>
       <translation>Textdatei: $0, '$1'</translation>
     </message>
     <message>
-      <location filename="../translations.py" line="149" />
+      <location filename="../translations.py" line="151" />
       <source>Import text file</source>
       <translation>Text importieren</translation>
     </message>
     <message>
-      <location filename="../translations.py" line="195" />
-      <location filename="../translations.py" line="150" />
+      <location filename="../translations.py" line="197" />
+      <location filename="../translations.py" line="152" />
       <source>&amp;Pattern (can be relative path)</source>
       <translation>&amp;Vorlage (auch relativer Pfad)</translation>
     </message>
     <message>
-      <location filename="../translations.py" line="151" />
+      <location filename="../translations.py" line="153" />
       <source>lyrics.txt</source>
       <translation />
     </message>
     <message>
-      <location filename="../translations.py" line="152" />
+      <location filename="../translations.py" line="154" />
       <source>Merge field: $0, sep='$1'</source>
       <translation>Verbinde Feld: $0, Trenner='$1'</translation>
     </message>
     <message>
-      <location filename="../translations.py" line="153" />
+      <location filename="../translations.py" line="155" />
       <source>Merge field</source>
       <translation>Verbinde Feld</translation>
     </message>
     <message>
-      <location filename="../translations.py" line="189" />
-      <location filename="../translations.py" line="154" />
+      <location filename="../translations.py" line="191" />
+      <location filename="../translations.py" line="156" />
       <source>&amp;Separator</source>
       <translation>&amp;Trenner</translation>
     </message>
     <message>
-      <location filename="../translations.py" line="190" />
-      <location filename="../translations.py" line="155" />
+      <location filename="../translations.py" line="192" />
+      <location filename="../translations.py" line="157" />
       <source>;</source>
       <translation />
     </message>
     <message>
-      <location filename="../translations.py" line="156" />
+      <location filename="../translations.py" line="158" />
       <source>Tag-&gt;File: $1</source>
       <translation>Tag-&gt;Dateiname: $1</translation>
     </message>
     <message>
-      <location filename="../translations.py" line="157" />
+      <location filename="../translations.py" line="159" />
       <source>Tag to filename</source>
       <translation>Tag nach Dateiname</translation>
     </message>
     <message>
-      <location filename="../translations.py" line="159" />
+      <location filename="../translations.py" line="161" />
       <source>Remove Dupes: $0, Match Case $1</source>
       <translation>Entferne Duplikate: $0, Treffer $1</translation>
     </message>
     <message>
-      <location filename="../translations.py" line="160" />
+      <location filename="../translations.py" line="162" />
       <source>Remove duplicate values</source>
       <translation>Doppelte Einträge entfernen</translation>
     </message>
     <message>
-      <location filename="../translations.py" line="186" />
-      <location filename="../translations.py" line="176" />
-      <location filename="../translations.py" line="161" />
+      <location filename="../translations.py" line="188" />
+      <location filename="../translations.py" line="178" />
+      <location filename="../translations.py" line="163" />
       <source>Match &amp;Case</source>
       <translation>&amp;Groß-/Kleinschreibung</translation>
     </message>
     <message>
-      <location filename="../translations.py" line="162" />
+      <location filename="../translations.py" line="164" />
       <source>Remove fields except: $1</source>
       <translation>Entferne Felder außer: $1</translation>
     </message>
     <message>
-      <location filename="../translations.py" line="163" />
+      <location filename="../translations.py" line="165" />
       <source>Remove all fields except</source>
       <translation>Entferne alle Felder außer</translation>
     </message>
     <message>
-      <location filename="../translations.py" line="214" />
-      <location filename="../translations.py" line="164" />
+      <location filename="../translations.py" line="216" />
+      <location filename="../translations.py" line="166" />
       <source>&amp;Field list (; separated):</source>
       <translation>&amp;Tabelle (; getrennt):</translation>
     </message>
     <message>
-      <location filename="../translations.py" line="166" />
+      <location filename="../translations.py" line="168" />
       <source>Replace $0: '$1' -&gt; '$2', Match Case: $3, Words Only: $4</source>
       <translation>Ersetze $0: '$1' -&gt; '$2', Groß-/Kleinschreibung: $3, Nur ganze Wörter: $4</translation>
     </message>
     <message>
-      <location filename="../translations.py" line="167" />
+      <location filename="../translations.py" line="169" />
       <source>Replace</source>
       <translation>Ersetzen</translation>
     </message>
     <message>
-      <location filename="../translations.py" line="168" />
+      <location filename="../translations.py" line="170" />
       <source>&amp;Replace</source>
       <translation>E&amp;rsetzen</translation>
     </message>
     <message>
-      <location filename="../translations.py" line="169" />
+      <location filename="../translations.py" line="171" />
       <source>w&amp;ith:</source>
       <translation>m&amp;it:</translation>
     </message>
     <message>
-      <location filename="../translations.py" line="170" />
+      <location filename="../translations.py" line="172" />
       <source>Match c&amp;ase:</source>
       <translation>&amp;Groß-/Kleinschreibung:</translation>
     </message>
     <message>
-      <location filename="../translations.py" line="171" />
+      <location filename="../translations.py" line="173" />
       <source>only as &amp;whole word</source>
       <translation>Nur ganze &amp;Wörter</translation>
     </message>
     <message>
-      <location filename="../translations.py" line="172" />
+      <location filename="../translations.py" line="174" />
       <source>RegReplace $0: RegExp '$1' with '$2', Match Case: $3</source>
       <translation>RegErsetzen $0: regulärer Ausdruck '$1' durch '$2', Groß-Kleinschreibung: $3</translation>
     </message>
     <message>
-      <location filename="../translations.py" line="173" />
+      <location filename="../translations.py" line="175" />
       <source>Replace with RegExp</source>
       <translation>Ersetzen durch regulären Ausdruck</translation>
     </message>
     <message>
-      <location filename="../translations.py" line="174" />
+      <location filename="../translations.py" line="176" />
       <source>&amp;Regular Expression</source>
       <translation>&amp;Regulärer Ausdruck</translation>
     </message>
     <message>
-      <location filename="../translations.py" line="175" />
+      <location filename="../translations.py" line="177" />
       <source>Replace &amp;matches with:</source>
       <translation>Ersetze &amp;Treffer durch:</translation>
     </message>
     <message>
-      <location filename="../translations.py" line="177" />
+      <location filename="../translations.py" line="179" />
       <source>Export Art: pattern='$1'</source>
       <translation>Exportiere Bild: pattern='$1'</translation>
     </message>
     <message>
-      <location filename="../translations.py" line="178" />
+      <location filename="../translations.py" line="180" />
       <source>Export artwork to file</source>
       <translation>Exportiere Cover in Datei</translation>
     </message>
     <message>
-      <location filename="../translations.py" line="179" />
+      <location filename="../translations.py" line="181" />
       <source>&amp;Pattern (extension not required)</source>
       <translation>&amp;Vorlagen (Erweiterung nicht erforderlich)</translation>
     </message>
     <message>
-      <location filename="../translations.py" line="180" />
+      <location filename="../translations.py" line="182" />
       <source>folder_%img_counter%</source>
       <translation />
     </message>
     <message>
-      <location filename="../translations.py" line="181" />
+      <location filename="../translations.py" line="183" />
       <source>Sort $0, order='$1', Match Case='$2'</source>
       <translation>Sortiere $0, Reihenfolge='$1', Groß-/Kleinschreibung='$2'</translation>
     </message>
     <message>
-      <location filename="../translations.py" line="182" />
+      <location filename="../translations.py" line="184" />
       <source>Sort values</source>
       <translation>Einträge sortieren</translation>
     </message>
     <message>
-      <location filename="../translations.py" line="183" />
+      <location filename="../translations.py" line="185" />
       <source>&amp;Order</source>
       <translation>&amp;Auftrag</translation>
     </message>
     <message>
-      <location filename="../translations.py" line="184" />
+      <location filename="../translations.py" line="186" />
       <source>Ascending</source>
       <translation>Aufsteigend</translation>
     </message>
     <message>
-      <location filename="../translations.py" line="185" />
+      <location filename="../translations.py" line="187" />
       <source>Descending</source>
       <translation>Absteigend</translation>
     </message>
     <message>
-      <location filename="../translations.py" line="187" />
+      <location filename="../translations.py" line="189" />
       <source>Split using separator $0: sep='$1'</source>
       <translation>Aufteilen nach Trenner $0: Trennungen='$1'</translation>
     </message>
     <message>
-      <location filename="../translations.py" line="188" />
+      <location filename="../translations.py" line="190" />
       <source>Split fields using separator</source>
       <translation>Teile Felder nach Trenner</translation>
     </message>
     <message>
-      <location filename="../translations.py" line="191" />
+      <location filename="../translations.py" line="193" />
       <source>Trim $0</source>
       <translation>Trimme $0</translation>
     </message>
     <message>
-      <location filename="../translations.py" line="192" />
+      <location filename="../translations.py" line="194" />
       <source>Trim whitespace</source>
       <translation>Trimme Leerzeichen</translation>
     </message>
     <message>
-      <location filename="../translations.py" line="193" />
+      <location filename="../translations.py" line="195" />
       <source>Tag-&gt;Dir: $1</source>
       <translation>Tag-&gt;Ordner: $1</translation>
     </message>
     <message>
-      <location filename="../translations.py" line="194" />
+      <location filename="../translations.py" line="196" />
       <source>Tag to Dir</source>
       <translation>Tag nach Ordner</translation>
     </message>
     <message>
-      <location filename="../translations.py" line="196" />
+      <location filename="../translations.py" line="198" />
       <source>%artist% - %album%</source>
       <translation />
     </message>
     <message>
-      <location filename="../translations.py" line="197" />
+      <location filename="../translations.py" line="199" />
       <source>Text to Tag: $0 -&gt; $1, $2</source>
       <translation>Text zu Tag: $0 -&gt; $1, $2</translation>
     </message>
     <message>
-      <location filename="../translations.py" line="198" />
+      <location filename="../translations.py" line="200" />
       <source>Text to Tag</source>
       <translation>Text zu Tag</translation>
     </message>
     <message>
-      <location filename="../translations.py" line="199" />
+      <location filename="../translations.py" line="201" />
       <source>&amp;Text</source>
       <translation />
     </message>
     <message>
-      <location filename="../translations.py" line="201" />
+      <location filename="../translations.py" line="203" />
       <source>&amp;Output</source>
       <translation>&amp;Ausgabe</translation>
     </message>
     <message>
-      <location filename="../translations.py" line="202" />
+      <location filename="../translations.py" line="204" />
       <source>Convert Case: $0: $1</source>
       <translation>Konvertiere Groß-/Kleinbuchstaben: $0: $1</translation>
     </message>
     <message>
-      <location filename="../translations.py" line="203" />
+      <location filename="../translations.py" line="205" />
       <source>Case conversion</source>
       <translation>Groß- / Kleinschreibung</translation>
     </message>
     <message>
-      <location filename="../translations.py" line="204" />
+      <location filename="../translations.py" line="206" />
       <source>&amp;Type</source>
       <translation>&amp;Typ</translation>
     </message>
     <message>
-      <location filename="../translations.py" line="205" />
+      <location filename="../translations.py" line="207" />
       <source>Mixed Case</source>
       <translation>Gemischtschreibung</translation>
     </message>
     <message>
-      <location filename="../translations.py" line="206" />
+      <location filename="../translations.py" line="208" />
       <source>UPPER CASE</source>
       <translation>GROßBUCHSTABEN</translation>
     </message>
     <message>
-      <location filename="../translations.py" line="207" />
+      <location filename="../translations.py" line="209" />
       <source>lower case</source>
       <translation>kleinbuchstaben</translation>
     </message>
     <message>
-      <location filename="../translations.py" line="208" />
+      <location filename="../translations.py" line="210" />
       <source>For &amp;Mixed Case, after any of:</source>
       <translation>Ge&amp;mischtschreibung, nach einem:</translation>
     </message>
     <message>
-      <location filename="../translations.py" line="209" />
+      <location filename="../translations.py" line="211" />
       <source>., !</source>
       <translation />
     </message>
     <message>
-      <location filename="../translations.py" line="210" />
+      <location filename="../translations.py" line="212" />
       <source>&lt;blank&gt; $0</source>
       <translation>&lt;leer&gt; $0</translation>
     </message>
     <message>
-      <location filename="../translations.py" line="211" />
+      <location filename="../translations.py" line="213" />
       <source>Remove Fields</source>
       <translation>Entferne Felder</translation>
     </message>
     <message>
-      <location filename="../translations.py" line="212" />
+      <location filename="../translations.py" line="214" />
       <source>Update from $2, Fields: $1</source>
       <translation>Aktualisiere aus $2, Felder: $1</translation>
     </message>
     <message>
-      <location filename="../translations.py" line="213" />
+      <location filename="../translations.py" line="215" />
       <source>Update from tag</source>
       <translation>Aktualisiere aus Tag</translation>
     </message>
     <message>
-      <location filename="../translations.py" line="215" />
+      <location filename="../translations.py" line="217" />
       <source>&amp;Tag</source>
       <translation>&amp;Tag</translation>
     </message>
     <message>
-      <location filename="../translations.py" line="216" />
+      <location filename="../translations.py" line="218" />
       <source>APEv2</source>
       <translation />
     </message>
     <message>
-      <location filename="../translations.py" line="217" />
+      <location filename="../translations.py" line="219" />
       <source>ID3</source>
       <translation />
     </message>
     <message>
-      <location filename="../translations.py" line="218" />
+      <location filename="../translations.py" line="220" />
       <source>Convert $0 to ASCII</source>
       <translation type="unfinished" />
     </message>
     <message>
-      <location filename="../translations.py" line="219" />
+      <location filename="../translations.py" line="221" />
       <source>Convert to ASCII</source>
       <translation type="unfinished" />
     </message>
@@ -2481,7 +2481,7 @@ Polish by &lt;b&gt;Tomasz "Ludvick" Niedzielski&lt;/b&gt;
       <translation type="unfinished">&amp;Einstellungen</translation>
     </message>
     <message>
-      <location filename="../translations.py" line="99" />
+      <location filename="../translations.py" line="101" />
       <location filename="../translations.py" line="46" />
       <source>&amp;Actions</source>
       <translation type="unfinished">&amp;Aktionen</translation>
@@ -2528,241 +2528,251 @@ Polish by &lt;b&gt;Tomasz "Ludvick" Niedzielski&lt;/b&gt;
     </message>
     <message>
       <location filename="../translations.py" line="55" />
+      <source>Open Folder in File &amp;Manager</source>
+      <translation type="unfinished" />
+    </message>
+    <message>
+      <location filename="../translations.py" line="56" />
+      <source>Opens the selected file's folder in the desktop's file manager.</source>
+      <translation type="unfinished" />
+    </message>
+    <message>
+      <location filename="../translations.py" line="57" />
       <source>Paste &amp;Onto Selection</source>
       <translation type="unfinished">In Auswahl einfügen</translation>
     </message>
     <message>
-      <location filename="../translations.py" line="56" />
+      <location filename="../translations.py" line="58" />
       <source>&amp;Undo</source>
       <translation type="unfinished">&amp;Rückgängig</translation>
     </message>
     <message>
-      <location filename="../translations.py" line="57" />
+      <location filename="../translations.py" line="59" />
       <source>&amp;File-&gt;Tag</source>
       <translation type="unfinished">&amp;Dateiname-&gt;Tag</translation>
     </message>
     <message>
-      <location filename="../translations.py" line="58" />
+      <location filename="../translations.py" line="60" />
       <source>Update the selected files from their filename using the pattern.</source>
       <translation type="unfinished" />
     </message>
     <message>
-      <location filename="../translations.py" line="59" />
+      <location filename="../translations.py" line="61" />
       <source>Load &amp;playlist</source>
       <translation type="unfinished">Wiedergabe&amp;liste öffnen</translation>
     </message>
     <message>
-      <location filename="../translations.py" line="60" />
+      <location filename="../translations.py" line="62" />
       <source>Import an m3u playlist into puddletag.</source>
       <translation type="unfinished">m3u-Wiedergabeliste in Puddletag importieren.</translation>
     </message>
     <message>
-      <location filename="../translations.py" line="61" />
+      <location filename="../translations.py" line="63" />
       <source>&amp;Add Folder</source>
       <translation type="unfinished">Ordner &amp;hinzufügen</translation>
     </message>
     <message>
-      <location filename="../translations.py" line="62" />
+      <location filename="../translations.py" line="64" />
       <source>Append a directory to current file-view.</source>
       <translation type="unfinished">Ordner zur aktuellen Ansicht hinzufügen.</translation>
     </message>
     <message>
-      <location filename="../translations.py" line="63" />
+      <location filename="../translations.py" line="65" />
       <source>&amp;Open Folder</source>
       <translation type="unfinished">&amp;Ordner öffnen</translation>
     </message>
     <message>
-      <location filename="../translations.py" line="64" />
+      <location filename="../translations.py" line="66" />
       <source>Select a directory to import into puddletag.</source>
       <translation type="unfinished">Ordner in puddletag importieren.</translation>
     </message>
     <message>
-      <location filename="../translations.py" line="65" />
+      <location filename="../translations.py" line="67" />
       <source>&amp;Play</source>
       <translation type="unfinished">&amp;Wiedergabe</translation>
     </message>
     <message>
-      <location filename="../translations.py" line="66" />
+      <location filename="../translations.py" line="68" />
       <source>Plays the selected files in the predefined music player.</source>
       <translation type="unfinished">Ausgewählte Dateien im vorgegebenen Programm wiedergeben.</translation>
     </message>
     <message>
-      <location filename="../translations.py" line="67" />
+      <location filename="../translations.py" line="69" />
       <source>&amp;Save</source>
       <translation type="unfinished">&amp;Speichern</translation>
     </message>
     <message>
-      <location filename="../translations.py" line="68" />
+      <location filename="../translations.py" line="70" />
       <source>&amp;Refresh</source>
       <translation type="unfinished">&amp;Aktualisieren</translation>
     </message>
     <message>
-      <location filename="../translations.py" line="69" />
+      <location filename="../translations.py" line="71" />
       <source>Refresh current file-view.</source>
       <translation type="unfinished">Dateiansicht aktualisieren.</translation>
     </message>
     <message>
-      <location filename="../translations.py" line="70" />
+      <location filename="../translations.py" line="72" />
       <source>Sa&amp;ve playlist</source>
       <translation type="unfinished">Wiedergabeliste s&amp;peichern</translation>
     </message>
     <message>
-      <location filename="../translations.py" line="71" />
+      <location filename="../translations.py" line="73" />
       <source>Save the selected files, or every file when none is selected, to an m3u playlist.</source>
       <translation type="unfinished" />
     </message>
     <message>
-      <location filename="../translations.py" line="72" />
+      <location filename="../translations.py" line="74" />
       <source>E&amp;xtended Tags</source>
       <translation type="unfinished">Erweiterte &amp;Tags</translation>
     </message>
     <message>
-      <location filename="../translations.py" line="73" />
+      <location filename="../translations.py" line="75" />
       <source>Move Selected Do&amp;wn</source>
       <translation type="unfinished">Auswahl her&amp;unterschieben</translation>
     </message>
     <message>
-      <location filename="../translations.py" line="74" />
+      <location filename="../translations.py" line="76" />
       <source>Select &amp;Previous Directory</source>
       <translation type="unfinished">&amp;Vorheriges Verzeichnis auswählen</translation>
     </message>
     <message>
-      <location filename="../translations.py" line="75" />
+      <location filename="../translations.py" line="77" />
       <source>Select all files belonging to the directories of those selected. Otherwise (if only a single directory is selected) selects all the files in the previous directory.</source>
       <translation type="unfinished">Auswahl aller Dateien in den ausgewählten Ordnern. Wenn nur ein Ordner gewählt ist, Auswahl aller Dateien im vorhergehenden Ordner.</translation>
     </message>
     <message>
-      <location filename="../translations.py" line="76" />
+      <location filename="../translations.py" line="78" />
       <source>&amp;Remove Tag</source>
       <translation type="unfinished">Tag &amp;löschen</translation>
     </message>
     <message>
-      <location filename="../translations.py" line="77" />
+      <location filename="../translations.py" line="79" />
       <source>Copy All &amp;Fields</source>
       <translation type="unfinished">Alle &amp;Felder kopieren</translation>
     </message>
     <message>
-      <location filename="../translations.py" line="78" />
+      <location filename="../translations.py" line="80" />
       <source>In &amp;Library</source>
       <translation type="unfinished">In Bibliothek</translation>
     </message>
     <message>
-      <location filename="../translations.py" line="79" />
+      <location filename="../translations.py" line="81" />
       <source>Replace...</source>
       <translation type="unfinished">Ersetzen...</translation>
     </message>
     <message>
-      <location filename="../translations.py" line="80" />
+      <location filename="../translations.py" line="82" />
       <source>Remove &amp;APEv2 Tag</source>
       <translation type="unfinished">APEv2 Tag entfe&amp;rnen</translation>
     </message>
     <message>
-      <location filename="../translations.py" line="81" />
+      <location filename="../translations.py" line="83" />
       <source>Remove All &amp;ID3 Tags</source>
       <translation type="unfinished">Alle &amp;ID3-Tags entfernen</translation>
     </message>
     <message>
-      <location filename="../translations.py" line="82" />
+      <location filename="../translations.py" line="84" />
       <source>Move Selected &amp;Up</source>
       <translation type="unfinished">Auswahl h&amp;ochschieben</translation>
     </message>
     <message>
-      <location filename="../translations.py" line="83" />
+      <location filename="../translations.py" line="85" />
       <source>&amp;Select Column</source>
       <translation type="unfinished">&amp;Spalte auswählen</translation>
     </message>
     <message>
-      <location filename="../translations.py" line="84" />
+      <location filename="../translations.py" line="86" />
       <source>&amp;Cut</source>
       <translation type="unfinished">Auss&amp;chneiden</translation>
     </message>
     <message>
-      <location filename="../translations.py" line="85" />
+      <location filename="../translations.py" line="87" />
       <source>&amp;Increase Font</source>
       <translation type="unfinished">Schrift ver&amp;größern</translation>
     </message>
     <message>
-      <location filename="../translations.py" line="86" />
+      <location filename="../translations.py" line="88" />
       <source>&amp;Exit</source>
       <translation type="unfinished">Schließen</translation>
     </message>
     <message>
-      <location filename="../translations.py" line="87" />
+      <location filename="../translations.py" line="89" />
       <source>&amp;Tag-&gt;File</source>
       <translation type="unfinished">&amp;Tag-&gt;Dateiname</translation>
     </message>
     <message>
-      <location filename="../translations.py" line="88" />
+      <location filename="../translations.py" line="90" />
       <source>Rename the selected files using the pattern.</source>
       <translation type="unfinished" />
     </message>
     <message>
-      <location filename="../translations.py" line="89" />
+      <location filename="../translations.py" line="91" />
       <source>Select &amp;All</source>
       <translation type="unfinished">&amp;Alles auswählen</translation>
     </message>
     <message>
-      <location filename="../translations.py" line="90" />
+      <location filename="../translations.py" line="92" />
       <source>&amp;Invert Selection</source>
       <translation type="unfinished">Auswahl &amp;umkehren</translation>
     </message>
     <message>
-      <location filename="../translations.py" line="91" />
+      <location filename="../translations.py" line="93" />
       <source>&amp;Decrease Font</source>
       <translation type="unfinished">Schrift ver&amp;kleinern</translation>
     </message>
     <message>
-      <location filename="../translations.py" line="92" />
+      <location filename="../translations.py" line="94" />
       <source>&amp;Clipboard-&gt;Tag</source>
       <translation type="unfinished">&amp;Zwischenablage-&gt;Tag</translation>
     </message>
     <message>
-      <location filename="../translations.py" line="93" />
+      <location filename="../translations.py" line="95" />
       <source>&amp;Go to parent folder</source>
       <translation type="unfinished" />
     </message>
     <message>
-      <location filename="../translations.py" line="94" />
+      <location filename="../translations.py" line="96" />
       <source>Focuses the current file's parent folder in the Filesystem view</source>
       <translation type="unfinished" />
     </message>
     <message>
-      <location filename="../translations.py" line="95" />
+      <location filename="../translations.py" line="97" />
       <source>&amp;Reset Layout</source>
       <translation type="unfinished" />
     </message>
     <message>
-      <location filename="../translations.py" line="96" />
+      <location filename="../translations.py" line="98" />
       <source>&amp;File</source>
       <translation type="unfinished">&amp;Datei</translation>
     </message>
     <message>
-      <location filename="../translations.py" line="97" />
+      <location filename="../translations.py" line="99" />
       <source>&amp;Edit</source>
       <translation type="unfinished">&amp;Bearbeiten</translation>
     </message>
     <message>
-      <location filename="../translations.py" line="98" />
+      <location filename="../translations.py" line="100" />
       <source>&amp;Convert</source>
       <translation type="unfinished">&amp;Konverter</translation>
     </message>
     <message>
-      <location filename="../translations.py" line="100" />
+      <location filename="../translations.py" line="102" />
       <source>&amp;Tools</source>
       <translation type="unfinished">&amp;Werkzeuge</translation>
     </message>
     <message>
-      <location filename="../translations.py" line="101" />
+      <location filename="../translations.py" line="103" />
       <source>&amp;Preview Mode</source>
       <translation type="unfinished">&amp;Vorschaumodus</translation>
     </message>
     <message>
-      <location filename="../translations.py" line="102" />
+      <location filename="../translations.py" line="104" />
       <source>Ta&amp;g Tools</source>
       <translation type="unfinished">Ta&amp;g-Tools</translation>
     </message>
     <message>
-      <location filename="../translations.py" line="103" />
+      <location filename="../translations.py" line="105" />
       <source>&amp;Windows</source>
       <translation type="unfinished">&amp;Fenster</translation>
     </message>
@@ -2993,7 +3003,7 @@ Wollen Sie fortfahren?</translation>
       <translation type="unfinished" />
     </message>
     <message>
-      <location filename="../tagmodel.py" line="1967" />
+      <location filename="../tagmodel.py" line="1972" />
       <location filename="../tagmodel.py" line="291" />
       <location filename="../puddleobjects.py" line="931" />
       <source>Couldn't read %s, so it isn't loaded</source>
@@ -3066,17 +3076,17 @@ Wollen Sie fortfahren?</translation>
       <translation type="unfinished" />
     </message>
     <message>
-      <location filename="../tagmodel.py" line="1662" />
+      <location filename="../tagmodel.py" line="1667" />
       <source>Couldn't move %s to the trash: %s</source>
       <translation type="unfinished" />
     </message>
     <message>
-      <location filename="../tagmodel.py" line="2114" />
+      <location filename="../tagmodel.py" line="2119" />
       <source>Couldn't play the selected files: %s. Does the music player you set, %s, exist?</source>
       <translation type="unfinished" />
     </message>
     <message>
-      <location filename="../tagmodel.py" line="2119" />
+      <location filename="../tagmodel.py" line="2124" />
       <source>Couldn't play the selected files: the music player you set, %s, doesn't exist</source>
       <translation type="unfinished" />
     </message>
@@ -3642,8 +3652,8 @@ Wollen Sie fortfahren?</translation>
       <translation type="unfinished" />
     </message>
     <message>
-      <location filename="../tagmodel.py" line="2174" />
-      <location filename="../tagmodel.py" line="2147" />
+      <location filename="../tagmodel.py" line="2179" />
+      <location filename="../tagmodel.py" line="2152" />
       <source>There are unsaved changes pending. Do you want to discard and reload?</source>
       <translation type="unfinished" />
     </message>
@@ -3858,7 +3868,7 @@ Wollen Sie fortfahren?</translation>
       <translation type="unfinished">Vorlagen</translation>
     </message>
     <message>
-      <location filename="../mainwin/tagpanel.py" line="404" />
+      <location filename="../mainwin/tagpanel.py" line="405" />
       <source>Tag Panel</source>
       <translation>Tag-Panel</translation>
     </message>
@@ -4063,12 +4073,12 @@ Tatsächlich: {}</translation>
       <translation>Lösche Tag... </translation>
     </message>
     <message>
-      <location filename="../tagmodel.py" line="1631" />
+      <location filename="../tagmodel.py" line="1636" />
       <source>Are you sure you want to move the selected files to the trash?</source>
       <translation type="unfinished" />
     </message>
     <message>
-      <location filename="../tagmodel.py" line="1681" />
+      <location filename="../tagmodel.py" line="1686" />
       <source>Moving to the trash </source>
       <translation type="unfinished" />
     </message>
@@ -4076,12 +4086,12 @@ Tatsächlich: {}</translation>
   <context>
     <name>Tag Panel Settings</name>
     <message>
-      <location filename="../mainwin/tagpanel.py" line="397" />
+      <location filename="../mainwin/tagpanel.py" line="398" />
       <source>Row</source>
       <translation>Zeile</translation>
     </message>
     <message>
-      <location filename="../mainwin/tagpanel.py" line="451" />
+      <location filename="../mainwin/tagpanel.py" line="452" />
       <source>All row numbers must be integers.</source>
       <translation>Alle Zeilennummern müssen ganzzahlig sein.</translation>
     </message>
