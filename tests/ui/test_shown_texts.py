@@ -4,6 +4,8 @@ reached the translators. translate.txt: "Open this file in Qt Linguist
 and translate to your heart's content." Synthetic files. Reading the code:
 tests/unit/test_untranslated_texts.py.
 """
+import errno
+import os
 import re
 import xml.etree.ElementTree as ET
 from pathlib import Path
@@ -252,5 +254,37 @@ def test_rhythmbox_error_is_translated(mainwin, user, qtbot, tmp_path):
         assert f'Synthetic: no {missing}' in window.refusal.text()
     finally:
         QApplication.removeTranslator(translator)
+        if window := QApplication.activeModalWidget():
+            window.close()
+
+
+@pytest.mark.xfail(strict=True, reason='a database that cannot be read is called invalid instead of giving the reason')
+def test_rhythmbox_unreadable_database_gives_the_reason(mainwin, user, qtbot, tmp_path):
+    if os.geteuid() == 0:
+        pytest.skip('root can read a file of mode 000')
+    # menus.txt (Tools): "Import Music Library... Open's a dialog to allow
+    # you to import a supported Music Library into puddletag to edit its
+    # tags." Synthetic: a database file nobody may read, and the operating
+    # system's own text for it.
+    database = tmp_path / 'rhythmdb.xml'
+    database.write_text('<rhythmdb version="1.9"/>')
+    database.chmod(0)
+    try:
+        user.click_menu('&Import Music Library...')
+        qtbot.waitUntil(lambda: isinstance(QApplication.activeModalWidget(), LibChooseDialog))
+        window = QApplication.activeModalWidget()
+        [item] = window.listbox.findItems('Rhythmbox', Qt.MatchFlag.MatchExactly)
+        user.click(window.listbox.viewport(), window.listbox.visualItemRect(item).center())
+        user.activate(window)
+        page = window.stack.currentWidget()
+        page.dbpath.setFocus()
+        page.dbpath.selectAll()
+        user.type(str(database))
+        [ok] = [b for b in window.findChildren(QPushButton) if b.text() == 'OK' and b.window() is window]
+        user.click(ok)
+        qtbot.waitUntil(window.refusal.isVisible)
+        assert os.strerror(errno.EACCES) in window.refusal.text()
+    finally:
+        database.chmod(0o600)
         if window := QApplication.activeModalWidget():
             window.close()
