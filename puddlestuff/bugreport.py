@@ -312,7 +312,7 @@ class ReviewWindow(QDialog):
         copy = QPushButton(translate('Bug Report', '&Copy'))
         copy.setAutoDefault(False)
         copy.clicked.connect(self._copy)
-        cancel = QPushButton(translate('Bug Report', 'Cancel'))
+        cancel = QPushButton(translate('QPlatformTheme', 'Cancel'))
         cancel.setAutoDefault(False)
         cancel.clicked.connect(self.reject)
         buttons = QHBoxLayout()

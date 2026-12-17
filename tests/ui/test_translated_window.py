@@ -223,22 +223,8 @@ def ok_and_cancel(user):
     return texts
 
 
-def own_words(name, reason):
-    return pytest.param(name, marks=pytest.mark.xfail(strict=True, reason=reason))
-
-
-@pytest.mark.parametrize('name', [
-    'cs', 'de',
-    own_words('es_ES', "OK and Cancel show puddletag's own words, e.g. Да (Yes) for OK in Russian"),
-    'fr',
-    own_words('it', "OK and Cancel show puddletag's own words, e.g. Да (Yes) for OK in Russian"),
-    own_words('nl-nl', "OK and Cancel show puddletag's own words, e.g. Да (Yes) for OK in Russian"),
-    'pl_PL',
-    own_words('pt_BR', "OK and Cancel show puddletag's own words, e.g. Да (Yes) for OK in Russian"),
-    own_words('ru_RU', "OK and Cancel show puddletag's own words, e.g. Да (Yes) for OK in Russian"),
-    own_words('sv', "OK and Cancel show puddletag's own words, e.g. Да (Yes) for OK in Russian"),
-    'zh_TW',
-])
+@pytest.mark.parametrize('name', ['cs', 'de', 'es_ES', 'fr', 'it', 'nl-nl', 'pl_PL', 'pt_BR', 'ru_RU', 'sv',
+                                  'zh_TW'])
 def test_ok_and_cancel_read_as_qts_own(mainwin, user, name):
     # preferences.txt, Language: "The buttons and dialogs that come from
     # Qt, such as the file dialog's, follow the language puddletag is shown
@@ -249,7 +235,7 @@ def test_ok_and_cancel_read_as_qts_own(mainwin, user, name):
 
 @pytest.mark.parametrize('name, texts', [
     ('af', ('OK', 'Kanselleer')),
-    pytest.param('ru_RU', ('OK', 'Отмена'), marks=pytest.mark.xfail(strict=True, reason='OK reads Да (Yes)')),
+    ('ru_RU', ('OK', 'Отмена')),
 ])
 def test_ok_and_cancel_where_qt_has_no_translation(mainwin, user, name, texts):
     # Qt ships no Afrikaans; the Russian here, shown without Qt's files, is
@@ -259,7 +245,6 @@ def test_ok_and_cancel_where_qt_has_no_translation(mainwin, user, name, texts):
         assert ok_and_cancel(user) == texts
 
 
-@pytest.mark.xfail(strict=True, reason="Cancel stays English while Qt's other buttons are Japanese")
 def test_ok_and_cancel_where_puddletag_has_no_translation(mainwin, user):
     # preferences.txt, Language: "The buttons and dialogs that come from
     # Qt, such as the file dialog's, follow the language puddletag is shown
@@ -270,7 +255,6 @@ def test_ok_and_cancel_where_puddletag_has_no_translation(mainwin, user):
         assert ok_and_cancel(user) == qts_own()
 
 
-@pytest.mark.xfail(strict=True, reason='Cancel reads Cancella (Delete) in Italian')
 def test_progress_window_cancel_reads_as_qts_own(mainwin, make_audio, tmp_path, qtbot):
     # preferences.txt, Language: "The buttons and dialogs that come from
     # Qt, such as the file dialog's, follow the language puddletag is shown
@@ -284,7 +268,6 @@ def test_progress_window_cancel_reads_as_qts_own(mainwin, make_audio, tmp_path, 
         assert [b.text() for b in window.findChildren(QPushButton)] == ['Annulla']
 
 
-@pytest.mark.xfail(strict=True, reason='Cancel reads Cancella (Delete) in Italian')
 def test_report_a_problem_cancel_reads_as_qts_own(mainwin, user, qtbot):
     # preferences.txt, Language: "The buttons and dialogs that come from
     # Qt, such as the file dialog's, follow the language puddletag is shown
@@ -301,7 +284,6 @@ def test_report_a_problem_cancel_reads_as_qts_own(mainwin, user, qtbot):
     assert 'Cancella' not in texts
 
 
-@pytest.mark.xfail(strict=True, reason="Properties' Close is never translated")
 def test_properties_close_reads_as_qts_own(mainwin, user, qtbot, make_audio, tmp_path):
     # preferences.txt, Language: "The buttons and dialogs that come from
     # Qt, such as the file dialog's, follow the language puddletag is shown

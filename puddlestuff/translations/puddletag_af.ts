@@ -259,78 +259,78 @@ Polish by &lt;b&gt;Tomasz "Ludvick" Niedzielski&lt;/b&gt;
   <context>
     <name>Artwork</name>
     <message>
-      <location filename="../puddleobjects.py" line="2224" />
-      <location filename="../puddleobjects.py" line="1849" />
+      <location filename="../puddleobjects.py" line="2219" />
+      <location filename="../puddleobjects.py" line="1844" />
       <source>Enter a description</source>
       <translation>Stel 'n beskrywing</translation>
     </message>
     <message>
-      <location filename="../puddleobjects.py" line="1852" />
+      <location filename="../puddleobjects.py" line="1847" />
       <source>&lt;p&gt;Enter a description for the current cover.&lt;/p&gt;&lt;p&gt;For ID3 tags the description has to be different for each cover as per the ID3 spec. If they don't differ then spaces are appended to the description when the tag is saved.&lt;/p&gt;</source>
       <translation>&lt;p&gt;Stel 'n deskripsie vir die gewysigde prent.&lt;/p&gt;&lt;p&gt;Vir ID3 tags, moet die deskripsie vir elke prent verskil volgens die ID3 spec. As hulle nie verskil nie dan sal spasies by die deskripsie gesit word tot dit uniek is.&lt;/p&gt;</translation>
     </message>
     <message>
-      <location filename="../puddleobjects.py" line="1862" />
+      <location filename="../puddleobjects.py" line="1857" />
       <source>&amp;Description</source>
       <translation>&amp;Deskripsie</translation>
     </message>
     <message>
-      <location filename="../puddleobjects.py" line="1870" />
+      <location filename="../puddleobjects.py" line="1865" />
       <source>&amp;Type</source>
       <translation>&amp;Tipe</translation>
     </message>
     <message>
-      <location filename="../puddleobjects.py" line="1882" />
+      <location filename="../puddleobjects.py" line="1877" />
       <source>&lt;p&gt;Select a cover type for the artwork.&lt;/p&gt;</source>
       <translation>&lt;p&gt;Kies 'n prent-tipe.&lt;/p&gt;</translation>
     </message>
     <message>
-      <location filename="../puddleobjects.py" line="1976" />
+      <location filename="../puddleobjects.py" line="1971" />
       <source>&amp;Save cover to file</source>
       <translation>&amp;Stel prent na vyl</translation>
     </message>
     <message>
-      <location filename="../puddleobjects.py" line="1979" />
+      <location filename="../puddleobjects.py" line="1974" />
       <source>&amp;Add cover</source>
       <translation>&amp;Voeg prent by</translation>
     </message>
     <message>
-      <location filename="../puddleobjects.py" line="1982" />
+      <location filename="../puddleobjects.py" line="1977" />
       <source>C&amp;opy cover</source>
       <translation type="unfinished" />
     </message>
     <message>
-      <location filename="../puddleobjects.py" line="1985" />
+      <location filename="../puddleobjects.py" line="1980" />
       <source>&amp;Paste cover</source>
       <translation type="unfinished" />
     </message>
     <message>
-      <location filename="../puddleobjects.py" line="1988" />
+      <location filename="../puddleobjects.py" line="1983" />
       <source>&amp;Remove cover</source>
       <translation>&amp;Verwyder prent</translation>
     </message>
     <message>
-      <location filename="../puddleobjects.py" line="1991" />
+      <location filename="../puddleobjects.py" line="1986" />
       <source>&amp;Change cover</source>
       <translation>&amp;Verwyder prent</translation>
     </message>
     <message>
-      <location filename="../puddleobjects.py" line="2058" />
+      <location filename="../puddleobjects.py" line="2053" />
       <source>Select Image...</source>
       <translation>Kies Prent...</translation>
     </message>
     <message>
-      <location filename="../puddleobjects.py" line="2059" />
+      <location filename="../puddleobjects.py" line="2054" />
       <source>JPEG &amp; PNG Images (*.jpg *.jpeg *.png);;JPEG Images (*.jpg *.jpeg);;PNG Images (*.png);;All Files(*.*)</source>
       <translation type="unfinished" />
     </message>
     <message>
-      <location filename="../puddleobjects.py" line="2270" />
+      <location filename="../puddleobjects.py" line="2265" />
       <source>Save artwork as...</source>
       <translation>Save verfwerk as...</translation>
     </message>
     <message>
-      <location filename="../puddleobjects.py" line="2272" />
+      <location filename="../puddleobjects.py" line="2267" />
       <source>JPEG Images (*.jpg);;PNG Images (*.png);;All Files(*.*)</source>
       <translation>JPEG Prente (*.jpg);;PNG Prente (*.png);;All Vyle(*.*)</translation>
     </message>
@@ -338,7 +338,7 @@ Polish by &lt;b&gt;Tomasz "Ludvick" Niedzielski&lt;/b&gt;
   <context>
     <name>Artwork Context</name>
     <message>
-      <location filename="../puddleobjects.py" line="1821" />
+      <location filename="../puddleobjects.py" line="1816" />
       <source>{}/{}</source>
       <translation>{} van {}</translation>
     </message>
@@ -477,11 +477,6 @@ Polish by &lt;b&gt;Tomasz "Ludvick" Niedzielski&lt;/b&gt;
       <translation type="unfinished">&amp;Kopie</translation>
     </message>
     <message>
-      <location filename="../bugreport.py" line="315" />
-      <source>Cancel</source>
-      <translation type="unfinished">Kanselleer</translation>
-    </message>
-    <message>
       <location filename="../bugreport.py" line="345" />
       <source>Save the log</source>
       <translation type="unfinished" />
@@ -561,7 +556,7 @@ Polish by &lt;b&gt;Tomasz "Ludvick" Niedzielski&lt;/b&gt;
   <context>
     <name>Combo Box</name>
     <message>
-      <location filename="../puddleobjects.py" line="2518" />
+      <location filename="../puddleobjects.py" line="2513" />
       <source>Remove current item.</source>
       <translation>Verwyder huidige item.</translation>
     </message>
@@ -958,17 +953,6 @@ Polish by &lt;b&gt;Tomasz "Ludvick" Niedzielski&lt;/b&gt;
       <translation>&lt;br /&gt; Wil jy aan gaan?</translation>
     </message>
     <message>
-      <location filename="../puddleobjects.py" line="1696" />
-      <source>OK</source>
-      <translation type="unfinished" />
-    </message>
-    <message>
-      <location filename="../puddleobjects.py" line="2445" />
-      <location filename="../puddleobjects.py" line="1697" />
-      <source>Cancel</source>
-      <translation>Kanselleer</translation>
-    </message>
-    <message>
       <location filename="../puddletag.py" line="858" />
       <location filename="../puddletag.py" line="848" />
       <location filename="../puddletag.py" line="839" />
@@ -1011,7 +995,7 @@ Polish by &lt;b&gt;Tomasz "Ludvick" Niedzielski&lt;/b&gt;
   <context>
     <name>Dialogs</name>
     <message>
-      <location filename="../puddleobjects.py" line="2386" />
+      <location filename="../puddleobjects.py" line="2381" />
       <source>Album Art</source>
       <translation type="unfinished" />
     </message>
@@ -3004,7 +2988,7 @@ Do you want to go ahead?</source>
       <translation type="unfinished" />
     </message>
     <message>
-      <location filename="../puddleobjects.py" line="2280" />
+      <location filename="../puddleobjects.py" line="2275" />
       <source>Couldn't write the cover to %s</source>
       <translation type="unfinished" />
     </message>
@@ -3808,14 +3792,34 @@ Do you want to go ahead?</source>
   <context>
     <name>Progress Dialog</name>
     <message>
-      <location filename="../puddleobjects.py" line="2425" />
+      <location filename="../puddleobjects.py" line="2420" />
       <source>Please Wait...</source>
       <translation>Wag net 'n bietjie...</translation>
     </message>
     <message>
-      <location filename="../puddleobjects.py" line="2426" />
+      <location filename="../puddleobjects.py" line="2421" />
       <source>{}{} of {}...</source>
       <translation>{}{} van {}...</translation>
+    </message>
+  </context>
+  <context>
+    <name>QPlatformTheme</name>
+    <message>
+      <location filename="../puddleobjects.py" line="2440" />
+      <location filename="../puddleobjects.py" line="1697" />
+      <location filename="../bugreport.py" line="315" />
+      <source>Cancel</source>
+      <translation>Kanselleer</translation>
+    </message>
+    <message>
+      <location filename="../puddleobjects.py" line="1696" />
+      <source>OK</source>
+      <translation type="unfinished" />
+    </message>
+    <message>
+      <location filename="../tagmodel.py" line="342" />
+      <source>Close</source>
+      <translation type="unfinished" />
     </message>
   </context>
   <context>

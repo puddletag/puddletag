@@ -2639,7 +2639,7 @@ def test_preferences_saved_in_english_show_in_a_new_translation(musicbrainz_save
 
     shown = (check.text(), check.isChecked(), size.currentIndex(), amount.currentIndex())
 
-    user.click(push_button(dialog, QApplication.translate('Defaults', 'Cancel')))
+    user.click(push_button(dialog, QApplication.translate('QPlatformTheme', 'Cancel')))
     assert shown == ('Recupera Copertina', False, 0, 1)
 
 

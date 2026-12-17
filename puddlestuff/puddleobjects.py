@@ -1677,29 +1677,24 @@ class MoveButtons(QWidget):
 
 
 class OKCancel(QHBoxLayout):
-    """Yes, I know about QDialogButtonBox, but I'm not using PyQt5.2 here."""
+    """A dialog's row of OK and Cancel, which emits ok and cancel."""
     ok = pyqtSignal(name='ok')
     cancel = pyqtSignal(name='cancel')
 
     def __init__(self, parent=None):
         QHBoxLayout.__init__(self, parent)
-        # QDialogButtonBox.__init__(self, parent)
 
-        # self.addStretch()
         dbox = QDialogButtonBox()
-
         self.okButton = dbox.addButton(QDialogButtonBox.StandardButton.Ok)
         self.cancelButton = dbox.addButton(QDialogButtonBox.StandardButton.Cancel)
         self.addStretch()
         self.addWidget(dbox)
 
-        self.okButton.setText(translate('Defaults', 'OK'))
-        self.cancelButton.setText(translate('Defaults', 'Cancel'))
-        # self.cancelButton = QPushButton("&Cancel")
-        # self.okButton.setDefault(True)
-
-        # self.addWidget(self.okButton)
-        # self.addWidget(self.cancelButton)
+        # The words of Qt's default theme. The desktop's own theme can name
+        # them in the system's language, or with an Alt letter the window
+        # already uses (&Cancel beside Match &Case).
+        self.okButton.setText(translate('QPlatformTheme', 'OK'))
+        self.cancelButton.setText(translate('QPlatformTheme', 'Cancel'))
 
         self.okButton.clicked.connect(self.yes)
         self.cancelButton.clicked.connect(self.no)
@@ -2442,7 +2437,7 @@ class ProgressWin(QDialog):
                 self.label.setText(progresstext)
             self.ptext = ''
 
-        cancel = QPushButton(translate("Defaults", 'Cancel'))
+        cancel = QPushButton(translate('QPlatformTheme', 'Cancel'))
         cbox = QHBoxLayout()
         cbox.addStretch()
         cbox.addWidget(cancel)

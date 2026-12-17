@@ -339,7 +339,7 @@ class Properties(QDialog):
                 framegrid.addWidget(propvalue, row, 1)
             frame.setLayout(framegrid)
             vbox.addWidget(frame)
-        close = QPushButton('Close')
+        close = QPushButton(translate('QPlatformTheme', 'Close'))
         close.clicked.connect(self.close)
         hbox = QHBoxLayout()
         hbox.addStretch()
