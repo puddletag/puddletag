@@ -3,6 +3,7 @@ import traceback
 
 import mutagen
 import pickle
+from PyQt6.QtCore import QT_TRANSLATE_NOOP
 from PyQt6.QtGui import QAction
 from PyQt6.QtWidgets import QFileDialog
 
@@ -42,4 +43,4 @@ def init(parent=None):
 
     action = QAction(translate('Menus', 'Export tags'), parent)
     action.triggered.connect(export_tags)
-    puddletag.add_shortcuts('&Plugins', [sep(), action, sep()])
+    puddletag.add_shortcuts(QT_TRANSLATE_NOOP('Menus', '&Plugins'), [sep(), action, sep()])

@@ -1403,13 +1403,13 @@ class TagTable(QTableView):
         ]
 
         self.gensettings = [
-            ('Su&bfolders', True),
-            ('Show &gridlines', True),
-            ('Show tooltips in file-view:', True),
-            ('Show &row numbers', True),
-            ('Automatically resize columns to contents', False),
-            ('&Preserve file modification times (if supported)', False),
-            ('Program to &play files with:', _default_audio_player())
+            (QT_TRANSLATE_NOOP('GenSettings', 'Su&bfolders'), True),
+            (QT_TRANSLATE_NOOP('GenSettings', 'Show &gridlines'), True),
+            (QT_TRANSLATE_NOOP('GenSettings', 'Show tooltips in file-view:'), True),
+            (QT_TRANSLATE_NOOP('GenSettings', 'Show &row numbers'), True),
+            (QT_TRANSLATE_NOOP('GenSettings', 'Automatically resize columns to contents'), False),
+            (QT_TRANSLATE_NOOP('GenSettings', '&Preserve file modification times (if supported)'), False),
+            (QT_TRANSLATE_NOOP('GenSettings', 'Program to &play files with:'), _default_audio_player())
         ]
 
         status['selectedrows'] = lambda: self.selectedRows

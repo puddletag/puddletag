@@ -1,6 +1,6 @@
 from functools import partial
 
-from PyQt6.QtCore import QObject, pyqtSignal
+from PyQt6.QtCore import QObject, QT_TRANSLATE_NOOP, pyqtSignal
 from PyQt6.QtGui import QAction
 from PyQt6.QtWidgets import QMenu
 
@@ -71,27 +71,27 @@ def clear_selected_cells():
 
 
 def create_actions(parent):
-    enable_preview = QAction('Enabl&e Preview Mode', parent)
+    enable_preview = QAction(QT_TRANSLATE_NOOP('Menus', 'Enabl&e Preview Mode'), parent)
     enable_preview.setShortcut('Ctrl+Shift+P')
     enable_preview.triggered.connect(toggle_preview_mode)
 
-    clear_selection = PreviewAction('Clear Selected &Files', parent)
+    clear_selection = PreviewAction(QT_TRANSLATE_NOOP('Menus', 'Clear Selected &Files'), parent)
     clear_selection.setShortcut('Ctrl+Shift+F')
     clear_selection.triggered.connect(clear_selected)
 
-    write = PreviewAction('&Write Previews', parent)
+    write = PreviewAction(QT_TRANSLATE_NOOP('Menus', '&Write Previews'), parent)
     write.setShortcut('Ctrl+W')
 
     write.triggered.connect(lambda: emit('writepreview'))
 
-    revert = PreviewAction('&Undo Last Clear', parent)
+    revert = PreviewAction(QT_TRANSLATE_NOOP('Menus', '&Undo Last Clear'), parent)
     revert.setShortcut('Ctrl+Shift+Z')
     revert.triggered.connect(undo_last)
 
     global _sort_menu
-    _sort_menu = QMenu('Sort &By', parent)
+    _sort_menu = QMenu(QT_TRANSLATE_NOOP('Menus', 'Sort &By'), parent)
 
-    clear_cells = PreviewAction('Clear Selected &Cells', parent)
+    clear_cells = PreviewAction(QT_TRANSLATE_NOOP('Menus', 'Clear Selected &Cells'), parent)
     clear_cells.triggered.connect(clear_selected_cells)
 
     cparser = PuddleConfig()

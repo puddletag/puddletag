@@ -82,7 +82,7 @@ def test_every_text_listed_for_translators_is_in_every_ts_file(ts, monkeypatch):
     listed = []
     monkeypatch.setattr(translations, 'translate', lambda context, text: listed.append((context, text)))
     translations.dont_execute()
-    assert len(listed) > 200
+    assert len(listed) > 150
     sources = {(context, source) for context, source, _ in messages(ts)}
     # pylupdate6 leaves out empty texts
     assert {pair for pair in listed if pair[1]} - sources == set()

@@ -2286,7 +2286,7 @@ class PicWidget(QWidget):
         self._image_type.setEnabled(False)
         [action.setEnabled(False) for action in
          (self.editpic, self.savepic, self.removepic)]
-        self.context = 'No Images'
+        self.context = QT_TRANSLATE_NOOP('Artwork Context', 'No Images')
         self._lastdata = None
 
     def setImages(self, images, imagetags=None, default=0):

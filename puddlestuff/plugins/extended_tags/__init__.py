@@ -1,4 +1,4 @@
-from PyQt6.QtCore import QEvent, Qt, pyqtSignal
+from PyQt6.QtCore import QEvent, QT_TRANSLATE_NOOP, Qt, pyqtSignal
 from PyQt6.QtGui import QAction, QKeySequence
 
 from ...audioinfo import commontags
@@ -49,7 +49,7 @@ class ExTagsPlugin(ExTags):
             k.setSeparator(True)
             return k
 
-        puddletag.add_shortcuts('&Plugins', [sep(), action, sep()])
+        puddletag.add_shortcuts(QT_TRANSLATE_NOOP('Menus', '&Plugins'), [sep(), action, sep()])
 
     def eventFilter(self, obj, event):
         if (obj is self.table and event.type() in (

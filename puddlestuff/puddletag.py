@@ -298,7 +298,7 @@ class MainWin(QMainWindow):
                          ('writeaction', self.writeAction),
                          ('onetomanypreview', self.writeSinglePreview),
                          ('manypreview', self.writeManyPreview)]
-        self.gensettings = [('&Load last folder at startup', False, 1)]
+        self.gensettings = [(QT_TRANSLATE_NOOP('GenSettings', '&Load last folder at startup'), False, 1)]
         plugin_dialogs, plugin_modules = load_plugins()
 
         self.setWindowTitle("puddletag")

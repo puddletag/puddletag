@@ -1,6 +1,6 @@
 import os
 
-from PyQt6.QtCore import Qt
+from PyQt6.QtCore import QT_TRANSLATE_NOOP, Qt
 from PyQt6.QtGui import QAction
 from PyQt6.QtWidgets import QAbstractItemView, QApplication, QFrame, QHBoxLayout, QInputDialog, QLabel, \
     QPushButton, QVBoxLayout
@@ -78,7 +78,7 @@ def init(parent=None):
     action = QAction(translate('Menus', 'Show all fields'), parent)
     action.setCheckable(True)
     action.toggled.connect(show_fields)
-    puddletag.add_shortcuts('&Plugins', [sep(), action, sep()])
+    puddletag.add_shortcuts(QT_TRANSLATE_NOOP('Menus', '&Plugins'), [sep(), action, sep()])
     add_config_widget(Settings)
 
 

@@ -8,6 +8,7 @@ from pathlib import Path
 
 import puddlestuff.resource  # noqa: F401  registers the data:/icons: search paths
 import puddlestuff.findfunc as findfunc
+import puddlestuff.functions_dialogs as functions_dialogs
 import puddlestuff.loadshortcuts as loadshortcuts
 from puddlestuff.util import PluginFunction
 
@@ -48,8 +49,15 @@ def parse_functions():
         x = findfunc.Function(name)
         texts.extend(x.info[1:2])
         texts.append(x.funcname)
-        for label, kind, *defaults in x._getControls(None):
-            texts.extend([label, *defaults])
+        # Autonumbering has a window of its own: its controls' labels aren't shown.
+        if function in functions_dialogs.dialogs:
+            continue
+        for label, kind, *rest in x._getControls(None):
+            texts.append(label)
+            # A text or check control's default goes into a field as it is;
+            # a combo's choices are shown.
+            if kind == 'combo':
+                texts.extend(rest)
 
     return texts
 

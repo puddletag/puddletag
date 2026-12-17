@@ -22,7 +22,7 @@ def init(parent=None):
         k.setSeparator(True)
         return k
 
-    puddletag.add_shortcuts('&Plugins', [sep(), action, sep()])
+    puddletag.add_shortcuts(QT_TRANSLATE_NOOP('Menus', '&Plugins'), [sep(), action, sep()])
 
 
 def add_seconds(parent=None):
