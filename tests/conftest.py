@@ -648,10 +648,11 @@ def _disconnect_all(qobject):
 
 @pytest.fixture
 def mainwin(qtbot, clean_profile, _translated_strings, dialogs):
-    from puddlestuff import audioinfo, puddlesettings
+    from puddlestuff import audioinfo, functions, puddlesettings
     from puddlestuff.mainwin import previews
     from puddlestuff.puddletag import MainWin, status
     tag = audioinfo.Tag
+    scripting, no_preview = dict(functions.functions), list(functions.no_preview)
     win = MainWin()
 
     def exit_without_writing(win):
@@ -671,6 +672,12 @@ def mainwin(qtbot, clean_profile, _translated_strings, dialogs):
     # A plugin adds its Preferences page to this list each time a MainWin
     # starts it (View All Fields does).
     puddlesettings.config_widgets.clear()
+    # MainWin adds a ticked plugin's functions to this module-level dict
+    # and list: a later test in this process would find them in the
+    # Functions window.
+    functions.functions.clear()
+    functions.functions.update(scripting)
+    functions.no_preview[:] = no_preview
     # The Functions window opens on the last function run, kept in this
     # module-level dict.
     status['prevfunc'] = None
