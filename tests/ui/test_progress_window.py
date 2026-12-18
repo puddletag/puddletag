@@ -201,6 +201,7 @@ def test_busy_bar_without_a_message(parent):
     win = ProgressWin(parent, 0, '')
     win.show()
     assert not win.label.isVisible()
+    win.close()
 
 
 def test_no_cancel_button(parent):
