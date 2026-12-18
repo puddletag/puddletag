@@ -40,5 +40,5 @@ standard-sunau==3.13.0
     # via audioread
 unidecode==1.4.0
     # via -r requirements.in
-urllib3==2.8.0
+urllib3==2.8.1
     # via requests
