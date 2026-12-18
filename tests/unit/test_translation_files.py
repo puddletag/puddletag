@@ -111,6 +111,79 @@ def test_ts_file_holds_exactly_the_programs_texts(ts, program_texts):
         f'{ts.name}: (missing, no longer in the program). {REFRESH}'
 
 
+def called_texts():
+    """(context, text) of every translate() call in puddletag's code that
+    gives both as literals, read without lupdate."""
+    texts = set()
+    for path in sorted(TRANSLATIONS.parent.rglob('*.py')):
+        for node in ast.walk(ast.parse(path.read_text(encoding='utf-8'))):
+            if (isinstance(node, ast.Call) and getattr(node.func, 'id', '') == 'translate'
+                    and len(node.args) >= 2
+                    and all(isinstance(arg, ast.Constant) and isinstance(arg.value, str) for arg in node.args[:2])):
+                texts.add((node.args[0].value, node.args[1].value))
+    return texts
+
+
+@pytest.mark.parametrize('ts', every_file())
+def test_every_translate_call_in_the_code_is_in_every_ts_file(ts):
+    # translate.txt: update_translation.py collects the texts. Read here
+    # without lupdate, which leaves out a call that gives its count as n=
+    # (probed on synthetic code).
+    called = called_texts()
+    assert len(called) > 700
+    sources = {(context, source) for context, source, _ in messages(ts)}
+    assert sorted(pair for pair in called - sources if pair[1]) == [], f'{ts.name}: {REFRESH}'
+
+
+@pytest.mark.xfail(strict=True, reason='pylupdate6 records the file and line of each text')
+@pytest.mark.parametrize('ts', every_file())
+def test_ts_file_records_no_source_locations(ts):
+    # Synthetic: the docs are silent. A text's line number changed in every
+    # .ts file whenever code above it moved, so each refresh rewrote all of
+    # them; without locations a refresh changes a file only where a text
+    # changed.
+    assert ET.parse(ts).getroot().find('.//location') is None, REFRESH
+
+
+SYNTHETIC_TS = '''<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE TS>
+<TS version="2.1" language="fr_FR">
+<context>
+    <name>First</name>
+    <message>
+        <source>Hello</source>
+        <translation>Bonjour</translation>
+    </message>
+</context>
+</TS>
+'''
+
+
+@pytest.mark.xfail(strict=True, reason='update_translation.py has no lupdate() of its own')
+def test_refresh_leaves_a_ts_file_alone_when_code_moves(tmp_path):
+    # Synthetic code and .ts file.
+    code, ts = tmp_path / 'synthetic.py', tmp_path / 'synthetic_fr.ts'
+    ts.write_text(SYNTHETIC_TS, encoding='utf-8')
+    code.write_text('translate("First", "Hello")\n', encoding='utf-8')
+    update_translation.lupdate([str(code)], [str(ts)], quiet=True)
+    refreshed = ts.read_bytes()
+    code.write_text('\n\n\ntranslate("First", "Hello")\n', encoding='utf-8')
+    update_translation.lupdate([str(code)], [str(ts)], quiet=True)
+    assert ts.read_bytes() == refreshed
+
+
+@pytest.mark.xfail(strict=True, reason='update_translation.py has no lupdate() of its own')
+def test_refresh_guesses_no_translation(tmp_path):
+    # Synthetic code and .ts file. lrelease puts a translation marked
+    # unfinished in the .qm too, so a translation lupdate guessed from
+    # another text would be shown before a translator checked it.
+    code, ts = tmp_path / 'synthetic.py', tmp_path / 'synthetic_fr.ts'
+    ts.write_text(SYNTHETIC_TS, encoding='utf-8')
+    code.write_text('translate("First", "Hello")\ntranslate("Second", "Hello")\n', encoding='utf-8')
+    update_translation.lupdate([str(code)], [str(ts)], quiet=True)
+    assert sorted(messages(ts)) == [('First', 'Hello', 'Bonjour'), ('Second', 'Hello', '')]
+
+
 def test_translations_py_is_up_to_date():
     # translate.txt: "Then run update_translation.py": it lists the commands'
     # and menus' names and tooltips, the functions' texts and the tool
