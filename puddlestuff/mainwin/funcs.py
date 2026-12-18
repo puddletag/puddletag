@@ -509,7 +509,7 @@ def search_replace(parent=None):
     try:
         text = to_string(list(selected.values())[0])
     except IndexError:
-        text = translate('Defaults', '')
+        text = ''
 
     func = findfunc.Function('replace')
     func.args = [text, text, False, False]

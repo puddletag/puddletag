@@ -1,7 +1,9 @@
 # -*- coding: utf-8 -*-
 import ast
 import glob
+import importlib.util
 import os
+import subprocess
 import sys
 from pathlib import Path
 
@@ -77,8 +79,8 @@ def parse_shortcuts():
 def parse_launcher():
     """Return the (context, text) pairs the launcher marks.
 
-    pylupdate6 refuses a file without a .py ending, so the launcher's
-    messages reach the translators through translations.py.
+    lupdate finds no texts in a file without a .py ending, so the
+    launcher's messages reach the translators through translations.py.
     """
     tree = ast.parse(LAUNCHER.read_text(encoding='utf-8'))
     return [(node.args[0].value, node.args[1].value) for node in ast.walk(tree)
@@ -123,14 +125,35 @@ def get_translation_files(new_lang):
 
 
 def get_source_files():
-    """Return the files pylupdate6 reads, sorted.
+    """Return the files lupdate reads, sorted.
 
-    Given a folder, pylupdate6 reads its files in the order the file system
-    lists them, which can change whenever a file is rewritten, and the .ts
-    files keep each context's texts in that order.
+    The .ts files keep each context's texts in the order lupdate reads
+    the files, so another order rewrites them.
     """
     return sorted(glob.glob(os.path.join('puddlestuff', '**', '*.py'),
                             recursive=True))
+
+
+def lupdate(sources, ts_files, quiet=False):
+    """Collect the texts of the sources into the .ts files.
+
+    It runs the lupdate of the PySide6 that requirements-dev.txt pins, not
+    whichever is first on PATH, since another version may write the .ts
+    files differently; as a program of its own, so that PySide6 never
+    loads next to PyQt6. The .ts files get no source locations: a line
+    number changed whenever code above its text moved. lupdate's guesses
+    stay off: it gave a new text the translation of the same text in
+    another context, marked unfinished, which lrelease ships all the
+    same; the similar-text guess goes off with it.
+    """
+    pyside = importlib.util.find_spec('PySide6')
+    if pyside is None:
+        print('Error: PySide6 is not installed: pip install -r requirements-dev.txt')
+        sys.exit(2)
+    program = Path(pyside.submodule_search_locations[0]) / 'lupdate'
+    subprocess.run([program, '-locations', 'none', '-no-obsolete',
+                    '-disable-heuristic', 'sametext', '-disable-heuristic', 'similartext',
+                    *(['-silent'] if quiet else []), *sources, '-ts', *ts_files], check=True)
 
 
 def main():
@@ -157,17 +180,9 @@ def main():
 
     if verbose:
         print('Updating translation keys in `*.ts` files from application sourcecode...')
-    try:
-        # The extractor of the PyQt6 puddletag pins, not whichever pylupdate6
-        # is first on PATH: another version indents the .ts files differently.
-        from PyQt6.lupdate import lupdate
-    except ImportError:
-        print('Error: pylupdate6 is not installed.')
-        sys.exit(2)
 
     translation_files, ts_file = get_translation_files(lang)
-    lupdate(get_source_files(), translation_files, no_obsolete=True, no_summary=not verbose,
-            verbose=verbose)
+    lupdate(get_source_files(), translation_files, quiet=not verbose)
 
     if verbose:
         print(f'\nOpen {ts_file} in Qt Linguist in order to edit the translation.')

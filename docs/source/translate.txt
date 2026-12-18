@@ -1,9 +1,9 @@
 Translating
 ===========
 
-In order to translate puddletag you need Git, Qt Linguist, the PyQt6 translation tools (specifically pylupdate6) and the ability to copy/paste into the console.
+In order to translate puddletag you need Git, Qt Linguist, Python and the ability to copy/paste into the console.
 
-In Ubuntu and Debian-based distros, Git is available in 'git' package, Qt Linguist in linguist-qt6 and pylupdate6 in pyqt6-dev-tools.
+In Ubuntu and Debian-based distros, Git is available in 'git' package, Qt Linguist in linguist-qt6 and Python's virtual environments in python3-venv.
 
 After installing the required tools, you'll need to retrieve the latest development release. Open up a terminal and paste the following:
 
@@ -17,11 +17,18 @@ The dev version will be downloaded into the puddletag directory. Change into the
 
     cd puddletag
 
+Install puddletag's requirements and its development tools, which include the lupdate that collects the texts to translate, in a virtual environment:
+
+.. code-block:: bash
+
+    python3 -m venv venv
+    venv/bin/pip install -r requirements.txt -r requirements-dev.txt
+
 Then run update_translation.py with your desired locale (eg en_ZA, rus, fr) like so:
 
 .. code-block:: bash
 
-    python update_translation.py your_locale
+    venv/bin/python update_translation.py your_locale
 
 .. note::
 

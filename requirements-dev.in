@@ -18,3 +18,7 @@ ruff
 
 # the release command (release.py)
 packaging
+
+# collecting the texts to translate: update_translation.py runs PySide6's
+# lupdate, which can leave out line numbers; puddletag itself uses PyQt6
+PySide6-Essentials

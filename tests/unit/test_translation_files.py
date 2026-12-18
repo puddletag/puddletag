@@ -11,7 +11,6 @@ from pathlib import Path
 import pytest
 from PyQt6.QtCore import QTranslator
 from PyQt6.QtWidgets import QApplication
-from PyQt6.lupdate import lupdate
 
 import update_translation
 from puddlestuff import translations
@@ -88,16 +87,17 @@ def test_every_text_listed_for_translators_is_in_every_ts_file(ts, monkeypatch):
     translations.dont_execute()
     assert len(listed) > 150
     sources = {(context, source) for context, source, _ in messages(ts)}
-    # pylupdate6 leaves out empty texts
+    # an empty text has nothing to translate
     assert {pair for pair in listed if pair[1]} - sources == set()
 
 
 @pytest.fixture(scope='module')
 def program_texts(tmp_path_factory):
     """(context, source) of every text the code passes to translate(), as
-    update_translation.py collects them with pylupdate6."""
+    update_translation.py collects them with lupdate."""
     fresh = tmp_path_factory.mktemp('lupdate') / 'fresh.ts'
-    lupdate(sorted(str(path) for path in TRANSLATIONS.parent.rglob('*.py')), [str(fresh)], no_obsolete=True)
+    update_translation.lupdate(sorted(str(path) for path in TRANSLATIONS.parent.rglob('*.py')), [str(fresh)],
+                               quiet=True)
     return {(context, source) for context, source, _ in messages(fresh)}
 
 
@@ -135,7 +135,6 @@ def test_every_translate_call_in_the_code_is_in_every_ts_file(ts):
     assert sorted(pair for pair in called - sources if pair[1]) == [], f'{ts.name}: {REFRESH}'
 
 
-@pytest.mark.xfail(strict=True, reason='pylupdate6 records the file and line of each text')
 @pytest.mark.parametrize('ts', every_file())
 def test_ts_file_records_no_source_locations(ts):
     # Synthetic: the docs are silent. A text's line number changed in every
@@ -159,7 +158,6 @@ SYNTHETIC_TS = '''<?xml version="1.0" encoding="utf-8"?>
 '''
 
 
-@pytest.mark.xfail(strict=True, reason='update_translation.py has no lupdate() of its own')
 def test_refresh_leaves_a_ts_file_alone_when_code_moves(tmp_path):
     # Synthetic code and .ts file.
     code, ts = tmp_path / 'synthetic.py', tmp_path / 'synthetic_fr.ts'
@@ -172,7 +170,6 @@ def test_refresh_leaves_a_ts_file_alone_when_code_moves(tmp_path):
     assert ts.read_bytes() == refreshed
 
 
-@pytest.mark.xfail(strict=True, reason='update_translation.py has no lupdate() of its own')
 def test_refresh_guesses_no_translation(tmp_path):
     # Synthetic code and .ts file. lrelease puts a translation marked
     # unfinished in the .qm too, so a translation lupdate guessed from
@@ -187,7 +184,7 @@ def test_refresh_guesses_no_translation(tmp_path):
 def test_translations_py_is_up_to_date():
     # translate.txt: "Then run update_translation.py": it lists the commands'
     # and menus' names and tooltips, the functions' texts and the tool
-    # windows' names in translations.py, where pylupdate6 finds them.
+    # windows' names in translations.py, where lupdate finds them.
     part = Path(translations.__file__).read_text(encoding='utf-8').partition(update_translation.MARKER)[2]
     listed = listed_texts('def generated():' + part)
     made = set(update_translation.generated_texts())

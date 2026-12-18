@@ -96,8 +96,11 @@ When you add, change or remove a text in `translate()`, in
 window's name or in the launcher, run `venv/bin/python
 update_translation.py de` (any existing language): it refreshes
 `puddlestuff/translations.py` and every `.ts` file in
-`puddlestuff/translations/`, and `tests/unit/test_translation_files.py`
-fails until you do. A text that is also a key or a saved name is marked
+`puddlestuff/translations/` with PySide6's `lupdate`, from
+`requirements-dev.txt`, and `tests/unit/test_translation_files.py`
+fails until you do. Give a plural's count as `translate()`'s fourth
+argument: `lupdate` leaves out a text whose count is given as `n=`.
+A text that is also a key or a saved name is marked
 where it is written with `QT_TRANSLATE_NOOP(context, text)` and
 translated where it is shown. A text shown without either fails
 `tests/unit/test_untranslated_texts.py` or

@@ -36,8 +36,9 @@ ignore-words-list = [
     "Zink",
 ]
 # codespell's own word pattern, without the quotes around a word, so the
-# first and last words of a 'single-quoted' text are checked too.
-regex = "[\\w\\-]+(?:['’][\\w\\-]+)*"
+# first and last words of a 'single-quoted' text are checked too. The .ts
+# files write an apostrophe as &apos;.
+regex = "[\\w\\-]+(?:(?:['’]|&apos;)[\\w\\-]+)*"
 # The tests' real files (kept byte for byte), and what a checkout has that
 # git ignores, such as docs/_build/, where make html builds the site. Hidden
 # files and folders are skipped already.

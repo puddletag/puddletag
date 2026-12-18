@@ -68,7 +68,9 @@ is the launcher script, not a module.
   `docs/_build/`, which git ignores.
 - Translations: `venv/bin/python update_translation.py <locale>` refreshes the
   generated part of `puddlestuff/translations.py` and every `.ts` file in
-  `puddlestuff/translations/`, with the pinned PyQt6's `lupdate`. User-visible
+  `puddlestuff/translations/`, with the `lupdate` of the PySide6 that
+  `requirements-dev.txt` pins (a separate program; puddletag uses PyQt6),
+  writing no line numbers. User-visible
   strings go through `translate(context, text)` from `puddlestuff.translations`.
 
 ## Architecture
