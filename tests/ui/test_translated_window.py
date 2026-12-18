@@ -178,6 +178,23 @@ def test_commands_in_the_windows_menu_are_translated(windows_menu_in_another_lan
     assert '&Lock Layout' not in texts
 
 
+@pytest.fixture
+def save_in_another_language(clean_profile):
+    """A translation of Save installed before the window is built (synthetic). Name it
+    before mainwin."""
+    translator = SyntheticTranslation({('Menus', '&Save'): 'Synthetic save'})
+    QApplication.installTranslator(translator)
+    yield
+    QApplication.removeTranslator(translator)
+
+
+def test_toolbar_keeps_its_commands_in_another_language(save_in_another_language, mainwin, user):
+    # menus.txt (Changing the menus and the toolbar): "each menu and each toolbar group
+    # lists its commands by their names in ``shortcuts``". The toolbar still has its
+    # commands when they are shown in another language (synthetic translation).
+    assert user.action('Synthetic save') in mainwin.toolbar.actions()
+
+
 # OK, Cancel and Close, in Qt's own words.
 
 Buttons = QDialogButtonBox.StandardButton

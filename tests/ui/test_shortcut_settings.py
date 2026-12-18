@@ -886,3 +886,42 @@ def test_key_of_a_plugin_turned_off_for_a_while_stays(export_tags_key_saved, mai
     tick(monkeypatch, 'save_tags')
     win, user2 = restarted(restart, qtbot, user)
     assert keys(user2, 'Export tags') == ['Ctrl+L']
+
+
+@pytest.fixture
+def commands_in_no_menu_in_another_language(clean_profile, language):
+    """puddletag started in a synthetic language that translates Lock Layout and In
+    Library, two commands the menus file places in no menu. Name it before mainwin."""
+    language({('Menus', '&Lock Layout'): 'Synthetic lock layout',
+              ('Menus', 'In &Library'): 'Synthetic in library'})
+
+
+@pytest.fixture
+def lock_layout_key_saved(commands_in_no_menu_in_another_language):
+    """user_shortcuts with Ctrl+L for Lock Layout (synthetic), over the synthetic
+    language. Name it before mainwin."""
+    saved = PuddleConfig(USER_SHORTCUTS)
+    saved.set('info', 'version', 1)
+    saved.set('commands', '&Lock Layout', 'Ctrl+L')
+
+
+@pytest.mark.xfail(strict=True, reason="commands in no menu keep their English name: only menubar() "
+                                       "translates a command's text")
+def test_commands_in_no_menu_are_translated_on_the_shortcuts_page(commands_in_no_menu_in_another_language,
+                                                                  mainwin, user):
+    # "any menu item" (preferences.txt:169); "translate to your heart's content"
+    # (translate.txt:41). Like every command in a menu, these two are shown in the chosen
+    # language (synthetic translation).
+    window, table = shortcuts_page(user)
+    texts = {table.item(r, 0).text() for r in range(table.rowCount())}
+    user.close_preferences(window, 'Cancel')
+    assert {'Synthetic in library', 'Synthetic lock layout'} <= texts
+
+
+@pytest.mark.xfail(strict=True, reason="commands in no menu keep their English name: only menubar() "
+                                       "translates a command's text")
+def test_lock_layout_key_works_in_another_language(lock_layout_key_saved, mainwin, user):
+    # "any menu item" (preferences.txt:169); "translate to your heart's content"
+    # (translate.txt:41). The key saved for Lock Layout is on it when it is shown in
+    # another language. Ctrl+L, the file and the translation are synthetic.
+    assert keys(user, 'Synthetic lock layout') == ['Ctrl+L']
