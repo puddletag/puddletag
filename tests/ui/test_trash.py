@@ -10,7 +10,7 @@ import shutil
 from pathlib import Path
 
 import pytest
-from PyQt6.QtCore import Qt
+from PyQt6.QtCore import Qt, QTranslator
 from PyQt6.QtWidgets import QApplication, QCheckBox, QMessageBox
 
 from puddlestuff import audioinfo, confirmations, constants, steps
@@ -23,7 +23,7 @@ Shift = Qt.KeyboardModifier.ShiftModifier
 Yes = QMessageBox.StandardButton.Yes
 No = QMessageBox.StandardButton.No
 YesToAll = QMessageBox.StandardButton.YesToAll
-QUESTION = ('puddletag', 'Are you sure you want to move the selected files to the trash?')
+QUESTION = ('puddletag', 'Move this file to the trash?\n\n02.mp3')
 TRASH = Path(os.environ['XDG_DATA_HOME'], 'Trash')
 
 
@@ -97,11 +97,15 @@ TRASH_WAYS = {
     'right-click menu': lambda user, index: user.right_click_cell(index, 'Move to &Trash'),
 }
 
+ASKS_WHICH = pytest.mark.xfail(strict=True, reason='The question names the files and counts them')
 
+
+@ASKS_WHICH
 @pytest.mark.parametrize('trash', TRASH_WAYS.values(), ids=TRASH_WAYS.keys())
 def test_trash_answered_yes(mainwin, user, loaded, qtbot, dialogs, trash):
     # Moves the selected files to the trash, from where your file manager can
-    # restore them.
+    # restore them. puddletag asks first, saying how many files and naming the
+    # first five.
     table, paths = loaded
     index = user.cell(1, 'title')
     user.click_cell(index)
@@ -115,9 +119,11 @@ def test_trash_answered_yes(mainwin, user, loaded, qtbot, dialogs, trash):
     assert in_file(in_trash)['title'] == ['Title 2']
 
 
+@ASKS_WHICH
 def test_trash_answered_no(mainwin, user, loaded, qtbot, dialogs):
     # preferences.txt: Confirmations "let you know that you're about to do
     # something that can't be reversed": answered No, nothing is moved.
+    # puddletag asks first, saying how many files and naming the first five.
     table, paths = loaded
     user.click_cell(user.cell(1, 'title'))
     dialogs.answer('QMessageBox.question', No)
@@ -128,9 +134,11 @@ def test_trash_answered_no(mainwin, user, loaded, qtbot, dialogs):
     assert all(trashed(p) == [] for p in paths)
 
 
+@ASKS_WHICH
 def test_trash_several_files(mainwin, user, loaded, qtbot, dialogs):
     # Moves the selected files to the trash, from where your file manager can
-    # restore them.
+    # restore them. puddletag asks first, saying how many files and naming the
+    # first five.
     table, paths = loaded
     user.click_cell(user.cell(0, 'title'))
     user.click_cell(user.cell(2, 'title'), Shift)
@@ -138,7 +146,7 @@ def test_trash_several_files(mainwin, user, loaded, qtbot, dialogs):
     user.press(Key.Key_Delete)
     qtbot.waitUntil(lambda: not any(p.exists() for p in paths) and table.model().rowCount() == 0)
     user.activate()  # the progress window took the activation when it closed
-    assert questions(dialogs) == [QUESTION]
+    assert questions(dialogs) == [('puddletag', 'Move 3 files to the trash?\n\n01.mp3\n02.mp3\n03.mp3')]
     assert table.model().taginfo == []
     assert not user.action('Move to &Trash').isEnabled()
     in_trash = [trashed(p) for p in paths]
@@ -146,9 +154,11 @@ def test_trash_several_files(mainwin, user, loaded, qtbot, dialogs):
     assert [in_file(found[0])['title'] for found in in_trash] == [['Title 1'], ['Title 2'], ['Title 3']]
 
 
+@ASKS_WHICH
 def test_trash_files_selected_apart(mainwin, user, loaded, qtbot, dialogs):
     # Moves the selected files to the trash, from where your file manager can
-    # restore them; the one between them stays.
+    # restore them; the one between them stays. puddletag asks first, saying
+    # how many files and naming the first five.
     table, paths = loaded
     user.click_cell(user.cell(0, 'title'))
     user.click_cell(user.cell(2, 'title'), Ctrl)
@@ -156,6 +166,7 @@ def test_trash_files_selected_apart(mainwin, user, loaded, qtbot, dialogs):
     user.press(Key.Key_Delete)
     qtbot.waitUntil(lambda: not paths[0].exists() and not paths[2].exists()
                     and table.model().rowCount() == 1)
+    assert questions(dialogs) == [('puddletag', 'Move 2 files to the trash?\n\n01.mp3\n03.mp3')]
     user.activate()
     assert loaded_paths(table) == [str(paths[1])]
     assert paths[1].exists()
@@ -163,10 +174,12 @@ def test_trash_files_selected_apart(mainwin, user, loaded, qtbot, dialogs):
     assert [len(trashed(p)) for p in paths] == [1, 0, 1]
 
 
+@ASKS_WHICH
 def test_shift_del_asks_too(loaded, user, dialogs):
     # "Moves the selected files to the trash, from where your file manager can
-    # restore them. puddletag asks first, unless that confirmation is turned
-    # off in Edit->Preferences->Confirmations."
+    # restore them. puddletag asks first, saying how many files and naming the
+    # first five, unless that confirmation is turned off in
+    # Edit->Preferences->Confirmations."
     # Shift+Del is the same command as Del: the separate Delete Without
     # Confirmation command was removed (issue #399).
     table, paths = loaded
@@ -222,11 +235,13 @@ def old_confirmation_choice(clean_profile, monkeypatch):
                        {'delete_files': [False, 'Confirm when deleting files.']})
 
 
+@ASKS_WHICH
 def test_old_confirmation_choice(old_confirmation_choice, mainwin, user, loaded, qtbot, dialogs):
     # preferences.txt: "Confirmations let you know that you're about to do
     # something that can't be reversed." The choice saved under the old name
-    # doesn't carry over: puddletag asks, and Preferences->Confirmations
-    # offers the new checkbox, checked, and not the old one.
+    # doesn't carry over: puddletag asks (saying how many files and naming the
+    # first five), and Preferences->Confirmations offers the new checkbox,
+    # checked, and not the old one.
     table, paths = loaded
     user.click_cell(user.cell(1, 'title'))
     dialogs.answer('QMessageBox.question', No)
@@ -434,9 +449,11 @@ def version_33_profile(clean_profile):
                         Path(constants.CONFIGDIR, name))
 
 
+@ASKS_WHICH
 def test_version_33_profile(version_33_profile, mainwin, user, loaded, qtbot, dialogs):
     # menus.txt: "Moves the selected files to the trash, from where your file
-    # manager can restore them." Release 2.5.0's users have the version 33
+    # manager can restore them. puddletag asks first, saying how many files
+    # and naming the first five." Release 2.5.0's users have the version 33
     # copies of the shortcuts and menus files, where the command was &Delete:
     # the File menu shows Move to Trash all the same, and it works.
     table, paths = loaded
@@ -451,3 +468,78 @@ def test_version_33_profile(version_33_profile, mainwin, user, loaded, qtbot, di
     assert questions(dialogs) == [QUESTION]
     assert loaded_paths(table) == [str(paths[0]), str(paths[2])]
     assert len(trashed(paths[1])) == 1
+
+
+@pytest.fixture
+def many(mainwin, make_audio, tmp_path, qtbot, user):
+    """Seven files, 01.mp3 to 07.mp3, loaded."""
+    music = tmp_path / 'many'
+    paths = [make_audio(f'0{i}.mp3', music, title=f'Title {i}') for i in range(1, 8)]
+    mainwin.openDir(str(music), False)
+    table = mainwin._table
+    qtbot.waitUntil(lambda: table.model().rowCount() == 7)
+    user.activate()
+    table.setFocus()
+    return table, paths
+
+
+@ASKS_WHICH
+@pytest.mark.parametrize('count, text', [
+    (5, 'Move 5 files to the trash?\n\n01.mp3\n02.mp3\n03.mp3\n04.mp3\n05.mp3'),
+    (6, 'Move 6 files to the trash?\n\n01.mp3\n02.mp3\n03.mp3\n04.mp3\n05.mp3\nand 1 more'),
+    (7, 'Move 7 files to the trash?\n\n01.mp3\n02.mp3\n03.mp3\n04.mp3\n05.mp3\nand 2 more'),
+], ids=['five', 'six', 'seven'])
+def test_question_names_the_first_five_files(many, user, dialogs, count, text):
+    # menus.txt: "puddletag asks first, saying how many files and naming the
+    # first five." Answered No, nothing moves.
+    table, paths = many
+    user.click_cell(user.cell(0, 'title'))
+    user.click_cell(user.cell(count - 1, 'title'), Shift)
+    dialogs.answer('QMessageBox.question', No)
+    user.press(Key.Key_Delete)
+    assert questions(dialogs) == [('puddletag', text)]
+    assert all(p.exists() for p in paths)
+    assert loaded_paths(table) == [str(p) for p in paths]
+
+
+class CountingTranslation(QTranslator):
+    """A synthetic translation of the question's counted texts; records
+    the count each was asked with."""
+
+    TEXTS = {
+        ('Table', 'Move %n files to the trash?'): '%n Dateien in den Papierkorb verschieben?',
+        ('Table', 'and %n more'): 'und %n weitere',
+    }
+
+    def __init__(self):
+        super().__init__()
+        self.counts = {}
+
+    def translate(self, context, source, disambiguation=None, n=-1):
+        if (context, source) in self.TEXTS:
+            self.counts[source] = n
+        return self.TEXTS.get((context, source))
+
+
+@pytest.fixture
+def counting_translation():
+    translator = CountingTranslation()
+    QApplication.installTranslator(translator)
+    yield translator
+    QApplication.removeTranslator(translator)
+
+
+@ASKS_WHICH
+def test_question_count_reaches_the_translation(many, user, dialogs, counting_translation):
+    # translate.txt: "Open this file in Qt Linguist and translate to your
+    # heart's content": a translation gets the count, so it can say one file
+    # and seven files each in its language's own way. The translation is
+    # synthetic.
+    table, paths = many
+    user.click_cell(user.cell(0, 'title'))
+    user.click_cell(user.cell(6, 'title'), Shift)
+    dialogs.answer('QMessageBox.question', No)
+    user.press(Key.Key_Delete)
+    assert questions(dialogs) == [('puddletag', '7 Dateien in den Papierkorb verschieben?'
+                                   '\n\n01.mp3\n02.mp3\n03.mp3\n04.mp3\n05.mp3\nund 2 weitere')]
+    assert counting_translation.counts == {'Move %n files to the trash?': 7, 'and %n more': 2}
