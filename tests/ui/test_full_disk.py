@@ -209,3 +209,24 @@ def test_undo_without_room_stays_available(mp3s, user, qtbot, listed, monkeypatc
     user.press(Key.Key_Z, Ctrl)
     qtbot.waitUntil(lambda: title_on_disk(path) == [LONG])
     assert not user.action('&Undo').isEnabled()
+
+
+@pytest.mark.xfail(strict=True, reason='the reason reads error: [Errno 27] File too large, as mutagen wraps the OSError')
+def test_disk_filling_during_a_save_gives_its_reason(mp3s, mainwin, user, qtbot, dialogs, tmp_path, listed):
+    # menus.txt Messages: "what it couldn't do, such as a file it couldn't
+    # write […], and why". The limit is synthetic.
+    model, [path] = mp3s('One')
+    before = path.read_bytes()
+    cover = big_cover(tmp_path)
+    pic = artwork(user, mainwin, qtbot)
+    select(user, 1)
+    add_cover(user, dialogs, pic, cover)
+
+    with disk_full(len(before) + 1000):
+        user.activate()
+        user.click_menu('&Save')
+        qtbot.waitUntil(lambda: len(listed()) == 1)
+
+    assert listed() == [('ERROR', f"Couldn't write {path}: File too large")]
+    assert model.taginfo[0].images == []
+    assert questions(dialogs) == []

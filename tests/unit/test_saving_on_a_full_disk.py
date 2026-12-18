@@ -136,3 +136,25 @@ def test_free_space_of_a_file_system(monkeypatch, tmp_path, case):
     }[case]
     monkeypatch.setattr(util.shutil, 'disk_usage', fake)
     assert util.free_space(str(tmp_path)) == expected
+
+
+WRAPPED = {'aiff', 'dff', 'dsf', 'flac', 'mp3', 'wma'}
+
+
+@pytest.mark.parametrize('ext', [
+    pytest.param(ext, marks=pytest.mark.xfail(
+        strict=True, reason='the reason reads error: [Errno 27] File too large, as mutagen wraps the OSError'))
+    if ext in WRAPPED else ext
+    for ext in FORMATS])
+def test_disk_filling_during_the_write_gives_its_reason(make_audio, ext):
+    # menus.txt Messages: "what it couldn't do, such as a file it couldn't
+    # write […], and why". The limit is synthetic.
+    path, tag = loaded(make_audio, ext)
+
+    with disk_full(path.stat().st_size + 1000):
+        with pytest.raises(OSError) as raised:
+            util.write(tag, {'__image': [COVER]})
+
+    assert (raised.value.errno, raised.value.strerror) == (errno.EFBIG, 'File too large')
+    assert str(util.rename_error_msg(raised.value, str(path))) == f"Couldn't write {path}: File too large"
+    assert tag['title'] == ['Song']
