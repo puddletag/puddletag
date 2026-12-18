@@ -6,7 +6,7 @@ import os
 import re
 import traceback
 from copy import deepcopy
-from decimal import Decimal, InvalidOperation, Overflow
+from decimal import MAX_EMAX, MIN_ETINY, Decimal, InvalidOperation, Overflow
 from functools import partial
 
 from PyQt6.QtCore import QT_TRANSLATE_NOOP
@@ -250,7 +250,12 @@ def get_function_arguments(funcname, func, arguments, reserved, fmt=True, *dicts
             try:
                 if not math.isfinite(float(arg)):
                     raise ValueError(arg)
-                topass[param] = Decimal(arg)
+                number = Decimal(arg)
+                # A Python without the C decimal module reads any exponent:
+                # refuse what that module refuses, the same on every build.
+                if number.as_tuple().exponent < MIN_ETINY or number.adjusted() > MAX_EMAX:
+                    raise ValueError(arg)
+                topass[param] = number
             except (InvalidOperation, ValueError):
                 raise ParseError(SYNTAX_ARG_ERROR.format(funcname, no + 1))
         else:
