@@ -570,22 +570,22 @@ Polska: &lt;b&gt;Tomasz "Ludvick" Niedzielski&lt;/b&gt;
         <translation>Titel</translation>
     </message>
     <message>
-        <location filename="../tagmodel.py" line="384" />
+        <location filename="../tagmodel.py" line="385" />
         <source>Columns</source>
         <translation>Kolumner</translation>
     </message>
     <message>
-        <location filename="../tagmodel.py" line="410" />
+        <location filename="../tagmodel.py" line="411" />
         <source>Select Columns</source>
         <translation type="unfinished" />
     </message>
     <message>
-        <location filename="../tagmodel.py" line="413" />
+        <location filename="../tagmodel.py" line="414" />
         <source>Adjust visibility of columns.</source>
         <translation>Välj vilka kolumner som ska visas.</translation>
     </message>
     <message>
-        <location filename="../tagmodel.py" line="1313" />
+        <location filename="../tagmodel.py" line="1314" />
         <source>&amp;Select Columns</source>
         <translation>&amp;Välj kolumner</translation>
     </message>
@@ -993,23 +993,23 @@ Polska: &lt;b&gt;Tomasz "Ludvick" Niedzielski&lt;/b&gt;
         <translation>Skriver </translation>
     </message>
     <message>
-        <location filename="../tagmodel.py" line="1955" />
+        <location filename="../tagmodel.py" line="1974" />
         <source>Reading Directory: {}</source>
         <translation>Läser mappen: {}</translation>
     </message>
     <message>
-        <location filename="../tagmodel.py" line="1957" />
+        <location filename="../tagmodel.py" line="1976" />
         <source>Reading Directory: {} + others</source>
         <translation>Läser flera mappar: {} med flera</translation>
     </message>
     <message>
-        <location filename="../tagmodel.py" line="1959" />
+        <location filename="../tagmodel.py" line="1978" />
         <source>Reading Dir</source>
         <translation>Läser mapp</translation>
     </message>
     <message>
-        <location filename="../tagmodel.py" line="2041" />
-        <location filename="../tagmodel.py" line="2037" />
+        <location filename="../tagmodel.py" line="2060" />
+        <location filename="../tagmodel.py" line="2056" />
         <source>Loading </source>
         <translation>Läser in </translation>
     </message>
@@ -1277,57 +1277,57 @@ Polska: &lt;b&gt;Tomasz "Ludvick" Niedzielski&lt;/b&gt;
 </context><context>
     <name>Fields</name>
     <message>
-        <location filename="../tagmodel.py" line="78" />
+        <location filename="../tagmodel.py" line="79" />
         <source>Filename</source>
         <translation>Filnamn</translation>
     </message>
     <message>
-        <location filename="../tagmodel.py" line="78" />
+        <location filename="../tagmodel.py" line="79" />
         <source>Artist</source>
         <translation>Artist</translation>
     </message>
     <message>
-        <location filename="../tagmodel.py" line="79" />
+        <location filename="../tagmodel.py" line="80" />
         <source>Title</source>
         <translation>Titel</translation>
     </message>
     <message>
-        <location filename="../tagmodel.py" line="79" />
+        <location filename="../tagmodel.py" line="80" />
         <source>Album</source>
         <translation>Album</translation>
     </message>
     <message>
-        <location filename="../tagmodel.py" line="80" />
+        <location filename="../tagmodel.py" line="81" />
         <source>Track</source>
         <translation>Spår</translation>
     </message>
     <message>
-        <location filename="../tagmodel.py" line="80" />
+        <location filename="../tagmodel.py" line="81" />
         <source>Length</source>
         <translation>Längd</translation>
     </message>
     <message>
-        <location filename="../tagmodel.py" line="81" />
+        <location filename="../tagmodel.py" line="82" />
         <source>Year</source>
         <translation>År</translation>
     </message>
     <message>
-        <location filename="../tagmodel.py" line="81" />
+        <location filename="../tagmodel.py" line="82" />
         <source>Bitrate</source>
         <translation>Bithastighet</translation>
     </message>
     <message>
-        <location filename="../tagmodel.py" line="82" />
+        <location filename="../tagmodel.py" line="83" />
         <source>Genre</source>
         <translation>Genre</translation>
     </message>
     <message>
-        <location filename="../tagmodel.py" line="82" />
+        <location filename="../tagmodel.py" line="83" />
         <source>Comment</source>
         <translation>Kommentar</translation>
     </message>
     <message>
-        <location filename="../tagmodel.py" line="83" />
+        <location filename="../tagmodel.py" line="84" />
         <source>Dirpath</source>
         <translation>Mappsökväg</translation>
     </message>
@@ -1925,42 +1925,42 @@ Polska: &lt;b&gt;Tomasz "Ludvick" Niedzielski&lt;/b&gt;
         <translation>&amp;Läs in den senast använda mappen vid start</translation>
     </message>
     <message>
-        <location filename="../tagmodel.py" line="1438" />
+        <location filename="../tagmodel.py" line="1439" />
         <source>Su&amp;bfolders</source>
         <translation>&amp;Undermappar</translation>
     </message>
     <message>
-        <location filename="../tagmodel.py" line="1439" />
+        <location filename="../tagmodel.py" line="1440" />
         <source>Show &amp;gridlines</source>
         <translation>Visa &amp;rutnät</translation>
     </message>
     <message>
-        <location filename="../tagmodel.py" line="1440" />
+        <location filename="../tagmodel.py" line="1441" />
         <source>Show tooltips in file-view:</source>
         <translation>Visa verktygstips i filvyn:</translation>
     </message>
     <message>
-        <location filename="../tagmodel.py" line="1441" />
+        <location filename="../tagmodel.py" line="1442" />
         <source>Show &amp;row numbers</source>
         <translation>Visa rad&amp;nummer</translation>
     </message>
     <message>
-        <location filename="../tagmodel.py" line="1442" />
+        <location filename="../tagmodel.py" line="1443" />
         <source>Automatically resize columns to contents</source>
         <translation>Anpassa automatiskt kolumnbredden efter innehållet</translation>
     </message>
     <message>
-        <location filename="../tagmodel.py" line="1443" />
+        <location filename="../tagmodel.py" line="1444" />
         <source>&amp;Preserve file modification times (if supported)</source>
         <translation type="unfinished">&amp;Behåll filernas ändringstid</translation>
     </message>
     <message>
-        <location filename="../tagmodel.py" line="1444" />
+        <location filename="../tagmodel.py" line="1445" />
         <source>&amp;Keep a copy of each file while its tags are written</source>
         <translation type="unfinished" />
     </message>
     <message>
-        <location filename="../tagmodel.py" line="1445" />
+        <location filename="../tagmodel.py" line="1446" />
         <source>Program to &amp;play files with:</source>
         <translation>Program att s&amp;pela upp filer med:</translation>
     </message>
@@ -2927,7 +2927,7 @@ Vill du fortsätta?</translation>
         <translation type="unfinished" />
     </message>
     <message>
-        <location filename="../tagmodel.py" line="1594" />
+        <location filename="../tagmodel.py" line="1595" />
         <location filename="../mainwin/tagtools.py" line="62" />
         <source>Disable Preview Mode first to enable tag deletion.</source>
         <translation type="unfinished">Stäng av förhandsgranskningen innan du tar bort taggar.</translation>
@@ -3007,8 +3007,8 @@ Vill du fortsätta?</translation>
         <translation type="unfinished" />
     </message>
     <message>
-        <location filename="../tagmodel.py" line="2019" />
-        <location filename="../tagmodel.py" line="292" />
+        <location filename="../tagmodel.py" line="2038" />
+        <location filename="../tagmodel.py" line="293" />
         <location filename="../puddleobjects.py" line="931" />
         <source>Couldn't read %s, so it isn't loaded</source>
         <translation type="unfinished" />
@@ -3070,27 +3070,32 @@ Vill du fortsätta?</translation>
         <translation type="unfinished" />
     </message>
     <message>
-        <location filename="../tagmodel.py" line="1615" />
+        <location filename="../tagmodel.py" line="1616" />
         <source>Couldn't remove the tag of %s: %s</source>
         <translation type="unfinished" />
     </message>
     <message>
-        <location filename="../tagmodel.py" line="1622" />
+        <location filename="../tagmodel.py" line="1623" />
         <source>Can't remove the tag of %s: tag removal isn't supported for %s files</source>
         <translation type="unfinished" />
     </message>
     <message>
-        <location filename="../tagmodel.py" line="1711" />
+        <location filename="../tagmodel.py" line="1722" />
         <source>Couldn't move %s to the trash: %s</source>
         <translation type="unfinished" />
     </message>
     <message>
-        <location filename="../tagmodel.py" line="2166" />
+        <location filename="../tagmodel.py" line="1733" />
+        <source>Couldn't move the selected files on %s to the trash: that disk has no trash puddletag can use, so they stay where they are.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../tagmodel.py" line="2185" />
         <source>Couldn't play the selected files: %s. Does the music player you set, %s, exist?</source>
         <translation type="unfinished" />
     </message>
     <message>
-        <location filename="../tagmodel.py" line="2171" />
+        <location filename="../tagmodel.py" line="2190" />
         <source>Couldn't play the selected files: the music player you set, %s, doesn't exist</source>
         <translation type="unfinished" />
     </message>
@@ -3723,18 +3728,18 @@ Vill du fortsätta?</translation>
         <translation>&lt;b&gt;Förhandsgranskning: på&lt;/b&gt;</translation>
     </message>
     <message>
-        <location filename="../tagmodel.py" line="116" />
+        <location filename="../tagmodel.py" line="117" />
         <source>Do you want to exit Preview Mode? Unsaved changes will be discarded</source>
         <translation>Vill du avsluta förhandsgranskningen? Osparade ändringar går förlorade.</translation>
     </message>
     <message>
-        <location filename="../tagmodel.py" line="1545" />
+        <location filename="../tagmodel.py" line="1546" />
         <source>Some files have uncommitted previews. Changes will be lost once you unload them. &lt;br /&gt;Do you still want to unload everything?&lt;br /&gt;</source>
         <translation>Vissa filer har förhandsgranskade ändringar som inte har sparats. Ändringarna går förlorade om du tömmer fillistan. &lt;br /&gt;Vill du ändå tömma listan?&lt;br /&gt;</translation>
     </message>
     <message>
-        <location filename="../tagmodel.py" line="2226" />
-        <location filename="../tagmodel.py" line="2199" />
+        <location filename="../tagmodel.py" line="2245" />
+        <location filename="../tagmodel.py" line="2218" />
         <source>There are unsaved changes pending. Do you want to discard and reload?</source>
         <translation>Det finns osparade ändringar. Vill du förkasta dem och läsa in på nytt?</translation>
     </message>
@@ -3904,127 +3909,127 @@ Vill du fortsätta?</translation>
 </context><context>
     <name>Properties</name>
     <message>
-        <location filename="../tagmodel.py" line="302" />
+        <location filename="../tagmodel.py" line="303" />
         <source>APEv2 Info</source>
         <translation type="unfinished" />
     </message>
     <message>
-        <location filename="../tagmodel.py" line="303" />
+        <location filename="../tagmodel.py" line="304" />
         <source>ASF Info</source>
         <translation type="unfinished" />
     </message>
     <message>
-        <location filename="../tagmodel.py" line="304" />
+        <location filename="../tagmodel.py" line="305" />
         <source>Bitrate</source>
         <translation type="unfinished">Bithastighet</translation>
     </message>
     <message>
-        <location filename="../tagmodel.py" line="305" />
+        <location filename="../tagmodel.py" line="306" />
         <source>Bits per sample</source>
         <translation type="unfinished" />
     </message>
     <message>
-        <location filename="../tagmodel.py" line="306" />
+        <location filename="../tagmodel.py" line="307" />
         <source>Channels</source>
         <translation type="unfinished" />
     </message>
     <message>
-        <location filename="../tagmodel.py" line="307" />
+        <location filename="../tagmodel.py" line="308" />
         <source>File</source>
         <translation type="unfinished" />
     </message>
     <message>
-        <location filename="../tagmodel.py" line="308" />
+        <location filename="../tagmodel.py" line="309" />
         <source>Filename</source>
         <translation type="unfinished">Filnamn</translation>
     </message>
     <message>
-        <location filename="../tagmodel.py" line="309" />
+        <location filename="../tagmodel.py" line="310" />
         <source>FLAC Info</source>
         <translation type="unfinished" />
     </message>
     <message>
-        <location filename="../tagmodel.py" line="310" />
+        <location filename="../tagmodel.py" line="311" />
         <source>Frequency</source>
         <translation type="unfinished" />
     </message>
     <message>
-        <location filename="../tagmodel.py" line="311" />
+        <location filename="../tagmodel.py" line="312" />
         <source>ID3 Version</source>
         <translation type="unfinished" />
     </message>
     <message>
-        <location filename="../tagmodel.py" line="312" />
+        <location filename="../tagmodel.py" line="313" />
         <source>Length</source>
         <translation type="unfinished">Längd</translation>
     </message>
     <message>
-        <location filename="../tagmodel.py" line="313" />
+        <location filename="../tagmodel.py" line="314" />
         <source>Mode</source>
         <translation type="unfinished" />
     </message>
     <message>
-        <location filename="../tagmodel.py" line="314" />
+        <location filename="../tagmodel.py" line="315" />
         <source>Modified</source>
         <translation type="unfinished" />
     </message>
     <message>
-        <location filename="../tagmodel.py" line="315" />
+        <location filename="../tagmodel.py" line="316" />
         <source>Monkey's Audio</source>
         <translation type="unfinished" />
     </message>
     <message>
-        <location filename="../tagmodel.py" line="316" />
+        <location filename="../tagmodel.py" line="317" />
         <source>MP4 Info</source>
         <translation type="unfinished" />
     </message>
     <message>
-        <location filename="../tagmodel.py" line="317" />
+        <location filename="../tagmodel.py" line="318" />
         <source>Musepack Info</source>
         <translation type="unfinished" />
     </message>
     <message>
-        <location filename="../tagmodel.py" line="318" />
+        <location filename="../tagmodel.py" line="319" />
         <source>Ogg Info</source>
         <translation type="unfinished" />
     </message>
     <message>
-        <location filename="../tagmodel.py" line="319" />
+        <location filename="../tagmodel.py" line="320" />
         <source>Opus Info</source>
         <translation type="unfinished" />
     </message>
     <message>
-        <location filename="../tagmodel.py" line="320" />
+        <location filename="../tagmodel.py" line="321" />
         <source>Path</source>
         <translation type="unfinished" />
     </message>
     <message>
-        <location filename="../tagmodel.py" line="321" />
+        <location filename="../tagmodel.py" line="322" />
         <source>Size</source>
         <translation type="unfinished" />
     </message>
     <message>
-        <location filename="../tagmodel.py" line="322" />
+        <location filename="../tagmodel.py" line="323" />
         <source>Stream Version</source>
         <translation type="unfinished" />
     </message>
     <message>
-        <location filename="../tagmodel.py" line="323" />
+        <location filename="../tagmodel.py" line="324" />
         <source>Type</source>
         <translation type="unfinished" />
     </message>
     <message>
-        <location filename="../tagmodel.py" line="324" />
+        <location filename="../tagmodel.py" line="325" />
         <source>Version</source>
         <translation type="unfinished">Version</translation>
     </message>
     <message>
-        <location filename="../tagmodel.py" line="325" />
+        <location filename="../tagmodel.py" line="326" />
         <source>WavPack Info</source>
         <translation type="unfinished" />
     </message>
     <message>
-        <location filename="../tagmodel.py" line="353" />
+        <location filename="../tagmodel.py" line="354" />
         <source>File Properties</source>
         <translation type="unfinished">Filegenskaper</translation>
     </message>
@@ -4043,7 +4048,7 @@ Vill du fortsätta?</translation>
         <translation>Ok</translation>
     </message>
     <message>
-        <location filename="../tagmodel.py" line="373" />
+        <location filename="../tagmodel.py" line="374" />
         <source>Close</source>
         <translation>Stäng</translation>
     </message>
@@ -4307,38 +4312,38 @@ Vill du fortsätta?</translation>
 </context><context>
     <name>Table</name>
     <message>
-        <location filename="../tagmodel.py" line="756" />
+        <location filename="../tagmodel.py" line="757" />
         <source>Preview: {}
 Real: {}</source>
         <translation>Förhandsgranskning: {}
 Sparat värde: {}</translation>
     </message>
     <message>
-        <location filename="../tagmodel.py" line="1631" />
+        <location filename="../tagmodel.py" line="1632" />
         <source>Deleting tag... </source>
         <translation>Tar bort taggen… </translation>
     </message>
     <message>
-        <location filename="../tagmodel.py" line="1674" />
+        <location filename="../tagmodel.py" line="1675" />
         <source>Move this file to the trash?</source>
         <translation type="unfinished" />
     </message>
     <message numerus="yes">
-        <location filename="../tagmodel.py" line="1676" />
+        <location filename="../tagmodel.py" line="1677" />
         <source>Move %n files to the trash?</source>
         <translation type="unfinished">
             <numerusform />
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../tagmodel.py" line="1679" />
+        <location filename="../tagmodel.py" line="1680" />
         <source>and %n more</source>
         <translation type="unfinished">
             <numerusform />
         </translation>
     </message>
     <message>
-        <location filename="../tagmodel.py" line="1730" />
+        <location filename="../tagmodel.py" line="1749" />
         <source>Moving to the trash </source>
         <translation>Flyttar till papperskorgen </translation>
     </message>

@@ -38,6 +38,10 @@ announces each new release.
 - The rest of a row with a selected cell is shaded in a light tint of
   the theme's selection colour instead of grey, so every selected file
   shows in the selection's colour, its selected cells in full.
+- Move to Trash's question says how many files are selected and names
+  the first five. Files on a disk without a trash puddletag can use,
+  such as a network share, stay where they are with one message in
+  Messages, instead of an error and a question for each file.
 
 ### Removed
 

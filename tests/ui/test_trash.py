@@ -570,7 +570,6 @@ def home_elsewhere(mainwin, monkeypatch, tmp_path):
     shutil.rmtree(home)
 
 
-@pytest.mark.xfail(strict=True, reason='A disk without a trash is reported once, as a warning')
 def test_disk_without_a_trash(user, loaded, qtbot, dialogs, listed, home_elsewhere):
     # Move to Trash: "A file on another disk than your home folder goes to
     # that disk's own trash ... Where it can't, because you can't write to
@@ -593,7 +592,6 @@ def test_disk_without_a_trash(user, loaded, qtbot, dialogs, listed, home_elsewhe
     assert trashed(paths[1]) == []
 
 
-@pytest.mark.xfail(strict=True, reason='A disk without a trash is reported once, as a warning')
 def test_several_files_on_a_disk_without_a_trash(user, loaded, qtbot, dialogs, listed, home_elsewhere):
     # Move to Trash: "Where it can't, because you can't write to the top of
     # that disk (a network share, say), the selected files on that disk stay
@@ -632,7 +630,6 @@ def two_disks(mainwin, make_audio, tmp_path, qtbot, user, home_elsewhere):
     return table, a, h
 
 
-@pytest.mark.xfail(strict=True, reason='A disk without a trash is reported once, as a warning')
 def test_files_on_two_disks(user, two_disks, qtbot, dialogs, listed):
     # Move to Trash: "A file on another disk than your home folder goes to
     # that disk's own trash ... Where it can't, because you can't write to

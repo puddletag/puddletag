@@ -9,10 +9,11 @@ from os import path
 from subprocess import Popen
 from typing import Dict
 from mutagen import MutagenError
-from send2trash import send2trash
+from send2trash import send2trash, TrashPermissionError
 
 from PyQt6.QtCore import QAbstractTableModel, QEvent, QItemSelection, QItemSelectionModel, \
-    QMetaObject, QMimeData, QModelIndex, QPoint, QT_TRANSLATE_NOOP, QUrl, Qt, pyqtSignal, pyqtSlot, Q_ARG
+    QMetaObject, QMimeData, QModelIndex, QPoint, QStorageInfo, QT_TRANSLATE_NOOP, QUrl, Qt, pyqtSignal, pyqtSlot, \
+    Q_ARG
 from PyQt6.QtGui import QDesktopServices, QFont, QDrag, QStandardItemModel
 from PyQt6.QtWidgets import QAbstractItemDelegate, QAbstractItemView, QApplication, QDialog, QGridLayout, QGroupBox, \
     QHBoxLayout, QHeaderView, QLabel, QLineEdit, QMenu, QMessageBox, QPushButton, QStyledItemDelegate, QTableView, \
@@ -1688,14 +1689,21 @@ class TagTable(QTableView):
         selectedRows = self.selectedRows
         curindex = self.currentIndex()
         last = max(selectedRows) - len(selectedRows) + 1, curindex.column()
+        saved = self.saveSelection()
         libtags = []
         deleted = []
+        no_trash = {}  # disk -> [the first file's error, its files in table order]
 
         def func():
             temprows = sorted(selectedRows[::])
             for ((i, row), audio) in zip(enumerate(selectedRows), selected):
                 try:
                     filename = audio.filepath
+                    disk = os.lstat(filename).st_dev
+                    if disk in no_trash:
+                        no_trash[disk][1].append(filename)
+                        yield None
+                        continue
                     send2trash(filename)
                     deleted.append(audio)
                     if audio.library:
@@ -1706,6 +1714,9 @@ class TagTable(QTableView):
                                              Q_ARG(int, temprows[i]),
                                              )
                     temprows = [z - 1 for z in temprows]
+                    yield None
+                except TrashPermissionError as error:
+                    no_trash[disk] = [error, [filename]]
                     yield None
                 except (OSError, IOError) as detail:
                     msg = messages.Text(QT_TRANSLATE_NOOP('Messages', "Couldn't move %s to the trash: %s"),
@@ -1718,10 +1729,18 @@ class TagTable(QTableView):
         def fin():
             if deleted:
                 self.model().removeFromUndo(deleted)
+            for error, files in no_trash.values():
+                logging.warning(QT_TRANSLATE_NOOP(
+                    'Messages', "Couldn't move the selected files on %s to the trash: that disk has no trash "
+                                "puddletag can use, so they stay where they are."),
+                    QStorageInfo(files[0]).rootPath(), exc_info=error, extra={'details': '\n'.join(files)})
             index = self.model().index(*last)
             if libtags:
                 self.deletedfromlib.emit(libtags)
-            if index.isValid():
+            if len(deleted) < len(selected):
+                # `last` assumes every selected row went
+                self.restoreSelection(saved)
+            elif index.isValid():
                 self.setCurrentIndex(index)
             else:
                 self.selectionChanged()
