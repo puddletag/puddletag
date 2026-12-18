@@ -1459,6 +1459,10 @@ Double cliquer pour changer la couleur&lt;/p&gt;</translation>
         <translation>minuscules</translation>
     </message>
     <message>
+        <source>Sentence case</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>For &amp;Mixed Case, after any of:</source>
         <translation>Pour la casse &amp;mixte, après chaque:</translation>
     </message>

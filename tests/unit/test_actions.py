@@ -266,6 +266,17 @@ def test_mixed_case(characters, text, expected):
     assert values(apply_actions(action, {'title': [text]})) == {'title': [expected]}
 
 
+@pytest.mark.parametrize('before, after', [
+    ('WHOLE ALBUM', 'Whole album'),
+    ('(a LIVE version)', '(A live version)'),
+    ('!!!', '!!!'),
+])
+def test_sentence_case(before, after):
+    # Synthetic titles exercise the one-initial-capital request in #1120.
+    action = [make_action('titleCase', ['title'], 'Sentence case', '., !')]
+    assert values(apply_actions(action, {'title': [before]})) == {'title': [after]}
+
+
 @pytest.mark.parametrize('name, args, before, after', [
     # Merge Field: "Rock, Rap and Reggae ... the single value Rock;Rap;Reggae"
     ('merge_values', [';'], ['Rock', 'Rap', 'Reggae'], ['Rock;Rap;Reggae']),

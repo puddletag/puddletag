@@ -1462,6 +1462,10 @@ Polish by &lt;b&gt;Tomasz &quot;Ludvick&quot; Niedzielski&lt;/b&gt;
         <translation>нижний регистр</translation>
     </message>
     <message>
+        <source>Sentence case</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>For &amp;Mixed Case, after any of:</source>
         <translation>Для &amp;смешанного порядка, после всех:</translation>
     </message>

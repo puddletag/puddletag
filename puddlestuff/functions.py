@@ -894,7 +894,7 @@ def texttotag(tags, input_text, p_pattern, output, state=None):
 
 def titleCase(text, ctype=None, characters=None):
     '''Case conversion, "Convert Case: $0: $1"
-&Type, combo, Mixed Case,UPPER CASE,lower case
+&Type, combo, Mixed Case,UPPER CASE,lower case,Sentence case
 "For &Mixed Case, after any of:", text, "., !"'''
     if characters is None:
         characters = ['.', '(', ')', ' ', '!']
@@ -902,6 +902,8 @@ def titleCase(text, ctype=None, characters=None):
         return text.upper()
     elif ctype == 'lower case':
         return text.lower()
+    elif ctype == "Sentence case":
+        return caps3(text)
 
     text = [z for z in text]
     try:

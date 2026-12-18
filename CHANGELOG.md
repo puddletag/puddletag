@@ -13,6 +13,10 @@ announces each new release.
 
 ## [Unreleased]
 
+### Added
+
+- Case Conversion includes a Sentence case option (#1120).
+
 ### Fixed
 
 - With `XDG_CONFIG_HOME`, `XDG_DATA_HOME` or `XDG_STATE_HOME` set but

@@ -172,6 +172,7 @@ def dont_execute():
     translate("Functions", "Mixed Case")
     translate("Functions", "UPPER CASE")
     translate("Functions", "lower case")
+    translate("Functions", "Sentence case")
     translate("Functions", "For &Mixed Case, after any of:")
     translate("Functions", "<blank> $0")
     translate("Functions", "Remove Fields")
