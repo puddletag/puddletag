@@ -279,6 +279,7 @@ def get_menus(section, filepath=None):
 
 
 def menubar(menus, actions):
+    names = [command_name(action) for action in actions]
     texts = [str(action.text()) for action in actions]
 
     menubar = QMenuBar()
@@ -290,8 +291,8 @@ def menubar(menus, actions):
         if title == '&Windows':
             winmenu = menu
         for action in actionlist:
-            if action in texts:
-                shortcut = actions[texts.index(action)]
+            if action in names or action in texts:
+                shortcut = actions[names.index(action) if action in names else texts.index(action)]
                 # A tool window's entry is its window's name; a command's is its own.
                 tr_section = 'Dialogs' if isinstance(shortcut.parent(), QDockWidget) else 'Menus'
                 shortcut.setText(translate(tr_section, action))
@@ -331,13 +332,16 @@ def context_menu(section, actions, filepath=None):
 
 
 def toolbar(groups, actions, controls=None):
+    names = [command_name(action) for action in actions]
     texts = [str(action.text()) for action in actions]
     if controls:
         controls = dict([('widget-' + z, v) for z, v in controls.items()])
     toolbar = QToolBar(translate('Menus', 'Toolbar'))
     for name, actionlist in groups:
         for action in actionlist:
-            if action in texts:
+            if action in names:
+                toolbar.addAction(actions[names.index(action)])
+            elif action in texts:
                 toolbar.addAction(actions[texts.index(action)])
             elif action in controls:
                 toolbar.addWidget(controls[action])
@@ -349,9 +353,9 @@ def create_action(win, name, control, command, icon=None, enabled=ALWAYS,
                   tooltip=None, shortcut=None, status=None, togglecheck=None,
                   checkstate=None, icon_name=None):
     if icon or icon_name:
-        action = QAction(get_icon(icon_name, icon), name, win)
+        action = QAction(get_icon(icon_name, icon), translate('Menus', name), win)
     else:
-        action = QAction(name, win)
+        action = QAction(translate('Menus', name), win)
     action.setObjectName(name)
     action.setEnabled(False)
 

@@ -905,8 +905,6 @@ def lock_layout_key_saved(commands_in_no_menu_in_another_language):
     saved.set('commands', '&Lock Layout', 'Ctrl+L')
 
 
-@pytest.mark.xfail(strict=True, reason="commands in no menu keep their English name: only menubar() "
-                                       "translates a command's text")
 def test_commands_in_no_menu_are_translated_on_the_shortcuts_page(commands_in_no_menu_in_another_language,
                                                                   mainwin, user):
     # "any menu item" (preferences.txt:169); "translate to your heart's content"
@@ -918,8 +916,6 @@ def test_commands_in_no_menu_are_translated_on_the_shortcuts_page(commands_in_no
     assert {'Synthetic in library', 'Synthetic lock layout'} <= texts
 
 
-@pytest.mark.xfail(strict=True, reason="commands in no menu keep their English name: only menubar() "
-                                       "translates a command's text")
 def test_lock_layout_key_works_in_another_language(lock_layout_key_saved, mainwin, user):
     # "any menu item" (preferences.txt:169); "translate to your heart's content"
     # (translate.txt:41). The key saved for Lock Layout is on it when it is shown in
