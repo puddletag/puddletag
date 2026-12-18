@@ -1003,8 +1003,8 @@ KEY_TEXTS = [  # pairs: what is held, and how the menus name it
 
 
 def test_key_text_names_modifiers_as_the_menus_do(loaded, qtbot, user, monkeypatch, mainwin):
-    # menus.txt names keys "Copy All Fields (Ctrl+Shift+C)" and "Select Column
-    # (Meta+Alt+C)": the menus show Qt's text, in Qt's order, Meta+Ctrl+Alt+Shift.
+    # menus.txt names keys "Copy All Fields (Ctrl+Shift+C)" and "Meta+Alt+C does
+    # it too": the menus show Qt's text, in Qt's order, Meta+Ctrl+Alt+Shift.
     # The editor refuses a key a menu command has, as in test_taken_key_is_refused.
     # All the keys in one test: the order today is random per process, so one key
     # would pass about half the time.

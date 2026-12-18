@@ -42,6 +42,8 @@ announces each new release.
   the first five. Files on a disk without a trash puddletag can use,
   such as a network share, stay where they are with one message in
   Messages, instead of an error and a question for each file.
+- Select Column's key is Alt+Shift+C; Meta+Alt+C, which needs a Meta
+  (Windows) key, still works (#273).
 
 ### Removed
 

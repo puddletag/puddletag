@@ -485,8 +485,8 @@ def test_cancel_undoes_a_moved_key(mainwin, user, qtbot):
 ])
 def test_chord_names_its_modifiers_in_qt_order(mainwin, user, qtbot, modifier, text):
     # "Just double-click on the desired shortcut in the shortcut column and enter the
-    # desired shortcut." (preferences.txt:155); the docs name Select Column's chord
-    # "Select Column (Meta+Alt+C)" (menus.txt:121), the modifiers in this order. The
+    # desired shortcut." (preferences.txt:155); the docs name Select Column's second
+    # chord "Meta+Alt+C does it too." (menus.txt:127), the modifiers in this order. The
     # chords with key 1 are synthetic.
     window, table = shortcuts_page(user)
     type_key(user, qtbot, table, '&Preferences', Key.Key_1, modifier)

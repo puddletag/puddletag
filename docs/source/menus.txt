@@ -122,9 +122,9 @@ Invert selection (Ctrl+Shift+A)
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 Selects all the cells that aren't currently selected. Deselects those that are.
 
-Select Column (Meta+Alt+C)
-^^^^^^^^^^^^^^^^^^^^^^^^^^
-Selects the column of whichever cell you last selected.
+Select Column (Alt+Shift+C)
+^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Selects the column of whichever cell you last selected. Meta+Alt+C does it too.
 
 Select All (Ctrl+A)
 ^^^^^^^^^^^^^^^^^^^

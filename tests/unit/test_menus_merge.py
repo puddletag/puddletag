@@ -79,6 +79,8 @@ RELEASED = {
          'shortcuts': '5f07f36dbda20afa417440e9db4867d1ad552a7e609ac2f71ac642f2d5470b2c'},
     40: {'menus': '55a900782d24056b043b50a6f53ed4bf03c06145682b8d026b76354c70a0515b',
          'shortcuts': '42ca40944f9d85b91533b6b9ac46e725ddfd9b7acc7790e1c69d376c2b23c833'},
+    41: {'menus': '57565c8597b958c184fe05dfeac46922169b3c772c39b21e4b3b1b3de138c0f5',
+         'shortcuts': '88120bd8314e91646222a72cdf8a5883608cae268afb87ac3ddde319568122a1'},
 }
 
 # Synthetic hand edits, applied to a menus file of either version.

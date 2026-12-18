@@ -253,17 +253,16 @@ def test_new_key_reaches_a_profile_of_an_earlier_version(earlier_profile, mainwi
 
 
 SELECT_COLUMN = [
-    pytest.param(Alt | Shift, id='alt-shift-c', marks=pytest.mark.xfail(
-        strict=True, reason="Select Column's key is Meta+Alt+C, which needs a Meta key (#273)")),
+    pytest.param(Alt | Shift, id='alt-shift-c'),
     pytest.param(Alt | Meta, id='meta-alt-c'),
 ]
 
 
 @pytest.mark.parametrize('modifier', SELECT_COLUMN)
 def test_select_column_keys_select_the_column(mainwin, user, make_audio, tmp_path, qtbot, modifier):
-    # menus.txt: "Select Column (Meta+Alt+C) ... Selects the column of whichever
-    # cell you last selected." #273: the key needs a Meta key, which many
-    # keyboards lack.
+    # menus.txt: "Select Column (Alt+Shift+C) ... Selects the column of whichever
+    # cell you last selected. Meta+Alt+C does it too." #273: the old key needs
+    # a Meta key, which many keyboards lack.
     music = tmp_path / 'music'
     for name in ('01.mp3', '02.mp3'):
         make_audio(name, music, title=name)
@@ -277,9 +276,8 @@ def test_select_column_keys_select_the_column(mainwin, user, make_audio, tmp_pat
     assert selected == {(0, col), (1, col)}
 
 
-@pytest.mark.xfail(strict=True, reason="Select Column's key is Meta+Alt+C, which needs a Meta key (#273)")
 def test_select_column_key_reaches_a_profile_of_an_earlier_version(earlier_profile, mainwin, user):
-    # menus.txt: "When a new version of puddletag changes these files, it keeps
-    # your changes ... and the new version's new commands go in next to the
-    # entries they followed." #273: Select Column's key needs a Meta key.
+    # menus.txt: "Select Column (Alt+Shift+C) ... Meta+Alt+C does it too." and
+    # "When a new version of puddletag changes these files, it keeps your
+    # changes ...". #273: the old key needs a Meta key.
     assert keys(user, '&Select Column') == ['Alt+Shift+C', 'Meta+Alt+C']

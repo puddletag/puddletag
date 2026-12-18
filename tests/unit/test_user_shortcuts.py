@@ -63,12 +63,14 @@ def notices(caplog):
 def test_keys_each_version_came_with(qapp):
     # The package's own data/shortcuts-<N> files and the current data/shortcuts. The file has
     # Increase Font as Ctrl+Shift++ in 33 to 37 and Ctrl+=; Ctrl+Shift++ from 38, Select Column
-    # as Alt+Meta+C (which Qt names Meta+Alt+C) and the Delete command of version 33 on Del.
+    # as Alt+Meta+C (which Qt names Meta+Alt+C) until 40 and Alt+Shift+C with it from 41, and
+    # the Delete command of version 33 on Del.
     shipped = settings_upgrade.shipped_keys()
 
     assert {tuple(k) for k in shipped['&Increase Font']} == {('Ctrl+Shift++',),
                                                               ('Ctrl+=', 'Ctrl+Shift++')}
-    assert {tuple(k) for k in shipped['&Select Column']} == {('Meta+Alt+C',)}
+    assert {tuple(k) for k in shipped['&Select Column']} == {('Meta+Alt+C',),
+                                                              ('Alt+Shift+C', 'Meta+Alt+C')}
     assert ('Del',) in {tuple(k) for k in shipped['&Delete']}
 
 

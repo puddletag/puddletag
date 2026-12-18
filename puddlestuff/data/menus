@@ -1,6 +1,6 @@
 {
   "info": {
-    "version": "40"
+    "version": "41"
   }, 
   "shortcuts": {
     "__dirpath/album/track": "Alt+Meta+1"
