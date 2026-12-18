@@ -938,3 +938,22 @@ def test_translation_copied_to_the_data_folder_replaces_the_shipped_one(tmp_path
     french = QTranslator()
     assert french.load(str(TRANSLATIONS / 'puddletag_fr.qm'))
     assert shown['file_menu'] == french.translate('Menus', '&File')
+
+
+@pytest.mark.xfail(strict=True, reason='the copies a crash left are not named at start yet')
+def test_copy_left_by_a_write_cut_short_is_named_at_start(tmp_path):
+    # preferences.txt, Keep a copy of each file while its tags are written:
+    # "If puddletag is stopped in the middle of a write, by a crash or a
+    # power cut, the copy stays, and the next time puddletag starts it
+    # names the file and its copy in **Messages**". menus.txt, Messages:
+    # "The window opens by itself at the end of start-up when there's a
+    # notice, a warning or an error among its messages". Synthetic copy and
+    # process number.
+    folder = Path(constants.BACKUPDIR) / f'{2 ** 22 + 1}-0123abcd'
+    folder.mkdir(parents=True)
+    (folder / 'path').write_bytes(os.fsencode('/music/01.mp3'))
+    (folder / '01.mp3').write_bytes(b'audio')
+    shown, _ = start(tmp_path)
+    assert ['WARNING', 'puddletag stopped while it was writing /music/01.mp3: '
+                       f'the file as it was before is kept as {folder / "01.mp3"}'] in shown['messages']
+    assert shown['messages_open']

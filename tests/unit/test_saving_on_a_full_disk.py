@@ -151,3 +151,74 @@ def test_disk_filling_during_the_write_gives_its_reason(make_audio, ext):
     assert (raised.value.errno, raised.value.strerror) == (errno.EFBIG, 'File too large')
     assert str(util.rename_error_msg(raised.value, str(path))) == f"Couldn't write {path}: File too large"
     assert tag['title'] == ['Song']
+
+
+COPY_XFAIL = pytest.mark.xfail(
+    strict=True, reason="a write that fails part way leaves the file changed: no copy is kept")
+
+
+@COPY_XFAIL
+@pytest.mark.parametrize('ext', FORMATS)
+def test_copy_puts_the_file_back(clean_profile, make_audio, monkeypatch, ext):
+    # preferences.txt, Keep a copy of each file while its tags are written:
+    # "When the write fails, because the disk filled up say, the file gets
+    # back what it held and its modification time." and menus.txt: "A file
+    # that can't be written is left as it was". The time and the cover are
+    # synthetic.
+    monkeypatch.setattr(util, 'keep_copies', True, raising=False)
+    path, tag = loaded(make_audio, ext)
+    os.utime(path, (1_000_000_000, 1_000_000_000))
+    before = path.read_bytes()
+    mtime = path.stat().st_mtime_ns
+    with disk_full(len(before) + 1000):
+        with pytest.raises(EnvironmentError):
+            util.write(tag, {'__image': [COVER], 'title': ['New']})
+    assert path.read_bytes() == before
+    assert path.stat().st_mtime_ns == mtime
+    assert copies() == []
+    assert tag['title'] == ['Song']
+
+
+def test_no_copy_when_the_preference_is_off(clean_profile, make_audio, monkeypatch):
+    # preferences.txt, Keep a copy of each file while its tags are written:
+    # "Off by default".
+    path, tag = loaded(make_audio, 'flac')
+    seen = []
+    real = type(tag).save
+
+    def spy(self, *args, **kwargs):
+        seen.append(copies())
+        return real(self, *args, **kwargs)
+
+    monkeypatch.setattr(type(tag), 'save', spy)
+    util.write(tag, {'title': ['New']})
+    assert seen == [[]]
+
+
+@COPY_XFAIL
+@pytest.mark.parametrize('kind', ['hard', 'symbolic'])
+def test_put_back_through_a_link(clean_profile, make_audio, monkeypatch, kind):
+    # Docs silent: a file that's a link is put back as the file it points
+    # to, its mode kept. The file and its mode are synthetic.
+    real, _ = loaded(make_audio, 'mp3', 'real')
+    os.chmod(real, 0o640)
+    link = real.with_name('link.mp3')
+    if kind == 'hard':
+        os.link(real, link)
+    else:
+        os.symlink(real, link)
+    tag = audioinfo.Tag(str(link))
+    tag.library = None
+    tag.preview = {}
+    before = real.read_bytes()
+    monkeypatch.setattr(util, 'keep_copies', True, raising=False)
+    with disk_full(len(before) + 1000):
+        with pytest.raises(EnvironmentError):
+            util.write(tag, {'__image': [COVER]})
+    assert real.read_bytes() == before
+    if kind == 'symbolic':
+        assert os.path.islink(link)
+        assert os.readlink(link) == str(real)
+    else:
+        assert os.stat(link).st_ino == os.stat(real).st_ino
+    assert os.stat(real).st_mode & 0o777 == 0o640
