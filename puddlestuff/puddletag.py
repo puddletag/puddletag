@@ -84,6 +84,7 @@ def create_tool_windows(parent):
         docks.append(p)
         action = p.toggleViewAction()
         action.setText(name)
+        action.setObjectName(name)
         scut = cparser.get('winshortcuts', name, '')
         if scut:
             action.setShortcut(scut)
@@ -140,7 +141,9 @@ def connect_action_shortcuts(actions):
     cparser = PuddleConfig()
     cparser.filename = ls.menu_path
     for action in actions:
-        shortcut = cparser.get('shortcuts', str(action.text()), '')
+        # The text is the fallback for a key put there under a translated name.
+        shortcut = (cparser.get('shortcuts', ls.command_name(action), '')
+                    or cparser.get('shortcuts', str(action.text()), ''))
         if shortcut:
             action.setShortcut(shortcut)
 
@@ -404,6 +407,7 @@ class MainWin(QMainWindow):
             self._menus[menu_title] = [menu] + actions
             self.menuBar().insertMenu(self._menus['&Windows'][0].menuAction(), menu)
 
+        shortcutsettings.keep_defaults(actions)
         status['actions'].extend(actions)
         list(map(menu.addAction, actions))
 

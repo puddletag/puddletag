@@ -42,5 +42,6 @@ def init(parent=None):
         return k
 
     action = QAction(translate('Menus', 'Export tags'), parent)
+    action.setObjectName('Export tags')
     action.triggered.connect(export_tags)
     puddletag.add_shortcuts(QT_TRANSLATE_NOOP('Menus', '&Plugins'), [sep(), action, sep()])

@@ -46,6 +46,7 @@ def init(parent=None):
         return k
 
     action = QAction(translate('Menus', 'Dupe highlight'), parent)
+    action.setObjectName('Dupe highlight')
     action.setCheckable(True)
     action.toggled.connect(
         lambda v: highlight_dupe_field(action) if v else remove_highlight())

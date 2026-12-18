@@ -88,10 +88,12 @@ def update_to_24(parent=None):
 
 def init(parent=None):
     action = QAction(translate('Menus', '&Update to ID3v2.4'), parent)
+    action.setObjectName('&Update to ID3v2.4')
     connect_shortcut(action, FILESSELECTED)
     action.triggered.connect(partial(update_to_24, parent))
 
     convert = QAction(translate('Menus', '&Convert to UTF-8'), parent)
+    convert.setObjectName('&Convert to UTF-8')
     connect_shortcut(convert, FILESSELECTED)
     convert.triggered.connect(partial(to_utf8, parent))
 

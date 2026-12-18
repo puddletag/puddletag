@@ -116,8 +116,8 @@ def cells(table, *names):
 
 
 def saved(name):
-    """The key saved for the command; None when none is."""
-    return PuddleConfig(USER_SHORTCUTS).get('shortcuts', name, None)
+    """The key saved for the command; None when none is (its keys are the ones it came with)."""
+    return PuddleConfig(USER_SHORTCUTS).get('commands', name, None)
 
 
 def keys(user, name):
@@ -206,10 +206,12 @@ def played(monkeypatch):
 
 @pytest.fixture
 def play_and_preferences_on_ctrl_p(clean_profile):
-    """A profile an earlier version saved after #1090's steps and a later OK: Play and
-    Preferences both on Ctrl+P. List it before mainwin."""
+    """A profile saved after #1090's steps and a later OK: Play and Preferences both on
+    Ctrl+P. List it before mainwin."""
+    saved = PuddleConfig(USER_SHORTCUTS)
+    saved.set('info', 'version', 1)
     for name in ('&Play', '&Preferences'):
-        PuddleConfig(USER_SHORTCUTS).set('shortcuts', name, 'Ctrl+P')
+        saved.set('commands', name, 'Ctrl+P')
 
 
 @pytest.fixture
@@ -434,7 +436,7 @@ def test_second_key_is_kept(mainwin, user, qtbot, restart):
     type_key(user, qtbot, table, '&Preferences', Key.Key_L)
     user.close_preferences(window)
     assert keys(user, '&Paste') == ['Ctrl+V', 'Shift+Ins']
-    assert saved('&Paste') == 'Ctrl+V; Shift+Ins'
+    assert saved('&Paste') is None
     window, table = shortcuts_page(user)
     assert cells(table, '&Paste') == {'&Paste': 'Ctrl+V; Shift+Ins'}
     user.close_preferences(window, 'Cancel')
@@ -709,19 +711,6 @@ def test_modifier_still_held_stays_shown(mainwin, user, qtbot):
     user.close_preferences(window, 'Cancel')
 
 
-R_FORMAT = "user_shortcuts holds every command under a shortcuts section, by the text it shows"
-R_MENUS = ("the menus file's shortcuts section is looked up by the text each command shows, "
-           "not by its name")
-R_RIGHT_CLICK = ("the right-click menu looks a tool window up by the name a command would show "
-                 "in a menu")
-R_SAVE_ALL = ("OK on the Shortcuts page saves every command's keys, so a key a later version "
-              "gives never reaches a command the user left as it was")
-R_SHOWN = ("keys are saved and looked up under the text each command shows, which changes "
-           "with the language")
-R_TEXT = "OK on the Shortcuts page puts back each command's text as the page showed it when it opened"
-
-
-@pytest.mark.xfail(strict=True, reason=R_SAVE_ALL)
 def test_key_a_later_version_gives_reaches_a_command_left_as_it_was(mainwin, user, qtbot, restart):
     # "Both are JSON files you can change with a text editor; puddletag reads them when it
     # starts." and "A key set in Preferences (Shortcuts) wins over the one in these
@@ -736,7 +725,6 @@ def test_key_a_later_version_gives_reaches_a_command_left_as_it_was(mainwin, use
     assert keys(user2, '&Preferences') == ['Ctrl+L']
 
 
-@pytest.mark.xfail(strict=True, reason=R_SAVE_ALL)
 def test_key_the_menus_file_gives_reaches_a_command_left_as_it_was(mainwin, user, qtbot, restart):
     # "Its shortcuts section can give a command a key, by the command's name." and "A key
     # set in Preferences (Shortcuts) wins over the one in these files." (menus.txt:395).
@@ -749,7 +737,6 @@ def test_key_the_menus_file_gives_reaches_a_command_left_as_it_was(mainwin, user
     assert keys(user2, 'Select &All') == ['Ctrl+Alt+A']
 
 
-@pytest.mark.xfail(strict=True, reason=R_SAVE_ALL)
 def test_key_typed_back_follows_a_later_versions_key(mainwin, user, qtbot, restart):
     # Save is "Save (Ctrl+S)" (menus.txt:25). The docs don't say whether a key typed back
     # counts as set; this is what puddletag should do: it counts as untouched. The keys
@@ -788,7 +775,6 @@ def test_cleared_key_stays_cleared_over_a_later_versions_key(mainwin, user, qtbo
     assert keys(user2, '&Play') == []
 
 
-@pytest.mark.xfail(strict=True, reason=R_FORMAT)
 def test_saved_file_holds_only_the_keys_changed(mainwin, user, qtbot):
     # Play is "Play (Ctrl+P)" (menus.txt:29). The docs don't say what the file holds;
     # this is what puddletag should do: only the commands whose keys changed.
@@ -799,7 +785,6 @@ def test_saved_file_holds_only_the_keys_changed(mainwin, user, qtbot):
                             'commands': {'&Play': '', '&Preferences': 'Ctrl+P'}}
 
 
-@pytest.mark.xfail(strict=True, reason=R_SHOWN)
 @pytest.mark.parametrize('context, name, translated', [
     ('Dialogs', 'Tag Sources', 'Synthetic tag sources'),
     ('Menus', '&Reset Layout', 'Synthetic reset layout'),
@@ -819,7 +804,6 @@ def test_key_stays_once_the_commands_name_is_translated(language, mainwin, user,
     assert keys(user2, translated) == ['Ctrl+L']
 
 
-@pytest.mark.xfail(strict=True, reason=R_SHOWN)
 def test_key_set_in_another_language_stays_in_english(properties_in_another_language, language, mainwin,
                                                       user, qtbot, restart):
     # "With this panel you can edit the keyboard shortcuts of any menu item in
@@ -832,14 +816,12 @@ def test_key_set_in_another_language_stays_in_english(properties_in_another_lang
     assert keys(user2, '&Properties') == ['Ctrl+7']
 
 
-@pytest.mark.xfail(strict=True, reason=R_MENUS)
 def test_menus_file_key_in_another_language(select_all_key_in_another_language, mainwin, user):
     # "Its shortcuts section can give a command a key, by the command's name."
     # (menus.txt:395). The key and the translation are synthetic.
     assert keys(user, 'Synthetic select all') == ['Ctrl+Alt+A']
 
 
-@pytest.mark.xfail(strict=True, reason=R_RIGHT_CLICK)
 def test_tool_window_in_the_right_click_menu_in_another_language(filter_in_the_right_click_menu, mainwin,
                                                                  user, qtbot, make_audio, tmp_path):
     # "``table`` lists the right-click menu." (menus.txt:395). The docs don't say whether
@@ -853,7 +835,6 @@ def test_tool_window_in_the_right_click_menu_in_another_language(filter_in_the_r
     qtbot.waitUntil(lambda: not dock.isVisible())
 
 
-@pytest.mark.xfail(strict=True, reason=R_SHOWN)
 def test_preview_mode_key_set_while_it_is_on_stays(mainwin, user, qtbot, restart):
     # Enable Preview Mode "Enables/Disables preview mode." (menus.txt:273); "any menu
     # item" (preferences.txt:169). Ctrl+L is synthetic.
@@ -866,7 +847,6 @@ def test_preview_mode_key_set_while_it_is_on_stays(mainwin, user, qtbot, restart
     assert keys(user2, 'Enabl&e Preview Mode') == ['Ctrl+L']
 
 
-@pytest.mark.xfail(strict=True, reason=R_TEXT)
 def test_ok_keeps_the_preview_mode_commands_text(mainwin, user, qtbot):
     # Enable Preview Mode "Enables/Disables preview mode." (menus.txt:273). The docs
     # don't say what its label is; this is what puddletag should do: the one it showed
@@ -882,7 +862,6 @@ def test_ok_keeps_the_preview_mode_commands_text(mainwin, user, qtbot):
     assert preview_texts(mainwin) == ['Disabl&e Preview Mode']
 
 
-@pytest.mark.xfail(strict=True, reason=R_SHOWN)
 def test_plugin_commands_key_stays_once_its_name_is_translated(export_tags_plugin, language, mainwin, user,
                                                                qtbot, restart, monkeypatch):
     # "any menu item" (preferences.txt:169). Ctrl+L and the translation are synthetic.
@@ -895,7 +874,6 @@ def test_plugin_commands_key_stays_once_its_name_is_translated(export_tags_plugi
     assert keys(user2, 'Synthetic export tags') == ['Ctrl+L']
 
 
-@pytest.mark.xfail(strict=True, reason=R_FORMAT)
 def test_key_of_a_plugin_turned_off_for_a_while_stays(export_tags_key_saved, mainwin, user, qtbot, restart,
                                                       monkeypatch):
     # "Nothing in Preferences is saved until you click OK." (preferences.txt:6). The docs

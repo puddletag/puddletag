@@ -89,9 +89,17 @@ announces each new release.
 - Increase Font now also answers to Ctrl+=, as in KDE (Ctrl+Shift+0 on a
   German keyboard). On a US or French keyboard its Ctrl+Shift++ could
   only be pressed with the numeric keypad's +: Qt reads Ctrl+Shift+= as
-  Ctrl++, Move Selected Up's key (#1105). If you saved keys in Edit →
-  Preferences → Shortcuts, yours still win: give Increase Font Ctrl+=
-  there.
+  Ctrl++, Move Selected Up's key (#1105). It reaches you also if you
+  saved keys in Edit → Preferences → Shortcuts, unless you gave Increase
+  Font a key of your own there.
+- Keys set in Edit → Preferences → Shortcuts stay when you show
+  puddletag in another language, or when a translation of a command's
+  name arrives; they were saved under the name shown, and lost. And
+  puddletag now saves only the keys you change: pressing OK on that page
+  no longer fixes every command on the key it had then, so a command
+  whose key you never changed gets the key a new version gives it. Your
+  `user_shortcuts` is converted at the first start, its old version kept
+  as `user_shortcuts.bak`.
 - Quitting puddletag while it was still working (loading a folder,
   writing tags, reading a file for Stored Tags, searching a tag source,
   running Mass Tagging) no longer crashes it on the way out with

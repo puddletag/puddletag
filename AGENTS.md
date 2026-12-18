@@ -120,7 +120,8 @@ its own version, which the package keeps as `data/menus-<N>` and
 together and add the new hashes to `RELEASED` in
 `tests/unit/test_menus_merge.py`, which fails until you do. Never rename a menu
 title or a `shortcut<N>` key: the merge sees a removal and an addition, and the
-user's changes to it are lost.
+user's changes to it are lost. Never rename a command's `name` in
+`data/shortcuts` either: the keys users set in Preferences are saved under it.
 
 **Tag I/O (`puddlestuff/audioinfo/`).** One module per format family (`id3`,
 `vorbis`, `apev2`, `mp4`, `wma`) on top of mutagen, each registered through

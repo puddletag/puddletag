@@ -14,6 +14,7 @@ from ...translations import translate
 
 def init(parent=None):
     action = QAction(translate('Menus', 'Add 2 seconds to modified time'), parent)
+    action.setObjectName('Add 2 seconds to modified time')
     action.triggered.connect(lambda: add_seconds(parent))
     action.setShortcut('Ctrl+M')
 

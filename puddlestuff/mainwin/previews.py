@@ -72,26 +72,34 @@ def clear_selected_cells():
 
 def create_actions(parent):
     enable_preview = QAction(QT_TRANSLATE_NOOP('Menus', 'Enabl&e Preview Mode'), parent)
+    enable_preview.setObjectName('Enabl&e Preview Mode')
+    # The text it shows in Preview Mode, under which a key typed then was saved.
+    enable_preview.former_names = ['Disabl&e Preview Mode']
     enable_preview.setShortcut('Ctrl+Shift+P')
     enable_preview.triggered.connect(toggle_preview_mode)
 
     clear_selection = PreviewAction(QT_TRANSLATE_NOOP('Menus', 'Clear Selected &Files'), parent)
+    clear_selection.setObjectName('Clear Selected &Files')
     clear_selection.setShortcut('Ctrl+Shift+F')
     clear_selection.triggered.connect(clear_selected)
 
     write = PreviewAction(QT_TRANSLATE_NOOP('Menus', '&Write Previews'), parent)
+    write.setObjectName('&Write Previews')
     write.setShortcut('Ctrl+W')
 
     write.triggered.connect(lambda: emit('writepreview'))
 
     revert = PreviewAction(QT_TRANSLATE_NOOP('Menus', '&Undo Last Clear'), parent)
+    revert.setObjectName('&Undo Last Clear')
     revert.setShortcut('Ctrl+Shift+Z')
     revert.triggered.connect(undo_last)
 
     global _sort_menu
     _sort_menu = QMenu(QT_TRANSLATE_NOOP('Menus', 'Sort &By'), parent)
+    _sort_menu.menuAction().setObjectName('Sort &By')
 
     clear_cells = PreviewAction(QT_TRANSLATE_NOOP('Menus', 'Clear Selected &Cells'), parent)
+    clear_cells.setObjectName('Clear Selected &Cells')
     clear_cells.triggered.connect(clear_selected_cells)
 
     cparser = PuddleConfig()

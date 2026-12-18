@@ -41,6 +41,7 @@ class ExTagsPlugin(ExTags):
             self.loadFiles(files)
 
         action = QAction(translate('Menus', 'Save Extended'), self)
+        action.setObjectName('Save Extended')
         action.triggered.connect(self.save)
         action.setShortcut('Ctrl+Shift+S')
 

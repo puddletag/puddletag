@@ -237,7 +237,9 @@ def key_in_the_menus_file(clean_profile):
 @pytest.fixture
 def preferences_key(key_in_the_menus_file):
     """Select All's key also set in Preferences → Shortcuts. Synthetic."""
-    PuddleConfig(os.path.join(constants.CONFIGDIR, 'user_shortcuts')).set('shortcuts', 'Select &All', 'Ctrl+Alt+B')
+    saved = PuddleConfig(constants.USER_SHORTCUTS)
+    saved.set('info', 'version', 1)
+    saved.set('commands', 'Select &All', 'Ctrl+Alt+B')
 
 
 def test_key_in_the_menus_file_is_the_commands_key(key_in_the_menus_file, mainwin, user, loaded):

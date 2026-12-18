@@ -12,11 +12,14 @@ nothing."""
 import json
 import logging
 import os
+from collections import namedtuple
 from copy import deepcopy
 
-from PyQt6.QtCore import QT_TRANSLATE_NOOP, QTranslator
+from PyQt6.QtCore import QT_TRANSLATE_NOOP, QFile, QTranslator
+from PyQt6.QtGui import QKeySequence
 
-from . import messages
+from . import constants, messages
+from . import loadshortcuts as ls
 from .constants import CONFIGDIR, TRANSDIR
 from .loadshortcuts import keep_copy
 from .puddleobjects import PuddleConfig, get_languages, save_lock, settings_not_saved, write_atomic
@@ -142,6 +145,140 @@ def tag_source_preferences_by_name(settings):
 TAG_SOURCE_STEPS = [
     (1, tag_source_preferences_by_name),
 ]
+
+
+COMMANDS = 'commands'
+ACTION_SHORTCUTS = 'action_shortcuts'
+OLD_SHORTCUTS = 'shortcuts'
+
+# A command or action shortcut of the window, for reading an older
+# user_shortcuts: name, the name its keys are saved under; section,
+# COMMANDS or ACTION_SHORTCUTS; context, the translation context of its
+# name ('Menus', 'Dialogs' for a tool window, None for an action
+# shortcut); shown, the text it shows now; former, English texts it
+# showed before (a key could be saved under them); defaults, its keys
+# before the user's, as texts.
+Command = namedtuple('Command', 'name section context shown former defaults')
+
+
+def _normalized(key):
+    return QKeySequence(key).toString()
+
+
+def shipped_keys():
+    """{command name: [the keys of each version of data/shortcuts the
+    package keeps that has it, oldest first]}, each as a list of key
+    texts."""
+    keys = {}
+    versions = [ls.shipped('data:./shortcuts', version) for version in range(1, ls.__version__)
+                if QFile.exists(f'data:./shortcuts-{version}')]
+    versions.append(ls.shipped('data:./shortcuts'))
+    for data in versions:
+        if data is None:
+            continue
+        for section, entry in data.items():
+            if not section.startswith('shortcut') or not isinstance(entry, dict) or 'name' not in entry:
+                continue
+            value = entry.get('shortcut', [])
+            if isinstance(value, str):
+                value = [value]
+            elif not isinstance(value, list):
+                value = []
+            texts = [_normalized(key) for key in value if isinstance(key, str)]
+            keys.setdefault(entry['name'], []).append([text for text in texts if text])
+    return keys
+
+
+def shortcuts_by_name(settings, commands, shipped=None):
+    """user_shortcuts saved every command's keys under the text it showed,
+    so they were lost when the language changed, and fixed a command on the
+    key it had then. Moves what the user changed to the names
+    puddletag saves them under now: the entries of the old shortcuts
+    section of settings become its commands and action_shortcuts
+    sections, for the commands (see Command), found under the name shown
+    now, else under the English name, else under the name in any language
+    puddletag comes with. An entry holding the keys its command came
+    with, in any version the package keeps, or the first of them (2.x
+    saved only that), is dropped: nothing was changed. An entry of no
+    command is kept unless empty or unchanged, for a plugin turned off."""
+    old = settings.pop(OLD_SHORTCUTS, None)
+    if not isinstance(old, dict):
+        return
+    old = {key: value for key, value in old.items() if isinstance(key, str) and isinstance(value, str)}
+    if shipped is None:
+        shipped = shipped_keys()
+
+    def parse(value):
+        return tuple(key.toString() for key in QKeySequence.listFromString(value) if not key.isEmpty())
+
+    def untouched(lists):
+        forms = set()
+        for keys in lists:
+            keys = tuple(_normalized(key) for key in keys)
+            forms.update((keys, keys[:1]))
+        return forms
+
+    translators = bundled_translators()
+    result = {COMMANDS: {}, ACTION_SHORTCUTS: {}}
+    claimed = set()
+    for command in commands:
+        texts = [command.shown, command.name, *command.former]
+        if command.context is not None:
+            for translator in translators:
+                texts.extend(translator.translate(command.context, text)
+                             for text in [command.name, *command.former])
+        texts = list(dict.fromkeys(text for text in texts if text))
+        claimed.update(texts)
+        if command.section == ACTION_SHORTCUTS:
+            unchanged = {()}
+        else:
+            unchanged = untouched([command.defaults] + shipped.get(command.name, []))
+        for text in texts:
+            if text in old and parse(old[text]) not in unchanged:
+                result[command.section][command.name] = '; '.join(parse(old[text]))
+                break
+    for text, value in old.items():
+        if text in claimed:
+            continue
+        keys = parse(value)
+        if keys and keys not in untouched(shipped.get(text, [])):
+            result[COMMANDS][text] = '; '.join(keys)
+
+    for section, entries in result.items():
+        if not entries:
+            continue
+        current = settings.get(section)
+        if not isinstance(current, dict):
+            current = {}
+        settings[section] = {**entries, **current}
+
+
+def user_shortcuts(commands):
+    """{section: {name: keys}} the user saved, from user_shortcuts,
+    converted first if an older puddletag saved it (see
+    shortcuts_by_name). {} when there's no file. Never raises."""
+    if not os.path.exists(constants.USER_SHORTCUTS):
+        return {}
+
+    def step(settings):
+        shortcuts_by_name(settings, commands)
+
+    step.__name__ = 'shortcuts_by_name'
+    upgrade(constants.USER_SHORTCUTS, [(1, step)])
+    try:
+        settings = json.loads(json.dumps(PuddleConfig(constants.USER_SHORTCUTS).data))
+        if file_version(settings)[0] < 1:
+            # A file that couldn't be saved, or whose step failed.
+            try:
+                converted = deepcopy(settings)
+                shortcuts_by_name(converted, commands)
+                settings = converted
+            except Exception:
+                logging.debug('user_shortcuts: converting it in memory failed', exc_info=True)
+        return settings if isinstance(settings, dict) else {}
+    except Exception:
+        logging.debug(f"{constants.USER_SHORTCUTS}: can't be read", exc_info=True)
+        return {}
 
 
 def as_json(settings):

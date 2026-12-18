@@ -302,20 +302,30 @@ def menubar(menus, actions):
     return menubar, winmenu, _menus
 
 
+def command_name(action):
+    """The name a command's keys are saved under: the English name it was
+    made with, the same in every language; its shown text when it has
+    none (a third-party plugin's command)."""
+    return action.objectName() or action.text()
+
+
 def context_menu(section, actions, filepath=None):
     cparser = PuddleConfig(filepath)
     if not filepath:
         filepath = menu_path
         cparser.filename = filepath
-    order = [translate('Menus', z) for z in cparser.get(section, 'order', [])]
+    order = cparser.get(section, 'order', [])
     if not order:
         return
+    names = [command_name(action) for action in actions]
     texts = [str(action.text()) for action in actions]
     menu = QMenu()
-    for action in order:
-        if action in texts:
-            menu.addAction(actions[texts.index(action)])
-        elif action == SEPARATOR:
+    for entry in order:
+        if entry in names:
+            menu.addAction(actions[names.index(entry)])
+        elif translate('Menus', entry) in texts:
+            menu.addAction(actions[texts.index(translate('Menus', entry))])
+        elif entry == SEPARATOR:
             menu.addSeparator()
     return menu
 
@@ -342,6 +352,7 @@ def create_action(win, name, control, command, icon=None, enabled=ALWAYS,
         action = QAction(get_icon(icon_name, icon), name, win)
     else:
         action = QAction(name, win)
+    action.setObjectName(name)
     action.setEnabled(False)
 
     if shortcut:

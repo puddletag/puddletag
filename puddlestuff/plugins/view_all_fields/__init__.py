@@ -76,6 +76,7 @@ def init(parent=None):
             state.clear()
 
     action = QAction(translate('Menus', 'Show all fields'), parent)
+    action.setObjectName('Show all fields')
     action.setCheckable(True)
     action.toggled.connect(show_fields)
     puddletag.add_shortcuts(QT_TRANSLATE_NOOP('Menus', '&Plugins'), [sep(), action, sep()])

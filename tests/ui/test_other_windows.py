@@ -15,7 +15,7 @@ from PyQt6.QtWidgets import (QApplication, QCheckBox, QDockWidget, QPushButton, 
 
 from puddlestuff import audioinfo
 from puddlestuff.actiondlg import ActionWindow
-from puddlestuff.constants import CONFIGDIR
+from puddlestuff.constants import CONFIGDIR, USER_SHORTCUTS
 from puddlestuff.musiclib import LibChooseDialog
 from puddlestuff.puddleobjects import PuddleConfig
 from puddlestuff.puddlesettings import SettingsDialog
@@ -107,7 +107,9 @@ def check(user, listbox, name):
 def preferences_key(clean_profile):
     """A key for Preferences, set in Preferences > Shortcuts in an earlier
     session."""
-    PuddleConfig(os.path.join(CONFIGDIR, 'user_shortcuts')).set('shortcuts', '&Preferences', 'Ctrl+L')
+    saved = PuddleConfig(USER_SHORTCUTS)
+    saved.set('info', 'version', 1)
+    saved.set('commands', '&Preferences', 'Ctrl+L')
 
 
 def test_preferences_opens_from_the_edit_menu(mainwin, qtbot, user):

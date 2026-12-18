@@ -18,9 +18,6 @@ pytestmark = pytest.mark.ui
 
 DATA = Path(puddlestuff.__file__).parent / 'data'
 USER_SHORTCUTS = os.path.join(constants.CONFIGDIR, 'user_shortcuts')
-# What fails until this version reads user_shortcuts by name.
-BY_SHOWN_TEXT = ("user_shortcuts keeps every command's keys under the text it shows, "
-                 "and an older file isn't converted")
 
 
 def saved_by_an_earlier_version(entries, version=None):
@@ -84,7 +81,6 @@ def read_only_keys(clean_profile):
         os.chmod(USER_SHORTCUTS, 0o644)
 
 
-@pytest.mark.xfail(strict=True, reason=BY_SHOWN_TEXT)
 def test_keys_3_0_0b1_saved_unchanged_follow_this_versions(saved_by_3_0_0b1, mainwin, user):
     # menus.txt: "Increase Font Size (Ctrl+=) ... Ctrl+Shift++ does it too",
     # "Paste (Ctrl+V)", "Play (Ctrl+P)", "Save (Ctrl+S)". Today Increase Font
@@ -95,7 +91,6 @@ def test_keys_3_0_0b1_saved_unchanged_follow_this_versions(saved_by_3_0_0b1, mai
         '&Play': [], '&Preferences': ['Ctrl+P'], '&Save': ['Ctrl+S']}
 
 
-@pytest.mark.xfail(strict=True, reason=BY_SHOWN_TEXT)
 def test_keys_saved_in_russian_are_found_in_english(saved_in_russian, mainwin, user):
     # preferences.txt: "With this panel you can edit the keyboard shortcuts of
     # any menu item in puddletag." Today Properties has no key.
@@ -103,7 +98,6 @@ def test_keys_saved_in_russian_are_found_in_english(saved_in_russian, mainwin, u
     assert keys(user, 'Select &All') == ['Ctrl+A']
 
 
-@pytest.mark.xfail(strict=True, reason=BY_SHOWN_TEXT)
 def test_keys_saved_in_english_are_found_in_another_language(saved_in_english, mainwin, user):
     # preferences.txt: the same sentence. Today Properties has no key.
     assert keys(user, 'Synthetic properties') == ['Ctrl+7']
@@ -121,7 +115,6 @@ def test_entry_in_the_language_puddletag_starts_in_wins(saved_in_both_languages,
     assert keys(user, 'Synthetic properties') == ['Ctrl+7']
 
 
-@pytest.mark.xfail(strict=True, reason=BY_SHOWN_TEXT)
 def test_key_saved_while_preview_mode_was_on(saved_in_preview_mode, mainwin, user):
     # menus.txt: "Enable Preview Mode: Enables/Disables preview mode." Its
     # command is one, whatever its text says; today the key saved while the

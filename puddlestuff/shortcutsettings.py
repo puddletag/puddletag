@@ -2,14 +2,51 @@ import os
 
 from PyQt6.QtCore import QEvent, Qt, pyqtRemoveInputHook
 from PyQt6.QtGui import QAction, QKeySequence, QPalette, QPen
-from PyQt6.QtWidgets import QAbstractItemDelegate, QAbstractItemView, QItemDelegate, QKeySequenceEdit, QLabel, \
-    QLineEdit, QTableWidget, QTableWidgetItem, QVBoxLayout, QWidget
+from PyQt6.QtWidgets import QAbstractItemDelegate, QAbstractItemView, QDockWidget, QItemDelegate, QKeySequenceEdit, \
+    QLabel, QLineEdit, QTableWidget, QTableWidgetItem, QVBoxLayout, QWidget
 
-from .constants import CONFIGDIR
+from . import constants, settings_upgrade
+from . import loadshortcuts as ls
 from .puddleobjects import HeldModifiers, MODIFIERS, PuddleConfig
 from .translations import translate
 
 pyqtRemoveInputHook()
+
+
+def keep_defaults(actions):
+    """Records the keys of each action that has none recorded yet as its
+    default_keys: the keys it came with, before the user's."""
+    for action in actions:
+        if not hasattr(action, 'default_keys'):
+            action.default_keys = [key.toString() for key in action.shortcuts()]
+
+
+def saved_as(action):
+    """(the section of user_shortcuts, the name) the action's keys are
+    saved under. The name is empty for a separator."""
+    # Imported here: action_shortcuts imports puddletag, which imports this module.
+    from .action_shortcuts import Shortcut
+    if isinstance(action, Shortcut):
+        return settings_upgrade.ACTION_SHORTCUTS, action.text()
+    return settings_upgrade.COMMANDS, ls.command_name(action)
+
+
+def _commands(actions):
+    """The settings_upgrade.Command of each action, for reading an older
+    user_shortcuts."""
+    commands = []
+    for action in actions:
+        section, name = saved_as(action)
+        if not name:
+            continue
+        if section == settings_upgrade.ACTION_SHORTCUTS:
+            commands.append(settings_upgrade.Command(name, section, None, action.text(), [], []))
+            continue
+        context = 'Dialogs' if isinstance(action.parent(), QDockWidget) else 'Menus'
+        commands.append(settings_upgrade.Command(
+            name, section, context, action.text(), list(getattr(action, 'former_names', [])),
+            list(action.default_keys)))
+    return commands
 
 
 class KeyCell(HeldModifiers, QKeySequenceEdit):
@@ -163,7 +200,6 @@ class ActionEditorDialog(QWidget):
         for row, action in enumerate(self._rows):
             if action not in self.actions:
                 continue
-            action.setText(self.actionTable.item(row, 0).text())
             if self._keys[row] != [key.toString() for key in action.shortcuts()]:
                 action.setShortcuts([QKeySequence(key) for key in self._keys[row]])
         self.saveSettings(self.actions)
@@ -171,11 +207,16 @@ class ActionEditorDialog(QWidget):
 
     def _loadSettings(self, actions):
 
-        cparser = PuddleConfig(os.path.join(CONFIGDIR, 'user_shortcuts'))
+        keep_defaults(actions)
+        settings = settings_upgrade.user_shortcuts(_commands(actions))
 
         for action in actions:
-            shortcut = cparser.get('shortcuts', str(action.text()), None)
-            if shortcut is not None:
+            section, name = saved_as(action)
+            if not name:
+                continue
+            saved = settings.get(section)
+            shortcut = saved.get(name) if isinstance(saved, dict) else None
+            if isinstance(shortcut, str):
                 keys = [key for key in QKeySequence.listFromString(shortcut) if not key.isEmpty()]
                 action.setShortcuts(keys)
 
@@ -183,10 +224,35 @@ class ActionEditorDialog(QWidget):
 
     def saveSettings(self, actions):
 
-        cparser = PuddleConfig(os.path.join(CONFIGDIR, 'user_shortcuts'))
-        section = cparser.data['shortcuts']
+        cparser = PuddleConfig(constants.USER_SHORTCUTS)
+        saved = cparser.data.get(settings_upgrade.COMMANDS)
+        commands = dict(saved) if isinstance(saved, dict) else {}
+        shortcuts = {}
         for action in actions:
-            section[str(action.text())] = QKeySequence.listToString(action.shortcuts())
+            section, name = saved_as(action)
+            if not name:
+                continue
+            keys = [key.toString() for key in action.shortcuts()]
+            if section == settings_upgrade.ACTION_SHORTCUTS:
+                if keys:
+                    shortcuts[name] = QKeySequence.listToString(action.shortcuts())
+            elif keys == getattr(action, 'default_keys', []):
+                commands.pop(name, None)
+            else:
+                commands[name] = QKeySequence.listToString(action.shortcuts())
+        if not commands and not shortcuts and not os.path.exists(constants.USER_SHORTCUTS):
+            return
+        data = cparser.data
+        # A file still holding an old shortcuts section stays unversioned,
+        # so the next start converts it.
+        if settings_upgrade.INFO not in data and settings_upgrade.OLD_SHORTCUTS not in data:
+            data[settings_upgrade.INFO] = {settings_upgrade.VERSION: 1}
+        for section, entries in ((settings_upgrade.COMMANDS, commands),
+                                 (settings_upgrade.ACTION_SHORTCUTS, shortcuts)):
+            if entries:
+                data[section] = entries
+            else:
+                data.pop(section, None)
         cparser.save()
 
     saveSettings = classmethod(saveSettings)

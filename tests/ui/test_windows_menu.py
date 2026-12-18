@@ -3,15 +3,13 @@ describes them: each tool window shown and hidden from the Windows menu,
 the layout kept from one session to the next, Lock Layout's key, Reset
 Layout, and the window fitting the screen. Synthetic files and keys.
 """
-import os
-
 import pytest
 from PyQt6.QtCore import QEvent, QPoint, QPointF, QSettings, Qt
 from PyQt6.QtGui import QMouseEvent, QWheelEvent
 from PyQt6.QtWidgets import QApplication, QDockWidget, QMenu, QToolBar, QWidget
 
 from puddlestuff import audioinfo
-from puddlestuff.constants import CONFIGDIR, QT_CONFIG
+from puddlestuff.constants import QT_CONFIG, USER_SHORTCUTS
 from puddlestuff.mainwin.tagpanel import FrameCombo, savesettings
 from puddlestuff.puddleobjects import PuddleConfig
 
@@ -214,7 +212,9 @@ def lock_key(clean_profile):
     session: preferences.txt: "With this panel you can edit the keyboard
     shortcuts of any menu item in puddletag." Ctrl+L is synthetic; no other
     command uses it."""
-    PuddleConfig(os.path.join(CONFIGDIR, 'user_shortcuts')).set('shortcuts', '&Lock Layout', 'Ctrl+L')
+    saved = PuddleConfig(USER_SHORTCUTS)
+    saved.set('info', 'version', 1)
+    saved.set('commands', '&Lock Layout', 'Ctrl+L')
 
 
 def lock_with_key(mainwin, user, qtbot):

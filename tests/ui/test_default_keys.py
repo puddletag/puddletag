@@ -14,6 +14,7 @@ from PyQt6.QtWidgets import QApplication
 
 import puddlestuff
 from puddlestuff import audioinfo, constants
+from puddlestuff import loadshortcuts as ls
 from puddlestuff.puddletag import status
 
 pytestmark = pytest.mark.ui
@@ -221,6 +222,12 @@ def test_no_two_commands_share_a_key(mainwin):
         for key in action.shortcuts():
             held.setdefault(key.toString(), []).append(action.text())
     assert {key: names for key, names in held.items() if len(names) > 1} == {}
+
+
+def test_no_two_commands_save_their_keys_under_one_name(mainwin):
+    # The docs are silent. Two commands saved under one name would share their keys.
+    names = [ls.command_name(a) for a in status['actions']]
+    assert sorted({n for n in names if names.count(n) > 1}) == []
 
 
 def test_every_command_with_a_key_has_one_a_us_keyboard_types(mainwin):

@@ -166,7 +166,7 @@ Plugins are a means with which to extend puddletag. If you want to install one d
 Shortcuts
 ---------
 
-With this panel you can edit the keyboard shortcuts of any menu item in puddletag. Just double-click on the desired shortcut in the shortcut column and enter the desired shortcut.
+With this panel you can edit the keyboard shortcuts of any menu item in puddletag. Just double-click on the desired shortcut in the shortcut column and enter the desired shortcut. puddletag saves only the keys you change here, under each command's own name, so they stay when you show puddletag in another language. A command whose key you never changed, or changed back to the one it came with, gets the key a new version of puddletag gives it.
 
 .. _tag_panel_prefs:
 

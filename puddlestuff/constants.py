@@ -50,6 +50,7 @@ HOMEDIR = os.path.expanduser('~')
 
 CONFIG = join(CONFIGDIR, 'puddletag.conf')
 QT_CONFIG = join(CONFIGDIR, 'qt.conf')
+USER_SHORTCUTS = join(CONFIGDIR, 'user_shortcuts')
 
 _data_dir = os.environ.get('XDG_DATA_HOME', os.path.join(os.path.expanduser("~"), '.local/share'))
 

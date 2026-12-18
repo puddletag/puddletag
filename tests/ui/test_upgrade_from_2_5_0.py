@@ -44,9 +44,6 @@ PROFILES = Path(__file__).parents[1] / 'data' / 'profile-2.5.0'
 # The home folder 2.5.0 ran in (synthetic): paths under it are the test's own.
 HOME_2_5_0 = b'/home/tester'
 USER_SHORTCUTS = os.path.join(constants.CONFIGDIR, 'user_shortcuts')
-# What fails until this version reads user_shortcuts by name.
-BY_SHOWN_TEXT = ("user_shortcuts keeps every command's keys under the text it shows, "
-                 "and an older file isn't converted")
 
 
 def copy_profile(name):
@@ -178,7 +175,6 @@ FIRST_START = {
 }
 
 
-@pytest.mark.xfail(strict=True, reason=BY_SHOWN_TEXT)
 def test_starts_on_the_2_5_0_profile_with_notices_only(clean_profile, tmp_path):
     # menus.txt: "When a new version of puddletag keeps a setting in
     # ``puddletag.conf`` differently, its first start converts what you
@@ -213,7 +209,6 @@ def test_starts_on_the_2_5_0_profile_with_notices_only(clean_profile, tmp_path):
     assert [line for line in log if ls.shortcut_path + '.bak' in line]
 
 
-@pytest.mark.xfail(strict=True, reason=BY_SHOWN_TEXT)
 def test_only_the_converted_and_merged_files_change_at_start(upgraded, mainwin):
     # menus.txt: the quotes above; what isn't converted or merged stays as
     # the user left it.
@@ -227,7 +222,6 @@ def test_only_the_converted_and_merged_files_change_at_start(upgraded, mainwin):
         assert Path(path + '.bak').read_bytes() == upgraded[path]
 
 
-@pytest.mark.xfail(strict=True, reason=BY_SHOWN_TEXT)
 def test_keys_2_5_0_saved_unchanged_follow_this_versions(upgraded, mainwin, user):
     # menus.txt: "Increase Font Size (Ctrl+=) ... Ctrl+Shift++ does it too",
     # "Paste (Ctrl+V)"; the CHANGELOG: "Increase Font now also answers to
@@ -237,7 +231,6 @@ def test_keys_2_5_0_saved_unchanged_follow_this_versions(upgraded, mainwin, user
         '&Increase Font': ['Ctrl+=', 'Ctrl+Shift++'], '&Paste': ['Ctrl+V', 'Shift+Ins']}
 
 
-@pytest.mark.xfail(strict=True, reason=BY_SHOWN_TEXT)
 def test_keys_2_5_0_saved_are_converted_once_and_kept_as_bak(upgraded, mainwin, restart, listed):
     # menus.txt: "When a new version of puddletag keeps a setting in
     # ``puddletag.conf`` differently, its first start converts what you
