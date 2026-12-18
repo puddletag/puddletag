@@ -1500,6 +1500,10 @@ Polski: &lt;b&gt;Tomasz „Ludvick” Niedzielski&lt;/b&gt;.
         <translation>małe litery</translation>
     </message>
     <message>
+        <source>Sentence case</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>For &amp;Mixed Case, after any of:</source>
         <translation>Dla trybu &amp;Każdy Wyraz Wielką Literą, po dowolnym z:</translation>
     </message>

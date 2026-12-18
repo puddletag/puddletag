@@ -1458,6 +1458,10 @@ Polish by &lt;b&gt;Tomasz &quot;Ludvick&quot; Niedzielski&lt;/b&gt;
         <translation>letra minúscula</translation>
     </message>
     <message>
+        <source>Sentence case</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>For &amp;Mixed Case, after any of:</source>
         <translation>Para &amp;maiúsculas e minúsculas, depois qualquer um:</translation>
     </message>

@@ -1495,6 +1495,10 @@ Polska: &lt;b&gt;Tomasz &quot;Ludvick&quot; Niedzielski&lt;/b&gt;
         <translation>gemener</translation>
     </message>
     <message>
+        <source>Sentence case</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>For &amp;Mixed Case, after any of:</source>
         <translation>Vid &amp;blandat skiftläge, använd stor bokstav efter dessa tecken:</translation>
     </message>
