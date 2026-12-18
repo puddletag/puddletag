@@ -7,6 +7,7 @@ import json
 import logging
 import os
 import shutil
+import tempfile
 from pathlib import Path
 
 import pytest
@@ -532,3 +533,162 @@ def test_question_count_reaches_the_translation(many, user, dialogs, counting_tr
     assert questions(dialogs) == [('puddletag', '7 Dateien in den Papierkorb verschieben?'
                                    '\n\n01.mp3\n02.mp3\n03.mp3\n04.mp3\n05.mp3\nund 2 weitere')]
     assert counting_translation.counts == {'Move %n files to the trash?': 7, 'and %n more': 2}
+
+
+NO_TRASH = ("Couldn't move the selected files on %s to the trash: that disk has no trash "
+            "puddletag can use, so they stay where they are.")
+
+
+def mount_point(path):
+    """The top folder of the disk path is on."""
+    path = os.path.realpath(path)
+    while not os.path.ismount(path):
+        path = os.path.dirname(path)
+    return path
+
+
+def unavailable(reason):
+    """A missing environment skips locally and fails in CI, where it must exist."""
+    if os.environ.get('CI'):
+        pytest.fail(reason)
+    pytest.skip(reason)
+
+
+@pytest.fixture
+def home_elsewhere(mainwin, monkeypatch, tmp_path):
+    """The home folder moved to /dev/shm, another disk than tmp_path's,
+    whose top folder can't be written to: a file in tmp_path then has no
+    trash, as music on a share or a second disk mounted by root
+    (synthetic). Request it after the fixture that loads the files."""
+    if not os.path.isdir('/dev/shm') or os.stat('/dev/shm').st_dev == os.stat(tmp_path).st_dev:
+        unavailable('/dev/shm is on the same disk as the test folder')
+    if os.access(mount_point(tmp_path), os.W_OK):
+        unavailable(f"{mount_point(tmp_path)}, the top of the test folder's disk, can be written to")
+    home = Path(tempfile.mkdtemp(dir='/dev/shm'))
+    monkeypatch.setenv('HOME', str(home))
+    yield home
+    shutil.rmtree(home)
+
+
+@pytest.mark.xfail(strict=True, reason='A disk without a trash is reported once, as a warning')
+def test_disk_without_a_trash(user, loaded, qtbot, dialogs, listed, home_elsewhere):
+    # Move to Trash: "A file on another disk than your home folder goes to
+    # that disk's own trash ... Where it can't, because you can't write to
+    # the top of that disk (a network share, say), the selected files on that
+    # disk stay where they are, and **Messages** says so once for the disk.
+    # puddletag never deletes a file instead."
+    table, paths = loaded
+    user.click_cell(user.cell(1, 'title'))
+    dialogs.answer('QMessageBox.question', Yes)
+    user.press(Key.Key_Delete)
+    qtbot.waitUntil(lambda: listed() != [])
+    assert listed() == [('WARNING', NO_TRASH % mount_point(paths[1]))]
+    [message] = listed.messages()
+    details = message.details().splitlines()
+    assert details[0] == str(paths[1])
+    assert details[-1].startswith('send2trash.exceptions.TrashPermissionError')
+    assert [name for name, args, kwargs in dialogs.calls] == ['QMessageBox.question']
+    assert all(p.exists() for p in paths)
+    assert loaded_paths(table) == [str(p) for p in paths]
+    assert trashed(paths[1]) == []
+
+
+@pytest.mark.xfail(strict=True, reason='A disk without a trash is reported once, as a warning')
+def test_several_files_on_a_disk_without_a_trash(user, loaded, qtbot, dialogs, listed, home_elsewhere):
+    # Move to Trash: "Where it can't, because you can't write to the top of
+    # that disk (a network share, say), the selected files on that disk stay
+    # where they are, and **Messages** says so once for the disk." Docs
+    # silent on the selection; the maintainer's call: the files that stayed
+    # stay selected.
+    table, paths = loaded
+    user.click_cell(user.cell(0, 'title'))
+    user.click_cell(user.cell(2, 'title'), Shift)
+    dialogs.answer('QMessageBox.question', Yes)
+    user.press(Key.Key_Delete)
+    qtbot.waitUntil(lambda: listed() != [])
+    user.activate()
+    assert listed() == [('WARNING', NO_TRASH % mount_point(paths[0]))]
+    [message] = listed.messages()
+    assert message.details().splitlines()[:3] == [str(p) for p in paths]
+    assert [name for name, args, kwargs in dialogs.calls] == ['QMessageBox.question']
+    assert all(p.exists() for p in paths)
+    assert loaded_paths(table) == [str(p) for p in paths]
+    assert table.selectedRows == [0, 1, 2]
+
+
+@pytest.fixture
+def two_disks(mainwin, make_audio, tmp_path, qtbot, user, home_elsewhere):
+    """a1 and a2 on a disk without a trash, h1 and h2 on the home folder's disk."""
+    a = [make_audio(f'a{i}.mp3', tmp_path / 'a', title=f'A{i}') for i in (1, 2)]
+    h = [make_audio(f'h{i}.mp3', home_elsewhere / 'music', title=f'H{i}') for i in (1, 2)]
+    table = mainwin._table
+    mainwin.openDir(str(tmp_path / 'a'), False)
+    qtbot.waitUntil(lambda: table.model().rowCount() == 2)
+    mainwin.openDir(str(home_elsewhere / 'music'), True)  # Add Folder
+    qtbot.waitUntil(lambda: table.model().rowCount() == 4)
+    assert loaded_paths(table) == [str(p) for p in a + h]
+    user.activate()
+    table.setFocus()
+    return table, a, h
+
+
+@pytest.mark.xfail(strict=True, reason='A disk without a trash is reported once, as a warning')
+def test_files_on_two_disks(user, two_disks, qtbot, dialogs, listed):
+    # Move to Trash: "A file on another disk than your home folder goes to
+    # that disk's own trash ... Where it can't, because you can't write to
+    # the top of that disk (a network share, say), the selected files on that
+    # disk stay where they are, and **Messages** says so once for the disk."
+    # The files on the other disk still go to the trash.
+    table, a, h = two_disks
+    user.click_cell(user.cell(0, 'title'))
+    user.click_cell(user.cell(3, 'title'), Shift)
+    dialogs.answer('QMessageBox.question', Yes)
+    user.press(Key.Key_Delete)
+    qtbot.waitUntil(lambda: not h[1].exists() and table.model().rowCount() == 2)
+    user.activate()
+    assert listed() == [('WARNING', NO_TRASH % mount_point(a[0]))]
+    [message] = listed.messages()
+    assert message.details().splitlines()[:2] == [str(p) for p in a]
+    assert [name for name, args, kwargs in dialogs.calls] == ['QMessageBox.question']
+    assert loaded_paths(table) == [str(p) for p in a]
+    assert all(p.exists() for p in a)
+    assert [len(trashed(p)) for p in h] == [1, 1]
+    assert [in_file(trashed(p)[0])['title'] for p in h] == [['H1'], ['H2']]
+    assert table.selectedRows == [0, 1]
+
+
+def test_undo_after_editing_a_file_on_a_disk_without_a_trash(user, loaded, qtbot, dialogs, listed,
+                                                              home_elsewhere):
+    # "some things like moving files to the trash cannot be undone (restore
+    # them from the trash with your file manager). When there's nothing left
+    # to undo, Undo is greyed out." (menus.txt) A file that stays on a disk
+    # without a trash keeps its undo history.
+    table, paths = loaded
+    edit(user, qtbot, 1, 'title', 'New')
+    qtbot.waitUntil(lambda: in_file(paths[1])['title'] == ['New'])
+    user.click_cell(user.cell(1, 'title'))
+    dialogs.answer('QMessageBox.question', Yes)
+    user.press(Key.Key_Delete)
+    qtbot.waitUntil(lambda: listed() != [])
+    user.activate()
+    assert user.action('&Undo').isEnabled()
+    user.press(Key.Key_Z, Ctrl)
+    qtbot.waitUntil(lambda: in_file(paths[1])['title'] == ['Title 2'])
+    assert shown(user, 1, 'title')[0] == 'Title 2'
+    assert paths[1].exists()
+
+
+def test_preview_of_a_file_on_a_disk_without_a_trash_stays(user, loaded, qtbot, dialogs, listed,
+                                                            home_elsewhere):
+    # menus.txt: the file that can't be moved stays where it is, so its
+    # unwritten preview stays too: shown in bold, the file unchanged.
+    table, paths = loaded
+    user.press(Key.Key_P, Ctrl | Shift)
+    edit(user, qtbot, 1, 'title', 'New')
+    user.click_cell(user.cell(1, 'title'))
+    dialogs.answer('QMessageBox.question', Yes)
+    user.press(Key.Key_Delete)
+    qtbot.waitUntil(lambda: listed() != [])
+    assert shown(user, 1, 'title') == ('New', 'bold')
+    assert in_file(paths[1])['title'] == ['Title 2']
+    assert paths[1].exists()
