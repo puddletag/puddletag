@@ -956,23 +956,23 @@ Polish by &lt;b&gt;Tomasz "Ludvick" Niedzielski&lt;/b&gt;
         <translation>正在寫入 </translation>
     </message>
     <message>
-        <location filename="../tagmodel.py" line="1938" />
+        <location filename="../tagmodel.py" line="1941" />
         <source>Reading Directory: {}</source>
         <translation>正在讀取資料夾： {}</translation>
     </message>
     <message>
-        <location filename="../tagmodel.py" line="1940" />
+        <location filename="../tagmodel.py" line="1943" />
         <source>Reading Directory: {} + others</source>
         <translation>正在讀取資料夾： {} 及其他項目</translation>
     </message>
     <message>
-        <location filename="../tagmodel.py" line="1942" />
+        <location filename="../tagmodel.py" line="1945" />
         <source>Reading Dir</source>
         <translation>正在讀取資料夾</translation>
     </message>
     <message>
-        <location filename="../tagmodel.py" line="2024" />
-        <location filename="../tagmodel.py" line="2020" />
+        <location filename="../tagmodel.py" line="2027" />
+        <location filename="../tagmodel.py" line="2023" />
         <source>Loading </source>
         <translation>正在載入 </translation>
     </message>
@@ -1000,47 +1000,47 @@ Polish by &lt;b&gt;Tomasz "Ludvick" Niedzielski&lt;/b&gt;
         <translation>專輯封面</translation>
     </message>
     <message>
-        <location filename="../translations.py" line="188" />
+        <location filename="../translations.py" line="189" />
         <source>Tag Panel</source>
         <translation>標籤面板</translation>
     </message>
     <message>
-        <location filename="../translations.py" line="189" />
+        <location filename="../translations.py" line="190" />
         <source>Artwork</source>
         <translation>封面圖片</translation>
     </message>
     <message>
-        <location filename="../translations.py" line="190" />
+        <location filename="../translations.py" line="191" />
         <source>Filesystem</source>
         <translation>檔案系統</translation>
     </message>
     <message>
-        <location filename="../translations.py" line="191" />
+        <location filename="../translations.py" line="192" />
         <source>Filter</source>
         <translation>篩選</translation>
     </message>
     <message>
-        <location filename="../translations.py" line="192" />
+        <location filename="../translations.py" line="193" />
         <source>Tag Sources</source>
         <translation>標籤來源</translation>
     </message>
     <message>
-        <location filename="../translations.py" line="193" />
+        <location filename="../translations.py" line="194" />
         <source>Stored Tags</source>
         <translation>檔案內標籤</translation>
     </message>
     <message>
-        <location filename="../translations.py" line="194" />
+        <location filename="../translations.py" line="195" />
         <source>Mass Tagging</source>
         <translation>批次標籤</translation>
     </message>
     <message>
-        <location filename="../translations.py" line="195" />
+        <location filename="../translations.py" line="196" />
         <source>Functions</source>
         <translation>函式</translation>
     </message>
     <message>
-        <location filename="../translations.py" line="196" />
+        <location filename="../translations.py" line="197" />
         <source>Actions</source>
         <translation>操作</translation>
     </message>
@@ -1074,7 +1074,7 @@ Polish by &lt;b&gt;Tomasz "Ludvick" Niedzielski&lt;/b&gt;
         <translation>在檔案管理員中開啟</translation>
     </message>
     <message>
-        <location filename="../mainwin/dirview.py" line="475" />
+        <location filename="../mainwin/dirview.py" line="476" />
         <source>Subfolders</source>
         <translation>子資料夾</translation>
     </message>
@@ -1581,7 +1581,7 @@ Polish by &lt;b&gt;Tomasz "Ludvick" Niedzielski&lt;/b&gt;
         <translation>移除所有欄位（指定欄位除外）</translation>
     </message>
     <message>
-        <location filename="../translations.py" line="180" />
+        <location filename="../translations.py" line="181" />
         <location filename="../translations.py" line="135" />
         <source>&amp;Field list (; separated):</source>
         <translation>欄位清單（以 ; 分隔）(&amp;F)：</translation>
@@ -1758,51 +1758,56 @@ Polish by &lt;b&gt;Tomasz "Ludvick" Niedzielski&lt;/b&gt;
     </message>
     <message>
         <location filename="../translations.py" line="175" />
+        <source>Sentence case</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../translations.py" line="176" />
         <source>For &amp;Mixed Case, after any of:</source>
         <translation>「混合大小寫」時，在以下任一字元之後轉大寫(&amp;M)：</translation>
     </message>
     <message>
-        <location filename="../translations.py" line="176" />
+        <location filename="../translations.py" line="177" />
         <source>&lt;blank&gt; $0</source>
         <translation>&lt;空白&gt; $0</translation>
     </message>
     <message>
-        <location filename="../translations.py" line="177" />
+        <location filename="../translations.py" line="178" />
         <source>Remove Fields</source>
         <translation>移除欄位</translation>
     </message>
     <message>
-        <location filename="../translations.py" line="178" />
+        <location filename="../translations.py" line="179" />
         <source>Update from $2, Fields: $1</source>
         <translation>從 $2 更新，欄位：$1</translation>
     </message>
     <message>
-        <location filename="../translations.py" line="179" />
+        <location filename="../translations.py" line="180" />
         <source>Update from tag</source>
         <translation>從標籤更新</translation>
     </message>
     <message>
-        <location filename="../translations.py" line="181" />
+        <location filename="../translations.py" line="182" />
         <source>&amp;Tag</source>
         <translation>標籤(&amp;T)</translation>
     </message>
     <message>
-        <location filename="../translations.py" line="182" />
+        <location filename="../translations.py" line="183" />
         <source>APEv2</source>
         <translation>APEv2</translation>
     </message>
     <message>
-        <location filename="../translations.py" line="183" />
+        <location filename="../translations.py" line="184" />
         <source>ID3</source>
         <translation>ID3</translation>
     </message>
     <message>
-        <location filename="../translations.py" line="184" />
+        <location filename="../translations.py" line="185" />
         <source>Convert $0 to ASCII</source>
         <translation>將 $0 轉換為 ASCII</translation>
     </message>
     <message>
-        <location filename="../translations.py" line="185" />
+        <location filename="../translations.py" line="186" />
         <source>Convert to ASCII</source>
         <translation>轉換為 ASCII</translation>
     </message>
@@ -2947,7 +2952,7 @@ Do you want to go ahead?</source>
         <translation type="unfinished" />
     </message>
     <message>
-        <location filename="../tagmodel.py" line="2002" />
+        <location filename="../tagmodel.py" line="2005" />
         <location filename="../tagmodel.py" line="291" />
         <location filename="../puddleobjects.py" line="931" />
         <source>Couldn't read %s, so it isn't loaded</source>
@@ -3025,12 +3030,12 @@ Do you want to go ahead?</source>
         <translation type="unfinished" />
     </message>
     <message>
-        <location filename="../tagmodel.py" line="2149" />
+        <location filename="../tagmodel.py" line="2152" />
         <source>Couldn't play the selected files: %s. Does the music player you set, %s, exist?</source>
         <translation type="unfinished" />
     </message>
     <message>
-        <location filename="../tagmodel.py" line="2154" />
+        <location filename="../tagmodel.py" line="2157" />
         <source>Couldn't play the selected files: the music player you set, %s, doesn't exist</source>
         <translation type="unfinished" />
     </message>
@@ -3194,47 +3199,47 @@ Do you want to go ahead?</source>
         <translation type="unfinished" />
     </message>
     <message>
-        <location filename="../translations.py" line="199" />
+        <location filename="../translations.py" line="200" />
         <source>puddletag %s (%s)</source>
         <translation type="unfinished" />
     </message>
     <message>
-        <location filename="../translations.py" line="200" />
+        <location filename="../translations.py" line="201" />
         <source>puddletag %s</source>
         <translation type="unfinished" />
     </message>
     <message>
-        <location filename="../translations.py" line="201" />
+        <location filename="../translations.py" line="202" />
         <source>This session's log is %s</source>
         <translation type="unfinished" />
     </message>
     <message>
-        <location filename="../translations.py" line="202" />
+        <location filename="../translations.py" line="203" />
         <source>Language: %s</source>
         <translation type="unfinished" />
     </message>
     <message>
-        <location filename="../translations.py" line="203" />
+        <location filename="../translations.py" line="204" />
         <source>Can't use the translation file %s; puddletag uses the language set in Preferences</source>
         <translation type="unfinished" />
     </message>
     <message>
-        <location filename="../translations.py" line="204" />
+        <location filename="../translations.py" line="205" />
         <source>Language: English (no puddletag translation for %s)</source>
         <translation type="unfinished" />
     </message>
     <message>
-        <location filename="../translations.py" line="205" />
+        <location filename="../translations.py" line="206" />
         <source>Language: English, as set in Preferences</source>
         <translation type="unfinished" />
     </message>
     <message>
-        <location filename="../translations.py" line="206" />
+        <location filename="../translations.py" line="207" />
         <source>Directory or file %s does not exist.</source>
         <translation type="unfinished" />
     </message>
     <message>
-        <location filename="../translations.py" line="207" />
+        <location filename="../translations.py" line="208" />
         <source>The font size %s can't be used; puddletag keeps its usual font</source>
         <translation type="unfinished" />
     </message>
@@ -3642,8 +3647,8 @@ Do you want to go ahead?</source>
         <translation>部分檔案有尚未寫入的預覽內容，卸載後這些變更將會遺失。&lt;br /&gt;是否仍要卸載全部？&lt;br /&gt;</translation>
     </message>
     <message>
-        <location filename="../tagmodel.py" line="2209" />
-        <location filename="../tagmodel.py" line="2182" />
+        <location filename="../tagmodel.py" line="2212" />
+        <location filename="../tagmodel.py" line="2185" />
         <source>There are unsaved changes pending. Do you want to discard and reload?</source>
         <translation>尚有未儲存的變更。是否要捨棄變更並重新載入？</translation>
     </message>

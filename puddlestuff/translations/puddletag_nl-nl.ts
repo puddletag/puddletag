@@ -957,23 +957,23 @@ Polish by &lt;b&gt;Tomasz "Ludvick" Niedzielski&lt;/b&gt;
         <translation>Schrijven </translation>
     </message>
     <message>
-        <location filename="../tagmodel.py" line="1938" />
+        <location filename="../tagmodel.py" line="1941" />
         <source>Reading Directory: {}</source>
         <translation>Bezig met lezen van map: {}</translation>
     </message>
     <message>
-        <location filename="../tagmodel.py" line="1940" />
+        <location filename="../tagmodel.py" line="1943" />
         <source>Reading Directory: {} + others</source>
         <translation>Bezig met lezen van map: {} +andere</translation>
     </message>
     <message>
-        <location filename="../tagmodel.py" line="1942" />
+        <location filename="../tagmodel.py" line="1945" />
         <source>Reading Dir</source>
         <translation>Map aan het lezen</translation>
     </message>
     <message>
-        <location filename="../tagmodel.py" line="2024" />
-        <location filename="../tagmodel.py" line="2020" />
+        <location filename="../tagmodel.py" line="2027" />
+        <location filename="../tagmodel.py" line="2023" />
         <source>Loading </source>
         <translation>Laden </translation>
     </message>
@@ -1001,47 +1001,47 @@ Polish by &lt;b&gt;Tomasz "Ludvick" Niedzielski&lt;/b&gt;
         <translation>Cover</translation>
     </message>
     <message>
-        <location filename="../translations.py" line="188" />
+        <location filename="../translations.py" line="189" />
         <source>Tag Panel</source>
         <translation>Tag paneel</translation>
     </message>
     <message>
-        <location filename="../translations.py" line="189" />
+        <location filename="../translations.py" line="190" />
         <source>Artwork</source>
         <translation>Cover</translation>
     </message>
     <message>
-        <location filename="../translations.py" line="190" />
+        <location filename="../translations.py" line="191" />
         <source>Filesystem</source>
         <translation>Bestandssysteem</translation>
     </message>
     <message>
-        <location filename="../translations.py" line="191" />
+        <location filename="../translations.py" line="192" />
         <source>Filter</source>
         <translation>Filter</translation>
     </message>
     <message>
-        <location filename="../translations.py" line="192" />
+        <location filename="../translations.py" line="193" />
         <source>Tag Sources</source>
         <translation>Tagbronnen</translation>
     </message>
     <message>
-        <location filename="../translations.py" line="193" />
+        <location filename="../translations.py" line="194" />
         <source>Stored Tags</source>
         <translation>Opgeslagen tags</translation>
     </message>
     <message>
-        <location filename="../translations.py" line="194" />
+        <location filename="../translations.py" line="195" />
         <source>Mass Tagging</source>
         <translation>Massaal taggen</translation>
     </message>
     <message>
-        <location filename="../translations.py" line="195" />
+        <location filename="../translations.py" line="196" />
         <source>Functions</source>
         <translation>Functies</translation>
     </message>
     <message>
-        <location filename="../translations.py" line="196" />
+        <location filename="../translations.py" line="197" />
         <source>Actions</source>
         <translation>Acties</translation>
     </message>
@@ -1075,7 +1075,7 @@ Polish by &lt;b&gt;Tomasz "Ludvick" Niedzielski&lt;/b&gt;
         <translation>Openen in de bestandsbeheerder</translation>
     </message>
     <message>
-        <location filename="../mainwin/dirview.py" line="475" />
+        <location filename="../mainwin/dirview.py" line="476" />
         <source>Subfolders</source>
         <translation>Submap</translation>
     </message>
@@ -1582,7 +1582,7 @@ Polish by &lt;b&gt;Tomasz "Ludvick" Niedzielski&lt;/b&gt;
         <translation>Alle velden verwijderen behalve</translation>
     </message>
     <message>
-        <location filename="../translations.py" line="180" />
+        <location filename="../translations.py" line="181" />
         <location filename="../translations.py" line="135" />
         <source>&amp;Field list (; separated):</source>
         <translation>&amp;Veld lijst (;gescheiden):</translation>
@@ -1759,51 +1759,56 @@ Polish by &lt;b&gt;Tomasz "Ludvick" Niedzielski&lt;/b&gt;
     </message>
     <message>
         <location filename="../translations.py" line="175" />
+        <source>Sentence case</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../translations.py" line="176" />
         <source>For &amp;Mixed Case, after any of:</source>
         <translation>Voor &amp;verschillende hoezen,  na elke van:</translation>
     </message>
     <message>
-        <location filename="../translations.py" line="176" />
+        <location filename="../translations.py" line="177" />
         <source>&lt;blank&gt; $0</source>
         <translation>&lt;blank&gt; $0</translation>
     </message>
     <message>
-        <location filename="../translations.py" line="177" />
+        <location filename="../translations.py" line="178" />
         <source>Remove Fields</source>
         <translation>Velden verwijderen</translation>
     </message>
     <message>
-        <location filename="../translations.py" line="178" />
+        <location filename="../translations.py" line="179" />
         <source>Update from $2, Fields: $1</source>
         <translation>Updaten vanaf $2, Velden: $1</translation>
     </message>
     <message>
-        <location filename="../translations.py" line="179" />
+        <location filename="../translations.py" line="180" />
         <source>Update from tag</source>
         <translation>Updaten van tag</translation>
     </message>
     <message>
-        <location filename="../translations.py" line="181" />
+        <location filename="../translations.py" line="182" />
         <source>&amp;Tag</source>
         <translation>&amp;Tag</translation>
     </message>
     <message>
-        <location filename="../translations.py" line="182" />
+        <location filename="../translations.py" line="183" />
         <source>APEv2</source>
         <translation>APEv2</translation>
     </message>
     <message>
-        <location filename="../translations.py" line="183" />
+        <location filename="../translations.py" line="184" />
         <source>ID3</source>
         <translation>ID3</translation>
     </message>
     <message>
-        <location filename="../translations.py" line="184" />
+        <location filename="../translations.py" line="185" />
         <source>Convert $0 to ASCII</source>
         <translation type="unfinished" />
     </message>
     <message>
-        <location filename="../translations.py" line="185" />
+        <location filename="../translations.py" line="186" />
         <source>Convert to ASCII</source>
         <translation type="unfinished" />
     </message>
@@ -2942,7 +2947,7 @@ Do you want to go ahead?</source>
         <translation type="unfinished" />
     </message>
     <message>
-        <location filename="../tagmodel.py" line="2002" />
+        <location filename="../tagmodel.py" line="2005" />
         <location filename="../tagmodel.py" line="291" />
         <location filename="../puddleobjects.py" line="931" />
         <source>Couldn't read %s, so it isn't loaded</source>
@@ -3020,12 +3025,12 @@ Do you want to go ahead?</source>
         <translation type="unfinished" />
     </message>
     <message>
-        <location filename="../tagmodel.py" line="2149" />
+        <location filename="../tagmodel.py" line="2152" />
         <source>Couldn't play the selected files: %s. Does the music player you set, %s, exist?</source>
         <translation type="unfinished" />
     </message>
     <message>
-        <location filename="../tagmodel.py" line="2154" />
+        <location filename="../tagmodel.py" line="2157" />
         <source>Couldn't play the selected files: the music player you set, %s, doesn't exist</source>
         <translation type="unfinished" />
     </message>
@@ -3189,47 +3194,47 @@ Do you want to go ahead?</source>
         <translation type="unfinished" />
     </message>
     <message>
-        <location filename="../translations.py" line="199" />
+        <location filename="../translations.py" line="200" />
         <source>puddletag %s (%s)</source>
         <translation type="unfinished" />
     </message>
     <message>
-        <location filename="../translations.py" line="200" />
+        <location filename="../translations.py" line="201" />
         <source>puddletag %s</source>
         <translation type="unfinished" />
     </message>
     <message>
-        <location filename="../translations.py" line="201" />
+        <location filename="../translations.py" line="202" />
         <source>This session's log is %s</source>
         <translation type="unfinished" />
     </message>
     <message>
-        <location filename="../translations.py" line="202" />
+        <location filename="../translations.py" line="203" />
         <source>Language: %s</source>
         <translation type="unfinished" />
     </message>
     <message>
-        <location filename="../translations.py" line="203" />
+        <location filename="../translations.py" line="204" />
         <source>Can't use the translation file %s; puddletag uses the language set in Preferences</source>
         <translation type="unfinished" />
     </message>
     <message>
-        <location filename="../translations.py" line="204" />
+        <location filename="../translations.py" line="205" />
         <source>Language: English (no puddletag translation for %s)</source>
         <translation type="unfinished" />
     </message>
     <message>
-        <location filename="../translations.py" line="205" />
+        <location filename="../translations.py" line="206" />
         <source>Language: English, as set in Preferences</source>
         <translation type="unfinished" />
     </message>
     <message>
-        <location filename="../translations.py" line="206" />
+        <location filename="../translations.py" line="207" />
         <source>Directory or file %s does not exist.</source>
         <translation type="unfinished" />
     </message>
     <message>
-        <location filename="../translations.py" line="207" />
+        <location filename="../translations.py" line="208" />
         <source>The font size %s can't be used; puddletag keeps its usual font</source>
         <translation type="unfinished" />
     </message>
@@ -3637,8 +3642,8 @@ Do you want to go ahead?</source>
         <translation type="unfinished" />
     </message>
     <message>
-        <location filename="../tagmodel.py" line="2209" />
-        <location filename="../tagmodel.py" line="2182" />
+        <location filename="../tagmodel.py" line="2212" />
+        <location filename="../tagmodel.py" line="2185" />
         <source>There are unsaved changes pending. Do you want to discard and reload?</source>
         <translation type="unfinished" />
     </message>

@@ -15,6 +15,7 @@ announces each new release.
 
 ### Added
 
+- Case Conversion includes a Sentence case option (#1120).
 - Edit → Preferences → Colours has a **Default** button, which puts a
   colour you picked back to the theme's.
 - Windows → Reset Layout puts the tool windows back as puddletag first

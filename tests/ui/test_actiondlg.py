@@ -986,6 +986,18 @@ def test_escape_keeps_the_window_size(loaded, user, qtbot, open_window):
     leave(user, qtbot, window, click_cancel(user))
 
 
+def test_case_conversion_offers_sentence_case(loaded, user, qtbot):
+    # #1120: make the existing sentence-case operation available without a script.
+    user.click_menu('&Functions')
+    window = opened(qtbot, CreateFunction)
+    pick(user, qtbot, window.functions, 'Case Conversion')
+    mode = window.stack.currentWidget().controls[0]
+    pick(user, qtbot, mode, 'Sentence case')
+    assert mode.currentText() == 'Sentence case'
+    user.click(window.okcancel.cancelButton)
+    qtbot.waitUntil(lambda: not window.isVisible())
+
+
 def test_functions_preview_no_change(loaded, user, qtbot):
     # Synthetic: the docs are silent on the preview of a function that changes
     # nothing; Edit Action shows "No change." for it. The files have no genre.
