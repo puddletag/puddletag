@@ -231,6 +231,13 @@ def test_keys_2_5_0_saved_unchanged_follow_this_versions(upgraded, mainwin, user
         '&Increase Font': ['Ctrl+=', 'Ctrl+Shift++'], '&Paste': ['Ctrl+V', 'Shift+Ins']}
 
 
+@pytest.mark.xfail(strict=True, reason="Select Column's key is Meta+Alt+C, which needs a Meta key (#273)")
+def test_select_column_key_reaches_the_2_5_0_profile(upgraded, mainwin, user):
+    # menus.txt: "Select Column (Meta+Alt+C)"; #273: the key needs a Meta key.
+    # 2.5.0 saved Select Column's default, which follows this version's.
+    assert keys(user, '&Select Column') == ['Alt+Shift+C', 'Meta+Alt+C']
+
+
 def test_keys_2_5_0_saved_are_converted_once_and_kept_as_bak(upgraded, mainwin, restart, listed):
     # menus.txt: "When a new version of puddletag keeps a setting in
     # ``puddletag.conf`` differently, its first start converts what you

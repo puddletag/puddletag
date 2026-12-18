@@ -19,9 +19,11 @@ from puddlestuff.puddletag import status
 
 pytestmark = pytest.mark.ui
 
+Alt = Qt.KeyboardModifier.AltModifier
 Ctrl = Qt.KeyboardModifier.ControlModifier
 Key = Qt.Key
 Keypad = Qt.KeyboardModifier.KeypadModifier
+Meta = Qt.KeyboardModifier.MetaModifier
 Shift = Qt.KeyboardModifier.ShiftModifier
 DATA = os.path.join(os.path.dirname(puddlestuff.__file__), 'data')
 
@@ -248,3 +250,36 @@ def test_new_key_reaches_a_profile_of_an_earlier_version(earlier_profile, mainwi
     assert {name: keys(user, name) for name in KEYS} == KEYS
     if earlier_profile:
         assert keys(user, 'Select &All') == ['Ctrl+Alt+A']
+
+
+SELECT_COLUMN = [
+    pytest.param(Alt | Shift, id='alt-shift-c', marks=pytest.mark.xfail(
+        strict=True, reason="Select Column's key is Meta+Alt+C, which needs a Meta key (#273)")),
+    pytest.param(Alt | Meta, id='meta-alt-c'),
+]
+
+
+@pytest.mark.parametrize('modifier', SELECT_COLUMN)
+def test_select_column_keys_select_the_column(mainwin, user, make_audio, tmp_path, qtbot, modifier):
+    # menus.txt: "Select Column (Meta+Alt+C) ... Selects the column of whichever
+    # cell you last selected." #273: the key needs a Meta key, which many
+    # keyboards lack.
+    music = tmp_path / 'music'
+    for name in ('01.mp3', '02.mp3'):
+        make_audio(name, music, title=name)
+    mainwin.openDir(str(music), False)
+    qtbot.waitUntil(lambda: mainwin._table.model().rowCount() == 2)
+    user.activate()
+    user.click_cell(user.cell(0, 'title'))
+    user.press(Key.Key_C, modifier)
+    col = user.cell(0, 'title').column()
+    selected = {(i.row(), i.column()) for i in mainwin._table.selectionModel().selectedIndexes()}
+    assert selected == {(0, col), (1, col)}
+
+
+@pytest.mark.xfail(strict=True, reason="Select Column's key is Meta+Alt+C, which needs a Meta key (#273)")
+def test_select_column_key_reaches_a_profile_of_an_earlier_version(earlier_profile, mainwin, user):
+    # menus.txt: "When a new version of puddletag changes these files, it keeps
+    # your changes ... and the new version's new commands go in next to the
+    # entries they followed." #273: Select Column's key needs a Meta key.
+    assert keys(user, '&Select Column') == ['Alt+Shift+C', 'Meta+Alt+C']
