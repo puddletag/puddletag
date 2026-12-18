@@ -4,8 +4,6 @@ write: named in Messages at the next start. Synthetic copies and process
 numbers."""
 import os
 
-import pytest
-
 from puddlestuff import constants, util
 
 # A process number no process can have: Linux's largest is 2**22.
@@ -30,7 +28,6 @@ def left(name, original, complete=True):
 # the copy stays, and the next time puddletag starts it names the file and
 # its copy in **Messages**".
 
-@pytest.mark.xfail(strict=True, reason='the copies a crash left are not named yet')
 def test_copy_left_by_a_write_cut_short_is_named(clean_profile, listed):
     folder, copy = left(f'{GONE}-0123abcd', '/music/01.mp3')
     util.unfinished_saves()
@@ -39,7 +36,6 @@ def test_copy_left_by_a_write_cut_short_is_named(clean_profile, listed):
     assert os.path.exists(copy)
 
 
-@pytest.mark.xfail(strict=True, reason='the copies a crash left are not named yet')
 def test_copy_not_finished_is_removed_quietly(clean_profile, listed):
     folder, copy = left(f'{GONE}-0123abcd', '/music/01.mp3', complete=False)
     util.unfinished_saves()
@@ -47,7 +43,6 @@ def test_copy_not_finished_is_removed_quietly(clean_profile, listed):
     assert not os.path.exists(folder)
 
 
-@pytest.mark.xfail(strict=True, reason='the copies a crash left are not named yet')
 def test_copy_of_a_running_puddletag_is_left_alone(clean_profile, listed):
     folder, copy = left(f'{os.getpid()}-0123abcd', '/music/01.mp3')
     util.unfinished_saves()

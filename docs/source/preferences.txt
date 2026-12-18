@@ -34,6 +34,12 @@ Preserve file modification times (if supported)
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 If checked, a file keeps the modification time it had before puddletag wrote its tags, where the file system allows it. Where it doesn't, puddletag says so once for the folder in Help > Messages. Otherwise the modification time is set to the time of the write.
 
+.. _keep_copy:
+
+Keep a copy of each file while its tags are written
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+If checked, puddletag copies each file into ``~/.local/state/puddletag/backups`` before it writes the file's tags or removes one of its tags, and deletes the copy once the write is done. When the write fails, because the disk filled up say, the file gets back what it held and its modification time. If puddletag is stopped in the middle of a write, by a crash or a power cut, the copy stays, and the next time puddletag starts it names the file and its copy in **Messages**: put the copy back if the file doesn't play, then delete it. A write is refused when the disk of the copies hasn't room for the file. Off by default: each write then copies the whole file first, which takes time with large files and files on a network share.
+
 Program to play files with:
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^
 Enter the command of the program puddletag should use to play files with. The list of selected files will be appended to the argument list.

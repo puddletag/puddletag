@@ -66,6 +66,7 @@ def init(options, qapp):
     from puddlestuff.logger import init_logger
     from puddlestuff.puddleobjects import check_settings_folders
     from puddlestuff.settings_upgrade import upgrade, upgrade_tag_sources
+    from puddlestuff.util import unfinished_saves
 
     init_logger()
     if changeset:
@@ -79,6 +80,7 @@ def init(options, qapp):
     # anything reads the settings. The folders first: the upgrade's write
     # into one that can't be made would report the missing folder, not why.
     check_settings_folders()
+    unfinished_saves()
     upgrade()
 
     load_language(qapp, options.langfile)

@@ -153,11 +153,6 @@ def test_disk_filling_during_the_write_gives_its_reason(make_audio, ext):
     assert tag['title'] == ['Song']
 
 
-COPY_XFAIL = pytest.mark.xfail(
-    strict=True, reason="a write that fails part way leaves the file changed: no copy is kept")
-
-
-@COPY_XFAIL
 @pytest.mark.parametrize('ext', FORMATS)
 def test_copy_puts_the_file_back(clean_profile, make_audio, monkeypatch, ext):
     # preferences.txt, Keep a copy of each file while its tags are written:
@@ -165,7 +160,7 @@ def test_copy_puts_the_file_back(clean_profile, make_audio, monkeypatch, ext):
     # back what it held and its modification time." and menus.txt: "A file
     # that can't be written is left as it was". The time and the cover are
     # synthetic.
-    monkeypatch.setattr(util, 'keep_copies', True, raising=False)
+    monkeypatch.setattr(util, 'keep_copies', True)
     path, tag = loaded(make_audio, ext)
     os.utime(path, (1_000_000_000, 1_000_000_000))
     before = path.read_bytes()
@@ -177,6 +172,31 @@ def test_copy_puts_the_file_back(clean_profile, make_audio, monkeypatch, ext):
     assert path.stat().st_mtime_ns == mtime
     assert copies() == []
     assert tag['title'] == ['Song']
+
+
+def test_copy_is_kept_while_the_file_is_written(clean_profile, make_audio, monkeypatch):
+    # preferences.txt, Keep a copy of each file while its tags are written:
+    # "puddletag copies each file into ``~/.local/state/puddletag/backups``
+    # before it writes the file's tags […], and deletes the copy once the
+    # write is done."
+    monkeypatch.setattr(util, 'keep_copies', True)
+    path, tag = loaded(make_audio, 'flac')
+    before = path.read_bytes()
+    seen = []
+    real = type(tag).save
+
+    def spy(self, *args, **kwargs):
+        [folder] = copies()
+        inside = os.path.join(constants.BACKUPDIR, folder)
+        with open(os.path.join(inside, 'song.flac'), 'rb') as copy, open(os.path.join(inside, 'path'), 'rb') as named:
+            seen.append((sorted(os.listdir(inside)), copy.read(), named.read()))
+        return real(self, *args, **kwargs)
+
+    monkeypatch.setattr(type(tag), 'save', spy)
+    util.write(tag, {'title': ['New']})
+    assert seen == [(['path', 'song.flac'], before, os.fsencode(str(path)))]
+    assert copies() == []
+    assert audioinfo.Tag(str(path))['title'] == ['New']
 
 
 def test_no_copy_when_the_preference_is_off(clean_profile, make_audio, monkeypatch):
@@ -195,7 +215,6 @@ def test_no_copy_when_the_preference_is_off(clean_profile, make_audio, monkeypat
     assert seen == [[]]
 
 
-@COPY_XFAIL
 @pytest.mark.parametrize('kind', ['hard', 'symbolic'])
 def test_put_back_through_a_link(clean_profile, make_audio, monkeypatch, kind):
     # Docs silent: a file that's a link is put back as the file it points
@@ -211,7 +230,7 @@ def test_put_back_through_a_link(clean_profile, make_audio, monkeypatch, kind):
     tag.library = None
     tag.preview = {}
     before = real.read_bytes()
-    monkeypatch.setattr(util, 'keep_copies', True, raising=False)
+    monkeypatch.setattr(util, 'keep_copies', True)
     with disk_full(len(before) + 1000):
         with pytest.raises(EnvironmentError):
             util.write(tag, {'__image': [COVER]})
@@ -222,3 +241,68 @@ def test_put_back_through_a_link(clean_profile, make_audio, monkeypatch, kind):
     else:
         assert os.stat(link).st_ino == os.stat(real).st_ino
     assert os.stat(real).st_mode & 0o777 == 0o640
+
+
+def test_copy_that_doesnt_fit_refuses_the_write(clean_profile, make_audio, monkeypatch):
+    # preferences.txt, Keep a copy of each file while its tags are written:
+    # "A write is refused when the disk of the copies hasn't room for the
+    # file." The free space is synthetic.
+    monkeypatch.setattr(util, 'keep_copies', True)
+    monkeypatch.setattr(util, 'free_space', lambda p: 0 if str(p).startswith(constants.BACKUPDIR) else 10 ** 12)
+    path, tag = loaded(make_audio, 'flac')
+    before = path.read_bytes()
+    with pytest.raises(util.NoRoomError) as raised:
+        util.write(tag, {'title': ['New']})
+    assert path.read_bytes() == before
+    assert copies() == []
+    assert raised.value.folder == constants.BACKUPDIR
+    text = str(util.rename_error_msg(raised.value, str(path)))
+    assert text.startswith(f'Not enough free space in {constants.BACKUPDIR} for a copy of {path}: ')
+    assert text.endswith(' needed, 0 B free')
+
+
+@pytest.mark.skipif(os.geteuid() == 0, reason='root can write a read-only file')
+def test_copy_that_cant_be_made_refuses_the_write(clean_profile, make_audio, monkeypatch):
+    # Docs silent: a write whose copy can't be made is refused and says why.
+    monkeypatch.setattr(util, 'keep_copies', True)
+    path, tag = loaded(make_audio, 'flac')
+    before = path.read_bytes()
+    os.makedirs(constants.BACKUPDIR)
+    os.chmod(constants.BACKUPDIR, 0o555)
+    try:
+        with pytest.raises(util.CopyError) as raised:
+            util.write(tag, {'title': ['New']})
+    finally:
+        os.chmod(constants.BACKUPDIR, 0o755)
+    assert path.read_bytes() == before
+    assert str(util.rename_error_msg(raised.value, str(path))) == (
+        f"Couldn't keep a copy of {path} in {constants.BACKUPDIR}, so it isn't written: Permission denied")
+
+
+@pytest.mark.skipif(os.geteuid() == 0, reason='root can write a read-only file')
+def test_file_that_cant_be_put_back_keeps_its_copy(clean_profile, make_audio, monkeypatch, listed):
+    # Docs silent: a file that can't be put back as it was keeps its copy,
+    # and the message names it. The failure is synthetic: the save damages
+    # the file, makes it read-only and fails.
+    monkeypatch.setattr(util, 'keep_copies', True)
+    path, tag = loaded(make_audio, 'flac')
+    before = path.read_bytes()
+
+    def fail(self, *args, **kwargs):
+        with open(self.filepath, 'r+b') as f:
+            f.write(b'\0' * 64)
+        os.chmod(self.filepath, 0o444)
+        raise OSError(errno.ENOSPC, os.strerror(errno.ENOSPC), self.filepath)
+
+    monkeypatch.setattr(type(tag), 'save', fail)
+    try:
+        with pytest.raises(OSError):
+            util.write(tag, {'title': ['New']})
+    finally:
+        os.chmod(path, 0o644)
+    [folder] = copies()
+    copy = os.path.join(constants.BACKUPDIR, folder, 'song.flac')
+    with open(copy, 'rb') as f:
+        assert f.read() == before
+    assert ('ERROR', f"Couldn't put {path} back as it was before the write: Permission denied. "
+                     f"The file as it was is kept as {copy}") in listed()

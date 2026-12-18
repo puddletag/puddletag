@@ -7,6 +7,7 @@ from mutagen import MutagenError, id3, apev2
 from .. import audioinfo, messages
 from ..puddleobjects import progress
 from ..translations import translate
+from ..util import kept_copy
 
 id3_tag = audioinfo.id3.Tag
 # AIFF, DSF and DSDIFF keep their ID3v2 tag in a chunk, which only their
@@ -32,7 +33,8 @@ def _remove_tag(f, tag):
     try:
         if tag.startswith('ID3') and isinstance(f, id3_tag):
             # The tags the undo step saves are the old ones until f.link.
-            _delete[tag](f.filepath)
+            with kept_copy(f.filepath):
+                _delete[tag](f.filepath)
             status['model'].deleteTag(audio=f, delete=False)
             undoable = True
             f.link(f.filepath)
@@ -45,7 +47,8 @@ def _remove_tag(f, tag):
             undoable = True
             f.link(f.filepath)
         else:
-            _delete[tag](f.filepath)
+            with kept_copy(f.filepath):
+                _delete[tag](f.filepath)
     except MutagenError as e:
         # remove_tag reports OSErrors.
         if e.args and isinstance(e.args[0], OSError):

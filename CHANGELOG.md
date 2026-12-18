@@ -15,6 +15,11 @@ announces each new release.
 
 ### Added
 
+- Edit → Preferences → General → **Keep a copy of each file while its
+  tags are written**, off by default: a write that fails part way,
+  because the disk filled up or puddletag was stopped, leaves the file
+  as it was. After a crash, puddletag names the copy it kept at its
+  next start.
 - Edit → Preferences → Colours has a **Default** button, which puts a
   colour you picked back to the theme's.
 - Windows → Reset Layout puts the tool windows back as puddletag first

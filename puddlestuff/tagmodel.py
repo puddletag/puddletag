@@ -26,7 +26,8 @@ from .puddleobjects import (partial, natural_sort_key, gettag,
                             fnmatch, errormsg)
 
 from collections import defaultdict
-from .util import write, to_string
+from . import util
+from .util import kept_copy, write, to_string
 from .constants import SELECTIONCHANGED, SEPARATOR, BLANK
 from . import confirmations
 from . import steps
@@ -790,7 +791,8 @@ class TagModel(QAbstractTableModel):
         except KeyError:
             pass
         if delete:
-            audio.delete()
+            with kept_copy(audio.filepath):
+                audio.delete()
         self._addUndo(audio, tags)
 
     def flags(self, index):
@@ -1439,6 +1441,7 @@ class TagTable(QTableView):
             (QT_TRANSLATE_NOOP('GenSettings', 'Show &row numbers'), True),
             (QT_TRANSLATE_NOOP('GenSettings', 'Automatically resize columns to contents'), False),
             (QT_TRANSLATE_NOOP('GenSettings', '&Preserve file modification times (if supported)'), False),
+            (QT_TRANSLATE_NOOP('GenSettings', '&Keep a copy of each file while its tags are written'), False),
             (QT_TRANSLATE_NOOP('GenSettings', 'Program to &play files with:'), _default_audio_player())
         ]
 
@@ -1518,6 +1521,7 @@ class TagTable(QTableView):
             self.autoresize = d['Automatically resize columns to contents']
             self.model().saveModification = d[
                 '&Preserve file modification times (if supported)']
+            util.keep_copies = d['&Keep a copy of each file while its tags are written']
             self.playcommand = d['Program to &play files with:'].split(' ')
             self.model().showToolTip = d['Show tooltips in file-view:']
 

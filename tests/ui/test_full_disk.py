@@ -6,6 +6,7 @@ file may grow (a write past it fails with "File too large") stands in for
 the disk filling up during a write. Synthetic files, texts and covers.
 """
 import contextlib
+import errno
 import os
 import resource
 
@@ -13,10 +14,11 @@ import mutagen
 import pytest
 from PyQt6.QtCore import QBuffer, QIODevice, Qt
 from PyQt6.QtGui import QImage
-from PyQt6.QtWidgets import QApplication, QMessageBox
+from PyQt6.QtWidgets import QApplication, QCheckBox, QMessageBox, QStyle, QStyleOptionButton
 
-from puddlestuff import util
+from puddlestuff import audioinfo, constants, util
 from test_artwork import add_cover, artwork, select
+from test_bundled_plugins import id3_tools as id3_tools
 
 pytestmark = pytest.mark.ui
 
@@ -229,3 +231,96 @@ def test_disk_filling_during_a_save_gives_its_reason(mp3s, mainwin, user, qtbot,
     assert listed() == [('ERROR', f"Couldn't write {path}: File too large")]
     assert model.taginfo[0].images == []
     assert questions(dialogs) == []
+
+
+def keep_copies(user):
+    """Preferences > General: Keep a copy of each file while its tags are
+    written (off on a new profile), ticked and OK."""
+    window = user.open_preferences('General')
+    [box] = [b for b in window.findChildren(QCheckBox)
+             if b.text().replace('&', '').startswith('Keep a copy')]
+    option = QStyleOptionButton()
+    box.initStyleOption(option)
+    user.click(box, box.style().subElementRect(QStyle.SubElement.SE_CheckBoxIndicator, option, box).center())
+    assert box.isChecked()
+    user.close_preferences(window, 'OK')
+
+
+def kept_copies():
+    return os.listdir(constants.BACKUPDIR) if os.path.isdir(constants.BACKUPDIR) else []
+
+
+def fail_after_damage(monkeypatch, cls, name):
+    """Makes cls.name damage the file and fail as a full disk does
+    (synthetic)."""
+    def fail(self, *args, **kwargs):
+        with open(self.filepath, 'r+b') as f:
+            f.write(b'\0' * 64)
+        raise OSError(errno.ENOSPC, os.strerror(errno.ENOSPC), self.filepath)
+
+    monkeypatch.setattr(cls, name, fail)
+
+
+def test_kept_copy_puts_the_file_back_after_a_failed_save(mp3s, mainwin, user, qtbot, dialogs, tmp_path, listed, monkeypatch):
+    # preferences.txt (new): "When the write fails, because the disk filled
+    # up say, the file gets back what it held and its modification time."
+    # The time is a whole second in September 2001 (synthetic).
+    monkeypatch.setattr(util, 'keep_copies', util.keep_copies)
+    model, [path] = mp3s('One')
+    os.utime(path, (1_000_000_000, 1_000_000_000))
+    before = path.read_bytes()
+    keep_copies(user)
+    cover = big_cover(tmp_path)
+    pic = artwork(user, mainwin, qtbot)
+    select(user, 1)
+    add_cover(user, dialogs, pic, cover)
+    with disk_full(len(before) + 1000):
+        user.activate()
+        user.click_menu('&Save')
+        qtbot.waitUntil(lambda: len(listed()) == 1)
+    assert listed() == [('ERROR', f"Couldn't write {path}: File too large")]
+    assert path.read_bytes() == before
+    assert path.stat().st_mtime_ns == 1_000_000_000 * 10 ** 9
+    assert kept_copies() == []
+
+
+def test_keep_a_copy_is_off_at_first(mainwin, user):
+    # preferences.txt (new): "Off by default".
+    window = user.open_preferences('General')
+    [box] = [b for b in window.findChildren(QCheckBox)
+             if b.text().replace('&', '').startswith('Keep a copy')]
+    assert not box.isChecked()
+    user.close_preferences(window, 'Cancel')
+
+
+def test_remove_tag_failing_part_way_is_put_back(mp3s, user, qtbot, listed, monkeypatch):
+    # menus.txt, Remove Tag: "Removes the tags of selected files."; and
+    # (new) "before it writes the file's tags or removes one of its tags".
+    # The failure is synthetic.
+    monkeypatch.setattr(util, 'keep_copies', util.keep_copies)
+    model, [path] = mp3s('One')
+    assert audioinfo.id3.Tag in type(model.taginfo[0]).__mro__
+    before = path.read_bytes()
+    fail_after_damage(monkeypatch, audioinfo.id3.Tag, 'delete')
+    keep_copies(user)
+    select(user, 1)
+    user.press(Key.Key_R, Ctrl)
+    qtbot.waitUntil(lambda: len(listed()) == 1)
+    assert listed() == [('ERROR', f"Couldn't remove the tag of {path}: No space left on device")]
+    assert path.read_bytes() == before
+
+
+def test_id3_tools_update_failing_part_way_is_put_back(id3_tools, mp3s, user, qtbot, listed, monkeypatch):
+    # plugins.txt, ID3 Tools: "**Update to ID3v2.4** saves their tags as
+    # ID3v2.4"; and (new) "before it writes the file's tags or removes one
+    # of its tags". The failure is synthetic.
+    monkeypatch.setattr(util, 'keep_copies', util.keep_copies)
+    model, [path] = mp3s('One')
+    before = path.read_bytes()
+    fail_after_damage(monkeypatch, audioinfo.id3.Tag, 'save')
+    keep_copies(user)
+    select(user, 1)
+    user.click_menu('&Update to ID3v2.4')
+    qtbot.waitUntil(lambda: len(listed()) == 1)
+    assert listed() == [('ERROR', f"Couldn't convert {path}: No space left on device")]
+    assert path.read_bytes() == before

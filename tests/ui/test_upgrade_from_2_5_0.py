@@ -586,7 +586,6 @@ def test_action_key_set_in_2_5_0_runs_the_action(upgraded, mainwin, user, make_a
     assert mainwin._table.model().taginfo[0]['title'] == ['TITLE ONE']
 
 
-@pytest.mark.xfail(strict=True, reason='Preferences > General has no Keep a copy check box yet')
 def test_general_settings_show_as_2_5_0_saved_them(upgraded, mainwin, user):
     # preferences.txt: "Show gridlines: Shows/Hides the gridlines in the
     # file view depending on whether it checked/unchecked.", "Show row

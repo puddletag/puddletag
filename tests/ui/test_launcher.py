@@ -940,7 +940,6 @@ def test_translation_copied_to_the_data_folder_replaces_the_shipped_one(tmp_path
     assert shown['file_menu'] == french.translate('Menus', '&File')
 
 
-@pytest.mark.xfail(strict=True, reason='the copies a crash left are not named at start yet')
 def test_copy_left_by_a_write_cut_short_is_named_at_start(tmp_path):
     # preferences.txt, Keep a copy of each file while its tags are written:
     # "If puddletag is stopped in the middle of a write, by a crash or a
