@@ -423,7 +423,7 @@ def write(audio, tags, save_mtime=True, justrename=False):
 
     except Exception as e:
         undo_write()
-        if isinstance(e, MutagenError) and e.args and isinstance(e.args[0], PermissionError):
+        if isinstance(e, MutagenError) and e.args and isinstance(e.args[0], OSError):
             raise e.args[0]
         raise WriteError(e, audio.filepath) from e
 

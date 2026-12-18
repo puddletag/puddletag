@@ -211,7 +211,6 @@ def test_undo_without_room_stays_available(mp3s, user, qtbot, listed, monkeypatc
     assert not user.action('&Undo').isEnabled()
 
 
-@pytest.mark.xfail(strict=True, reason='the reason reads error: [Errno 27] File too large, as mutagen wraps the OSError')
 def test_disk_filling_during_a_save_gives_its_reason(mp3s, mainwin, user, qtbot, dialogs, tmp_path, listed):
     # menus.txt Messages: "what it couldn't do, such as a file it couldn't
     # write […], and why". The limit is synthetic.
