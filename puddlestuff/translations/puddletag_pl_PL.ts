@@ -994,23 +994,23 @@ Polski: &lt;b&gt;Tomasz „Ludvick” Niedzielski&lt;/b&gt;.
         <translation>Zapis </translation>
     </message>
     <message>
-        <location filename="../tagmodel.py" line="1945" />
+        <location filename="../tagmodel.py" line="1955" />
         <source>Reading Directory: {}</source>
         <translation>Odczyt katalogu: {}</translation>
     </message>
     <message>
-        <location filename="../tagmodel.py" line="1947" />
+        <location filename="../tagmodel.py" line="1957" />
         <source>Reading Directory: {} + others</source>
         <translation>Odczyt katalogu: {} + inne</translation>
     </message>
     <message>
-        <location filename="../tagmodel.py" line="1949" />
+        <location filename="../tagmodel.py" line="1959" />
         <source>Reading Dir</source>
         <translation>Odczyt katalogu</translation>
     </message>
     <message>
-        <location filename="../tagmodel.py" line="2031" />
-        <location filename="../tagmodel.py" line="2027" />
+        <location filename="../tagmodel.py" line="2041" />
+        <location filename="../tagmodel.py" line="2037" />
         <source>Loading </source>
         <translation>Ładowanie </translation>
     </message>
@@ -3024,7 +3024,7 @@ Czy chcesz kontynuować?</translation>
         <translation>Nie udało się odczytać %s, więc puddletag działa dalej bez zapisanych w nim ustawień; plik zachowano jako %s</translation>
     </message>
     <message>
-        <location filename="../tagmodel.py" line="2009" />
+        <location filename="../tagmodel.py" line="2019" />
         <location filename="../tagmodel.py" line="292" />
         <location filename="../puddleobjects.py" line="931" />
         <source>Couldn't read %s, so it isn't loaded</source>
@@ -3097,17 +3097,17 @@ Czy chcesz kontynuować?</translation>
         <translation>Nie można usunąć tagu z %s: usuwanie tagów nie jest obsługiwane dla plików %s</translation>
     </message>
     <message>
-        <location filename="../tagmodel.py" line="1701" />
+        <location filename="../tagmodel.py" line="1711" />
         <source>Couldn't move %s to the trash: %s</source>
         <translation>Nie udało się przenieść %s do kosza: %s</translation>
     </message>
     <message>
-        <location filename="../tagmodel.py" line="2156" />
+        <location filename="../tagmodel.py" line="2166" />
         <source>Couldn't play the selected files: %s. Does the music player you set, %s, exist?</source>
         <translation>Nie udało się odtworzyć zaznaczonych plików: %s. Czy ustawiony odtwarzacz (%s) istnieje?</translation>
     </message>
     <message>
-        <location filename="../tagmodel.py" line="2161" />
+        <location filename="../tagmodel.py" line="2171" />
         <source>Couldn't play the selected files: the music player you set, %s, doesn't exist</source>
         <translation>Nie udało się odtworzyć zaznaczonych plików: ustawiony odtwarzacz (%s) nie istnieje</translation>
     </message>
@@ -3750,8 +3750,8 @@ Czy chcesz kontynuować?</translation>
         <translation>Niektóre pliki mają niezapisane zmiany w podglądzie. Zostaną one utracone po zamknięciu plików. &lt;br /&gt;Czy nadal chcesz zamknąć wszystko?&lt;br /&gt;</translation>
     </message>
     <message>
-        <location filename="../tagmodel.py" line="2216" />
-        <location filename="../tagmodel.py" line="2189" />
+        <location filename="../tagmodel.py" line="2226" />
+        <location filename="../tagmodel.py" line="2199" />
         <source>There are unsaved changes pending. Do you want to discard and reload?</source>
         <translation>Masz niezapisane zmiany. Czy chcesz je odrzucić i wczytać ponownie?</translation>
     </message>
@@ -4336,12 +4336,26 @@ Zapisane: {}</translation>
         <translation>Usuwanie tagu... </translation>
     </message>
     <message>
-        <location filename="../tagmodel.py" line="1670" />
-        <source>Are you sure you want to move the selected files to the trash?</source>
-        <translation>Czy na pewno chcesz przenieść zaznaczone pliki do kosza?</translation>
+        <location filename="../tagmodel.py" line="1674" />
+        <source>Move this file to the trash?</source>
+        <translation type="unfinished" />
+    </message>
+    <message numerus="yes">
+        <location filename="../tagmodel.py" line="1676" />
+        <source>Move %n files to the trash?</source>
+        <translation type="unfinished">
+            <numerusform />
+        </translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../tagmodel.py" line="1679" />
+        <source>and %n more</source>
+        <translation type="unfinished">
+            <numerusform />
+        </translation>
     </message>
     <message>
-        <location filename="../tagmodel.py" line="1720" />
+        <location filename="../tagmodel.py" line="1730" />
         <source>Moving to the trash </source>
         <translation>Przenoszenie do kosza </translation>
     </message>

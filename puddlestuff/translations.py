@@ -1,8 +1,8 @@
 from PyQt6.QtWidgets import QApplication
 
 
-def translate(context, source_text):
-    return QApplication.translate(context, source_text)
+def translate(context, source_text, disambiguation=None, n=-1):
+    return QApplication.translate(context, source_text, disambiguation, n)
 
 
 def dont_execute():

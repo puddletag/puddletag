@@ -1666,8 +1666,18 @@ class TagTable(QTableView):
 
     def trashSelected(self):
         if confirmations.should_show('trash_files'):
-            result = QMessageBox.question(self, "puddletag",
-                                          translate("Table", "Are you sure you want to move the selected files to the trash?"))
+            # The names go after a line break: Qt reads what comes before it
+            # to tell rich text from plain text.
+            names = [os.path.basename(audio.filepath) for audio in self.selectedTags]
+            count = len(names)
+            if count == 1:
+                text = translate("Table", "Move this file to the trash?")
+            else:
+                text = translate("Table", "Move %n files to the trash?", None, count)
+            lines = [text, ''] + names[:5]
+            if count > 5:
+                lines.append(translate("Table", "and %n more", None, count - 5))
+            result = QMessageBox.question(self, "puddletag", '\n'.join(lines))
             steps.record('Answered "move to the trash": '
                          + ('Yes' if result == QMessageBox.StandardButton.Yes else 'No'))
         else:

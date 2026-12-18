@@ -97,10 +97,7 @@ TRASH_WAYS = {
     'right-click menu': lambda user, index: user.right_click_cell(index, 'Move to &Trash'),
 }
 
-ASKS_WHICH = pytest.mark.xfail(strict=True, reason='The question names the files and counts them')
 
-
-@ASKS_WHICH
 @pytest.mark.parametrize('trash', TRASH_WAYS.values(), ids=TRASH_WAYS.keys())
 def test_trash_answered_yes(mainwin, user, loaded, qtbot, dialogs, trash):
     # Moves the selected files to the trash, from where your file manager can
@@ -119,7 +116,6 @@ def test_trash_answered_yes(mainwin, user, loaded, qtbot, dialogs, trash):
     assert in_file(in_trash)['title'] == ['Title 2']
 
 
-@ASKS_WHICH
 def test_trash_answered_no(mainwin, user, loaded, qtbot, dialogs):
     # preferences.txt: Confirmations "let you know that you're about to do
     # something that can't be reversed": answered No, nothing is moved.
@@ -134,7 +130,6 @@ def test_trash_answered_no(mainwin, user, loaded, qtbot, dialogs):
     assert all(trashed(p) == [] for p in paths)
 
 
-@ASKS_WHICH
 def test_trash_several_files(mainwin, user, loaded, qtbot, dialogs):
     # Moves the selected files to the trash, from where your file manager can
     # restore them. puddletag asks first, saying how many files and naming the
@@ -154,7 +149,6 @@ def test_trash_several_files(mainwin, user, loaded, qtbot, dialogs):
     assert [in_file(found[0])['title'] for found in in_trash] == [['Title 1'], ['Title 2'], ['Title 3']]
 
 
-@ASKS_WHICH
 def test_trash_files_selected_apart(mainwin, user, loaded, qtbot, dialogs):
     # Moves the selected files to the trash, from where your file manager can
     # restore them; the one between them stays. puddletag asks first, saying
@@ -174,7 +168,6 @@ def test_trash_files_selected_apart(mainwin, user, loaded, qtbot, dialogs):
     assert [len(trashed(p)) for p in paths] == [1, 0, 1]
 
 
-@ASKS_WHICH
 def test_shift_del_asks_too(loaded, user, dialogs):
     # "Moves the selected files to the trash, from where your file manager can
     # restore them. puddletag asks first, saying how many files and naming the
@@ -235,7 +228,6 @@ def old_confirmation_choice(clean_profile, monkeypatch):
                        {'delete_files': [False, 'Confirm when deleting files.']})
 
 
-@ASKS_WHICH
 def test_old_confirmation_choice(old_confirmation_choice, mainwin, user, loaded, qtbot, dialogs):
     # preferences.txt: "Confirmations let you know that you're about to do
     # something that can't be reversed." The choice saved under the old name
@@ -449,7 +441,6 @@ def version_33_profile(clean_profile):
                         Path(constants.CONFIGDIR, name))
 
 
-@ASKS_WHICH
 def test_version_33_profile(version_33_profile, mainwin, user, loaded, qtbot, dialogs):
     # menus.txt: "Moves the selected files to the trash, from where your file
     # manager can restore them. puddletag asks first, saying how many files
@@ -483,7 +474,6 @@ def many(mainwin, make_audio, tmp_path, qtbot, user):
     return table, paths
 
 
-@ASKS_WHICH
 @pytest.mark.parametrize('count, text', [
     (5, 'Move 5 files to the trash?\n\n01.mp3\n02.mp3\n03.mp3\n04.mp3\n05.mp3'),
     (6, 'Move 6 files to the trash?\n\n01.mp3\n02.mp3\n03.mp3\n04.mp3\n05.mp3\nand 1 more'),
@@ -529,7 +519,6 @@ def counting_translation():
     QApplication.removeTranslator(translator)
 
 
-@ASKS_WHICH
 def test_question_count_reaches_the_translation(many, user, dialogs, counting_translation):
     # translate.txt: "Open this file in Qt Linguist and translate to your
     # heart's content": a translation gets the count, so it can say one file

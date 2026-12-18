@@ -27,11 +27,15 @@ def language(ts):
 def messages(ts):
     """(context, source, translation) for each message of the .ts file.
     The translation is '' when there is none. lrelease puts every
-    translation with text in the .qm, those marked unfinished too."""
+    translation with text in the .qm, those marked unfinished too. A plural
+    message's translation is its first <numerusform>'s text."""
     for context in ET.parse(ts).getroot().iter('context'):
         name = context.find('name').text
         for message in context.iter('message'):
-            yield name, message.find('source').text, message.find('translation').text or ''
+            translation = message.find('translation')
+            if message.get('numerus') == 'yes':
+                translation = translation.find('numerusform')
+            yield name, message.find('source').text, translation.text or ''
 
 
 def edges(text):
