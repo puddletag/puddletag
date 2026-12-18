@@ -44,7 +44,7 @@ def disk_full(limit):
 
 def free_space_is(monkeypatch, free):
     """The free space puddletag reads on every disk (synthetic)."""
-    monkeypatch.setattr(util, 'free_space', lambda path: free, raising=False)
+    monkeypatch.setattr(util, 'free_space', lambda path: free)
 
 
 def big_cover(tmp_path):
@@ -97,14 +97,10 @@ def mp3s(mainwin, make_audio, tmp_path, qtbot, user):
     return make
 
 
-XFAIL = pytest.mark.xfail(strict=True, reason="a save that runs out of space changes the file and reports File too large instead of being refused")
-
-
 def not_enough(path):
     return f'Not enough free space to write {path}: '
 
 
-@XFAIL
 def test_cover_saved_without_room_leaves_the_file_as_it_was(mp3s, mainwin, user, qtbot, dialogs, listed, monkeypatch, tmp_path):
     # menus.txt, Write Previews: "A file that can't be written is left as
     # it was"; Messages: "The window opens by itself […] whenever a warning
@@ -131,7 +127,6 @@ def test_cover_saved_without_room_leaves_the_file_as_it_was(mp3s, mainwin, user,
     qtbot.waitUntil(mainwin._messages.isVisible)
 
 
-@XFAIL
 def test_cell_edit_without_room_keeps_the_file(mp3s, user, qtbot, listed, monkeypatch):
     # "when it hasn't, the file isn't written and stays as it was:
     # puddletag says so in **Messages**".
@@ -152,7 +147,6 @@ def test_cell_edit_without_room_keeps_the_file(mp3s, user, qtbot, listed, monkey
     assert QApplication.overrideCursor() is None
 
 
-@XFAIL
 def test_write_previews_without_room_keeps_the_previews(mp3s, user, qtbot, dialogs, listed, monkeypatch):
     # menus.txt, Write Previews: "A file that can't be written is left as
     # it was, its name included, and keeps its previews."; "goes on as it
@@ -188,7 +182,6 @@ def test_write_previews_without_room_keeps_the_previews(mp3s, user, qtbot, dialo
     user.activate()
 
 
-@XFAIL
 def test_undo_without_room_stays_available(mp3s, user, qtbot, listed, monkeypatch):
     # menus.txt, Undo: "If a file can't be written, puddletag says so as it
     # does for any write and goes on with the other files; the files it

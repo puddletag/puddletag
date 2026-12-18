@@ -117,6 +117,14 @@ announces each new release.
   in Preferences used to save every colour, even the ones you never
   picked: those now follow the theme too, and OK saves only the colours
   you pick.
+- Writing tags on a disk that's nearly full no longer damages the file.
+  puddletag now checks the free space before it writes a file's tags
+  and, when there isn't enough, leaves the file as it was and says so
+  in Help → Messages; in Preview Mode the file keeps its previews, to
+  write once you've made room. Before, a write that ran out of space
+  left an MP3, FLAC, Ogg, Opus, M4A, WMA, AIFF or DSDIFF file with junk
+  at its end, a Monkey's Audio, WavPack, Musepack or TTA file without
+  its tags, and a DSF file that no longer opened.
 
 ## [3.0.0b1] - 2026-12-04
 

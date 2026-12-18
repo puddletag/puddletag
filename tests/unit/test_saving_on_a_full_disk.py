@@ -35,7 +35,7 @@ def loaded(make_audio, ext, name='song'):
 
 def no_room(monkeypatch):
     """The disk reports no free space (synthetic)."""
-    monkeypatch.setattr(util, 'free_space', lambda path: 0, raising=False)
+    monkeypatch.setattr(util, 'free_space', lambda path: 0)
 
 
 def copies():
@@ -47,7 +47,6 @@ def copies():
         return []
 
 
-@pytest.mark.xfail(strict=True, reason="a write that runs out of space changes the file (it grows, or loses its tags) instead of being refused")
 @pytest.mark.parametrize('ext', FORMATS)
 def test_write_that_doesnt_fit_is_refused(make_audio, monkeypatch, ext):
     # menus.txt, Write Previews: "A file that can't be written is left as
@@ -70,6 +69,31 @@ def test_write_that_doesnt_fit_is_refused(make_audio, monkeypatch, ext):
     assert sorted(os.listdir(path.parent)) == names
 
 
+BIGGER = dict(COVER, data=COVER['data'] + bytes(65536))
+CHANGES = {
+    'bigger_cover': ({'__image': [COVER]}, {'__image': [BIGGER]}),
+    'cover': (None, {'__image': [COVER]}),
+    'fields': (None, {f'field{n:03d}': ['v'] for n in range(200)}),
+    'text': (None, {'comment': ['é' * 5000]}),
+}
+
+
+@pytest.mark.parametrize('change', sorted(CHANGES))
+@pytest.mark.parametrize('ext', FORMATS)
+def test_estimate_covers_what_the_write_adds(make_audio, ext, change):
+    # "it checks that the file's disk has room for what the write adds"
+    # (the growth can be 0: a FLAC's padding absorbs it).
+    first, second = CHANGES[change]
+    path, tag = loaded(make_audio, ext)
+    if first is not None:
+        util.write(tag, first)
+    needed = util.room_needed(tag, second)
+    size = path.stat().st_size
+    util.write(tag, second)
+    assert needed > 0
+    assert path.stat().st_size - size <= needed
+
+
 @pytest.mark.parametrize('ext', FORMATS)
 def test_write_that_doesnt_grow_is_never_refused(make_audio, monkeypatch, ext):
     # "A write that doesn't make the tags bigger […] is never refused."
@@ -87,3 +111,28 @@ def test_rename_alone_needs_no_room(make_audio, monkeypatch):
     util.write(tag, {'__filename': 'new.mp3'})
     assert not path.exists()
     assert (path.parent / 'new.mp3').read_bytes() == before
+
+
+def test_free_space_not_told_doesnt_stop_the_write(make_audio, monkeypatch):
+    # A disk that can't tell its free space (synthetic).
+    path, tag = loaded(make_audio, 'flac')
+    monkeypatch.setattr(util, 'free_space', lambda path: None)
+    util.write(tag, {'__image': [COVER]})
+    assert len(audioinfo.Tag(str(path)).images) == 1
+
+
+@pytest.mark.parametrize('case', ['answers', 'fails', 'no_size'])
+def test_free_space_of_a_file_system(monkeypatch, tmp_path, case):
+    # Synthetic answers from the file system.
+    real = util.shutil.disk_usage(str(tmp_path))
+
+    def fail(path):
+        raise OSError(errno.EIO, os.strerror(errno.EIO))
+
+    fake, expected = {
+        'answers': (lambda path: real._replace(free=12345), 12345),
+        'fails': (fail, None),
+        'no_size': (lambda path: real._replace(total=0, free=0), None),
+    }[case]
+    monkeypatch.setattr(util.shutil, 'disk_usage', fake)
+    assert util.free_space(str(tmp_path)) == expected

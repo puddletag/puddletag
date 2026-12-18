@@ -1021,7 +1021,7 @@ Polski: &lt;b&gt;Tomasz „Ludvick” Niedzielski&lt;/b&gt;.
         <translation>Błąd połączenia: {}</translation>
     </message>
     <message>
-        <location filename="../util.py" line="150" />
+        <location filename="../util.py" line="217" />
         <source>{} images</source>
         <translation>Obrazy: {}</translation>
     </message>
@@ -1232,12 +1232,12 @@ Polski: &lt;b&gt;Tomasz „Ludvick” Niedzielski&lt;/b&gt;.
         <translation>Nie znaleziono nawiasu zamykającego.</translation>
     </message>
     <message>
-        <location filename="../util.py" line="54" />
+        <location filename="../util.py" line="58" />
         <source>Couldn't create intermediate directory: {}</source>
         <translation>Nie można utworzyć katalogu pośredniego: {}</translation>
     </message>
     <message>
-        <location filename="../util.py" line="105" />
+        <location filename="../util.py" line="109" />
         <source>Cannot move directory to a subdirectory within itself.</source>
         <translation>Nie można przenieść katalogu do podkatalogu w nim samym.</translation>
     </message>
@@ -2945,7 +2945,7 @@ Czy chcesz kontynuować?</translation>
         <translation>Najpierw wyłącz tryb podglądu, aby móc usuwać tagi.</translation>
     </message>
     <message>
-        <location filename="../util.py" line="37" />
+        <location filename="../util.py" line="41" />
         <location filename="../mainwin/tagtools.py" line="72" />
         <source>Couldn't write %s: %s</source>
         <translation>Nie udało się zapisać %s: %s</translation>
@@ -3311,33 +3311,38 @@ Czy chcesz kontynuować?</translation>
         <translation>Nie można użyć rozmiaru czcionki %s; puddletag używa zwykłej czcionki</translation>
     </message>
     <message>
-        <location filename="../util.py" line="31" />
+        <location filename="../util.py" line="32" />
         <source>Couldn't rename the folder %s to %s: %s</source>
         <translation>Nie udało się zmienić nazwy katalogu %s na %s: %s</translation>
     </message>
     <message>
-        <location filename="../util.py" line="34" />
+        <location filename="../util.py" line="35" />
         <source>Couldn't rename %s to %s: %s</source>
         <translation>Nie udało się zmienić nazwy %s na %s: %s</translation>
     </message>
     <message>
-        <location filename="../util.py" line="236" />
+        <location filename="../util.py" line="38" />
+        <source>Not enough free space to write %s: %s needed, %s free</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../util.py" line="303" />
         <source>Couldn't rename %s back to %s: %s</source>
         <translation>Nie udało się zmienić nazwy %s z powrotem na %s: %s</translation>
     </message>
     <message>
-        <location filename="../util.py" line="383" />
+        <location filename="../util.py" line="451" />
         <source>Couldn't keep the modification time of %s</source>
         <translation>Nie udało się zachować czasu modyfikacji %s</translation>
     </message>
     <message>
-        <location filename="../util.py" line="386" />
+        <location filename="../util.py" line="454" />
         <source>Couldn't keep the modification time of the files in %s: %s</source>
         <translation>Nie udało się zachować czasu modyfikacji plików w %s: %s</translation>
     </message>
     <message>
-        <location filename="../util.py" line="393" />
-        <location filename="../util.py" line="390" />
+        <location filename="../util.py" line="461" />
+        <location filename="../util.py" line="458" />
         <source>Couldn't update the modification time of %s: %s</source>
         <translation>Nie udało się zaktualizować czasu modyfikacji %s: %s</translation>
     </message>

@@ -984,7 +984,7 @@ Polish by &lt;b&gt;Tomasz "Ludvick" Niedzielski&lt;/b&gt;
         <translation>Errore di connessione: {}</translation>
     </message>
     <message>
-        <location filename="../util.py" line="150" />
+        <location filename="../util.py" line="217" />
         <source>{} images</source>
         <translation>{} immagini</translation>
     </message>
@@ -1195,12 +1195,12 @@ Polish by &lt;b&gt;Tomasz "Ludvick" Niedzielski&lt;/b&gt;
         <translation>Nessuna parentesi di chiusura trovata.</translation>
     </message>
     <message>
-        <location filename="../util.py" line="54" />
+        <location filename="../util.py" line="58" />
         <source>Couldn't create intermediate directory: {}</source>
         <translation>Impossibile creare la sottocartella: {}</translation>
     </message>
     <message>
-        <location filename="../util.py" line="105" />
+        <location filename="../util.py" line="109" />
         <source>Cannot move directory to a subdirectory within itself.</source>
         <translation>Impossibile spostare la cartella  in una sottocartella.</translation>
     </message>
@@ -2907,7 +2907,7 @@ Vuoi continuare?</translation>
         <translation type="unfinished">Disabilita la modalità anteprima prima di abilitare la cancellazione del Tag.</translation>
     </message>
     <message>
-        <location filename="../util.py" line="37" />
+        <location filename="../util.py" line="41" />
         <location filename="../mainwin/tagtools.py" line="72" />
         <source>Couldn't write %s: %s</source>
         <translation type="unfinished" />
@@ -3273,33 +3273,38 @@ Vuoi continuare?</translation>
         <translation type="unfinished" />
     </message>
     <message>
-        <location filename="../util.py" line="31" />
+        <location filename="../util.py" line="32" />
         <source>Couldn't rename the folder %s to %s: %s</source>
         <translation type="unfinished" />
     </message>
     <message>
-        <location filename="../util.py" line="34" />
+        <location filename="../util.py" line="35" />
         <source>Couldn't rename %s to %s: %s</source>
         <translation type="unfinished" />
     </message>
     <message>
-        <location filename="../util.py" line="236" />
+        <location filename="../util.py" line="38" />
+        <source>Not enough free space to write %s: %s needed, %s free</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../util.py" line="303" />
         <source>Couldn't rename %s back to %s: %s</source>
         <translation type="unfinished" />
     </message>
     <message>
-        <location filename="../util.py" line="383" />
+        <location filename="../util.py" line="451" />
         <source>Couldn't keep the modification time of %s</source>
         <translation type="unfinished" />
     </message>
     <message>
-        <location filename="../util.py" line="386" />
+        <location filename="../util.py" line="454" />
         <source>Couldn't keep the modification time of the files in %s: %s</source>
         <translation type="unfinished" />
     </message>
     <message>
-        <location filename="../util.py" line="393" />
-        <location filename="../util.py" line="390" />
+        <location filename="../util.py" line="461" />
+        <location filename="../util.py" line="458" />
         <source>Couldn't update the modification time of %s: %s</source>
         <translation type="unfinished" />
     </message>
