@@ -1086,7 +1086,7 @@ Polski: &lt;b&gt;Tomasz „Ludvick” Niedzielski&lt;/b&gt;.
     </message>
     <message>
         <source>Number too large.</source>
-        <translation type="unfinished"></translation>
+        <translation>Zbyt duża liczba.</translation>
     </message>
     <message>
         <source>Cannot divide by zero.</source>
@@ -1094,7 +1094,7 @@ Polski: &lt;b&gt;Tomasz „Ludvick” Niedzielski&lt;/b&gt;.
     </message>
     <message>
         <source>Unknown encoding: &quot;{}&quot;</source>
-        <translation type="unfinished"></translation>
+        <translation>Nieznane kodowanie: „{}”</translation>
     </message>
     <message>
         <source>Integer expected, got &quot;{}&quot;</source>
@@ -1572,7 +1572,7 @@ Polski: &lt;b&gt;Tomasz „Ludvick” Niedzielski&lt;/b&gt;.
     </message>
     <message>
         <source>&amp;Keep a copy of each file while its tags are written</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Twórz kopię każdego pliku na czas zapisu tagów</translation>
     </message>
     <message>
         <source>Program to &amp;play files with:</source>
@@ -2478,7 +2478,7 @@ Czy chcesz kontynuować?</translation>
     </message>
     <message>
         <source>Couldn&apos;t move the selected files on %s to the trash: that disk has no trash puddletag can use, so they stay where they are.</source>
-        <translation type="unfinished"></translation>
+        <translation>Nie udało się przenieść zaznaczonych plików z %s do kosza: ten dysk nie ma kosza, z którego puddletag może korzystać, więc pliki pozostają na miejscu.</translation>
     </message>
     <message>
         <source>Couldn&apos;t play the selected files: %s. Does the music player you set, %s, exist?</source>
@@ -2654,23 +2654,23 @@ Czy chcesz kontynuować?</translation>
     </message>
     <message>
         <source>Not enough free space in %s for a copy of %s: %s needed, %s free</source>
-        <translation type="unfinished"></translation>
+        <translation>Za mało wolnego miejsca w %s na kopię %s: potrzeba %s, wolne %s</translation>
     </message>
     <message>
         <source>Couldn&apos;t keep a copy of %s in %s, so it isn&apos;t written: %s</source>
-        <translation type="unfinished"></translation>
+        <translation>Nie udało się zachować kopii %s w %s, więc nie zapisano pliku: %s</translation>
     </message>
     <message>
         <source>Not enough free space to write %s: %s needed, %s free</source>
-        <translation type="unfinished"></translation>
+        <translation>Za mało wolnego miejsca, aby zapisać %s: potrzeba %s, wolne %s</translation>
     </message>
     <message>
         <source>puddletag stopped while it was writing %s: the file as it was before is kept as %s</source>
-        <translation type="unfinished"></translation>
+        <translation>Przerwano działanie puddletag podczas zapisywania %s: plik w poprzedniej postaci zachowano jako %s</translation>
     </message>
     <message>
         <source>Couldn&apos;t put %s back as it was before the write: %s. The file as it was is kept as %s</source>
-        <translation type="unfinished"></translation>
+        <translation>Nie udało się przywrócić %s do stanu sprzed zapisu: %s. Plik w poprzedniej postaci zachowano jako %s</translation>
     </message>
     <message>
         <source>Couldn&apos;t rename %s back to %s: %s</source>
@@ -3487,22 +3487,22 @@ Zapisane: {}</translation>
     </message>
     <message>
         <source>Move this file to the trash?</source>
-        <translation type="unfinished"></translation>
+        <translation>Przenieść ten plik do kosza?</translation>
     </message>
     <message numerus="yes">
         <source>Move %n files to the trash?</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>Przenieść %n plik do kosza?</numerusform>
+            <numerusform>Przenieść %n pliki do kosza?</numerusform>
+            <numerusform>Przenieść %n plików do kosza?</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <source>and %n more</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>i %n inny</numerusform>
+            <numerusform>i %n inne</numerusform>
+            <numerusform>i %n innych</numerusform>
         </translation>
     </message>
     <message>
