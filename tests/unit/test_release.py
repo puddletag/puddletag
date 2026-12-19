@@ -1,15 +1,18 @@
 """release.py: the command that cuts a release, and the checks CI makes
 on its tag.
 
-Expected values come from RELEASING.md, PEP 440,
-Keep a Changelog 1.1.0, and GitHub's and gh's documentation. Every
-repository, changelog, tag, gh answer and PyPI answer here is synthetic,
-except TAGS (puddletag's own tags) and the real CHANGELOG.md read by
-test_changelog_round_trips.
+Expected values come from RELEASING.md, CONTRIBUTING.md, PEP 440,
+Keep a Changelog 1.1.0, CommonMark 0.31.2, and GitHub's and gh's
+documentation. Every repository, changelog, tag, gh answer and PyPI answer
+here is synthetic, except TAGS (puddletag's own tags), the CHANGELOG.md
+excerpts (REAL_WRAPPED_ITEM, REAL_NESTED_ITEMS), and the real CHANGELOG.md
+read by test_changelog_round_trips, test_changelog_holds_no_html_tags and
+test_the_release_page_changes_only_line_breaks.
 """
 import builtins
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -794,6 +797,57 @@ def test_changelog_round_trips():
     assert release.format_changelog(release.parse_changelog(text)) == text
 
 
+@pytest.mark.xfail(strict=True, reason="CHANGELOG.md's <Autodetect>, <keep> and <blank> are "
+                   'HTML tags to GitHub and the News page')
+def test_changelog_holds_no_html_tags():
+    # puddletag's own CHANGELOG.md, not synthetic. CONTRIBUTING.md,
+    # "Changelog": "Write a word in angle brackets, such as the Artwork
+    # window's `<keep>`, as `\<keep\>`, or in backticks". CommonMark 6.6:
+    # "Text between < and > that looks like an HTML tag is parsed as a raw
+    # HTML tag and will be rendered in HTML without escaping."
+    text = (ROOT / 'CHANGELOG.md').read_text(encoding='utf-8')
+    assert release.html_tags(text) == []
+
+
+@pytest.mark.xfail(strict=True, reason='nothing looks for HTML tags in the notes')
+@pytest.mark.parametrize('text, found', [
+    ("the Artwork window's **<keep>** and\n  **<blank>** pictures",
+     ['<keep>', '<blank>']),  # CHANGELOG.md 3.0.0b2, real
+    ('a <b>bold</b> word', ['<b>', '</b>']),
+    ('<a href="https://example.com">a link</a>',
+     ['<a href="https://example.com">', '</a>']),
+    ('a line<br/>break', ['<br/>']),
+    ('<span\nclass="x">', ['<span\nclass="x">']),  # a tag across lines
+    ('\\\\<keep>', ['<keep>']),  # an escaped backslash, then a tag
+    ('an unclosed ` before <i>', ['<i>']),
+    ('<http://docs.puddletag.net>', []),  # CHANGELOG.md 1.0.x, real
+    ('<https://sourceforge.net/apps/phpbb/puddletag/viewtopic.php?f=4&p=542#p542>',
+     []),  # CHANGELOG.md, real
+    ('<user@example.com>', []),
+    ('Picking `<keep>` in the Tag Panel', []),  # CHANGELOG.md, real
+    ('`<name>.bad-<date>-<time>`', []),  # CHANGELOG.md, real
+    ('``a <b> c``', []),
+    ('a `code span\nwith <keep>` on two lines', []),
+    ('**\\<keep\\>** and **\\<blank>**', []),
+    ('&lt;keep&gt;', []),
+    ('Qt < 4.7', []),  # CHANGELOG.md, real
+    ('the >> and << buttons', []),  # CHANGELOG.md, real
+    ('<!-- a comment -->', []),
+    ('```\n<keep>\n```', []),
+    ('  ~~~~\n  <keep>\n  ~~~~', []),
+])
+def test_html_tags_outside_code(text, found):
+    # CommonMark 6.6: "Text between < and > that looks like an HTML tag is
+    # parsed as a raw HTML tag and will be rendered in HTML without
+    # escaping." 6.5: "Autolinks are absolute URIs and email addresses
+    # inside < and >. They are parsed as links". 2.4: "Any ASCII punctuation
+    # character may be backslash-escaped". GitHub's docs: "You can tell
+    # GitHub to hide content from the rendered Markdown by placing the
+    # content in an HTML comment." Where a case says real, it is from
+    # CHANGELOG.md; the others are synthetic.
+    assert release.html_tags(text) == found
+
+
 def test_unreleased_text():
     # Keep a Changelog 1.1.0: "Keep an Unreleased section at the top to
     # track upcoming changes."
@@ -962,6 +1016,179 @@ def test_release_page_text_of_a_missing_or_empty_section():
     with pytest.raises(release.Refusal) as refusal:
         release.release_page_text(empty, '2.5.0')
     assert str(refusal.value) == 'The 2.5.0 section of CHANGELOG.md is empty'
+
+
+@pytest.mark.xfail(strict=True, reason="the release page keeps CHANGELOG.md's line breaks, "
+                   'which GitHub shows')
+def test_release_page_puts_each_paragraph_and_item_on_one_line():
+    # RELEASING.md: "A release page shows every line break, so there each
+    # paragraph and list item is joined into one line". CommonMark 6.8: a
+    # soft line break "may be rendered in HTML either as a line ending or as a
+    # space". Synthetic.
+    changelog = release.parse_changelog(TOP + '''## [Unreleased]
+
+## [2.6.0] - 2025-09-01
+
+A synthetic paragraph
+on two lines.
+
+### Added
+
+- A synthetic item
+  on three
+  lines.
+  - A synthetic nested item
+    on two lines.
+- A synthetic item with `a code span
+  on two lines`.
+- A synthetic item
+  with two paragraphs.
+
+  Its second paragraph
+  on two lines.
+
+A synthetic paragraph
+right before a table:
+| A | B |
+| - | - |
+| 1 | 2 |
+
+### Fixed
+
+1. A synthetic numbered item
+   on two lines.
+2. A synthetic one-line item.
+''')
+    assert release.release_page_text(changelog, '2.6.0') == (
+        'A synthetic paragraph on two lines.\n\n'
+        '### Added\n\n'
+        '- A synthetic item on three lines.\n'
+        '  - A synthetic nested item on two lines.\n'
+        '- A synthetic item with `a code span on two lines`.\n'
+        '- A synthetic item with two paragraphs.\n\n'
+        '  Its second paragraph on two lines.\n\n'
+        'A synthetic paragraph right before a table:\n'
+        '| A | B |\n| - | - |\n| 1 | 2 |\n\n'
+        '### Fixed\n\n'
+        '1. A synthetic numbered item on two lines.\n'
+        '2. A synthetic one-line item.')
+
+
+# CHANGELOG.md's 3.0.0b1 section (Changed), not synthetic: a code span across
+# two lines.
+REAL_WRAPPED_ITEM = (
+    '- Saved patterns and actions can give a different result after these\n'
+    '  fixes: `$meta_sep(artist," & ")` gives `A & B`, not `A" & "B`;\n'
+    '  `$to_ascii` leaves no stray spaces after Chinese/Japanese characters\n'
+    '  (`藏經` gives `Cang Jing`, not `Cang Jing `, so files named with\n'
+    '  those spaces get new names if Tag→File is run again); `$regex` and\n'
+    "  Replace with RegExp insert a group's text as it is, without `\\` before\n"
+    "  commas (#941, #241); a backslash before a quoted argument's closing\n"
+    '  quote is kept (`$upper("a\\")` gives `A\\`, not `A"`); Replace with\n'
+    '  "only as whole word" ticked, and `$replace`, replace every whole word\n'
+    '  ("song song" becomes "tune tune", not "tune song"); `$regex(text,\n'
+    '  regex)` with two arguments removes the matches, where it closed\n'
+    '  puddletag (#559).')
+
+# CHANGELOG.md's 0.10.4 section (Added), not synthetic: nested items.
+REAL_NESTED_ITEMS = (
+    '- For the Discogs tag source:\n'
+    '  - Added the ability to retrieve track artists for Various Artist\n'
+    '    albums.\n'
+    '  - This required that the `involvedpeople` field be renamed to\n'
+    '    `involvedpeople_album` as a list of involved people were returned\n'
+    '    for each track too.\n'
+    '  - These people are added to the `involvedpeople_track` field.')
+
+
+@pytest.mark.xfail(strict=True, reason="the release page keeps CHANGELOG.md's line breaks, "
+                   'which GitHub shows')
+def test_release_page_of_real_wrapped_items():
+    # RELEASING.md: "A release page shows every line break, so there each
+    # paragraph and list item is joined into one line". CommonMark 6.8: a
+    # soft line break "may be rendered in HTML either as a line ending or as a
+    # space". From CHANGELOG.md, not synthetic.
+    changelog = release.parse_changelog(
+        TOP + '## [Unreleased]\n\n## [3.0.0b1] - 2026-12-04\n\n### Changed\n\n'
+        + REAL_WRAPPED_ITEM + '\n\n## [0.10.4] - 2011-06-03\n\n### Added\n\n'
+        + REAL_NESTED_ITEMS + '\n')
+    paragraph = ('This is a pre-release, for testing. Install it with '
+                 '`pip install --pre puddletag==3.0.0b1`. Back up '
+                 '`~/.config/puddletag` (your settings) and '
+                 '`~/.local/share/puddletag` (your actions and plugins) before '
+                 'you start it. Report problems with Help > Report a problem.')
+    joined = (
+        '- Saved patterns and actions can give a different result after these fixes: '
+        '`$meta_sep(artist," & ")` gives `A & B`, not `A" & "B`; `$to_ascii` leaves no '
+        'stray spaces after Chinese/Japanese characters (`藏經` gives `Cang Jing`, not '
+        '`Cang Jing `, so files named with those spaces get new names if Tag→File is '
+        "run again); `$regex` and Replace with RegExp insert a group's text as it is, "
+        "without `\\` before commas (#941, #241); a backslash before a quoted argument's "
+        'closing quote is kept (`$upper("a\\")` gives `A\\`, not `A"`); Replace with '
+        '"only as whole word" ticked, and `$replace`, replace every whole word '
+        '("song song" becomes "tune tune", not "tune song"); `$regex(text, regex)` with '
+        'two arguments removes the matches, where it closed puddletag (#559).')
+    assert release.release_page_text(changelog, '3.0.0b1') == (
+        paragraph + '\n\n### Changed\n\n' + joined)
+    assert release.release_page_text(changelog, '0.10.4') == (
+        '### Added\n\n'
+        '- For the Discogs tag source:\n'
+        '  - Added the ability to retrieve track artists for Various Artist albums.\n'
+        '  - This required that the `involvedpeople` field be renamed to '
+        '`involvedpeople_album` as a list of involved people were returned for each '
+        'track too.\n'
+        '  - These people are added to the `involvedpeople_track` field.')
+
+
+def test_release_page_keeps_code_tables_and_hard_breaks():
+    # RELEASING.md: "Code blocks, tables and block quotes keep their lines".
+    # CommonMark 6.7: a backslash before the line ending is a hard line break
+    # ("rendered in HTML as a `<br />` tag"). Synthetic.
+    text = ('### Added\n\n'
+            '- A synthetic item with a fenced code block:\n\n'
+            '  ```\n'
+            '  first line\n'
+            '  second line\n'
+            '  ```\n\n'
+            'An indented code block:\n\n'
+            '    first line\n'
+            '    second line\n\n'
+            'A hard line break\\\n'
+            'after a backslash.\n\n'
+            '| A | B |\n'
+            '| - | - |\n'
+            '| 1 | 2 |\n\n'
+            '> A block quote\n'
+            '> on two lines.\n\n'
+            '<!-- A comment\n'
+            'on two lines -->\n\n'
+            '```\n'
+            'a top-level fence\n'
+            'second line\n'
+            '```')
+    changelog = release.parse_changelog(
+        TOP + '## [Unreleased]\n\n## [2.6.0] - 2025-09-01\n\n' + text + '\n')
+    assert release.release_page_text(changelog, '2.6.0') == text
+
+
+def test_the_release_page_changes_only_line_breaks():
+    # puddletag's own CHANGELOG.md, not synthetic. RELEASING.md: "each
+    # paragraph and list item is joined into one line". CommonMark 6.8: a
+    # soft line break "may be rendered in HTML either as a line ending or as a
+    # space": joining changes no word, blank line or heading.
+    text = (ROOT / 'CHANGELOG.md').read_text(encoding='utf-8')
+    changelog = release.parse_changelog(text)
+    heading = re.compile(r'#{1,6}( |$)')
+    for section in changelog.sections[1:]:
+        page = release.release_page_text(changelog, section.name)
+        if Version(section.name).is_prerelease:
+            note = release.PRERELEASE_NOTE.format(version=section.name) + '\n\n'
+            assert page.startswith(note)
+            page = page[len(note):]
+        assert page.split() == section.body.split(), section.name
+        assert ([line for line in page.split('\n') if not line.strip() or heading.match(line)]
+                == [line for line in section.body.split('\n')
+                    if not line.strip() or heading.match(line)]), section.name
 
 
 def test_a_heading_not_in_the_layout_is_refused():
@@ -1300,6 +1527,33 @@ def test_refuses_a_heading_in_the_notes(ready, capsys, editor):
     # `#` or `##` heading."
     editor.writes('## Fixed\n\n- x\n')
     refused(ready, capsys, ['3.0.0b1', '--yes'], "can't hold a # or ## heading")
+
+
+@pytest.mark.xfail(strict=True, reason='the notes may hold an HTML tag, which GitHub and the '
+                   'News page leave out')
+def test_refuses_an_html_tag_in_the_notes(ready, capsys, editor):
+    # RELEASING.md, "The notes": "An empty text stops it, and so do a `#` or
+    # `##` heading and a word in angle brackets such as `<keep>`, which GitHub
+    # and the News page take for HTML and leave out: write `\<keep\>`."
+    # Synthetic.
+    editor.writes("### Fixed\n\n- The Artwork window's **<keep>** picture.\n")
+    refused(ready, capsys, ['3.0.0b1', '--yes'],
+            "The notes can't hold <keep>, which GitHub and the News page take "
+            'for HTML and leave out: write \\<keep\\>')
+
+
+def test_the_changelog_keeps_the_notes_as_written(ready, editor):
+    # RELEASING.md, "The notes": "The text becomes the version's section of
+    # `CHANGELOG.md`" ... "`CHANGELOG.md` keeps the lines as you wrote them."
+    # Synthetic.
+    notes = ('### Fixed\n\n'
+             '- A synthetic fix whose line\n'
+             '  wraps, with the **\\<keep\\>** picture, `<blank>` in backticks\n'
+             '  and <https://example.com>.')
+    editor.writes(notes + '\n')
+    assert release.main(['3.0.0b1', '--yes']) == 0
+    assert (f'## [3.0.0b1] - 2026-12-01\n\n{notes}\n\n## [2.5.0]'
+            in (ready.path / 'CHANGELOG.md').read_text())
 
 
 @pytest.mark.parametrize('typed', ['n', '', None])
@@ -1685,6 +1939,25 @@ def test_notes_of_a_pre_release_start_with_how_to_try_it(repo, capsys):
                  '`~/.local/share/puddletag` (your actions and plugins) before '
                  'you start it. Report problems with Help > Report a problem.')
     assert capsys.readouterr().out == paragraph + '\n\n### Fixed\n\n- A synthetic fix.\n'
+
+
+@pytest.mark.xfail(strict=True, reason="the release page keeps CHANGELOG.md's line breaks, "
+                   'which GitHub shows')
+def test_notes_print_each_paragraph_and_item_on_one_line(repo, capsys):
+    # RELEASING.md: "`release.py notes VERSION` prints the text of VERSION's
+    # release page: its `CHANGELOG.md` section, after the pre-release
+    # paragraph for a pre-release, with each paragraph and list item on one
+    # line." Synthetic.
+    repo.write({'CHANGELOG.md': CHANGELOG_AT_3_0_0B1.replace(
+        '- A synthetic fix.', '- A synthetic fix\n  on two lines.')})
+    assert release.main(['notes', '3.0.0b1']) == 0
+    paragraph = ('This is a pre-release, for testing. Install it with '
+                 '`pip install --pre puddletag==3.0.0b1`. Back up '
+                 '`~/.config/puddletag` (your settings) and '
+                 '`~/.local/share/puddletag` (your actions and plugins) before '
+                 'you start it. Report problems with Help > Report a problem.')
+    assert capsys.readouterr().out == (
+        paragraph + '\n\n### Fixed\n\n- A synthetic fix on two lines.\n')
 
 
 def test_notes_of_a_missing_version_fail(repo, capsys):
