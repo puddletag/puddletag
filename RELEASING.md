@@ -78,7 +78,9 @@ It opens the editor `git commit` opens (`GIT_EDITOR`, `core.editor`,
 `VISUAL`, `EDITOR`) on `[Unreleased]`'s text, to trim or reword. An
 empty text stops it, and so does a `#` or `##` heading. The text
 becomes the version's section of `CHANGELOG.md`, under a new empty
-`[Unreleased]`, and the text of its GitHub Release page.
+`[Unreleased]`, and the text of its GitHub Release page. A release page
+shows every line break, so there each paragraph and list item is joined
+into one line; `CHANGELOG.md` keeps the lines as you wrote them.
 
 A final release after pre-releases holds everything since the last
 final. For 3.0.0 after 3.0.0b1, 3.0.0b2 and 3.0.0rc1, the editor opens
@@ -219,4 +221,5 @@ tag.
   `$GITHUB_OUTPUT`: `latest`, `notes-start-tag` and `prerelease`.
 - `release.py notes VERSION` prints the text of VERSION's release page:
   its `CHANGELOG.md` section, after the pre-release paragraph for a
-  pre-release.
+  pre-release, with each paragraph and list item on one line. Code
+  blocks, tables and block quotes keep their lines.

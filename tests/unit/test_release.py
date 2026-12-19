@@ -1018,8 +1018,6 @@ def test_release_page_text_of_a_missing_or_empty_section():
     assert str(refusal.value) == 'The 2.5.0 section of CHANGELOG.md is empty'
 
 
-@pytest.mark.xfail(strict=True, reason="the release page keeps CHANGELOG.md's line breaks, "
-                   'which GitHub shows')
 def test_release_page_puts_each_paragraph_and_item_on_one_line():
     # RELEASING.md: "A release page shows every line break, so there each
     # paragraph and list item is joined into one line". CommonMark 6.8: a
@@ -1101,8 +1099,6 @@ REAL_NESTED_ITEMS = (
     '  - These people are added to the `involvedpeople_track` field.')
 
 
-@pytest.mark.xfail(strict=True, reason="the release page keeps CHANGELOG.md's line breaks, "
-                   'which GitHub shows')
 def test_release_page_of_real_wrapped_items():
     # RELEASING.md: "A release page shows every line break, so there each
     # paragraph and list item is joined into one line". CommonMark 6.8: a
@@ -1941,8 +1937,6 @@ def test_notes_of_a_pre_release_start_with_how_to_try_it(repo, capsys):
     assert capsys.readouterr().out == paragraph + '\n\n### Fixed\n\n- A synthetic fix.\n'
 
 
-@pytest.mark.xfail(strict=True, reason="the release page keeps CHANGELOG.md's line breaks, "
-                   'which GitHub shows')
 def test_notes_print_each_paragraph_and_item_on_one_line(repo, capsys):
     # RELEASING.md: "`release.py notes VERSION` prints the text of VERSION's
     # release page: its `CHANGELOG.md` section, after the pre-release

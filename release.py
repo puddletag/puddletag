@@ -435,6 +435,87 @@ def add_section(changelog, version, date, body, previous):
     return Changelog(changelog.header, sections, links)
 
 
+BLOCK_START = re.compile(
+    r'#{1,6}(?:\s|$)'  # ATX heading
+    r'|>'  # block quote
+    r'|[-+*](?:\s|$)'  # bullet item, empty item, setext -, * * * break
+    r'|\d{1,9}[.)](?:\s|$)'  # ordered item
+    r'|`{3,}|~{3,}'  # code fence
+    r'|=+\s*$|-+\s*$'  # setext underline, --- break
+    r'|(?:[-*_]\s*){3,}$'  # thematic break
+    r'|<!--'  # HTML comment
+)
+LIST_ITEM = re.compile(r'([-+*]|\d{1,9}[.)])( *)(.*)')
+FENCE = re.compile(r'(`{3,}|~{3,})')
+DELIMITER_ROW = re.compile(r' {0,3}\|?\s*:?-+:?\s*(?:\|\s*:?-+:?\s*)*\|?\s*$')
+
+
+def unwrap(text):
+    """Joins the lines of each paragraph and list item into one line.
+
+    GitHub shows every line break of a release page, where CHANGELOG.md's
+    wrapped lines are one paragraph. Code blocks, tables, block quotes, HTML
+    comments and hard line breaks keep their lines.
+    """
+    lines = text.split('\n')
+    out = []
+    fence = None  # the open fence's characters
+    table = comment = paragraph = False  # paragraph: the last line out is text
+    columns = []  # the content column of each open list item
+    for number, line in enumerate(lines):
+        stripped = line.lstrip(' ')
+        indent = len(line) - len(stripped)
+        following = lines[number + 1] if number + 1 < len(lines) else ''
+        if fence:
+            out.append(line)
+            if stripped.startswith(fence) and not stripped.strip(fence[0]).strip():
+                fence = None
+            continue
+        if not stripped.strip():
+            out.append(line)
+            paragraph = table = False
+            continue
+        if comment:
+            out.append(line)
+            comment = '-->' not in line
+            continue
+        if table or '\t' in line[:indent + 1]:
+            out.append(line)
+            paragraph = False
+            continue
+        header = '|' in following and DELIMITER_ROW.match(following)
+        if paragraph and not header and not BLOCK_START.match(stripped):
+            if out[-1].endswith(('\\', '  ')):
+                out.append(line)
+            else:
+                out[-1] += ' ' + stripped
+            continue
+        while columns and indent < columns[-1]:
+            columns.pop()
+        out.append(line)
+        paragraph = False
+        if header:
+            table = True
+        elif indent >= (columns[-1] if columns else 0) + 4:
+            pass  # indented code
+        elif stripped.startswith('<!--'):
+            comment = '-->' not in stripped
+        elif FENCE.match(stripped):
+            fence = FENCE.match(stripped).group(1)
+        elif (item := LIST_ITEM.fullmatch(stripped)) and (item[2] or not item[3]):
+            marker, spaces, content = item.groups()
+            if not content or len(spaces) > 4:
+                columns.append(indent + len(marker) + 1)
+            else:
+                columns.append(indent + len(marker) + len(spaces))
+                if FENCE.match(content):
+                    fence = FENCE.match(content).group(1)
+                paragraph = not BLOCK_START.match(content)
+        elif not BLOCK_START.match(stripped):
+            paragraph = True
+    return '\n'.join(out)
+
+
 def release_page_text(changelog, version):
     """The text of version's GitHub Release page."""
     for section in changelog.sections:
@@ -445,8 +526,8 @@ def release_page_text(changelog, version):
     if body_is_empty(section.body):
         raise Refusal(f'The {version} section of {CHANGELOG} is empty')
     if Version(version).is_prerelease:
-        return PRERELEASE_NOTE.format(version=version) + '\n\n' + section.body
-    return section.body
+        return PRERELEASE_NOTE.format(version=version) + '\n\n' + unwrap(section.body)
+    return unwrap(section.body)
 
 
 # The command ----------------------------------------------------------------
