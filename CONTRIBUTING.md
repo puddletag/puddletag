@@ -77,7 +77,10 @@ have to act on gets a line: a new feature, a feature that didn't work at
 all, lost data, a common crash, a saved pattern or action that now gives
 a different result, settings reset, a new dependency. Not refactors,
 tests, small fixes or dependency bumps. Write it for users (what they
-see and do) and name the issues it fixes (`#1105`).
+see and do) and name the issues it fixes (`#1105`). Write a word in
+angle brackets, such as the Artwork window's `<keep>`, as `\<keep\>`, or
+in backticks: GitHub and the docs take `<keep>` for HTML and leave it
+out, and `tests/unit/test_release.py` fails on it.
 
 ## What CI checks
 

@@ -119,7 +119,7 @@ announces each new release.
 - A translation copied into `~/.local/share/puddletag/translations`, as
   the docs' Translating page says, now replaces the shipped one
   of the same name, so a translator can try an update to it.
-- With the language left on **<Autodetect>**, a system in Afrikaans,
+- With the language left on **\<Autodetect\>**, a system in Afrikaans,
   Spanish, Dutch, Polish, Brazilian Portuguese, Russian or Traditional
   Chinese now gets puddletag in its language instead of English. A
   language's translation for another country is taken too (Mexican
@@ -130,8 +130,8 @@ announces each new release.
 - In a dark desktop theme, the colours puddletag paints itself can now
   be read: the File-View's rows with previews, the rest of a selected
   row and the rows Dupe highlight marks, Extended Tags' added, edited
-  and removed fields, and the Artwork window's **<keep>** and
-  **<blank>** pictures. They come from the theme and change with it
+  and removed fields, and the Artwork window's **\<keep\>** and
+  **\<blank\>** pictures. They come from the theme and change with it
   when the desktop switches between light and dark; a light theme looks
   as before. A colour you picked in Edit → Preferences → Colours still
   wins, with its text in black or white, whichever reads. Pressing OK

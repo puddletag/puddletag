@@ -797,8 +797,6 @@ def test_changelog_round_trips():
     assert release.format_changelog(release.parse_changelog(text)) == text
 
 
-@pytest.mark.xfail(strict=True, reason="CHANGELOG.md's <Autodetect>, <keep> and <blank> are "
-                   'HTML tags to GitHub and the News page')
 def test_changelog_holds_no_html_tags():
     # puddletag's own CHANGELOG.md, not synthetic. CONTRIBUTING.md,
     # "Changelog": "Write a word in angle brackets, such as the Artwork
@@ -809,7 +807,6 @@ def test_changelog_holds_no_html_tags():
     assert release.html_tags(text) == []
 
 
-@pytest.mark.xfail(strict=True, reason='nothing looks for HTML tags in the notes')
 @pytest.mark.parametrize('text, found', [
     ("the Artwork window's **<keep>** and\n  **<blank>** pictures",
      ['<keep>', '<blank>']),  # CHANGELOG.md 3.0.0b2, real
@@ -1519,14 +1516,12 @@ def test_refuses_empty_notes(ready, capsys, editor):
 
 
 def test_refuses_a_heading_in_the_notes(ready, capsys, editor):
-    # RELEASING.md, "The notes": "An empty text stops it, and so does a
-    # `#` or `##` heading."
+    # RELEASING.md, "The notes": "An empty text stops it, and so do a
+    # `#` or `##` heading".
     editor.writes('## Fixed\n\n- x\n')
     refused(ready, capsys, ['3.0.0b1', '--yes'], "can't hold a # or ## heading")
 
 
-@pytest.mark.xfail(strict=True, reason='the notes may hold an HTML tag, which GitHub and the '
-                   'News page leave out')
 def test_refuses_an_html_tag_in_the_notes(ready, capsys, editor):
     # RELEASING.md, "The notes": "An empty text stops it, and so do a `#` or
     # `##` heading and a word in angle brackets such as `<keep>`, which GitHub

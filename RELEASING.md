@@ -76,11 +76,13 @@ Each check stops the command before anything changes, saying why:
 
 It opens the editor `git commit` opens (`GIT_EDITOR`, `core.editor`,
 `VISUAL`, `EDITOR`) on `[Unreleased]`'s text, to trim or reword. An
-empty text stops it, and so does a `#` or `##` heading. The text
-becomes the version's section of `CHANGELOG.md`, under a new empty
-`[Unreleased]`, and the text of its GitHub Release page. A release page
-shows every line break, so there each paragraph and list item is joined
-into one line; `CHANGELOG.md` keeps the lines as you wrote them.
+empty text stops it, and so do a `#` or `##` heading and a word in
+angle brackets such as `<keep>`, which GitHub and the News page take
+for HTML and leave out: write `\<keep\>`. The text becomes the version's
+section of `CHANGELOG.md`, under a new empty `[Unreleased]`, and the
+text of its GitHub Release page. A release page shows every line break,
+so there each paragraph and list item is joined into one line;
+`CHANGELOG.md` keeps the lines as you wrote them.
 
 A final release after pre-releases holds everything since the last
 final. For 3.0.0 after 3.0.0b1, 3.0.0b2 and 3.0.0rc1, the editor opens

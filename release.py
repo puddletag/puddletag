@@ -533,6 +533,19 @@ def release_page_text(changelog, version):
 # The command ----------------------------------------------------------------
 
 HEADING_IN_NOTES = re.compile(r'^#{1,2}(\s|$)', re.MULTILINE)
+FENCED_CODE = re.compile(r'^ *(`{3,}|~{3,}).*?(?:^ *\1[`~]* *$|\Z)', re.MULTILINE | re.DOTALL)
+INLINE = re.compile(
+    r'\\.'  # a backslash escape
+    r'|(?<!`)(`+)(?!`).*?(?<!`)\1(?!`)'  # a code span
+    r'|</?[A-Za-z][A-Za-z0-9-]*(?:\s[^<>]*)?/?>',  # an HTML tag
+    re.DOTALL)
+
+
+def html_tags(text):
+    """The HTML tags in text, outside code: GitHub and the News page take
+    them for HTML and leave them out."""
+    text = FENCED_CODE.sub('', text)
+    return [found.group() for found in INLINE.finditer(text) if found.group().startswith('<')]
 
 
 def release_command(version_text, yes, dry_run=False):
@@ -765,6 +778,11 @@ def edit(text):
     if HEADING_IN_NOTES.search(notes):
         raise Refusal(f"The notes can't hold a # or ## heading: {CHANGELOG}'s sections "
                       "are ## headings")
+    tags = html_tags(notes)
+    if tags:
+        escaped = tags[0].replace('<', '\\<').replace('>', '\\>')
+        raise Refusal(f"The notes can't hold {tags[0]}, which GitHub and the News page "
+                      f'take for HTML and leave out: write {escaped}')
     return notes
 
 
