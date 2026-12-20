@@ -956,3 +956,28 @@ def test_copy_left_by_a_write_cut_short_is_named_at_start(tmp_path):
     assert ['WARNING', 'puddletag stopped while it was writing /music/01.mp3: '
                        f'the file as it was before is kept as {folder / "01.mp3"}'] in shown['messages']
     assert shown['messages_open']
+
+
+DESKTOP_FILE_STEPS = "print('DESKTOP ' + QApplication.desktopFileName(), flush=True)"
+
+
+def test_window_names_the_installed_desktop_file(tmp_path):
+    # Qt's desktopFileName: "This property holds the base name of the desktop
+    # entry for this application ... it is needed by the windowing system to
+    # retrieve such information without resorting to imprecise heuristics";
+    # the metainfo's launchable is puddletag.desktop, the file setup.py
+    # installs.
+    env = {key: value for key, value in os.environ.items() if key != 'FLATPAK_ID'}
+    env['THEN'] = DESKTOP_FILE_STEPS
+    _, out = start(tmp_path, env=env)
+    assert 'DESKTOP puddletag' in out.splitlines()
+
+
+@pytest.mark.xfail(strict=True, reason="the launcher names the desktop file puddletag inside a Flatpak too")
+def test_window_names_a_flatpaks_desktop_file(tmp_path):
+    # Flatpak's conventions: "Desktop files must be named using the
+    # application's ID, followed by the .desktop file extension". Synthetic:
+    # FLATPAK_ID as a Flatpak sets it.
+    env = dict(os.environ, FLATPAK_ID='net.puddletag.puddletag', THEN=DESKTOP_FILE_STEPS)
+    _, out = start(tmp_path, env=env)
+    assert 'DESKTOP net.puddletag.puddletag' in out.splitlines()
