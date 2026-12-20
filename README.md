@@ -15,7 +15,7 @@ puddletag is an audio tag editor (primarily created) for GNU/Linux similar to th
 
 The usual tag editor features are supported like extracting tag information from filenames, renaming files based on their tags by using patterns and basic tag editing.
 
-Then there’re _Functions_, which can do things like replace text, trim it, do case conversions, etc. _Actions_ can automate repetitive tasks. Doing web lookups using Discogs (does cover art too!), FreeDB and MusicBrainz is also supported. There’s quite a bit more, but I’ve reached my comma quota.
+Then there’re _Functions_, which can do things like replace text, trim it, do case conversions, etc. _Actions_ can automate repetitive tasks. Doing web lookups using Discogs (does cover art too!), FreeDB, MusicBrainz and AcoustID is also supported. There’s quite a bit more, but I’ve reached my comma quota.
 
 Supported formats: ID3v1, ID3v2 (mp3, and in AIFF, DSF and DSDIFF files), MP4 (mp4, m4a, etc.), VorbisComments (ogg, opus, flac), APEv2 (Musepack mpc, Monkey’s Audio ape, WavPack wv) and Windows Media (wma).
 
@@ -157,6 +157,8 @@ puddletag is developed and tested on Python 3.14 and later: releases are built o
 All of them are required. [requirements.in](https://github.com/puddletag/puddletag/blob/master/requirements.in) gives the minimum versions. The package on PyPI pins the exact versions in [requirements.txt](https://github.com/puddletag/puddletag/blob/master/requirements.txt), the only ones the tests run with: a distribution that builds with its own libraries can relax those pins to requirements.in's minimums, and run the tests against them ([CONTRIBUTING.md](https://github.com/puddletag/puddletag/blob/master/CONTRIBUTING.md#running-the-tests) says how).
 
 Recommended: Chromaprint's fpcalc program (`libchromaprint-tools` on Debian, `chromaprint-tools` on Fedora, `chromaprint` on Arch). The AcoustID tag source fingerprints files with it; without it, AcoustID is still listed, but searching with it or submitting to it says what to install.
+
+Besides the package, `setup.py` installs the desktop file (`share/applications/puddletag.desktop`), the AppStream metadata software centres read (`share/metainfo/net.puddletag.puddletag.metainfo.xml`, whose launchable is `puddletag.desktop`), the icon (`share/icons/hicolor/256x256/apps/puddletag.png` and `share/pixmaps/puddletag.png`) and the man page.
 
 puddletag no longer uses configobj, PyQt5, lxml or Levenshtein, which 2.5.0 needed.
 

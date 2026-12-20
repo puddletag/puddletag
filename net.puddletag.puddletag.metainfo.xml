@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Copyright 2008-2026 concentricpuddle and the puddletag developers -->
+<component type="desktop-application">
+  <id>net.puddletag.puddletag</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>GPL-3.0-or-later</project_license>
+  <name>puddletag</name>
+  <summary>Spreadsheet-style audio tag editor</summary>
+  <developer id="net.puddletag">
+    <name>puddletag developers</name>
+  </developer>
+  <description>
+    <p>puddletag is an audio tag editor (primarily created) for GNU/Linux similar to the Windows program, Mp3tag. Unlike most taggers for GNU/Linux, it uses a spreadsheet-like layout so that all the tags you want to edit by hand are visible and easily editable.</p>
+    <p>The usual tag editor features are supported like extracting tag information from filenames, renaming files based on their tags by using patterns and basic tag editing.</p>
+    <p>Then there're Functions, which can do things like replace text, trim it, do case conversions, etc. Actions can automate repetitive tasks. Doing web lookups using Discogs (does cover art too!), FreeDB, MusicBrainz and AcoustID is also supported. There's quite a bit more, but I've reached my comma quota.</p>
+    <p>Supported formats: ID3v1, ID3v2 (mp3, and in AIFF, DSF and DSDIFF files), MP4 (mp4, m4a, etc.), VorbisComments (ogg, opus, flac), APEv2 (Musepack mpc, Monkey's Audio ape, WavPack wv) and Windows Media (wma).</p>
+  </description>
+  <launchable type="desktop-id">puddletag.desktop</launchable>
+  <provides>
+    <binary>puddletag</binary>
+  </provides>
+  <recommends>
+    <control>keyboard</control>
+    <control>pointing</control>
+  </recommends>
+  <requires>
+    <display_length compare="ge">768</display_length>
+  </requires>
+  <url type="bugtracker">https://github.com/puddletag/puddletag/issues</url>
+  <url type="contact">https://github.com/puddletag/puddletag/discussions</url>
+  <url type="contribute">https://github.com/puddletag/puddletag/blob/master/CONTRIBUTING.md</url>
+  <url type="help">https://docs.puddletag.net/docs.html</url>
+  <url type="homepage">https://docs.puddletag.net/</url>
+  <url type="translate">https://docs.puddletag.net/source/translate.html</url>
+  <url type="vcs-browser">https://github.com/puddletag/puddletag</url>
+  <content_rating type="oars-1.1"/>
+  <screenshots>
+    <screenshot type="default">
+      <image>https://docs.puddletag.net/_images/2.png</image>
+      <caption>puddletag lets you open multiple folders concurrently</caption>
+    </screenshot>
+    <screenshot>
+      <image>https://docs.puddletag.net/_images/5.png</image>
+      <caption>Configure puddletag to suit you</caption>
+    </screenshot>
+  </screenshots>
+  <releases>
+    <release version="3.0.0b2" date="2026-12-18" type="development"/>
+    <release version="3.0.0b1" date="2026-12-04" type="development"/>
+    <release version="2.5.0" date="2025-07-27"/>
+    <release version="2.4.0" date="2024-06-23"/>
+    <release version="2.3.0" date="2024-03-04"/>
+    <release version="2.2.0" date="2022-07-04"/>
+    <release version="2.1.1" date="2022-02-04"/>
+    <release version="2.1.0" date="2022-01-31"/>
+    <release version="2.0.1" date="2020-08-29"/>
+    <release version="2.0.0" date="2020-08-29"/>
+    <release version="1.2.0" date="2016-11-27"/>
+    <release version="1.1.1" date="2016-01-31"/>
+    <release version="1.1.0" date="2016-01-31"/>
+    <release version="1.0.5" date="2014-11-15"/>
+    <release version="1.0.4" date="2014-11-09"/>
+    <release version="1.0.3" date="2014-03-11"/>
+    <release version="1.0.2" date="2013-11-07"/>
+    <release version="1.0.1" date="2012-08-31"/>
+    <release version="1.0.0" date="2012-08-21"/>
+  </releases>
+</component>

@@ -11,8 +11,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).parents[2]
 # What setup.py reads, or installs besides the package.
-SETUP_FILES = ['README.md', 'puddletag', 'puddletag.1', 'puddletag.desktop', 'puddletag.png',
-               'pyproject.toml', 'requirements.txt', 'setup.py']
+SETUP_FILES = ['README.md', 'net.puddletag.puddletag.metainfo.xml', 'puddletag', 'puddletag.1',
+               'puddletag.desktop', 'puddletag.png', 'pyproject.toml', 'requirements.txt', 'setup.py']
 
 
 def build_wheel(tmp_path):
@@ -49,6 +49,17 @@ def test_wheel_holds_the_defaults_of_older_versions(tmp_path):
     expected = {f'puddlestuff/data/{name}-{version}' for name in ('menus', 'shortcuts')
                 for version in range(33, loadshortcuts.__version__)}
     assert sorted(expected - wheel_files(tmp_path)) == []
+
+
+def test_wheel_installs_the_desktop_entry_metainfo_and_icon(tmp_path):
+    # AppStream: "/usr/share/metainfo/%{id}.metainfo.xml"; Desktop Entry spec: desktop files
+    # live in $XDG_DATA_DIRS/applications/; Icon Theme spec: hicolor/<size>/apps; README's For
+    # packagers: "setup.py installs the desktop file ..., the AppStream metadata ... and the icon".
+    expected = {'share/applications/puddletag.desktop',
+                'share/icons/hicolor/256x256/apps/puddletag.png',
+                'share/metainfo/net.puddletag.puddletag.metainfo.xml'}
+    installed = {name.split('.data/data/', 1)[1] for name in wheel_files(tmp_path) if '.data/data/' in name}
+    assert sorted(expected - installed) == []
 
 
 def ci_pythons():

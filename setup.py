@@ -60,5 +60,7 @@ setup(
     install_requires=_runtime_dependencies(),
     data_files=[('share/pixmaps/', ['puddletag.png', ]),
                 ('share/applications/', ['puddletag.desktop', ]),
-                ('share/man/man1/', ['puddletag.1', ])]
+                ('share/man/man1/', ['puddletag.1', ]),
+                ('share/icons/hicolor/256x256/apps/', ['puddletag.png', ]),
+                ('share/metainfo/', ['net.puddletag.puddletag.metainfo.xml', ])]
 )

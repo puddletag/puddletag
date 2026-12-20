@@ -804,6 +804,41 @@ Polski: &lt;b&gt;Tomasz „Ludvick” Niedzielski&lt;/b&gt;.
     </message>
 </context>
 <context>
+    <name>Desktop</name>
+    <message>
+        <source>Audio Tag Editor</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Spreadsheet-style audio tag editor</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>puddletag is an audio tag editor (primarily created) for GNU/Linux similar to the Windows program, Mp3tag. Unlike most taggers for GNU/Linux, it uses a spreadsheet-like layout so that all the tags you want to edit by hand are visible and easily editable.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The usual tag editor features are supported like extracting tag information from filenames, renaming files based on their tags by using patterns and basic tag editing.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Then there&apos;re Functions, which can do things like replace text, trim it, do case conversions, etc. Actions can automate repetitive tasks. Doing web lookups using Discogs (does cover art too!), FreeDB, MusicBrainz and AcoustID is also supported. There&apos;s quite a bit more, but I&apos;ve reached my comma quota.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Supported formats: ID3v1, ID3v2 (mp3, and in AIFF, DSF and DSDIFF files), MP4 (mp4, m4a, etc.), VorbisComments (ogg, opus, flac), APEv2 (Musepack mpc, Monkey&apos;s Audio ape, WavPack wv) and Windows Media (wma).</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>puddletag lets you open multiple folders concurrently</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Configure puddletag to suit you</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>Dialogs</name>
     <message>
         <source>Extended Tags</source>

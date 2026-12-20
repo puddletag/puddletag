@@ -13,6 +13,15 @@ announces each new release.
 
 ## [Unreleased]
 
+### Added
+
+- AppStream metadata
+  (`share/metainfo/net.puddletag.puddletag.metainfo.xml`), so software
+  centres such as GNOME Software and Discover can list puddletag with a
+  description and screenshots; the menu entry gains a description, and
+  translators can translate both. The icon is also installed where
+  software centres look for it (`share/icons/hicolor/256x256/apps/`).
+
 ## [3.0.0b2] - 2026-12-18
 
 ### Added

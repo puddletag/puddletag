@@ -27,9 +27,10 @@ You need git and Python 3.14 or later (releases are built and tested on
     venv/bin/python puddletag [folder or files]
 
 Each start writes a log of every level to `~/.local/state/puddletag/`
-(Help → Messages shows it). A few tests also need ffmpeg, mpcenc and
-fpcalc (on Debian and Ubuntu: `ffmpeg musepack-tools
-libchromaprint-tools`); without them, those tests are skipped.
+(Help → Messages shows it). A few tests also need ffmpeg, mpcenc,
+fpcalc, appstreamcli and desktop-file-validate (on Debian and Ubuntu:
+`ffmpeg musepack-tools libchromaprint-tools appstream
+desktop-file-utils`); without them, those tests are skipped.
 
 ## Running the tests
 
@@ -96,14 +97,20 @@ locally; CI installs the system packages listed in
 
 When you add, change or remove a text in `translate()`, in
 `data/shortcuts` or `data/menus`, in a function's docstring, in a tool
-window's name or in the launcher, run `venv/bin/python
-update_translation.py de` (any existing language): it refreshes
-`puddlestuff/translations.py` and every `.ts` file in
+window's name, in the launcher, or in the desktop file's `GenericName`
+or `Comment` or the metainfo's summary, description or captions
+(`puddletag.desktop`, `net.puddletag.puddletag.metainfo.xml`), run
+`venv/bin/python update_translation.py de` (any existing language): it
+refreshes `puddlestuff/translations.py` and every `.ts` file in
 `puddlestuff/translations/` with PySide6's `lupdate`, from
 `requirements-dev.txt`, and `tests/unit/test_translation_files.py`
-fails until you do. Give a plural's count as `translate()`'s fourth
-argument: `lupdate` leaves out a text whose count is given as `n=`.
-A text that is also a key or a saved name is marked
+fails until you do. It also copies each `.ts` file's translations of
+those texts into the two files (`Comment[de]=` lines, `xml:lang="de"`
+elements): run it after adding a translation too;
+`tests/unit/test_desktop_files.py` fails until you do. Give a
+plural's count as `translate()`'s fourth argument: `lupdate` leaves
+out a text whose count is given as `n=`. A text that is also a key or
+a saved name is marked
 where it is written with `QT_TRANSLATE_NOOP(context, text)` and
 translated where it is shown. A text shown without either fails
 `tests/unit/test_untranslated_texts.py` or
