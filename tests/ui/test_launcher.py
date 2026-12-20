@@ -973,7 +973,6 @@ def test_window_names_the_installed_desktop_file(tmp_path):
     assert 'DESKTOP puddletag' in out.splitlines()
 
 
-@pytest.mark.xfail(strict=True, reason="the launcher names the desktop file puddletag inside a Flatpak too")
 def test_window_names_a_flatpaks_desktop_file(tmp_path):
     # Flatpak's conventions: "Desktop files must be named using the
     # application's ID, followed by the .desktop file extension". Synthetic:

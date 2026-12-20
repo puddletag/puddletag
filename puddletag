@@ -272,7 +272,9 @@ if __name__ == '__main__':
     from puddlestuff.puddlesettings import load_gen_settings
 
     app.setWindowIcon(get_icon(None, "appicon.svg"))
-    app.setDesktopFileName("puddletag")
+    # A Flatpak names the desktop file after its app id (flatpak-builder's
+    # rename-desktop-file): give the window that name inside one.
+    app.setDesktopFileName(os.environ.get('FLATPAK_ID') or 'puddletag')
     app.setOrganizationName("Puddle Inc.")
     app.setApplicationName("puddletag")
 
