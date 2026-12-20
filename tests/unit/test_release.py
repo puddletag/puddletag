@@ -5,9 +5,10 @@ Expected values come from RELEASING.md, CONTRIBUTING.md, PEP 440,
 Keep a Changelog 1.1.0, CommonMark 0.31.2, and GitHub's and gh's
 documentation. Every repository, changelog, tag, gh answer and PyPI answer
 here is synthetic, except TAGS (puddletag's own tags), the CHANGELOG.md
-excerpts (REAL_WRAPPED_ITEM, REAL_NESTED_ITEMS), and the real CHANGELOG.md
+excerpts (REAL_WRAPPED_ITEM, REAL_NESTED_ITEMS), the real CHANGELOG.md
 read by test_changelog_round_trips, test_changelog_holds_no_html_tags and
-test_the_release_page_changes_only_line_breaks.
+test_the_release_page_changes_only_line_breaks, and the real metainfo read
+by test_the_metainfo_lists_what_a_release_would_write.
 """
 import builtins
 import json
@@ -32,6 +33,27 @@ Synthetic, in the layout of puddletag's CHANGELOG.md.
 # Changelog
 
 '''
+
+METAINFO_HEAD = '''<?xml version="1.0" encoding="UTF-8"?>
+<!-- Synthetic, in the layout of puddletag's metainfo. -->
+<component type="desktop-application">
+  <id>net.puddletag.puddletag</id>
+  <releases>
+'''
+METAINFO_FOOT = '''  </releases>
+</component>
+'''
+METAINFO_FILE = 'net.puddletag.puddletag.metainfo.xml'
+
+
+def metainfo(*releases):
+    """A synthetic metainfo listing these <release/> lines."""
+    return METAINFO_HEAD + ''.join(f'    {line}\n' for line in releases) + METAINFO_FOOT
+
+
+# The metainfo of the repository at 2.5.0.
+METAINFO = metainfo('<release version="2.5.0" date="2025-07-27"/>',
+                    '<release version="2.4.0" date="2024-06-23"/>')
 
 CHANGELOG = TOP + '''## [Unreleased]
 
@@ -543,6 +565,7 @@ class Repo:
             'branch': self.git('branch', '--show-current'),
             'changelog': (self.path / 'CHANGELOG.md').read_text(),
             'head': self.head(),
+            'metainfo': (self.path / METAINFO_FILE).read_text(),
             'origin': self.origin('for-each-ref', '--format=%(refname) %(objectname)'),
             'status': self.git('status', '--porcelain'),
             'tags': self.git('for-each-ref', '--format=%(refname) %(objectname)', 'refs/tags'),
@@ -555,7 +578,7 @@ class Repo:
 def repo(tmp_path, monkeypatch):
     """puddletag's tree as far as release.py reads it, at 2.5.0, pushed to
     origin with the tags 2.4.0 and 2.5.0, on master, with push.followTags
-    on as the maintainer has it. Beside the release's two files: a staged
+    on as the maintainer has it. Beside the release's three files: a staged
     new file, an unstaged change and an untracked file, which a release
     leaves as they are, and a local annotated tag never pushed."""
     if not shutil.which('git'):
@@ -578,7 +601,7 @@ def repo(tmp_path, monkeypatch):
     work = Repo(path, origin)
     work.git('remote', 'add', 'origin', str(origin))
     work.git('config', 'push.followTags', 'true')
-    work.commit({'CHANGELOG.md': CHANGELOG, 'README.md': 'Synthetic.\n',
+    work.commit({'CHANGELOG.md': CHANGELOG, METAINFO_FILE: METAINFO, 'README.md': 'Synthetic.\n',
                  'puddlestuff/__init__.py': "version_string = '2.5.0'\n"}, 'Synthetic 2.5.0')
     work.tag('2.4.0', annotated=False)
     work.tag('2.5.0', annotated=False)
@@ -1184,6 +1207,55 @@ def test_the_release_page_changes_only_line_breaks():
                     if not line.strip() or heading.match(line)]), section.name
 
 
+def test_the_metainfo_lists_what_a_release_would_write():
+    # puddletag's own metainfo and CHANGELOG.md, not synthetic. RELEASING.md,
+    # "What it does": it "lists the version in
+    # `net.puddletag.puddletag.metainfo.xml` ... The list holds the finals
+    # from 1.0.0 on and the pre-releases since the last final, newest
+    # first": a release only adds the one line, so what the changelog
+    # lists must be what the file already has.
+    text = (ROOT / METAINFO_FILE).read_text(encoding='utf-8')
+    changelog = release.parse_changelog((ROOT / 'CHANGELOG.md').read_text(encoding='utf-8'))
+    assert release.with_releases(text, changelog) == text
+
+
+def test_listed_releases():
+    # RELEASING.md, "What it does": "The list holds the finals from 1.0.0 on
+    # and the pre-releases since the last final, newest first". Synthetic.
+    changelog = release.parse_changelog(TOP + '''## [Unreleased]
+
+## [2.1.0b1] - 2027-05-01
+
+- x
+
+## [2.0.0] - 2027-04-01
+
+- x
+
+## [2.0.0rc1] - 2027-03-01
+
+- x
+
+## [1.0.0] - 2027-02-01
+
+- x
+
+## [1.0.0b1] - 2027-01-01
+
+- x
+
+## [0.9.0] - 2026-12-01
+
+- x
+''')
+    assert [section.name for section, _ in release.listed_releases(changelog)] == [
+        '2.1.0b1', '2.0.0', '1.0.0']
+    assert release.with_releases(METAINFO, changelog) == metainfo(
+        '<release version="2.1.0b1" date="2027-05-01" type="development"/>',
+        '<release version="2.0.0" date="2027-04-01"/>',
+        '<release version="1.0.0" date="2027-02-01"/>')
+
+
 def test_a_heading_not_in_the_layout_is_refused():
     # Keep a Changelog 1.1.0: release headings are "## [1.1.1] - 2023-03-05",
     # and "Keep an Unreleased section at the top". Synthetic.
@@ -1281,11 +1353,17 @@ def maintenance(ready, gh, pypi, monkeypatch):
     fix and ready to release 3.0.1; the branch is checked out. Synthetic."""
     repo = ready
     repo.commit({'CHANGELOG.md': AT_3_0_0,
+                 METAINFO_FILE: metainfo('<release version="3.0.0" date="2027-01-15"/>',
+                                         '<release version="2.5.0" date="2025-07-27"/>'),
                  'puddlestuff/__init__.py': "version_string = '3.0.0'\n"},
                 'chore(release): 3.0.0')
     repo.tag('3.0.0')
     repo.git('branch', '3.0.x')
     repo.commit({'CHANGELOG.md': MASTER_AT_3_1_0B1,
+                 METAINFO_FILE: metainfo(
+                     '<release version="3.1.0b1" date="2027-02-01" type="development"/>',
+                     '<release version="3.0.0" date="2027-01-15"/>',
+                     '<release version="2.5.0" date="2025-07-27"/>'),
                  'puddlestuff/__init__.py': "version_string = '3.1.0b1'\n"},
                 'chore(release): 3.1.0b1')
     repo.tag('3.1.0b1')
@@ -1316,14 +1394,17 @@ def refuse_tags(repo):
     hook.chmod(0o755)
 
 
-def test_release_commits_tags_and_pushes_the_two_files(ready, answers, capsys, gh):
+def test_release_commits_tags_and_pushes_the_three_files(ready, answers, capsys, gh):
     # RELEASING.md, "What it does": "sets `version_string`; makes the
     # notes `## [3.0.0b1] - 2026-12-01` (today's date) under a new empty
-    # `## [Unreleased]` ...; commits only those two files, as
-    # `chore(release): 3.0.0b1`; makes the annotated tag `3.0.0b1`, whose
-    # message is `puddletag 3.0.0b1`; pushes the branch and the tag, and
-    # nothing else". "Your other changes, staged or not, stay out of the
-    # release commit and stay as they are."
+    # `## [Unreleased]` ...; lists the version in
+    # `net.puddletag.puddletag.metainfo.xml` ... with the same date:
+    # `<release version="3.0.0b1" date="2026-12-01" type="development"/>`;
+    # commits only those three files, as `chore(release): 3.0.0b1`; makes
+    # the annotated tag `3.0.0b1`, whose message is `puddletag 3.0.0b1`;
+    # pushes the branch and the tag, and nothing else". "Your other
+    # changes, staged or not, stay out of the release commit and stay as
+    # they are."
     repo = ready
     before_status = repo.git('status', '--porcelain')
     answers('y')
@@ -1331,10 +1412,14 @@ def test_release_commits_tags_and_pushes_the_two_files(ready, answers, capsys, g
     assert answers.prompts == ['Release 3.0.0b1? [y/N] ']
     assert repo.git('show', '-s', '--format=%s') == 'chore(release): 3.0.0b1'
     assert repo.git('show', '--name-only', '--format=', 'HEAD').split('\n') == [
-        'CHANGELOG.md', 'puddlestuff/__init__.py']
+        'CHANGELOG.md', 'net.puddletag.puddletag.metainfo.xml', 'puddlestuff/__init__.py']
     assert (repo.path / 'puddlestuff' / '__init__.py').read_text() == (
         "version_string = '3.0.0b1'\n")
     assert (repo.path / 'CHANGELOG.md').read_text() == CHANGELOG_AT_3_0_0B1
+    assert (repo.path / METAINFO_FILE).read_text() == metainfo(
+        '<release version="3.0.0b1" date="2026-12-01" type="development"/>',
+        '<release version="2.5.0" date="2025-07-27"/>',
+        '<release version="2.4.0" date="2024-06-23"/>')
     assert repo.git('cat-file', '-t', '3.0.0b1') == 'tag'
     assert repo.git('tag', '-l', '--format=%(contents:subject)', '3.0.0b1') == 'puddletag 3.0.0b1'
     assert repo.git('rev-parse', '3.0.0b1^{commit}') == repo.head()
@@ -1435,16 +1520,36 @@ def test_refuses_a_commit_to_pull(ready, capsys, tmp_path):
 
 
 def test_refuses_a_changed_changelog(ready, capsys):
-    # RELEASING.md, "What it checks" 2: "`puddlestuff/__init__.py` and
-    # `CHANGELOG.md` have no local changes."
+    # RELEASING.md, "What it checks" 2: "`puddlestuff/__init__.py`,
+    # `CHANGELOG.md` and `net.puddletag.puddletag.metainfo.xml` have no
+    # local changes".
     with open(ready.path / 'CHANGELOG.md', 'a') as file:
         file.write('A synthetic line.\n')
     refused(ready, capsys, ['3.0.0b1', '--yes'], 'CHANGELOG.md has local changes')
 
 
+def test_refuses_a_changed_metainfo(ready, capsys):
+    # RELEASING.md, "What it checks" 2: "`puddlestuff/__init__.py`,
+    # `CHANGELOG.md` and `net.puddletag.puddletag.metainfo.xml` have no
+    # local changes".
+    with open(ready.path / METAINFO_FILE, 'a') as file:
+        file.write('<!-- A synthetic line. -->\n')
+    refused(ready, capsys, ['3.0.0b1', '--yes'], f'{METAINFO_FILE} has local changes')
+
+
+def test_refuses_a_metainfo_without_its_releases_list(ready, capsys):
+    # RELEASING.md, "What it checks" 2: "... and the metainfo has its
+    # `<releases>` list." Synthetic metainfo without one.
+    ready.commit({METAINFO_FILE: METAINFO_HEAD.replace('  <releases>\n', '')
+                  + '</component>\n'})
+    ready.push('master')
+    refused(ready, capsys, ['3.0.0b1', '--yes'], f'{METAINFO_FILE} has no <releases> list')
+
+
 def test_refuses_a_staged_version_file(ready, capsys):
-    # RELEASING.md, "What it checks" 2: "`puddlestuff/__init__.py` and
-    # `CHANGELOG.md` have no local changes."
+    # RELEASING.md, "What it checks" 2: "`puddlestuff/__init__.py`,
+    # `CHANGELOG.md` and `net.puddletag.puddletag.metainfo.xml` have no
+    # local changes".
     with open(ready.path / 'puddlestuff' / '__init__.py', 'a') as file:
         file.write('# A synthetic line.\n')
     ready.git('add', 'puddlestuff/__init__.py')
@@ -1603,7 +1708,7 @@ def test_stops_when_the_run_ended_without_all_tests_passed(ready, capsys, gh):
 def test_a_refused_push_puts_everything_back(ready, capsys):
     # RELEASING.md, "What it does": "pushes the branch and the tag, and
     # nothing else, in one atomic push: both land or neither does. If the
-    # push is refused, it removes the commit and the tag and puts the two
+    # push is refused, it removes the commit and the tag and puts the three
     # files back."
     refuse_tags(ready)
     refused(ready, capsys, ['3.0.0b1', '--yes'], 'The push was refused')
@@ -1613,9 +1718,16 @@ def test_a_final_after_pre_releases(ready, editor, gh, pypi, monkeypatch):
     # RELEASING.md, "The notes": "A final release after pre-releases
     # holds everything since the last final. For 3.0.0 after 3.0.0b1,
     # 3.0.0b2 and 3.0.0rc1, the editor opens on `[Unreleased]` and those
-    # sections merged under one set of headings".
+    # sections merged under one set of headings". "a final's pre-releases
+    # leave [the metainfo] as they leave `CHANGELOG.md`, since AppStream
+    # would sort 3.0.0b1 above 3.0.0".
     repo = ready
     repo.commit({'CHANGELOG.md': PRE_RELEASES,
+                 METAINFO_FILE: metainfo(
+                     '<release version="3.0.0rc1" date="2026-12-20" type="development"/>',
+                     '<release version="3.0.0b2" date="2026-12-10" type="development"/>',
+                     '<release version="3.0.0b1" date="2026-12-01" type="development"/>',
+                     '<release version="2.5.0" date="2025-07-27"/>'),
                  'puddlestuff/__init__.py': "version_string = '3.0.0rc1'\n"})
     for tag in ('3.0.0b1', '3.0.0b2', '3.0.0rc1'):
         repo.tag(tag)
@@ -1627,6 +1739,9 @@ def test_a_final_after_pre_releases(ready, editor, gh, pypi, monkeypatch):
     assert release.main(['3.0.0', '--yes']) == 0
     assert editor.saw == MERGED + '\n'
     assert (repo.path / 'CHANGELOG.md').read_text() == PRE_RELEASES_AT_3_0_0
+    assert (repo.path / METAINFO_FILE).read_text() == metainfo(
+        '<release version="3.0.0" date="2027-01-15"/>',
+        '<release version="2.5.0" date="2025-07-27"/>')
 
 
 def test_a_release_candidate_becomes_final_with_nothing_new(ready, editor, gh, pypi, monkeypatch):
@@ -1689,7 +1804,8 @@ def test_a_fix_release_from_a_maintenance_branch(maintenance):
     # `release.py` on the branch: "It offers 3.0.1, checks it against the
     # 3.0 tags only, and, in the same atomic push as the branch and the
     # tag, pushes a commit to `master` that adds the 3.0.1 section to
-    # `master`'s `CHANGELOG.md`".
+    # `master`'s `CHANGELOG.md`, which the News page is built from, and
+    # 3.0.1 to its metainfo".
     repo = maintenance
     master_before = repo.origin('rev-parse', 'master')
     before_status = repo.git('status', '--porcelain')
@@ -1697,13 +1813,23 @@ def test_a_fix_release_from_a_maintenance_branch(maintenance):
     assert repo.origin('rev-parse', '3.0.x') == repo.head()
     assert repo.git('show', '-s', '--format=%s') == 'chore(release): 3.0.1'
     assert (repo.path / 'CHANGELOG.md').read_text() == BRANCH_AT_3_0_1
+    assert (repo.path / METAINFO_FILE).read_text() == metainfo(
+        '<release version="3.0.1" date="2027-03-01"/>',
+        '<release version="3.0.0" date="2027-01-15"/>',
+        '<release version="2.5.0" date="2025-07-27"/>')
     assert (repo.path / 'puddlestuff' / '__init__.py').read_text() == "version_string = '3.0.1'\n"
     assert repo.origin('rev-parse', '3.0.1^{commit}') == repo.head()
     assert repo.origin('show', '-s', '--format=%s', 'master') == (
-        'chore(release): add 3.0.1 to CHANGELOG.md')
+        'chore(release): add 3.0.1 to CHANGELOG.md and net.puddletag.puddletag.metainfo.xml')
     assert repo.origin('rev-parse', 'master^') == master_before
-    assert repo.origin('show', '--name-only', '--format=', 'master') == 'CHANGELOG.md'
+    assert repo.origin('show', '--name-only', '--format=', 'master') == (
+        'CHANGELOG.md\nnet.puddletag.puddletag.metainfo.xml')
     assert repo.origin('show', 'master:CHANGELOG.md') + '\n' == MASTER_AT_3_0_1
+    assert repo.origin('show', f'master:{METAINFO_FILE}') + '\n' == metainfo(
+        '<release version="3.1.0b1" date="2027-02-01" type="development"/>',
+        '<release version="3.0.1" date="2027-03-01"/>',
+        '<release version="3.0.0" date="2027-01-15"/>',
+        '<release version="2.5.0" date="2025-07-27"/>')
     assert repo.git('branch', '--show-current') == '3.0.x'
     assert repo.git('status', '--porcelain') == before_status
     assert repo.git('worktree', 'list', '--porcelain').count('worktree ') == 1
@@ -1764,7 +1890,7 @@ def test_an_interrupt_after_the_push_landed_goes_on(ready, capsys, monkeypatch):
 
 def test_an_interrupt_before_the_push_landed_puts_everything_back(ready, capsys, monkeypatch):
     # RELEASING.md, "What it does": "both land or neither does. If the
-    # push is refused, it removes the commit and the tag and puts the two
+    # push is refused, it removes the commit and the tag and puts the three
     # files back." An interrupted push that GitHub never took is the same,
     # said as an interruption. Synthetic.
     interrupt_push(monkeypatch, after_pushing=False)
@@ -1784,9 +1910,10 @@ def objects(repo):
 def test_a_dry_run_shows_the_release_and_changes_nothing(ready, answers, capsys, gh):
     # RELEASING.md:"`--dry-run` makes no release: it runs
     # every check and opens your editor as for real, then shows what a
-    # release would change in `puddlestuff/__init__.py` and `CHANGELOG.md`
-    # ... and the commit, tag and push it would make, and stops without
-    # asking. Nothing is written or pushed."
+    # release would change in `puddlestuff/__init__.py`, `CHANGELOG.md` and
+    # `net.puddletag.puddletag.metainfo.xml` ... and the commit, tag and
+    # push it would make, and stops without asking. Nothing is written or
+    # pushed."
     before = ready.state()
     before_objects = objects(ready)
     assert release.main(['3.0.0b1', '--dry-run']) == 0
@@ -1799,6 +1926,9 @@ def test_a_dry_run_shows_the_release_and_changes_nothing(ready, answers, capsys,
                  '--- a/CHANGELOG.md', '+++ b/CHANGELOG.md',
                  '+## [3.0.0b1] - 2026-12-01',
                  '+[3.0.0b1]: https://github.com/puddletag/puddletag/compare/2.5.0...3.0.0b1',
+                 '--- a/net.puddletag.puddletag.metainfo.xml',
+                 '+++ b/net.puddletag.puddletag.metainfo.xml',
+                 '+    <release version="3.0.0b1" date="2026-12-01" type="development"/>',
                  'git commit --only -m "chore(release): 3.0.0b1"',
                  'git tag -a 3.0.0b1 -m "puddletag 3.0.0b1"',
                  'git push --atomic --no-follow-tags origin master refs/tags/3.0.0b1'):
@@ -1816,8 +1946,8 @@ def test_a_dry_run_refuses_as_the_release_does(ready, capsys):
 
 def test_a_dry_run_of_a_fix_release_shows_masters_changelog(maintenance, answers, capsys):
     # RELEASING.md:"`--dry-run` ... shows what a release
-    # would change in ... `master`'s `CHANGELOG.md`, for a fix release ...
-    # Nothing is written or pushed."
+    # would change in ... `master`'s `CHANGELOG.md` and metainfo, for a fix
+    # release ... Nothing is written or pushed."
     repo = maintenance
     before = repo.state()
     before_objects = objects(repo)
@@ -1828,7 +1958,10 @@ def test_a_dry_run_of_a_fix_release_shows_masters_changelog(maintenance, answers
     out = capsys.readouterr().out
     assert out.count('--- a/CHANGELOG.md') == 2  # the branch's, then master's
     assert out.count('+## [3.0.1] - 2027-03-01') == 2
-    assert ("<a commit adding 3.0.1 to master's CHANGELOG.md>:refs/heads/master" in out)
+    assert out.count('--- a/net.puddletag.puddletag.metainfo.xml') == 2
+    assert out.count('+    <release version="3.0.1" date="2027-03-01"/>') == 2
+    assert ("<a commit adding 3.0.1 to master's CHANGELOG.md and "
+            "net.puddletag.puddletag.metainfo.xml>:refs/heads/master" in out)
     assert repo.origin('for-each-ref', '--format=%(refname) %(objectname)') == before['origin']
 
 
