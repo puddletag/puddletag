@@ -7,8 +7,10 @@ import os
 
 import pytest
 from PyQt6.QtCore import Qt
+from PyQt6.QtWidgets import QApplication
 
 from puddlestuff import audioinfo
+from test_translated_window import SyntheticTranslation
 
 pytestmark = pytest.mark.ui
 
@@ -188,6 +190,56 @@ def test_format_with_a_syntax_error(user, loaded, mainwin, dialogs, qtbot, liste
     set_pattern(user, '$upper(abc')
     user.click_toolbar('&Format')
     qtbot.waitUntil(lambda: listed() == [('WARNING', 'SYNTAX ERROR in $upper: No closing bracket found.')])
+    assert dialogs.calls == []
+    assert in_file(paths[0], 'title') == ['Title 1']
+    assert [audio['title'] for audio in table.model().taginfo] == [[f'Title {i}'] for i in (1, 2, 3)]
+
+
+@pytest.mark.parametrize('pattern, message', [
+    pytest.param('$upper()', 'SYNTAX ERROR in $upper: At least 1 argument expected. 0 given.', id='one',
+                 marks=pytest.mark.xfail(strict=True, reason='English says "1 arguments"')),
+    pytest.param('$replace(abc)', 'SYNTAX ERROR in $replace: At least 3 arguments expected. 1 given.', id='three'),
+])
+def test_format_with_too_few_arguments(user, loaded, dialogs, qtbot, listed, pattern, message):
+    # menus.txt: Format "Applies the Format Value function to the selected
+    # files using the pattern in the Pattern Combo"; scripting.txt:
+    # "$upper(string)", "$replace(string, word, replaceword, matchcase,
+    # whole)". The message is the maintainer's choice. Synthetic patterns.
+    table, paths = loaded
+    user.click_cell(user.cell(0, 'title'))
+    set_pattern(user, pattern)
+    user.click_toolbar('&Format')
+    qtbot.waitUntil(lambda: listed() != [])
+    assert listed() == [('WARNING', message)]
+    assert dialogs.calls == []
+    assert in_file(paths[0], 'title') == ['Title 1']
+    assert [audio['title'] for audio in table.model().taginfo] == [[f'Title {i}'] for i in (1, 2, 3)]
+
+
+@pytest.mark.xfail(strict=True, reason='the count never reaches the translation')
+@pytest.mark.parametrize('pattern, message', [
+    pytest.param('$upper()', 'SYNTAX ERROR in $upper: Synthetic: 1 argument, none given', id='one'),
+    pytest.param('$replace(abc)', 'SYNTAX ERROR in $replace: Synthetic: 3 arguments, 1 given', id='three'),
+])
+def test_too_few_arguments_count_reaches_the_translation(user, loaded, dialogs, qtbot, listed, pattern, message):
+    # translate.txt: "Open this file in Qt Linguist and translate to your
+    # heart's content."; the Format steps of the test above. Synthetic
+    # patterns and translation. Qt fills %n only when the code passes the
+    # count; "SYNTAX ERROR in $..." is translated at import, so it stays
+    # English.
+    table, paths = loaded
+    user.click_cell(user.cell(0, 'title'))
+    set_pattern(user, pattern)
+    translator = SyntheticTranslation({
+        ('Functions', 'At least 1 argument expected. 0 given.'): 'Synthetic: 1 argument, none given',
+        ('Functions', 'At least %n arguments expected. {} given.'): 'Synthetic: %n arguments, {} given'})
+    QApplication.installTranslator(translator)
+    try:
+        user.click_toolbar('&Format')
+        qtbot.waitUntil(lambda: listed() != [])
+    finally:
+        QApplication.removeTranslator(translator)
+    assert listed() == [('WARNING', message)]
     assert dialogs.calls == []
     assert in_file(paths[0], 'title') == ['Title 1']
     assert [audio['title'] for audio in table.model().taginfo] == [[f'Title {i}'] for i in (1, 2, 3)]

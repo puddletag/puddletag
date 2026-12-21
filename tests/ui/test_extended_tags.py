@@ -1080,12 +1080,13 @@ def test_title_names_a_rename_not_written(load, user, qtbot):
     win.close()
 
 
+@pytest.mark.xfail(strict=True, reason='the count never reaches the translation')
 def test_title_is_translated(load, user, qtbot):
     # translate.txt: "Open this file in Qt Linguist and translate to your
     # heart's content." Synthetic translation and files.
     load({'title': 'T1'}, {'title': 'T2'})
     translator = SyntheticTranslation({('Extended Tags', 'Extended Tags: {}'): 'Synthetic tags of {}',
-                                       ('Extended Tags', 'Extended Tags: {} files'): 'Synthetic {} files'})
+                                       ('Extended Tags', 'Extended Tags: %n files'): 'Synthetic %n files'})
     QApplication.installTranslator(translator)
     try:
         win = open_window(user, qtbot)

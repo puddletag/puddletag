@@ -17,6 +17,7 @@ from puddlestuff import audioinfo
 from puddlestuff.constants import CONFIGDIR
 from puddlestuff.masstag.dialogs import MassTagEdit, MassTagWindow, MTProfileEdit, TSProfileEdit
 from puddlestuff.tagsources import RetrievalError, write_log
+from test_translated_window import SyntheticTranslation
 
 pytestmark = pytest.mark.ui
 
@@ -2178,3 +2179,29 @@ def test_acoustid_polled_again_keeps_the_other_sources_match(acoust_id, acoustid
 
     assert [previews(mainwin)[str(f)].get('genre') for f in files] == [['Synth']] * 2
     assert [line for line in listed() if line[0] == 'ERROR'] == []
+
+
+@pytest.mark.xfail(strict=True, reason='the count never reaches the translation')
+def test_result_counts_reach_the_translation(mainwin, make_audio, tmp_path, qtbot, user):
+    # tut5.txt: "Each Tag Source listed will be polled and checked for a
+    # matching album within the bounds specified." The log isn't described
+    # in the docs. translate.txt: "Open this file in Qt Linguist and
+    # translate to your heart's content." Synthetic files, albums and
+    # translation; both albums pass the album percentage. Qt fills %n only
+    # when the code passes the count.
+    SyntheticSource.albums = [
+        ({'album': 'Album A (Deluxe)', 'artist': 'Artist A'}, tracks(genre='Deluxe')),
+        ({'album': 'Album A', 'artist': 'Artist A'}, tracks(genre='Plain'))]
+    window, files = run_album(user, qtbot, mainwin, make_audio, tmp_path)
+    translator = SyntheticTranslation({
+        ('Masstagging', '<b>%n</b> possibly matching albums found.'): '<b>%n</b> synthetic albums',
+        ('Masstagging', '<b>%n</b> results found.'): '<b>%n</b> synthetic results'})
+    QApplication.installTranslator(translator)
+    try:
+        log = search(user, qtbot, mainwin, window)
+    finally:
+        QApplication.removeTranslator(translator)
+    lines = log.splitlines()
+    assert lines[lines.index('Polling: Synthetic Source') + 1:][:2] == ['2 synthetic results', '2 synthetic albums']
+    assert [previews(mainwin)[str(f)]['genre'] for f in files] == [['Plain']] * 3
+    assert all('genre' not in in_file(f) for f in files)

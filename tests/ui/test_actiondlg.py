@@ -13,8 +13,8 @@ import tarfile
 from pathlib import Path
 
 import pytest
-from PyQt6.QtCore import QPoint, QPointF, QSize, QTranslator, Qt
-from PyQt6.QtGui import QWheelEvent
+from PyQt6.QtCore import QBuffer, QIODevice, QPoint, QPointF, QSize, QTranslator, Qt
+from PyQt6.QtGui import QImage, QWheelEvent
 from PyQt6.QtWidgets import QApplication, QMenu, QStyle, QStyleOptionViewItem
 
 from puddlestuff import audioinfo, functions, puddleobjects
@@ -1649,3 +1649,82 @@ def test_apply_with_no_file_selected_says_nothing(mainwin, user, qtbot, restart,
     user.click(apply)
     qtbot.wait(200)
     assert skipped_steps(listed) == []
+
+
+def png(width):
+    """A synthetic PNG picture, width pixels wide."""
+    picture = QImage(width, 1, QImage.Format.Format_RGB32)
+    picture.fill(0)
+    buffer = QBuffer()
+    buffer.open(QIODevice.OpenModeFlag.WriteOnly)
+    assert picture.save(buffer, 'PNG')
+    return bytes(buffer.data())
+
+
+@pytest.fixture
+def artwork_action(mainwin, make_audio, tmp_path, qtbot, user):
+    """One synthetic MP3, art/01.mp3 (artist 'artist 1', title 'title 1'),
+    with a.png and b.png beside it, loaded and selected; and a function
+    that saves the synthetic action Art, one Load Artwork step with these
+    file names, as a hand-written .action file. Returns (path, save)."""
+    path = make_audio('01.mp3', tmp_path / 'art', artist='artist 1', title='title 1')
+    (path.parent / 'a.png').write_bytes(png(10))
+    (path.parent / 'b.png').write_bytes(png(20))
+    mainwin.openDir(str(path.parent), False)
+    qtbot.waitUntil(lambda: mainwin._table.model().rowCount() == 1)
+    user.activate()
+    user.click_cell(user.cell(0, 'title'))
+
+    def save(names):
+        write_action('art.action', 'Art', [('load_images', ['__all'], [names, '', False])])
+
+    return path, save
+
+
+def preview_of_artwork(user, window):
+    """The Actions window's preview of the ticked Art action."""
+    check(user, window, 'Art')
+    return window._examplelabel.text()
+
+
+@pytest.mark.parametrize('names, expected', [
+    pytest.param('a.png', '<b>__image</b>: 1 image', id='one',
+                 marks=pytest.mark.xfail(strict=True, reason='English says "1 images"')),
+    pytest.param('a.png;b.png', '<b>__image</b>: 2 images', id='two'),
+])
+def test_action_preview_counts_the_images(artwork_action, mainwin, user, qtbot, names, expected):
+    # function.txt, Load Artwork: "Loads the artwork in filenames to the
+    # specified file." The preview's wording is the maintainer's call.
+    # Synthetic file, pictures and action.
+    path, save = artwork_action
+    save(names)
+    window = open_actions(user, qtbot)
+    assert preview_of_artwork(user, window) == expected
+    close_window(user, qtbot, window)
+    assert audioinfo.Tag(str(path)).images == []
+    assert mainwin._table.model().taginfo[0].images == []
+
+
+@pytest.mark.xfail(strict=True, reason='the count never reaches the translation')
+@pytest.mark.parametrize('names, expected', [
+    pytest.param('a.png', '<b>__image</b>: 1 Bild', id='one'),
+    pytest.param('a.png;b.png', '<b>__image</b>: 2 Bilder', id='two'),
+])
+def test_action_preview_image_count_is_translated(artwork_action, mainwin, user, qtbot, names, expected):
+    # translate.txt: "Open this file in Qt Linguist and translate to your
+    # heart's content."; function.txt, Load Artwork: "Loads the artwork in
+    # filenames to the specified file." Synthetic file, pictures, action and
+    # translation. Qt fills %n only when the code passes the count.
+    path, save = artwork_action
+    save(names)
+    translator = SyntheticTranslation({('Defaults', '%n images'): '%n Bilder',
+                                       ('Defaults', '1 image'): '1 Bild'})
+    QApplication.installTranslator(translator)
+    try:
+        window = open_actions(user, qtbot)
+        assert preview_of_artwork(user, window) == expected
+        close_window(user, qtbot, window)
+    finally:
+        QApplication.removeTranslator(translator)
+    assert audioinfo.Tag(str(path)).images == []
+    assert mainwin._table.model().taginfo[0].images == []

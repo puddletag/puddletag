@@ -37,6 +37,18 @@ def messages(ts):
             yield name, message.find('source').text, translation.text or ''
 
 
+def forms(ts):
+    """(context, source, text) for each plain translation with text and
+    each plural form with text."""
+    for context in ET.parse(ts).getroot().iter('context'):
+        name = context.find('name').text
+        for message in context.iter('message'):
+            translation = message.find('translation')
+            for form in translation.findall('numerusform') if message.get('numerus') == 'yes' else [translation]:
+                if form.text:
+                    yield name, message.find('source').text, form.text
+
+
 def edges(text):
     """The whitespace text starts and ends with."""
     return text[:len(text) - len(text.lstrip())], text[len(text.rstrip()):]
@@ -63,10 +75,28 @@ def listed_texts(code):
 ALL = ('af', 'cs', 'de', 'es_ES', 'fr', 'it', 'nl-nl', 'pl_PL', 'pt_BR', 'ru_RU', 'sv')
 TEN = ALL[1:]  # all but af
 
-# The languages that translated each message before it was corrected. The
-# error boxes that became messages (their text moved to the Messages
-# context) are no longer here.
+ZH = ('zh_TW',)
+NOT_YET = pytest.mark.xfail(strict=True, reason='not in the translation files yet')
+
+# The languages that translated each message before it was corrected, or
+# before its count got plural forms. The error boxes that became messages
+# (their text moved to the Messages context) are no longer here.
 CORRECTED = [
+    pytest.param('Defaults', '%n images', TEN + ZH, id='images', marks=NOT_YET),
+    pytest.param('Defaults', '1 image', TEN + ZH, id='one-image', marks=NOT_YET),
+    pytest.param('Errors', '%n more errors happened while this message was open; they are in the log.',
+                 ('pl_PL', 'sv', 'zh_TW'), id='more-errors', marks=NOT_YET),
+    pytest.param('Errors', 'Another error happened while this message was open; it is in the log.',
+                 ('pl_PL', 'sv', 'zh_TW'), id='one-more-error', marks=NOT_YET),
+    pytest.param('Extended Tags', 'Extended Tags: %n files', ('pl_PL',), id='extended-tags-files', marks=NOT_YET),
+    pytest.param('Functions', 'At least %n arguments expected. {} given.', ALL + ZH, id='arguments',
+                 marks=NOT_YET),
+    pytest.param('Functions', 'At least 1 argument expected. 0 given.', ALL + ZH, id='one-argument',
+                 marks=NOT_YET),
+    pytest.param('Masstagging', '<b>%n</b> possibly matching albums found.', TEN + ZH, id='matching-albums',
+                 marks=NOT_YET),
+    pytest.param('Masstagging', '<b>%n</b> results found.', TEN + ZH, id='results', marks=NOT_YET),
+    pytest.param('Messages Window', 'Messages (%n unread)', ('pl_PL',), id='unread', marks=NOT_YET),
     pytest.param('MusicLib', 'An error occurred while loading the {} library: <b>{}</b>', ALL,
                  id='load-library'),
     pytest.param('Previews', 'Some files have uncommitted previews. Changes will be lost once you load a directory. '
@@ -196,8 +226,8 @@ def test_translations_py_is_up_to_date():
 def test_translations_keep_their_sources_leading_and_trailing_space(ts):
     # #588 "There must be a space after translated word" (Russian
     # 'Loading ' -> 'Загрузка'); the docs are silent on the other texts.
-    assert [(context, source, text) for context, source, text in messages(ts)
-            if text and edges(text) != edges(source)] == []
+    assert [(context, source, text) for context, source, text in forms(ts)
+            if edges(text) != edges(source)] == []
 
 
 PLACEHOLDERS = re.compile(r'\$\d+|\{[^}]*\}')
@@ -207,8 +237,34 @@ PLACEHOLDERS = re.compile(r'\$\d+|\{[^}]*\}')
 def test_translations_keep_their_sources_placeholders(ts):
     # Synthetic: the docs are silent. A translation without its source's {}
     # or $1 never shows the value; one with a {} of its own shows it as text.
-    assert [(context, source, text) for context, source, text in messages(ts)
-            if text and sorted(PLACEHOLDERS.findall(text)) != sorted(PLACEHOLDERS.findall(source))] == []
+    assert [(context, source, text) for context, source, text in forms(ts)
+            if sorted(PLACEHOLDERS.findall(text)) != sorted(PLACEHOLDERS.findall(source))] == []
+
+
+@pytest.mark.parametrize('ts', every_file())
+def test_texts_with_a_count_are_plural_messages(ts):
+    # CONTRIBUTING.md: "Give a plural's count as translate()'s fourth
+    # argument". A text with %n translated without its count shows "%n".
+    singular = []
+    for context in ET.parse(ts).getroot().iter('context'):
+        for message in context.iter('message'):
+            if '%n' in message.find('source').text and message.get('numerus') != 'yes':
+                singular.append((context.find('name').text, message.find('source').text))
+    assert singular == []
+
+
+@pytest.mark.parametrize('ts', every_file())
+def test_plural_translations_fill_every_form(ts):
+    # Synthetic: the docs are silent. A plural translation with an empty
+    # form is left out whole: Qt shows the English for every count (probed
+    # on a synthetic file).
+    unfilled = []
+    for context in ET.parse(ts).getroot().iter('context'):
+        for message in context.iter('message'):
+            texts = [form.text for form in message.find('translation').findall('numerusform')]
+            if message.get('numerus') == 'yes' and any(texts) and not all(texts):
+                unfilled.append((context.find('name').text, message.find('source').text))
+    assert unfilled == []
 
 
 @pytest.mark.parametrize('ts', every_file())

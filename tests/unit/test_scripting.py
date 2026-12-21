@@ -617,10 +617,12 @@ def test_infinity_and_nan_are_not_numbers(script, name, argument):
 
 @pytest.mark.parametrize('script, message', [
     ('$add(1)', 'SYNTAX ERROR in $add: At least 2 arguments expected. 1 given.'),
-    ('$meta()', 'SYNTAX ERROR in $meta: At least 1 arguments expected. 0 given.'),
+    pytest.param('$meta()', 'SYNTAX ERROR in $meta: At least 1 argument expected. 0 given.',
+                 marks=pytest.mark.xfail(strict=True, reason='English says "1 arguments"')),
     ('$num()', 'SYNTAX ERROR in $num: At least 2 arguments expected. 0 given.'),
     ('$replace(abc)', 'SYNTAX ERROR in $replace: At least 3 arguments expected. 1 given.'),
-    ('$upper()', 'SYNTAX ERROR in $upper: At least 1 arguments expected. 0 given.'),
+    pytest.param('$upper()', 'SYNTAX ERROR in $upper: At least 1 argument expected. 0 given.',
+                 marks=pytest.mark.xfail(strict=True, reason='English says "1 arguments"')),
 ])
 def test_too_few_arguments(script, message):
     # docs: "$add(x,y)", "$replace(string, word, replaceword, matchcase, whole)",

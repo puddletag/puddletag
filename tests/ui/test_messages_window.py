@@ -17,6 +17,7 @@ from PyQt6.QtWidgets import QApplication, QMenu, QStyle, QStyleOptionButton, QTo
 
 from puddlestuff import loadshortcuts as ls
 from puddlestuff import messages
+from test_translated_window import SyntheticTranslation
 
 pytestmark = pytest.mark.ui
 
@@ -566,6 +567,25 @@ def test_more_than_99_unread_shows_99_plus(mainwin, qtbot):
     unread_is(mainwin, qtbot, '99+')
 
     assert mainwin._messages_button.toolTip() == 'Messages (100 unread)'
+
+
+@pytest.mark.xfail(strict=True, reason='the count never reaches the translation')
+def test_unread_count_reaches_the_translation(mainwin, qtbot, listed):
+    # menus.txt, Help, Messages: "a badge on it counts the messages that
+    # came while the window was closed (debug messages aside)". translate.txt:
+    # "Open this file in Qt Linguist and translate to your heart's content."
+    # Synthetic messages and translation.
+    started(qtbot, mainwin)
+    translator = SyntheticTranslation({('Messages Window', 'Messages (%n unread)'): 'Synthetic: %n unread'})
+    QApplication.installTranslator(translator)
+    try:
+        logging.info('Synthetic information 1')
+        logging.info('Synthetic information 2')
+        unread = len(listed())
+        unread_is(mainwin, qtbot, str(unread))
+        assert mainwin._messages_button.toolTip() == f'Synthetic: {unread} unread'
+    finally:
+        QApplication.removeTranslator(translator)
 
 
 def test_debug_lines_dont_count(mainwin, qtbot):

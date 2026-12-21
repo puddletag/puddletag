@@ -24,6 +24,7 @@ from puddlestuff.bugreport import MAX_URL_LENGTH, ReviewWindow, sanitize
 from puddlestuff.mainwin.tagsources import TAGSOURCE_CONFIG
 from puddlestuff.puddleobjects import ProgressWin, PuddleConfig
 from puddlestuff.tagmodel import TagModel
+from test_translated_window import SyntheticTranslation
 
 pytestmark = pytest.mark.ui
 
@@ -107,6 +108,13 @@ def select(user, rows):
     user.click_cell(user.cell(rows[0], 'title'))
     if len(rows) > 1:
         user.click_cell(user.cell(rows[-1], 'title'), Shift)
+
+
+def raise_in_thread():
+    """A synthetic error in a thread of the test's own, as a plugin may start."""
+    thread = threading.Thread(target=synthetic_error)
+    thread.start()
+    thread.join()
 
 
 REPO = Path(__file__).resolve().parents[2]
@@ -244,6 +252,53 @@ def test_repeated_error_shows_one_message_and_counts_the_rest(error_hook, mainwi
 
     monkeypatch.setattr(TagModel, 'data', real)
     qtbot.wait(50)
+
+
+@pytest.mark.xfail(strict=True, reason='English says "1 more errors"')
+def test_the_message_counts_the_errors_that_follow(error_hook, mainwin, qtbot, caplog):
+    # menus.txt, Help, "When something goes wrong": "If more errors happen
+    # while the message is open, the message counts them instead of opening
+    # another." The wording is the maintainer's call. Synthetic errors, in
+    # threads of the test's own.
+    raise_in_thread()
+    message = error_message(qtbot)
+    raise_in_thread()
+    qtbot.waitUntil(lambda: message.informativeText() != INFORMATIVE)
+    assert message.informativeText() == (INFORMATIVE + '\n\nAnother error happened while this '
+                                         'message was open; it is in the log.')
+    before = message.informativeText()
+    raise_in_thread()
+    qtbot.waitUntil(lambda: message.informativeText() != before)
+    assert message.informativeText() == (INFORMATIVE + '\n\n2 more errors happened while this '
+                                         'message was open; they are in the log.')
+    assert len(shown_messages()) == 1
+    assert errors_logged(caplog) == [(ValueError, 'synthetic error')] * 3
+
+
+@pytest.mark.xfail(strict=True, reason='the count never reaches the translation')
+def test_more_errors_count_reaches_the_translation(error_hook, mainwin, qtbot):
+    # translate.txt: "Open this file in Qt Linguist and translate to your
+    # heart's content." menus.txt, Help, "When something goes wrong": "If more
+    # errors happen while the message is open, the message counts them
+    # instead of opening another." Synthetic errors and translation.
+    translator = SyntheticTranslation({
+        ('Errors', 'Another error happened while this message was open; it is in the log.'):
+            'Synthetic: one more error',
+        ('Errors', '%n more errors happened while this message was open; they are in the log.'):
+            'Synthetic: %n more errors'})
+    QApplication.installTranslator(translator)
+    try:
+        raise_in_thread()
+        message = error_message(qtbot)
+        raise_in_thread()
+        qtbot.waitUntil(lambda: message.informativeText() != INFORMATIVE)
+        assert message.informativeText() == INFORMATIVE + '\n\nSynthetic: one more error'
+        before = message.informativeText()
+        raise_in_thread()
+        qtbot.waitUntil(lambda: message.informativeText() != before)
+        assert message.informativeText() == INFORMATIVE + '\n\nSynthetic: 2 more errors'
+    finally:
+        QApplication.removeTranslator(translator)
 
 
 class Clock:
