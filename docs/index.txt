@@ -30,7 +30,7 @@ Instructions are over at the :doc:`downloads <download>` page.
 
 License
 -------
-puddletag is licensed under the GPLv3, which you can find in its entirety at http://www.gnu.org/licenses/gpl-3.0.html.
+puddletag is licensed under the GNU General Public License, version 3 or (at your option) any later version, which you can find in its entirety at https://www.gnu.org/licenses/gpl-3.0.html.
 
 Updates
 -------

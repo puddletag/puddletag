@@ -1,0 +1,55 @@
+puddletag, an audio tag editor
+Copyright (C) 2008-2026 concentricpuddle <concentricpuddle@gmail.com>
+and the puddletag developers
+
+    This program is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    This program is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with this program.  If not, see <https://www.gnu.org/licenses/>.
+
+LICENSE holds the text of the GNU General Public License, version 3.
+
+puddletag includes code and icons from other projects, under licenses
+that allow them in a program under the GNU GPL version 3 or later:
+
+Code from Picard (https://picard.musicbrainz.org/), under the GNU GPL
+version 2 or later:
+    puddlestuff/audioinfo/_compatid3.py
+    puddlestuff/audioinfo/wma.py (bin_to_pic)
+
+Code from CDDB-py (https://cddb-py.sourceforge.net/), by Ben Gertzfield,
+under the GNU GPL version 2 or later:
+    puddlestuff/tagsources/CDDB.py
+
+Icons from the Oxygen icon theme
+(https://invent.kde.org/frameworks/oxygen-icons), and icons put together
+from them, under the GNU LGPL version 3 or later
+(https://invent.kde.org/frameworks/oxygen-icons/-/blob/master/COPYING):
+    puddlestuff/data
+
+The docs' sources, which only the source distribution holds, include
+theme files from other projects, under their own licenses:
+    docs/_static/bootstrap-3.0.0: Bootswatch 3.3.6 and Bootstrap 3.3.6,
+        MIT
+    docs/_static/bootstrap.min.css, docs/_templates/bootstrap.min.css:
+        a Bootstrap 3 build with normalize.css 2.1.3 (MIT); the files
+        don't say which Bootstrap release, and so whether its part is
+        under the MIT or the Apache License 2.0
+    docs/_templates/djangodocs, docs/_templates/offline: Django's
+        documentation theme, BSD-3-Clause; their reset-fonts-grids.css is
+        YUI 2.5.1's, BSD
+    docs/_templates/rss: Sphinx's templates, BSD
+
+The tests' fixtures, which only the source distribution holds, include
+recordings, a web source script and web services' answers from other
+sources, under their own licenses; tests/data/README.md gives each
+one's source and license:
+    tests/data

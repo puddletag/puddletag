@@ -168,4 +168,4 @@ See [CONTRIBUTING.md](https://github.com/puddletag/puddletag/blob/master/CONTRIB
 
 ## License
 
-`puddletag` is licensed under the GPLv3, which you can find in its entirety at  [http://www.gnu.org/licenses/gpl-3.0.html](http://www.gnu.org/licenses/gpl-3.0.html)  
+`puddletag` is licensed under the GNU General Public License, version 3 or (at your option) any later version: [LICENSE](https://github.com/puddletag/puddletag/blob/master/LICENSE) holds its text, and [NOTICE](https://github.com/puddletag/puddletag/blob/master/NOTICE) names what puddletag takes from other projects, under their own licenses.  
