@@ -1,2 +1,18 @@
+# Besides the package and the files setup.py names, the sdist holds what
+# a packager needs to run the tests, build the docs and refresh the
+# translations (README.md, For packagers).
+graft .github
+graft docs
+graft tests
 include CHANGELOG.md
-include requirements.txt
+include CONTRIBUTING.md
+include THANKS
+include puddlestuff/translations/*.ts
+include release.py
+include requirements*.in
+include requirements*.txt
+include update_translation.py
+# What a local build would otherwise take too: the site make html builds,
+# and compiled Python.
+prune docs/_build
+global-exclude *.py[cod]

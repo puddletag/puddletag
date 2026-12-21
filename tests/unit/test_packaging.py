@@ -1,65 +1,127 @@
-"""What a pip install gets: the wheel built from this tree, as the
-publishing workflow builds it (python -m build --wheel); and what the
-README tells a distribution's packager."""
+"""What a pip install gets: the sdist and the wheel built from this tree,
+as the publishing workflow builds them (python -m build --sdist --wheel);
+and what the README tells a distribution's packager."""
 import email.parser
 import re
 import shutil
 import subprocess
 import sys
+import tarfile
 import zipfile
 from pathlib import Path
+from types import SimpleNamespace
+
+import pytest
 
 ROOT = Path(__file__).parents[2]
-# What setup.py reads, or installs besides the package.
-SETUP_FILES = ['README.md', 'net.puddletag.puddletag.metainfo.xml', 'puddletag', 'puddletag.1',
-               'puddletag.desktop', 'puddletag.png', 'pyproject.toml', 'requirements.txt', 'setup.py']
+# What setup.py reads, or installs besides the package, and what setuptools takes by its
+# name: LICENSE and NOTICE as license files, MANIFEST.in for the sdist.
+SETUP_FILES = ['LICENSE', 'MANIFEST.in', 'NOTICE', 'README.md', 'net.puddletag.puddletag.metainfo.xml',
+               'puddletag', 'puddletag.1', 'puddletag.desktop', 'puddletag.png', 'pyproject.toml',
+               'requirements.txt', 'setup.py']
+# What MANIFEST.in adds to the sdist. README's For packagers: "The source distribution on
+# PyPI also holds the tests and what they read, the docs' sources (docs/) and the
+# translations' sources (the .ts files, with update_translation.py)".
+SDIST_DIRS = ['.github', 'docs', 'tests']
+SDIST_FILES = ['CHANGELOG.md', 'CONTRIBUTING.md', 'THANKS', 'release.py', 'requirements-dev.in',
+               'requirements-dev.txt', 'requirements-docs.in', 'requirements-docs.txt', 'requirements.in',
+               'update_translation.py']
+# What git ignores and a local build would find in the tree: synthetic files.
+JUNK = ['docs/_build/html/index.html', 'tests/__pycache__/conftest.cpython-315.pyc']
+# What the sdist leaves out of the folders it takes whole.
+LEFT_OUT = {'__pycache__', '_build'}
 
 
-def build_wheel(tmp_path):
-    """Build a wheel from a copy of the tree, so that the build's output
-    stays out of the tree, and return its path."""
-    src = tmp_path / 'src'
-    shutil.copytree(ROOT / 'puddlestuff', src / 'puddlestuff', ignore=shutil.ignore_patterns('__pycache__'))
-    for name in SETUP_FILES:
-        shutil.copy(ROOT / name, src / name)
-    subprocess.run([sys.executable, '-m', 'build', '--wheel', '--no-isolation',
-                    '--outdir', str(tmp_path / 'dist'), str(src)], check=True, capture_output=True)
-    [wheel] = (tmp_path / 'dist').glob('*.whl')
-    return wheel
+def copy_tree(dest):
+    """A copy of what the build reads and the sdist holds, plus JUNK; returns dest."""
+    ignore = shutil.ignore_patterns(*LEFT_OUT)
+    shutil.copytree(ROOT / 'puddlestuff', dest / 'puddlestuff', ignore=ignore)
+    for name in SETUP_FILES + SDIST_FILES:
+        shutil.copy(ROOT / name, dest / name)
+    for name in SDIST_DIRS:
+        shutil.copytree(ROOT / name, dest / name, ignore=ignore)
+    for name in JUNK:
+        (dest / name).parent.mkdir(parents=True, exist_ok=True)
+        (dest / name).write_bytes(b'synthetic')
+    return dest
 
 
-def wheel_files(tmp_path):
-    """The files in a wheel built from a copy of the tree."""
-    return set(zipfile.ZipFile(build_wheel(tmp_path)).namelist())
+def build(src, out, *kinds):
+    """Build kinds ('--sdist', '--wheel') from src into out, as the publishing
+    workflow does, and return out."""
+    result = subprocess.run([sys.executable, '-m', 'build', *kinds, '--no-isolation',
+                             '--outdir', str(out), str(src)], capture_output=True, text=True)
+    assert result.returncode == 0, result.stderr[-3000:]
+    return out
 
 
-def test_wheel_holds_every_bundled_plugin(tmp_path):
+@pytest.fixture(scope='module')
+def dist(tmp_path_factory):
+    """The sdist and the wheel, built once for the module from a copy of the
+    tree with JUNK in it."""
+    tmp = tmp_path_factory.mktemp('dist')
+    out = build(copy_tree(tmp / 'src'), tmp / 'dist', '--sdist', '--wheel')
+    [sdist] = out.glob('*.tar.gz')
+    [wheel] = out.glob('*.whl')
+    return SimpleNamespace(sdist=sdist, wheel=wheel)
+
+
+def wheel_files(wheel):
+    """The names in a wheel."""
+    with zipfile.ZipFile(wheel) as z:
+        return set(z.namelist())
+
+
+def metadata(wheel):
+    """A wheel's METADATA, parsed."""
+    with zipfile.ZipFile(wheel) as z:
+        [name] = [n for n in z.namelist() if n.endswith('.dist-info/METADATA')]
+        return email.parser.Parser().parsestr(z.read(name).decode())
+
+
+def sdist_files(sdist):
+    """The files in an sdist, without its top folder."""
+    with tarfile.open(sdist) as t:
+        return {m.name.split('/', 1)[1] for m in t.getmembers() if m.isfile()}
+
+
+def lock():
+    """The requirement lines of requirements.txt."""
+    lines = [line.strip() for line in (ROOT / 'requirements.txt').read_text(encoding='utf-8').splitlines()]
+    return [line for line in lines if line and not line.startswith('#')]
+
+
+def test_wheel_holds_every_bundled_plugin(dist):
     # README: "There are several tools to install puddletag via PyPI"; plugins.txt: a
     # plugin is a folder holding __init__.py and info.
     bundled = sorted(info.parent.name for info in (ROOT / 'puddlestuff' / 'plugins').glob('*/info'))
     assert len(bundled) == 6
     expected = {f'puddlestuff/plugins/{name}/{file}' for name in bundled for file in ('__init__.py', 'info')}
-    assert sorted(expected - wheel_files(tmp_path)) == []
+    assert sorted(expected - wheel_files(dist.wheel)) == []
 
 
-def test_wheel_holds_the_defaults_of_older_versions(tmp_path):
+def test_wheel_holds_the_defaults_of_older_versions(dist):
     # A new version merges a user's menus and shortcuts against the defaults
     # their version shipped, which the package carries.
     from puddlestuff import loadshortcuts
     expected = {f'puddlestuff/data/{name}-{version}' for name in ('menus', 'shortcuts')
                 for version in range(33, loadshortcuts.__version__)}
-    assert sorted(expected - wheel_files(tmp_path)) == []
+    assert sorted(expected - wheel_files(dist.wheel)) == []
 
 
-def test_wheel_installs_the_desktop_entry_metainfo_and_icon(tmp_path):
+def test_wheel_installs_the_desktop_entry_metainfo_icon_and_man_page(dist):
     # AppStream: "/usr/share/metainfo/%{id}.metainfo.xml"; Desktop Entry spec: desktop files
     # live in $XDG_DATA_DIRS/applications/; Icon Theme spec: hicolor/<size>/apps; README's For
-    # packagers: "setup.py installs the desktop file ..., the AppStream metadata ... and the icon".
+    # packagers: "Besides the package, `setup.py` installs the desktop file ..., the AppStream
+    # metadata ..., the icon (... and `share/pixmaps/puddletag.png`) and the man page
+    # (`share/man/man1/puddletag.1`)".
     expected = {'share/applications/puddletag.desktop',
                 'share/icons/hicolor/256x256/apps/puddletag.png',
-                'share/metainfo/net.puddletag.puddletag.metainfo.xml'}
-    installed = {name.split('.data/data/', 1)[1] for name in wheel_files(tmp_path) if '.data/data/' in name}
-    assert sorted(expected - installed) == []
+                'share/man/man1/puddletag.1',
+                'share/metainfo/net.puddletag.puddletag.metainfo.xml',
+                'share/pixmaps/puddletag.png'}
+    installed = {name.split('.data/data/', 1)[1] for name in wheel_files(dist.wheel) if '.data/data/' in name}
+    assert installed == expected
 
 
 def ci_pythons():
@@ -68,19 +130,114 @@ def ci_pythons():
     return re.findall(r"'([^']+)'", re.search(r"python-version: \[([^\]]*)\]", text).group(1))
 
 
-def test_wheel_names_every_python_ci_tests(tmp_path):
+def test_wheel_names_every_python_ci_tests(dist):
     # tests.yml: "Every supported Python, from the oldest (python_requires in setup.py) to
     # the newest."; CONTRIBUTING.md: "Every pull request runs the tests on Python 3.14 and 3.15".
     versions = ci_pythons()
     assert versions
-    with zipfile.ZipFile(build_wheel(tmp_path)) as wheel:
-        [name] = [n for n in wheel.namelist() if n.endswith('.dist-info/METADATA')]
-        metadata = email.parser.Parser().parsestr(wheel.read(name).decode())
+    meta = metadata(dist.wheel)
     oldest = min(versions, key=lambda v: tuple(map(int, v.split('.'))))
-    assert metadata['Requires-Python'] == f'>={oldest}'
+    assert meta['Requires-Python'] == f'>={oldest}'
     prefix = 'Programming Language :: Python :: '
-    assert sorted(c for c in metadata.get_all('Classifier') if c.startswith(prefix + '3.')) == \
+    assert sorted(c for c in meta.get_all('Classifier') if c.startswith(prefix + '3.')) == \
         sorted(prefix + v for v in versions)
+
+
+def test_wheel_requires_exactly_the_lock(dist):
+    # CONTRIBUTING.md, Dependencies: "`requirements.txt` pins every dependency exactly, the
+    # transitive ones too, and the published package installs exactly those: that's on
+    # purpose, so don't loosen it."
+    assert lock()
+    assert metadata(dist.wheel).get_all('Requires-Dist') == lock()
+
+
+def test_wheel_holds_the_package_and_nothing_else(dist):
+    # AGENTS.md: "The importable package is `puddlestuff/`; `puddletag` at the repo root is
+    # the launcher script, not a module."; CHANGELOG.md: "A pip install now includes the
+    # plugins that come with puddletag; until now they were only in the source tree."
+    files = wheel_files(dist.wheel)
+    modules = {p.relative_to(ROOT).as_posix() for p in (ROOT / 'puddlestuff').rglob('*.py')
+               if '__pycache__' not in p.parts}
+    assert sorted(modules - files) == []
+    assert sorted(n for n in files if not n.startswith('puddlestuff/') and '.dist-info/' not in n
+                  and '.data/' not in n) == []
+
+
+def test_wheel_holds_every_translation_but_not_its_source(dist):
+    # CONTRIBUTING.md, Translations: "rebuild the `.qm` files with `lrelease
+    # puddlestuff/translations/*.ts`"; translate.txt: "Copy the .qm to
+    # ~/.local/share/puddletag/translations ... Next time you start puddletag you'll have
+    # the option to switch to the language".
+    qm = {f'puddlestuff/translations/{p.name}' for p in (ROOT / 'puddlestuff' / 'translations').glob('*.qm')}
+    assert qm
+    assert {n for n in wheel_files(dist.wheel) if n.startswith('puddlestuff/translations/')} == qm
+
+
+def test_wheel_installs_the_launcher_as_the_puddletag_command(dist):
+    # README: "pipx and uv install the `puddletag` command"; the wheel format: "Python
+    # scripts must appear in scripts and begin with exactly b'#!python' in order to enjoy
+    # script wrapper generation and #!python rewriting at install time."
+    with zipfile.ZipFile(dist.wheel) as z:
+        scripts = [n for n in z.namelist() if '.data/scripts/' in n]
+        assert [n.split('.data/scripts/', 1)[1] for n in scripts] == ['puddletag']
+        first, rest = z.read(scripts[0]).split(b'\n', 1)
+        assert first == b'#!python'
+        assert rest == (ROOT / 'puddletag').read_bytes().split(b'\n', 1)[1]
+        assert z.getinfo(scripts[0]).external_attr >> 16 & 0o111
+
+
+def test_wheel_version_is_the_version_string(dist):
+    # RELEASING.md: "`version_string` in `puddlestuff/__init__.py` is the one place the
+    # version lives".
+    from puddlestuff import version_string
+    assert metadata(dist.wheel)['Version'] == version_string
+
+
+def test_wheel_carries_the_license_and_the_notices(dist):
+    # The GPL, section 4: "give all recipients a copy of this License along with the
+    # Program"; the LGPL, section 4: "Give prominent notice with each copy of the Combined
+    # Work that the Library is used in it"; PEP 639, License-File: "Files specified under
+    # this field could include license text, author/attribution information, or other legal
+    # notices that need to be distributed with the package." and "the .dist-info directory
+    # MUST contain a licenses subdirectory, which MUST contain the files listed in the
+    # License-File fields".
+    names = ['LICENSE', 'NOTICE']
+    assert metadata(dist.wheel).get_all('License-File') == names
+    [info] = {n.split('/', 1)[0] for n in wheel_files(dist.wheel) if n.endswith('.dist-info/METADATA')}
+    with zipfile.ZipFile(dist.wheel) as z:
+        for name in names:
+            assert z.read(f'{info}/licenses/{name}') == (ROOT / name).read_bytes()
+
+
+def test_sdist_holds_what_packagers_need(dist):
+    # README's For packagers: "The source distribution on PyPI also holds the tests and what
+    # they read, the docs' sources (`docs/`) and the translations' sources (the `.ts` files,
+    # with `update_translation.py`)"; CONTRIBUTING.md, Translations: "run
+    # `venv/bin/python update_translation.py de` (any existing language): it refreshes
+    # `puddlestuff/translations.py` and every `.ts` file in `puddlestuff/translations/`";
+    # Docs: "built from `docs/` with Sphinx".
+    expected = set(SDIST_FILES)
+    expected |= {p.relative_to(ROOT).as_posix() for name in SDIST_DIRS for p in (ROOT / name).rglob('*')
+                 if p.is_file() and not LEFT_OUT & set(p.parts) and p.suffix not in ('.pyc', '.pyd', '.pyo')}
+    expected |= {f'puddlestuff/translations/{p.name}' for p in (ROOT / 'puddlestuff' / 'translations').iterdir()
+                 if p.suffix in ('.qm', '.ts')}
+    assert sorted(expected - sdist_files(dist.sdist)) == []
+
+
+def test_sdist_leaves_out_what_git_ignores(dist):
+    # CONTRIBUTING.md, Docs: "(git ignores `docs/_build/`)"; JUNK is synthetic.
+    assert sorted(set(JUNK) & sdist_files(dist.sdist)) == []
+
+
+def test_wheel_built_from_the_sdist_is_the_same(dist, tmp_path):
+    # README's For packagers: "so a packager can run the tests, build the docs and refresh
+    # the translations from it" (a package built from the sdist).
+    with tarfile.open(dist.sdist) as t:
+        t.extractall(tmp_path / 'sdist', filter='data')
+    [top] = (tmp_path / 'sdist').iterdir()
+    [wheel] = build(top, tmp_path / 'dist', '--wheel').glob('*.whl')
+    assert wheel_files(wheel) == wheel_files(dist.wheel)
+    assert metadata(wheel).as_string() == metadata(dist.wheel).as_string()
 
 
 def normalized(name):

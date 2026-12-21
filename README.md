@@ -158,7 +158,9 @@ All of them are required. [requirements.in](https://github.com/puddletag/puddlet
 
 Recommended: Chromaprint's fpcalc program (`libchromaprint-tools` on Debian, `chromaprint-tools` on Fedora, `chromaprint` on Arch). The AcoustID tag source fingerprints files with it; without it, AcoustID is still listed, but searching with it or submitting to it says what to install.
 
-Besides the package, `setup.py` installs the desktop file (`share/applications/puddletag.desktop`), the AppStream metadata software centres read (`share/metainfo/net.puddletag.puddletag.metainfo.xml`, whose launchable is `puddletag.desktop`), the icon (`share/icons/hicolor/256x256/apps/puddletag.png` and `share/pixmaps/puddletag.png`) and the man page.
+Besides the package, `setup.py` installs the desktop file (`share/applications/puddletag.desktop`), the AppStream metadata software centres read (`share/metainfo/net.puddletag.puddletag.metainfo.xml`, whose launchable is `puddletag.desktop`), the icon (`share/icons/hicolor/256x256/apps/puddletag.png` and `share/pixmaps/puddletag.png`) and the man page (`share/man/man1/puddletag.1`).
+
+The source distribution on PyPI also holds the tests and what they read, the docs' sources (`docs/`) and the translations' sources (the `.ts` files, with `update_translation.py`), so a packager can run the tests, build the docs and refresh the translations from it.
 
 puddletag no longer uses configobj, PyQt5, lxml or Levenshtein, which 2.5.0 needed.
 
