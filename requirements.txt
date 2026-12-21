@@ -4,7 +4,7 @@
 #
 #    pip-compile
 #
-audioop-lts==0.2.2
+audioop-lts==0.3.1
     # via
     #   standard-aifc
     #   standard-sunau
@@ -20,7 +20,7 @@ mutagen==1.48.1
     # via -r requirements.in
 pyacoustid==1.3.1
     # via -r requirements.in
-pyparsing==3.3.3
+pyparsing==3.3.4
     # via -r requirements.in
 pyqt6==6.11.0
     # via -r requirements.in
