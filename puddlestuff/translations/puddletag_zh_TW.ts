@@ -761,8 +761,14 @@ Polish by &lt;b&gt;Tomasz &quot;Ludvick&quot; Niedzielski&lt;/b&gt;
         <translation>連線錯誤：{}</translation>
     </message>
     <message>
-        <source>{} images</source>
-        <translation>{} 張圖片</translation>
+        <source>1 image</source>
+        <translation type="unfinished">1 張圖片</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n images</source>
+        <translation type="unfinished">
+            <numerusform>%n 張圖片</numerusform>
+        </translation>
     </message>
 </context>
 <context>
@@ -966,8 +972,14 @@ Polish by &lt;b&gt;Tomasz &quot;Ludvick&quot; Niedzielski&lt;/b&gt;
         <translation>puddletag 遇到未預期的錯誤，無法啟動。</translation>
     </message>
     <message>
-        <source>{} more errors happened while this message was open; they are in the log.</source>
-        <translation>此訊息開啟期間又發生了 {} 個錯誤，詳情請見記錄檔。</translation>
+        <source>Another error happened while this message was open; it is in the log.</source>
+        <translation type="unfinished">此訊息開啟期間又發生了 1 個錯誤，詳情請見記錄檔。</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n more errors happened while this message was open; they are in the log.</source>
+        <translation type="unfinished">
+            <numerusform>此訊息開啟期間又發生了 %n 個錯誤，詳情請見記錄檔。</numerusform>
+        </translation>
     </message>
     <message>
         <source>No closing bracket found.</source>
@@ -1003,9 +1015,11 @@ Polish by &lt;b&gt;Tomasz &quot;Ludvick&quot; Niedzielski&lt;/b&gt;
         <source>Resets the selected fields to their original value.</source>
         <translation>將選取的欄位還原為原始值。</translation>
     </message>
-    <message>
-        <source>Extended Tags: {} files</source>
-        <translation type="unfinished"></translation>
+    <message numerus="yes">
+        <source>Extended Tags: %n files</source>
+        <translation type="unfinished">
+            <numerusform></numerusform>
+        </translation>
     </message>
     <message>
         <source>Extended Tags: {}</source>
@@ -1077,8 +1091,14 @@ Polish by &lt;b&gt;Tomasz &quot;Ludvick&quot; Niedzielski&lt;/b&gt;
 <context>
     <name>Functions</name>
     <message>
-        <source>At least {} arguments expected. {} given.</source>
-        <translation>至少需要 {} 個引數，但只給了 {} 個。</translation>
+        <source>At least 1 argument expected. 0 given.</source>
+        <translation type="unfinished">至少需要 1 個引數，但只給了 0 個。</translation>
+    </message>
+    <message numerus="yes">
+        <source>At least %n arguments expected. {} given.</source>
+        <translation type="unfinished">
+            <numerusform>至少需要 %n 個引數，但只給了 {} 個。</numerusform>
+        </translation>
     </message>
     <message>
         <source>Number too large.</source>
@@ -1730,20 +1750,12 @@ Polish by &lt;b&gt;Tomasz &quot;Ludvick&quot; Niedzielski&lt;/b&gt;
         <translation>檔案中找不到演出者或專輯資訊，開始搜尋。</translation>
     </message>
     <message>
-        <source>&lt;b&gt;{}&lt;/b&gt; results found.</source>
-        <translation>找到 &lt;b&gt;{}&lt;/b&gt; 筆結果。</translation>
-    </message>
-    <message>
         <source>&lt;b&gt;No results were found.&lt;/b&gt;</source>
         <translation>&lt;b&gt;找不到任何結果。&lt;/b&gt;</translation>
     </message>
     <message>
         <source>&lt;b&gt;One&lt;/b&gt; result found.</source>
         <translation>找到 &lt;b&gt;1&lt;/b&gt; 筆結果。</translation>
-    </message>
-    <message>
-        <source>&lt;b&gt;{}&lt;/b&gt; possibly matching albums found.</source>
-        <translation>找到 &lt;b&gt;{}&lt;/b&gt; 張可能相符的專輯。</translation>
     </message>
     <message>
         <source>&lt;b&gt;One&lt;/b&gt; possibly matching album found.</source>
@@ -1768,6 +1780,18 @@ Polish by &lt;b&gt;Tomasz &quot;Ludvick&quot; Niedzielski&lt;/b&gt;
     <message>
         <source>&lt;b&gt;No valid matches were found for the album.&lt;/b&gt;</source>
         <translation>&lt;b&gt;找不到此專輯的有效配對。&lt;/b&gt;</translation>
+    </message>
+    <message numerus="yes">
+        <source>&lt;b&gt;%n&lt;/b&gt; results found.</source>
+        <translation type="unfinished">
+            <numerusform>找到 &lt;b&gt;%n&lt;/b&gt; 筆結果。</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>&lt;b&gt;%n&lt;/b&gt; possibly matching albums found.</source>
+        <translation type="unfinished">
+            <numerusform>找到 &lt;b&gt;%n&lt;/b&gt; 張可能相符的專輯。</numerusform>
+        </translation>
     </message>
     <message>
         <source>Rechecking</source>
@@ -2371,6 +2395,7 @@ Do you want to go ahead?</source>
     </message>
     <message>
         <source>Saving %s without waiting any longer for another puddletag, which has been saving it for %d seconds</source>
+        <extracomment>%d is always 5: the seconds a save waits for another puddletag&apos;s.</extracomment>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -2692,9 +2717,11 @@ Do you want to go ahead?</source>
         <source>&amp;Close</source>
         <translation type="unfinished"></translation>
     </message>
-    <message>
-        <source>Messages ({} unread)</source>
-        <translation type="unfinished"></translation>
+    <message numerus="yes">
+        <source>Messages (%n unread)</source>
+        <translation type="unfinished">
+            <numerusform></numerusform>
+        </translation>
     </message>
 </context>
 <context>

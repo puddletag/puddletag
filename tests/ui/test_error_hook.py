@@ -254,7 +254,6 @@ def test_repeated_error_shows_one_message_and_counts_the_rest(error_hook, mainwi
     qtbot.wait(50)
 
 
-@pytest.mark.xfail(strict=True, reason='English says "1 more errors"')
 def test_the_message_counts_the_errors_that_follow(error_hook, mainwin, qtbot, caplog):
     # menus.txt, Help, "When something goes wrong": "If more errors happen
     # while the message is open, the message counts them instead of opening
@@ -275,7 +274,6 @@ def test_the_message_counts_the_errors_that_follow(error_hook, mainwin, qtbot, c
     assert errors_logged(caplog) == [(ValueError, 'synthetic error')] * 3
 
 
-@pytest.mark.xfail(strict=True, reason='the count never reaches the translation')
 def test_more_errors_count_reaches_the_translation(error_hook, mainwin, qtbot):
     # translate.txt: "Open this file in Qt Linguist and translate to your
     # heart's content." menus.txt, Help, "When something goes wrong": "If more

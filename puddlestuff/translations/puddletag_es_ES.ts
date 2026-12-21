@@ -762,8 +762,15 @@ Polish by &lt;b&gt;Tomasz &quot;Ludvick&quot; Niedzielski&lt;/b&gt;
         <translation>Error en conexión: {}</translation>
     </message>
     <message>
-        <source>{} images</source>
-        <translation>{} imágenes</translation>
+        <source>1 image</source>
+        <translation type="unfinished">1 imágenes</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n images</source>
+        <translation type="unfinished">
+            <numerusform>%n imágenes</numerusform>
+            <numerusform>%n imágenes</numerusform>
+        </translation>
     </message>
 </context>
 <context>
@@ -968,8 +975,15 @@ Polish by &lt;b&gt;Tomasz &quot;Ludvick&quot; Niedzielski&lt;/b&gt;
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>{} more errors happened while this message was open; they are in the log.</source>
+        <source>Another error happened while this message was open; it is in the log.</source>
         <translation type="unfinished"></translation>
+    </message>
+    <message numerus="yes">
+        <source>%n more errors happened while this message was open; they are in the log.</source>
+        <translation type="unfinished">
+            <numerusform></numerusform>
+            <numerusform></numerusform>
+        </translation>
     </message>
     <message>
         <source>No closing bracket found.</source>
@@ -1005,9 +1019,12 @@ Polish by &lt;b&gt;Tomasz &quot;Ludvick&quot; Niedzielski&lt;/b&gt;
         <source>Resets the selected fields to their original value.</source>
         <translation>Resetea los campos seleccionados a sus valores originales.</translation>
     </message>
-    <message>
-        <source>Extended Tags: {} files</source>
-        <translation type="unfinished"></translation>
+    <message numerus="yes">
+        <source>Extended Tags: %n files</source>
+        <translation type="unfinished">
+            <numerusform></numerusform>
+            <numerusform></numerusform>
+        </translation>
     </message>
     <message>
         <source>Extended Tags: {}</source>
@@ -1079,8 +1096,15 @@ Polish by &lt;b&gt;Tomasz &quot;Ludvick&quot; Niedzielski&lt;/b&gt;
 <context>
     <name>Functions</name>
     <message>
-        <source>At least {} arguments expected. {} given.</source>
-        <translation>Al menos se esperan {} argumentos. {} dados.</translation>
+        <source>At least 1 argument expected. 0 given.</source>
+        <translation type="unfinished">Al menos se esperan 1 argumentos. 0 dados.</translation>
+    </message>
+    <message numerus="yes">
+        <source>At least %n arguments expected. {} given.</source>
+        <translation type="unfinished">
+            <numerusform>Al menos se esperan %n argumentos. {} dados.</numerusform>
+            <numerusform>Al menos se esperan %n argumentos. {} dados.</numerusform>
+        </translation>
     </message>
     <message>
         <source>Number too large.</source>
@@ -1729,20 +1753,12 @@ Polish by &lt;b&gt;Tomasz &quot;Ludvick&quot; Niedzielski&lt;/b&gt;
         <translation>No se encuentra información de artista o álbum en los archivos. Comenzando búsqueda.</translation>
     </message>
     <message>
-        <source>&lt;b&gt;{}&lt;/b&gt; results found.</source>
-        <translation>&lt;b&gt;{}&lt;/b&gt; resultados encontrados.</translation>
-    </message>
-    <message>
         <source>&lt;b&gt;No results were found.&lt;/b&gt;</source>
         <translation>&lt;b&gt;Sin resultados.&lt;/b&gt;</translation>
     </message>
     <message>
         <source>&lt;b&gt;One&lt;/b&gt; result found.</source>
         <translation>&lt;b&gt;Un&lt;/b&gt; resultado encontrado.</translation>
-    </message>
-    <message>
-        <source>&lt;b&gt;{}&lt;/b&gt; possibly matching albums found.</source>
-        <translation>&lt;b&gt;{}&lt;/b&gt; posibles coincidencias de álbumes encontrados.</translation>
     </message>
     <message>
         <source>&lt;b&gt;One&lt;/b&gt; possibly matching album found.</source>
@@ -1767,6 +1783,20 @@ Polish by &lt;b&gt;Tomasz &quot;Ludvick&quot; Niedzielski&lt;/b&gt;
     <message>
         <source>&lt;b&gt;No valid matches were found for the album.&lt;/b&gt;</source>
         <translation>&lt;b&gt;No hay coincidencias válidas para el álbum.&lt;/b&gt;</translation>
+    </message>
+    <message numerus="yes">
+        <source>&lt;b&gt;%n&lt;/b&gt; results found.</source>
+        <translation type="unfinished">
+            <numerusform>&lt;b&gt;%n&lt;/b&gt; resultados encontrados.</numerusform>
+            <numerusform>&lt;b&gt;%n&lt;/b&gt; resultados encontrados.</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>&lt;b&gt;%n&lt;/b&gt; possibly matching albums found.</source>
+        <translation type="unfinished">
+            <numerusform>&lt;b&gt;%n&lt;/b&gt; posibles coincidencias de álbumes encontrados.</numerusform>
+            <numerusform>&lt;b&gt;%n&lt;/b&gt; posibles coincidencias de álbumes encontrados.</numerusform>
+        </translation>
     </message>
     <message>
         <source>Rechecking</source>
@@ -2370,6 +2400,7 @@ Esto puedo causar el bloque de su ordenador.
     </message>
     <message>
         <source>Saving %s without waiting any longer for another puddletag, which has been saving it for %d seconds</source>
+        <extracomment>%d is always 5: the seconds a save waits for another puddletag&apos;s.</extracomment>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -2691,9 +2722,12 @@ Esto puedo causar el bloque de su ordenador.
         <source>&amp;Close</source>
         <translation type="unfinished"></translation>
     </message>
-    <message>
-        <source>Messages ({} unread)</source>
-        <translation type="unfinished"></translation>
+    <message numerus="yes">
+        <source>Messages (%n unread)</source>
+        <translation type="unfinished">
+            <numerusform></numerusform>
+            <numerusform></numerusform>
+        </translation>
     </message>
 </context>
 <context>

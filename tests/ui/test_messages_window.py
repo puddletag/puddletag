@@ -569,7 +569,6 @@ def test_more_than_99_unread_shows_99_plus(mainwin, qtbot):
     assert mainwin._messages_button.toolTip() == 'Messages (100 unread)'
 
 
-@pytest.mark.xfail(strict=True, reason='the count never reaches the translation')
 def test_unread_count_reaches_the_translation(mainwin, qtbot, listed):
     # menus.txt, Help, Messages: "a badge on it counts the messages that
     # came while the window was closed (debug messages aside)". translate.txt:

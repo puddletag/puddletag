@@ -196,8 +196,7 @@ def test_format_with_a_syntax_error(user, loaded, mainwin, dialogs, qtbot, liste
 
 
 @pytest.mark.parametrize('pattern, message', [
-    pytest.param('$upper()', 'SYNTAX ERROR in $upper: At least 1 argument expected. 0 given.', id='one',
-                 marks=pytest.mark.xfail(strict=True, reason='English says "1 arguments"')),
+    pytest.param('$upper()', 'SYNTAX ERROR in $upper: At least 1 argument expected. 0 given.', id='one'),
     pytest.param('$replace(abc)', 'SYNTAX ERROR in $replace: At least 3 arguments expected. 1 given.', id='three'),
 ])
 def test_format_with_too_few_arguments(user, loaded, dialogs, qtbot, listed, pattern, message):
@@ -216,7 +215,6 @@ def test_format_with_too_few_arguments(user, loaded, dialogs, qtbot, listed, pat
     assert [audio['title'] for audio in table.model().taginfo] == [[f'Title {i}'] for i in (1, 2, 3)]
 
 
-@pytest.mark.xfail(strict=True, reason='the count never reaches the translation')
 @pytest.mark.parametrize('pattern, message', [
     pytest.param('$upper()', 'SYNTAX ERROR in $upper: Synthetic: 1 argument, none given', id='one'),
     pytest.param('$replace(abc)', 'SYNTAX ERROR in $replace: Synthetic: 3 arguments, 1 given', id='three'),

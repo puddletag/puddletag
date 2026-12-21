@@ -153,6 +153,7 @@ def save_lock(filename):
     wrote. After LOCK_WAIT_MS it goes on without the lock, and logs it."""
     lock = QLockFile(os.path.realpath(filename) + '.lock')
     if not lock.tryLock(LOCK_WAIT_MS) and lock.error() == QLockFile.LockError.LockFailedError:
+        #: %d is always 5: the seconds a save waits for another puddletag's.
         logging.warning(QT_TRANSLATE_NOOP('Messages', 'Saving %s without waiting any longer for another '
                                                       'puddletag, which has been saving it for %d seconds'),
                         filename, LOCK_WAIT_MS // 1000)

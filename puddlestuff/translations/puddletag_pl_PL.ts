@@ -799,8 +799,16 @@ Polski: &lt;b&gt;Tomasz „Ludvick” Niedzielski&lt;/b&gt;.
         <translation>Błąd połączenia: {}</translation>
     </message>
     <message>
-        <source>{} images</source>
-        <translation>Obrazy: {}</translation>
+        <source>1 image</source>
+        <translation type="unfinished">Obrazy: 1</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n images</source>
+        <translation type="unfinished">
+            <numerusform>Obrazy: %n</numerusform>
+            <numerusform>Obrazy: %n</numerusform>
+            <numerusform>Obrazy: %n</numerusform>
+        </translation>
     </message>
 </context>
 <context>
@@ -1005,8 +1013,16 @@ Polski: &lt;b&gt;Tomasz „Ludvick” Niedzielski&lt;/b&gt;.
         <translation>W puddletag wystąpił nieoczekiwany błąd i program nie może się uruchomić.</translation>
     </message>
     <message>
-        <source>{} more errors happened while this message was open; they are in the log.</source>
-        <translation>Gdy ten komunikat był wyświetlany, wystąpiły kolejne błędy ({}); znajdziesz je w logu.</translation>
+        <source>Another error happened while this message was open; it is in the log.</source>
+        <translation type="unfinished">Gdy ten komunikat był wyświetlany, wystąpiły kolejne błędy (1); znajdziesz je w logu.</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n more errors happened while this message was open; they are in the log.</source>
+        <translation type="unfinished">
+            <numerusform>Gdy ten komunikat był wyświetlany, wystąpiły kolejne błędy (%n); znajdziesz je w logu.</numerusform>
+            <numerusform>Gdy ten komunikat był wyświetlany, wystąpiły kolejne błędy (%n); znajdziesz je w logu.</numerusform>
+            <numerusform>Gdy ten komunikat był wyświetlany, wystąpiły kolejne błędy (%n); znajdziesz je w logu.</numerusform>
+        </translation>
     </message>
     <message>
         <source>No closing bracket found.</source>
@@ -1042,9 +1058,13 @@ Polski: &lt;b&gt;Tomasz „Ludvick” Niedzielski&lt;/b&gt;.
         <source>Resets the selected fields to their original value.</source>
         <translation>Przywraca w wybranych polach wartości sprzed zmian.</translation>
     </message>
-    <message>
-        <source>Extended Tags: {} files</source>
-        <translation>Tagi rozszerzone (liczba plików: {})</translation>
+    <message numerus="yes">
+        <source>Extended Tags: %n files</source>
+        <translation type="unfinished">
+            <numerusform>Tagi rozszerzone (liczba plików: %n)</numerusform>
+            <numerusform>Tagi rozszerzone (liczba plików: %n)</numerusform>
+            <numerusform>Tagi rozszerzone (liczba plików: %n)</numerusform>
+        </translation>
     </message>
     <message>
         <source>Extended Tags: {}</source>
@@ -1116,8 +1136,16 @@ Polski: &lt;b&gt;Tomasz „Ludvick” Niedzielski&lt;/b&gt;.
 <context>
     <name>Functions</name>
     <message>
-        <source>At least {} arguments expected. {} given.</source>
-        <translation>Oczekiwano co najmniej {} argumentów. Podano {}.</translation>
+        <source>At least 1 argument expected. 0 given.</source>
+        <translation type="unfinished">Oczekiwano co najmniej 1 argumentów. Podano 0.</translation>
+    </message>
+    <message numerus="yes">
+        <source>At least %n arguments expected. {} given.</source>
+        <translation type="unfinished">
+            <numerusform>Oczekiwano co najmniej %n argumentów. Podano {}.</numerusform>
+            <numerusform>Oczekiwano co najmniej %n argumentów. Podano {}.</numerusform>
+            <numerusform>Oczekiwano co najmniej %n argumentów. Podano {}.</numerusform>
+        </translation>
     </message>
     <message>
         <source>Number too large.</source>
@@ -1791,20 +1819,12 @@ Polski: &lt;b&gt;Tomasz „Ludvick” Niedzielski&lt;/b&gt;.
         <translation>Nie znaleziono w plikach żadnych informacji o wykonawcy ani albumie. Rozpoczynanie wyszukiwania.</translation>
     </message>
     <message>
-        <source>&lt;b&gt;{}&lt;/b&gt; results found.</source>
-        <translation>Liczba znalezionych wyników: &lt;b&gt;{}&lt;/b&gt;.</translation>
-    </message>
-    <message>
         <source>&lt;b&gt;No results were found.&lt;/b&gt;</source>
         <translation>&lt;b&gt;Nie znaleziono żadnych wyników.&lt;/b&gt;</translation>
     </message>
     <message>
         <source>&lt;b&gt;One&lt;/b&gt; result found.</source>
         <translation>Znaleziono &lt;b&gt;jeden&lt;/b&gt; wynik.</translation>
-    </message>
-    <message>
-        <source>&lt;b&gt;{}&lt;/b&gt; possibly matching albums found.</source>
-        <translation>Liczba potencjalnie pasujących albumów: &lt;b&gt;{}&lt;/b&gt;.</translation>
     </message>
     <message>
         <source>&lt;b&gt;One&lt;/b&gt; possibly matching album found.</source>
@@ -1829,6 +1849,22 @@ Polski: &lt;b&gt;Tomasz „Ludvick” Niedzielski&lt;/b&gt;.
     <message>
         <source>&lt;b&gt;No valid matches were found for the album.&lt;/b&gt;</source>
         <translation>&lt;b&gt;Nie znaleziono żadnych prawidłowych dopasowań dla albumu.&lt;/b&gt;</translation>
+    </message>
+    <message numerus="yes">
+        <source>&lt;b&gt;%n&lt;/b&gt; results found.</source>
+        <translation type="unfinished">
+            <numerusform>Liczba znalezionych wyników: &lt;b&gt;%n&lt;/b&gt;.</numerusform>
+            <numerusform>Liczba znalezionych wyników: &lt;b&gt;%n&lt;/b&gt;.</numerusform>
+            <numerusform>Liczba znalezionych wyników: &lt;b&gt;%n&lt;/b&gt;.</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>&lt;b&gt;%n&lt;/b&gt; possibly matching albums found.</source>
+        <translation type="unfinished">
+            <numerusform>Liczba potencjalnie pasujących albumów: &lt;b&gt;%n&lt;/b&gt;.</numerusform>
+            <numerusform>Liczba potencjalnie pasujących albumów: &lt;b&gt;%n&lt;/b&gt;.</numerusform>
+            <numerusform>Liczba potencjalnie pasujących albumów: &lt;b&gt;%n&lt;/b&gt;.</numerusform>
+        </translation>
     </message>
     <message>
         <source>Rechecking</source>
@@ -2433,6 +2469,7 @@ Czy chcesz kontynuować?</translation>
     </message>
     <message>
         <source>Saving %s without waiting any longer for another puddletag, which has been saving it for %d seconds</source>
+        <extracomment>%d is always 5: the seconds a save waits for another puddletag&apos;s.</extracomment>
         <translation>Zapisywanie %s bez dalszego czekania na inną instancję puddletag, która zapisuje ten plik od %d s</translation>
     </message>
     <message>
@@ -2754,9 +2791,13 @@ Czy chcesz kontynuować?</translation>
         <source>&amp;Close</source>
         <translation>&amp;Zamknij</translation>
     </message>
-    <message>
-        <source>Messages ({} unread)</source>
-        <translation>Komunikaty (nieprzeczytane: {})</translation>
+    <message numerus="yes">
+        <source>Messages (%n unread)</source>
+        <translation type="unfinished">
+            <numerusform>Komunikaty (nieprzeczytane: %n)</numerusform>
+            <numerusform>Komunikaty (nieprzeczytane: %n)</numerusform>
+            <numerusform>Komunikaty (nieprzeczytane: %n)</numerusform>
+        </translation>
     </message>
 </context>
 <context>

@@ -762,8 +762,16 @@ Polish by &lt;b&gt;Tomasz &quot;Ludvick&quot; Niedzielski&lt;/b&gt;
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>{} images</source>
-        <translation>{} изображения</translation>
+        <source>1 image</source>
+        <translation type="unfinished">1 изображения</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n images</source>
+        <translation type="unfinished">
+            <numerusform>%n изображения</numerusform>
+            <numerusform>%n изображения</numerusform>
+            <numerusform>%n изображения</numerusform>
+        </translation>
     </message>
 </context>
 <context>
@@ -967,8 +975,16 @@ Polish by &lt;b&gt;Tomasz &quot;Ludvick&quot; Niedzielski&lt;/b&gt;
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>{} more errors happened while this message was open; they are in the log.</source>
+        <source>Another error happened while this message was open; it is in the log.</source>
         <translation type="unfinished"></translation>
+    </message>
+    <message numerus="yes">
+        <source>%n more errors happened while this message was open; they are in the log.</source>
+        <translation type="unfinished">
+            <numerusform></numerusform>
+            <numerusform></numerusform>
+            <numerusform></numerusform>
+        </translation>
     </message>
     <message>
         <source>No closing bracket found.</source>
@@ -1004,9 +1020,13 @@ Polish by &lt;b&gt;Tomasz &quot;Ludvick&quot; Niedzielski&lt;/b&gt;
         <source>Resets the selected fields to their original value.</source>
         <translation>Сбросить выбранные значения к их оригинальному значению.</translation>
     </message>
-    <message>
-        <source>Extended Tags: {} files</source>
-        <translation type="unfinished"></translation>
+    <message numerus="yes">
+        <source>Extended Tags: %n files</source>
+        <translation type="unfinished">
+            <numerusform></numerusform>
+            <numerusform></numerusform>
+            <numerusform></numerusform>
+        </translation>
     </message>
     <message>
         <source>Extended Tags: {}</source>
@@ -1078,8 +1098,16 @@ Polish by &lt;b&gt;Tomasz &quot;Ludvick&quot; Niedzielski&lt;/b&gt;
 <context>
     <name>Functions</name>
     <message>
-        <source>At least {} arguments expected. {} given.</source>
-        <translation>Не менее {} аргументов ожидалось. {} получено.</translation>
+        <source>At least 1 argument expected. 0 given.</source>
+        <translation type="unfinished">Не менее 1 аргументов ожидалось. 0 получено.</translation>
+    </message>
+    <message numerus="yes">
+        <source>At least %n arguments expected. {} given.</source>
+        <translation type="unfinished">
+            <numerusform>Не менее %n аргументов ожидалось. {} получено.</numerusform>
+            <numerusform>Не менее %n аргументов ожидалось. {} получено.</numerusform>
+            <numerusform>Не менее %n аргументов ожидалось. {} получено.</numerusform>
+        </translation>
     </message>
     <message>
         <source>Number too large.</source>
@@ -1728,20 +1756,12 @@ Polish by &lt;b&gt;Tomasz &quot;Ludvick&quot; Niedzielski&lt;/b&gt;
         <translation>Не найдено информации об артисте и альбоме. Начинаем поиск.</translation>
     </message>
     <message>
-        <source>&lt;b&gt;{}&lt;/b&gt; results found.</source>
-        <translation>&lt;b&gt;{}&lt;/b&gt; результатов найдено.</translation>
-    </message>
-    <message>
         <source>&lt;b&gt;No results were found.&lt;/b&gt;</source>
         <translation>&lt;b&gt;Ничего не найдено.&lt;/b&gt;</translation>
     </message>
     <message>
         <source>&lt;b&gt;One&lt;/b&gt; result found.</source>
         <translation>&lt;b&gt;Один&lt;/b&gt; результат найден.</translation>
-    </message>
-    <message>
-        <source>&lt;b&gt;{}&lt;/b&gt; possibly matching albums found.</source>
-        <translation>&lt;b&gt;{}&lt;/b&gt; возможно подходящих альбомов найдено.</translation>
     </message>
     <message>
         <source>&lt;b&gt;One&lt;/b&gt; possibly matching album found.</source>
@@ -1766,6 +1786,22 @@ Polish by &lt;b&gt;Tomasz &quot;Ludvick&quot; Niedzielski&lt;/b&gt;
     <message>
         <source>&lt;b&gt;No valid matches were found for the album.&lt;/b&gt;</source>
         <translation>&lt;b&gt;Не было найдено подходящих для альбома.&lt;/b&gt;</translation>
+    </message>
+    <message numerus="yes">
+        <source>&lt;b&gt;%n&lt;/b&gt; results found.</source>
+        <translation type="unfinished">
+            <numerusform>&lt;b&gt;%n&lt;/b&gt; результатов найдено.</numerusform>
+            <numerusform>&lt;b&gt;%n&lt;/b&gt; результатов найдено.</numerusform>
+            <numerusform>&lt;b&gt;%n&lt;/b&gt; результатов найдено.</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>&lt;b&gt;%n&lt;/b&gt; possibly matching albums found.</source>
+        <translation type="unfinished">
+            <numerusform>&lt;b&gt;%n&lt;/b&gt; возможно подходящих альбомов найдено.</numerusform>
+            <numerusform>&lt;b&gt;%n&lt;/b&gt; возможно подходящих альбомов найдено.</numerusform>
+            <numerusform>&lt;b&gt;%n&lt;/b&gt; возможно подходящих альбомов найдено.</numerusform>
+        </translation>
     </message>
     <message>
         <source>Rechecking</source>
@@ -2366,6 +2402,7 @@ Do you want to go ahead?</source>
     </message>
     <message>
         <source>Saving %s without waiting any longer for another puddletag, which has been saving it for %d seconds</source>
+        <extracomment>%d is always 5: the seconds a save waits for another puddletag&apos;s.</extracomment>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -2687,9 +2724,13 @@ Do you want to go ahead?</source>
         <source>&amp;Close</source>
         <translation type="unfinished"></translation>
     </message>
-    <message>
-        <source>Messages ({} unread)</source>
-        <translation type="unfinished"></translation>
+    <message numerus="yes">
+        <source>Messages (%n unread)</source>
+        <translation type="unfinished">
+            <numerusform></numerusform>
+            <numerusform></numerusform>
+            <numerusform></numerusform>
+        </translation>
     </message>
 </context>
 <context>

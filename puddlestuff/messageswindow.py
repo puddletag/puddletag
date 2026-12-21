@@ -328,7 +328,7 @@ class MessagesButton(QToolButton):
         self._level = self._window.unread_level() if unread else None
         self._badge = '' if not unread else str(unread) if unread <= 99 else '99+'
         if unread:
-            self.setToolTip(translate('Messages Window', 'Messages ({} unread)').format(unread))
+            self.setToolTip(translate('Messages Window', 'Messages (%n unread)', None, unread))
         else:
             self.setToolTip(translate('Messages Window', 'Messages'))
         self.update()

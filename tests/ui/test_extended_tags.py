@@ -1080,7 +1080,6 @@ def test_title_names_a_rename_not_written(load, user, qtbot):
     win.close()
 
 
-@pytest.mark.xfail(strict=True, reason='the count never reaches the translation')
 def test_title_is_translated(load, user, qtbot):
     # translate.txt: "Open this file in Qt Linguist and translate to your
     # heart's content." Synthetic translation and files.

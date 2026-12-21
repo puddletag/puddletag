@@ -76,27 +76,23 @@ ALL = ('af', 'cs', 'de', 'es_ES', 'fr', 'it', 'nl-nl', 'pl_PL', 'pt_BR', 'ru_RU'
 TEN = ALL[1:]  # all but af
 
 ZH = ('zh_TW',)
-NOT_YET = pytest.mark.xfail(strict=True, reason='not in the translation files yet')
 
 # The languages that translated each message before it was corrected, or
 # before its count got plural forms. The error boxes that became messages
 # (their text moved to the Messages context) are no longer here.
 CORRECTED = [
-    pytest.param('Defaults', '%n images', TEN + ZH, id='images', marks=NOT_YET),
-    pytest.param('Defaults', '1 image', TEN + ZH, id='one-image', marks=NOT_YET),
+    pytest.param('Defaults', '%n images', TEN + ZH, id='images'),
+    pytest.param('Defaults', '1 image', TEN + ZH, id='one-image'),
     pytest.param('Errors', '%n more errors happened while this message was open; they are in the log.',
-                 ('pl_PL', 'sv', 'zh_TW'), id='more-errors', marks=NOT_YET),
+                 ('pl_PL', 'sv', 'zh_TW'), id='more-errors'),
     pytest.param('Errors', 'Another error happened while this message was open; it is in the log.',
-                 ('pl_PL', 'sv', 'zh_TW'), id='one-more-error', marks=NOT_YET),
-    pytest.param('Extended Tags', 'Extended Tags: %n files', ('pl_PL',), id='extended-tags-files', marks=NOT_YET),
-    pytest.param('Functions', 'At least %n arguments expected. {} given.', ALL + ZH, id='arguments',
-                 marks=NOT_YET),
-    pytest.param('Functions', 'At least 1 argument expected. 0 given.', ALL + ZH, id='one-argument',
-                 marks=NOT_YET),
-    pytest.param('Masstagging', '<b>%n</b> possibly matching albums found.', TEN + ZH, id='matching-albums',
-                 marks=NOT_YET),
-    pytest.param('Masstagging', '<b>%n</b> results found.', TEN + ZH, id='results', marks=NOT_YET),
-    pytest.param('Messages Window', 'Messages (%n unread)', ('pl_PL',), id='unread', marks=NOT_YET),
+                 ('pl_PL', 'sv', 'zh_TW'), id='one-more-error'),
+    pytest.param('Extended Tags', 'Extended Tags: %n files', ('pl_PL',), id='extended-tags-files'),
+    pytest.param('Functions', 'At least %n arguments expected. {} given.', ALL + ZH, id='arguments'),
+    pytest.param('Functions', 'At least 1 argument expected. 0 given.', ALL + ZH, id='one-argument'),
+    pytest.param('Masstagging', '<b>%n</b> possibly matching albums found.', TEN + ZH, id='matching-albums'),
+    pytest.param('Masstagging', '<b>%n</b> results found.', TEN + ZH, id='results'),
+    pytest.param('Messages Window', 'Messages (%n unread)', ('pl_PL',), id='unread'),
     pytest.param('MusicLib', 'An error occurred while loading the {} library: <b>{}</b>', ALL,
                  id='load-library'),
     pytest.param('Previews', 'Some files have uncommitted previews. Changes will be lost once you load a directory. '

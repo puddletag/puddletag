@@ -2181,7 +2181,6 @@ def test_acoustid_polled_again_keeps_the_other_sources_match(acoust_id, acoustid
     assert [line for line in listed() if line[0] == 'ERROR'] == []
 
 
-@pytest.mark.xfail(strict=True, reason='the count never reaches the translation')
 def test_result_counts_reach_the_translation(mainwin, make_audio, tmp_path, qtbot, user):
     # tut5.txt: "Each Tag Source listed will be polled and checked for a
     # matching album within the bounds specified." The log isn't described

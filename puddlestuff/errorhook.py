@@ -130,9 +130,13 @@ class ErrorHook(QObject):
         self._last[key] = now
         if self._message is not None:
             self._more += 1
-            self._message.setInformativeText(self._base + '\n\n' + translate(
-                'Errors', '{} more errors happened while this message was open; '
-                          'they are in the log.').format(self._more))
+            if self._more == 1:
+                more = translate('Errors', 'Another error happened while this message was open; '
+                                           'it is in the log.')
+            else:
+                more = translate('Errors', '%n more errors happened while this message was open; '
+                                           'they are in the log.', None, self._more)
+            self._message.setInformativeText(self._base + '\n\n' + more)
             return
         if last is not None and now - last < REPEAT_SECONDS:
             return

@@ -334,7 +334,6 @@ def m_to_string(v):
 
 
 def pprint_tag(tags, fmt="<b>%s</b>: %s<br />", show_read_only=False):
-    image_tr = translate('Defaults', "{} images")
     if tags:
         if isinstance(tags, str):
             return tags
@@ -352,7 +351,12 @@ def pprint_tag(tags, fmt="<b>%s</b>: %s<br />", show_read_only=False):
         items = sorted(items, key=itemgetter(0))
 
         if '__image' in tags:
-            items.insert(0, ('__image', image_tr.format(len(tags['__image']))))
+            count = len(tags['__image'])
+            if count == 1:
+                images = translate('Defaults', '1 image')
+            else:
+                images = translate('Defaults', '%n images', None, count)
+            items.insert(0, ('__image', images))
 
         return "".join(map(map_func, items))
 

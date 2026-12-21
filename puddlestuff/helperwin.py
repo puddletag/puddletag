@@ -948,7 +948,7 @@ class ExTags(QDialog):
             self._loadsingle(audio)
         else:
             self.setWindowTitle(
-                translate('Extended Tags', 'Extended Tags: {} files').format(len(audios)))
+                translate('Extended Tags', 'Extended Tags: %n files', None, len(audios)))
 
             common, numvalues, imagetags = commontags(audios)
             images = common['__image']

@@ -1688,8 +1688,7 @@ def preview_of_artwork(user, window):
 
 
 @pytest.mark.parametrize('names, expected', [
-    pytest.param('a.png', '<b>__image</b>: 1 image', id='one',
-                 marks=pytest.mark.xfail(strict=True, reason='English says "1 images"')),
+    pytest.param('a.png', '<b>__image</b>: 1 image', id='one'),
     pytest.param('a.png;b.png', '<b>__image</b>: 2 images', id='two'),
 ])
 def test_action_preview_counts_the_images(artwork_action, mainwin, user, qtbot, names, expected):
@@ -1705,7 +1704,6 @@ def test_action_preview_counts_the_images(artwork_action, mainwin, user, qtbot, 
     assert mainwin._table.model().taginfo[0].images == []
 
 
-@pytest.mark.xfail(strict=True, reason='the count never reaches the translation')
 @pytest.mark.parametrize('names, expected', [
     pytest.param('a.png', '<b>__image</b>: 1 Bild', id='one'),
     pytest.param('a.png;b.png', '<b>__image</b>: 2 Bilder', id='two'),

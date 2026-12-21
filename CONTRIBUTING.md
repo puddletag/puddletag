@@ -109,8 +109,10 @@ those texts into the two files (`Comment[de]=` lines, `xml:lang="de"`
 elements): run it after adding a translation too;
 `tests/unit/test_desktop_files.py` fails until you do. Give a
 plural's count as `translate()`'s fourth argument: `lupdate` leaves
-out a text whose count is given as `n=`. A text that is also a key or
-a saved name is marked
+out a text whose count is given as `n=`. Where the count can be 1, give
+that case a text of its own, since English shows the source text: "Move
+this file to the trash?" and "Move %n files to the trash?". A text that
+is also a key or a saved name is marked
 where it is written with `QT_TRANSLATE_NOOP(context, text)` and
 translated where it is shown. A text shown without either fails
 `tests/unit/test_untranslated_texts.py` or

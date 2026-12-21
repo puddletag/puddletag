@@ -50,12 +50,9 @@ SEARCHING_ALBUM = ':insert' + translate("Masstagging",
 SEARCHING_NO_INFO = ':insert' + translate("Masstagging",
                                           'No artist or album info found in files. Starting search.')
 
-RESULTS_FOUND = translate("Masstagging", '<b>{}</b> results found.')
 NO_RESULTS_FOUND = translate("Masstagging", '<b>No results were found.</b>')
 ONE_RESULT_FOUND = translate("Masstagging", '<b>One</b> result found.')
 
-MATCHING_ALBUMS_FOUND = translate("Masstagging",
-                                  "<b>{}</b> possibly matching albums found.")
 ONE_MATCHING_ALBUM_FOUND = translate("Masstagging",
                                      '<b>One</b> possibly matching album found.')
 NO_MATCHES = translate("Masstagging",
@@ -387,7 +384,7 @@ def masstag(mtp, files, flag=None, mtp_error_func=None,
         if flag.stop:
             break
         if len(results) > 1:
-            set_status(RESULTS_FOUND.format(len(results)))
+            set_status(translate("Masstagging", '<b>%n</b> results found.', None, len(results)))
         elif not results:
             set_status(NO_RESULTS_FOUND)
         else:
@@ -403,7 +400,8 @@ def masstag(mtp, files, flag=None, mtp_error_func=None,
             continue
 
         if len(matches) > 1:
-            set_status(MATCHING_ALBUMS_FOUND.format(len(matches)))
+            set_status(translate("Masstagging", '<b>%n</b> possibly matching albums found.',
+                                 None, len(matches)))
         else:
             set_status(ONE_MATCHING_ALBUM_FOUND)
 

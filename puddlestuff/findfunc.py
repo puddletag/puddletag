@@ -60,9 +60,12 @@ def arglen_error(e, passed, function, to_raise=True):
     args_len = len([k for k in passed if k not in KEYWORD_ARGS])
     if args_len >= minimum:
         raise e
-    message = translate('Functions',
-                        "At least {} arguments expected. {} given.")
-    message = message.format(str(minimum), str(args_len))
+    if minimum == 1:
+        # One argument expected means none was given.
+        message = translate('Functions', 'At least 1 argument expected. 0 given.')
+    else:
+        message = translate('Functions', 'At least %n arguments expected. {} given.',
+                            None, minimum).format(args_len)
     if to_raise:
         raise ParseError(message)
     else:
