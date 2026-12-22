@@ -420,6 +420,10 @@ def tag_to_filename(pattern, m_tags, r_tags, ext=True, state=None,
     else:
         new_dirs = [safe_name(text)]
 
+    # A '.' folder past the first (which marks a relative pattern) is a no-op,
+    # as an empty one is.
+    new_dirs = new_dirs[:1] + [d for d in new_dirs[1:] if d != '.']
+
     if os.path.isabs(pattern):
         return add_extension('/' + '/'.join(map(safe_name, new_dirs)), tags, ext)
     else:
