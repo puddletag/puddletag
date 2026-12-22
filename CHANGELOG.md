@@ -13,6 +13,16 @@ announces each new release.
 
 ## [Unreleased]
 
+### Fixed
+
+- With `XDG_CONFIG_HOME`, `XDG_DATA_HOME` or `XDG_STATE_HOME` set but
+  empty, or set to a relative path, puddletag kept its settings,
+  actions and logs in a `puddletag` folder inside the folder it was
+  started from. It now uses `~/.config/puddletag`,
+  `~/.local/share/puddletag` and `~/.local/state/puddletag`, as when
+  they aren't set: move your files there from the old folder if you
+  had some.
+
 ## [3.0.0rc1] - 2026-12-21
 
 ### Added

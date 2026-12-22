@@ -44,7 +44,15 @@ FS_ENC = sys.getfilesystemencoding()
 
 DATADIR = join(dirname(__file__), 'data')
 
-_config_dir = os.environ.get('XDG_CONFIG_HOME', os.path.join(os.path.expanduser("~"), '.config'))
+def _xdg_folder(variable, default):
+    """The folder an XDG variable names, or its default under the home
+    folder when the variable is unset, empty or relative, as the XDG Base
+    Directory Specification says."""
+    value = os.environ.get(variable, '')
+    return value if os.path.isabs(value) else os.path.join(os.path.expanduser('~'), default)
+
+
+_config_dir = _xdg_folder('XDG_CONFIG_HOME', '.config')
 CONFIGDIR = os.path.join(_config_dir, 'puddletag')
 HOMEDIR = os.path.expanduser('~')
 
@@ -52,10 +60,10 @@ CONFIG = join(CONFIGDIR, 'puddletag.conf')
 QT_CONFIG = join(CONFIGDIR, 'qt.conf')
 USER_SHORTCUTS = join(CONFIGDIR, 'user_shortcuts')
 
-_data_dir = os.environ.get('XDG_DATA_HOME', os.path.join(os.path.expanduser("~"), '.local/share'))
+_data_dir = _xdg_folder('XDG_DATA_HOME', '.local/share')
 
 SAVEDIR = os.path.join(_data_dir, 'puddletag')
-_state_dir = os.environ.get('XDG_STATE_HOME', os.path.join(os.path.expanduser("~"), '.local/state'))
+_state_dir = _xdg_folder('XDG_STATE_HOME', '.local/state')
 LOGDIR = os.path.join(_state_dir, 'puddletag')
 BACKUPDIR = join(LOGDIR, 'backups')
 PLUGINDIR = join(SAVEDIR, 'plugins')

@@ -704,7 +704,6 @@ def test_a_read_only_file_system_is_named(tmp_path, listed, monkeypatch):
     assert warned(listed) == [CANT_SAVE.format(folder, 'Read-only file system')]
 
 
-@pytest.mark.xfail(strict=True, reason='An empty or relative XDG variable puts the folders under the current folder')
 @pytest.mark.parametrize('value', ['', 'relative'], ids=['empty', 'relative'])
 def test_xdg_variable_that_is_empty_or_relative_counts_as_unset(tmp_path, value):
     # XDG Base Directory Specification 0.8: "If $XDG_CONFIG_HOME is either
