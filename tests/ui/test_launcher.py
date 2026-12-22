@@ -539,6 +539,23 @@ def test_fontsize_that_is_not_a_size_keeps_the_font(make_audio, tmp_path, size):
     assert ['WARNING', f"The font size {size} can't be used; puddletag keeps its usual font"] in shown['messages']
 
 
+@pytest.mark.xfail(strict=True, reason='A --fontsize of 0 or less is ignored without a word')
+@pytest.mark.parametrize('size', ['-5', '0'])
+def test_fontsize_of_zero_or_less_keeps_the_font(make_audio, tmp_path, size):
+    # puddletag.1: "--fontsize=FONTSIZE Default font size to use (in
+    # points)." The docs are silent on a size of 0 points or less: it is
+    # handled as any invalid size is, the maintainer's decision for the
+    # others, and puddletag starts with its normal font, and says so.
+    # Synthetic input.
+    make_audio('01.mp3', tmp_path / 'music', title='One')
+    normal, _ = start(tmp_path, str(tmp_path / 'music'), rows=1)
+    shown, _ = start(tmp_path, '--fontsize', size, str(tmp_path / 'music'), rows=1)
+    assert shown['app_font'] == normal['app_font']
+    assert any(level == 'WARNING'
+               and re.fullmatch(r"The font size \S+ can't be used; puddletag keeps its usual font", text)
+               for level, text in shown['messages'])
+
+
 def test_region_only_hebrew_keeps_left_to_right(tmp_path):
     # preferences.txt, Language: "<Autodetect> uses your system's language".
     # A language of English with the region set to he_IL laid the window out
