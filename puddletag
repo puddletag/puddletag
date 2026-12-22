@@ -87,12 +87,14 @@ def init(options, qapp):
     # Once the language is loaded: tagsources.conf holds labels in it.
     upgrade_tag_sources()
 
-    if options.fontsize:
+    if options.fontsize is not None:
         try:
             size = int(options.fontsize)
+            if size <= 0:
+                raise ValueError(size)
             font = qapp.font()
             font.setPointSize(size)
-            app.setFont(font)
+            qapp.setFont(font)
         except (OverflowError, ValueError):
             logging.warning(QT_TRANSLATE_NOOP(
                 'Messages', "The font size %s can't be used; puddletag keeps its usual font"),

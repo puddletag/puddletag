@@ -539,7 +539,6 @@ def test_fontsize_that_is_not_a_size_keeps_the_font(make_audio, tmp_path, size):
     assert ['WARNING', f"The font size {size} can't be used; puddletag keeps its usual font"] in shown['messages']
 
 
-@pytest.mark.xfail(strict=True, reason='A --fontsize of 0 or less is ignored without a word')
 @pytest.mark.parametrize('size', ['-5', '0'])
 def test_fontsize_of_zero_or_less_keeps_the_font(make_audio, tmp_path, size):
     # puddletag.1: "--fontsize=FONTSIZE Default font size to use (in
