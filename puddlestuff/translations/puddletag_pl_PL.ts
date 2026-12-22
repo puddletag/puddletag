@@ -800,14 +800,14 @@ Polski: &lt;b&gt;Tomasz „Ludvick” Niedzielski&lt;/b&gt;.
     </message>
     <message>
         <source>1 image</source>
-        <translation type="unfinished">Obrazy: 1</translation>
+        <translation>1 obraz</translation>
     </message>
     <message numerus="yes">
         <source>%n images</source>
-        <translation type="unfinished">
-            <numerusform>Obrazy: %n</numerusform>
-            <numerusform>Obrazy: %n</numerusform>
-            <numerusform>Obrazy: %n</numerusform>
+        <translation>
+            <numerusform>%n obraz</numerusform>
+            <numerusform>%n obrazy</numerusform>
+            <numerusform>%n obrazów</numerusform>
         </translation>
     </message>
 </context>
@@ -815,35 +815,35 @@ Polski: &lt;b&gt;Tomasz „Ludvick” Niedzielski&lt;/b&gt;.
     <name>Desktop</name>
     <message>
         <source>Audio Tag Editor</source>
-        <translation type="unfinished"></translation>
+        <translation>Edytor tagów audio</translation>
     </message>
     <message>
         <source>Spreadsheet-style audio tag editor</source>
-        <translation type="unfinished"></translation>
+        <translation>Edytor tagów audio w układzie arkusza kalkulacyjnego</translation>
     </message>
     <message>
         <source>puddletag is an audio tag editor (primarily created) for GNU/Linux similar to the Windows program, Mp3tag. Unlike most taggers for GNU/Linux, it uses a spreadsheet-like layout so that all the tags you want to edit by hand are visible and easily editable.</source>
-        <translation type="unfinished"></translation>
+        <translation>puddletag to edytor tagów audio stworzony (przede wszystkim) dla systemu GNU/Linux, podobny do programu Mp3tag dla Windows. W odróżnieniu od większości edytorów tagów dla GNU/Linuksa ma układ przypominający arkusz kalkulacyjny, dzięki czemu wszystkie tagi, które chcesz edytować ręcznie, są widoczne i łatwe do zmiany.</translation>
     </message>
     <message>
         <source>The usual tag editor features are supported like extracting tag information from filenames, renaming files based on their tags by using patterns and basic tag editing.</source>
-        <translation type="unfinished"></translation>
+        <translation>Obsługiwane są typowe funkcje edytora tagów, takie jak pobieranie tagów z nazw plików, zmiana nazw plików na podstawie tagów według wzorców oraz podstawowa edycja tagów.</translation>
     </message>
     <message>
         <source>Then there&apos;re Functions, which can do things like replace text, trim it, do case conversions, etc. Actions can automate repetitive tasks. Doing web lookups using Discogs (does cover art too!), FreeDB, MusicBrainz and AcoustID is also supported. There&apos;s quite a bit more, but I&apos;ve reached my comma quota.</source>
-        <translation type="unfinished"></translation>
+        <translation>Są też Funkcje, które potrafią na przykład zamieniać tekst, przycinać go czy zmieniać wielkość liter. Działania automatyzują powtarzalne zadania. Obsługiwane jest też wyszukiwanie w sieci przez Discogs (także okładek!), FreeDB, MusicBrainz i AcoustID. Jest tego sporo więcej, ale wyczerpano już limit przecinków.</translation>
     </message>
     <message>
         <source>Supported formats: ID3v1, ID3v2 (mp3, and in AIFF, DSF and DSDIFF files), MP4 (mp4, m4a, etc.), VorbisComments (ogg, opus, flac), APEv2 (Musepack mpc, Monkey&apos;s Audio ape, WavPack wv) and Windows Media (wma).</source>
-        <translation type="unfinished"></translation>
+        <translation>Obsługiwane formaty: ID3v1, ID3v2 (mp3 oraz w plikach AIFF, DSF i DSDIFF), MP4 (mp4, m4a itp.), VorbisComments (ogg, opus, flac), APEv2 (Musepack mpc, Monkey&apos;s Audio ape, WavPack wv) i Windows Media (wma).</translation>
     </message>
     <message>
         <source>puddletag lets you open multiple folders concurrently</source>
-        <translation type="unfinished"></translation>
+        <translation>puddletag pozwala otwierać wiele katalogów jednocześnie</translation>
     </message>
     <message>
         <source>Configure puddletag to suit you</source>
-        <translation type="unfinished"></translation>
+        <translation>Dostosuj puddletag do swoich potrzeb</translation>
     </message>
 </context>
 <context>
@@ -1014,14 +1014,14 @@ Polski: &lt;b&gt;Tomasz „Ludvick” Niedzielski&lt;/b&gt;.
     </message>
     <message>
         <source>Another error happened while this message was open; it is in the log.</source>
-        <translation type="unfinished">Gdy ten komunikat był wyświetlany, wystąpiły kolejne błędy (1); znajdziesz je w logu.</translation>
+        <translation>Gdy ten komunikat był wyświetlany, wystąpił kolejny błąd; znajdziesz go w logu.</translation>
     </message>
     <message numerus="yes">
         <source>%n more errors happened while this message was open; they are in the log.</source>
-        <translation type="unfinished">
-            <numerusform>Gdy ten komunikat był wyświetlany, wystąpiły kolejne błędy (%n); znajdziesz je w logu.</numerusform>
-            <numerusform>Gdy ten komunikat był wyświetlany, wystąpiły kolejne błędy (%n); znajdziesz je w logu.</numerusform>
-            <numerusform>Gdy ten komunikat był wyświetlany, wystąpiły kolejne błędy (%n); znajdziesz je w logu.</numerusform>
+        <translation>
+            <numerusform>Gdy ten komunikat był wyświetlany, wystąpił %n kolejny błąd; znajdziesz go w logu.</numerusform>
+            <numerusform>Gdy ten komunikat był wyświetlany, wystąpiły %n kolejne błędy; znajdziesz je w logu.</numerusform>
+            <numerusform>Gdy ten komunikat był wyświetlany, wystąpiło %n kolejnych błędów; znajdziesz je w logu.</numerusform>
         </translation>
     </message>
     <message>
@@ -1060,10 +1060,10 @@ Polski: &lt;b&gt;Tomasz „Ludvick” Niedzielski&lt;/b&gt;.
     </message>
     <message numerus="yes">
         <source>Extended Tags: %n files</source>
-        <translation type="unfinished">
-            <numerusform>Tagi rozszerzone (liczba plików: %n)</numerusform>
-            <numerusform>Tagi rozszerzone (liczba plików: %n)</numerusform>
-            <numerusform>Tagi rozszerzone (liczba plików: %n)</numerusform>
+        <translation>
+            <numerusform>Tagi rozszerzone: %n plik</numerusform>
+            <numerusform>Tagi rozszerzone: %n pliki</numerusform>
+            <numerusform>Tagi rozszerzone: %n plików</numerusform>
         </translation>
     </message>
     <message>
@@ -1137,12 +1137,12 @@ Polski: &lt;b&gt;Tomasz „Ludvick” Niedzielski&lt;/b&gt;.
     <name>Functions</name>
     <message>
         <source>At least 1 argument expected. 0 given.</source>
-        <translation type="unfinished">Oczekiwano co najmniej 1 argumentów. Podano 0.</translation>
+        <translation>Oczekiwano co najmniej 1 argumentu. Podano 0.</translation>
     </message>
     <message numerus="yes">
         <source>At least %n arguments expected. {} given.</source>
-        <translation type="unfinished">
-            <numerusform>Oczekiwano co najmniej %n argumentów. Podano {}.</numerusform>
+        <translation>
+            <numerusform>Oczekiwano co najmniej %n argumentu. Podano {}.</numerusform>
             <numerusform>Oczekiwano co najmniej %n argumentów. Podano {}.</numerusform>
             <numerusform>Oczekiwano co najmniej %n argumentów. Podano {}.</numerusform>
         </translation>
@@ -1856,18 +1856,18 @@ Polski: &lt;b&gt;Tomasz „Ludvick” Niedzielski&lt;/b&gt;.
     </message>
     <message numerus="yes">
         <source>&lt;b&gt;%n&lt;/b&gt; results found.</source>
-        <translation type="unfinished">
-            <numerusform>Liczba znalezionych wyników: &lt;b&gt;%n&lt;/b&gt;.</numerusform>
-            <numerusform>Liczba znalezionych wyników: &lt;b&gt;%n&lt;/b&gt;.</numerusform>
-            <numerusform>Liczba znalezionych wyników: &lt;b&gt;%n&lt;/b&gt;.</numerusform>
+        <translation>
+            <numerusform>Znaleziono &lt;b&gt;%n&lt;/b&gt; wynik.</numerusform>
+            <numerusform>Znaleziono &lt;b&gt;%n&lt;/b&gt; wyniki.</numerusform>
+            <numerusform>Znaleziono &lt;b&gt;%n&lt;/b&gt; wyników.</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <source>&lt;b&gt;%n&lt;/b&gt; possibly matching albums found.</source>
-        <translation type="unfinished">
-            <numerusform>Liczba potencjalnie pasujących albumów: &lt;b&gt;%n&lt;/b&gt;.</numerusform>
-            <numerusform>Liczba potencjalnie pasujących albumów: &lt;b&gt;%n&lt;/b&gt;.</numerusform>
-            <numerusform>Liczba potencjalnie pasujących albumów: &lt;b&gt;%n&lt;/b&gt;.</numerusform>
+        <translation>
+            <numerusform>Znaleziono &lt;b&gt;%n&lt;/b&gt; potencjalnie pasujący album.</numerusform>
+            <numerusform>Znaleziono &lt;b&gt;%n&lt;/b&gt; potencjalnie pasujące albumy.</numerusform>
+            <numerusform>Znaleziono &lt;b&gt;%n&lt;/b&gt; potencjalnie pasujących albumów.</numerusform>
         </translation>
     </message>
     <message>
@@ -2797,10 +2797,10 @@ Czy chcesz kontynuować?</translation>
     </message>
     <message numerus="yes">
         <source>Messages (%n unread)</source>
-        <translation type="unfinished">
-            <numerusform>Komunikaty (nieprzeczytane: %n)</numerusform>
-            <numerusform>Komunikaty (nieprzeczytane: %n)</numerusform>
-            <numerusform>Komunikaty (nieprzeczytane: %n)</numerusform>
+        <translation>
+            <numerusform>Komunikaty (%n nieprzeczytany)</numerusform>
+            <numerusform>Komunikaty (%n nieprzeczytane)</numerusform>
+            <numerusform>Komunikaty (%n nieprzeczytanych)</numerusform>
         </translation>
     </message>
 </context>
