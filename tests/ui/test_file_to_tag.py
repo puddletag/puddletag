@@ -105,3 +105,27 @@ def test_name_the_pattern_does_not_match(user, mainwin, make_audio, tmp_path, qt
     user.activate()
     assert in_file(paths[1], 'artist', 'title') == [None, ['Kept']]
     assert table.model().taginfo[1].get('title') == ['Kept']
+
+
+@pytest.mark.xfail(strict=True, reason="discussion 985: the folder part that doesn't match "
+                   "(misc for _%genre%) leaves the genre alone but the title is still written")
+def test_unmatched_folder_leaves_the_file_as_it_is(user, mainwin, make_audio, tmp_path, qtbot):
+    # menus.txt: "A file whose name the pattern doesn't match is left as it
+    # is." The folders are discussion 985's; synthetic files.
+    first = make_audio('01 - Song.mp3', tmp_path / 'music' / '_acoustic', genre='Pop', title='Old')
+    second = make_audio('02 - Tune.mp3', tmp_path / 'music' / 'misc', genre='Pop', title='Old')
+    table = mainwin._table
+    mainwin.openDir(str(first.parent), False)
+    qtbot.waitUntil(lambda: table.model().rowCount() == 1)
+    mainwin.openDir(str(second.parent), True)
+    qtbot.waitUntil(lambda: table.model().rowCount() == 2)
+    user.activate()
+    table.setFocus()
+    user.press(Key.Key_A, Ctrl)
+    set_pattern(user, '/_%genre%/%title%')
+    user.press(Key.Key_T, Ctrl)
+    qtbot.waitUntil(lambda: in_file(first, 'title') == [['01 - Song']])
+    user.activate()
+    assert in_file(first, 'genre') == [['acoustic']]
+    assert in_file(second, 'genre', 'title') == [['Pop'], ['Old']]
+    assert [audio['title'] for audio in table.model().taginfo] == [['01 - Song'], ['Old']]

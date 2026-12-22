@@ -140,6 +140,28 @@ def test_file_to_tag_writes_musicbrainz_track_id(make_audio):
     assert saved['title'] == ['Song']
 
 
+@pytest.mark.xfail(strict=True, reason="discussion 985: a folder part that doesn't match "
+                   "(misc for _%genre%) still lets the file part write the title")
+def test_file_to_tag_unmatched_folder_leaves_the_file_alone():
+    # menus.txt: "A file whose name the pattern doesn't match is left as it
+    # is." Folders and file name as in discussion 985's layout.
+    assert file_to_tag('/_%genre%/%title%', '/music/misc/02 - Tune.mp3') == {}
+
+
+@pytest.mark.xfail(strict=True, reason="a folder written as plain text is never compared with the "
+                   "folder's name, so the file is read although Band/Album isn't mnt/music")
+def test_file_to_tag_unmatched_plain_text_folder_leaves_the_file_alone():
+    # menus.txt: "A file whose name the pattern doesn't match is left as it
+    # is." Synthetic folders.
+    assert file_to_tag('/mnt/music/%artist%/%album%/%dummy%', '/home/me/Music/Band/Album/01.mp3') == {}
+
+
+def test_file_to_tag_matching_plain_text_folder_reads_the_fields():
+    # Synthetic folders.
+    assert file_to_tag('/mnt/music/%artist%/%album%/%dummy%', '/mnt/music/Band/Album/01.mp3') == {
+        'artist': 'Band', 'album': 'Album'}
+
+
 BEFORE_THE_FAME = {'artist': 'Before The Fame', 'album': 'The Vinyl LP',
                    'title': 'Sounds Better Than Anything After', 'track': '10'}
 UNKNOWN_PATH = 'home/concentricpuddle/multimedia/music/Indie/unsorted/unknown.mp3'
