@@ -902,7 +902,7 @@ def titleCase(text, ctype=None, characters=None):
         return text.upper()
     elif ctype == 'lower case':
         return text.lower()
-    elif ctype == "Sentence case":
+    elif ctype == 'Sentence case':
         return caps3(text)
 
     text = [z for z in text]

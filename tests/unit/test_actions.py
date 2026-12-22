@@ -270,6 +270,8 @@ def test_mixed_case(characters, text, expected):
     ('WHOLE ALBUM', 'Whole album'),
     ('(a LIVE version)', '(A live version)'),
     ('!!!', '!!!'),
+    # The docs: a number before the first letter means nothing is capitalised.
+    ('99 RED BALLOONS', '99 red balloons'),
 ])
 def test_sentence_case(before, after):
     # Synthetic titles exercise the one-initial-capital request in #1120.
