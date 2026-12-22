@@ -27,6 +27,7 @@ It starts with ``studio.reset()``, drives the program through ``studio``
 """
 import argparse
 import json
+import logging
 import math
 import os
 import random
@@ -34,10 +35,12 @@ import shutil
 import socket
 import sys
 import tempfile
+import time
 import traceback
 import zlib
 from collections import defaultdict, deque
 from dataclasses import dataclass
+from datetime import datetime
 from pathlib import Path
 
 from PyQt6.QtCore import (QBuffer, QEvent, QIODevice, QItemSelection, QItemSelectionModel, QLocale,
@@ -59,6 +62,7 @@ LAYOUT_SIZE = (1440, 900)
 MAIN_SIZE = (1100, 700)
 TUTORIAL_SIZE = (1100, 620)
 DOCK_WIDTH = 360
+MESSAGES_SIZE = (880, 200)
 
 
 @dataclass
@@ -125,7 +129,8 @@ TEXT_FILE_LINES = [
 PICTURES = dict.fromkeys([
     'screenshots/1.png', 'screenshots/2.png', 'screenshots/3.png', 'screenshots/4.png',
     'screenshots/5.png',
-    'source/images/eg_tagsource.png', 'source/images/tagsource_dialog_tut4.png',
+    'source/images/eg_tagsource.png', 'source/images/messages_window.png',
+    'source/images/tagsource_dialog_tut4.png',
     'source/images/tut3_window.png',
     'source/masstag_images/choose_profile.png', 'source/masstag_images/configure_profile.png',
     'source/masstag_images/configure_tagsource.png',
@@ -1139,6 +1144,59 @@ def mass_tagging(studio):
     studio.close(edit)
     studio.activate(profiles)
     studio.close(profiles)
+
+
+@scene('source/images/messages_window.png')
+def messages_window(studio):
+    """Help->Messages as it opens by itself when puddletag starts without
+    pyacoustid: the line naming this session's log, then the warning that
+    leaves AcoustID out. Synthetic: the missing library (raised as Python
+    raises it), the log's name and folder, and the time."""
+    import puddlestuff.tagsources
+    from puddlestuff import logger, messages
+    from puddlestuff.messageswindow import MessagesWindow
+    studio.reset()
+    started = time.mktime((2026, 12, 1, 15, 30, 0, 0, 0, -1))
+    make_record = logging.getLogRecordFactory()
+
+    def at_start(*args, **kwargs):
+        record = make_record(*args, **kwargs)
+        record.created, record.msecs = started, 0.0
+        return record
+
+    real_import = puddlestuff.tagsources.import_module
+
+    def without_pyacoustid(name):
+        if name == 'puddlestuff.tagsources.acoust_id':
+            raise ModuleNotFoundError("No module named 'acoustid'", name='acoustid')
+        return real_import(name)
+
+    def opened():
+        return [w for w in QApplication.topLevelWidgets()
+                if isinstance(w, MessagesWindow) and w.isVisible()]
+
+    root = logging.getLogger()
+    level = root.level
+    logging.setLogRecordFactory(at_start)
+    puddlestuff.tagsources.import_module = without_pyacoustid
+    messages.install()
+    messages.session.clear()
+    try:
+        # The line the launcher logs once it has made the session's file.
+        log = os.path.join('/home/user/.local/state/puddletag',
+                           logger.file_name(datetime.fromtimestamp(started), 12345))
+        logging.info("This session's log is %s", log)
+        puddlestuff.tagsources.builtin_sources()
+        studio.wait_until(lambda: len(opened()) == 1, 'Messages opened by itself')
+        [window] = opened()
+        window.resize(*MESSAGES_SIZE)
+        studio.save('source/images/messages_window.png', studio.grab(window))
+        studio.close(window)
+    finally:
+        root.removeHandler(messages.session)
+        root.setLevel(level)
+        logging.setLogRecordFactory(make_record)
+        puddlestuff.tagsources.import_module = real_import
 
 
 # The run ---------------------------------------------------------------------

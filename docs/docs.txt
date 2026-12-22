@@ -37,6 +37,7 @@ Reference
     Preferences <source/preferences>
     source/id3
     source/tags
+    source/troubleshooting
     
 
 Development

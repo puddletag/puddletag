@@ -1,0 +1,99 @@
+Troubleshooting
+===============
+
+Where puddletag keeps its files, how to find out what went wrong, and what to do about the problems met most often.
+
+.. _settings_folders:
+
+Where puddletag keeps its files
+-------------------------------
+
++ ``~/.config/puddletag``: the settings, in ``puddletag.conf`` and other files, among them the window's layout (``qt.conf``), the menus and keys (``menus`` and ``shortcuts``), the Mass Tagging profiles (in ``masstagging``) and the :ref:`Mp3tag tag sources <mp3tag_sources>` you add (in ``mp3tag_sources``).
++ ``~/.local/share/puddletag``: the actions (in ``actions``), and the :doc:`plugins <plugins>` and :doc:`translations <translate>` you add (in ``plugins`` and ``translations``).
++ ``~/.local/state/puddletag``: the log files, one for each time puddletag starts, and, in ``backups``, the copies that :ref:`Keep a copy of each file while its tags are written <keep_copy>` makes.
+
+When the environment variable ``XDG_CONFIG_HOME``, ``XDG_DATA_HOME`` or ``XDG_STATE_HOME`` is set to a full path, the folder is ``puddletag`` in that path instead: ``$XDG_CONFIG_HOME/puddletag`` for the settings, and so on. The :ref:`Flatpak <flatpak>` keeps them elsewhere.
+
+puddletag 2.5.0 and older wrote their log to ``~/.config/puddletag/puddletag.log``; this version leaves that file as it is.
+
+.. _session_logs:
+
+What went wrong: Messages and the logs
+--------------------------------------
+
+**Help->Messages** lists what puddletag told you since it started: what it did for you, and what it couldn't do and why, such as a file it couldn't write or a tag source that didn't load. It opens by itself when a warning or an error comes. See :ref:`Messages <messages_window>` for all it shows.
+
+.. image:: images/messages_window.png
+   :alt: The Messages window: this session's log file, then why AcoustID didn't load
+   :align: center
+
+puddletag also writes every message to a log file, a new one each time it starts, in ``~/.local/state/puddletag``. The file is named after the time puddletag started and its process number, such as ``puddletag-20261201-153000-12345.log``. **Messages** names this session's file in one of its first lines, ``This session's log is`` followed by the file's path: right-click the line and choose **Copy** to copy it. When it starts, puddletag removes the log files older than 30 days, then the oldest ones while they total more than 50 MB; a file stops growing at 10 MB.
+
+The log holds every message, even the debug lines that **Messages** lists only when you tick **Show debug messages**. The ``-d`` (``--debug``) option, which made older versions log more, is still accepted and changes nothing.
+
+To report a problem while puddletag still runs, use **Help->Report a problem**: it fills in a report for the issue tracker, and **Attach this session's log** adds this session's messages to it (see :ref:`Report a problem <report_a_problem>`). If the problem closed puddletag, attach that session's log file to the issue instead: the newest files in ``~/.local/state/puddletag`` are the last sessions'. Unlike the report, the file isn't cleaned: it holds the full paths of your files and folders, your home folder's among them, and some of their tags. Read it before you share it.
+
+.. _missing_tag_source:
+
+A tag source is missing
+-----------------------
+
+The **Tag Sources** window lists AcoustID, Discogs.com, FreeDB and MusicBrainz, then the :ref:`Mp3tag tag sources <mp3tag_sources>` and the plugins' tag sources you add. AcoustID needs the Python library `pyacoustid <https://pypi.org/project/pyacoustid/>`_: without it, puddletag leaves AcoustID out, and **Messages** opens when puddletag starts, saying ``Tag source AcoustID could not be loaded: No module named 'acoustid'``.
+
+puddletag from PyPI (installed with pip, pipx or uv) comes with pyacoustid. Otherwise install your distribution's package, ``python3-acoustid`` on Debian and Fedora or ``python-pyacoustid`` on Arch, then start puddletag again. The other three tag sources need nothing but puddletag.
+
+If AcoustID is listed but a search with it stops with a message saying what to install, it lacks Chromaprint's fpcalc program: see :ref:`Using AcoustID <acoustid>`. An Mp3tag tag source or a plugin's tag source that can't be loaded is left out too: the **Tag Sources** window shows why, and **Messages** lists it.
+
+.. _floating_windows:
+
+A tool window won't dock again
+------------------------------
+
+Double-clicking a tool window's title bar makes it a window of its own. With Qt 6.6 or later, double-clicking a floating window's title bar docks it again. To put the tool windows back, use **Windows->Reset Layout**: it docks each one in its place, shown or hidden as on a first start, and puts the toolbar back at the top; the window's size and the File-View's columns stay as they are (see :ref:`Reset Layout <reset_layout>`).
+
+puddletag 2.5.0 and older have no Reset Layout: close puddletag, delete ``qt.conf`` from its settings folder, and start it again with the first start's layout.
+
+.. _flatpak:
+
+The Flatpak can't open or save a folder
+---------------------------------------
+
+The puddletag Flatpak on `Flathub <https://flathub.org/apps/net.puddletag.puddletag>`_ is made by the community, not by puddletag's developers, and may be an older puddletag than these pages describe. Its sandbox lets it read and write your Music and Downloads folders. To see what yours may reach:
+
+.. code-block:: bash
+
+    flatpak info --show-permissions net.puddletag.puddletag
+
+To work on files elsewhere, such as a music folder on another disk, close puddletag, allow it that folder with this command, giving the folder's path, and start puddletag again:
+
+.. code-block:: bash
+
+    flatpak override --user --filesystem=/path/to/your/music net.puddletag.puddletag
+
+``--filesystem=home`` allows your whole home folder instead. To take back what you allowed:
+
+.. code-block:: bash
+
+    flatpak override --user --reset net.puddletag.puddletag
+
+In the Flatpak, puddletag's folders are in ``~/.var/app/net.puddletag.puddletag``: the settings in ``config/puddletag``, the actions, plugins and translations in ``data/puddletag``, and the logs in ``.local/state/puddletag`` (``config/puddletag/puddletag.log`` for puddletag 2.5.0 and older). The Flatpak sets ``XDG_CONFIG_HOME`` and the others itself, so setting them doesn't move these folders.
+
+.. _clean_profile:
+
+Starting again from a clean profile
+-----------------------------------
+
+To find out whether a problem comes from your settings, start puddletag as on its first start, and keep your settings to go back to. Close puddletag and rename its settings folder:
+
+.. code-block:: bash
+
+    mv ~/.config/puddletag ~/.config/puddletag.old
+
+puddletag then starts with the first start's settings, layout, menus and keys, in a new settings folder. Your actions, plugins and translations, in ``~/.local/share/puddletag``, stay; rename that folder too to start without them, and puddletag puts its example actions back. In the Flatpak, the settings folder is ``~/.var/app/net.puddletag.puddletag/config/puddletag``.
+
+To go back to your settings, close puddletag, delete the new folder and give the old one its name back:
+
+.. code-block:: bash
+
+    rm -r ~/.config/puddletag
+    mv ~/.config/puddletag.old ~/.config/puddletag

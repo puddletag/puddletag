@@ -188,6 +188,7 @@ html_sidebars = {
     "source/tagsources": ["my_sidebar.html"],
     "source/tagsource.tar.gz": ["my_sidebar.html"],
     "source/tags": ["my_sidebar.html"],
+    "source/troubleshooting": ["my_sidebar.html"],
     "source/tut3": ["my_sidebar.html"],
     "source/tut4": ["my_sidebar.html"],
     "source/tut5": ["my_sidebar.html"],
