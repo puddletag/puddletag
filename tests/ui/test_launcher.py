@@ -247,6 +247,31 @@ click_row(0)
 command('Mass Tagging')
 window = status['dialogs']['Mass Tagging']
 assert window.profile.name == 'Synthetic'
+# Holds the run's thread until quitting asks it to stop, however long
+# closing takes.
+import threading
+from puddlestuff.puddleobjects import PuddleThread
+run_thread = PuddleThread.run
+start_thread = PuddleThread.start
+
+def held_start(self, *args, **kwargs):
+    asked = self.asked_to_stop = threading.Event()
+    stop = self.stop
+
+    def stop_and_release():
+        if stop:
+            stop()
+        asked.set()
+
+    self.stop = stop_and_release
+    start_thread(self, *args, **kwargs)
+
+def held_run(self):
+    self.asked_to_stop.wait(10)
+    run_thread(self)
+
+PuddleThread.start = held_start
+PuddleThread.run = held_run
 click(button(window, '&Search'))
 """
 SEARCH_STEPS = """
@@ -438,12 +463,13 @@ def test_quitting_during_mass_tagging_skips_the_rest_and_exits_cleanly(make_audi
     # stay as previews, and the rest are skipped." menus.txt, File, Exit: "A
     # Mass Tagging run stops as if you clicked **Stop**." Quitting ends the
     # run as Stop does: no source is polled after the window closed. The
-    # slow threads and the source are synthetic.
+    # source is synthetic, and so is holding the run's thread until quitting
+    # asks it to stop.
     synthetic_source()
     music = tmp_path / 'music'
     make_audio('01.mp3', music, album='Alpha', artist='Band', title='One')
     _, stdout = start(tmp_path, str(music), rows=1,
-                      env=dict(os.environ, SLOW_THREADS='1', THEN=MASS_TAGGING_STEPS))
+                      env=dict(os.environ, THEN=MASS_TAGGING_STEPS))
     assert 'SEARCHED' not in stdout
 
 
