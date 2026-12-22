@@ -210,6 +210,8 @@ Patterns
 
 Modify the patterns listed in the pattern combo here.
 
+.. _columns_prefs:
+
 Columns
 -------
 

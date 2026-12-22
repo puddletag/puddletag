@@ -178,6 +178,7 @@ html_sidebars = {
     # No sidebar on the other pages: Sphinx 9 reads the theme's empty
     # default as unset and would add the basic theme's.
     "**": [],
+    "source/faq": ["my_sidebar.html"],
     "source/filter": ["my_sidebar.html"],
     "source/function": ["my_sidebar.html"],
     "source/id3": ["my_sidebar.html"],
@@ -185,6 +186,7 @@ html_sidebars = {
     "source/menus": ["my_sidebar.html"],
     "source/plugins": ["my_sidebar.html"],
     "source/preferences": ["my_sidebar.html"],
+    "source/quickstart": ["my_sidebar.html"],
     "source/tagsources": ["my_sidebar.html"],
     "source/tagsource.tar.gz": ["my_sidebar.html"],
     "source/tags": ["my_sidebar.html"],

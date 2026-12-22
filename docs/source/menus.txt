@@ -8,7 +8,7 @@ File
 Open Folder (Ctrl+O)
 ^^^^^^^^^^^^^^^^^^^^
 
-Imports a folder into puddletag. All files with supported/valid tags are read. Reading subfolders is turned off by default (use the :ref:`Preferences <subfolders>` dialog to enable).
+Imports a folder into puddletag. All files with supported/valid tags are read. Reading subfolders is turned on by default (use the :ref:`Preferences <subfolders>` dialog to turn it off).
 
 Add Folder
 ^^^^^^^^^^^

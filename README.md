@@ -19,6 +19,8 @@ Then there’re _Functions_, which can do things like replace text, trim it, do 
 
 Supported formats: ID3v1, ID3v2 (mp3, and in AIFF, DSF and DSDIFF files), MP4 (mp4, m4a, etc.), VorbisComments (ogg, opus, flac), APEv2 (Musepack mpc, Monkey’s Audio ape, WavPack wv) and Windows Media (wma).
 
+New to puddletag? The [quick start](https://docs.puddletag.net/source/quickstart.html) takes you from opening a folder to a renamed album in five minutes, and the [FAQ](https://docs.puddletag.net/source/faq.html) answers the questions asked most often.
+
 
 ## How to install
 

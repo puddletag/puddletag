@@ -26,7 +26,7 @@ However, compared to other GNU/Linux taggers the differences are much too vast t
 
 How to get it
 -------------
-Instructions are over at the :doc:`downloads <download>` page.
+Instructions are over at the :doc:`downloads <download>` page. Then the :doc:`quick start <source/quickstart>` takes you from opening a folder to a renamed album in five minutes.
 
 License
 -------
@@ -38,7 +38,7 @@ Releases are very infrequent. Subscribe to the `releases feed <https://github.co
 
 Support
 -------
-Report any bugs or feedback on the issue tracker hosted at `Github <https://github.com/puddletag/puddletag/issues>`_. But check out the :doc:`documentation <docs>` and its :doc:`troubleshooting page <source/troubleshooting>` first.
+Report any bugs or feedback on the issue tracker hosted at `Github <https://github.com/puddletag/puddletag/issues>`_. But check out the :doc:`documentation <docs>`, its :doc:`FAQ <source/faq>` and its :doc:`troubleshooting page <source/troubleshooting>` first.
 
 | Last website update: |today|
 | Latest version: |latest_version|

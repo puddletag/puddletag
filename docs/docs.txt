@@ -18,6 +18,7 @@ Tutorials
 .. toctree::
     :maxdepth: 1
 
+    source/quickstart
     source/tut1
     source/tut2
     Things you should know (like how to add album art) <source/tut3>
@@ -37,6 +38,7 @@ Reference
     Preferences <source/preferences>
     source/id3
     source/tags
+    source/faq
     source/troubleshooting
     
 

@@ -1,0 +1,99 @@
+Frequently asked questions
+==========================
+
+Short answers to the questions asked most often, each with a link to the page that says more. Where an answer says to select the files, **Edit->Select All** (Ctrl+A) selects them all.
+
+.. _faq_copy_field:
+
+How do I copy one field into another?
+-------------------------------------
+
+Select the files, choose **Actions->Functions** and pick **Format value** from the list of functions. In **Fields**, type the field to fill, such as **albumartist**, over what it shows: the first time it shows **__all**, which would fill every field. In **Format string**, type the field to copy between percent signs, such as **%artist%**. Click **OK**: each file's album artist becomes its own artist.
+
+You can also copy cells: select the cells of one column, choose **Edit->Copy Selection** (Ctrl+C), select as many cells in the other column, then right-click them and choose **Paste Onto Selection**. Each file gets its own value.
+
+To run the function again later in one go, save it in an action (see :ref:`Actions <actions_tut>`). More in :ref:`Format value <format_value>` and :ref:`Fields <functions_fields_know>`.
+
+.. _faq_extension:
+
+Why did my file lose its extension?
+-----------------------------------
+
+**Tag->File** (Ctrl+F) adds the file's extension to the name its pattern makes: **%artist% - %title%** names a file *Artist - Title.mp3*. **Format**, from the **Convert** menu, on a Filename cell, and the **Format value** function on **__filename** don't: their pattern makes the whole name. End their pattern with **.%__ext%**, the file's extension, as in **%artist% - %title%.%__ext%**.
+
+When you edit a Filename cell yourself, the name is selected up to the extension, so what you type keeps it. More in :ref:`Format value <format_value>` and :doc:`tags`.
+
+.. _faq_folders:
+
+How do I sort files into artist and album folders?
+--------------------------------------------------
+
+Select the files and use **Tag->File** (Ctrl+F) with a pattern that has a **/** between folders and starts with your music folder: **/mnt/music/%artist%/%album%/$num(%track%,2) - %title%** moves each file to */mnt/music/Artist/Album/01 - Title.mp3*, and makes the folders it needs. Put your own music folder in place of */mnt/music*.
+
+For a folder that only some files need, let it come out empty when a field is missing: puddletag leaves out an empty folder. **/mnt/music/%artist%/%album%/$if(%discnumber%,Disc $num(%discnumber%,1),)/$num(%track%,2) - %title%** adds a *Disc 1* or *Disc 2* folder only for the files that have a disc number. **$num(%discnumber%,1)** keeps the disc's own number when the field holds the number of discs too, as in *1/2*.
+
+A **/** written inside **$if** makes a folder only when the field is there: **/mnt/music/%artist%/$if(%series%,%series%/,)%album%/%title%** adds a folder for the series only for the files with a **series** field.
+
+More in :ref:`Tag to filename <tag_to_filename>`, which also shows patterns that don't start with a **/**.
+
+.. _faq_compilation:
+
+How do I mark an album as a compilation?
+----------------------------------------
+
+Select the album's files and choose **Edit->Extended Tags** (Ctrl+E). Click the add button (**+**), type the field's name in **Field** and **1** in **Value**, and click **Add**; then click **OK**. The name depends on the files' format:
+
++ **itunescompilationflag** in MP3, AIFF, DSF and DSDIFF files, in MP4 files such as M4A, and in WMA files;
++ **compilation** in FLAC, Ogg Vorbis, Opus, Monkey's Audio, Musepack and WavPack files.
+
+:doc:`tags` lists the fields' names in each format. More in :ref:`Extended Tags <extended_tags_menu>`.
+
+.. _faq_field_from_folder:
+
+How do I fill a field from the folder's name?
+---------------------------------------------
+
+Select the files, type **%genre%/%dummy%** in the Pattern Combo and use **File->Tag** (Ctrl+T). The part before the **/** reads the name of the folder that holds each file, and **%dummy%** stands for the file's own name, which is left out: a file in the folder *_acoustic* gets the genre *_acoustic*. Text around the field must be in the folder's name too: **_%genre%/%dummy%** gives *acoustic*, and a file whose folder doesn't match is left as it is. For the folder above, add one more **/%dummy%**: **%genre%/%dummy%/%dummy%**.
+
+More in :ref:`File->Tag <menus_file_to_tag>`.
+
+.. _faq_column:
+
+How do I show another field as a column?
+----------------------------------------
+
+Choose **Edit->Preferences** and click **Columns**, or right-click the File-View's header and choose **Select Columns**. Click the add button (**+**): a new column is added at the end of the list. Type the text its header shows in **Title**, and the field in **Field**, such as **albumartist**, then click **OK**. Untick a column to hide it.
+
+More in :ref:`Columns <columns_prefs>`.
+
+.. _faq_select_all:
+
+How do I select all the files?
+------------------------------
+
+Choose **Edit->Select All** (Ctrl+A). To select a run of files, click the first and Shift+click the last; Ctrl+click adds a file to the selection or takes it out. Dragging across the rows doesn't select them: it picks the files up, to drop them on another program such as a file manager. More in :doc:`menus`.
+
+.. _faq_no_cover:
+
+How do I find the files without cover art?
+------------------------------------------
+
+Type **__num_images IS 0** in the Filter box and press Enter: the File-View then shows only the files with no cover. **__num_images** is the number of covers in a file. Empty the box and press Enter to see every file again. **Windows->Filter** (F3) shows or hides the Filter box. To see the number for every file, add a column whose **Field** is **__num_images** (see :ref:`above <faq_column>`). More in :doc:`filter`.
+
+.. _faq_brackets:
+
+How do I remove text in brackets, such as (Remastered)?
+-------------------------------------------------------
+
+Select the files, choose **Actions->Functions** (or the Functions button on the toolbar) and pick **Replace with RegExp**. Type **title** in **Fields** and ``\s*\(.*?\)`` in **Regular Expression**, and leave **Replace matches with** empty. Click **OK**: *Song (Remastered)* becomes *Song*, and *Live (Paris) (1988)* becomes *Live*.
+
+In the expression, ``\(`` and ``\)`` are the brackets, ``.*?`` the shortest text between them, and ``\s*`` the spaces before them. For square brackets, use ``\s*\[.*?\]``. More in :ref:`Replace with RegExp <replace_with_regexp>`.
+
+.. _faq_field_names:
+
+What is a field called?
+-----------------------
+
+Select a file and choose **Edit->Extended Tags** (Ctrl+E): it lists each field the file has, by the name puddletag gives it, such as **albumartist** and **discnumber**. Use that name between percent signs in a pattern. To read the season and episode from *Showname - s01e02 - Pilot.mp3* into the disc and track numbers, use **%artist% - s%discnumber%e%track% - %title%** with **File->Tag** (Ctrl+T).
+
+:doc:`tags` lists every field puddletag knows, and what each format calls it. Where a list of fields doesn't offer the one you want, type its name.

@@ -1,0 +1,52 @@
+Quick start
+===========
+
+Five minutes from opening a folder to a renamed album. Each step names a menu item, and in brackets the key that does the same. The tutorials, linked at the end, show more.
+
+.. image:: tut1/2full.png
+   :alt: puddletag with a folder open: the Pattern Combo (1), File->Tag (2) and Tag->File (3)
+   :align: center
+   :class: img-responsive
+   :target: ../_images/2full.png
+
+.. _quickstart_open:
+
+Open a folder
+-------------
+
+Choose **File->Open Folder** (Ctrl+O) and pick the folder that holds your album. Each audio file in it gets a row in the big table, the File-View, with its tags in the columns: Artist, Title, Album, Track and more. The folders inside it are read too, unless you turn off :ref:`Subfolders <subfolders>` in the preferences.
+
+.. _quickstart_edit:
+
+Fix a tag
+---------
+
+Double-click a cell, type the new text and press Enter: puddletag writes it to the file straight away. It then opens the cell below, so you can go on down the column: press Esc to stop. **Edit->Undo** (Ctrl+Z) takes the change back.
+
+.. _quickstart_album:
+
+Give every file the same album
+------------------------------
+
+Choose **Edit->Select All** (Ctrl+A) to select every file. The Tag Panel on the left shows the values the selected files share, and **<keep>** where they differ. Type the album's name in its **Album** box and choose **File->Save** (Ctrl+S): each selected file gets it. A box left at **<keep>** leaves each file's own value as it is.
+
+.. _quickstart_rename:
+
+Rename the files from their tags
+--------------------------------
+
+With every file still selected, click in the Pattern Combo (1 in the picture), or press F8, and type **$num(%track%,2) - %title%**. Then choose **Tag->File** from the **Convert** menu (Ctrl+F, or the button marked 3). Each file is renamed from its own tags: the album's third track, *Room Tone*, becomes *03 - Room Tone.mp3*.
+
+In the pattern, **%track%** and **%title%** stand for the file's fields, and **$num(%track%,2)** writes the track number with two digits. puddletag adds the extension itself. **Edit->Undo** (Ctrl+Z) gives the files back their old names.
+
+As you type, the Pattern Combo fills in the first saved pattern that starts the same way: press Delete to keep only what you typed.
+
+Where to go next
+----------------
+
++ Files with no tags yet, but names that hold them, like *The Silent Frames - 01 - Opening Hush.mp3*: :doc:`Tutorial 1 <tut1>` fills the tags from the names with **File->Tag**.
++ Changing many files at once, such as the case of every title: :doc:`Tutorial 2 <tut2>` shows the functions and the actions.
++ Cover art, several values in one field, and more of what the File-View does: :doc:`Things you should know <tut3>`.
++ Tags from an online database such as MusicBrainz or Discogs: the :doc:`Tag Sources Tutorial <tut4>`, and the :doc:`Masstagging Tutorial <tut5>` for many albums at once.
++ The questions asked most often: the :doc:`FAQ <faq>`.
++ Every menu item and what it does: :doc:`menus`.
