@@ -79,7 +79,10 @@ is the launcher script, not a module.
 `puddlestuff/puddletag.py`. Config is JSON under `$XDG_CONFIG_HOME/puddletag/`,
 read and written through `PuddleConfig` in `puddleobjects.py` (its docstring
 still says INI). User plugins, actions and translations live under
-`$XDG_DATA_HOME/puddletag/`. `constants.py` defines all paths.
+`$XDG_DATA_HOME/puddletag/`. `constants.py` defines all paths. The man
+page (`puddletag.1`) describes these folders and the environment variables
+puddletag reads in its FILES and ENVIRONMENT sections, which no test checks:
+change it with them.
 
 **Components are wired by signal name.** Docks and the main window never
 connect to each other directly. Each control declares `self.emits` (signal
