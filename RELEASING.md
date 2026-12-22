@@ -17,11 +17,11 @@ question. It needs `gh`, logged in (`gh auth login`).
 
 `--dry-run` makes no release: it runs every check and opens your editor
 as for real, then shows what a release would change in
-`puddlestuff/__init__.py`, `CHANGELOG.md` and
-`net.puddletag.puddletag.metainfo.xml` (and in `master`'s
-`CHANGELOG.md` and metainfo, for a fix release) and the commit, tag and
-push it would make, and stops without asking. Nothing is written or
-pushed. A check
+`puddlestuff/__init__.py`, `CHANGELOG.md`,
+`net.puddletag.puddletag.metainfo.xml` and `puddletag.1` (and in
+`master`'s `CHANGELOG.md` and metainfo, for a fix release) and the
+commit, tag and push it would make, and stops without asking. Nothing
+is written or pushed. A check
 that fails stops it as it would stop a release, so a dry run that gets
 to the end means the release can go out.
 
@@ -63,10 +63,12 @@ Each check stops the command before anything changes, saying why:
    tags.
 2. The branch is `master` or a maintenance branch, and, after a fetch,
    HEAD is the same commit on `origin`: nothing to push, nothing to
-   pull. `puddlestuff/__init__.py`, `CHANGELOG.md` and
-   `net.puddletag.puddletag.metainfo.xml` have no local changes, and the
-   metainfo has its `<releases>` list. Your other changes, staged or
-   not, stay out of the release commit and stay as they are.
+   pull. `puddlestuff/__init__.py`, `CHANGELOG.md`,
+   `net.puddletag.puddletag.metainfo.xml` and `puddletag.1` have no
+   local changes, the metainfo has its `<releases>` list, and the man
+   page has one title line in the form the release writes (below).
+   Your other changes, staged or not, stay out of the release commit
+   and stay as they are.
 3. The tag exists neither here nor on GitHub, and PyPI doesn't have the
    version.
 4. "All tests passed" passed on HEAD's commit. While CI is still
@@ -115,13 +117,16 @@ asks `Release 3.0.0b1? [y/N]`. On yes, it:
   and the pre-releases since the last final, newest first: a final's
   pre-releases leave it as they leave `CHANGELOG.md`, since AppStream
   would sort 3.0.0b1 above 3.0.0;
-- commits only those three files, as `chore(release): 3.0.0b1`;
+- writes the version and the same date into the title line of
+  `puddletag.1`, the man page:
+  `.TH PUDDLETAG 1 2026-12-01 "puddletag 3.0.0b1" "User Commands"`;
+- commits only those four files, as `chore(release): 3.0.0b1`;
 - makes the annotated tag `3.0.0b1`, whose message is
   `puddletag 3.0.0b1` (git signs it once you set `tag.gpgSign` and a
   signing key);
 - pushes the branch and the tag, and nothing else, in one atomic push:
   both land or neither does. If the push is refused, it removes the
-  commit and the tag and puts the three files back.
+  commit and the tag and puts the four files back.
 
 Then it follows CI's run on the tag (`gh run watch`) and prints the
 PyPI and GitHub links.

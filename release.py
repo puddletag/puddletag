@@ -6,9 +6,9 @@ On master (or a maintenance branch such as 3.0.x), once CI has passed:
     venv/bin/python release.py [VERSION] [--yes] [--dry-run]
 
 asks which version, checks that the release can go out, opens git's
-editor on the notes, asks once, then commits version_string, CHANGELOG.md
-and the metainfo's releases, tags, pushes, and follows the CI run that
-publishes. For CI, on the tag:
+editor on the notes, asks once, then commits version_string, CHANGELOG.md,
+the metainfo's releases and the man page's title line, tags, pushes, and
+follows the CI run that publishes. For CI, on the tag:
 
     release.py check TAG      the tag is the version in its commit, in
                               normal form, on master or its maintenance
@@ -45,6 +45,7 @@ REPO_URL = f'https://github.com/{REPO}'
 PYPI_URL = 'https://pypi.org'
 PYPI_PAGE = 'https://pypi.org/project/puddletag'
 CHANGELOG = 'CHANGELOG.md'
+MAN_PAGE = 'puddletag.1'
 METAINFO = 'net.puddletag.puddletag.metainfo.xml'
 # The metainfo lists the finals from this one on, then the pre-releases
 # since the last final.
@@ -52,6 +53,10 @@ FIRST_LISTED = Version('1.0.0')
 RELEASES = re.compile(r'^  <releases>\n(?:    <release [^\n]*/>\n)*  </releases>$', re.MULTILINE)
 VERSION_FILE = 'puddlestuff/__init__.py'
 VERSION_LINE = re.compile(r"^version_string = '([^']*)'$", re.MULTILINE)
+# The man page's title line (man-pages(7): .TH title section date source
+# manual-section), naming the last release.
+TITLE_LINE = re.compile(
+    r'^\.TH PUDDLETAG 1 \d{4}-\d\d-\d\d "puddletag [^"\s]+" "User Commands"$', re.MULTILINE)
 WORKFLOW = 'publish-to-pypi.yml'
 # tests.yml's "All tests passed" job as publish-to-pypi.yml runs it on a
 # push (a pull request's run shows it without "tests / ").
@@ -604,7 +609,8 @@ def release_command(version_text, yes, dry_run=False):
         raise Refusal(f"HEAD isn't origin/{branch} ({ahead} to push, {behind} to pull): "
                       "push or pull first")
     changed = [entry[3:] for entry in git(
-        'status', '--porcelain', '--untracked-files=no', '--', VERSION_FILE, CHANGELOG, METAINFO
+        'status', '--porcelain', '--untracked-files=no', '--', VERSION_FILE, CHANGELOG, METAINFO,
+        MAN_PAGE
     ).split('\n') if entry]
     if changed:
         raise Refusal(f"{', '.join(changed)} {'has' if len(changed) == 1 else 'have'} "
@@ -612,6 +618,7 @@ def release_command(version_text, yes, dry_run=False):
     current = Version(read_version(Path(VERSION_FILE).read_text(encoding='utf-8')))
     changelog = parse_changelog(Path(CHANGELOG).read_text(encoding='utf-8'))
     with_releases(Path(METAINFO).read_text(encoding='utf-8'), changelog)
+    with_title(Path(MAN_PAGE).read_text(encoding='utf-8'), current, today())
     if version is None:
         version = choose_version(current, maintenance=line is not None)
     local = git('tag', '--list').split()
@@ -657,8 +664,11 @@ def release_command(version_text, yes, dry_run=False):
         Path(METAINFO).write_text(
             with_releases(Path(METAINFO).read_text(encoding='utf-8'), stamped),
             encoding='utf-8')
+        Path(MAN_PAGE).write_text(
+            with_title(Path(MAN_PAGE).read_text(encoding='utf-8'), version, date),
+            encoding='utf-8')
         git('commit', '--quiet', '--only', '-m', f'chore(release): {version}', '--',
-            VERSION_FILE, CHANGELOG, METAINFO)
+            VERSION_FILE, CHANGELOG, METAINFO, MAN_PAGE)
         git('tag', '-a', str(version), '-m', f'puddletag {version}')
         refs = [branch]
         if line:
@@ -706,6 +716,16 @@ def with_version(text, version):
     return text
 
 
+def with_title(text, version, date):
+    """The man page's text with its title line naming this release."""
+    text, count = TITLE_LINE.subn(
+        lambda _: f'.TH PUDDLETAG 1 {date} "puddletag {version}" "User Commands"', text)
+    if count != 1:
+        raise Refusal(f'{MAN_PAGE} has no single .TH line as release.py writes it: '
+                      '.TH PUDDLETAG 1 YYYY-MM-DD "puddletag VERSION" "User Commands"')
+    return text
+
+
 def show_diff(old, new, name):
     """Prints a file's change as a unified diff."""
     print(''.join(difflib.unified_diff(
@@ -723,6 +743,9 @@ def show_release(version, date, notes, previous, branch, changelog, fix):
     print(f'\nChange {METAINFO}:')
     old_metainfo = Path(METAINFO).read_text(encoding='utf-8')
     show_diff(old_metainfo, with_releases(old_metainfo, stamped), METAINFO)
+    print(f'\nChange {MAN_PAGE}:')
+    old_page = Path(MAN_PAGE).read_text(encoding='utf-8')
+    show_diff(old_page, with_title(old_page, version, date), MAN_PAGE)
     refs = [branch]
     if fix:
         old = git('show', f'refs/remotes/origin/{MASTER}:{CHANGELOG}') + '\n'
@@ -737,7 +760,7 @@ def show_release(version, date, notes, previous, branch, changelog, fix):
     refs.append(f'refs/tags/{version}')
     print('\nThen run:')
     print(f'  git commit --only -m "chore(release): {version}" -- {VERSION_FILE} {CHANGELOG} '
-          f'{METAINFO}')
+          f'{METAINFO} {MAN_PAGE}')
     print(f'  git tag -a {version} -m "puddletag {version}"')
     print(f"  git push --atomic --no-follow-tags origin {' '.join(refs)}")
 
@@ -747,7 +770,7 @@ def undo(head, version):
     steps = [('tag', '-d', str(version)),
              ('reset', '--quiet', '--soft', head),
              ('restore', f'--source={head}', '--staged', '--worktree', '--', VERSION_FILE,
-              CHANGELOG, METAINFO)]
+              CHANGELOG, METAINFO, MAN_PAGE)]
     for step in steps:
         try:
             git(*step)

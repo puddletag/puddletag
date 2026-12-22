@@ -1410,7 +1410,6 @@ def refuse_tags(repo):
     hook.chmod(0o755)
 
 
-@pytest.mark.xfail(strict=True, reason='release.py leaves puddletag.1 out of the release')
 def test_release_commits_tags_and_pushes_the_four_files(ready, answers, capsys, gh):
     # RELEASING.md, "What it does": "sets `version_string`; makes the
     # notes `## [3.0.0b1] - 2026-12-01` (today's date) under a new empty
@@ -1559,7 +1558,6 @@ def test_refuses_a_changed_metainfo(ready, capsys):
     refused(ready, capsys, ['3.0.0b1', '--yes'], f'{METAINFO_FILE} has local changes')
 
 
-@pytest.mark.xfail(strict=True, reason='release.py leaves puddletag.1 out of the release')
 def test_refuses_a_changed_man_page(ready, capsys):
     # RELEASING.md, "What it checks" 2: "`puddlestuff/__init__.py`,
     # `CHANGELOG.md`, `net.puddletag.puddletag.metainfo.xml` and
@@ -1578,7 +1576,6 @@ def test_refuses_a_metainfo_without_its_releases_list(ready, capsys):
     refused(ready, capsys, ['3.0.0b1', '--yes'], f'{METAINFO_FILE} has no <releases> list')
 
 
-@pytest.mark.xfail(strict=True, reason='release.py leaves puddletag.1 out of the release')
 def test_refuses_a_man_page_without_its_title_line(ready, capsys):
     # RELEASING.md, "What it checks" 2: "... the man page has one title
     # line in the form the release writes". OLD_TITLE isn't in it.
@@ -1841,7 +1838,6 @@ def test_the_tag_run_never_shows_up(ready, clock, capsys, gh):
     assert clock.waits == [3] * 20
 
 
-@pytest.mark.xfail(strict=True, reason='release.py leaves puddletag.1 out of the release')
 def test_a_fix_release_from_a_maintenance_branch(maintenance):
     # RELEASING.md, "Fix releases from a maintenance branch": run
     # `release.py` on the branch: "It offers 3.0.1, checks it against the
@@ -1951,7 +1947,6 @@ def objects(repo):
     return repo.git('cat-file', '--batch-all-objects', '--batch-check')
 
 
-@pytest.mark.xfail(strict=True, reason='release.py leaves puddletag.1 out of the release')
 def test_a_dry_run_shows_the_release_and_changes_nothing(ready, answers, capsys, gh):
     # RELEASING.md:"`--dry-run` makes no release: it runs
     # every check and opens your editor as for real, then shows what a
@@ -1993,7 +1988,6 @@ def test_a_dry_run_refuses_as_the_release_does(ready, capsys):
     refused(ready, capsys, ['3.0.0b1', '--dry-run'], 'Tag 3.0.0b1 already exists on GitHub')
 
 
-@pytest.mark.xfail(strict=True, reason='release.py leaves puddletag.1 out of the release')
 def test_a_dry_run_of_a_fix_release_shows_masters_changelog(maintenance, answers, capsys):
     # RELEASING.md:"`--dry-run` ... shows what a release
     # would change in ... `master`'s `CHANGELOG.md` and metainfo, for a fix
