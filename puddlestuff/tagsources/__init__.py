@@ -152,21 +152,27 @@ def write_log(msg, *args):
     status_obj.logappend.emit(translated(msg, args))
 
 
-def builtin_sources(names=('acoust_id', 'discogs', 'freedb', 'musicbrainz')):
+# The built-in tag sources' modules, with the name the Tag Sources window
+# lists, which the warning gives when a module can't be imported.
+BUILTIN_SOURCES = {'acoust_id': 'AcoustID', 'discogs': 'Discogs.com', 'freedb': 'FreeDB',
+                   'musicbrainz': 'MusicBrainz'}
+
+
+def builtin_sources():
     """The `info` of each built-in source that can be imported."""
     sources = []
-    for source in names:
+    for module, name in BUILTIN_SOURCES.items():
         try:
             sources.append(getattr(
-                import_module('puddlestuff.tagsources.' + source),
+                import_module('puddlestuff.tagsources.' + module),
                 'info'))
         except ImportError as ie:
             # A missing module is named in the text; only the log file keeps its traceback.
             missing = isinstance(ie, ModuleNotFoundError)
             logging.warning(QT_TRANSLATE_NOOP('Messages', 'Tag source %s could not be loaded: %s'),
-                            source, ie, exc_info=not missing)
+                            name, ie, exc_info=not missing)
             if missing:
-                logging.debug('Tag source %s import failed', source, exc_info=True)
+                logging.debug('Tag source %s import failed', name, exc_info=True)
     return sources
 
 

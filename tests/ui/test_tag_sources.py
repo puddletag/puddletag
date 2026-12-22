@@ -2406,7 +2406,6 @@ def test_mp3tag_script_that_raises_is_left_out(mp3tag_script_and_a_folder, mainw
                               '[Errno 21] Is a directory')
 
 
-@pytest.mark.xfail(strict=True, reason="the warning names the tag source's module, not its name in the Tag Sources list")
 def test_built_in_source_that_cant_load_is_a_warning(monkeypatch, listed):
     # The docs are silent: a built-in tag source whose module can't be
     # imported (a missing library) is left out, and puddletag says so. The
@@ -2430,7 +2429,6 @@ def test_built_in_source_that_cant_load_is_a_warning(monkeypatch, listed):
     assert 'ImportError: synthetic' in message.details()
 
 
-@pytest.mark.xfail(strict=True, reason="the warning names the tag source's module, not its name in the Tag Sources list")
 def test_built_in_source_missing_a_module_names_it_without_a_traceback(monkeypatch, listed, caplog):
     # The docs are silent: a built-in source whose library isn't installed is
     # left out and the warning names the source, without the import's
@@ -2458,7 +2456,6 @@ def test_built_in_source_missing_a_module_names_it_without_a_traceback(monkeypat
     assert isinstance(debug.exc_info[1], ModuleNotFoundError)
 
 
-@pytest.mark.xfail(strict=True, reason="the warning names the tag source's module, not its name in the Tag Sources list")
 def test_built_in_sources_are_named_as_the_list_shows():
     # The docs are silent on the warning's wording; the maintainer chose the
     # name the Tag Sources window lists, and this keeps the two from drifting.
