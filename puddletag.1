@@ -43,13 +43,13 @@ An option is unknown, or its value isn't one it takes, such as a \fB\-\-fontsize
 .SH ENVIRONMENT
 .TP
 .B XDG_CONFIG_HOME
-\fI\%$XDG_CONFIG_HOME/puddletag\fR holds puddletag's settings; when the variable isn't set, \fI\%~/.config/puddletag\fR does.
+\fI\%$XDG_CONFIG_HOME/puddletag\fR holds puddletag's settings; when the variable isn't set, or isn't a full path, \fI\%~/.config/puddletag\fR does.
 .TP
 .B XDG_DATA_HOME
-\fI\%$XDG_DATA_HOME/puddletag\fR holds puddletag's actions, plugins and translations; when the variable isn't set, \fI\%~/.local/share/puddletag\fR does.
+\fI\%$XDG_DATA_HOME/puddletag\fR holds puddletag's actions, plugins and translations; when the variable isn't set, or isn't a full path, \fI\%~/.local/share/puddletag\fR does.
 .TP
 .B XDG_STATE_HOME
-\fI\%$XDG_STATE_HOME/puddletag\fR holds puddletag's log files and backups; when the variable isn't set, \fI\%~/.local/state/puddletag\fR does.
+\fI\%$XDG_STATE_HOME/puddletag\fR holds puddletag's log files and backups; when the variable isn't set, or isn't a full path, \fI\%~/.local/state/puddletag\fR does.
 .TP
 .B FPCALC
 The fpcalc program, Chromaprint's, that the AcoustID tag source runs; when it isn't set, puddletag runs the fpcalc it finds on your \fBPATH\fR.
@@ -59,7 +59,7 @@ The fpcalc program, Chromaprint's, that the AcoustID tag source runs; when it is
 The settings: \fIpuddletag.conf\fR and the other files, among them \fImenus\fR (the menus and the toolbar), \fIshortcuts\fR (the commands and their keys) and \fIgenres\fR (the Tag Panel's genres); the Mass Tagging profiles; and, in \fImp3tag_sources\fR, the Mp3tag tag sources (\fI.src\fR files) you add.
 .TP
 \fI~/.local/share/puddletag/\fR
-The actions; in \fIplugins\fR, the plugins you add; in \fItranslations\fR, the translations (\fI.qm\fR files) you add.
+In \fIactions\fR, the actions; in \fIplugins\fR, the plugins you add; in \fItranslations\fR, the translations (\fI.qm\fR files) you add.
 .TP
 \fI~/.local/state/puddletag/\fR
 puddletag's log files, one for each start; Help \(-> Messages lists this session's messages. A start removes the ones older than 30 days, then the oldest while they total more than 50 MB. In \fIbackups\fR, the copy of each file being written, while \fBKeep a copy of each file while its tags are written\fR is checked in Edit \(-> Preferences \(-> General.
