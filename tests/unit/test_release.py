@@ -4,7 +4,8 @@ on its tag.
 Expected values come from RELEASING.md, CONTRIBUTING.md, PEP 440,
 Keep a Changelog 1.1.0, CommonMark 0.31.2, and GitHub's and gh's
 documentation. Every repository, changelog, tag, gh answer and PyPI answer
-here is synthetic, except TAGS (puddletag's own tags), the CHANGELOG.md
+here is synthetic, except TAGS (puddletag's own tags), OLD_TITLE (the man
+page's title line before release.py wrote it), the CHANGELOG.md
 excerpts (REAL_WRAPPED_ITEM, REAL_NESTED_ITEMS), the real CHANGELOG.md
 read by test_changelog_round_trips, test_changelog_holds_no_html_tags and
 test_the_release_page_changes_only_line_breaks, and the real metainfo read
@@ -54,6 +55,18 @@ def metainfo(*releases):
 # The metainfo of the repository at 2.5.0.
 METAINFO = metainfo('<release version="2.5.0" date="2025-07-27"/>',
                     '<release version="2.4.0" date="2024-06-23"/>')
+
+MAN_PAGE_FILE = 'puddletag.1'
+MAN_PAGE_BODY = '.SH NAME\npuddletag \\- synthetic\n'
+# puddletag.1's title line before release.py wrote it.
+OLD_TITLE = ('.TH PUDDLETAG "1" "April 2011" "puddletag Version: 0.10.4, Revision: 422" '
+             '"User Commands"')
+
+
+def man_page(version, date):
+    """A synthetic puddletag.1 whose title line names this release."""
+    return f'.TH PUDDLETAG 1 {date} "puddletag {version}" "User Commands"\n' + MAN_PAGE_BODY
+
 
 CHANGELOG = TOP + '''## [Unreleased]
 
@@ -565,6 +578,7 @@ class Repo:
             'branch': self.git('branch', '--show-current'),
             'changelog': (self.path / 'CHANGELOG.md').read_text(),
             'head': self.head(),
+            'man_page': (self.path / MAN_PAGE_FILE).read_text(),
             'metainfo': (self.path / METAINFO_FILE).read_text(),
             'origin': self.origin('for-each-ref', '--format=%(refname) %(objectname)'),
             'status': self.git('status', '--porcelain'),
@@ -578,7 +592,7 @@ class Repo:
 def repo(tmp_path, monkeypatch):
     """puddletag's tree as far as release.py reads it, at 2.5.0, pushed to
     origin with the tags 2.4.0 and 2.5.0, on master, with push.followTags
-    on as the maintainer has it. Beside the release's three files: a staged
+    on as the maintainer has it. Beside the release's four files: a staged
     new file, an unstaged change and an untracked file, which a release
     leaves as they are, and a local annotated tag never pushed."""
     if not shutil.which('git'):
@@ -601,7 +615,8 @@ def repo(tmp_path, monkeypatch):
     work = Repo(path, origin)
     work.git('remote', 'add', 'origin', str(origin))
     work.git('config', 'push.followTags', 'true')
-    work.commit({'CHANGELOG.md': CHANGELOG, METAINFO_FILE: METAINFO, 'README.md': 'Synthetic.\n',
+    work.commit({'CHANGELOG.md': CHANGELOG, MAN_PAGE_FILE: man_page('2.5.0', '2025-07-27'),
+                 METAINFO_FILE: METAINFO, 'README.md': 'Synthetic.\n',
                  'puddlestuff/__init__.py': "version_string = '2.5.0'\n"}, 'Synthetic 2.5.0')
     work.tag('2.4.0', annotated=False)
     work.tag('2.5.0', annotated=False)
@@ -1352,7 +1367,7 @@ def maintenance(ready, gh, pypi, monkeypatch):
     """3.0.x, branched at 3.0.0 while master went on to 3.1.0b1, holding a
     fix and ready to release 3.0.1; the branch is checked out. Synthetic."""
     repo = ready
-    repo.commit({'CHANGELOG.md': AT_3_0_0,
+    repo.commit({'CHANGELOG.md': AT_3_0_0, MAN_PAGE_FILE: man_page('3.0.0', '2027-01-15'),
                  METAINFO_FILE: metainfo('<release version="3.0.0" date="2027-01-15"/>',
                                          '<release version="2.5.0" date="2025-07-27"/>'),
                  'puddlestuff/__init__.py': "version_string = '3.0.0'\n"},
@@ -1360,6 +1375,7 @@ def maintenance(ready, gh, pypi, monkeypatch):
     repo.tag('3.0.0')
     repo.git('branch', '3.0.x')
     repo.commit({'CHANGELOG.md': MASTER_AT_3_1_0B1,
+                 MAN_PAGE_FILE: man_page('3.1.0b1', '2027-02-01'),
                  METAINFO_FILE: metainfo(
                      '<release version="3.1.0b1" date="2027-02-01" type="development"/>',
                      '<release version="3.0.0" date="2027-01-15"/>',
@@ -1394,13 +1410,17 @@ def refuse_tags(repo):
     hook.chmod(0o755)
 
 
-def test_release_commits_tags_and_pushes_the_three_files(ready, answers, capsys, gh):
+@pytest.mark.xfail(strict=True, reason='release.py leaves puddletag.1 out of the release')
+def test_release_commits_tags_and_pushes_the_four_files(ready, answers, capsys, gh):
     # RELEASING.md, "What it does": "sets `version_string`; makes the
     # notes `## [3.0.0b1] - 2026-12-01` (today's date) under a new empty
     # `## [Unreleased]` ...; lists the version in
     # `net.puddletag.puddletag.metainfo.xml` ... with the same date:
     # `<release version="3.0.0b1" date="2026-12-01" type="development"/>`;
-    # commits only those three files, as `chore(release): 3.0.0b1`; makes
+    # writes the version and the same date into the title line of
+    # `puddletag.1`, the man page:
+    # `.TH PUDDLETAG 1 2026-12-01 "puddletag 3.0.0b1" "User Commands"`;
+    # commits only those four files, as `chore(release): 3.0.0b1`; makes
     # the annotated tag `3.0.0b1`, whose message is `puddletag 3.0.0b1`;
     # pushes the branch and the tag, and nothing else". "Your other
     # changes, staged or not, stay out of the release commit and stay as
@@ -1412,7 +1432,8 @@ def test_release_commits_tags_and_pushes_the_three_files(ready, answers, capsys,
     assert answers.prompts == ['Release 3.0.0b1? [y/N] ']
     assert repo.git('show', '-s', '--format=%s') == 'chore(release): 3.0.0b1'
     assert repo.git('show', '--name-only', '--format=', 'HEAD').split('\n') == [
-        'CHANGELOG.md', 'net.puddletag.puddletag.metainfo.xml', 'puddlestuff/__init__.py']
+        'CHANGELOG.md', 'net.puddletag.puddletag.metainfo.xml', 'puddlestuff/__init__.py',
+        'puddletag.1']
     assert (repo.path / 'puddlestuff' / '__init__.py').read_text() == (
         "version_string = '3.0.0b1'\n")
     assert (repo.path / 'CHANGELOG.md').read_text() == CHANGELOG_AT_3_0_0B1
@@ -1420,6 +1441,7 @@ def test_release_commits_tags_and_pushes_the_three_files(ready, answers, capsys,
         '<release version="3.0.0b1" date="2026-12-01" type="development"/>',
         '<release version="2.5.0" date="2025-07-27"/>',
         '<release version="2.4.0" date="2024-06-23"/>')
+    assert (repo.path / MAN_PAGE_FILE).read_text() == man_page('3.0.0b1', '2026-12-01')
     assert repo.git('cat-file', '-t', '3.0.0b1') == 'tag'
     assert repo.git('tag', '-l', '--format=%(contents:subject)', '3.0.0b1') == 'puddletag 3.0.0b1'
     assert repo.git('rev-parse', '3.0.0b1^{commit}') == repo.head()
@@ -1521,8 +1543,8 @@ def test_refuses_a_commit_to_pull(ready, capsys, tmp_path):
 
 def test_refuses_a_changed_changelog(ready, capsys):
     # RELEASING.md, "What it checks" 2: "`puddlestuff/__init__.py`,
-    # `CHANGELOG.md` and `net.puddletag.puddletag.metainfo.xml` have no
-    # local changes".
+    # `CHANGELOG.md`, `net.puddletag.puddletag.metainfo.xml` and
+    # `puddletag.1` have no local changes".
     with open(ready.path / 'CHANGELOG.md', 'a') as file:
         file.write('A synthetic line.\n')
     refused(ready, capsys, ['3.0.0b1', '--yes'], 'CHANGELOG.md has local changes')
@@ -1530,26 +1552,46 @@ def test_refuses_a_changed_changelog(ready, capsys):
 
 def test_refuses_a_changed_metainfo(ready, capsys):
     # RELEASING.md, "What it checks" 2: "`puddlestuff/__init__.py`,
-    # `CHANGELOG.md` and `net.puddletag.puddletag.metainfo.xml` have no
-    # local changes".
+    # `CHANGELOG.md`, `net.puddletag.puddletag.metainfo.xml` and
+    # `puddletag.1` have no local changes".
     with open(ready.path / METAINFO_FILE, 'a') as file:
         file.write('<!-- A synthetic line. -->\n')
     refused(ready, capsys, ['3.0.0b1', '--yes'], f'{METAINFO_FILE} has local changes')
 
 
+@pytest.mark.xfail(strict=True, reason='release.py leaves puddletag.1 out of the release')
+def test_refuses_a_changed_man_page(ready, capsys):
+    # RELEASING.md, "What it checks" 2: "`puddlestuff/__init__.py`,
+    # `CHANGELOG.md`, `net.puddletag.puddletag.metainfo.xml` and
+    # `puddletag.1` have no local changes".
+    with open(ready.path / MAN_PAGE_FILE, 'a') as file:
+        file.write('A synthetic line.\n')
+    refused(ready, capsys, ['3.0.0b1', '--yes'], f'{MAN_PAGE_FILE} has local changes')
+
+
 def test_refuses_a_metainfo_without_its_releases_list(ready, capsys):
-    # RELEASING.md, "What it checks" 2: "... and the metainfo has its
-    # `<releases>` list." Synthetic metainfo without one.
+    # RELEASING.md, "What it checks" 2: "... the metainfo has its
+    # `<releases>` list". Synthetic metainfo without one.
     ready.commit({METAINFO_FILE: METAINFO_HEAD.replace('  <releases>\n', '')
                   + '</component>\n'})
     ready.push('master')
     refused(ready, capsys, ['3.0.0b1', '--yes'], f'{METAINFO_FILE} has no <releases> list')
 
 
+@pytest.mark.xfail(strict=True, reason='release.py leaves puddletag.1 out of the release')
+def test_refuses_a_man_page_without_its_title_line(ready, capsys):
+    # RELEASING.md, "What it checks" 2: "... the man page has one title
+    # line in the form the release writes". OLD_TITLE isn't in it.
+    ready.commit({MAN_PAGE_FILE: f'{OLD_TITLE}\n{MAN_PAGE_BODY}'})
+    ready.push('master')
+    refused(ready, capsys, ['3.0.0b1', '--yes'],
+            f'{MAN_PAGE_FILE} has no single .TH line as release.py writes it')
+
+
 def test_refuses_a_staged_version_file(ready, capsys):
     # RELEASING.md, "What it checks" 2: "`puddlestuff/__init__.py`,
-    # `CHANGELOG.md` and `net.puddletag.puddletag.metainfo.xml` have no
-    # local changes".
+    # `CHANGELOG.md`, `net.puddletag.puddletag.metainfo.xml` and
+    # `puddletag.1` have no local changes".
     with open(ready.path / 'puddlestuff' / '__init__.py', 'a') as file:
         file.write('# A synthetic line.\n')
     ready.git('add', 'puddlestuff/__init__.py')
@@ -1708,7 +1750,7 @@ def test_stops_when_the_run_ended_without_all_tests_passed(ready, capsys, gh):
 def test_a_refused_push_puts_everything_back(ready, capsys):
     # RELEASING.md, "What it does": "pushes the branch and the tag, and
     # nothing else, in one atomic push: both land or neither does. If the
-    # push is refused, it removes the commit and the tag and puts the three
+    # push is refused, it removes the commit and the tag and puts the four
     # files back."
     refuse_tags(ready)
     refused(ready, capsys, ['3.0.0b1', '--yes'], 'The push was refused')
@@ -1799,6 +1841,7 @@ def test_the_tag_run_never_shows_up(ready, clock, capsys, gh):
     assert clock.waits == [3] * 20
 
 
+@pytest.mark.xfail(strict=True, reason='release.py leaves puddletag.1 out of the release')
 def test_a_fix_release_from_a_maintenance_branch(maintenance):
     # RELEASING.md, "Fix releases from a maintenance branch": run
     # `release.py` on the branch: "It offers 3.0.1, checks it against the
@@ -1818,6 +1861,7 @@ def test_a_fix_release_from_a_maintenance_branch(maintenance):
         '<release version="3.0.0" date="2027-01-15"/>',
         '<release version="2.5.0" date="2025-07-27"/>')
     assert (repo.path / 'puddlestuff' / '__init__.py').read_text() == "version_string = '3.0.1'\n"
+    assert (repo.path / MAN_PAGE_FILE).read_text() == man_page('3.0.1', '2027-03-01')
     assert repo.origin('rev-parse', '3.0.1^{commit}') == repo.head()
     assert repo.origin('show', '-s', '--format=%s', 'master') == (
         'chore(release): add 3.0.1 to CHANGELOG.md and net.puddletag.puddletag.metainfo.xml')
@@ -1890,7 +1934,7 @@ def test_an_interrupt_after_the_push_landed_goes_on(ready, capsys, monkeypatch):
 
 def test_an_interrupt_before_the_push_landed_puts_everything_back(ready, capsys, monkeypatch):
     # RELEASING.md, "What it does": "both land or neither does. If the
-    # push is refused, it removes the commit and the tag and puts the three
+    # push is refused, it removes the commit and the tag and puts the four
     # files back." An interrupted push that GitHub never took is the same,
     # said as an interruption. Synthetic.
     interrupt_push(monkeypatch, after_pushing=False)
@@ -1907,13 +1951,14 @@ def objects(repo):
     return repo.git('cat-file', '--batch-all-objects', '--batch-check')
 
 
+@pytest.mark.xfail(strict=True, reason='release.py leaves puddletag.1 out of the release')
 def test_a_dry_run_shows_the_release_and_changes_nothing(ready, answers, capsys, gh):
     # RELEASING.md:"`--dry-run` makes no release: it runs
     # every check and opens your editor as for real, then shows what a
-    # release would change in `puddlestuff/__init__.py`, `CHANGELOG.md` and
-    # `net.puddletag.puddletag.metainfo.xml` ... and the commit, tag and
-    # push it would make, and stops without asking. Nothing is written or
-    # pushed."
+    # release would change in `puddlestuff/__init__.py`, `CHANGELOG.md`,
+    # `net.puddletag.puddletag.metainfo.xml` and `puddletag.1` ... and the
+    # commit, tag and push it would make, and stops without asking.
+    # Nothing is written or pushed."
     before = ready.state()
     before_objects = objects(ready)
     assert release.main(['3.0.0b1', '--dry-run']) == 0
@@ -1929,7 +1974,11 @@ def test_a_dry_run_shows_the_release_and_changes_nothing(ready, answers, capsys,
                  '--- a/net.puddletag.puddletag.metainfo.xml',
                  '+++ b/net.puddletag.puddletag.metainfo.xml',
                  '+    <release version="3.0.0b1" date="2026-12-01" type="development"/>',
-                 'git commit --only -m "chore(release): 3.0.0b1"',
+                 '--- a/puddletag.1', '+++ b/puddletag.1',
+                 '-.TH PUDDLETAG 1 2025-07-27 "puddletag 2.5.0" "User Commands"',
+                 '+.TH PUDDLETAG 1 2026-12-01 "puddletag 3.0.0b1" "User Commands"',
+                 'git commit --only -m "chore(release): 3.0.0b1" -- puddlestuff/__init__.py '
+                 'CHANGELOG.md net.puddletag.puddletag.metainfo.xml puddletag.1',
                  'git tag -a 3.0.0b1 -m "puddletag 3.0.0b1"',
                  'git push --atomic --no-follow-tags origin master refs/tags/3.0.0b1'):
         assert text in out
@@ -1944,6 +1993,7 @@ def test_a_dry_run_refuses_as_the_release_does(ready, capsys):
     refused(ready, capsys, ['3.0.0b1', '--dry-run'], 'Tag 3.0.0b1 already exists on GitHub')
 
 
+@pytest.mark.xfail(strict=True, reason='release.py leaves puddletag.1 out of the release')
 def test_a_dry_run_of_a_fix_release_shows_masters_changelog(maintenance, answers, capsys):
     # RELEASING.md:"`--dry-run` ... shows what a release
     # would change in ... `master`'s `CHANGELOG.md` and metainfo, for a fix
@@ -1960,6 +2010,7 @@ def test_a_dry_run_of_a_fix_release_shows_masters_changelog(maintenance, answers
     assert out.count('+## [3.0.1] - 2027-03-01') == 2
     assert out.count('--- a/net.puddletag.puddletag.metainfo.xml') == 2
     assert out.count('+    <release version="3.0.1" date="2027-03-01"/>') == 2
+    assert out.count('--- a/puddletag.1') == 1  # the branch's only
     assert ("<a commit adding 3.0.1 to master's CHANGELOG.md and "
             "net.puddletag.puddletag.metainfo.xml>:refs/heads/master" in out)
     assert repo.origin('for-each-ref', '--format=%(refname) %(objectname)') == before['origin']
