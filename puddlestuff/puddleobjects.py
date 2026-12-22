@@ -30,10 +30,10 @@ from PyQt6.QtGui import QAction, QIcon, QPalette, QPixmap, QImage, \
     QKeySequence
 from PyQt6.QtSvg import QSvgRenderer
 from PyQt6.QtSvgWidgets import QGraphicsSvgItem
-from PyQt6.QtWidgets import QAbstractItemDelegate, QAbstractItemView, QApplication, QComboBox, QDialog, QDialogButtonBox, \
-    QDockWidget, QFileDialog, QFrame, QGraphicsPixmapItem, QGraphicsScene, QGraphicsView, QGridLayout, QHBoxLayout, \
-    QHeaderView, QKeySequenceEdit, QLabel, QLayout, QLineEdit, QListWidget, QMenu, QMessageBox, QProgressBar, \
-    QPushButton, QScrollArea, QSizePolicy, QToolButton, QVBoxLayout, QWidget
+from PyQt6.QtWidgets import QAbstractItemDelegate, QAbstractItemView, QApplication, QComboBox, QCompleter, QDialog, \
+    QDialogButtonBox, QDockWidget, QFileDialog, QFrame, QGraphicsPixmapItem, QGraphicsScene, QGraphicsView, \
+    QGridLayout, QHBoxLayout, QHeaderView, QKeySequenceEdit, QLabel, QLayout, QLineEdit, QListWidget, QMenu, \
+    QMessageBox, QProgressBar, QPushButton, QScrollArea, QSizePolicy, QToolButton, QVBoxLayout, QWidget
 
 from . import audioinfo, messages, steps
 from .audioinfo import (DESCRIPTION, DATA, IMAGETYPE, DEFAULT_COVER,
@@ -1247,6 +1247,8 @@ class HeaderSetting(QDialog):
         self.tag = QComboBox()
         self.tag.addItems(sorted(INFOTAGS) + gettaglist())
         self.tag.setEditable(True)
+        # Inline completion turned albumartist into albumartistsortorder.
+        self.tag.completer().setCompletionMode(QCompleter.CompletionMode.PopupCompletion)
         self.buttonlist = ListButtons()
         self.buttonlist.editButton.setVisible(False)
 

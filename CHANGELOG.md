@@ -35,6 +35,9 @@ announces each new release.
   `$if(%discnumber%,Disc %discnumber%,.)`, is now left out as an empty
   one is: it stayed in the file's path, and in a pattern not starting
   with `/` it moved the file one folder up.
+- Typing a field such as `albumartist` when adding a column no longer
+  turns it into a longer name such as `albumartistsortorder`: the
+  names that match are offered in a list instead.
 
 ## [3.0.0rc1] - 2026-12-21
 

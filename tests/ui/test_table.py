@@ -399,7 +399,6 @@ def test_select_columns_add(mainwin, qtbot, user, music):
 # specify." A name another field starts with (albumartist, albumartistsortorder)
 # stays as typed, the matches offered in a popup, as in the Extended Tags
 # window's field box.
-@pytest.mark.xfail(strict=True, reason='the Field box completes albumartist to albumartistsortorder')
 def test_select_columns_field_keeps_what_is_typed(mainwin, qtbot, user, music):
     table, paths = music
     before = stamps(paths)
@@ -413,7 +412,6 @@ def test_select_columns_field_keeps_what_is_typed(mainwin, qtbot, user, music):
     untouched(before)
 
 
-@pytest.mark.xfail(strict=True, reason='the Field box completes albumartist to albumartistsortorder')
 def test_preferences_columns_field_keeps_what_is_typed(mainwin, qtbot, user, music):
     table, paths = music
     before = stamps(paths)
