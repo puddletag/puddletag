@@ -26,6 +26,11 @@ announces each new release.
   `~/.local/share/puddletag` and `~/.local/state/puddletag`, as when
   they aren't set: move your files there from the old folder if you
   had some.
+- File->Tag wrote part of a file whose folders the pattern doesn't
+  match: with `/_%genre%/%title%`, a file in a folder not starting
+  with `_` kept its genre but got a new title. Such a file is now left
+  as it is, and so is one in a folder other than the one a pattern's
+  plain-text folder names.
 
 ## [3.0.0rc1] - 2026-12-21
 

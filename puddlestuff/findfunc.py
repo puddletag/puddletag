@@ -149,8 +149,14 @@ def filenametotag(pattern, filename, checkext=False, split_dirs=True):
     else:
         filenames = [filename]
     mydict = {}
-    for pattern, filename in zip(patterns, filenames):
+    for number, (pattern, filename) in enumerate(zip(patterns, filenames), 1):
         new_fields = tagtotag(pattern, filename, e)
+        # '' is a part with fields that doesn't match; None a part without
+        # fields, which must then be the folder's name.
+        if new_fields == '':
+            return {}
+        if new_fields is None and number < len(patterns) and pattern != filename:
+            return {}
         if not new_fields:
             continue
         for key in new_fields:

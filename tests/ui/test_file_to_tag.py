@@ -107,8 +107,6 @@ def test_name_the_pattern_does_not_match(user, mainwin, make_audio, tmp_path, qt
     assert table.model().taginfo[1].get('title') == ['Kept']
 
 
-@pytest.mark.xfail(strict=True, reason="discussion 985: the folder part that doesn't match "
-                   "(misc for _%genre%) leaves the genre alone but the title is still written")
 def test_unmatched_folder_leaves_the_file_as_it_is(user, mainwin, make_audio, tmp_path, qtbot):
     # menus.txt: "A file whose name the pattern doesn't match is left as it
     # is." The folders are discussion 985's; synthetic files.
