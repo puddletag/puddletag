@@ -2406,6 +2406,7 @@ def test_mp3tag_script_that_raises_is_left_out(mp3tag_script_and_a_folder, mainw
                               '[Errno 21] Is a directory')
 
 
+@pytest.mark.xfail(strict=True, reason="the warning names the tag source's module, not its name in the Tag Sources list")
 def test_built_in_source_that_cant_load_is_a_warning(monkeypatch, listed):
     # The docs are silent: a built-in tag source whose module can't be
     # imported (a missing library) is left out, and puddletag says so. The
@@ -2424,14 +2425,15 @@ def test_built_in_source_that_cant_load_is_a_warning(monkeypatch, listed):
 
     assert 'Discogs.com' not in [source.name for source in sources]
     assert 'MusicBrainz' in [source.name for source in sources]
-    assert ('WARNING', 'Tag source discogs could not be loaded: synthetic') in listed()
-    [message] = [m for m in listed.messages() if m.levelname == 'WARNING' and 'discogs' in m.english]
+    assert ('WARNING', 'Tag source Discogs.com could not be loaded: synthetic') in listed()
+    [message] = [m for m in listed.messages() if m.levelname == 'WARNING' and 'Discogs.com' in m.english]
     assert 'ImportError: synthetic' in message.details()
 
 
+@pytest.mark.xfail(strict=True, reason="the warning names the tag source's module, not its name in the Tag Sources list")
 def test_built_in_source_missing_a_module_names_it_without_a_traceback(monkeypatch, listed, caplog):
     # The docs are silent: a built-in source whose library isn't installed is
-    # left out and the warning names the module, without the import's
+    # left out and the warning names the source, without the import's
     # traceback; the traceback goes to the log file at DEBUG, for anyone who
     # needs it, as the maintainer decided. The error is synthetic, as
     # pyacoustid's absence gives it.
@@ -2450,10 +2452,23 @@ def test_built_in_source_missing_a_module_names_it_without_a_traceback(monkeypat
 
     assert [source.name for source in sources] == ['Discogs.com', 'FreeDB', 'MusicBrainz']
     [message] = [m for m in listed.messages() if m.levelname == 'WARNING']
-    assert message.text() == "Tag source acoust_id could not be loaded: No module named 'acoustid'"
+    assert message.text() == "Tag source AcoustID could not be loaded: No module named 'acoustid'"
     assert message.details() == ''
     [debug] = [r for r in caplog.records if r.levelno == logging.DEBUG and r.exc_info]
     assert isinstance(debug.exc_info[1], ModuleNotFoundError)
+
+
+@pytest.mark.xfail(strict=True, reason="the warning names the tag source's module, not its name in the Tag Sources list")
+def test_built_in_sources_are_named_as_the_list_shows():
+    # The docs are silent on the warning's wording; the maintainer chose the
+    # name the Tag Sources window lists, and this keeps the two from drifting.
+    import puddlestuff.tagsources
+    from importlib import import_module
+
+    names = {module: import_module(f'puddlestuff.tagsources.{module}').info.name
+             for module in puddlestuff.tagsources.BUILTIN_SOURCES}
+
+    assert names == puddlestuff.tagsources.BUILTIN_SOURCES
 
 
 # Corner cases.
