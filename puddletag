@@ -193,14 +193,14 @@ def load_language(qapp, langfile=None):
 
 
 def parse_cmd_options():
-    usage = "Usage: %prog [options] [directory path]"
+    usage = "Usage: %prog [options] [path ...]"
     parser = OptionParser(usage=usage)
 
     parser.add_option("--langfile", dest="langfile",
                       default='',
                       help="Path to a translation (.qm) file.", metavar="LANGFILE")
     parser.add_option("--fontsize", type='float',
-                      dest="fontsize", help="Default fontsize to use (in points).")
+                      dest="fontsize", help="Default font size to use (in points).")
     parser.add_option("-d", "--debug", action="store_true",
                       dest="debug", default=False, help=SUPPRESS_HELP)
     parser.add_option("-v", "--version", action="store_true",

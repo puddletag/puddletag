@@ -106,8 +106,6 @@ def test_options_are_the_ones_help_lists():
     assert sorted(listed) == sorted(options)
 
 
-@pytest.mark.xfail(strict=True, reason="--help says 'Default fontsize' where the man page says "
-                                       "'Default font size'")
 def test_each_options_help_is_the_start_of_its_man_page_text():
     # The page and --help describe each option alike: --help's text is the
     # page's first sentence for it. optparse writes -h's own text.
@@ -117,8 +115,6 @@ def test_each_options_help_is_the_start_of_its_man_page_text():
                   if listed != '-h, --help' and not described.get(listed, '').startswith(text)) == []
 
 
-@pytest.mark.xfail(strict=True, reason="--help's usage line says one '[directory path]'; puddletag "
-                                       "takes any number of files and folders")
 def test_help_usage_is_the_synopsis():
     # man-pages(7), SYNOPSIS: "Brackets ([]) surround optional arguments,
     # ... and ellipses (...) can be repeated"; CHANGELOG 2.1.0: "Accept
