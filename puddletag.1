@@ -1,21 +1,23 @@
-.TH PUDDLETAG "1" "April 2011" "puddletag Version: 0.10.4, Revision: 422" "User Commands"
+.TH PUDDLETAG 1 2026-12-21 "puddletag 3.0.0rc1" "User Commands"
 .SH NAME
-puddletag \- puddletag
+puddletag \- spreadsheet-style audio tag editor
 .SH SYNOPSIS
 .B puddletag
-[\fIoptions\fR] [\fIfile/directory paths...\fR]
+[\fIoptions\fR] [\fIpath\fR ...]
 .SH DESCRIPTION
 puddletag is an audio tag editor (primarily created) for GNU/Linux similar to the Windows program, Mp3tag. Unlike most taggers for GNU/Linux, it uses a spreadsheet-like layout so that all the tags you want to edit by hand are visible and easily editable.
-
+.PP
 The usual tag editor features are supported like extracting tag information from filenames, renaming files based on their tags by using patterns and basic tag editing.
-
-Then there're Functions, which can do things like replace text, trim it, do case conversions, etc. Actions can automate repetitive tasks. You can import your QuodLibet library, lookup tags using Discogs (does cover art too!), FreeDB and MusicBrainz. There's quite a bit more, but I've reached my comma quota.
-
-Supported formats: ID3v1, ID3v2 (mp3), MP4 (mp4, m4a, etc.), VorbisComments (ogg, flac), Musepack (mpc), Monkey's Audio (.ape) and WavPack (wv).
+.PP
+Then there're Functions, which can do things like replace text, trim it, do case conversions, etc. Actions can automate repetitive tasks. Doing web lookups using Discogs (does cover art too!), FreeDB, MusicBrainz and AcoustID is also supported. There's quite a bit more, but I've reached my comma quota.
+.PP
+Supported formats: ID3v1, ID3v2 (mp3, and in AIFF, DSF and DSDIFF files), MP4 (mp4, m4a, etc.), VorbisComments (ogg, opus, flac), APEv2 (Musepack mpc, Monkey's Audio ape, WavPack wv) and Windows Media (wma).
+.PP
+Started from a terminal, puddletag writes there what Help \(-> Messages lists.
 .SH OPTIONS
 .TP
-\fBfile/directory paths...\fR
-Paths to any files or directories which'll be loaded on startup.
+\fIpath\fR ...
+Paths to any files or directories which'll be loaded on startup. Without one, puddletag opens the last folder it loaded if \fBLoad last folder at startup\fR is checked in Edit \(-> Preferences \(-> General.
 .TP
 \fB\-h\fR, \fB\-\-help\fR
 Show help message and exit.
@@ -25,18 +27,72 @@ Path to a translation (.qm) file. If valid, this file'll be used to translate pu
 .TP
 \fB\-\-fontsize\fR=\fIFONTSIZE\fR
 Default font size to use (in points). All UI elements except the file-view will use this font size, once puddletag has saved the file-view's size (after its first start).
+.TP
+\fB\-v\fR, \fB\-\-version\fR
+Show version info and exit.
+.SH "EXIT STATUS"
+.TP
+.B 0
+puddletag was closed, or printed what \fB\-\-help\fR or \fB\-\-version\fR asked for.
+.TP
+.B 1
+A path given doesn't exist, or puddletag couldn't start: a library it needs is missing, or an error stopped it.
+.TP
+.B 2
+An option is unknown, or its value isn't one it takes, such as a \fB\-\-fontsize\fR that isn't a number.
+.SH ENVIRONMENT
+.TP
+.B XDG_CONFIG_HOME
+\fI\%$XDG_CONFIG_HOME/puddletag\fR holds puddletag's settings; when the variable isn't set, \fI\%~/.config/puddletag\fR does.
+.TP
+.B XDG_DATA_HOME
+\fI\%$XDG_DATA_HOME/puddletag\fR holds puddletag's actions, plugins and translations; when the variable isn't set, \fI\%~/.local/share/puddletag\fR does.
+.TP
+.B XDG_STATE_HOME
+\fI\%$XDG_STATE_HOME/puddletag\fR holds puddletag's log files and backups; when the variable isn't set, \fI\%~/.local/state/puddletag\fR does.
+.TP
+.B FPCALC
+The fpcalc program, Chromaprint's, that the AcoustID tag source runs; when it isn't set, puddletag runs the fpcalc it finds on your \fBPATH\fR.
 .SH FILES
 .TP
+\fI~/.config/puddletag/\fR
+The settings: \fIpuddletag.conf\fR and the other files, among them \fImenus\fR (the menus and the toolbar), \fIshortcuts\fR (the commands and their keys) and \fIgenres\fR (the Tag Panel's genres); the Mass Tagging profiles; and, in \fImp3tag_sources\fR, the Mp3tag tag sources (\fI.src\fR files) you add.
+.TP
+\fI~/.local/share/puddletag/\fR
+The actions; in \fIplugins\fR, the plugins you add; in \fItranslations\fR, the translations (\fI.qm\fR files) you add.
+.TP
 \fI~/.local/state/puddletag/\fR
-puddletag's log files, one for each start; Help \(-> Messages lists this session's messages.
-.SH "INTEGRATION WITH CMUS"
-.TP
-To launch puddletag from cmus, loading all the marked files, set up a keybinding like this:
-
-.B bind common ^T run puddletag {}
-.TP
-in a configuration file such as \fI~/.config/cmus/rc\fR
+puddletag's log files, one for each start; Help \(-> Messages lists this session's messages. A start removes the ones older than 30 days, then the oldest while they total more than 50 MB. In \fIbackups\fR, the copy of each file being written, while \fBKeep a copy of each file while its tags are written\fR is checked in Edit \(-> Preferences \(-> General.
+.SH EXAMPLES
+Try a translation, the \fI.qm\fR file Qt Linguist makes, without copying it to the translations folder:
+.PP
+.RS
+.EX
+puddletag \-\-langfile /path/to/your_locale.qm
+.EE
+.RE
+.PP
+Start puddletag from cmus on the marked files, with a key bound in cmus's configuration, such as \fI\%~/.config/cmus/rc\fR:
+.PP
+.RS
+.EX
+bind common ^T run puddletag {}
+.EE
+.RE
+.SH "REPORTING BUGS"
+Help \(-> Report a problem fills in a bug report for the issue tracker with your system and the last steps you took; you can attach this session's log to it:
+.RS
+\%https://github.com/puddletag/puddletag/issues
+.RE
+.PP
+Questions and ideas go to the discussions:
+.RS
+\%https://github.com/puddletag/puddletag/discussions
+.RE
 .SH "SEE ALSO"
-The puddletag website (
-.B http://puddletag.sourceforge.net
-) contains more info. It is also the best place to get help.
+.BR cmus (1)
+.PP
+puddletag's documentation, with its tutorials and reference:
+.RS
+\%https://docs.puddletag.net/docs.html
+.RE

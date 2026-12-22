@@ -373,7 +373,8 @@ def window_built():
 
 @pytest.mark.parametrize('option', ['--version', '-v'])
 def test_version_is_printed_without_a_window(option):
-    # The man page doesn't list it; this is what puddletag does.
+    # puddletag.1: "-v, --version  Show version info and exit." The docs
+    # are silent on its form; this is what puddletag prints.
     result = run(option)
     assert result.returncode == 0
     assert result.stdout.startswith(f'puddletag Version: {version_string}')
@@ -401,8 +402,8 @@ def test_debug_option_is_accepted_and_does_nothing(tmp_path):
 
 
 def test_paths_given_are_loaded(make_audio, tmp_path):
-    # puddletag.1: "file/directory paths... Paths to any files or directories
-    # which'll be loaded on startup."
+    # puddletag.1: "path ...  Paths to any files or directories which'll
+    # be loaded on startup."
     music = tmp_path / 'music'
     other = tmp_path / 'other'
     paths = [make_audio('01.mp3', music, title='One'), make_audio('02.mp3', music, title='Two'),
@@ -486,9 +487,9 @@ def test_quitting_while_a_tag_source_doesnt_answer_closes_after_a_wait(make_audi
 
 
 def test_missing_path_stops_before_the_window(tmp_path):
-    # The docs are silent on a missing path; this is what puddletag does,
-    # as the maintainer decided: the message and exit code 1, without
-    # building the window first.
+    # puddletag.1, EXIT STATUS: "1  A path given doesn't exist". The docs
+    # are silent on the message; this is what puddletag does, as the
+    # maintainer decided, without building the window first.
     missing = tmp_path / 'missing'
     result = run(str(missing))
     assert result.returncode == 1
@@ -497,7 +498,8 @@ def test_missing_path_stops_before_the_window(tmp_path):
 
 
 def test_fontsize_that_isnt_a_number_is_refused():
-    # The docs are silent; this is what puddletag does.
+    # puddletag.1, EXIT STATUS: "2  An option is unknown, or its value
+    # isn't one it takes, such as a --fontsize that isn't a number."
     result = run('--fontsize', 'abc')
     assert result.returncode == 2
     assert '--fontsize' in result.stderr

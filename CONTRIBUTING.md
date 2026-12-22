@@ -28,9 +28,9 @@ You need git and Python 3.14 or later (releases are built and tested on
 
 Each start writes a log of every level to `~/.local/state/puddletag/`
 (Help → Messages shows it). A few tests also need ffmpeg, mpcenc,
-fpcalc, appstreamcli and desktop-file-validate (on Debian and Ubuntu:
-`ffmpeg musepack-tools libchromaprint-tools appstream
-desktop-file-utils`); without them, those tests are skipped.
+fpcalc, appstreamcli, desktop-file-validate and groff (on Debian and
+Ubuntu: `ffmpeg musepack-tools libchromaprint-tools appstream
+desktop-file-utils groff-base`); without them, those tests are skipped.
 
 ## Running the tests
 
