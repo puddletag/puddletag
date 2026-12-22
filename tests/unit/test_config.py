@@ -1,7 +1,7 @@
 """Reading and saving the configuration files (puddlestuff/puddleobjects.py
-PuddleConfig): a file puddletag can't read is kept under a new name
-instead of being saved over, and a save keeps what other writers saved
-meanwhile. Synthetic files."""
+PuddleConfig), and the folders they go in: a file puddletag can't read is
+kept under a new name instead of being saved over, and a save keeps what
+other writers saved meanwhile. Synthetic files."""
 import json
 import logging
 import os
@@ -702,3 +702,23 @@ def test_a_read_only_file_system_is_named(tmp_path, listed, monkeypatch):
         os.chmod(folder, 0o700)
 
     assert warned(listed) == [CANT_SAVE.format(folder, 'Read-only file system')]
+
+
+@pytest.mark.xfail(strict=True, reason='An empty or relative XDG variable puts the folders under the current folder')
+@pytest.mark.parametrize('value', ['', 'relative'], ids=['empty', 'relative'])
+def test_xdg_variable_that_is_empty_or_relative_counts_as_unset(tmp_path, value):
+    # XDG Base Directory Specification 0.8: "If $XDG_CONFIG_HOME is either
+    # not set or empty, a default equal to $HOME/.config should be used."
+    # (likewise $HOME/.local/share and $HOME/.local/state) and "If an
+    # implementation encounters a relative path in any of these variables
+    # it should consider the path invalid and ignore it." Synthetic values.
+    code = ('import puddlestuff.resource\nfrom puddlestuff import constants\n'
+            'print(constants.CONFIGDIR, constants.SAVEDIR, constants.LOGDIR, sep="\\n")')
+    env = dict(os.environ, HOME=str(tmp_path), PYTHONPATH=str(ROOT), QT_QPA_PLATFORM='offscreen',
+               XDG_CONFIG_HOME=value, XDG_DATA_HOME=value, XDG_STATE_HOME=value)
+    result = subprocess.run([sys.executable, '-c', code], capture_output=True, text=True, env=env,
+                            cwd=tmp_path, timeout=60)
+    assert result.returncode == 0, result.stderr
+    assert result.stdout.splitlines() == [str(tmp_path / '.config' / 'puddletag'),
+                                          str(tmp_path / '.local' / 'share' / 'puddletag'),
+                                          str(tmp_path / '.local' / 'state' / 'puddletag')]
