@@ -395,6 +395,39 @@ def test_select_columns_add(mainwin, qtbot, user, music):
     untouched(before)
 
 
+# preferences.txt, Columns: "Data will be retrieved from the Field you
+# specify." A name another field starts with (albumartist, albumartistsortorder)
+# stays as typed, the matches offered in a popup, as in the Extended Tags
+# window's field box.
+@pytest.mark.xfail(strict=True, reason='the Field box completes albumartist to albumartistsortorder')
+def test_select_columns_field_keeps_what_is_typed(mainwin, qtbot, user, music):
+    table, paths = music
+    before = stamps(paths)
+    window = select_columns(mainwin, qtbot, user)
+    user.click(tool_button(window, 'Add'))
+    user.type('Album artist')
+    replace_text(user, window.tag.lineEdit(), 'albumartist')
+    assert window.tag.currentText() == 'albumartist'
+    click_ok(qtbot, user, window)
+    assert shown(table) == COLUMNS + ['albumartist']
+    untouched(before)
+
+
+@pytest.mark.xfail(strict=True, reason='the Field box completes albumartist to albumartistsortorder')
+def test_preferences_columns_field_keeps_what_is_typed(mainwin, qtbot, user, music):
+    table, paths = music
+    before = stamps(paths)
+    window = user.open_preferences('Columns')
+    page = window.stack.currentWidget()
+    user.click(tool_button(page, 'Add'))
+    user.type('Album artist')
+    replace_text(user, page.tag.lineEdit(), 'albumartist')
+    assert page.tag.currentText() == 'albumartist'
+    user.close_preferences(window)
+    assert shown(table) == COLUMNS + ['albumartist']
+    untouched(before)
+
+
 def test_select_columns_add_a_total_column(mainwin, qtbot, user, make_audio, tmp_path):
     # tags.txt: "__total reads and writes the number of tracks on its own: to
     # see it in a column of its own, add a column whose Field is __total
