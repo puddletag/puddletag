@@ -38,7 +38,7 @@ Arguments
 Description
 ^^^^^^^^^^^
 
-Case conversion offers **UPPER CASE**, **lower case**, **Mixed Case** and **Sentence case**. Upper and lower are self-explanatory. Mixed case capitalises each word starting after the characters you specify and converts the rest to lower case. Sentence case capitalises the first letter and converts the rest to lower case, as $caps3 does.
+Case conversion offers **UPPER CASE**, **lower case**, **Mixed Case** and **Sentence case**. Upper and lower are self-explanatory. Mixed case capitalises each word starting after the characters you specify and converts the rest to lower case. Sentence case capitalises the first letter and converts the rest to lower case, as $caps3 does. When a number comes before the first letter, nothing is capitalised: *"99 RED BALLOONS"* becomes *'99 red balloons'*.
 
 For instance, using Mixed Case with "**.**" and a space as delineators on *"this is my name. and my surname. with a dot.here and there."* will return *'This Is My Name. And My Surname. With A Dot.Here And There.'* With "**.**" alone it returns *'This is my name. and my surname. with a dot.Here and there.'*: besides the first letter, only a letter right after one of the characters is capitalised. So with the default characters, *"live (acoustic version)"* becomes *'Live (acoustic Version)'*; add "**(**" to the list to get *'Live (Acoustic Version)'*.
 

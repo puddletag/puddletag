@@ -29,8 +29,8 @@ The scripting functions that puddletag supports are listed here. Use them where 
 
 .. describe:: $caps3(string)
 
-   Capitalizes the first letter of the string and converts the rest to lower case.
-   
+   Capitalizes the first letter of the string and converts the rest to lower case. When a number comes before the first letter, nothing is capitalized: ``$caps3(99 RED BALLOONS)`` gives ``99 red balloons``.
+
 .. describe:: $ceiling(number)
 
    Returns the smallest integer that is greater than or equal to number.
