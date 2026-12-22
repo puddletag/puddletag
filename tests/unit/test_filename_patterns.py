@@ -254,6 +254,20 @@ def test_dot_folder_is_no_folder(tag_to_file):
     assert os.path.normpath(new_path) == '/mnt/data/music/Band/Album/03 - Song.flac'
 
 
+@pytest.mark.xfail(strict=True, reason="the '.' folder stays in the path")
+def test_dot_folder_leaves_no_dot_in_the_path(tag_to_file):
+    # discussion 1028's answer: "Using a dot as "no-op" between them seems to work."
+    new_path = tag_to_file(DISC_FOLDERS, 'music/x.flac', **dict(ALBUM, disctotal='1'))
+    assert new_path == '/mnt/data/music/Band/Album/03 - Song.flac'
+
+
+@pytest.mark.xfail(strict=True, reason="a '.' folder counts as a folder, so the file lands one level too high")
+def test_dot_folder_is_not_counted_in_a_relative_pattern(tag_to_file):
+    # discussion 1028's answer: "Using a dot as "no-op" between them seems to work."
+    pattern = '%album%/$if(%discnumber%,Disc %discnumber%,.)/%title%'
+    assert tag_to_file(pattern, 'library/Album/x.flac', album='Album', title='Song') == 'library/Album/Song.flac'
+
+
 def test_empty_folder_is_no_folder(tag_to_file):
     # D1028 asks for no disc folder on single-disc albums; its answer:
     # "Multiple path-separators next to each other causes some funny behavior",
