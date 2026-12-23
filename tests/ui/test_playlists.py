@@ -1,7 +1,8 @@
 """Load playlist and Save playlist (menus.txt, preferences.txt's Playlist
 page), run from the File menu with each file dialog answered: the files
-loaded, the playlist written, and what a load leaves behind (the working
-folder, open files, the last folder). Synthetic files.
+loaded, the playlist written (a name that isn't UTF-8 too), and what a
+load or a failed save leaves behind (the working folder, open files, the
+last folder, the old playlist). Synthetic files.
 """
 import gc
 import os
@@ -16,6 +17,7 @@ from PyQt6.QtWidgets import QCheckBox, QStyle, QStyleOptionButton
 
 from puddlestuff.mainwin.filterwin import FilterView
 from puddlestuff.puddleobjects import PuddleConfig
+from test_full_disk import disk_full
 
 pytestmark = pytest.mark.ui
 
@@ -405,3 +407,165 @@ def test_save_playlist_unwritable(user, dialogs, listed, music, tmp_path, reques
     user.click_menu('Sa&ve playlist')
     assert listed() == [('ERROR', f"Couldn't write the playlist {out}: Permission denied")]
     assert not out.exists()
+
+
+# A name that isn't UTF-8, and saves that fail ---------------------------------
+
+OLD_PLAYLIST = b'#EXTM3U\nan older playlist\n'
+
+
+@pytest.fixture
+def latin1_music(mainwin, make_audio, tmp_path, qtbot, user):
+    """music/01.mp3 and music/café.mp3 with its name in Latin-1 bytes, not
+    UTF-8, opened, and an empty lists/. Synthetic names."""
+    folder = tmp_path / 'music'
+    paths = [make_audio('01.mp3', folder, artist='Artist 1', title='Title 1'),
+             make_audio(os.fsdecode(b'caf\xe9.mp3'), folder, artist='Artist 2', title='Title 2')]
+    (tmp_path / 'lists').mkdir()
+    mainwin.openDir(str(folder), False)
+    table = mainwin._table
+    wait_for_rows(qtbot, table, paths)
+    user.activate()
+    table.setFocus()
+    return table, paths
+
+
+def save_playlist_as(user, dialogs, out):
+    """Sa&ve playlist, answered with this file, for a playlist that may not
+    be UTF-8 or may not be written: the test reads it."""
+    user.activate()
+    dialogs.answer('QFileDialog.getSaveFileName', (str(out), ''))
+    user.click_menu('Sa&ve playlist')
+
+
+@pytest.mark.xfail(strict=True, reason="A name that isn't UTF-8 stops Save playlist with "
+                                       "UnicodeEncodeError and leaves the playlist empty")
+@pytest.mark.parametrize('relative', [False, True], ids=['absolute', 'relative'])
+def test_save_playlist_writes_a_name_that_isnt_utf8_as_on_disk(latin1_music, user, dialogs, listed,
+                                                              tmp_path, relative):
+    # menus.txt, Save playlist: "Save's the selected files of the File_view
+    # to a playlist, or every file when none is selected." preferences.txt:
+    # "Write extended info: When enabled, the pattern below it is used to
+    # write extended info for M3U playlists." and "Entries relative to the
+    # playlist's folder: When enabled, the entries are written relative to
+    # the playlist's folder, not as absolute paths." A name that isn't UTF-8
+    # is written as its own bytes, over the playlist that was there
+    # (docs-silent; the maintainer's decision). Synthetic names.
+    table, (p1, p2) = latin1_music
+    if relative:
+        set_preference(user, 'Playlist', "Entries &relative to the playlist's folder", True)
+    select_rows(user, 0, 1)
+    out = tmp_path / 'lists' / 'out.m3u'
+    out.write_bytes(OLD_PLAYLIST)
+    save_playlist_as(user, dialogs, out)
+    if relative:
+        entries = [os.fsencode(os.path.join('..', 'music', p.name)) for p in (p1, p2)]
+    else:
+        entries = [bytes(p) for p in (p1, p2)]
+    assert out.read_bytes() == b'\n'.join([b'#EXTM3U', b'#EXTINF: 1, Artist 1 - Title 1', entries[0],
+                                           b'#EXTINF: 1, Artist 2 - Title 2', entries[1]])
+    assert listed() == []
+    assert loaded_paths(table) == [str(p1), str(p2)]
+
+
+@pytest.mark.xfail(strict=True, reason="A name that isn't UTF-8 stops Save playlist with "
+                                       "UnicodeEncodeError and leaves the playlist empty")
+def test_load_playlist_refuses_a_saved_name_that_isnt_utf8(latin1_music, mainwin, user, dialogs, listed,
+                                                           qtbot, tmp_path):
+    # menus.txt, Load playlist: "Opens a dialog to import an m3u playlist
+    # into puddletag." The playlist Save playlist wrote with a name that
+    # isn't UTF-8 is refused, as any playlist that isn't UTF-8 is
+    # (docs-silent; the maintainer's decision). Synthetic names.
+    table, paths = latin1_music
+    select_rows(user, 0, 1)
+    out = tmp_path / 'lists' / 'out.m3u'
+    save_playlist_as(user, dialogs, out)
+    empty = tmp_path / 'empty'
+    empty.mkdir()
+    mainwin.openDir(str(empty), False)
+    qtbot.waitUntil(lambda: table.model().rowCount() == 0)
+    load_playlist(user, dialogs, out)
+    assert listed() == [('ERROR', f'The playlist {out} is not encoded in UTF-8')]
+    assert table.model().rowCount() == 0
+
+
+@pytest.mark.xfail(strict=True, reason='Save playlist empties the old playlist before it writes the new one')
+def test_save_playlist_on_a_full_disk_leaves_the_old_playlist(mainwin, make_audio, user, dialogs, listed,
+                                                              qtbot, tmp_path):
+    # menus.txt, Save playlist: "Save's the selected files of the File_view
+    # to a playlist". A save that fails leaves the playlist that was there as
+    # it was and says it couldn't write it (docs-silent; the maintainer's
+    # decision, as for a mistake in the extended info's pattern). A limit on
+    # how big a file may grow stands in for the disk filling up: the new
+    # playlist is over 5,000 bytes, the limit 4,000. Synthetic files.
+    music = tmp_path / 'music'
+    p1 = make_audio('01.mp3', music, artist='Artist 1', title='x' * 5000)
+    mainwin.openDir(str(music), False)
+    table = mainwin._table
+    wait_for_rows(qtbot, table, [p1])
+    lists = tmp_path / 'lists'
+    lists.mkdir()
+    out = lists / 'out.m3u'
+    out.write_bytes(OLD_PLAYLIST)
+    with disk_full(4000):
+        save_playlist_as(user, dialogs, out)
+    assert out.read_bytes() == OLD_PLAYLIST
+    assert sorted(p.name for p in lists.iterdir()) == ['out.m3u']
+    assert listed() == [('ERROR', f"Couldn't write the playlist {out}: File too large")]
+    assert loaded_paths(table) == [str(p1)]
+
+
+def test_save_playlist_through_a_symlink_keeps_the_link(music, user, dialogs, tmp_path):
+    # A playlist that is a symbolic link stays a link, and the file it points
+    # to gets the new list (docs-silent; the maintainer's decision).
+    # Synthetic files.
+    table, (p1, p2) = music
+    lists = tmp_path / 'lists'
+    real = lists / 'real.m3u'
+    real.write_bytes(OLD_PLAYLIST)
+    link = lists / 'out.m3u'
+    link.symlink_to(real)
+    select_rows(user, 0, 1)
+    lines = save_playlist(user, dialogs, link)
+    assert lines == ['#EXTM3U', '#EXTINF: 1, Artist 1 - Title 1', str(p1),
+                     '#EXTINF: 1, Artist 2 - Title 2', str(p2)]
+    assert link.is_symlink()
+    assert link.readlink() == real
+    assert real.read_text(encoding='utf-8').split('\n') == lines
+
+
+def test_save_playlist_keeps_the_permissions(music, user, dialogs, tmp_path):
+    # A playlist saved over keeps its permissions (docs-silent; the
+    # maintainer's decision). Synthetic files.
+    table, (p1, p2) = music
+    out = tmp_path / 'lists' / 'out.m3u'
+    out.write_bytes(OLD_PLAYLIST)
+    out.chmod(0o640)
+    select_rows(user, 0, 1)
+    lines = save_playlist(user, dialogs, out)
+    assert lines == ['#EXTM3U', '#EXTINF: 1, Artist 1 - Title 1', str(p1),
+                     '#EXTINF: 1, Artist 2 - Title 2', str(p2)]
+    assert out.stat().st_mode & 0o777 == 0o640
+
+
+@pytest.mark.xfail(strict=True, reason='Save playlist writes over the old playlist in place')
+def test_save_playlist_in_a_read_only_folder_leaves_the_playlist(music, user, dialogs, listed, tmp_path,
+                                                                 request):
+    # menus.txt, Save playlist: "Save's the selected files of the File_view
+    # to a playlist". A playlist that may be changed, in a folder that may
+    # not, is left as it was with an error message: the new list is written
+    # beside it first (docs-silent; the maintainer's decision). Synthetic
+    # files.
+    assert os.getuid() != 0, 'root writes anywhere'
+    table, paths = music
+    shared = tmp_path / 'shared'
+    shared.mkdir()
+    out = shared / 'out.m3u'
+    out.write_bytes(OLD_PLAYLIST)
+    out.chmod(0o666)
+    shared.chmod(0o555)
+    request.addfinalizer(lambda: shared.chmod(0o755))
+    save_playlist_as(user, dialogs, out)
+    assert listed() == [('ERROR', f"Couldn't write the playlist {out}: Permission denied")]
+    assert out.read_bytes() == OLD_PLAYLIST
+    assert loaded_paths(table) == [str(p) for p in paths]
