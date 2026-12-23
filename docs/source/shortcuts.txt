@@ -1,0 +1,16 @@
+Keyboard shortcuts
+==================
+
+These are the keys each command comes with, menu by menu. A command that isn't listed has no key until you give it one. The File-View's right-click menu holds commands of these menus, with the same keys. Meta is the Windows key; on macOS, Ctrl is the Command key and Meta the Control key.
+
+To give a command another key, or one it hasn't got, use :ref:`Edit->Preferences->Shortcuts <shortcuts_prefs>`: a key you set there wins over the one listed here, and stays when a new version of puddletag changes these. **Assign Shortcut** in the Actions window puts the actions you tick on the Actions menu, with a key (:doc:`tut3`), and the ``shortcuts`` and ``menus`` files can change any key (:ref:`menus_files`).
+
+.. default-keys::
+
+Other keys
+----------
+
++ F8 moves the keyboard focus to the Pattern Combo, and back to the File-View (:doc:`tut3`).
++ In the File-View, F2 opens the selected cell for editing; after an edit, Enter, Shift+Enter, Tab and Shift+Tab open the cell below, above, to the right and to the left (:doc:`tut3`).
++ In **Messages**, Ctrl+C copies the selected message (:ref:`messages_window`).
++ A plugin can bring commands with keys of their own: see :doc:`plugins`.

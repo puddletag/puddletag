@@ -20,6 +20,9 @@ import sphinx_bootstrap_theme
 # documentation root, use os.path.abspath to make it absolute, like shown here.
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
 
+# The docs' own extension, default_keys.py, is in this folder.
+sys.path.append(os.path.dirname(os.path.abspath(__file__)))
+
 from packaging.version import Version
 from puddlestuff import version_string
 
@@ -32,7 +35,7 @@ from puddlestuff import version_string
 # coming with Sphinx (named 'sphinx.ext.*') or your custom ones.
 # sys.path.append(os.path.abspath('exts'))
 
-extensions = ["myst_parser"]
+extensions = ["default_keys", "myst_parser"]
 
 # Add any paths that contain templates here, relative to this directory.
 templates_path = ["_templates"]
@@ -187,6 +190,7 @@ html_sidebars = {
     "source/plugins": ["my_sidebar.html"],
     "source/preferences": ["my_sidebar.html"],
     "source/quickstart": ["my_sidebar.html"],
+    "source/shortcuts": ["my_sidebar.html"],
     "source/tagsources": ["my_sidebar.html"],
     "source/tagsource.tar.gz": ["my_sidebar.html"],
     "source/tags": ["my_sidebar.html"],

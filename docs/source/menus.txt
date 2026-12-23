@@ -3,10 +3,12 @@
 Menus
 =====
 
+Each heading gives the command's key, when it has one: :doc:`shortcuts` lists every key and says how to change them.
+
 File
 ----
-Open Folder (Ctrl+O)
-^^^^^^^^^^^^^^^^^^^^
+Open Folder :key:`&Open Folder`
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
 Imports a folder into puddletag. All files with supported/valid tags are read. Reading subfolders is turned on by default (use the :ref:`Preferences <subfolders>` dialog to turn it off).
 
@@ -22,12 +24,12 @@ Save playlist
 ^^^^^^^^^^^^^
 Save's the selected files of the File_view to a playlist, or every file when none is selected. The format to write for the extended info can be set in :ref:`Preferences <playlist>`.
 
-Save (Ctrl+S)
-^^^^^^^^^^^^^
+Save :key:`&Save`
+^^^^^^^^^^^^^^^^^
 Save's whatever's currently entered in the Tag Panel to the selected files. Be aware if previews have been enabled (for eg. via tag sources) then nothing will get written. Only the preview will get updated.
 
-Play (Ctrl+P)
-^^^^^^^^^^^^^
+Play :key:`&Play`
+^^^^^^^^^^^^^^^^^
 Play's the currently selected files using the player defined in Preferences.
 
 Open Folder in File Manager
@@ -38,12 +40,12 @@ Remove from List
 ^^^^^^^^^^^^^^^^
 Removes the selected files from the list without asking, and leaves them as they are on disk. Their edits drop out of the undo history, and in preview mode their unsaved edits are dropped with them.
 
-Move to Trash (Del)
-^^^^^^^^^^^^^^^^^^^
+Move to Trash :key:`Move to &Trash`
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 Moves the selected files to the trash, from where your file manager can restore them. puddletag asks first, saying how many files and naming the first five, unless that confirmation is turned off in :ref:`Edit->Preferences->Confirmations <confirmations_prefs>`. A file that can't be moved to the trash stays where it is, and puddletag says why. A file on another disk than your home folder goes to that disk's own trash, which puddletag makes at the top of the disk when there's none yet. Where it can't, because you can't write to the top of that disk (a network share, say), the selected files on that disk stay where they are, and **Messages** says so once for the disk. puddletag never deletes a file instead.
 
-Refresh (F5)
-^^^^^^^^^^^^
+Refresh :key:`&Refresh`
+^^^^^^^^^^^^^^^^^^^^^^^
 Refreshes the files currently loaded in the File-View. If any directories are loaded, they'll be re-read and checked for new files.
 
 Refresh Selected
@@ -54,41 +56,41 @@ Unload Everything
 ^^^^^^^^^^^^^^^^^
 Clear's the File-View and unloads any files/directories that have been imported.
 
-Exit (Ctrl+Q)
-^^^^^^^^^^^^^
+Exit :key:`&Exit`
+^^^^^^^^^^^^^^^^^
 Closes puddletag. A command still running is stopped first. A write or a folder load stops after the file it is on, and puddletag waits for that file however long it takes. A Mass Tagging run stops as if you clicked **Stop**. puddletag waits up to 5 seconds for a lookup that hasn't answered, then closes without it.
 
 Edit
 ----
 
-Undo (Ctrl+Z)
-^^^^^^^^^^^^^
+Undo :key:`&Undo`
+^^^^^^^^^^^^^^^^^
 Undoes the last edit. Note that the undo history is cleared when a new folder is imported using *Open Folder*, by *Refresh* and by *Unload Everything* (but not by *Add Folder*), and some things like moving files to the trash cannot be undone (restore them from the trash with your file manager). When there's nothing left to undo, Undo is greyed out. If a file can't be written, puddletag says so as it does for any write and goes on with the other files; the files it couldn't restore stay in the undo history, so Undo stays available: fix the file (its permissions, say) and undo again.
 
 .. _extended_tags_menu:
 
-Extended Tags
-^^^^^^^^^^^^^
+Extended Tags :key:`E&xtended Tags`
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 Open's the Extended Tags Dialog. With it you can edit/see all the supported fields in a file.
 
 Properties
 ^^^^^^^^^^
 Shows the first selected file's format information like filetype, version, etc.
 
-Cut (Ctrl+X)
-^^^^^^^^^^^^
+Cut :key:`&Cut`
+^^^^^^^^^^^^^^^
 Works like Copy Selection, but removes the selected fields.
 
-Copy Selection (Ctrl+C)
-^^^^^^^^^^^^^^^^^^^^^^^
+Copy Selection :key:`&Copy Selection`
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 Copies the selected cells to the clipboard.
 
-Copy All Fields (Ctrl+Shift+C)
-^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Copy All Fields :key:`Copy All &Fields`
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 Copies the complete tag of the selected files. Note that only supported fields (I'm looking at you ID3) are copied. If the copied data is over 5 MB (covers can make it so), puddletag asks first: Yes copies everything, No (or Esc) copies nothing, and "Copy without images" copies the fields only.
 
-Paste (Ctrl+V)
-^^^^^^^^^^^^^^
+Paste :key:`&Paste`
+^^^^^^^^^^^^^^^^^^^
 Pastes the copied/cut fields onto the selected files. If you have more files selected than the number of tags copied, then the pasting restarts from the first tag copied.
 E.g say you copied the **artist** and **title** fields of ten files before.
 
@@ -102,53 +104,53 @@ Works just like Paste, but with an important caveat. The tags you copied will be
 
 The same rules apply as with Paste, but the pasting isn't restarted for individual files. ie. If you've copied two fields before, but have four cells selected. The values will only get written to the first two selected cells.
 
-Remove Tag (Ctrl+R)
-^^^^^^^^^^^^^^^^^^^
+Remove Tag :key:`&Remove Tag`
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 Removes the tags of selected files. For MP3, AIFF, DSF and DSDIFF files those are the ID3 tags (ID3v2 and ID3v1); an APEv2 tag in an MP3 stays: **Tag Tools > Remove APEv2 Tag** removes it. Note that although this operation can be undone, the tag is not restored as it was before: a new one is created, and only supported fields are restored.
 
 .. _select_next:
 
-Select Next Dir (Ctrl+N)
-^^^^^^^^^^^^^^^^^^^^^^^^
+Select Next Dir :key:`Select &Next Directory`
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 Select a file. Invoke this menu item. All the files with the same \_\_dirpath will be selected. Invoke this menu item again, then puddletag will pick the first file (going down in the File-View) with a different \_\_dirpath to those selected and select all files with **that** \_\_dirpath.
 
 If you have multiple files with differing \_\_dirpaths selected then puddletag will select all the files belonging to those \_\_dirpaths. It will **not** do anything if you invoke this menu item again though.
 
-Select Previous Dir (Ctrl+Shift+N)
-^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Select Previous Dir :key:`Select &Previous Directory`
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 Does what the previous menu item does except it checks for the first differing file by going **up** in the File-View.
 
-Invert selection (Ctrl+Shift+A)
-^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Invert Selection :key:`&Invert Selection`
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 Selects all the cells that aren't currently selected. Deselects those that are.
 
-Select Column (Alt+Shift+C)
-^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Select Column :key:`&Select Column`
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 Selects the column of whichever cell you last selected. Meta+Alt+C does it too.
 
-Select All (Ctrl+A)
-^^^^^^^^^^^^^^^^^^^
+Select All :key:`Select &All`
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 It's obvious if you think about it.
 
-Move Selected Up (Ctrl+KP+) (KP=Keypad)
-^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Move Selected Up :key:`Move Selected &Up`
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 Moves the selected files up one row in the File-View.
 
-Move Selected Down (Ctrl+KP-)
-^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Move Selected Down :key:`Move Selected Do&wn`
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 Moves the selected files down one row in the File-View. Dragging the selected
 files onto another row while holding Meta (the Windows key; Control on macOS)
 moves them there: dragged onto a row below them they land after it, onto a row
 above them they land before it.
 
-Increase Font Size (Ctrl+=)
-^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Increase Font Size :key:`&Increase Font`
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 Makes the File-View's text one point bigger. Ctrl+Shift++ does it too: on a
 keyboard where + needs Shift (US, French), press it with the + of the numeric
 keypad.
 
-Decrease Font (Ctrl+Shift+-)
-^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Decrease Font :key:`&Decrease Font`
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 Makes the File-View's text one point smaller.
 
 Preferences
@@ -160,8 +162,8 @@ Convert
 
 .. _menus_file_to_tag:
 
-File->Tag (Ctrl+T)
-^^^^^^^^^^^^^^^^^^
+File->Tag :key:`&File->Tag`
+^^^^^^^^^^^^^^^^^^^^^^^^^^^
 Convert the selected files to tags using the pattern in the Pattern Combo. Some examples:
 
 + Invoking File->Tag on a file with filename 'Indie Artist - No Autotune.mp3' with **%artist% - %title%** in the pattern combo will retrieve **artist=Indie Artist** and **title=No Autotune**.
@@ -177,8 +179,8 @@ Directory names are delimited with the forward slash ('/') character.
 + Each character delimits a new directory, eg. for the file with path /home/cpuddle/Music/Freshlyground/Nomvula/06 - I'd Like.mp3 you can use the following pattern to retrieve all relevant values, '%artist%/%album%/%track% - %title%' giving **artist=Freshlyground, album=Nomvula, title=I'd Like, track=06**.
 + To only match directories you need to use %dummy% for the filename part. Eg **%artist% - %album%/%dummy%** will retrieve all relevant info from the directory name, but not the filename.
 
-Tag->File (Ctrl+F)
-^^^^^^^^^^^^^^^^^^
+Tag->File :key:`&Tag->File`
+^^^^^^^^^^^^^^^^^^^^^^^^^^^
 Uses the pattern in the Pattern Combo to carry out the :ref:`Tag to File <tag_to_filename>` function.
 
 Format
@@ -231,8 +233,8 @@ Tools
 
 .. _autonumbering_wizard:
 
-Autonumbering Wizard...
-^^^^^^^^^^^^^^^^^^^^^^^
+Autonumbering Wizard... :key:`Autonumbering &Wizard...`
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 Opens a dialog allowing to automatically number tracks in a sequence. It's pretty self explanatory.
 
 **Restart numbering at each directory group**: Off by default. If checked, the numbering restarts for each group of tracks. The pattern, **Output field** and **Increase counter only on group change** options are shown only once it is checked.
@@ -255,8 +257,8 @@ Import Music Library...
 ^^^^^^^^^^^^^^^^^^^^^^^
 Open's a dialog to allow you to import a supported Music Library into puddletag to edit its tags. Only QuodLibet is supported for now.
 
-Replace
-^^^^^^^
+Replace :key:`Replace...`
+^^^^^^^^^^^^^^^^^^^^^^^^^
 Open's the Functions dialog with the :ref:`Replace function<replace>`. That is all it does, nothing more.
 
 Sort By
@@ -268,8 +270,8 @@ See :ref:`Sort By Preferences<sort_option_prefs>`.
 Preview Mode
 ------------
 
-Enable Preview Mode
-^^^^^^^^^^^^^^^^^^^
+Enable Preview Mode :key:`Enabl&e Preview Mode`
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 Enables/Disables preview mode. When enabled any changes you make will not get written. Instead any values you change that differ from the original will be shown as emboldened text in the File-View and Extended Tags dialog. Values that you've changed, but are the same as the underlying value will be shown in italics.
 
 Use :ref:`Write Previews <write_preview>` to save the changes to file.
@@ -280,18 +282,18 @@ If some files have previews that haven't been written, disabling Preview Mode fi
 
 In Preview Mode, Undo undoes the changes made to the previews, one at a time. Edits written to files before Preview Mode was enabled can be undone once it's disabled again. Disabling Preview Mode forgets the previews' undo history.
 
-Undo Last Clear
-^^^^^^^^^^^^^^^
+Undo Last Clear :key:`&Undo Last Clear`
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 If you've cleared any previews (but not exited Preview Mode), the last one will be undone.
 
 .. _write_preview:
     
-Write Previews
-^^^^^^^^^^^^^^
+Write Previews :key:`&Write Previews`
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 If preview mode has been enabled and some changes were made, they'll get written to the files, and Preview Mode is disabled. A single Undo then undoes the whole write. A file that can't be written is left as it was, its name included, and keeps its previews.
 
-Clear Selected Files.
-^^^^^^^^^^^^^^^^^^^^^
+Clear Selected Files :key:`Clear Selected &Files`
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 Clears the selected files' previews.
 
 Clear Selected Cells
@@ -323,8 +325,8 @@ Removes the ID3v1 tag from the selected files. Undoable only for mp3 files.
 Windows
 -------
 
-Filter (F3)
-^^^^^^^^^^^
+Filter :key:`Filter`
+^^^^^^^^^^^^^^^^^^^^
 Allows you to Filter the main-view using any :doc:`Filter Expressions <filter>`.
 
 Tag Panel
@@ -395,6 +397,8 @@ If puddletag runs into an error it doesn't handle, it shows the error in a messa
 puddletag writes tags into the music files themselves. Before it writes a file's tags, it checks that the file's disk has room for what the write adds, with some to spare; when it hasn't, the file isn't written and stays as it was: puddletag says so in **Messages**, with the space the write needs and the space that's free, and goes on as it does after any file it can't write. A write that doesn't make the tags bigger, or only renames the file, is never refused. Make room on the disk and write again: in Preview Mode, the files that weren't written keep their previews. If the disk fills up during a write all the same, because another program writes to it too, or puddletag is stopped in the middle of one, the file can be left damaged, unless **Keep a copy of each file while its tags are written** is on in :ref:`Edit->Preferences->General <keep_copy>`.
 
 puddletag keeps its settings, actions and Mass Tagging profiles in files in ``~/.config/puddletag`` (``puddletag.conf`` and others) and ``~/.local/share/puddletag``. One it can't read, cut short by a crash or broken by a hand edit, is renamed with ``.bad-`` and the date and time added to its name (``puddletag.conf.bad-20261129-164500``), so nothing saves over it: puddletag goes on without what the file held, and, once its window is up, names the file and what was wrong in **Messages**. An empty file counts as no settings. puddletag saves each of these files whole, through a new file it renames over the old one: a save that fails, on a full disk say, or is cut short by a crash leaves the file as it was. A file that is a link stays a link, and the file it points to is saved; a file without write permission is left as it is, and the save fails. When puddletag can't save its settings, because their folder or a file in it can't be written to, or the disk is full, it says so once in **Messages**, naming the folder and the reason: when it starts if it can tell then, else at the first save that fails. It goes on without saving them, so the settings you change aren't kept after it closes. If it can't write its menus files either, it uses the menus and keys it comes with. Saving a setting keeps what another running puddletag saved meanwhile. When a new version of puddletag keeps a setting in ``puddletag.conf`` differently, its first start converts what you saved, once, keeps your file as it was as ``puddletag.conf.bak`` and says so in **Messages**. If a conversion fails, puddletag still starts, leaves that setting as it was and says in **Messages** which conversion failed. A ``puddletag.conf`` saved by a newer version of puddletag is left as it is. ``tagsources.conf``, where the Tag Sources window keeps its settings, is converted the same way, its old version kept as ``tagsources.conf.bak``. ``user_shortcuts``, where :doc:`Preferences <preferences>` (Shortcuts) keeps the keys you set, is converted the same way, its old version kept as ``user_shortcuts.bak``: the keys you changed stay, and a command whose saved key was the one an older version came with gets this version's.
+
+.. _menus_files:
 
 Changing the menus and the toolbar
 ----------------------------------

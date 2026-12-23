@@ -31,6 +31,7 @@ Reference
     :maxdepth: 1
 
     source/menus
+    source/shortcuts
     Functions <source/function>
     Scripting Functions <source/scripting>
     source/filter

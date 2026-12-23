@@ -131,6 +131,12 @@ of its own with `requirements-docs.txt` installed: `sphinx-build -W
 The pages' pictures are made by `venv/bin/python
 docs/make_screenshots.py`; rerun it when a window they show changes.
 
+A command's default keys come from `puddlestuff/data/shortcuts` and
+`data/menus` through `docs/default_keys.py`: the Keyboard shortcuts page
+lists them (`.. default-keys::`), and a Menus heading shows its
+command's first key with the `:key:` role and the command's name there,
+as in `` Save :key:`&Save` ``.
+
 ## Dependencies
 
 `requirements.txt` pins every dependency exactly, the transitive ones

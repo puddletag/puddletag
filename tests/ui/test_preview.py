@@ -164,7 +164,7 @@ def test_write_previews(mainwin, user, loaded, qtbot, write):
     assert [shown(user, row, 'title') for row in (0, 1)] == [('New 1', 'plain'), ('New 2', 'plain')]
 
 
-# "Clear Selected Files: Clears the selected files' previews."
+# "Clear Selected Files (Ctrl+Shift+F): Clears the selected files' previews."
 
 CLEAR_FILES = {
     'Preview Mode menu': lambda user: user.click_menu('Clear Selected &Files'),
@@ -196,8 +196,8 @@ def test_clear_selected_cells(mainwin, user, loaded, qtbot):
                                                                         ('New artist', 'bold')]
 
 
-# "Undo Last Clear: If you've cleared any previews (but not exited Preview
-# Mode), the last one will be undone."
+# "Undo Last Clear (Ctrl+Shift+Z): If you've cleared any previews (but not
+# exited Preview Mode), the last one will be undone."
 
 UNDO_CLEAR = {
     'Preview Mode menu': lambda user: user.click_menu('&Undo Last Clear'),

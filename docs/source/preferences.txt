@@ -163,6 +163,8 @@ Plugins are a means with which to extend puddletag. If you want to install one d
 
 **Plugins are executable code akin to installing a program on you PC. Do not use any that aren't from trustworthy sources.**
 
+.. _shortcuts_prefs:
+
 Shortcuts
 ---------
 

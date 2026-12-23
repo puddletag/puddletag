@@ -1,10 +1,12 @@
 """The keys puddletag comes with, as a user presses them: Increase Font
 and Decrease Font change the File-View's text size, Move Selected Up and
 Down keep their keys, no two commands share a key, and an upgrade brings
-the new keys (menus.txt). The keys are pressed as Qt's test platform sends
+the new keys (menus.txt). The Keyboard shortcuts page lists the keys the
+menus show. The keys are pressed as Qt's test platform sends
 them, without a keyboard layout; what a US keyboard sends for each is in
 the comments. Synthetic files.
 """
+import importlib.util
 import json
 import os
 
@@ -26,6 +28,10 @@ Keypad = Qt.KeyboardModifier.KeypadModifier
 Meta = Qt.KeyboardModifier.MetaModifier
 Shift = Qt.KeyboardModifier.ShiftModifier
 DATA = os.path.join(os.path.dirname(puddlestuff.__file__), 'data')
+SPEC = importlib.util.spec_from_file_location(
+    'default_keys', os.path.join(os.path.dirname(__file__), os.pardir, os.pardir, 'docs', 'default_keys.py'))
+default_keys = importlib.util.module_from_spec(SPEC)
+SPEC.loader.exec_module(default_keys)
 
 # The keys these commands come with, the one the Edit menu shows first.
 KEYS = {
@@ -41,6 +47,18 @@ TITLES = [['Title 1'], ['Title 2'], ['Title 3']]
 def keys(user, name):
     """The command's keys, as its menu item has them."""
     return [k.toString() for k in user.action(name).shortcuts()]
+
+
+def shown_keys(window):
+    """Each menu of the menu bar that has a command with a key: its name,
+    and those commands' names and keys, as the menu shows them."""
+    result = []
+    for item in window.menuBar().actions():
+        rows = [(default_keys.plain(action.text()), [key.toString() for key in action.shortcuts()])
+                for action in item.menu().actions() if action.shortcuts()]
+        if rows:
+            result.append((default_keys.plain(item.text()), rows))
+    return result
 
 
 def order(table):
@@ -183,7 +201,7 @@ def test_font_commands_keys(mainwin, user):
 
 @pytest.mark.parametrize('key, modifier', UP)
 def test_move_selected_up_key_moves_the_selected_file_up(three, mainwin, user, key, modifier):
-    # "Move Selected Up (Ctrl+KP+) (KP=Keypad)": "Moves the selected files up
+    # "Move Selected Up (Ctrl++)": "Moves the selected files up
     # one row in the File-View."
     # A US keyboard sends Ctrl++ as Ctrl+Shift+=.
     table = mainwin._table
@@ -197,7 +215,7 @@ def test_move_selected_up_key_moves_the_selected_file_up(three, mainwin, user, k
 
 @pytest.mark.parametrize('key, modifier', DOWN)
 def test_move_selected_down_key_moves_the_selected_file_down(three, mainwin, user, key, modifier):
-    # "Move Selected Down (Ctrl+KP-)": "Moves the selected files down one row
+    # "Move Selected Down (Ctrl+-)": "Moves the selected files down one row
     # in the File-View."
     table = mainwin._table
     before = font_size(table)
@@ -209,8 +227,7 @@ def test_move_selected_down_key_moves_the_selected_file_down(three, mainwin, use
 
 
 def test_move_commands_keys(mainwin, user):
-    # "Move Selected Up (Ctrl+KP+) (KP=Keypad)" and "Move Selected Down
-    # (Ctrl+KP-)".
+    # "Move Selected Up (Ctrl++)" and "Move Selected Down (Ctrl+-)".
     for name in ('Move Selected &Up', 'Move Selected Do&wn'):
         assert keys(user, name) == KEYS[name]
 
@@ -281,3 +298,13 @@ def test_select_column_key_reaches_a_profile_of_an_earlier_version(earlier_profi
     # "When a new version of puddletag changes these files, it keeps your
     # changes ...". #273: the old key needs a Meta key.
     assert keys(user, '&Select Column') == ['Alt+Shift+C', 'Meta+Alt+C']
+
+
+def test_shortcuts_page_lists_the_keys_the_menus_show(mainwin):
+    # shortcuts.txt: "These are the keys each command comes with, menu by
+    # menu. A command that isn't listed has no key until you give it one."
+    # The page is made from the shipped files and lists the Preview Mode
+    # keys the code gives; a key given anywhere else, or shown otherwise
+    # than the files write it, differs here.
+    page = default_keys.menu_keys(default_keys.load('shortcuts'), default_keys.load('menus'))
+    assert shown_keys(mainwin) == page
