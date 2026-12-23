@@ -96,6 +96,24 @@ def test_file_that_isnt_audio_any_more(loaded, qtbot, user):
     assert bold(dock) == ['Error']
 
 
+@pytest.mark.xfail(strict=True, reason='the error window opens for an emptied M4A file')
+def test_m4a_that_isnt_audio_any_more(mainwin, make_audio, tmp_path, qtbot, user):
+    # The docs are silent about a listed file that was emptied, as for the
+    # MP3 above; the dock should show the error, in bold. Synthetic: the file
+    # is emptied.
+    path = make_audio('01.m4a', tmp_path / 'music', title='One')
+    mainwin.openDir(str(path.parent), False)
+    qtbot.waitUntil(lambda: mainwin._table.model().rowCount() == 1)
+    user.activate()
+    user.click_menu('Stored Tags')
+    [dock] = mainwin.findChildren(StoredTags)
+    qtbot.waitUntil(dock.isVisible)
+    path.write_bytes(b'')
+    user.click_cell(user.cell(0, 'title'))
+    qtbot.waitUntil(lambda: labels(dock) == ['Error', 'not a MP4 file'])
+    assert bold(dock) == ['Error']
+
+
 def test_file_removed_after_it_was_listed(loaded, qtbot, user):
     # The docs are silent about a listed file deleted behind puddletag's
     # back; the dock empties, with no dialog (the guard fails the test on one).

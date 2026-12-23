@@ -8,6 +8,7 @@ import html
 import logging
 import os
 import re
+import subprocess
 import threading
 
 import pytest
@@ -727,6 +728,90 @@ def test_a_file_that_cant_be_read_is_left_out_with_a_warning(mainwin, make_audio
     assert mainwin._table.model().rowCount() == 1
     [first] = [m for m in listed.messages() if str(broken) in m.english]
     assert 'HeaderNotFoundError' in first.details()
+
+
+# Extensions of the formats puddletag can't list without their header. The
+# APEv2 ones (ape, mpc, wv) are listed whatever they hold.
+HEADED = ('aiff', 'dff', 'dsf', 'flac', 'm4a', 'm4v', 'mp3', 'mp4', 'ogg', 'opus', 'wma', 'wmv')
+
+
+@pytest.mark.xfail(strict=True, reason='an empty or misnamed MP4, Ogg, Opus or WMA file is left out silently')
+def test_empty_and_misnamed_audio_files_are_named(mainwin, make_audio, tmp_path, qtbot, user, listed):
+    # menus.txt, Open Folder: "An audio file puddletag can't read [...] isn't
+    # listed: Messages names it". Synthetic: an empty file and a text file
+    # for each format.
+    music = tmp_path / 'music'
+    good = make_audio('01.mp3', music, title='Song')
+    broken = []
+    for ext in HEADED:
+        for name, data in ((f'empty.{ext}', b''), (f'text.{ext}', b'This is text.\n' * 50)):
+            broken.append(music / name)
+            broken[-1].write_bytes(data)
+
+    load(mainwin, qtbot, user, [good])
+
+    assert sorted(listed()) == sorted(('WARNING', f"Couldn't read {path}, so it isn't loaded") for path in broken)
+    assert mainwin._table.model().rowCount() == 1
+
+
+def test_files_of_other_kinds_are_left_out_silently(mainwin, make_audio, tmp_path, qtbot, user, listed):
+    # menus.txt, Open Folder: "A file of another kind, such as a cover, a
+    # playlist [...], is left out without a message." Synthetic: a download
+    # that has just started is the empty .part file.
+    music = tmp_path / 'music'
+    good = make_audio('01.mp3', music, title='Song')
+    (music / 'cover.jpg').write_bytes(b'\xff\xd8\xff\xe0' + bytes(300))
+    (music / 'empty.txt').write_bytes(b'')
+    (music / 'list.m3u').write_bytes(b'01.mp3\n')
+    (music / 'notes.txt').write_bytes(b'notes')
+    (music / 'song.m4a.part').write_bytes(b'')
+
+    load(mainwin, qtbot, user, [good])
+
+    assert listed() == []
+    assert mainwin._table.model().rowCount() == 1
+
+
+@pytest.mark.xfail(strict=True, reason='macOS companion files of MP3, FLAC, AIFF, DSF and DSDIFF files are warned about')
+def test_macos_companion_files_are_left_out_silently(mainwin, make_audio, tmp_path, qtbot, user, listed):
+    # menus.txt, Open Folder: "[...] or a ``._`` file that macOS adds beside
+    # a song, is left out without a message." Synthetic: RFC 1740's header
+    # (magic number, version, 16 bytes of filler) and 4 KB, as Mac OS X
+    # writes them.
+    music = tmp_path / 'music'
+    good = make_audio('01.mp3', music, title='Song')
+    for ext in HEADED:
+        (music / f'._01.{ext}').write_bytes(bytes.fromhex('0005160700020000') + b'Mac OS X'.ljust(16) + bytes(4072))
+
+    load(mainwin, qtbot, user, [good])
+
+    assert listed() == []
+    assert mainwin._table.model().rowCount() == 1
+
+
+@pytest.mark.xfail(strict=True, reason='a raw AAC file named .m4a is left out silently')
+def test_a_raw_aac_file_named_m4a_in_a_playlist_is_named(mainwin, make_audio, tmp_path, qtbot, user, listed, dialogs):
+    # menus.txt, Open Folder: "such as [...] a raw AAC file named .m4a, isn't
+    # listed: Messages names it, and its details say why"; Load playlist:
+    # "The playlist's files are added after the files already shown."
+    # Synthetic: one second of AAC in an ADTS stream, with no MP4 around it.
+    music = tmp_path / 'music'
+    good = make_audio('01.mp3', music, title='Song')
+    raw = tmp_path / 'raw.m4a'
+    subprocess.run(['ffmpeg', '-loglevel', 'error', '-f', 'lavfi', '-i', 'anullsrc=r=44100:cl=mono',
+                    '-t', '1', '-c:a', 'aac', '-f', 'adts', str(raw)], check=True)
+    playlist = tmp_path / 'list.m3u'
+    playlist.write_text(f'{raw}\n')
+    load(mainwin, qtbot, user, [good])
+
+    dialogs.answer('QFileDialog.getOpenFileName', (str(playlist), ''))
+    user.click_menu('Load &playlist')
+    user.activate()
+
+    assert listed() == [('WARNING', f"Couldn't read {raw}, so it isn't loaded")]
+    assert mainwin._table.model().rowCount() == 1
+    [message] = listed.messages()
+    assert message.details().endswith('MP4StreamInfoError: not a MP4 file')
 
 
 def test_the_filter_logs_nothing_per_file(mainwin, make_audio, tmp_path, qtbot, user, listed):
