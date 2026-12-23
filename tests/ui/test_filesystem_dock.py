@@ -14,7 +14,9 @@ from PyQt6.QtWidgets import (QAbstractItemView, QApplication, QCheckBox, QMenu, 
 from puddlestuff import audioinfo
 from puddlestuff.mainwin import dirview
 from puddlestuff.mainwin.dirview import DirView, DirViewWidget
+from puddlestuff.mainwin.tagpanel import FrameCombo
 from puddlestuff.puddleobjects import PuddleThread
+from test_tag_panel import fill, shown
 
 pytestmark = pytest.mark.ui
 
@@ -22,7 +24,10 @@ Key = Qt.Key
 Ctrl = Qt.KeyboardModifier.ControlModifier
 NoModifier = Qt.KeyboardModifier.NoModifier
 Shift = Qt.KeyboardModifier.ShiftModifier
+Cancel = QMessageBox.StandardButton.Cancel
+Discard = QMessageBox.StandardButton.Discard
 No = QMessageBox.StandardButton.No
+Save = QMessageBox.StandardButton.Save
 Yes = QMessageBox.StandardButton.Yes
 
 
@@ -449,6 +454,34 @@ def test_ctrl_click_keeps_previews(mainwin, qtbot, tmp_path, user, dialogs, musi
     assert not dialogs.calls
     assert_preview_kept(user, table)
     assert in_file(music['a'])['title'] == ['Title a']
+
+
+@pytest.mark.parametrize('answer', [pytest.param(Cancel, id='Cancel'), pytest.param(Discard, id='Discard'),
+                                    pytest.param(Save, id='Save')])
+@pytest.mark.xfail(strict=True, reason='#878: the click replaces the files without a question')
+def test_click_with_typed_text_asks(mainwin, qtbot, tmp_path, user, dialogs, music, answer):
+    # "If you select other files first, puddletag asks whether to save it;
+    # so do [...] a click in the Filesystem dock that replaces the files"
+    # (tut3.txt); #878. Cancel keeps the folder, the table and the text.
+    set_subfolders(mainwin, qtbot, user, False)
+    table, view = mainwin._table, tree(mainwin)
+    click_folder(user, qtbot, view, tmp_path / 'a')
+    wait_for_rows(qtbot, table, [music['a']])
+    user.activate()
+    user.click_cell(user.cell(0, 'title'))
+    [panel] = mainwin.findChildren(FrameCombo)
+    fill(user, panel, 'album', 'Typed')
+    dialogs.answer('QMessageBox.question', answer)
+    click_folder(user, qtbot, view, tmp_path / 'b')
+    qtbot.waitUntil(lambda: not dialogs.unused_answers(), timeout=2000)
+    if answer == Cancel:
+        qtbot.waitUntil(lambda: selected_folders(view) == [str(tmp_path / 'a')])
+        assert loaded_paths(table) == [str(music['a'])]
+        assert shown(panel)['album'] == 'Typed'
+        assert 'album' not in in_file(music['a'])
+        return
+    wait_for_rows(qtbot, table, [music['b']])
+    assert in_file(music['a']).get('album') == (['Typed'] if answer == Save else None)
 
 
 def test_arrow_keys_open_the_next_folder(mainwin, music, tmp_path, qtbot, user):
