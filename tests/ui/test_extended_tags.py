@@ -845,6 +845,39 @@ def test_dock_edit_keep_row(dock, mainwin, load, user, qtbot):
     qtbot.waitUntil(lambda: all(in_file(p).get('title') == ['New'] for p in paths))
 
 
+@pytest.mark.xfail(strict=True, reason='Save Extended deletes the renamed field from every file')
+def test_dock_rename_keep_row(dock, mainwin, load, user, qtbot):
+    # plugins.txt: "Plugins->Save Extended (Ctrl+Shift+S) writes your changes
+    # to them". Docs silent about a renamed <keep> row; the window keeps each
+    # file's value. Synthetic files.
+    paths = load({'mood': 'M1', 'title': 'T'}, {'mood': 'M2', 'title': 'T'})
+    widget = show_dock(user, qtbot, mainwin)
+    double_click_row(user, widget, row_of(widget, 'mood'))
+    fill_field(user, qtbot, field='grouping', button='E&dit')
+    user.activate()
+    user.click_menu('Save Extended')
+    qtbot.waitUntil(lambda: [in_file(p) for p in paths] == [
+        {'grouping': ['M1'], 'title': ['T']}, {'grouping': ['M2'], 'title': ['T']}])
+    user.activate()
+    user.click_menu('&Undo')
+    qtbot.waitUntil(lambda: [in_file(p) for p in paths] == [
+        {'mood': ['M1'], 'title': ['T']}, {'mood': ['M2'], 'title': ['T']}])
+
+
+@pytest.mark.xfail(strict=True, reason='Save Extended overwrites each file\'s own values')
+def test_dock_add_case_of_a_keep_row(dock, mainwin, load, user, qtbot):
+    # plugins.txt: "Plugins->Save Extended (Ctrl+Shift+S) writes your changes
+    # to them". Docs silent; the window adds the new value to each file's own.
+    # Synthetic files.
+    paths = load({'mood': 'M1', 'title': 'T'}, {'mood': 'M2', 'title': 'T'})
+    widget = show_dock(user, qtbot, mainwin)
+    user.click(widget.listbuttons.addButton)
+    fill_field(user, qtbot, 'Mood', 'New')
+    user.activate()
+    user.click_menu('Save Extended')
+    qtbot.waitUntil(lambda: [in_file(p)['mood'] for p in paths] == [['M1', 'New'], ['M2', 'New']])
+
+
 def test_dock_in_preview_mode(dock, mainwin, load, user, qtbot):
     # menus.txt: "When enabled any changes you make will not get written.
     # Instead any values you change that differ from the original will be
