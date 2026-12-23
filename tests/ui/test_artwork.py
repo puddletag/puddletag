@@ -1041,6 +1041,68 @@ def test_cover_with_transparent_edges(load, mainwin, qtbot, user, width, height,
     assert label.horizontalScrollBar().maximum() == label.verticalScrollBar().maximum() == 0
 
 
+def transparent_edges(width, height, opaque_width, opaque_height):
+    """A PNG cover whose middle opaque_width x opaque_height is opaque and
+    whose edges are transparent."""
+    picture = QImage(width, height, QImage.Format.Format_ARGB32)
+    picture.fill(Qt.GlobalColor.transparent)
+    painter = QPainter(picture)
+    painter.fillRect((width - opaque_width) // 2, (height - opaque_height) // 2,
+                     opaque_width, opaque_height, Qt.GlobalColor.darkBlue)
+    painter.end()
+    buffer = QBuffer()
+    buffer.open(QIODevice.OpenModeFlag.WriteOnly)
+    assert picture.save(buffer, 'PNG')
+    return bytes(buffer.data())
+
+
+def shown_whole(label):
+    """Whether the whole picture lies inside its view: none of it cut off,
+    so no scroll bar is needed."""
+    return label.viewport().rect().contains(label.mapFromScene(label.sceneRect()).boundingRect())
+
+
+def test_full_size_window_shows_a_cover_with_transparent_edges_whole(mainwin, user, load, qtbot):
+    # tut3.txt: "Click on the cover to see it full-sized." Synthetic: a
+    # 400x300 cover whose middle 200x200 is opaque and whose edges are
+    # transparent; the window showed only its middle, enlarged (#1126).
+    load('mp3', [dict(FRONT, data=transparent_edges(400, 300, 200, 200))])
+    pic = artwork(user, mainwin, qtbot)
+    select(user, 1)
+    viewport = pic.label.viewport()
+    user.click(viewport, viewport.rect().center())
+    qtbot.waitUntil(pic.win.isVisible)
+    assert pic.win.windowTitle() == 'Album Art: 400x300'
+    assert shown_whole(pic.win.label)
+
+
+def test_cover_with_transparent_edges_added_in_extended_tags_shown_whole(load, user, qtbot, dialogs, tmp_path):
+    # tut3.txt: "Extended tags has buttons for these operations next to the
+    # picture." #1126, synthetic: a 500x400 cover with 50 transparent
+    # pixels on each side froze puddletag as in the Artwork window.
+    [path] = load('mp3', [])
+    png = tmp_path / 'front.png'
+    png.write_bytes(transparent_edges(500, 400, 400, 400))
+    user.click_cell(user.cell(0, 'title'))
+    user.press(Key.Key_E, Ctrl)
+    win = extended_tags(qtbot)
+    user.activate(win)
+    pic = win.piclabel
+    dialogs.answer('QFileDialog.getOpenFileName', (str(png), ''))
+    user.click(pic.addpic)
+    assert pic.context == '1/1'
+    assert shown_whole(pic.label)
+
+    qtbot.wait(200)
+    assert shown_whole(pic.label)
+    assert not pic.label.horizontalScrollBar().isVisible()
+    assert not pic.label.verticalScrollBar().isVisible()
+    user.click(win.okcancel.okButton)
+    qtbot.waitUntil(lambda: bool(stored(path)))
+    assert stored(path) == [{'data': png.read_bytes(), 'description': '',
+                             'imagetype': 3, 'mime': 'image/png'}]
+
+
 def ape_pictures(path):
     """The binary items of an APEv2 file, as mutagen reads them."""
     return {key: bytes(value.value) for key, value in mutagen.apev2.APEv2(str(path)).items()
