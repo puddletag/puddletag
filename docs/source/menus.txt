@@ -38,7 +38,7 @@ Opens the selected file's folder in the desktop's file manager. With several fil
 
 Remove from List
 ^^^^^^^^^^^^^^^^
-Removes the selected files from the list without asking, and leaves them as they are on disk. Their edits drop out of the undo history, and in preview mode their unsaved edits are dropped with them. Text typed for them in the Tag Panel and not saved is dropped too.
+Removes the selected files from the list without asking, and leaves them as they are on disk. Their edits drop out of the undo history, and in preview mode their unsaved edits are dropped with them. Text typed for them in the Tag Panel and changes made in the Extended Tags tool window, if not saved, are dropped too.
 
 Move to Trash :key:`Move to &Trash`
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^

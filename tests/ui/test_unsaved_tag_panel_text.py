@@ -278,14 +278,15 @@ def test_filter_hiding_the_file_asks_without_cancel(user, typed, qtbot, dialogs,
 
 
 def test_confirmation_turned_off(user, typed, qtbot, dialogs, monkeypatch):
-    # "With Confirm when unsaved Tag Panel text would be lost off, that text
-    # is thrown away without asking" (preferences.txt, Confirmations); #878.
+    # "With Confirm when unsaved changes in the Tag Panel or Extended Tags
+    # would be lost off, text typed in the Tag Panel [...] thrown away
+    # without asking" (preferences.txt, Confirmations); #878.
     panel, paths = typed
     monkeypatch.setattr(confirmations, '_confirmations',
                         {name: list(entry) for name, entry in confirmations._confirmations.items()})
     window = user.open_preferences('Confirmations')
     [box] = [c for c in window.findChildren(QCheckBox)
-             if c.text() == 'Confirm when unsaved Tag Panel text would be lost.']
+             if c.text() == 'Confirm when unsaved changes in the Tag Panel or Extended Tags would be lost.']
     assert box.isChecked()
     user.click(box)
     user.close_preferences(window)
@@ -330,9 +331,9 @@ def test_preview_mode_turned_on_makes_a_preview(user, typed, qtbot, dialogs):
 @pytest.mark.parametrize('command, question', [('Remove from &List', []),
                                                ('Move to &Trash', ['Move this file to the trash?\n\n01.mp3'])])
 def test_files_removed_take_the_text_with_them(user, typed, qtbot, dialogs, command, question):
-    # "Text typed for them in the Tag Panel and not saved is dropped too"
-    # (menus.txt, Remove from List); Move to Trash asks only its own
-    # question; #878.
+    # "Text typed for them in the Tag Panel [...], if not saved, [...]
+    # dropped too" (menus.txt, Remove from List); Move to Trash asks only
+    # its own question; #878.
     panel, paths = typed
     if question:
         dialogs.answer('QMessageBox.question', Yes)

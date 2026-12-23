@@ -516,7 +516,7 @@ Polska: &lt;b&gt;Tomasz &quot;Ludvick&quot; Niedzielski&lt;/b&gt;
         <translation>Begär bekräftelse innan filer flyttas till papperskorgen.</translation>
     </message>
     <message>
-        <source>Confirm when unsaved Tag Panel text would be lost.</source>
+        <source>Confirm when unsaved changes in the Tag Panel or Extended Tags would be lost.</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -1073,6 +1073,17 @@ Polska: &lt;b&gt;Tomasz &quot;Ludvick&quot; Niedzielski&lt;/b&gt;
     <message>
         <source>Extended Tags: {}</source>
         <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Save the changes made in Extended Tags to this file?</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message numerus="yes">
+        <source>Save the changes made in Extended Tags to %n files?</source>
+        <translation type="unfinished">
+            <numerusform></numerusform>
+            <numerusform></numerusform>
+        </translation>
     </message>
 </context>
 <context>

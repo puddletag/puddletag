@@ -4,13 +4,14 @@ from PyQt6.QtGui import QAction, QKeySequence
 from ...audioinfo import commontags
 from ...constants import (LEFTDOCK, SELECTIONCHANGED,
                           KEEP)
-from ...helperwin import BOLD, EDIT, UNCHANGED, ExTags
+from ...helperwin import ADD, BOLD, EDIT, REMOVE, UNCHANGED, ExTags
+from ...mainwin.unsaved import UnsavedEdits
 from ... import puddletag
 from ...puddleobjects import (settaglist)
 from ...translations import translate
 
 
-class ExTagsPlugin(ExTags):
+class ExTagsPlugin(UnsavedEdits, ExTags):
     onetomany = pyqtSignal(dict, name='onetomany')
 
     def __init__(self, parent=None, row=None, files=None, status=False):
@@ -19,11 +20,13 @@ class ExTagsPlugin(ExTags):
         def set_pmode(v): self.previewMode = v
 
         self.receives = [
+            ('filesloaded', self._forgetUnloaded),
             (SELECTIONCHANGED, self.loadFiles),
             ('previewModeChanged', set_pmode)]
         self.emits = ['onetomany']
 
         super(ExTagsPlugin, self).__init__(parent, row, files, status, False)
+        self._initUnsaved()
         self.setMinimumSize(50, 50)
 
         self.okcancel.okButton.hide()
@@ -70,17 +73,20 @@ class ExTagsPlugin(ExTags):
         if audios is None:
             audios = self._status['selectedfiles']
 
+        self._hold(audios)
+        # Taken out, not deleted: _hold may have kept them.
+        for row in range(self.table.rowCount()):
+            self.table.takeItem(row, 0)
+            self.table.takeItem(row, 1)
+        self.table.setRowCount(0)
+        self.filechanged = False
+
         if not audios:
-            self.table.clearContents()
-            self.table.setRowCount(0)
             self.listbuttons.setEnabled(False)
+            self._settle()
             return
 
         self.listbuttons.setEnabled(True)
-
-        self.filechanged = False
-        self.table.clearContents()
-        self.table.setRowCount(0)
 
         common, numvalues, imagetags = commontags(audios)
         if '__image' in common:
@@ -108,6 +114,49 @@ class ExTagsPlugin(ExTags):
                         self._settag(row, field, v, None, preview)
                         row += 1
         self._checkListBox()
+        self._settle()
+
+    def _edited(self):
+        table = self.table
+        rows = [(table.item(row, 0), table.item(row, 1)) for row in range(table.rowCount())]
+        fields = {items[0].text().lower() for items in rows
+                  if any(item.status in (ADD, REMOVE) or item.text() != item._original[0] for item in items)}
+        tags = {field: value for field, value in self.listtotag().items() if field.lower() in fields}
+        renames = self.keep_renames()
+        if not tags and not renames:
+            return None
+        return ({audio.filepath: self._fileTags(audio, tags, renames) for audio in self._shownFiles},
+                [items for items in rows if items[0].text().lower() in fields])
+
+    def _putBack(self, rows):
+        """Puts the rows of the edited fields in place of the files' own."""
+        table = self.table
+        table.setSortingEnabled(False)
+        fields = {field.text().lower() for field, value in rows}
+        for row in reversed(range(table.rowCount())):
+            if table.item(row, 0).text().lower() in fields:
+                table.removeRow(row)
+        for field, value in rows:
+            row = table.rowCount()
+            table.insertRow(row)
+            table.setItem(row, 0, field)
+            table.setItem(row, 1, value)
+        table.setSortingEnabled(True)
+        self.filechanged = True
+        self._checkListBox()
+
+    def _refill(self):
+        self.loadFiles()
+
+    def _question(self, count):
+        if count == 1:
+            return translate('Extended Tags', 'Save the changes made in Extended Tags to this file?')
+        return translate('Extended Tags', 'Save the changes made in Extended Tags to %n files?', None, count)
+
+    def _addToLists(self, tags):
+        newtags = [z for z in tags if z not in self.get_fieldlist]
+        if newtags and newtags != ['__image']:
+            settaglist(newtags + self.get_fieldlist)
 
     def keep_renames(self):
         ret = super().keep_renames()
@@ -131,10 +180,10 @@ class ExTagsPlugin(ExTags):
         if not self.filechanged:
             return
         tags = self.listtotag()
-        newtags = [z for z in tags if z not in self.get_fieldlist]
-        if newtags and newtags != ['__image']:
-            settaglist(newtags + self.get_fieldlist)
+        self._addToLists(tags)
         renames = self.keep_renames()
+        # What's shown is being written: it isn't to be held.
+        self._shownFiles = ()
         if renames:
             self._status['mainwin'].writeTags(self._fileTags(audio, tags, renames)
                                               for audio in self._status['selectedfiles'])

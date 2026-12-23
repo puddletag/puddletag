@@ -904,21 +904,6 @@ def test_dock_in_preview_mode(dock, mainwin, load, user, qtbot):
     assert all('genre' not in in_file(p) for p in paths)
 
 
-def test_dock_drops_edits_on_a_new_selection(dock, mainwin, load, user, qtbot):
-    # Docs silent; the maintainer's call: a change of the selection drops
-    # the dock's unsaved edits.
-    paths = load({'title': 'T1'}, {'title': 'T2'})
-    widget = show_dock(user, qtbot, mainwin)
-    reselect(user, 2)
-    user.click(widget.listbuttons.addButton)
-    fill_field(user, qtbot, 'genre', 'Rock')
-    user.activate()
-    user.click_cell(user.cell(0, 'title'))
-    user.press(Key.Key_S, Ctrl | Shift)
-    assert not user.action('&Undo').isEnabled()
-    assert all('genre' not in in_file(p) for p in paths)
-
-
 def test_delete_moves_files_to_the_trash_with_the_dock_shown(dock, mainwin, load, user, qtbot, dialogs):
     # menus.txt: "Move to Trash (Del)": "Moves the selected files to the
     # trash ... puddletag asks first". With the dock shown, Del on the

@@ -53,7 +53,7 @@ plugins.status = status
 confirmations.add('preview_mode', True, translate("Confirmations", 'Confirm when exiting preview mode.'))
 confirmations.add('trash_files', True, translate("Confirmations", 'Confirm when moving files to the trash.'))
 confirmations.add('unsaved_text', True,
-                  translate("Confirmations", 'Confirm when unsaved Tag Panel text would be lost.'))
+                  translate("Confirmations", 'Confirm when unsaved changes in the Tag Panel or Extended Tags would be lost.'))
 
 
 def create_tool_windows(parent):

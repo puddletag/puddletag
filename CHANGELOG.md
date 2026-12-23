@@ -66,10 +66,11 @@ announces each new release.
   of that name. Preferences → Columns and Select Columns now refuse a
   pattern, and nothing is saved in a column that already has one. Remove
   a tag saved that way in Extended Tags.
-- Text typed in the Tag Panel and not saved is no longer thrown away when
-  you select other files, load or refresh a folder, or exit: puddletag
-  asks whether to save it. The question can be turned off in Preferences
-  → Confirmations (#878).
+- Text typed in the Tag Panel, or changes made in the Extended Tags tool
+  window, are no longer thrown away when you select other files, load or
+  refresh a folder, or exit without saving them: puddletag asks whether
+  to save them. The question can be turned off in Preferences →
+  Confirmations (#878).
 - Renaming a field that shows `<keep>` in the Extended Tags tool window,
   with several files selected, deleted it from all of them. Each file
   now keeps its value under the new name.

@@ -68,10 +68,6 @@ def statuses(widget):
     return [widget.table.item(row, 0).status for row in range(widget.table.rowCount())]
 
 
-LOST = pytest.mark.xfail(strict=True, reason="the dock's unsaved edits are lost without a question")
-
-
-@LOST
 @pytest.mark.parametrize('answer', [pytest.param(Cancel, id='Cancel'),
                                     pytest.param(Discard, id='Discard'),
                                     pytest.param(Save, id='Save')])
@@ -124,7 +120,6 @@ def filter_shows_the_file(user, mainwin):
     enter_filter(user, mainwin, 'T2')
 
 
-@LOST
 @pytest.mark.parametrize('command, artist', [pytest.param(another_cell, None, id='another cell of the row'),
                                              pytest.param(cell_edited, 'Zed', id='cell edited'),
                                              pytest.param(sorted_by_title, None, id='sorted'),
@@ -155,7 +150,6 @@ def test_edits_stay_while_the_same_file_is_selected(dock, mainwin, load, user, q
     assert in_file(paths[1]).get('artist') == (['Zed'] if artist else None)
 
 
-@LOST
 def test_every_kind_of_edit_is_put_back(dock, mainwin, load, user, qtbot, dialogs):
     # plugins.txt: "while the same files stay selected, your changes stay in
     # the window". Docs silent on which kinds of change; synthetic files.
@@ -190,7 +184,6 @@ def test_every_kind_of_edit_is_put_back(dock, mainwin, load, user, qtbot, dialog
                                  'title': ['T2']}
 
 
-@LOST
 @pytest.mark.parametrize('answer', [pytest.param(Cancel, id='Cancel'),
                                     pytest.param(Discard, id='Discard'),
                                     pytest.param(Save, id='Save')])
@@ -275,11 +268,8 @@ PANEL_TEXT = [pytest.param([Save, Save], [PANEL, DOCK], ['Typed'], ['Rock'], 'Ty
               pytest.param([Discard, Cancel], [PANEL, DOCK], ['A1'], None, 'A1', id='Discard, Cancel')]
 
 
-@pytest.mark.parametrize('how, answers, asked, album, genre, typed', [
-    pytest.param(how, *case.values, id=f'{case.id}-{how}',
-                 # The Tag Panel's question alone, answered Cancel, stops the exit.
-                 marks=[] if (how, case.id) == ('exit', 'Cancel') else LOST)
-    for case in PANEL_TEXT for how in ('click', 'exit')])
+@pytest.mark.parametrize('how', ['click', 'exit'])
+@pytest.mark.parametrize('answers, asked, album, genre, typed', PANEL_TEXT)
 def test_both_docks_edited(edited, mainwin, user, qtbot, dialogs, how, answers, asked, album, genre, typed):
     # plugins.txt: "puddletag asks whether to save them", for the dock; the
     # Tag Panel's text is asked first. Docs silent on both being edited; the
@@ -326,7 +316,6 @@ def preview_edited(dock, mainwin, load, user, qtbot):
     return widget, paths
 
 
-@LOST
 def test_preview_mode_makes_a_preview_of_what_is_saved(preview_edited, mainwin, user, qtbot, dialogs):
     # menus.txt: "When enabled any changes you make will not get written."
     # plugins.txt: "In Preview Mode, saving makes them a preview."
@@ -339,7 +328,6 @@ def test_preview_mode_makes_a_preview_of_what_is_saved(preview_edited, mainwin, 
     assert genres(paths) == [None, None]
 
 
-@LOST
 def test_exit_in_preview_mode_asks_about_the_previews_too(preview_edited, mainwin, user, qtbot, dialogs):
     # menus.txt: "When enabled any changes you make will not get written."
     # What the dock saves is a preview, so the question about previews
@@ -356,7 +344,6 @@ def test_exit_in_preview_mode_asks_about_the_previews_too(preview_edited, mainwi
     assert [dict(audio.preview) for audio in user.table.model().taginfo] == [{'genre': ['Rock']}, {}]
 
 
-@LOST
 def test_dock_closed_asks_all_the_same(edited, mainwin, user, qtbot, dialogs):
     # Docs silent; closing the dock only hides it, so its edits are asked
     # about too, and Cancel brings them back when it's shown again.
@@ -377,7 +364,6 @@ RENAMED = [{'mood': 'M1', 'title': 'T'}, {'mood': 'M2', 'title': 'T'}]
 MOODS_RENAMED = [{'grouping': ['M1'], 'title': ['T']}, {'grouping': ['M2'], 'title': ['T']}]
 
 
-@LOST
 @pytest.mark.parametrize('how', ['question', 'sorted'])
 def test_renamed_keep_field_keeps_each_value(dock, mainwin, load, user, qtbot, dialogs, how):
     # plugins.txt: "Plugins->Save Extended (Ctrl+Shift+S) writes your changes
@@ -402,7 +388,6 @@ def test_renamed_keep_field_keeps_each_value(dock, mainwin, load, user, qtbot, d
     qtbot.waitUntil(lambda: [in_file(p) for p in paths] == MOODS_RENAMED)
 
 
-@LOST
 @pytest.mark.parametrize('how', ['OK', 'Next'])
 def test_extended_tags_window_over_the_dock(edited, mainwin, user, qtbot, dialogs, how):
     # Docs silent; the Extended Tags window writes as it always did, and the
@@ -432,7 +417,6 @@ def test_extended_tags_window_over_the_dock(edited, mainwin, user, qtbot, dialog
     qtbot.waitUntil(lambda: genres(paths) == [['Rock'], None])
 
 
-@LOST
 def test_confirmation_turned_off(edited, mainwin, user, qtbot, dialogs, monkeypatch):
     # preferences.txt, Confirmations: with the confirmation off, changes made
     # in the Extended Tags tool window are thrown away without asking.
