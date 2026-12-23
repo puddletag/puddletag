@@ -51,7 +51,7 @@ master_doc = "index"
 
 # General information about the project.
 project = u"puddletag"
-copyright = u"2011, concentricpuddle"
+copyright = u"2008-2026, concentricpuddle and the puddletag developers"
 
 # The version info for the project you're documenting, acts as replacement for
 # |version| and |release|, also used in various other places throughout the
@@ -206,7 +206,6 @@ html_sidebars = {
 
 # If false, no module index is generated.
 html_domain_indices = ["about", "download", "index", "screenshots", "news"]
-# unused_docs = html_domain_indices + ['subs']
 
 # If false, no index is generated.
 # html_use_index = True
@@ -250,7 +249,7 @@ latex_documents = [
         "index",
         "puddletag.tex",
         u"puddletag Documentation",
-        u"concentricpuddle",
+        u"concentricpuddle and the puddletag developers",
         "manual",
     ),
 ]
@@ -277,12 +276,3 @@ latex_documents = [
 
 # If false, no module index is generated.
 # latex_domain_indices = True
-
-
-# -- Options for manual page output --------------------------------------------
-
-# One entry per manual page. List of tuples
-# (source start file, name, description, authors, manual section).
-man_pages = [
-    ("index", "puddletag", u"puddletag Documentation", [u"concentricpuddle"], 1)
-]
