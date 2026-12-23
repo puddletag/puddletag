@@ -203,6 +203,151 @@ def test_hidden_dock_shown_after_a_restart_returns_to_its_area(mainwin, user, qt
     assert win.dockWidgetArea(stored) == Qt.DockWidgetArea.LeftDockWidgetArea
 
 
+# Artwork above or below another tool window
+
+ARTWORK_GROWS = pytest.mark.xfail(strict=True, reason='#139: Artwork takes a share of the extra height')
+
+ORDERS = [('Artwork', 'Stored Tags'), ('Stored Tags', 'Artwork')]
+
+
+def heights(win):
+    return {name: docks(win)[name].height() for name in ['Artwork', 'Stored Tags']}
+
+
+def drag_border(win, order, by, qtbot):
+    """Drags the border between the two stacked windows down by pixels."""
+    upper, lower = [docks(win)[name].geometry() for name in order]
+    start = QPoint(upper.center().x(), (upper.bottom() + lower.top()) // 2)
+    before = heights(win)
+    qtbot.mousePress(win, Qt.MouseButton.LeftButton, pos=start)
+    qtbot.mouseMove(win, start + QPoint(0, by))
+    qtbot.waitUntil(lambda: heights(win) != before)
+    qtbot.mouseRelease(win, Qt.MouseButton.LeftButton, pos=start + QPoint(0, by))
+
+
+def taller_artwork(win, order, by, qtbot):
+    """Drags the border so that Artwork gets by pixels taller."""
+    drag_border(win, order, by if order[0] == 'Artwork' else -by, qtbot)
+
+
+def stacked(win, user, qtbot, order):
+    """#139: "Put "Stored tags" and "Artwork" panels one on top of another.
+    (No matter which is top) Resize them so "Stored tags" takes the maximum
+    height it can." The window is 900 pixels high."""
+    for name in order:
+        toggle(user, name)
+        qtbot.waitUntil(docks(win)[name].isVisible)
+    upper, lower = [docks(win)[name] for name in order]
+    # Stands in for the user dragging the windows there, which the offscreen
+    # platform doesn't carry out.
+    win.addDockWidget(Qt.DockWidgetArea.RightDockWidgetArea, upper)
+    win.splitDockWidget(upper, lower, Qt.Orientation.Vertical)
+    win.resize(1200, 900)
+    taller_artwork(win, order, 50, qtbot)
+    taller_artwork(win, order, -600, qtbot)
+    artwork = docks(win)['Artwork']
+    assert artwork.height() == artwork.minimumSizeHint().height()
+
+
+def fits(win, order):
+    """Whether the lower window starts below the upper one and ends where
+    the file list does."""
+    upper, lower = [docks(win)[name].geometry() for name in order]
+    return upper.bottom() < lower.top() and lower.bottom() == win.centralWidget().geometry().bottom()
+
+
+@ARTWORK_GROWS
+@pytest.mark.parametrize('order', ORDERS)
+def test_artwork_keeps_its_height_when_the_window_grows(mainwin, user, qtbot, order):
+    # #139: "when decreasing window height, the "Stored tags" panels is
+    # reduced (good) BUT when increasing window height, the "Artwork" panel
+    # height is increased (bad)."
+    stacked(mainwin, user, qtbot, order)
+    before = heights(mainwin)
+    mainwin.resize(1200, 800)
+    assert heights(mainwin) == {'Artwork': before['Artwork'], 'Stored Tags': before['Stored Tags'] - 100}
+    mainwin.resize(1200, 1300)
+    assert heights(mainwin) == {'Artwork': before['Artwork'], 'Stored Tags': before['Stored Tags'] + 400}
+    assert fits(mainwin, order)
+
+
+@ARTWORK_GROWS
+@pytest.mark.parametrize('order', ORDERS)
+def test_artwork_made_taller_keeps_that_height(mainwin, user, qtbot, order):
+    # #139, with Artwork dragged taller for a larger picture of the cover.
+    stacked(mainwin, user, qtbot, order)
+    smallest = heights(mainwin)
+    taller_artwork(mainwin, order, 150, qtbot)
+    assert heights(mainwin) == {'Artwork': smallest['Artwork'] + 150, 'Stored Tags': smallest['Stored Tags'] - 150}
+    mainwin.resize(1200, 1300)
+    assert heights(mainwin) == {'Artwork': smallest['Artwork'] + 150, 'Stored Tags': smallest['Stored Tags'] + 250}
+    assert fits(mainwin, order)
+
+
+@ARTWORK_GROWS
+@pytest.mark.parametrize('order', ORDERS)
+def test_artwork_keeps_its_height_after_a_restart(mainwin, user, qtbot, restart, order):
+    # #139: "When you restart puddletag, or simply change its size, panels
+    # resizing is wrong."
+    stacked(mainwin, user, qtbot, order)
+    mainwin.resize(1200, 650)
+    before = heights(mainwin)
+    win = restart()
+    assert heights(win) == before
+    win.resize(1200, 1050)
+    assert heights(win) == {'Artwork': before['Artwork'], 'Stored Tags': before['Stored Tags'] + 400}
+    assert fits(win, order)
+
+
+def test_artwork_alone_fills_its_side(mainwin, user, qtbot):
+    # The docs don't say; this is what puddletag does.
+    toggle(user, 'Artwork')
+    artwork = docks(mainwin)['Artwork']
+    qtbot.waitUntil(artwork.isVisible)
+    mainwin.resize(1200, 900)
+    before = artwork.height()
+    mainwin.resize(1200, 1300)
+    assert artwork.height() == before + 400
+
+
+@pytest.fixture
+def font_restored():
+    """The application's font is the whole test process's."""
+    font = QApplication.font()
+    yield
+    QApplication.setFont(font)
+
+
+def set_larger_font():
+    """The desktop's font, 8 points larger."""
+    font = QApplication.font()
+    font.setPointSize(font.pointSize() + 8)
+    QApplication.setFont(font)
+
+
+@pytest.mark.parametrize('order', ORDERS)
+def test_layout_fits_with_a_larger_font_after_a_restart(font_restored, mainwin, user, qtbot, restart, order):
+    # The docs don't say; this is what puddletag does: Artwork, saved at its
+    # smallest, gets the height the larger font needs.
+    stacked(mainwin, user, qtbot, order)
+    before = heights(mainwin)
+    set_larger_font()
+    win = restart()
+    qtbot.waitUntil(lambda: heights(win)['Artwork'] > before['Artwork'])
+    qtbot.waitUntil(lambda: fits(win, order))
+
+
+@pytest.mark.parametrize('order', ORDERS)
+def test_layout_fits_when_the_font_gets_larger(font_restored, mainwin, user, qtbot, order):
+    # The docs don't say; this is what puddletag does when the desktop's
+    # font changes while it runs.
+    stacked(mainwin, user, qtbot, order)
+    before = heights(mainwin)
+    set_larger_font()
+    qtbot.waitUntil(lambda: heights(mainwin)['Artwork'] > before['Artwork'])
+    qtbot.waitUntil(lambda: fits(mainwin, order))
+
+
 # Lock Layout
 
 
