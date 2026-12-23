@@ -490,6 +490,10 @@ Polska: &lt;b&gt;Tomasz &quot;Ludvick&quot; Niedzielski&lt;/b&gt;
         <translation>Välj vilka kolumner som ska visas.</translation>
     </message>
     <message>
+        <source>A column&apos;s Field must be the name of a field, such as track, not a pattern: {}</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>&amp;Select Columns</source>
         <translation>&amp;Välj kolumner</translation>
     </message>
@@ -2515,6 +2519,10 @@ Vill du fortsätta?</translation>
     </message>
     <message>
         <source>Upgraded %s from version %d to %d; the old file is %s.bak</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Nothing was saved in the field %s: it&apos;s a pattern, not the name of a field such as track</source>
         <translation type="unfinished"></translation>
     </message>
     <message>

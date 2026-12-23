@@ -455,6 +455,10 @@ Double cliquer pour changer la couleur&lt;/p&gt;</translation>
         <translation>Ajuster la visibilité des colonnes.</translation>
     </message>
     <message>
+        <source>A column&apos;s Field must be the name of a field, such as track, not a pattern: {}</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>&amp;Select Columns</source>
         <translation>&amp;Sélectionner des colonnes</translation>
     </message>
@@ -2469,6 +2473,10 @@ Continuer ?</translation>
     </message>
     <message>
         <source>Upgraded %s from version %d to %d; the old file is %s.bak</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Nothing was saved in the field %s: it&apos;s a pattern, not the name of a field such as track</source>
         <translation type="unfinished"></translation>
     </message>
     <message>

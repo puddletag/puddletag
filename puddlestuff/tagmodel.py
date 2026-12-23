@@ -19,12 +19,14 @@ from PyQt6.QtWidgets import QAbstractItemDelegate, QAbstractItemView, QApplicati
     QHBoxLayout, QHeaderView, QLabel, QLineEdit, QMenu, QMessageBox, QPushButton, QStyledItemDelegate, QTableView, \
     QVBoxLayout
 
-from . import audioinfo, colours, messages
+from . import audioinfo, colours, findfunc, messages
 from .audioinfo import (PATH, FILENAME, DIRPATH, FILETAGS, READONLY, INFOTAGS, DIRNAME,
                         EXTENSION, FILENAME_NO_EXT, CaselessDict, encode_fn, decode_fn, get_filename_tags)
+from .helperwin import RefusalLabel
 from .puddleobjects import (partial, natural_sort_key, gettag,
                             HeaderSetting, getfiles, progress, PuddleConfig, singleerror, winsettings, issubfolder,
                             fnmatch, errormsg)
+from .puddlesettings import SettingsError
 
 from collections import defaultdict
 from . import util
@@ -405,10 +407,15 @@ class ColumnSettings(HeaderSetting):
             self.tags = tags
 
         HeaderSetting.__init__(self, self.tags, parent, showok, True)
+        # A pattern saved as a Field before they were refused stays: it
+        # mustn't keep the rest of Preferences from being saved.
+        self._saved_fields = {field for title, field in self.tags}
 
         if showok:
             winsettings('columnsettings', self)
             self.setWindowTitle(translate("Column Settings", 'Select Columns'))
+            self.refusal = RefusalLabel()
+            self.grid.addWidget(self.refusal, 2, 0, 1, 2)
         else:
             self.setWindowFlags(Qt.WindowType.Widget)
         label = QLabel(translate("Column Settings", 'Adjust visibility of columns.'))
@@ -420,11 +427,35 @@ class ColumnSettings(HeaderSetting):
         [z.setCheckState(Qt.CheckState.Checked) if i in checked
          else z.setCheckState(Qt.CheckState.Unchecked) for i, z in enumerate(items)]
 
-    def applySettings(self, control=None):
+    def _keepEdits(self):
+        """Keeps what the Title and Field boxes hold for the current column."""
         row = self.listbox.currentRow()
         if row > -1:
             self.tags[row][0] = str(self.textname.text())
             self.tags[row][1] = str(self.tag.currentText())
+
+    def validateSettings(self, control=None):
+        self._keepEdits()
+        for title, field in self.tags:
+            if field not in self._saved_fields and findfunc.is_pattern(field):
+                raise SettingsError(translate(
+                    'Column Settings', "A column's Field must be the name of a field, such as track, "
+                                       "not a pattern: {}").format(html.escape(field)))
+
+    def okClicked(self):
+        self.refusal.clear()
+        try:
+            self.validateSettings()
+        except SettingsError as e:
+            self.refusal.refuse('Settings', QT_TRANSLATE_NOOP(
+                'Settings', "An error occurred while saving the settings of <b>{}</b>: {}"),
+                self.title, str(e))
+            return
+        self.applySettings()
+        self.close()
+
+    def applySettings(self, control=None):
+        self._keepEdits()
         checked = [z for z in range(self.listbox.count()) if
                    self.listbox.item(z).checkState() == Qt.CheckState.Checked]
         titles = [z[0] for z in self.tags]
@@ -458,10 +489,6 @@ class ColumnSettings(HeaderSetting):
         checked = item.checkState()
         HeaderSetting.duplicate(self)
         self.listbox.currentItem().setCheckState(checked)
-
-    def okClicked(self):
-        self.applySettings()
-        self.close()
 
 
 class TagModel(QAbstractTableModel):
@@ -514,6 +541,7 @@ class TagModel(QAbstractTableModel):
         self.sortFields = []
         self.reverseSort = True
         self._savedundolevel = None
+        self._refused = set()  # fields setRowData left out of this edit
 
         with self.reset_context():
             self.taginfo = []
@@ -661,10 +689,15 @@ class TagModel(QAbstractTableModel):
 
     def endEdit(self):
         """Ends the edit's undo step, if a file recorded one: an edit that
-        changed no file leaves nothing for Undo to stop at."""
+        changed no file leaves nothing for Undo to stop at. Then says which
+        fields setRowData left out, once for all the edit's files."""
         undo = self._previewUndo if self.previewMode else self._undo
         if self.undolevel in undo:
             self.undolevel += 1
+        for field in sorted(self._refused):
+            logging.warning(QT_TRANSLATE_NOOP('Messages', "Nothing was saved in the field %s: it's a pattern, "
+                                                          "not the name of a field such as track"), field)
+        self._refused.clear()
 
     def _addUndo(self, audio, undo):
         if self.previewMode:
@@ -1009,7 +1042,7 @@ class TagModel(QAbstractTableModel):
             except Exception:
                 QApplication.restoreOverrideCursor()
                 raise
-            if not self.previewMode and currentfile.library:
+            if ret and not self.previewMode and currentfile.library:
                 self.libfilesedited.emit([ret])
             self.endEdit()
             self.fileChanged.emit()
@@ -1035,6 +1068,16 @@ class TagModel(QAbstractTableModel):
         """
         if audio is None:
             audio = self.taginfo[row]
+
+        if undo or temp:
+            # Not when undo() calls: it puts back what the file held.
+            patterns = [field for field in tags if findfunc.is_pattern(field) and not audio.stored(field)]
+            if patterns:
+                if undo:
+                    self._refused.update(field for field in patterns if tags[field])
+                tags = {field: value for field, value in tags.items() if field not in patterns}
+                if not tags:
+                    return None
 
         temporary = temp
         ret = None

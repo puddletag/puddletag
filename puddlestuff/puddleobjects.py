@@ -1278,7 +1278,7 @@ class HeaderSetting(QDialog):
 
         self.okbuttons = OKCancel()
         if showok is True:
-            self.grid.addLayout(self.okbuttons, 2, 0, 1, 2)
+            self.grid.addLayout(self.okbuttons, 3, 0, 1, 2)
         self.setLayout(self.grid)
 
         self.okbuttons.ok.connect(self.okClicked)

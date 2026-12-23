@@ -74,6 +74,14 @@ def arglen_error(e, passed, function, to_raise=True):
 
 _CALL_START = re.compile(r'\$(\w+)\(')
 _PATTERN_FIELD = re.compile(r'%([A-Za-z0-9_]+)%')  # the fields filenametotag matches
+_NAMED_FIELD = re.compile(r'%[^\W\d][^%]*%')
+
+
+def is_pattern(text):
+    """Whether text, typed where a field's name goes, is a pattern: it holds
+    a %field% or calls a function. A real field can have nearly any name, so
+    a lone %, $ or ( isn't enough, nor is an encoded space (%20)."""
+    return bool(_NAMED_FIELD.search(text)) or any(name in functions for name in _CALL_START.findall(text))
 
 
 def _call_end(s, i):

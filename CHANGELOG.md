@@ -61,6 +61,11 @@ announces each new release.
   of the list without a word. **Messages** now names it and says why, as
   for the other formats, and no longer names the `._` files macOS adds
   beside songs (#449).
+- A pattern such as `$num(%track%,2)` as a column's **Field** left the
+  column empty, and what was typed in it was saved in the file as a tag
+  of that name. Preferences → Columns and Select Columns now refuse a
+  pattern, and nothing is saved in a column that already has one. Remove
+  a tag saved that way in Extended Tags.
 
 ## [3.0.0rc1] - 2026-12-21
 

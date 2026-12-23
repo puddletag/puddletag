@@ -17,7 +17,7 @@ import pytest
 
 from puddlestuff import functions
 from puddlestuff.audioinfo import INFOTAGS
-from puddlestuff.findfunc import ParseError, parsefunc
+from puddlestuff.findfunc import ParseError, is_pattern, parsefunc
 
 GH = 'https://github.com/puddletag/puddletag'
 
@@ -697,3 +697,22 @@ def test_function_that_needs_the_file_in_a_script(script):
     message = f'SYNTAX ERROR in ${name}: function does not exist.'
     with pytest.raises(ParseError, match=re.escape(message)):
         run(script, artist='A')
+
+
+# scripting.txt: a pattern holds a %field% or a $function(...). The names are
+# synthetic, after those an ID3 TXXX description can hold.
+@pytest.mark.parametrize('name', [
+    '$', '$$', '$num', '$title', '%', '%%', '%title', '100%', '100% pure 50% off', 'A$AP(Rocky)',
+    'Mix (50%)', 'Price ($)', 'Rating (WMP)', 'US$(2010)', 'a%20b%20c', 'comment:(eng) $1', 'f(x)',
+    'num(track,2)', 'track, album',
+])
+def test_a_field_name_is_not_a_pattern(name):
+    assert not is_pattern(name)
+
+
+@pytest.mark.parametrize('text', [
+    '$meta(artist,0)', '$num(%track%,2)', '$num(track', '$upper(title)', '%Rating (WMP)%', '%__filename%',
+    '%album artist%', '%artist% - %title%', '%title%', '%исполнитель%', 'Disc $num(%discnumber%,2)',
+])
+def test_a_pattern_is_not_a_field_name(text):
+    assert is_pattern(text)

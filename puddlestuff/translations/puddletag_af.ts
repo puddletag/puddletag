@@ -451,6 +451,10 @@ Polish by &lt;b&gt;Tomasz &quot;Ludvick&quot; Niedzielski&lt;/b&gt;
         <translation>Verander wysigheid van kolomme.</translation>
     </message>
     <message>
+        <source>A column&apos;s Field must be the name of a field, such as track, not a pattern: {}</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>&amp;Select Columns</source>
         <translation>&amp;Kies Kolomme</translation>
     </message>
@@ -2462,6 +2466,10 @@ Do you want to go ahead?</source>
     </message>
     <message>
         <source>Upgraded %s from version %d to %d; the old file is %s.bak</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Nothing was saved in the field %s: it&apos;s a pattern, not the name of a field such as track</source>
         <translation type="unfinished"></translation>
     </message>
     <message>

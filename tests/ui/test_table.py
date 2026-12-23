@@ -480,7 +480,6 @@ PATTERN_WAYS = {'Format': pattern_format,
                 'typed in two rows': pattern_typed_in_two_rows}
 
 
-@pytest.mark.xfail(strict=True, reason='a pattern is taken as the name of a field')
 @pytest.mark.parametrize('how', PATTERN_WAYS.values(), ids=PATTERN_WAYS.keys())
 def test_nothing_is_saved_under_a_pattern(mainwin, qtbot, user, listed, music, how):
     table, paths = music
@@ -497,7 +496,6 @@ def test_nothing_is_saved_under_a_pattern(mainwin, qtbot, user, listed, music, h
     untouched(before)
 
 
-@pytest.mark.xfail(strict=True, reason='a pattern is taken as the name of a field')
 @pytest.mark.parametrize('opener', ['Preferences', 'Select Columns'])
 def test_a_new_column_refuses_a_pattern(mainwin, qtbot, user, music, opener):
     # preferences.txt: "If the values on a page can't be saved ..., a warning
