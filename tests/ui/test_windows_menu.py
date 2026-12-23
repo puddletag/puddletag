@@ -205,8 +205,6 @@ def test_hidden_dock_shown_after_a_restart_returns_to_its_area(mainwin, user, qt
 
 # Artwork above or below another tool window
 
-ARTWORK_GROWS = pytest.mark.xfail(strict=True, reason='#139: Artwork takes a share of the extra height')
-
 ORDERS = [('Artwork', 'Stored Tags'), ('Stored Tags', 'Artwork')]
 
 
@@ -256,7 +254,6 @@ def fits(win, order):
     return upper.bottom() < lower.top() and lower.bottom() == win.centralWidget().geometry().bottom()
 
 
-@ARTWORK_GROWS
 @pytest.mark.parametrize('order', ORDERS)
 def test_artwork_keeps_its_height_when_the_window_grows(mainwin, user, qtbot, order):
     # #139: "when decreasing window height, the "Stored tags" panels is
@@ -271,7 +268,6 @@ def test_artwork_keeps_its_height_when_the_window_grows(mainwin, user, qtbot, or
     assert fits(mainwin, order)
 
 
-@ARTWORK_GROWS
 @pytest.mark.parametrize('order', ORDERS)
 def test_artwork_made_taller_keeps_that_height(mainwin, user, qtbot, order):
     # #139, with Artwork dragged taller for a larger picture of the cover.
@@ -284,7 +280,6 @@ def test_artwork_made_taller_keeps_that_height(mainwin, user, qtbot, order):
     assert fits(mainwin, order)
 
 
-@ARTWORK_GROWS
 @pytest.mark.parametrize('order', ORDERS)
 def test_artwork_keeps_its_height_after_a_restart(mainwin, user, qtbot, restart, order):
     # #139: "When you restart puddletag, or simply change its size, panels

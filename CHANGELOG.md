@@ -82,6 +82,10 @@ announces each new release.
 - Save playlist right after opening a folder saved only its first file,
   which puddletag selects by itself. It now saves every file, until you
   select some yourself (#277).
+- With the Artwork window above or below another tool window, such as
+  Stored Tags, making puddletag's window taller made Artwork taller too.
+  It now keeps the height you gave it, and the other window takes the
+  extra space (#139).
 
 ## [3.0.0rc1] - 2026-12-21
 

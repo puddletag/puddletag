@@ -2583,6 +2583,7 @@ class PuddleDock(QDockWidget):
     """A normal QDockWidget that emits a 'visibilitychanged' signal
     when...uhm...it changes visibility."""
     _controls = {}
+    _keeps_height = False
     visibilitychanged = pyqtSignal(bool, name='visibilitychanged')
 
     def __init__(self, title, control=None, parent=None, status=None):
@@ -2604,6 +2605,22 @@ class PuddleDock(QDockWidget):
                 self.setWidget(scroll)
             else:
                 self.setWidget(control)
+            if getattr(control, 'keeps_height', False):
+                # So the window stacked with it takes the extra height when
+                # the main window grows. Set on the control instead, this
+                # would also stop the user from making it taller.
+                self.setSizePolicy(QSizePolicy.Policy.Preferred, QSizePolicy.Policy.Maximum)
+                self._keeps_height = True
+
+    def event(self, event):
+        handled = QDockWidget.event(self, event)
+        if event.type() == QEvent.Type.LayoutRequest and self._keeps_height:
+            # Qt keeps the height even when a larger font needs more, and
+            # the window then covers the one below it or the status bar.
+            needed = self.minimumSizeHint().height()
+            if self.height() <= needed and self.isVisible() and not self.isFloating():
+                self.parentWidget().resizeDocks([self], [needed], Qt.Orientation.Vertical)
+        return handled
 
     def setVisible(self, visible):
         QDockWidget.setVisible(self, visible)

@@ -54,6 +54,8 @@ def create_svg(text, font, box, ink, rect=None):
 
 
 class ArtworkWidget(QWidget):
+    keeps_height = True
+
     def __init__(self, parent=None, status=None):
         QWidget.__init__(self, parent)
         self.receives = [(SELECTIONCHANGED, self.fill)]
