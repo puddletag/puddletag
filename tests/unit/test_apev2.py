@@ -15,7 +15,7 @@ import mutagen.id3
 import pytest
 
 from puddlestuff import audioinfo
-from test_covers import FRONT, write
+from test_covers import APEV2_KEYS, BACK, FRONT, image, write
 
 APE_FORMATS = ['ape', 'mpc', 'wv']
 
@@ -42,6 +42,12 @@ def ape_file(make_audio, ext, **keys):
 
 def stored(path):
     return {key: str(value) for key, value in mutagen.apev2.APEv2(str(path)).items()}
+
+
+def pictures(path):
+    """The file's binary items, as written."""
+    return {key: value.value for key, value in mutagen.apev2.APEv2(str(path)).items()
+            if value.kind == mutagen.apev2.BINARY}
 
 
 @pytest.mark.parametrize('ext', APE_FORMATS)
@@ -147,6 +153,79 @@ def test_save_keeps_an_external_item(make_audio, ext):
     saved = mutagen.apev2.APEv2(str(path))
     assert (saved['Link'].kind, str(saved['Link']), 'link' in audioinfo.usertags(audioinfo.Tag(str(path)))) == (
         mutagen.apev2.EXTERNAL, 'http://example.org/', False)
+
+
+@pytest.mark.parametrize('ext', APE_FORMATS)
+def test_save_keeps_pictures_of_every_type(make_audio, ext):
+    # news.txt: "There was a pretty nasty bug where puddletag would remove any
+    # unsupported tags." An edit of another field keeps every picture byte for
+    # byte, under Mp3tag's keys and foobar2000's (Artist Picture, Cover Art
+    # (Disc)). Synthetic values.
+    path = make_audio('song.' + ext, title='Before')
+    ape = mutagen.apev2.APEv2(str(path))
+    keys = sorted([*APEV2_KEYS.values(), 'Artist Picture', 'Cover Art (Disc)'])
+    for width, key in enumerate(keys, 1):
+        ape[key] = mutagen.apev2.APEValue(key.encode() + b'.png\0' + image('PNG', width), mutagen.apev2.BINARY)
+    ape.save()
+    before = pictures(path)
+    tag = audioinfo.Tag(str(path))
+    tag.update({'title': ['After']})
+    tag.save()
+    assert pictures(path) == before
+
+
+@pytest.mark.xfail(strict=True, reason='a save writes a cover key as Cover Art (Front) whatever its case in the file')
+@pytest.mark.parametrize('ext', APE_FORMATS)
+def test_save_keeps_the_case_of_a_cover_key(make_audio, ext):
+    # tags.txt: "saving keeps each key as the file has it (TITLE stays TITLE,
+    # Title stays Title)"; TagLib saves a front cover as COVER ART (FRONT)
+    # (taglib/ape/apetag.cpp). Synthetic.
+    path = make_audio('song.' + ext, title='Song')
+    ape = mutagen.apev2.APEv2(str(path))
+    ape['COVER ART (FRONT)'] = mutagen.apev2.APEValue(b'Front\0' + FRONT['data'], mutagen.apev2.BINARY)
+    ape.save()
+    tag = audioinfo.Tag(str(path))
+    tag.update({'title': ['New']})
+    tag.save()
+    assert pictures(path) == {'COVER ART (FRONT)': b'Front\0' + FRONT['data']}
+
+
+@pytest.mark.parametrize('ext', APE_FORMATS)
+@pytest.mark.parametrize('key', [
+    pytest.param('Cover Art (Back)', marks=pytest.mark.xfail(
+        strict=True, reason='text under Cover Art (Front) or (Back) is hidden, and a save deletes it')),
+    'Cover Art (Media)'])
+def test_save_keeps_text_under_a_cover_key(make_audio, ext, key):
+    # tags.txt: APEv2 fields "show with the name they have in the file, in
+    # lower case"; synthetic: a text item, not a picture, under a cover key.
+    path = ape_file(make_audio, ext, Title='Song', **{key: 'Not a picture'})
+    tag = audioinfo.Tag(str(path))
+    shown = audioinfo.usertags(tag)
+    tag.update({'title': ['New']})
+    tag.save()
+    assert (shown, stored(path)) == ({'title': ['Song'], key.lower(): ['Not a picture']},
+                                     {'Title': 'New', key: 'Not a picture'})
+
+
+@pytest.mark.xfail(strict=True, reason='a save rewrites a cover saved without a description, damaging the image')
+@pytest.mark.parametrize('ext', APE_FORMATS)
+@pytest.mark.parametrize('cover', [FRONT, BACK], ids=['PNG', 'JPEG'])
+def test_save_keeps_a_cover_without_a_description(make_audio, ext, cover):
+    # Synthetic: the image straight after the key, with no description and no
+    # zero byte before it; TagLib reads such an item as an image: "Do not
+    # search for a description if the first byte could start JPG or PNG data".
+    path = make_audio('song.' + ext, title='Song')
+    ape = mutagen.apev2.APEv2(str(path))
+    ape['Cover Art (Front)'] = mutagen.apev2.APEValue(cover['data'], mutagen.apev2.BINARY)
+    ape.save()
+    tag = audioinfo.Tag(str(path))
+    shown = tag['__image']
+    tag.update({'title': ['New']})
+    tag.save()
+    assert shown == [dict(cover, description='', imagetype=3)]
+    # Saved in the usual form: an empty description and the zero byte, which
+    # Picard needs to find the image.
+    assert pictures(path) == {'Cover Art (Front)': b'\0' + cover['data']}
 
 
 def test_id3_edit_keeps_an_mp3_s_apev2_tag(make_audio):

@@ -6,6 +6,7 @@ Tags shows (menus.txt: "With it you can edit/see all the supported
 fields in a file"). Each change is checked in the window and in the
 file. Synthetic files and images.
 """
+import mutagen.apev2
 import mutagen.flac
 import mutagen.id3
 import mutagen.mp4
@@ -1038,3 +1039,42 @@ def test_cover_with_transparent_edges(load, mainwin, qtbot, user, width, height,
     shown = label.mapFromScene(label.sceneRect()).boundingRect()
     assert label.viewport().rect().contains(shown)
     assert label.horizontalScrollBar().maximum() == label.verticalScrollBar().maximum() == 0
+
+
+def ape_pictures(path):
+    """The binary items of an APEv2 file, as mutagen reads them."""
+    return {key: bytes(value.value) for key, value in mutagen.apev2.APEv2(str(path)).items()
+            if value.kind == mutagen.apev2.BINARY}
+
+
+@pytest.mark.xfail(strict=True, reason='a cover of a type other than Cover (Back) is saved as Cover Art (Front)')
+def test_artist_picture_added_to_a_wavpack_file_keeps_its_front_cover(
+        mainwin, make_audio, user, qtbot, dialogs, tmp_path):
+    # tut3.txt: "right click on the shown picture container to get a menu.
+    # With it you can add/remove/edit artwork" and "Choose a cover type by
+    # clicking the button next to the description box." Mp3tag saves each
+    # type under its own key (https://community.mp3tag.de/t/54604).
+    # Synthetic file and images.
+    music = tmp_path / 'music'
+    path = make_audio('01.wv', music, album='Album', title='Title 1')
+    ape = mutagen.apev2.APEv2(str(path))
+    ape['Cover Art (Front)'] = mutagen.apev2.APEValue(b'Front\0' + FRONT['data'], mutagen.apev2.BINARY)
+    ape.save()
+    mainwin.openDir(str(music), False)
+    qtbot.waitUntil(lambda: mainwin._table.model().rowCount() == 1)
+    user.activate()
+    png = tmp_path / 'artist.png'
+    png.write_bytes(image('PNG', 30))
+    pic = artwork(user, mainwin, qtbot)
+    select(user, 1)
+    add_cover(user, dialogs, pic, png)
+    describe(user, pic, 'Artist')
+    pick_type(user, qtbot, pic, '[A] Artist')
+    user.activate()
+    before = ape_pictures(path)
+    user.click_menu('&Save')
+    qtbot.waitUntil(lambda: ape_pictures(path) != before)
+    assert ape_pictures(path) == {'Cover Art (Artist)': b'Artist\0' + image('PNG', 30),
+                                  'Cover Art (Front)': b'Front\0' + FRONT['data']}
+    assert sorted((cover['description'], cover['imagetype'])
+                  for cover in mainwin._table.model().taginfo[0].images) == [('Artist', 8), ('Front', 3)]

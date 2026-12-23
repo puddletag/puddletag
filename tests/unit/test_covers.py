@@ -59,8 +59,32 @@ ID3 = ['aiff', 'dff', 'dsf', 'mp3']
 VORBIS = ['flac', 'ogg', 'opus']
 FORMATS = sorted(APEV2 + ID3 + VORBIS + ['m4a', 'wma'])
 
-APEV2_KEYS = {3: 'Cover Art (Front)', 4: 'Cover Art (Back)'}
+# The key each picture type is saved under in APEv2: Mp3tag's "Cover Art
+# (type)" names (Mp3tag's changelog, 3.10a: "added support for cover types
+# other than Front and Back for APEv2 using `Cover Art (type)` as naming
+# scheme"), as lofty lists them (lofty/src/picture/mod.rs), which also names
+# the two types Mp3tag has no key for, 1 and 17.
+APEV2_KEYS = {0: 'Cover Art (Other)', 1: 'Cover Art (Png Icon)', 2: 'Cover Art (Icon)', 3: 'Cover Art (Front)',
+              4: 'Cover Art (Back)', 5: 'Cover Art (Leaflet)', 6: 'Cover Art (Media)',
+              7: 'Cover Art (Lead Artist)', 8: 'Cover Art (Artist)', 9: 'Cover Art (Conductor)',
+              10: 'Cover Art (Band)', 11: 'Cover Art (Composer)', 12: 'Cover Art (Lyricist)',
+              13: 'Cover Art (Recording Location)', 14: 'Cover Art (During Recording)',
+              15: 'Cover Art (During Performance)', 16: 'Cover Art (Video Capture)', 17: 'Cover Art (Fish)',
+              18: 'Cover Art (Illustration)', 19: 'Cover Art (Band Logotype)',
+              20: 'Cover Art (Publisher Logotype)'}
 MP4_FORMATS = {'image/jpeg': mutagen.mp4.MP4Cover.FORMAT_JPEG, 'image/png': mutagen.mp4.MP4Cover.FORMAT_PNG}
+
+
+def of_type(imagetype):
+    """A cover of the picture type, told apart by its description and width."""
+    return {'data': image('PNG', 10 + imagetype), 'description': f'Type {imagetype}', 'imagetype': imagetype,
+            'mime': 'image/png'}
+
+
+def binary(path):
+    """An APEv2 file's binary items, as mutagen reads them."""
+    return {key: value.value for key, value in mutagen.apev2.APEv2(str(path)).items()
+            if value.kind == mutagen.apev2.BINARY}
 
 
 def only(cover, keys):
@@ -295,19 +319,97 @@ def test_apev2_front_and_back_covers(make_audio, ext):
 
 @pytest.mark.parametrize('ext', APEV2)
 def test_apev2_pictures_puddletag_does_not_show_are_kept(make_audio, ext):
-    # Pictures of other types, as foobar2000 (Artist Picture, Cover Art
-    # (Disc)) and Mp3tag from 3.10a (Cover Art (Artist)) write them, per
-    # Mp3tag's developer: https://community.mp3tag.de/t/54604
+    # Pictures under keys other than Mp3tag's, as foobar2000 writes them
+    # (Artist Picture, Cover Art (Disc)), per Mp3tag's developer:
+    # https://community.mp3tag.de/t/54604
     path = make_audio('song.' + ext, title='Song')
     tag = mutagen.apev2.APEv2(str(path))
-    for key in ('Artist Picture', 'Cover Art (Artist)', 'Cover Art (Disc)'):
+    for key in ('Artist Picture', 'Cover Art (Disc)'):
         tag[key] = mutagen.apev2.APEValue(key.encode() + b'.jpg\0' + ARTIST['data'], mutagen.apev2.BINARY)
     tag.save(str(path))
     save(path, {'title': ['Song 2']})
-    binary = {key: value.value for key, value in mutagen.apev2.APEv2(str(path)).items()
-              if value.kind == mutagen.apev2.BINARY}
-    assert binary == {key: key.encode() + b'.jpg\0' + ARTIST['data']
-                      for key in ('Artist Picture', 'Cover Art (Artist)', 'Cover Art (Disc)')}
+    assert (binary(path), audioinfo.Tag(str(path))['__num_images']) == (
+        {key: key.encode() + b'.jpg\0' + ARTIST['data'] for key in ('Artist Picture', 'Cover Art (Disc)')}, '0')
+
+
+@pytest.mark.xfail(strict=True, reason='a cover of a type other than Cover (Back) is saved as Cover Art (Front)')
+@pytest.mark.parametrize('ext', APEV2)
+def test_apev2_each_cover_type_saved_under_its_key(make_audio, ext):
+    # Mp3tag's changelog, quoted at APEV2_KEYS: each type under its own key,
+    # read back as that type. Synthetic.
+    path = make_audio('song.' + ext, title='Song')
+    covers = [of_type(number) for number in APEV2_KEYS]
+    tag = save(path, {'__image': covers})
+    assert stored(path) == [kept(ext, cover) for cover in covers]
+    assert (sorted(tag['__image'], key=lambda cover: cover['imagetype']), tag['__num_images']) == (
+        covers, str(len(covers)))
+
+
+@pytest.mark.xfail(strict=True, reason='a cover of a type other than Cover (Back) is saved as Cover Art (Front)')
+@pytest.mark.parametrize('ext', APEV2)
+def test_apev2_front_cover_kept_beside_other_types(make_audio, ext):
+    # Front, back and artist saved the back cover and the artist picture as
+    # the front, and the front cover was lost. Synthetic.
+    path = make_audio('song.' + ext, title='Song')
+    tag = save(path, {'__image': [FRONT, BACK, ARTIST]})
+    assert stored(path) == [kept(ext, FRONT), kept(ext, BACK), kept(ext, ARTIST)]
+    assert sorted(tag['__image'], key=lambda cover: cover['imagetype']) == [FRONT, BACK, ARTIST]
+
+
+@pytest.mark.xfail(strict=True, reason='only Cover Art (Front) and Cover Art (Back) are read as covers')
+@pytest.mark.parametrize('ext', APEV2)
+def test_apev2_covers_mp3tag_saved_are_read(make_audio, ext):
+    # Mp3tag from 3.10a writes each type as Cover Art (<type>), per its
+    # developer: https://community.mp3tag.de/t/54604. Synthetic.
+    path = make_audio('song.' + ext, title='Song')
+    media = dict(BACK, imagetype=6)
+    write(path, [FRONT, media, ARTIST])
+    tag = audioinfo.Tag(str(path))
+    assert (sorted(tag['__image'], key=lambda cover: cover['imagetype']), tag['__num_images']) == (
+        [FRONT, media, ARTIST], '3')
+
+
+@pytest.mark.xfail(strict=True,
+                   reason="covers under Mp3tag's other keys are not shown, so removing the covers leaves them")
+@pytest.mark.parametrize('ext', APEV2)
+def test_apev2_covers_of_every_type_removed(make_audio, ext):
+    # tut3.txt: with <blank> as the picture "artwork will be removed upon
+    # saving"; foobar2000's Artist Picture isn't shown, so it stays.
+    # Synthetic.
+    path = make_audio('song.' + ext, title='Song')
+    write(path, [FRONT, ARTIST])
+    ape = mutagen.apev2.APEv2(str(path))
+    ape['Artist Picture'] = mutagen.apev2.APEValue(b'Artist.jpg\0' + ARTIST['data'], mutagen.apev2.BINARY)
+    ape.save()
+    tag = save(path, {'__image': []})
+    assert (binary(path), tag['__num_images']) == ({'Artist Picture': b'Artist.jpg\0' + ARTIST['data']}, '0')
+
+
+@pytest.mark.xfail(strict=True, reason='of two covers of one type, the last is saved')
+@pytest.mark.parametrize('ext', APEV2)
+def test_apev2_first_of_several_loaded_covers_saved(make_audio, ext):
+    # function.txt, Load artwork: "The files are loaded in the order the list
+    # names them ... each one is made Cover (Front)"; APEv2 keeps one cover
+    # of a type: the first. Synthetic files.
+    path = make_audio('song.' + ext, title='Song')
+    for name, cover in ('front.png', FRONT), ('back.jpg', BACK):
+        (path.parent / name).write_bytes(cover['data'])
+    tag = save(path, apply_function('artwork', path, 'front.png;back.jpg', '', False))
+    assert ([cover['data'] for cover in stored(path)], [cover['data'] for cover in tag['__image']]) == (
+        [FRONT['data']], [FRONT['data']])
+
+
+@pytest.mark.xfail(strict=True, reason='a cover of a type outside the list is saved as Cover Art (Front)')
+@pytest.mark.parametrize('ext', APEV2)
+def test_apev2_cover_of_a_type_outside_the_list_saved_as_other(make_audio, ext):
+    # Synthetic: a picture of type 30, which a FLAC file can hold and the 21
+    # types don't include, is saved as Cover Art (Other) (docs-silent; the
+    # maintainer's decision).
+    path = make_audio('song.' + ext, title='Song')
+    odd = dict(ARTIST, imagetype=30)
+    tag = save(path, {'__image': [FRONT, odd]})
+    assert stored(path) == [kept(ext, dict(odd, imagetype=0)), kept(ext, FRONT)]
+    assert sorted(tag['__image'], key=lambda cover: cover['imagetype']) == [dict(odd, imagetype=0), FRONT]
 
 
 @pytest.mark.parametrize('ext', ['ogg', 'opus'])
