@@ -486,7 +486,6 @@ def test_total_without_a_track(make_audio):
     assert ('track' in tag, 'totaltracks' in tag, tag['title']) == (False, False, ['T'])
 
 
-@pytest.mark.xfail(strict=True, reason='an MP4 loses its track number when its total is text')
 @pytest.mark.parametrize('value', ['abc', ['abc']])
 def test_total_given_text_keeps_both(make_audio, value):
     # "track and totaltracks share the trkn atom ... each a whole number";
@@ -531,7 +530,6 @@ def test_number_without_a_total_shows_no_total(make_audio):
     assert (atoms['trkn'], atoms['disk']) == ([(3, 0)], [(1, 0)])
 
 
-@pytest.mark.xfail(strict=True, reason='an MP4 loses its number when nothing follows the slash')
 @pytest.mark.parametrize('field, value, atom, first, stored', [
     pytest.param('discnumber', ['2/'], 'disk', (1, 3), (2, 3), id='disc'),
     pytest.param('track', ['5/'], 'trkn', (3, 12), (5, 12), id='track'),
@@ -547,7 +545,6 @@ def test_number_with_nothing_after_the_slash(make_audio, field, value, atom, fir
     assert atoms[atom] == [stored]
 
 
-@pytest.mark.xfail(strict=True, reason='only the first of several numbers is saved')
 @pytest.mark.parametrize('field, total_field, atom', [
     pytest.param('discnumber', 'totaldiscs', 'disk', id='discs'),
     pytest.param('track', 'totaltracks', 'trkn', id='tracks'),

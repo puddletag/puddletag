@@ -51,6 +51,11 @@ announces each new release.
   file's front cover: each type is saved under the key Mp3tag uses
   (`Cover Art (Artist)`), and covers Mp3tag saved under those keys now
   show. Before, every type but the back cover was saved as the front.
+- Emptying the total (`__total`) of an M4A, typing text there, or
+  undoing a total added to a file without one erased its track number
+  too, while the table still showed it. So did a track or disc number
+  with nothing after the slash, such as `5/`, and of several numbers
+  sharing one total only the first was saved. The numbers are now kept.
 
 ## [3.0.0rc1] - 2026-12-21
 

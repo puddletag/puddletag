@@ -355,10 +355,7 @@ def test_no_total_without_one_in_the_track(make_audio, tmp_path):
 
 
 @pytest.mark.parametrize('value', ['', []])
-@pytest.mark.parametrize('ext', [
-    pytest.param(ext, marks=pytest.mark.xfail(
-        strict=True, reason='an MP4 loses its track number with its total')) if ext == 'm4a' else ext
-    for ext in sorted(FORMATS)])
+@pytest.mark.parametrize('ext', sorted(FORMATS))
 def test_empty_total_removes_it(make_audio, tmp_path, ext, value):
     # Synthetic: "Can also be written to." Writing an empty total, as an
     # emptied cell does, leaves the track alone, in the file and in the table.

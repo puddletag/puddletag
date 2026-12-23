@@ -184,7 +184,6 @@ def test_edits_undone_in_reverse_order(user, loaded, qtbot):
     assert not user.action('&Undo').isEnabled()
 
 
-@pytest.mark.xfail(strict=True, reason='an MP4 loses its track number with its total')
 @pytest.mark.parametrize('start, typed, edited', [
     pytest.param('3', '12', (['3'], '12'), id='added'),
     pytest.param('3/12', '', (['3'], None), id='emptied'),

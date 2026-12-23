@@ -277,6 +277,8 @@ class Tag(util.MockTag):
     @setdeco
     def __setitem__(self, key, value):
         key = OLD_NAMES.get(key, key)
+        if key == '__total' and 'track' in self.__tags:
+            key = 'totaltracks'
         if key == 'unsyncedlyrics':
             value = [LYRICS_PREFIX.sub('', text) for text in settext(value)]
         if isinstance(key, int):
@@ -287,8 +289,6 @@ class Tag(util.MockTag):
                 self.images = value
             if key in fn_hash:
                 setattr(self, fn_hash[key], value)
-            elif key == '__total' and 'track' in self.__tags:
-                self.__tags['totaltracks'] = FUNCS['totaltracks'][1](value)
             return
         elif isempty(value):
             if key in self:
@@ -305,7 +305,8 @@ class Tag(util.MockTag):
                     continue
             if numbers:
                 self.__tags[key] = numbers
-                self.__tags[TOTALS[key]] = totals
+                if totals:
+                    self.__tags[TOTALS[key]] = totals
         else:
             try:
                 new_val = FUNCS[key][1](value)
@@ -459,12 +460,10 @@ class Tag(util.MockTag):
         for tag, values in tuples:
             if tag in tags:
                 denom = tags[tag]
-                if values[1] in tags:
-                    total = tags[values[1]]
-                    newtag[values[0]] = [(int(t), int(total)) for t, total in
-                                         zip(denom, total)]
-                else:
-                    newtag[values[0]] = [(int(z), 0) for z in denom]
+                # zip stops at the shorter list: a number without a total gets 0.
+                total = tags.get(values[1], []) + [0] * len(denom)
+                newtag[values[0]] = [(int(t), int(total)) for t, total in
+                                     zip(denom, total)]
             elif values[1] in tags:
                 total = tags[values[1]]
                 newtag[values[0]] = [(0, int(z)) for z in total]
