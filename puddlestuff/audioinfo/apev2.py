@@ -14,7 +14,20 @@ from .util import (CaselessDict, FieldNameError, FILENAME, MockTag, PATH,
 ATTRIBUTES = ['length', 'accessed', 'size', 'created',
               'modified', 'filetype']
 
-COVER_KEYS = {'cover art (front)': 3, 'cover art (back)': 4}
+# The key each picture type (ID3's numbering) is saved under: Mp3tag's
+# "Cover Art (type)" names, written since its 3.10a
+# (https://community.mp3tag.de/t/54604), and lofty's for the two types
+# Mp3tag has none for. Binary items under other keys, like foobar2000's
+# Artist Picture, aren't shown, and a save keeps them.
+COVER_TYPES = {0: 'Cover Art (Other)', 1: 'Cover Art (Png Icon)', 2: 'Cover Art (Icon)', 3: 'Cover Art (Front)',
+               4: 'Cover Art (Back)', 5: 'Cover Art (Leaflet)', 6: 'Cover Art (Media)',
+               7: 'Cover Art (Lead Artist)', 8: 'Cover Art (Artist)', 9: 'Cover Art (Conductor)',
+               10: 'Cover Art (Band)', 11: 'Cover Art (Composer)', 12: 'Cover Art (Lyricist)',
+               13: 'Cover Art (Recording Location)', 14: 'Cover Art (During Recording)',
+               15: 'Cover Art (During Performance)', 16: 'Cover Art (Video Capture)', 17: 'Cover Art (Fish)',
+               18: 'Cover Art (Illustration)', 19: 'Cover Art (Band Logotype)',
+               20: 'Cover Art (Publisher Logotype)'}
+COVER_KEYS = {key.lower(): kind for kind, key in COVER_TYPES.items()}
 
 # APEv2 keys shown under the names every other format uses.
 FIELDS = {'album artist': 'albumartist', 'disc': 'discnumber'}
@@ -43,10 +56,13 @@ class DefaultHeaderError(RuntimeError): pass
 
 def bin_to_pic(value, covertype=3):
     ret = {}
-    start = value.find(b'\x00')
-    ret[util.DESCRIPTION] = value[:start].decode('utf8', 'replace')
+    # A cover saved without a description has the image first: no description
+    # when it starts as a JPEG or PNG does, or has no zero byte (as TagLib).
+    start = -1 if value[:1] in (b'\xff', b'\x89') else value.find(b'\x00')
+    description, data = (value[:start], value[start + 1:]) if start >= 0 else (b'', value)
+    ret[util.DESCRIPTION] = description.decode('utf8', 'replace')
 
-    ret[util.DATA] = value[start + 1:]
+    ret[util.DATA] = data
 
     ret[util.MIMETYPE] = get_mime(ret[util.DATA])
     ret[util.IMAGETYPE] = covertype
@@ -59,7 +75,7 @@ def pic_to_bin(pic):
     data = pic[util.DATA]
     covertype = pic[util.IMAGETYPE]
 
-    key = 'Cover Art (Back)' if covertype == 4 else 'Cover Art (Front)'
+    key = COVER_TYPES.get(covertype, COVER_TYPES[0])
 
     if data:
         return {key: APEValue(b''.join((desc, b'\x00', data)), BINARY)}
@@ -209,10 +225,9 @@ def get_class(mutagen_file, filetype, attrib_fields, header_error=None):
             images = []
             for key in audio:
                 try:
-                    if key.lower() in COVER_KEYS:
-                        img_type = COVER_KEYS.get(key.lower(), 3)
+                    if audio[key].kind == BINARY and key.lower() in COVER_KEYS:
                         images.append(
-                            bin_to_pic(audio[key].value, img_type))
+                            bin_to_pic(audio[key].value, COVER_KEYS[key.lower()]))
                     else:
                         self.__tags[FIELDS.get(key.lower(), key.lower())] = audio.tags[key][:]
                 except TypeError:
@@ -240,7 +255,10 @@ def get_class(mutagen_file, filetype, attrib_fields, header_error=None):
             case = dict((key.lower(), key) for key in audio)
             newtag = {}
             if self.images:
-                [newtag.update(pic_to_bin(z)) for z in self.images]
+                # Of several pictures of one type, the first is saved.
+                for image in self.images:
+                    for key, value in pic_to_bin(image).items():
+                        newtag.setdefault(case.get(key.lower(), key), value)
             for field, value in usertags(self.__tags).items():
                 if field.lower() in KEYS:
                     field = next((key for key in KEYS[field.lower()] if key in audio), KEYS[field.lower()][0])
@@ -249,10 +267,10 @@ def get_class(mutagen_file, filetype, attrib_fields, header_error=None):
                     raise FieldNameError(field, 'APEv2', self.filepath)
                 newtag[key] = value
             saved = set(key.lower() for key in newtag)
-            # Binary items other than the two covers don't show (foobar2000's
-            # Artist Picture, Mp3tag's Cover Art (Artist)), so are kept.
+            # Binary items under other keys (foobar2000's Artist Picture and
+            # Cover Art (Disc)) don't show, so are kept.
             toremove = [z for z in audio if z.lower() not in saved
-                        and (audio[z].kind == TEXT or z.lower() in COVER_KEYS)]
+                        and (audio[z].kind == TEXT or (audio[z].kind == BINARY and z.lower() in COVER_KEYS))]
             for z in toremove:
                 del (audio[z])
             audio.tags.update(newtag)

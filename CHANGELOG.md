@@ -46,6 +46,11 @@ announces each new release.
   `café.mp3` named in Latin-1. The name is now written as it is on
   disk (Load playlist refuses such a playlist as not UTF-8), and a save
   that fails, on a full disk say, leaves the old playlist as it was.
+- Saving a cover of a type other than front or back, such as Artist, in
+  a Monkey's Audio, Musepack or WavPack file no longer replaces the
+  file's front cover: each type is saved under the key Mp3tag uses
+  (`Cover Art (Artist)`), and covers Mp3tag saved under those keys now
+  show. Before, every type but the back cover was saved as the front.
 
 ## [3.0.0rc1] - 2026-12-21
 

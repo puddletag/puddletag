@@ -174,7 +174,6 @@ def test_save_keeps_pictures_of_every_type(make_audio, ext):
     assert pictures(path) == before
 
 
-@pytest.mark.xfail(strict=True, reason='a save writes a cover key as Cover Art (Front) whatever its case in the file')
 @pytest.mark.parametrize('ext', APE_FORMATS)
 def test_save_keeps_the_case_of_a_cover_key(make_audio, ext):
     # tags.txt: "saving keeps each key as the file has it (TITLE stays TITLE,
@@ -191,10 +190,7 @@ def test_save_keeps_the_case_of_a_cover_key(make_audio, ext):
 
 
 @pytest.mark.parametrize('ext', APE_FORMATS)
-@pytest.mark.parametrize('key', [
-    pytest.param('Cover Art (Back)', marks=pytest.mark.xfail(
-        strict=True, reason='text under Cover Art (Front) or (Back) is hidden, and a save deletes it')),
-    'Cover Art (Media)'])
+@pytest.mark.parametrize('key', ['Cover Art (Back)', 'Cover Art (Media)'])
 def test_save_keeps_text_under_a_cover_key(make_audio, ext, key):
     # tags.txt: APEv2 fields "show with the name they have in the file, in
     # lower case"; synthetic: a text item, not a picture, under a cover key.
@@ -207,7 +203,6 @@ def test_save_keeps_text_under_a_cover_key(make_audio, ext, key):
                                      {'Title': 'New', key: 'Not a picture'})
 
 
-@pytest.mark.xfail(strict=True, reason='a save rewrites a cover saved without a description, damaging the image')
 @pytest.mark.parametrize('ext', APE_FORMATS)
 @pytest.mark.parametrize('cover', [FRONT, BACK], ids=['PNG', 'JPEG'])
 def test_save_keeps_a_cover_without_a_description(make_audio, ext, cover):

@@ -5,10 +5,12 @@ covers another program wrote. Synthetic files and images.
 tags.txt, "Cover Art": "For ID3 tag cover art, writing multiple pictures
 per file is supported, but a different description is required for each.
 MP4 tags also support multiple pictures per file, but not setting
-descriptions. APEv2 tags can store at most two pictures per file. Moreover,
-these pictures need to have different cover types, limited to Cover (front)
-and Cover (back). VorbisComment tags support multiple pictures per file with
-no limit on the descriptions or cover types." The docs leave out WMA, whose
+descriptions. APEv2 tags can store one picture of each cover type, under the
+keys Mp3tag uses: Cover Art (Front), Cover Art (Back), Cover Art (Artist)
+and so on. Of several pictures with the same type, the first is saved.
+Pictures under other keys, like foobar2000's Artist Picture, aren't shown,
+and saving keeps them. VorbisComment tags support multiple pictures per file
+with no limit on the descriptions or cover types." The docs leave out WMA, whose
 WM/Picture attribute holds a picture type, MIME type and description for
 each picture (Picard's formats/asf.py, pack_image).
 
@@ -332,7 +334,6 @@ def test_apev2_pictures_puddletag_does_not_show_are_kept(make_audio, ext):
         {key: key.encode() + b'.jpg\0' + ARTIST['data'] for key in ('Artist Picture', 'Cover Art (Disc)')}, '0')
 
 
-@pytest.mark.xfail(strict=True, reason='a cover of a type other than Cover (Back) is saved as Cover Art (Front)')
 @pytest.mark.parametrize('ext', APEV2)
 def test_apev2_each_cover_type_saved_under_its_key(make_audio, ext):
     # Mp3tag's changelog, quoted at APEV2_KEYS: each type under its own key,
@@ -345,7 +346,6 @@ def test_apev2_each_cover_type_saved_under_its_key(make_audio, ext):
         covers, str(len(covers)))
 
 
-@pytest.mark.xfail(strict=True, reason='a cover of a type other than Cover (Back) is saved as Cover Art (Front)')
 @pytest.mark.parametrize('ext', APEV2)
 def test_apev2_front_cover_kept_beside_other_types(make_audio, ext):
     # Front, back and artist saved the back cover and the artist picture as
@@ -356,7 +356,6 @@ def test_apev2_front_cover_kept_beside_other_types(make_audio, ext):
     assert sorted(tag['__image'], key=lambda cover: cover['imagetype']) == [FRONT, BACK, ARTIST]
 
 
-@pytest.mark.xfail(strict=True, reason='only Cover Art (Front) and Cover Art (Back) are read as covers')
 @pytest.mark.parametrize('ext', APEV2)
 def test_apev2_covers_mp3tag_saved_are_read(make_audio, ext):
     # Mp3tag from 3.10a writes each type as Cover Art (<type>), per its
@@ -369,8 +368,6 @@ def test_apev2_covers_mp3tag_saved_are_read(make_audio, ext):
         [FRONT, media, ARTIST], '3')
 
 
-@pytest.mark.xfail(strict=True,
-                   reason="covers under Mp3tag's other keys are not shown, so removing the covers leaves them")
 @pytest.mark.parametrize('ext', APEV2)
 def test_apev2_covers_of_every_type_removed(make_audio, ext):
     # tut3.txt: with <blank> as the picture "artwork will be removed upon
@@ -385,7 +382,6 @@ def test_apev2_covers_of_every_type_removed(make_audio, ext):
     assert (binary(path), tag['__num_images']) == ({'Artist Picture': b'Artist.jpg\0' + ARTIST['data']}, '0')
 
 
-@pytest.mark.xfail(strict=True, reason='of two covers of one type, the last is saved')
 @pytest.mark.parametrize('ext', APEV2)
 def test_apev2_first_of_several_loaded_covers_saved(make_audio, ext):
     # function.txt, Load artwork: "The files are loaded in the order the list
@@ -399,7 +395,6 @@ def test_apev2_first_of_several_loaded_covers_saved(make_audio, ext):
         [FRONT['data']], [FRONT['data']])
 
 
-@pytest.mark.xfail(strict=True, reason='a cover of a type outside the list is saved as Cover Art (Front)')
 @pytest.mark.parametrize('ext', APEV2)
 def test_apev2_cover_of_a_type_outside_the_list_saved_as_other(make_audio, ext):
     # Synthetic: a picture of type 30, which a FLAC file can hold and the 21

@@ -1047,7 +1047,6 @@ def ape_pictures(path):
             if value.kind == mutagen.apev2.BINARY}
 
 
-@pytest.mark.xfail(strict=True, reason='a cover of a type other than Cover (Back) is saved as Cover Art (Front)')
 def test_artist_picture_added_to_a_wavpack_file_keeps_its_front_cover(
         mainwin, make_audio, user, qtbot, dialogs, tmp_path):
     # tut3.txt: "right click on the shown picture container to get a menu.

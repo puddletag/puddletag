@@ -226,7 +226,7 @@ Cover art can be accessed using the **__image** field. Use it only in Function l
 
 * For ID3 tag cover art, writing multiple pictures per file is supported, but a different description is required for each.
 * MP4 tags also support multiple pictures per file, but not setting descriptions.
-* APEv2 tags can store at most two pictures per file. Moreover, these pictures need to have different cover types, limited to **Cover (front)** and **Cover (back)**.
+* APEv2 tags can store one picture of each cover type, under the keys Mp3tag uses: **Cover Art (Front)**, **Cover Art (Back)**, **Cover Art (Artist)** and so on. Of several pictures with the same type, the first is saved. Pictures under other keys, like foobar2000's Artist Picture, aren't shown, and saving keeps them.
 * VorbisComment tags support multiple pictures per file with no limit on the descriptions or cover types.
 * WMA tags support multiple pictures per file, each with its own description and cover type.
 
