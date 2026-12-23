@@ -3617,12 +3617,12 @@ Zapisane: {}</translation>
 <context>
     <name>Tag Panel</name>
     <message>
-        <source>&amp;Artist</source>
+        <source>Art&amp;ist</source>
         <translation>&amp;Wykonawca</translation>
     </message>
     <message>
-        <source>&amp;Title</source>
-        <translation>&amp;Tytuł</translation>
+        <source>Tit&amp;le</source>
+        <translation>T&amp;ytuł</translation>
     </message>
     <message>
         <source>Al&amp;bum</source>
@@ -3637,12 +3637,12 @@ Zapisane: {}</translation>
         <translation>&amp;Rok</translation>
     </message>
     <message>
-        <source>&amp;Genre</source>
-        <translation>&amp;Gatunek</translation>
+        <source>Ge&amp;nre</source>
+        <translation>G&amp;atunek</translation>
     </message>
     <message>
-        <source>&amp;Comment</source>
-        <translation>&amp;Komentarz</translation>
+        <source>C&amp;omment</source>
+        <translation>Ko&amp;mentarz</translation>
     </message>
     <message>
         <source>Save the text typed in the Tag Panel to this file?</source>

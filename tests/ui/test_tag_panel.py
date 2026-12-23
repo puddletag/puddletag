@@ -166,17 +166,14 @@ def test_genre_list(loaded):
     assert listed(panel.combos['genre']) == ['<keep>', '<blank>'] + audioinfo.GENRES + ['']
 
 
-# "Use & in your Title to create an accelerator eg. '&Artist' will allow
-# you to set focus to the relevant combo box by pressing 'Alt+A'"
+# "Use & in your Title to create an accelerator eg. 'Art&ist' will allow
+# you to set focus to the relevant combo box by pressing 'Alt+I'"
 # (preferences.txt); "Pressing Alt+B will switch the focus to the Album
-# field" (tut3.txt). A fresh profile's titles: &Artist, &Title, Al&bum,
-# T&rack, &Year, &Genre, &Comment.
+# field" (tut3.txt). A fresh profile's titles: Art&ist, Tit&le, Al&bum,
+# T&rack, &Year, Ge&nre, C&omment.
 
-LETTERS = {'A': 'artist', 'B': 'album', 'C': 'comment', 'G': 'genre', 'R': 'track', 'T': 'title',
+LETTERS = {'B': 'album', 'I': 'artist', 'L': 'title', 'N': 'genre', 'O': 'comment', 'R': 'track',
            'Y': 'year'}
-# These are also the letters of menus: Qt then alternates between the
-# field and the menu, so every other press opens the menu.
-MENUS = {'A': '&Actions', 'C': '&Convert', 'G': 'Ta&g Tools', 'T': '&Tools'}
 
 
 @pytest.mark.parametrize('letter, field', LETTERS.items())
@@ -187,15 +184,9 @@ def test_alt_letter(user, loaded, letter, field):
     assert focused_field(panel) == field
 
 
-def again(letter, field):
-    if letter not in MENUS:
-        return letter, field
-    return pytest.param(letter, field, marks=pytest.mark.xfail(
-        strict=True, reason=f'Alt+{letter} is also the {MENUS[letter]} menu\'s letter'))
-
-
-@pytest.mark.parametrize('letter, field', [again(*item) for item in LETTERS.items()])
+@pytest.mark.parametrize('letter, field', LETTERS.items())
 def test_alt_letter_again(user, loaded, letter, field):
+    # A letter that is also a menu's would open the menu every other press.
     panel, paths = loaded
     key = getattr(Key, 'Key_' + letter)
     user.click_cell(user.cell(0, 'title'))
@@ -214,7 +205,7 @@ def test_tab_through_the_fields(user, loaded):
     # everything." (tut3.txt)
     panel, paths = loaded
     user.click_cell(user.cell(0, 'title'))
-    user.press(Key.Key_A, Alt)
+    user.press(Key.Key_I, Alt)
     order = [focused_field(panel)]
     for i in range(6):
         user.press(Key.Key_Tab)
@@ -460,7 +451,7 @@ def test_settings_move_up_changes_the_order_on_a_row(mainwin, user):
     window, page = settings_page(user)
     click_row(user, page, 5)
     user.click(page_button(page, 'Move Up'))
-    assert rows(page)[4:6] == [['&Genre', 'genre', '3'], ['&Year', 'year', '3']]
+    assert rows(page)[4:6] == [['Ge&nre', 'genre', '3'], ['&Year', 'year', '3']]
     user.close_preferences(window)
     [panel] = mainwin.findChildren(FrameCombo)
     assert panel_rows(panel)[3] == ['track', 'genre', 'year']

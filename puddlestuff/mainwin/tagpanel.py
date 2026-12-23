@@ -32,10 +32,11 @@ def loadsettings():
             titles = settings.get(section, 'titles', [''])
             d[row] = list(zip(titles, tags))
     else:
-        titles = [translate('Tag Panel', '&Artist'), translate('Tag Panel', '&Title'),
+        # No letter here is also a menu's: Qt would alternate between the two.
+        titles = [translate('Tag Panel', 'Art&ist'), translate('Tag Panel', 'Tit&le'),
                   translate('Tag Panel', 'Al&bum'), translate('Tag Panel', 'T&rack'),
-                  translate('Tag Panel', '&Year'), translate('Tag Panel', '&Genre'),
-                  translate('Tag Panel', '&Comment')]
+                  translate('Tag Panel', '&Year'), translate('Tag Panel', 'Ge&nre'),
+                  translate('Tag Panel', 'C&omment')]
         tags = ['artist', 'title', 'album', 'track', 'year', 'genre', 'comment']
         newtags = list(zip(titles, tags))
         d = {0: [newtags[0]], 1: [newtags[1]], 2: [newtags[2]],

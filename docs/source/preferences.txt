@@ -177,7 +177,7 @@ Tag Panel
 
 This is where you can edit Tag Panel settings. puddletag will show the **Title** above a combo box that'll be populated using the field you specify in the **Field** column.
 
-Use & in your Title to create an accelerator eg. '&Artist' will allow you to set focus to the relevant combo box by pressing 'Alt+A'
+Use & in your Title to create an accelerator eg. 'Art&ist' will allow you to set focus to the relevant combo box by pressing 'Alt+I'. Pick a letter that isn't underlined in the menu bar: with '&Artist', every other press of Alt+A would open the Actions menu instead.
 
 Row refers to the row number in which to show the field. If more than one row contains the same number, the fields will be listed on one row.
 

@@ -3534,11 +3534,11 @@ Echt: {}</translation>
 <context>
     <name>Tag Panel</name>
     <message>
-        <source>&amp;Artist</source>
+        <source>Art&amp;ist</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>&amp;Title</source>
+        <source>Tit&amp;le</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -3554,11 +3554,11 @@ Echt: {}</translation>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>&amp;Genre</source>
+        <source>Ge&amp;nre</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>&amp;Comment</source>
+        <source>C&amp;omment</source>
         <translation type="unfinished"></translation>
     </message>
     <message>

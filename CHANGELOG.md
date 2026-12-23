@@ -17,6 +17,13 @@ announces each new release.
 
 - Case Conversion includes a Sentence case option (#1120).
 
+### Changed
+
+- Four of the Tag Panel's fields have a new Alt letter: Artist Alt+I,
+  Title Alt+L, Genre Alt+N and Comment Alt+O. The old ones, A, T, G and
+  C, are also menus' letters, so every other press opened the menu. A
+  panel you changed in Preferences → Tag Panel keeps its letters.
+
 ### Fixed
 
 - Replace with RegExp and `$regex` read the text a group matched as part
