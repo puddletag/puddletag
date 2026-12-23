@@ -18,11 +18,11 @@ Works as Open Folder, but instead of replacing the File-View's contents, appends
 
 Load playlist
 ^^^^^^^^^^^^^
-Opens a dialog to import an m3u playlist into puddletag. The playlist's files are added after the files already shown.
+Opens a dialog to import an m3u playlist into puddletag. The playlist's files are added after the files already shown. A playlist must be saved in UTF-8: puddletag says so in **Messages** and loads nothing from one that isn't.
 
 Save playlist
 ^^^^^^^^^^^^^
-Save's the selected files of the File_view to a playlist, or every file when none is selected. The format to write for the extended info can be set in :ref:`Preferences <playlist>`.
+Save's the selected files of the File_view to a playlist, or every file when none is selected. The format to write for the extended info can be set in :ref:`Preferences <playlist>`. The playlist is saved in UTF-8, with a file name that isn't valid UTF-8 written as it is on disk, which Load playlist then refuses. puddletag saves the playlist whole, through a new file it renames over the old one: a save that fails, on a full disk say, leaves the playlist that was there as it was. A playlist that is a link stays a link, and the file it points to is saved.
 
 Save :key:`&Save`
 ^^^^^^^^^^^^^^^^^

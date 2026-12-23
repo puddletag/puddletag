@@ -438,8 +438,6 @@ def save_playlist_as(user, dialogs, out):
     user.click_menu('Sa&ve playlist')
 
 
-@pytest.mark.xfail(strict=True, reason="A name that isn't UTF-8 stops Save playlist with "
-                                       "UnicodeEncodeError and leaves the playlist empty")
 @pytest.mark.parametrize('relative', [False, True], ids=['absolute', 'relative'])
 def test_save_playlist_writes_a_name_that_isnt_utf8_as_on_disk(latin1_music, user, dialogs, listed,
                                                               tmp_path, relative):
@@ -468,8 +466,6 @@ def test_save_playlist_writes_a_name_that_isnt_utf8_as_on_disk(latin1_music, use
     assert loaded_paths(table) == [str(p1), str(p2)]
 
 
-@pytest.mark.xfail(strict=True, reason="A name that isn't UTF-8 stops Save playlist with "
-                                       "UnicodeEncodeError and leaves the playlist empty")
 def test_load_playlist_refuses_a_saved_name_that_isnt_utf8(latin1_music, mainwin, user, dialogs, listed,
                                                            qtbot, tmp_path):
     # menus.txt, Load playlist: "Opens a dialog to import an m3u playlist
@@ -489,7 +485,6 @@ def test_load_playlist_refuses_a_saved_name_that_isnt_utf8(latin1_music, mainwin
     assert table.model().rowCount() == 0
 
 
-@pytest.mark.xfail(strict=True, reason='Save playlist empties the old playlist before it writes the new one')
 def test_save_playlist_on_a_full_disk_leaves_the_old_playlist(mainwin, make_audio, user, dialogs, listed,
                                                               qtbot, tmp_path):
     # menus.txt, Save playlist: "Save's the selected files of the File_view
@@ -548,7 +543,6 @@ def test_save_playlist_keeps_the_permissions(music, user, dialogs, tmp_path):
     assert out.stat().st_mode & 0o777 == 0o640
 
 
-@pytest.mark.xfail(strict=True, reason='Save playlist writes over the old playlist in place')
 def test_save_playlist_in_a_read_only_folder_leaves_the_playlist(music, user, dialogs, listed, tmp_path,
                                                                  request):
     # menus.txt, Save playlist: "Save's the selected files of the File_view

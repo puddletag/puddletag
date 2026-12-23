@@ -41,6 +41,11 @@ announces each new release.
 - Selecting a file whose cover has transparent edges could freeze
   puddletag for good, or show the cover cut off, with scroll bars, in
   the Artwork window (#1126).
+- Save playlist opened the error window and left the playlist empty
+  when one of the files had a name that isn't valid UTF-8, such as a
+  `café.mp3` named in Latin-1. The name is now written as it is on
+  disk (Load playlist refuses such a playlist as not UTF-8), and a save
+  that fails, on a full disk say, leaves the old playlist as it was.
 
 ## [3.0.0rc1] - 2026-12-21
 

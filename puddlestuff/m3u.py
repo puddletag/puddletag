@@ -5,6 +5,7 @@ from os.path import join as path_join
 
 from .audioinfo.util import lnglength, encode_fn
 from .findfunc import tagtofilename
+from .puddleobjects import write_atomic
 
 
 def relpath(target, base):
@@ -65,5 +66,6 @@ def exportm3u(tags, tofile, format=None, reldir=False, winsep=False):
         [text.extend([z, y]) for z, y in zip(extinfo, filenames)]
         text = '\n'.join(text)
 
-    with open(tofile, 'w', encoding='utf-8') as playlist:
-        playlist.write(text)
+    # A name that isn't UTF-8 keeps its own bytes, and a write that fails
+    # leaves the old playlist whole.
+    write_atomic(tofile, text.encode('utf-8', 'surrogateescape'))
