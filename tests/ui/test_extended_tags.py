@@ -876,6 +876,17 @@ def test_dock_add_case_of_a_keep_row(dock, mainwin, load, user, qtbot):
     qtbot.waitUntil(lambda: [in_file(p)['mood'] for p in paths] == [['M1', 'New'], ['M2', 'New']])
 
 
+@pytest.mark.xfail(strict=True, reason='Esc hides the dock\'s contents')
+def test_escape_keeps_the_dock(dock, mainwin, load, user, qtbot):
+    # Docs silent; Esc in the dock leaves it as it is. Synthetic file.
+    load({'title': 'T1'})
+    widget = show_dock(user, qtbot, mainwin)
+    click_row(user, widget, 0)
+    user.press(Key.Key_Escape)
+    assert widget.isVisible()
+    assert rows(widget) == [('title', 'T1')]
+
+
 def test_dock_in_preview_mode(dock, mainwin, load, user, qtbot):
     # menus.txt: "When enabled any changes you make will not get written.
     # Instead any values you change that differ from the original will be
