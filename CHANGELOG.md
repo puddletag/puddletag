@@ -19,6 +19,13 @@ announces each new release.
 
 ### Fixed
 
+- Replace with RegExp and `$regex` read the text a group matched as part
+  of the pattern when `$1` was inside a function: `$upper($1)` turned
+  `50% off 20%` into `50`, and a single `"` gave a syntax error. The
+  text is now used as it is, with any space it starts with: with `(.+)-(.+)`
+  on `Song - 7`, `$num($2,2)` gives ` 7`, not `07`; leave the space out
+  of the group (`(.+)- *(.+)`). Since 3.0.0b1, a `%` before `$1`, as in
+  `$1% $2`, also put `__regex_group2` in the result.
 - With `XDG_CONFIG_HOME`, `XDG_DATA_HOME` or `XDG_STATE_HOME` set but
   empty, or set to a relative path, puddletag kept its settings,
   actions and logs in a `puddletag` folder inside the folder it was

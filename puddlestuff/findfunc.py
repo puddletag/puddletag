@@ -34,6 +34,11 @@ _ARG_END = re.compile(r'\s*[,)]')
 # A path separator the pattern writes inside a function, kept apart from
 # one in a field's value (dropped) until the whole pattern is parsed.
 _PATH_SEP_MARK = '\0'
+# Characters that stand for a regex's groups in a script until its fields are
+# filled in, so that nothing in a group's text is read as script. They are
+# UTF-16's high surrogates, which no text has.
+GROUP_MARKS = [chr(c) for c in range(0xd800, 0xdc00)]
+_GROUP_MARK = re.compile('[\ud800-\udbff]')
 
 
 ParserElement.enable_packrat()
@@ -260,7 +265,7 @@ def get_function_arguments(funcname, func, arguments, reserved, fmt=True, *dicts
 
     for no, (arg, param) in enumerate(zip(arguments, othervars)):
         if param.startswith('p_'):
-            topass[param] = arg
+            topass[param] = _fill_groups(arg, *dicts) if fmt else arg
         elif param.startswith('n_'):
             if fmt and isinstance(arg, str):
                 arg = replacevars(arg, *dicts)
@@ -541,6 +546,14 @@ def re_escape(rex):
     return escaped
 
 
+def _fill_groups(text, *dicts):
+    """Replaces only the GROUP_MARKS in text, for an argument whose fields
+    aren't filled in."""
+    r_vars = {}
+    list(map(r_vars.update, [z for z in dicts if z]))
+    return _GROUP_MARK.sub(lambda mark: r_vars.get(mark.group(), mark.group()), text)
+
+
 def replacevars(pattern, *dicts):
     """Replaces occurrences of %key% with the d[key] in the string pattern.
 
@@ -601,6 +614,8 @@ def replacevars(pattern, *dicts):
                 del (ret[field_start:])
                 ret.append(r_vars.get(field, ''))
             continue
+        elif '\ud800' <= c <= '\udbff':  # one of GROUP_MARKS
+            c = r_vars.get(c, c)
         ret.append(c)
 
     return ''.join(ret)
