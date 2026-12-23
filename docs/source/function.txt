@@ -250,7 +250,7 @@ Description
 ^^^^^^^^^^^
 
 
-Removes all the fields in the file (including cover art) except the ones you specify. The list of fields you specify are separated by a semi-colon (**;**). Any spaces around the field names are trimmed, so **artist;title** and ** artist; title ** are equivalent.
+Removes all the fields in the file (including cover art) except the ones you specify. The list of fields you specify are separated by a semi-colon (**;**). Any spaces around the field names are trimmed, so **artist;title** and **artist; title** are equivalent. To keep the cover art, add **__image** to the list, eg. **artist;title;__image**.
 
 .. _remove_duplicate_values:
 
