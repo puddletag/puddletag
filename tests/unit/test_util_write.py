@@ -1,5 +1,6 @@
 """util.write, the table's per-file write, called directly: a file's staged
-preview, which no window passes to it. Synthetic files.
+preview, which no window passes to it, and what it returns for Undo, for
+every field name that sets another field. Synthetic files.
 """
 import errno
 import os
@@ -32,6 +33,85 @@ def test_write_over_a_preview(make_audio, tmp_path):
     util.write(tag, {'title': ['New']})
     assert tag.preview == {}
     assert mutagen.File(str(path))['title'] == ['New']
+
+
+def loaded(make_audio, ext, fields):
+    """A file with these fields, saved by puddletag, and its tag."""
+    path = make_audio('song.' + ext, title='One')
+    tag = audioinfo.Tag(str(path))
+    tag.update(fields)
+    tag.save()
+    tag = audioinfo.Tag(str(path))
+    tag.library = None
+    tag.preview = {}
+    return path, tag
+
+
+# Names whose edit changes a field of another name (tags.txt): the old names
+# MP4, WMA and APEv2 fields had ("writing those still sets them"), "writing
+# track as 3/12, or discnumber as 1/2, sets both" in MP4, and __total, "what
+# follows the slash in the track field". Synthetic values.
+SETS_ANOTHER_FIELD = [
+    ('ape', {'albumartist': ['Old']}, {'album artist': ['New']}),
+    ('ape', {'discnumber': ['1']}, {'disc': ['2']}),
+    ('flac', {'track': ['3/12', '4/12']}, {'__total': '15'}),
+    ('m4a', {'discnumber': ['1'], 'totaldiscs': ['2']}, {'discnumber': ['2/3']}),
+    ('m4a', {'discnumber': ['1']}, {'disc': ['2']}),
+    ('m4a', {'itunescompilationflag': ['1']}, {'partofcompilation': ['0']}),
+    ('m4a', {'itunescomposersortorder': ['Old']}, {'composersortorder': ['New']}),
+    ('m4a', {'performersortorder': ['Old']}, {'artistsortorder': ['New']}),
+    ('m4a', {'track': ['3'], 'totaltracks': ['12']}, {'track': ['5/9']}),
+    ('m4a', {'track': ['3']}, {'track': ['5/9']}),
+    ('m4a', {'unsyncedlyrics': ['Old']}, {'lyrics': ['New']}),
+    ('wma', {'arranger': ['Old']}, {'remixer': ['New']}),
+    ('wma', {'author': ['Old']}, {'originallyricist': ['New']}),
+    ('wma', {'comment': ['Old']}, {'comment:': ['New']}),
+    ('wma', {'encodingsettings': ['Old']}, {'encodersettings': ['New']}),
+    ('wma', {'filename': ['Old']}, {'originalfilename': ['New']}),
+    ('wma', {'organization': ['Old']}, {'label': ['New']}),
+    ('wma', {'producer': ['Old']}, {'engineer': ['New']}),
+    ('wma', {'setsubtitle': ['Old']}, {'album_subtitle': ['New']}),
+    ('wma', {'unsyncedlyrics': ['Old']}, {'lyrics': ['New']}),
+    ('wma', {'version': ['Old']}, {'subtitle': ['New']}),
+    ('wma', {'wwwsource': ['Old']}, {'wwwaudiosource': ['New']}),
+]
+IDS = [f'{ext}-{"+".join(fields)}-{"+".join(edit)}' for ext, fields, edit in SETS_ANOTHER_FIELD]
+
+
+@pytest.mark.xfail(strict=True, reason='Undo misses the field an edit changed under another name')
+@pytest.mark.parametrize('ext, fields, edit', SETS_ANOTHER_FIELD, ids=IDS)
+def test_undo_puts_back_a_field_set_under_another_name(make_audio, ext, fields, edit):
+    # "Undoes the last edit" (menus.txt).
+    path, tag = loaded(make_audio, ext, fields)
+    before = {'title': ['One'], **fields}
+    assert audioinfo.usertags(tag) == before
+    undo = util.write(tag, edit)
+    assert audioinfo.usertags(audioinfo.Tag(str(path))) != before
+    util.write(tag, undo)
+    assert audioinfo.usertags(audioinfo.Tag(str(path))) == before
+    assert audioinfo.usertags(tag) == before
+
+
+def test_undo_removes_a_field_added_under_another_name(make_audio):
+    path, tag = loaded(make_audio, 'm4a', {})
+    undo = util.write(tag, {'disc': ['2']})
+    assert audioinfo.Tag(str(path))['discnumber'] == ['2']
+    util.write(tag, undo)
+    assert audioinfo.usertags(audioinfo.Tag(str(path))) == {'title': ['One']}
+    assert audioinfo.usertags(tag) == {'title': ['One']}
+
+
+# menus.txt, Write Previews: "A file that can't be written is left as it
+# was". The table shows what the tag holds, so that stays too.
+@pytest.mark.xfail(strict=True, reason='a failed write loses the field it would have changed under another name')
+@pytest.mark.skipif(os.geteuid() == 0, reason='root can write a read-only file')
+def test_failed_write_keeps_a_field_set_under_another_name(make_audio):
+    path, tag = loaded(make_audio, 'm4a', {'discnumber': ['1']})
+    os.chmod(path, 0o444)
+    with pytest.raises(PermissionError):
+        util.write(tag, {'disc': ['2']})
+    assert audioinfo.usertags(tag) == {'title': ['One'], 'discnumber': ['1']}
+    assert audioinfo.usertags(audioinfo.Tag(str(path))) == {'title': ['One'], 'discnumber': ['1']}
 
 
 # A write that moves the file's folder and then fails, at the file's own

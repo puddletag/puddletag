@@ -229,6 +229,41 @@ def test_total_of_an_mp4(mainwin, make_audio, tmp_path, qtbot, user, start, type
     assert not user.action('&Undo').isEnabled()
 
 
+@pytest.mark.xfail(strict=True, reason='Undo misses the field an edit changed under another name')
+@pytest.mark.parametrize('column, typed, edited', [
+    pytest.param('disc', '2', {'discnumber': ['2'], 'totaltracks': ['12'], 'track': ['3']}, id='old name'),
+    pytest.param('track', '5/9', {'discnumber': ['1'], 'totaltracks': ['9'], 'track': ['5']}, id='track and total'),
+])
+def test_edit_that_changes_another_field(mainwin, make_audio, tmp_path, qtbot, user, column, typed, edited):
+    # "writing track as 3/12 ... sets both"; "writing those still sets them:
+    # disc is now discnumber" (tags.txt); "Undoes the last edit" (menus.txt).
+    # Synthetic file and column.
+    path = make_audio('01.m4a', tmp_path / 'music', title='Title 1', tracknumber='3/12', discnumber='1')
+    before = {'discnumber': ['1'], 'title': ['Title 1'], 'totaltracks': ['12'], 'track': ['3']}
+    mainwin.openDir(str(path.parent), False)
+    table = mainwin._table
+    qtbot.waitUntil(lambda: table.model().rowCount() == 1)
+    table.setHeaderTags([('Title', 'title'), ('Edited', column)])
+    user.activate()
+    table.setFocus()
+
+    def shown():
+        return audioinfo.usertags(table.model().taginfo[0])
+
+    assert (in_file(path), shown()) == (before, before)
+
+    user.double_click_cell(user.cell(0, column))
+    QApplication.focusWidget().selectAll()
+    user.type(typed)
+    user.press(Key.Key_Return)
+    qtbot.waitUntil(user.action('&Undo').isEnabled)
+    assert (in_file(path), shown()) == ({**before, **edited},) * 2
+
+    user.click_toolbar('&Undo')
+    assert (in_file(path), shown()) == (before, before)
+    assert not user.action('&Undo').isEnabled()
+
+
 def select_all(user, paths):
     user.click_cell(user.cell(0, 'title'))
     user.click_cell(user.cell(len(paths) - 1, 'title'), Shift)
