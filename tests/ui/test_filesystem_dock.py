@@ -458,7 +458,6 @@ def test_ctrl_click_keeps_previews(mainwin, qtbot, tmp_path, user, dialogs, musi
 
 @pytest.mark.parametrize('answer', [pytest.param(Cancel, id='Cancel'), pytest.param(Discard, id='Discard'),
                                     pytest.param(Save, id='Save')])
-@pytest.mark.xfail(strict=True, reason='#878: the click replaces the files without a question')
 def test_click_with_typed_text_asks(mainwin, qtbot, tmp_path, user, dialogs, music, answer):
     # "If you select other files first, puddletag asks whether to save it;
     # so do [...] a click in the Filesystem dock that replaces the files"

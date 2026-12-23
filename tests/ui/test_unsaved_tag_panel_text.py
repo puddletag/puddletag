@@ -75,7 +75,6 @@ def click_second(user):
 @pytest.mark.parametrize('select, album', [pytest.param(click_second, 'A2', id='click'),
                                            pytest.param(down_key, 'A2', id='Down key'),
                                            pytest.param(select_all, '<keep>', id='Select All')])
-@pytest.mark.xfail(strict=True, reason='#878: the text is thrown away, no question')
 def test_save_when_other_files_are_selected(user, typed, qtbot, dialogs, select, album):
     # "What you type is written when you Save (File->Save). It stays in the
     # fields while the same files stay selected. If you select other files
@@ -94,7 +93,6 @@ def test_save_when_other_files_are_selected(user, typed, qtbot, dialogs, select,
     assert not user.action('&Undo').isEnabled()
 
 
-@pytest.mark.xfail(strict=True, reason='#878: the text is thrown away, no question')
 def test_save_to_several_files(user, loaded, qtbot, dialogs):
     # "If you select other files first, puddletag asks whether to save it"
     # (tut3.txt); #878.
@@ -114,7 +112,6 @@ def test_save_to_several_files(user, loaded, qtbot, dialogs):
     assert not user.action('&Undo').isEnabled()
 
 
-@pytest.mark.xfail(strict=True, reason='#878: the text is thrown away, no question')
 def test_discard(user, typed, qtbot, dialogs):
     # "If you select other files first, puddletag asks whether to save it"
     # (tut3.txt); #878. Discard throws the text away, and it doesn't come
@@ -131,7 +128,6 @@ def test_discard(user, typed, qtbot, dialogs):
     assert len(questions(dialogs)) == 1
 
 
-@pytest.mark.xfail(strict=True, reason='#878: the text is thrown away, no question')
 def test_cancel(user, loaded, qtbot, dialogs):
     # "If you select other files first, puddletag asks whether to save it"
     # (tut3.txt); #878. Cancel selects the files again, with the text in
@@ -182,7 +178,6 @@ def sorted_by_title(user, mainwin, dialogs, tmp_path):
                                      pytest.param(filter_shows_the_file, id='Filter shows the file'),
                                      pytest.param(folder_added, id='folder added'),
                                      pytest.param(sorted_by_title, id='sorted')])
-@pytest.mark.xfail(strict=True, reason='#878: the refill overwrites the text even if the same files stay selected')
 def test_text_stays_while_the_same_files_are_selected(user, loaded, qtbot, dialogs, mainwin, make_audio, tmp_path,
                                                       command):
     # "What you type is written when you Save (File->Save). It stays in the
@@ -208,7 +203,6 @@ def test_text_stays_while_the_same_files_are_selected(user, loaded, qtbot, dialo
 
 @pytest.mark.parametrize('answer, on_disk', ANSWERS)
 @pytest.mark.parametrize('command', ['&Open Folder', '&Refresh', 'Refresh &Selected', '&Unload Everything'])
-@pytest.mark.xfail(strict=True, reason='#878: the files are taken out without a question')
 def test_commands_that_take_the_files_out_ask(user, loaded, qtbot, dialogs, make_audio, tmp_path, command, answer,
                                               on_disk):
     # "Open Folder, Refresh, Refresh Selected, Unload Everything [...] ask
@@ -241,7 +235,6 @@ def test_commands_that_take_the_files_out_ask(user, loaded, qtbot, dialogs, make
 
 
 @pytest.mark.parametrize('answer, on_disk', ANSWERS)
-@pytest.mark.xfail(strict=True, reason='#878: puddletag exits without a question')
 def test_exit_asks(user, loaded, qtbot, dialogs, mainwin, answer, on_disk):
     # "Exit [...] ask whether to save it" (tut3.txt); #878. Closing waits
     # until the files are written.
@@ -257,7 +250,6 @@ def test_exit_asks(user, loaded, qtbot, dialogs, mainwin, answer, on_disk):
 
 
 @pytest.mark.skipif(os.geteuid() == 0, reason='root can write a read-only file')
-@pytest.mark.xfail(strict=True, reason='#878: puddletag exits without a question')
 def test_exit_stops_when_the_save_fails(user, typed, qtbot, dialogs, mainwin, listed):
     # Synthetic (docs-silent): a file that can't be written keeps puddletag
     # open, and the field shows the file's value again, as after a failed
@@ -272,7 +264,6 @@ def test_exit_stops_when_the_save_fails(user, typed, qtbot, dialogs, mainwin, li
     assert shown(panel)['album'] == 'A1'
 
 
-@pytest.mark.xfail(strict=True, reason='#878: the text is thrown away, no question')
 def test_filter_hiding_the_file_asks_without_cancel(user, typed, qtbot, dialogs, mainwin):
     # Synthetic (docs-silent): a file the Filter hides can't be selected
     # again, so the question has no Cancel; #878.
@@ -286,7 +277,6 @@ def test_filter_hiding_the_file_asks_without_cancel(user, typed, qtbot, dialogs,
     qtbot.waitUntil(lambda: in_table(user) == [['Typed'], ['A2'], None])
 
 
-@pytest.mark.xfail(strict=True, reason='#878: Confirmations has no such check box')
 def test_confirmation_turned_off(user, typed, qtbot, dialogs, monkeypatch):
     # "With Confirm when unsaved Tag Panel text would be lost off, that text
     # is thrown away without asking" (preferences.txt, Confirmations); #878.
@@ -322,7 +312,6 @@ def test_text_that_is_no_edit_asks_nothing(user, typed, qtbot, dialogs, field, t
     assert dialogs.calls == []
 
 
-@pytest.mark.xfail(strict=True, reason='#878: Preview Mode makes no preview of the text')
 def test_preview_mode_turned_on_makes_a_preview(user, typed, qtbot, dialogs):
     # "Text typed in the Tag Panel and not saved becomes a preview when
     # it's enabled" (menus.txt, Enable Preview Mode); #878.
@@ -356,7 +345,6 @@ def test_files_removed_take_the_text_with_them(user, typed, qtbot, dialogs, comm
         assert albums(paths) == BEFORE
 
 
-@pytest.mark.xfail(strict=True, reason='#878: the text is thrown away, no question')
 def test_question_waits_for_the_mouse_button(user, typed, qtbot, dialogs, mainwin):
     # Synthetic (docs-silent): the question comes once the mouse button is
     # up, so it doesn't stop the click; #878.
@@ -376,7 +364,6 @@ def test_question_waits_for_the_mouse_button(user, typed, qtbot, dialogs, mainwi
     qtbot.waitUntil(lambda: albums(paths) == [['Typed'], ['A2'], None])
 
 
-@pytest.mark.xfail(strict=True, reason='#878: the text is thrown away, no question')
 def test_question_waits_for_the_extended_tags_window(user, typed, qtbot, dialogs, mainwin):
     # Synthetic (docs-silent): the question doesn't open over the Extended
     # Tags window; it comes once the window is closed; #878.
@@ -394,7 +381,6 @@ def test_question_waits_for_the_extended_tags_window(user, typed, qtbot, dialogs
     qtbot.waitUntil(lambda: albums(paths) == [['Typed'], ['A2'], None])
 
 
-@pytest.mark.xfail(strict=True, reason='#878: the new panel starts empty and the text is lost')
 def test_new_panel_layout_keeps_the_text(user, typed, qtbot, dialogs, mainwin):
     # Synthetic (docs-silent): OK in the Tag Panel's settings builds the
     # panel again and keeps the typed text without a question; #878.
@@ -436,7 +422,6 @@ def covers(paths):
     return {path.name: stored(path) for path in paths}
 
 
-@pytest.mark.xfail(strict=True, reason='#878: the text is thrown away, no question')
 def test_each_file_keeps_its_own_cover_one_file(user, covered, qtbot, dialogs, mainwin):
     # "If you select other files first, puddletag asks whether to save it"
     # (tut3.txt); #878. The covers aren't touched by saving the text.
@@ -452,7 +437,6 @@ def test_each_file_keeps_its_own_cover_one_file(user, covered, qtbot, dialogs, m
     assert covers(paths) == own
 
 
-@pytest.mark.xfail(strict=True, reason='#878: the text is thrown away, no question')
 def test_each_file_keeps_its_own_cover_two_files(user, covered, qtbot, dialogs, mainwin):
     # "If you select other files first, puddletag asks whether to save it"
     # (tut3.txt); #878. The covers aren't touched by saving the text.

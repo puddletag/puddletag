@@ -658,8 +658,14 @@ def mainwin(qtbot, clean_profile, _translated_strings, dialogs):
     def exit_without_writing(win):
         # Closing the window with previews not written asks whether to
         # exit without writing them, as a test that ends in Preview Mode
-        # does.
-        if win.isVisible() and any(audio.preview for audio in win._table.model().taginfo):
+        # does; before that, with edits not saved in the Tag Panel or the
+        # Extended Tags dock, whether to save them.
+        if not win.isVisible():
+            return
+        for control in status['dialogs'].values():
+            if hasattr(control, 'askToSave') and control.unsaved():
+                dialogs.answer('QMessageBox.question', QMessageBox.StandardButton.Discard)
+        if any(audio.preview for audio in win._table.model().taginfo):
             dialogs.answer('QMessageBox.question', QMessageBox.StandardButton.Yes)
 
     qtbot.addWidget(win, before_close_func=exit_without_writing)

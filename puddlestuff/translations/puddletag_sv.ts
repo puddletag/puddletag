@@ -515,6 +515,10 @@ Polska: &lt;b&gt;Tomasz &quot;Ludvick&quot; Niedzielski&lt;/b&gt;
         <source>Confirm when moving files to the trash.</source>
         <translation>Begär bekräftelse innan filer flyttas till papperskorgen.</translation>
     </message>
+    <message>
+        <source>Confirm when unsaved Tag Panel text would be lost.</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>Cover Type</name>
@@ -3601,6 +3605,17 @@ Sparat värde: {}</translation>
     <message>
         <source>&amp;Comment</source>
         <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Save the text typed in the Tag Panel to this file?</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message numerus="yes">
+        <source>Save the text typed in the Tag Panel to %n files?</source>
+        <translation type="unfinished">
+            <numerusform></numerusform>
+            <numerusform></numerusform>
+        </translation>
     </message>
 </context>
 <context>

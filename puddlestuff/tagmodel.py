@@ -136,6 +136,18 @@ def has_previews(tags=None, parent=None, msg=None):
     return False
 
 
+def has_typed_text(files=None):
+    """Returns True if the caller should stop: text typed for files (every
+    file by default) and not saved would be lost, and the user cancelled or
+    it couldn't be saved. False otherwise.
+
+    For a command that takes the files out of the table, before has_previews:
+    what's saved in Preview Mode becomes a preview. The docks asked are those
+    that have an askToSave method (UnsavedEdits)."""
+    return not all(control.askToSave(files) for control in status['dialogs'].values()
+                   if hasattr(control, 'askToSave'))
+
+
 def model_tag(model, base=audioinfo.AbstractTag):
     class ModelTag(base):
         def __init__(self, *args, **kwargs):
@@ -1589,7 +1601,7 @@ class TagTable(QTableView):
         msg = translate('Previews', 'Some files have uncommitted previews. '
                                     'Changes will be lost once you unload them. <br />'
                                     'Do you still want to unload everything?<br />')
-        if has_previews(parent=self, msg=msg):
+        if has_typed_text() or has_previews(parent=self, msg=msg):
             return
         with self.model().reset_context():
             self.model().taginfo = []
@@ -2125,6 +2137,8 @@ class TagTable(QTableView):
         self.selectionChanged()
 
     def load_tags(self, tags):
+        if has_typed_text():
+            return
         self.fillTable(tags, False)
         self.dirs = []
         self.dirschanged.emit(self.dirs[::])
@@ -2259,7 +2273,7 @@ class TagTable(QTableView):
                 sub_files.append(f)
 
         msg = translate('Previews', 'There are unsaved changes pending. Do you want to discard and reload?')
-        if has_previews(sub_files, self, msg):
+        if has_typed_text(sub_files) or has_previews(sub_files, self, msg):
             return
 
         kept_dirs = self.dirs[::]
@@ -2286,7 +2300,7 @@ class TagTable(QTableView):
 
     def reloadFiles(self, files=None):
         msg = translate('Previews', 'There are unsaved changes pending. Do you want to discard and reload?')
-        if has_previews(self.model().taginfo + self.model()._filtered, self, msg):
+        if has_typed_text() or has_previews(self.model().taginfo + self.model()._filtered, self, msg):
             return
 
         self._restore = self.saveSelection()

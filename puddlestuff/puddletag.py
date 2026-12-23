@@ -3,7 +3,7 @@ import os
 from copy import deepcopy
 from functools import partial
 
-from PyQt6.QtCore import QDir, QSettings, QT_TRANSLATE_NOOP, QTimer, QUrl, pyqtRemoveInputHook, pyqtSignal
+from PyQt6.QtCore import QDir, QEventLoop, QSettings, QT_TRANSLATE_NOOP, QTimer, QUrl, pyqtRemoveInputHook, pyqtSignal
 from PyQt6.QtGui import QAction, QDesktopServices
 from PyQt6.QtWidgets import QApplication, QDockWidget, QFileDialog, QFrame, QLabel, QMainWindow, QMenu, QSplitter, QVBoxLayout, QWidget
 
@@ -52,6 +52,8 @@ plugins.status = status
 
 confirmations.add('preview_mode', True, translate("Confirmations", 'Confirm when exiting preview mode.'))
 confirmations.add('trash_files', True, translate("Confirmations", 'Confirm when moving files to the trash.'))
+confirmations.add('unsaved_text', True,
+                  translate("Confirmations", 'Confirm when unsaved Tag Panel text would be lost.'))
 
 
 def create_tool_windows(parent):
@@ -473,7 +475,7 @@ class MainWin(QMainWindow):
                                 'Some files have uncommitted previews. '
                                 'These changes will be lost once you exit puddletag. <br />'
                                 'Do you want to exit without writing those changes?<br />')
-        if tagmodel.has_previews(parent=self, msg=preview_msg):
+        if tagmodel.has_typed_text() or tagmodel.has_previews(parent=self, msg=preview_msg):
             e.ignore()
             return False
         for control in PuddleDock._controls.values():
@@ -574,7 +576,7 @@ class MainWin(QMainWindow):
             msg = translate('Previews', 'Some files have uncommitted previews. '
                                         'Changes will be lost once you load a directory. <br />'
                                         'Do you still want to load a new directory?<br />')
-            if tagmodel.has_previews(parent=self, msg=msg):
+            if tagmodel.has_typed_text() or tagmodel.has_previews(parent=self, msg=msg):
                 return
         self.loadFiles.emit(None, [filename], append, None, None)
 
@@ -871,6 +873,44 @@ class MainWin(QMainWindow):
         s = progress(func, translate("Defaults", 'Writing '),
                      len(rows), fin)
         s(self)
+
+    def writeToFiles(self, files, tags):
+        """Writes tags, a dict per file, to files, selected or not, and waits
+        until it's done. Returns whether every file was written."""
+        model = self._table.model()
+        # A file the Filter hides has no row.
+        row_of = {id(audio): row for row, audio in enumerate(model.taginfo)}
+        rows = [row_of.get(id(audio)) for audio in files]
+        ret = self._write(tags, rows, audios=files)
+        if ret is None:
+            return True
+        func, fin, rows = ret
+        written = []
+        ended = []
+        loop = QEventLoop()
+
+        def count():
+            for error in func():
+                if error is None:
+                    written.append(True)
+                yield error
+
+        def finished():
+            try:
+                fin()
+                shown = [row for row in rows if row is not None]
+                if shown:
+                    model.updateTable(shown)
+            finally:
+                ended.append(True)
+                loop.quit()
+
+        s = progress(count, translate("Defaults", 'Writing '), len(rows), finished)
+        s(self)
+        # One file is written at once, several in a thread.
+        if not ended:
+            loop.exec()
+        return len(written) == len(files)
 
     def writeSinglePreview(self, d):
         if not status['previewmode']:

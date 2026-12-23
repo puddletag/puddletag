@@ -285,18 +285,6 @@ def test_unchanged_save_writes_nothing(user, loaded, qtbot):
     assert not user.action('&Undo').isEnabled()
 
 
-def test_selecting_other_files_drops_unsaved_text(user, loaded, qtbot):
-    # "What you type is written when you Save (File→Save). Selecting other
-    # files before that throws it away." #878 asks for a question first.
-    panel, paths = loaded
-    fill(user, panel, 'album', 'Typed')
-    user.click_cell(user.cell(0, 'title'))
-    assert shown(panel)['album'] == 'A1'
-    user.press(Key.Key_S, Ctrl)
-    qtbot.wait(200)
-    assert [in_file(p).get('album') for p in paths] == [['A1'], ['A2'], None]
-
-
 def test_new_genre_joins_the_list(mainwin, user, loaded, qtbot):
     # "A genre you save in the Tag Panel that isn't in the list is added to
     # it" (preferences.txt): offered for other files, and kept when

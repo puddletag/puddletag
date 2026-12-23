@@ -12,7 +12,7 @@ from ..puddleobjects import (PuddleConfig, PuddleThread,
                              PuddleHeader, issubfolder)
 from ..puddlesettings import (load_gen_settings,
                               save_gen_settings)
-from ..tagmodel import has_previews
+from ..tagmodel import has_previews, has_typed_text
 from ..translations import translate
 
 qmutex = QMutex()
@@ -146,13 +146,14 @@ class DirView(QTreeView):
         self.expanded.connect(lambda discarded: self.resizeColumnToContents(0))
 
     def checkPreviews(self, old, selected, deselected):
-        """Confirm to user if the files about to be unloaded have previews.
+        """Confirm to user if the files about to be unloaded have previews
+        or typed text that isn't saved.
 
         old are the folders being unselected. If any loaded file in them
-        (or in their subfolders, with Subfolders on) has a preview, the
+        (or in their subfolders, with Subfolders on) has one, the
         user is asked to confirm. Returns True if the user cancels the
         action (the selection is put back as it was), False if the user
-        chooses to go ahead or there are no uncommitted previews.
+        chooses to go ahead or there is nothing to lose.
         """
         msg = translate('Previews', 'Some files have uncommitted previews. '
                                     'Changes will be lost once you load a directory. <br />'
@@ -161,7 +162,7 @@ class DirView(QTreeView):
         tags = [tag for tag in self._status['alltags']
                 if tag.dirpath in old or (subfolders and any(
                     issubfolder(folder, tag.dirpath, None) for folder in old))]
-        if not has_previews(tags, parent=self.parentWidget(), msg=msg):
+        if not has_typed_text(tags) and not has_previews(tags, parent=self.parentWidget(), msg=msg):
             return False
         smodel = self.selectionModel()
         smodel.blockSignals(True)

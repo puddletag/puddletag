@@ -216,7 +216,7 @@ def test_confirmation_turned_off(mainwin, user, loaded, qtbot, dialogs, restore_
     assert len(trashed(paths[1])) == 1
     with open(confirmations._filename) as f:
         saved = {c['name']: c['value'] for c in json.load(f).values()}
-    assert saved == {'trash_files': False, 'preview_mode': True}
+    assert saved == {'trash_files': False, 'preview_mode': True, 'unsaved_text': True}
 
 
 @pytest.fixture

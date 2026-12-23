@@ -39,7 +39,7 @@ The Pattern Combo
 Tag Panel
 ---------
 +   Like in the file-view multiple values are shown like **value1\\\\value2**. Entering any value like that will automatically split it.
-+   What you type is written when you **Save** (**File→Save**). Selecting other files before that throws it away.
++   What you type is written when you **Save** (**File→Save**). It stays in the fields while the same files stay selected. If you select other files first, puddletag asks whether to save it; so do Open Folder, Refresh, Refresh Selected, Unload Everything and Exit, and a click in the Filesystem dock that replaces the files. The question can be turned off in :ref:`Preferences <confirmations_prefs>`.
 +   Clearing a field removes it on saving, as **<blank>** does.
 +   Each field's list holds **<keep>**, **<blank>** and the values the selected files have: pick one to give it to all of them.
 +   **Edit→Undo** puts back all the files a Save wrote to, at once.

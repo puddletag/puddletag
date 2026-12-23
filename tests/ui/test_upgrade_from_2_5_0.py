@@ -701,7 +701,8 @@ def test_confirmations_from_2_5_0_are_kept(upgraded, mainwin, user, make_audio, 
     qtbot.waitUntil(lambda: not mainwin._table.model().previewMode)
 
     assert boxes == {'Confirm when exiting preview mode.': False,
-                     'Confirm when moving files to the trash.': True}
+                     'Confirm when moving files to the trash.': True,
+                     'Confirm when unsaved Tag Panel text would be lost.': True}
     assert dialogs.calls == []
     assert mainwin._table.model().taginfo[0]['artist'] == ['Artist']
     assert audioinfo.Tag(str(path))['artist'] == ['Artist']

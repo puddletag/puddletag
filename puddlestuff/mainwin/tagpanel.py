@@ -16,6 +16,7 @@ from ..constants import LEFTDOCK, SELECTIONCHANGED, BLANK, KEEP, SEPARATOR
 from functools import partial
 from ..puddlesettings import SettingsError
 from ..translations import translate
+from .unsaved import UnsavedEdits
 from ..constants import CONFIGDIR
 
 
@@ -68,7 +69,7 @@ class Combo(QComboBox):
             event.ignore()
 
 
-class FrameCombo(QGroupBox):
+class FrameCombo(UnsavedEdits, QGroupBox):
     """A group box with combos that allow to edit
     tags individually if so inclined.
 
@@ -90,9 +91,9 @@ class FrameCombo(QGroupBox):
         self.settingsdialog = SettingsWin
         QGroupBox.__init__(self, parent)
         self.emits = ['onetomany', 'onetomanypreview', 'manypreview']
-        self.receives = [(SELECTIONCHANGED, self.fillCombos),
-                         ('previewModeChanged', lambda v: self._enablePreview()
-                         if v else self._disablePreview()), ]
+        self.receives = [('filesloaded', self._forgetUnloaded),
+                         (SELECTIONCHANGED, self.fillCombos),
+                         ('previewModeChanged', self._previewModeChanged)]
         self.combos = {}
         self.labels = {}
         self._hboxes = []
@@ -100,6 +101,16 @@ class FrameCombo(QGroupBox):
         self._originalValues = {}
         self.__indexFuncs = []
         self._audios = []
+        self._initUnsaved()
+
+    def _previewModeChanged(self, on):
+        if on:
+            self._enablePreview()
+            # Text typed before becomes a preview, as what's typed from now on.
+            if self._typed():
+                self.save()
+        else:
+            self._disablePreview()
 
     def _disablePreview(self):
         self.__disconnectIndexChanged()
@@ -150,6 +161,7 @@ class FrameCombo(QGroupBox):
 
     def fillCombos(self, *args):
         audios = self._status['selectedfiles']
+        self._hold(audios)
         self._audios = [z.usertags for z in audios]
         combos = self.combos
 
@@ -159,6 +171,7 @@ class FrameCombo(QGroupBox):
                 combo.clear()
                 combo.setEnabled(False)
             [combo.blockSignals(False) for combo in combos.values()]
+            self._settle()
             return
 
         self.initCombos(True)
@@ -194,24 +207,19 @@ class FrameCombo(QGroupBox):
         self._originalValues = dict([(field, str(combo.currentText()))
                                      for field, combo in self.combos.items()])
         self._originalValues['__image'] = deepcopy(self._status['images'])
+        self._settle()
         [combo.blockSignals(False) for combo in combos.values()]
 
-    def save(self):
-        """Writes the tags of the selected files to the values in self.combogroup.combos."""
-        if not self._audios:
-            return
-        combos = self.combos
+    def _edits(self):
+        """What the fields were changed to: {field: value} as Save writes it
+        (nothing for a <keep>) and {field: text}."""
         tags = {}
-
-        images = self._status['images']
-        if images is not None:
-            tags['__image'] = images
-        originals = {}
-        for field, combo in combos.items():
+        texts = {}
+        for field, combo in self.combos.items():
             curtext = str(combo.currentText())
             if self._originalValues[field] == curtext:
                 continue
-            originals[field] = curtext
+            texts[field] = curtext
             if curtext == BLANK:
                 tags[field] = []
             elif curtext == KEEP:
@@ -222,23 +230,69 @@ class FrameCombo(QGroupBox):
                 else:
                     tags[field] = curtext.split(SEPARATOR)
 
-        if '__image' in tags:
-            if self._originalValues['__image'] == tags['__image']:
-                del (tags['__image'])
-            else:
-                originals['__image'] = tags['__image']
+        return tags, texts
 
+    def _addCovers(self, tags, texts):
+        """Adds the Artwork window's covers, if they were changed."""
+        images = self._status['images']
+        if images is not None and images != self._originalValues['__image']:
+            tags['__image'] = texts['__image'] = images
+
+    def _addToLists(self, tags):
+        genres = self._status['genres']
+        for genre in tags.get('genre', []):
+            if genre and genre not in genres:
+                genres.append(genre)
+
+    def save(self):
+        """Writes the tags of the selected files to the values in self.combogroup.combos."""
+        if not self._audios:
+            return
+        tags, texts = self._edits()
+        self._addCovers(tags, texts)
         if not tags:
             return
 
-        self._originalValues.update(originals)
+        self._originalValues.update(texts)
         self.onetomany.emit(tags)
-        if 'genre' in tags:
-            genres = self._status['genres']
-            new_genres = [_f for _f in tags['genre'] if _f]
+        self._addToLists(tags)
 
-            [genres.append(genre) for genre in new_genres
-             if genre not in genres]
+    def _typed(self):
+        """The text typed in the fields and not saved, as (tags, texts), or
+        None."""
+        if not self._shownFiles:
+            return None
+        tags, texts = self._edits()
+        # <blank> in a field that none of the files has changes nothing.
+        if not any(value or self._originalValues[field] for field, value in tags.items()):
+            return None
+        self._addCovers(tags, texts)
+        return tags, texts
+
+    def _edited(self):
+        # In Preview Mode it's a preview already.
+        typed = None if self._status['previewmode'] else self._typed()
+        if typed is None:
+            return None
+        tags, texts = typed
+        return {audio.filepath: tags.copy() for audio in self._shownFiles}, texts
+
+    def _putBack(self, texts):
+        for field, text in texts.items():
+            if field in self.combos:
+                self.combos[field].setEditText(text)
+
+    def _refill(self):
+        self.fillCombos()
+
+    def _goBack(self, unsaved):
+        super()._goBack(unsaved)
+        self.combos[next(iter(unsaved[-1]))].setFocus()
+
+    def _question(self, count):
+        if count == 1:
+            return translate('Tag Panel', 'Save the text typed in the Tag Panel to this file?')
+        return translate('Tag Panel', 'Save the text typed in the Tag Panel to %n files?', None, count)
 
     def setCombos(self, rowtags):
         """Creates a vertical column of comboboxes.
@@ -256,6 +310,7 @@ class FrameCombo(QGroupBox):
         >>>f = FrameCombo()
         >>>f.setCombo(tags, rows)"""
         # pdb.set_trace()
+        self._hold()
 
         if self.combos:
             vbox = self.layout()
