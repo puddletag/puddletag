@@ -6,7 +6,7 @@ files.
 import os
 
 import pytest
-from PyQt6.QtCore import Qt
+from PyQt6.QtCore import QPoint, Qt
 from PyQt6.QtWidgets import (QApplication, QCheckBox, QFileDialog, QLabel, QMessageBox, QStyle,
                              QStyleOptionButton)
 
@@ -598,13 +598,67 @@ def test_save_playlist(mainwin, user, dialogs, unicode_music, tmp_path):
     assert in_file(p1)['title'] == ['Tïtle 1']
 
 
-def test_save_playlist_with_one_row_selected(user, dialogs, loaded, tmp_path):
+def refresh(user, table, qtbot):
+    with qtbot.waitSignal(table.filesloaded, timeout=5000):
+        user.press(Key.Key_F5)
+    user.activate()
+
+
+def sort_by_title_backwards(user, table, qtbot):
+    """Two clicks on the Title header: Title 2, then Title 1."""
+    header = table.horizontalHeader()
+    column = user.cell(0, 'title').column()
+    for _ in range(2):
+        user.click(header.viewport(), QPoint(header.sectionViewportPosition(column) + header.sectionSize(column) // 2,
+                                             header.height() // 2))
+    assert titles(table) == [['Title 2'], ['Title 1']]
+
+
+def click_first_row(user, table, qtbot):
+    user.click_cell(user.cell(0, 'title'))
+
+
+def click_first_row_then_refresh(user, table, qtbot):
+    click_first_row(user, table, qtbot)
+    refresh(user, table, qtbot)
+
+
+def arrow_down_and_up(user, table, qtbot):
+    user.press(Key.Key_Down)
+    user.press(Key.Key_Up)
+
+
+def shift_right(user, table, qtbot):
+    """Adds the first row's next cell to the selection."""
+    user.press(Key.Key_Right, Shift)
+    assert len(table.selectedIndexes()) == 2
+
+
+@pytest.mark.parametrize('select', [arrow_down_and_up, click_first_row, click_first_row_then_refresh, shift_right])
+def test_save_playlist_with_one_row_selected(user, dialogs, loaded, tmp_path, qtbot, select):
     # "Save's the selected files of the File_view to a playlist, or every
-    # file when none is selected." After a folder loads, its first cell is
-    # selected.
+    # file when none is selected." The first row, which a load selects too,
+    # counts once the user selects it.
     table, (p1, p2) = loaded
+    select(user, table, qtbot)
+    assert table.selectedRows == [0]
     out = tmp_path / 'out.m3u'
     assert save_playlist(user, dialogs, out) == ['#EXTM3U', '#EXTINF: 1, Artist 1 - Title 1', str(p1)]
+
+
+@pytest.mark.xfail(strict=True, reason='#277: only the first file is saved, which the load selected')
+@pytest.mark.parametrize('then', [None, refresh, sort_by_title_backwards])
+def test_save_playlist_right_after_a_load(user, dialogs, loaded, tmp_path, qtbot, then):
+    # "Save's the selected files of the File_view to a playlist, or every
+    # file when none is selected." A load selects the first file; #277: "you
+    # do not realize you had selected only the first file in the grid".
+    table, paths = loaded
+    if then:
+        then(user, table, qtbot)
+    assert len(table.selectedRows) == 1
+    lines = save_playlist(user, dialogs, tmp_path / 'out.m3u')
+    assert [line for line in lines if line.endswith('.mp3')] == loaded_paths(table)
+    assert len(loaded_paths(table)) == 2
 
 
 def test_save_playlist_with_nothing_selected(user, dialogs, loaded, tmp_path):
