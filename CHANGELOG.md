@@ -74,6 +74,11 @@ announces each new release.
 - Renaming a field that shows `<keep>` in the Extended Tags tool window,
   with several files selected, deleted it from all of them. Each file
   now keeps its value under the new name.
+- Undo lost data after an edit that sets a field of another name. With
+  track 3 of 12 in an M4A, typing `5/9` and undoing it left 3 of 9; an
+  action or column that writes `disc` or `lyrics`, older names of
+  `discnumber` and `unsyncedlyrics`, had Undo erase the disc number or
+  the lyrics. Undo now puts back every field the edit changed.
 
 ## [3.0.0rc1] - 2026-12-21
 

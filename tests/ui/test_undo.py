@@ -229,7 +229,6 @@ def test_total_of_an_mp4(mainwin, make_audio, tmp_path, qtbot, user, start, type
     assert not user.action('&Undo').isEnabled()
 
 
-@pytest.mark.xfail(strict=True, reason='Undo misses the field an edit changed under another name')
 @pytest.mark.parametrize('column, typed, edited', [
     pytest.param('disc', '2', {'discnumber': ['2'], 'totaltracks': ['12'], 'track': ['3']}, id='old name'),
     pytest.param('track', '5/9', {'discnumber': ['1'], 'totaltracks': ['9'], 'track': ['5']}, id='track and total'),

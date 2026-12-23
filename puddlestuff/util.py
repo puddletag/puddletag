@@ -17,7 +17,7 @@ from PyQt6.QtGui import QAction
 from . import messages, translations, constants
 from .audioinfo import (FILETAGS, setmodtime, PATH, FILENAME,
                         EXTENSION, FILENAME_NO_EXT, MockTag, DIRPATH, DIRNAME, READONLY, fn_hash, isempty, encode_fn, decode_fn,
-                        str_filesize)
+                        str_filesize, usertags)
 from .constants import BLANK, SEPARATOR
 from .logger import _running
 from .puddleobjects import (issubfolder, safe_name)
@@ -501,10 +501,15 @@ def write(audio, tags, save_mtime=True, justrename=False):
 
     fn_fields = dict((key, tags[key]) for key in FILETAGS if key in tags)
 
-    undo = dict([(field, copy(audio.get(field, [])))
-                 for field in tags if
-                 (field not in fn_fields and
-                  tags.get(field, '') != audio.get(field, ''))])
+    before = {field: copy(value) for field, value in usertags(audio).items()}
+    undo = {}
+
+    def changed():
+        # Not the names in tags: writing one can set another field (disc
+        # sets discnumber, track 5/9 sets totaltracks in MP4).
+        now = usertags(audio)
+        return {field: before.get(field, []) for field in {**before, **now}
+                if before.get(field) != now.get(field)}
 
     if '__image' in tags:
         if not audio.IMAGETAGS:
@@ -516,7 +521,7 @@ def write(audio, tags, save_mtime=True, justrename=False):
         # audio's path matches the disk after the moves back: only its
         # tags need putting back.
         _move_back(audio, moves)
-        audio.update(without_file(undo))
+        audio.update({**without_file(undo), **changed()})
         audio.preview = preview
 
     filepath = audio.filepath
@@ -535,6 +540,7 @@ def write(audio, tags, save_mtime=True, justrename=False):
                     check_room(audio, user_only)
                     audio.update(user_only)
                     audio.save()
+                undo.update(changed())
             elif not user_only and not renamed:
                 return {}
     except EnvironmentError as e:

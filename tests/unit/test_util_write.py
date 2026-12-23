@@ -78,7 +78,6 @@ SETS_ANOTHER_FIELD = [
 IDS = [f'{ext}-{"+".join(fields)}-{"+".join(edit)}' for ext, fields, edit in SETS_ANOTHER_FIELD]
 
 
-@pytest.mark.xfail(strict=True, reason='Undo misses the field an edit changed under another name')
 @pytest.mark.parametrize('ext, fields, edit', SETS_ANOTHER_FIELD, ids=IDS)
 def test_undo_puts_back_a_field_set_under_another_name(make_audio, ext, fields, edit):
     # "Undoes the last edit" (menus.txt).
@@ -103,7 +102,6 @@ def test_undo_removes_a_field_added_under_another_name(make_audio):
 
 # menus.txt, Write Previews: "A file that can't be written is left as it
 # was". The table shows what the tag holds, so that stays too.
-@pytest.mark.xfail(strict=True, reason='a failed write loses the field it would have changed under another name')
 @pytest.mark.skipif(os.geteuid() == 0, reason='root can write a read-only file')
 def test_failed_write_keeps_a_field_set_under_another_name(make_audio):
     path, tag = loaded(make_audio, 'm4a', {'discnumber': ['1']})
