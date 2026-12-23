@@ -184,6 +184,52 @@ def test_edits_undone_in_reverse_order(user, loaded, qtbot):
     assert not user.action('&Undo').isEnabled()
 
 
+@pytest.mark.xfail(strict=True, reason='an MP4 loses its track number with its total')
+@pytest.mark.parametrize('start, typed, edited', [
+    pytest.param('3', '12', (['3'], '12'), id='added'),
+    pytest.param('3/12', '', (['3'], None), id='emptied'),
+])
+def test_total_of_an_mp4(mainwin, make_audio, tmp_path, qtbot, user, start, typed, edited):
+    # "Undoes the last edit" (menus.txt); "__total reads and writes the number
+    # of tracks on its own" (tags.txt); "Empty a cell to remove that field
+    # from the file" (tut3.txt). Only the total changes: the track stays.
+    # Synthetic file.
+    path = make_audio('01.m4a', tmp_path / 'music', title='Title 1', tracknumber=start)
+    mainwin.openDir(str(path.parent), False)
+    table = mainwin._table
+    qtbot.waitUntil(lambda: table.model().rowCount() == 1)
+    table.setHeaderTags(table.model().headerdata + [('Total', '__total')])
+    user.activate()
+    table.setFocus()
+
+    def shown():
+        audio = table.model().taginfo[0]
+        return audio.get('track'), audio.get('__total')
+
+    def in_the_file():
+        tag = audioinfo.Tag(str(path))
+        return tag.get('track'), tag.get('__total')
+
+    before = (['3'], None if start == '3' else '12')
+    assert (in_the_file(), shown()) == (before, before)
+
+    user.double_click_cell(user.cell(0, '__total'))
+    QApplication.focusWidget().selectAll()
+    if typed:
+        user.type(typed)
+    else:
+        user.press(Key.Key_Delete)
+    user.press(Key.Key_Return)
+    # Undo is enabled once the file is written. Waiting for the total to
+    # leave the file would end too soon: the bug removes the track with it.
+    qtbot.waitUntil(user.action('&Undo').isEnabled)
+    assert (in_the_file(), shown()) == (edited, edited)
+
+    user.click_toolbar('&Undo')
+    assert (in_the_file(), shown()) == (before, before)
+    assert not user.action('&Undo').isEnabled()
+
+
 def select_all(user, paths):
     user.click_cell(user.cell(0, 'title'))
     user.click_cell(user.cell(len(paths) - 1, 'title'), Shift)

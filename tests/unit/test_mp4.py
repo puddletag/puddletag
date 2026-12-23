@@ -486,6 +486,18 @@ def test_total_without_a_track(make_audio):
     assert ('track' in tag, 'totaltracks' in tag, tag['title']) == (False, False, ['T'])
 
 
+@pytest.mark.xfail(strict=True, reason='an MP4 loses its track number when its total is text')
+@pytest.mark.parametrize('value', ['abc', ['abc']])
+def test_total_given_text_keeps_both(make_audio, value):
+    # "track and totaltracks share the trkn atom ... each a whole number";
+    # "__total ... Can also be written to." Text is ignored, as in
+    # test_number_field_given_text_keeps_its_value. Synthetic values.
+    path = make_audio('song.m4a', tracknumber='3/12')
+    atoms, tag = save(path, {'__total': value})
+    assert atoms['trkn'] == [(3, 12)]
+    assert (tag['track'], tag['__total']) == (['3'], '12')
+
+
 def test_total_is_there_with_a_track(make_audio):
     # "__total: The number of tracks: ... or the totaltracks field in MP4
     # files, which keep the two apart." Synthetic values.
@@ -517,6 +529,36 @@ def test_number_without_a_total_shows_no_total(make_audio):
 
     atoms, _ = save(path, {'title': ['After']})
     assert (atoms['trkn'], atoms['disk']) == ([(3, 0)], [(1, 0)])
+
+
+@pytest.mark.xfail(strict=True, reason='an MP4 loses its number when nothing follows the slash')
+@pytest.mark.parametrize('field, value, atom, first, stored', [
+    pytest.param('discnumber', ['2/'], 'disk', (1, 3), (2, 3), id='disc'),
+    pytest.param('track', ['5/'], 'trkn', (3, 12), (5, 12), id='track'),
+    pytest.param('track', ['5/'], 'trkn', (3, 0), (5, 0), id='track without a total'),
+])
+def test_number_with_nothing_after_the_slash(make_audio, field, value, atom, first, stored):
+    # "writing track as 3/12, or discnumber as 1/2, sets both." The docs don't
+    # say what 5/ does; the maintainer's call is that the number is written and
+    # the total stays, as when 5 is written. Synthetic values.
+    path = make_audio('song.m4a')
+    add_atoms(path, {atom: [first]})
+    atoms, _ = save(path, {field: value})
+    assert atoms[atom] == [stored]
+
+
+@pytest.mark.xfail(strict=True, reason='only the first of several numbers is saved')
+@pytest.mark.parametrize('field, total_field, atom', [
+    pytest.param('discnumber', 'totaldiscs', 'disk', id='discs'),
+    pytest.param('track', 'totaltracks', 'trkn', id='tracks'),
+])
+def test_every_number_kept_with_one_total(make_audio, field, total_field, atom):
+    # "Multiple-valued fields are shown like value1\value2. Enter a value
+    # like that and puddletag will assume you want some multiple values."
+    # MP4 stores a missing total as 0. Synthetic values.
+    atoms, tag = save(make_audio('song.m4a'), {field: ['3', '4'], total_field: ['12']})
+    assert atoms[atom] == [(3, 12), (4, 0)]
+    assert (tag[field], tag[total_field]) == (['3', '4'], ['12'])
 
 
 # Minimal 1x1 images, as bytes: Qt can't write GIF.

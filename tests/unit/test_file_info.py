@@ -354,14 +354,22 @@ def test_no_total_without_one_in_the_track(make_audio, tmp_path):
         tag['__total']
 
 
-def test_empty_total_removes_it(make_audio, tmp_path):
-    # Synthetic: "Can also be written to." Writing an empty total leaves the
-    # track alone.
-    path = make_audio('song.flac', tmp_path, tracknumber='3/12')
+@pytest.mark.parametrize('value', ['', []])
+@pytest.mark.parametrize('ext', [
+    pytest.param(ext, marks=pytest.mark.xfail(
+        strict=True, reason='an MP4 loses its track number with its total')) if ext == 'm4a' else ext
+    for ext in sorted(FORMATS)])
+def test_empty_total_removes_it(make_audio, tmp_path, ext, value):
+    # Synthetic: "Can also be written to." Writing an empty total, as an
+    # emptied cell does, leaves the track alone, in the file and in the table.
+    path = make_audio('song.' + ext, tmp_path, tracknumber='3/12')
     tag = audioinfo.Tag(str(path))
-    tag.update({'__total': ''})
+    tag.update({'__total': value})
     tag.save()
-    assert audioinfo.Tag(str(path))['track'] == ['3']
+    saved = audioinfo.Tag(str(path))
+    for shown in (saved, tag):
+        assert shown['track'] == ['3']
+        assert '__total' not in shown
 
 
 def test_parent_dir_cannot_be_written(song):
