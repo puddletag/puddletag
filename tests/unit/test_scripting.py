@@ -225,9 +225,12 @@ def test_replace_with_regexp(text, regex, repl, matchcase, expected):
 
 
 # Inside a function call's arguments the matched text is still read as
-# script: a % in it starts a field name, and a lone " a quoted string.
+# script: a % in it starts a field name, a lone " a quoted string, and a
+# space it starts with is dropped.
 GROUP_PARSED_IN_ARGUMENTS = pytest.mark.xfail(
     strict=True, reason="matched text inside a function call's arguments is still parsed")
+GROUP_NAME_SHOWN = pytest.mark.xfail(
+    strict=True, reason="after a % outside a call, the result shows the group's internal name, __regex_group1")
 
 
 @pytest.mark.parametrize('text, repl, expected', [
@@ -244,11 +247,36 @@ GROUP_PARSED_IN_ARGUMENTS = pytest.mark.xfail(
     ('say "hi"', '$upper("$1")', 'SAY "HI"'),
     pytest.param('50% off 20%', '$upper($1)', '50% OFF 20%', marks=GROUP_PARSED_IN_ARGUMENTS),
     pytest.param('5" disc', '$upper($1)', '5" DISC', marks=GROUP_PARSED_IN_ARGUMENTS),
+    pytest.param(' b', '$upper($1)', ' B', marks=GROUP_PARSED_IN_ARGUMENTS),
 ])
 def test_regex_group_is_text_not_script(text, repl, expected):
     # Synthetic. A group is the matched text, wherever its $N is, as I241's
     # reporter expected.
     assert functions.replaceWithReg({}, text, '(.+)', repl) == expected
+
+
+@pytest.mark.parametrize('text, repl, expected', [
+    ('artist', '$meta_sep($1," / ")', 'A / B'),
+    ('x', '$meta_sep(artist," $1 ")', 'A x B'),
+    pytest.param('"', '$meta_sep(artist,$1)', 'A"B', marks=GROUP_PARSED_IN_ARGUMENTS),
+    pytest.param('"', '$meta_sep(artist," $1 ")', 'A " B', marks=GROUP_PARSED_IN_ARGUMENTS),
+])
+def test_regex_group_in_an_argument_taken_as_typed(text, repl, expected):
+    # Synthetic. $meta_sep's arguments aren't searched for fields.
+    assert functions.replaceWithReg({'artist': ['A', 'B']}, text, '(.+)', repl) == expected
+
+
+@pytest.mark.parametrize('text, regex, repl, typed', [
+    pytest.param('50 percent off', r'(\d+) percent (\w+)', '$1% $2', '50% off', marks=GROUP_NAME_SHOWN),
+    pytest.param('abc', '(.+)', '100% $1', '100% abc', marks=GROUP_NAME_SHOWN),
+    pytest.param('title', '(.+)', '%$1%', '%title%', marks=GROUP_NAME_SHOWN),
+    ('abc', '(.+)', '$upper(100% $1)', '$upper(100% abc)'),
+    ('title', '(.+)', '$upper(%$1%)', '$upper(%title%)'),
+])
+def test_regex_group_after_a_percent(text, regex, repl, typed):
+    # Synthetic. The replacement's own % starts a field's name, so the result
+    # is the one of the same script with the group's text typed in it.
+    assert functions.replaceWithReg({'title': ['Song']}, text, regex, repl) == run(typed, title='Song')
 
 
 # shared: scripts users posted in the tracker or their configs ------------------
