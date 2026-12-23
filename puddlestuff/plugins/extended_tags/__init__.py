@@ -63,6 +63,9 @@ class ExTagsPlugin(ExTags):
             return True
         return super().eventFilter(obj, event)
 
+    def reject(self):
+        """Esc would hide what the dock holds, for the rest of the session."""
+
     def loadFiles(self, audios=None):
         if audios is None:
             audios = self._status['selectedfiles']
