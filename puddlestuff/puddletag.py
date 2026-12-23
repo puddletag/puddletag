@@ -688,7 +688,7 @@ class MainWin(QMainWindow):
         QTimer.singleShot(0, self._messages.start_finished)
 
     def savePlayList(self):
-        tags = status['selectedfiles']
+        tags = self._table.pickedTags
         if not tags:
             tags = status['alltags']
         if not tags:

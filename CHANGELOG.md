@@ -79,6 +79,9 @@ announces each new release.
   action or column that writes `disc` or `lyrics`, older names of
   `discnumber` and `unsyncedlyrics`, had Undo erase the disc number or
   the lyrics. Undo now puts back every field the edit changed.
+- Save playlist right after opening a folder saved only its first file,
+  which puddletag selects by itself. It now saves every file, until you
+  select some yourself (#277).
 
 ## [3.0.0rc1] - 2026-12-21
 

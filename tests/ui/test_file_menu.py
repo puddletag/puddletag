@@ -646,7 +646,6 @@ def test_save_playlist_with_one_row_selected(user, dialogs, loaded, tmp_path, qt
     assert save_playlist(user, dialogs, out) == ['#EXTM3U', '#EXTINF: 1, Artist 1 - Title 1', str(p1)]
 
 
-@pytest.mark.xfail(strict=True, reason='#277: only the first file is saved, which the load selected')
 @pytest.mark.parametrize('then', [None, refresh, sort_by_title_backwards])
 def test_save_playlist_right_after_a_load(user, dialogs, loaded, tmp_path, qtbot, then):
     # "Save's the selected files of the File_view to a playlist, or every
@@ -708,7 +707,7 @@ def test_save_playlist_with_a_script_error_in_the_filename_pattern(user, qtbot, 
     set_text(user, labelled(window, '&Filename pattern.'), '$upper(%artist%')
     user.close_preferences(window)
     assert save_playlist(user, dialogs, tmp_path / 'out.m3u') == [
-        '#EXTM3U', '#EXTINF: 1, Artist 1 - Title 1', str(p1)]
+        '#EXTM3U', '#EXTINF: 1, Artist 1 - Title 1', str(p1), '#EXTINF: 1, Artist 2 - Title 2', str(p2)]
     assert dialogs.calls[-1][1][2] == str(p1.parent / 'puddletag.m3u')
     assert listed() == [('WARNING', 'SYNTAX ERROR in $upper: No closing bracket found.')]
 

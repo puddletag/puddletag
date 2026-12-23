@@ -1452,6 +1452,7 @@ class TagTable(QTableView):
         self.dirs = []
         self._resize = False
         self._restore = False
+        self._loaded_file = None
         self._selectedRows = []
         self._selectedColumns = []
         self._select = True
@@ -1891,6 +1892,7 @@ class TagTable(QTableView):
     def mousePressEvent(self, event):
         if event.buttons() == Qt.MouseButton.LeftButton:
             self.StartPosition = [event.pos().x(), event.pos().y()]
+        self._loaded_file = None  # a click on the cell a load selected changes no selection
         QTableView.mousePressEvent(self, event)
 
     def fillTable(self, tags, append=False):
@@ -1911,6 +1913,7 @@ class TagTable(QTableView):
             self.restoreSelection()
         else:
             self.selectCorner()
+            self._loaded_file = self.model().taginfo[0].filepath if self.model().taginfo else None
 
         if self.autoresize:
             self.resizeColumnsToContents()
@@ -2119,6 +2122,7 @@ class TagTable(QTableView):
 
     def _loadFilesDone(self, tags, append, filepath):
         steps.record_loaded([(tag[EXTENSION], tag[DIRPATH]) for tag in tags])
+        loaded_file = self._loaded_file
         self.fillTable(tags, append)
         if not filepath:
             self.dirschanged.emit(self.dirs[::])
@@ -2127,6 +2131,7 @@ class TagTable(QTableView):
             self.dirschanged.emit([])
         self.filesloaded.emit(True)
         if self._restore:
+            self._loaded_file = loaded_file
             self.restoreSelection(self._restore)
 
         model = self.model()
@@ -2379,6 +2384,12 @@ class TagTable(QTableView):
         return [rowTags(row) for row in self.selectedRows]
 
     @property
+    def pickedTags(self):
+        """The selected files, or none while only the cell a load selected
+        by itself is."""
+        return [] if self._loaded_file else self.selectedTags
+
+    @property
     def selectedRows(self):
         return self._selectedRows
 
@@ -2424,11 +2435,14 @@ class TagTable(QTableView):
         selectedRows = set()
         selectedColumns = set()
 
-        for z in self.selectedIndexes():
+        indexes = self.selectedIndexes()
+        for z in indexes:
             selectedRows.add(z.row())
             selectedColumns.add(z.column())
         self.selectedRows = sorted(list(selectedRows))
         self.selectedColumns = sorted(list(selectedColumns))
+        if len(indexes) > 1 or indexes and self.selectedTags[0].filepath != self._loaded_file:
+            self._loaded_file = None
 
         if self._select:
             self.itemSelectionChanged.emit()
