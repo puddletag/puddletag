@@ -18,7 +18,9 @@ from PyQt6.QtWidgets import (QApplication, QCheckBox, QLabel, QMenu, QMessageBox
                              QToolTip)
 
 from puddlestuff import audioinfo, tagmodel
+from puddlestuff.puddleobjects import PuddleDock
 from puddlestuff.tagmodel import ColumnSettings
+from test_folder_renames import set_pattern
 
 pytestmark = pytest.mark.ui
 
@@ -424,6 +426,139 @@ def test_preferences_columns_field_keeps_what_is_typed(mainwin, qtbot, user, mus
     user.close_preferences(window)
     assert shown(table) == COLUMNS + ['albumartist']
     untouched(before)
+
+
+# preferences.txt, Columns: "Data will be retrieved from the Field you
+# specify." The maintainer's call: a pattern isn't a field, so nothing is
+# saved under its name, and Messages says so once for each command.
+PATTERN = '$num(%track%,2)'
+NOT_SAVED = (f"Nothing was saved in the field {PATTERN}: it's a pattern, "
+             "not the name of a field such as track")
+
+
+def add_pattern_column(table):
+    """As a settings file from before patterns were refused has it."""
+    table.setHeaderTags(table.model().headerdata + [('Number', PATTERN)])
+
+
+def pattern_format(user):
+    user.click_cell(user.cell(0, PATTERN))
+    set_pattern(user, '%title%')
+    user.click_menu('&Format')
+
+
+def pattern_tag_panel(user):
+    panel = PuddleDock._controls['Tag Panel']
+    panel.setCombos({0: [('Number', PATTERN)]})
+    user.click_cell(user.cell(0, 'title'))
+    replace_text(user, panel.combos[PATTERN].lineEdit(), 'x')
+    user.click_menu('&Save')
+
+
+def pattern_typed(user):
+    user.click_cell(user.cell(0, PATTERN))
+    user.type('x')
+    user.press(Key.Key_Return)
+
+
+def pattern_typed_in_preview_mode(user):
+    user.click_menu('Enabl&e Preview Mode')
+    pattern_typed(user)
+
+
+def pattern_typed_in_two_rows(user):
+    user.click_cell(user.cell(0, PATTERN))
+    user.click_cell(user.cell(1, PATTERN), Shift)
+    user.type('x')
+    user.press(Key.Key_Return)
+
+
+PATTERN_WAYS = {'Format': pattern_format,
+                'Tag Panel': pattern_tag_panel,
+                'typed': pattern_typed,
+                'typed in Preview Mode': pattern_typed_in_preview_mode,
+                'typed in two rows': pattern_typed_in_two_rows}
+
+
+@pytest.mark.xfail(strict=True, reason='a pattern is taken as the name of a field')
+@pytest.mark.parametrize('how', PATTERN_WAYS.values(), ids=PATTERN_WAYS.keys())
+def test_nothing_is_saved_under_a_pattern(mainwin, qtbot, user, listed, music, how):
+    table, paths = music
+    before = stamps(paths)
+    add_pattern_column(table)
+    how(user)
+    previews = lambda: [audio for audio in table.model().taginfo if audio.preview]
+    # Whichever comes: the message, or the write or preview it replaces.
+    qtbot.waitUntil(lambda: bool(listed() or previews()) or stamps(paths) != before)
+    assert listed() == [('WARNING', NOT_SAVED)]
+    assert previews() == []
+    assert [table.model().data(user.cell(row, PATTERN)) for row in range(3)] == [None] * 3
+    assert not user.action('&Undo').isEnabled()
+    untouched(before)
+
+
+@pytest.mark.xfail(strict=True, reason='a pattern is taken as the name of a field')
+@pytest.mark.parametrize('opener', ['Preferences', 'Select Columns'])
+def test_a_new_column_refuses_a_pattern(mainwin, qtbot, user, music, opener):
+    # preferences.txt: "If the values on a page can't be saved ..., a warning
+    # above the buttons names the page, the window stays open and nothing is
+    # saved."
+    table, paths = music
+    before = stamps(paths)
+    if opener == 'Preferences':
+        window = user.open_preferences('Columns')
+        page = window.stack.currentWidget()
+    else:
+        window = page = select_columns(mainwin, qtbot, user)
+    user.click(tool_button(page, 'Add'))
+    user.type('Number')
+    replace_text(user, page.tag.lineEdit(), PATTERN)
+    user.click(window.okbuttons.okButton)
+    assert window.isVisible()
+    assert window.refusal.isVisible()
+    assert window.refusal.text() == ("An error occurred while saving the settings of <b>Columns</b>: "
+                                     "A column's Field must be the name of a field, such as track, "
+                                     f"not a pattern: {PATTERN}")
+    assert shown(table) == COLUMNS
+    replace_text(user, page.tag.lineEdit(), 'composer')
+    click_ok(qtbot, user, window)
+    assert shown(table) == COLUMNS + ['composer']
+    untouched(before)
+
+
+def test_a_saved_pattern_column_does_not_block_preferences(mainwin, qtbot, user, music):
+    # The maintainer's call: a pattern column saved earlier stays, and
+    # Preferences can still be saved.
+    table, paths = music
+    add_pattern_column(table)
+    set_preference(mainwin, qtbot, user, 'Show &gridlines', False)
+    assert not table.showGrid()
+    assert shown(table) == COLUMNS + [PATTERN]
+
+
+def test_a_tag_named_by_a_pattern_stays_editable(mainwin, qtbot, user, make_audio, tmp_path, listed):
+    # Synthetic: a file that already holds a tag named by a pattern keeps it
+    # editable, so nobody is locked out of it.
+    path = make_audio('01.flac', tmp_path / 'held', title='one', **{PATTERN: 'junk'})
+    table = load(mainwin, qtbot, user, tmp_path / 'held')
+    add_pattern_column(table)
+
+    def in_file():
+        return audioinfo.usertags(audioinfo.Tag(str(path)))
+
+    cell = user.cell(0, PATTERN)
+    assert table.model().data(cell) == 'junk'
+    user.double_click_cell(cell)
+    user.press(Key.Key_A, Ctrl)
+    user.type('new')
+    user.press(Key.Key_Return)
+    edited = {PATTERN: ['new'], 'title': ['one']}
+    qtbot.waitUntil(lambda: in_file() == edited)
+    user.press(Key.Key_X, Ctrl)
+    qtbot.waitUntil(lambda: in_file() == {'title': ['one']})
+    user.press(Key.Key_Z, Ctrl)
+    qtbot.waitUntil(lambda: in_file() == edited)
+    assert listed() == []
 
 
 def test_select_columns_add_a_total_column(mainwin, qtbot, user, make_audio, tmp_path):
