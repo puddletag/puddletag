@@ -4,7 +4,7 @@ from PyQt6.QtGui import QAction, QKeySequence
 from ...audioinfo import commontags
 from ...constants import (LEFTDOCK, SELECTIONCHANGED,
                           KEEP)
-from ...helperwin import BOLD, UNCHANGED, ExTags
+from ...helperwin import BOLD, EDIT, UNCHANGED, ExTags
 from ... import puddletag
 from ...puddleobjects import (settaglist)
 from ...translations import translate
@@ -106,6 +106,24 @@ class ExTagsPlugin(ExTags):
                         row += 1
         self._checkListBox()
 
+    def keep_renames(self):
+        ret = super().keep_renames()
+        # Adding Mood spells a mood row Mood too. The window notes it for its
+        # <keep> rows, which are lists; the dock's are text.
+        for row in range(self.table.rowCount()):
+            field, value = self.table.item(row, 0), self.table.item(row, 1)
+            if field.status == EDIT and value.text() == KEEP and field.text() != field._original[0]:
+                ret[field.text()] = field._original[0]
+        return ret
+
+    def _fileTags(self, audio, tags, renames):
+        """A field renamed while it showed <keep> has a different value in
+        each file, which it keeps under the new name."""
+        tags = tags.copy()
+        for new, old in renames.items():
+            tags[new] = list(audio.get(old, [])) + tags.get(new, [])
+        return tags
+
     def save(self):
         if not self.filechanged:
             return
@@ -113,7 +131,12 @@ class ExTagsPlugin(ExTags):
         newtags = [z for z in tags if z not in self.get_fieldlist]
         if newtags and newtags != ['__image']:
             settaglist(newtags + self.get_fieldlist)
-        self.onetomany.emit(tags)
+        renames = self.keep_renames()
+        if renames:
+            self._status['mainwin'].writeTags(self._fileTags(audio, tags, renames)
+                                              for audio in self._status['selectedfiles'])
+        else:
+            self.onetomany.emit(tags)
 
 
 dialogs = [(QT_TRANSLATE_NOOP('Dialogs', 'Extended Tags'), ExTagsPlugin, LEFTDOCK, False), ]

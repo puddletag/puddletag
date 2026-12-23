@@ -845,7 +845,6 @@ def test_dock_edit_keep_row(dock, mainwin, load, user, qtbot):
     qtbot.waitUntil(lambda: all(in_file(p).get('title') == ['New'] for p in paths))
 
 
-@pytest.mark.xfail(strict=True, reason='Save Extended deletes the renamed field from every file')
 def test_dock_rename_keep_row(dock, mainwin, load, user, qtbot):
     # plugins.txt: "Plugins->Save Extended (Ctrl+Shift+S) writes your changes
     # to them". Docs silent about a renamed <keep> row; the window keeps each
@@ -864,7 +863,6 @@ def test_dock_rename_keep_row(dock, mainwin, load, user, qtbot):
         {'mood': ['M1'], 'title': ['T']}, {'mood': ['M2'], 'title': ['T']}])
 
 
-@pytest.mark.xfail(strict=True, reason='Save Extended overwrites each file\'s own values')
 def test_dock_add_case_of_a_keep_row(dock, mainwin, load, user, qtbot):
     # plugins.txt: "Plugins->Save Extended (Ctrl+Shift+S) writes your changes
     # to them". Docs silent; the window adds the new value to each file's own.

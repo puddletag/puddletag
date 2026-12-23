@@ -70,6 +70,9 @@ announces each new release.
   you select other files, load or refresh a folder, or exit: puddletag
   asks whether to save it. The question can be turned off in Preferences
   → Confirmations (#878).
+- Renaming a field that shows `<keep>` in the Extended Tags tool window,
+  with several files selected, deleted it from all of them. Each file
+  now keeps its value under the new name.
 
 ## [3.0.0rc1] - 2026-12-21
 
