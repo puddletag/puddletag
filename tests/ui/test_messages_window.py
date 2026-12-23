@@ -735,7 +735,6 @@ def test_a_file_that_cant_be_read_is_left_out_with_a_warning(mainwin, make_audio
 HEADED = ('aiff', 'dff', 'dsf', 'flac', 'm4a', 'm4v', 'mp3', 'mp4', 'ogg', 'opus', 'wma', 'wmv')
 
 
-@pytest.mark.xfail(strict=True, reason='an empty or misnamed MP4, Ogg, Opus or WMA file is left out silently')
 def test_empty_and_misnamed_audio_files_are_named(mainwin, make_audio, tmp_path, qtbot, user, listed):
     # menus.txt, Open Folder: "An audio file puddletag can't read [...] isn't
     # listed: Messages names it". Synthetic: an empty file and a text file
@@ -772,7 +771,6 @@ def test_files_of_other_kinds_are_left_out_silently(mainwin, make_audio, tmp_pat
     assert mainwin._table.model().rowCount() == 1
 
 
-@pytest.mark.xfail(strict=True, reason='macOS companion files of MP3, FLAC, AIFF, DSF and DSDIFF files are warned about')
 def test_macos_companion_files_are_left_out_silently(mainwin, make_audio, tmp_path, qtbot, user, listed):
     # menus.txt, Open Folder: "[...] or a ``._`` file that macOS adds beside
     # a song, is left out without a message." Synthetic: RFC 1740's header
@@ -789,7 +787,6 @@ def test_macos_companion_files_are_left_out_silently(mainwin, make_audio, tmp_pa
     assert mainwin._table.model().rowCount() == 1
 
 
-@pytest.mark.xfail(strict=True, reason='a raw AAC file named .m4a is left out silently')
 def test_a_raw_aac_file_named_m4a_in_a_playlist_is_named(mainwin, make_audio, tmp_path, qtbot, user, listed, dialogs):
     # menus.txt, Open Folder: "such as [...] a raw AAC file named .m4a, isn't
     # listed: Messages names it, and its details say why"; Load playlist:

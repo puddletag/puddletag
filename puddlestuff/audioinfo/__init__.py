@@ -7,6 +7,10 @@ from .util import *
 
 AbstractTag = MockTag
 
+# How the files start that macOS keeps beside others on a disk that isn't
+# its own (._song.m4a, RFC 1740): no music, whatever their extension.
+APPLE_DOUBLE = b'\x00\x05\x16\x07'
+
 extensions = {}
 options = []
 
@@ -88,26 +92,33 @@ def Tag(filename):
 
 def open_tag(filename, tag_class=lambda kind: kind[1]):
     """The tag of filename, read with the class its extension is registered
-    with, or else with the one whose kind fits its content best; None if
-    none fits. tag_class picks the class from a registered kind,
+    with, or else with the one whose kind fits its content best. If none
+    fits, raises the error of its extension's class, or returns None when
+    the extension isn't registered or the file is a macOS companion file
+    (._song.m4a). tag_class picks the class from a registered kind,
     [mutagen class, tag class, name]."""
     ext = splitext(filename)
+    failure = None
     if ext in extensions:
         try:
             return tag_class(extensions[ext])(filename)
-        except mutagen.MutagenError:
+        except mutagen.MutagenError as error:
             # Not the kind its extension says, like an Opus stream in an
             # .ogg file: let the content decide.
-            pass
+            failure = error
 
     with open(filename, "rb") as fileobj:
         header = fileobj.read(128)
+        if header.startswith(APPLE_DOUBLE):
+            return None
         results = [Kind[0].score(filename, fileobj, header) for Kind in options]
     results = list(zip(results, options))
     results.sort(key=lambda v: v[0])
     score, Kind = results[-1]
     if score > 0:
         return tag_class(Kind)(filename)
+    elif failure is not None:
+        raise failure
     else:
         return None
 

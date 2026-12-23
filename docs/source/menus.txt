@@ -10,7 +10,7 @@ File
 Open Folder :key:`&Open Folder`
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-Imports a folder into puddletag. All files with supported/valid tags are read. Reading subfolders is turned on by default (use the :ref:`Preferences <subfolders>` dialog to turn it off).
+Imports a folder into puddletag. All files with supported/valid tags are read. Reading subfolders is turned on by default (use the :ref:`Preferences <subfolders>` dialog to turn it off). An audio file puddletag can't read, such as an empty .m4a file or a raw AAC file named .m4a, isn't listed: :ref:`Messages <messages_window>` names it, and its details say why. A file of another kind, such as a cover, a playlist or a ``._`` file that macOS adds beside a song, is left out without a message.
 
 Add Folder
 ^^^^^^^^^^^

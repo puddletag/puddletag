@@ -96,7 +96,6 @@ def test_file_that_isnt_audio_any_more(loaded, qtbot, user):
     assert bold(dock) == ['Error']
 
 
-@pytest.mark.xfail(strict=True, reason='the error window opens for an emptied M4A file')
 def test_m4a_that_isnt_audio_any_more(mainwin, make_audio, tmp_path, qtbot, user):
     # The docs are silent about a listed file that was emptied, as for the
     # MP3 above; the dock should show the error, in bold. Synthetic: the file

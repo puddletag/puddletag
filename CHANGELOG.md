@@ -56,6 +56,11 @@ announces each new release.
   too, while the table still showed it. So did a track or disc number
   with nothing after the slash, such as `5/`, and of several numbers
   sharing one total only the first was saved. The numbers are now kept.
+- An MP4, Ogg, Opus or Windows Media file that is empty, or isn't what
+  its extension says, such as a raw AAC file named `.m4a`, was left out
+  of the list without a word. **Messages** now names it and says why, as
+  for the other formats, and no longer names the `._` files macOS adds
+  beside songs (#449).
 
 ## [3.0.0rc1] - 2026-12-21
 
