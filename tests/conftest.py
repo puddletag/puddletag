@@ -335,6 +335,21 @@ def _encode_silence(path, codec, seconds=1):
         check=True)
 
 
+def _encode_video(path, seconds=1):
+    """An MPEG-1 video (.mpg): a black picture and silence. ffmpeg 6.1 and
+    8.1 write the same bytes, every time."""
+    for codec in ('mp2', 'mpeg1video'):
+        if codec not in _ffmpeg_encoders(shutil.which('ffmpeg')):
+            _missing(f'ffmpeg has no {codec} encoder')
+    subprocess.run(
+        ['ffmpeg', '-nostdin', '-loglevel', 'error',
+         '-f', 'lavfi', '-i', 'color=c=black:s=64x48:r=25',
+         '-f', 'lavfi', '-i', 'anullsrc=r=44100:cl=mono', '-t', str(seconds),
+         '-map_metadata', '-1', '-fflags', '+bitexact', '-flags:v', '+bitexact', '-flags:a', '+bitexact',
+         '-c:v', 'mpeg1video', '-c:a', 'mp2', str(path)],
+        check=True)
+
+
 def _write_ape_header(path):
     """A Monkey's Audio 3.99 file with no audio: only the descriptor and the
     header of one second of mono 16-bit sound at 44.1 kHz (one frame of
@@ -400,7 +415,8 @@ def make_audio(tmp_path):
     ffmpeg can't write DSDIFF (.dff) or DSF (.dsf), so the fixture writes
     them. A Monkey's Audio link file (.apl) is the fixture's text and an
     APEv2 tag. .apl and .tta files get only an APEv2 tag, which is all
-    puddletag reads in them.
+    puddletag reads in them. An .mpg file is a video with a black picture;
+    without tags it has no ID3 tag at all, as a video from elsewhere.
     """
     if shutil.which('ffmpeg') is None:
         _missing('ffmpeg is not installed')
@@ -424,6 +440,10 @@ def make_audio(tmp_path):
             _encode_silence(wav, 'pcm_s16le', seconds)
             subprocess.run(['mpcenc', '--silent', str(wav), str(path)], check=True, capture_output=True)
             wav.unlink()
+        elif ext == 'mpg':
+            _encode_video(path, seconds)
+            if not tags:
+                return path
         else:
             _encode_silence(path, _CODECS[ext], seconds)
 

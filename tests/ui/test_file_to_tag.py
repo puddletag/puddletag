@@ -4,6 +4,7 @@ the Convert menu and Ctrl+T. Each result is checked in the files and in
 the table. The matching rules themselves are in
 tests/unit/test_filename_patterns.py. Synthetic files, without tags.
 """
+import mutagen.id3
 import pytest
 from PyQt6.QtCore import Qt
 
@@ -90,6 +91,25 @@ def test_folder_names(user, mainwin, make_audio, tmp_path, qtbot):
     user.press(Key.Key_T, Ctrl)
     qtbot.waitUntil(lambda: in_file(path, 'title') == [['Kinda Terrible']])
     assert in_file(path, 'artist', 'album', 'track') == [['Justin Bieber'], ['Dunno'], ['01']]
+
+
+def test_mpg_video(user, mainwin, make_audio, tmp_path, qtbot):
+    # #213: "mpg video filename>tag for artist + title" failed while saving,
+    # where the first tag is put in front of the video. The video itself
+    # stays as it was. Synthetic video and name. The report's OverflowError
+    # points to a file over 2 GB, too large for a test.
+    path = make_audio('Mozart - The Magic Flute.mpg', tmp_path / 'films')
+    video = path.read_bytes()
+    table = load(mainwin, qtbot, user, [path])
+    user.click_cell(user.cell(0, 'title'))
+    set_pattern(user, '%artist% - %title%')
+    user.click_toolbar('&File->Tag')
+    qtbot.waitUntil(user.action('&Undo').isEnabled)
+    tags = mutagen.id3.ID3(path)
+    assert {key: tags[key].text for key in tags} == {'TIT2': ['The Magic Flute'], 'TPE1': ['Mozart']}
+    audio = table.model().taginfo[0]
+    assert (audio['artist'], audio['title']) == (['Mozart'], ['The Magic Flute'])
+    assert path.read_bytes().count(video) == 1
 
 
 def test_name_the_pattern_does_not_match(user, mainwin, make_audio, tmp_path, qtbot):
