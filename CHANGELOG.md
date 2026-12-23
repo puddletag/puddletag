@@ -38,6 +38,9 @@ announces each new release.
 - Typing a field such as `albumartist` when adding a column no longer
   turns it into a longer name such as `albumartistsortorder`: the
   names that match are offered in a list instead.
+- Selecting a file whose cover has transparent edges could freeze
+  puddletag for good, or show the cover cut off, with scroll bars, in
+  the Artwork window (#1126).
 
 ## [3.0.0rc1] - 2026-12-21
 
