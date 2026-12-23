@@ -1766,7 +1766,9 @@ class ArtworkLabel(QGraphicsView):
         else:
             item = self._pixmap
         self.setSceneRect(item.boundingRect())
-        self.fitInView(item, Qt.AspectRatioMode.KeepAspectRatio)
+        # The rectangle, not the item: an item is fitted without its
+        # transparent edges, and scroll bars for those come and go forever.
+        self.fitInView(self.sceneRect(), Qt.AspectRatioMode.KeepAspectRatio)
 
     def setPixmap(self, pixmap, data=None):
         if isinstance(pixmap, str):

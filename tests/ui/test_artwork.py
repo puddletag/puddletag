@@ -10,8 +10,8 @@ import mutagen.flac
 import mutagen.id3
 import mutagen.mp4
 import pytest
-from PyQt6.QtCore import QBuffer, QIODevice, QMimeData, QPointF, Qt, QUrl
-from PyQt6.QtGui import QDragEnterEvent, QDragMoveEvent, QDropEvent, QImage
+from PyQt6.QtCore import QBuffer, QIODevice, QMimeData, QPointF, QRect, Qt, QUrl
+from PyQt6.QtGui import QDragEnterEvent, QDragMoveEvent, QDropEvent, QImage, QPainter
 from PyQt6.QtWidgets import QApplication, QPushButton
 
 from puddlestuff import audioinfo
@@ -1013,3 +1013,28 @@ def test_picture_built_with_covers(qtbot):
     pic = PicWidget(images=[dict(FRONT)], imagetags=audioinfo.IMAGETAGS)
     qtbot.addWidget(pic)
     assert pic.context == '1/1'
+
+
+@pytest.mark.parametrize('width, height, edge', [
+    pytest.param(500, 400, 40, id='froze'),
+    pytest.param(640, 480, 100, id='cut off')])
+def test_cover_with_transparent_edges(load, mainwin, qtbot, user, width, height, edge):
+    # #1126: selecting a file whose cover has transparent edges froze
+    # puddletag, or showed the cover cut off, with scroll bars.
+    picture = QImage(width, height, QImage.Format.Format_ARGB32)
+    picture.fill(Qt.GlobalColor.transparent)
+    painter = QPainter(picture)
+    painter.fillRect(QRect(edge, 0, width - 2 * edge, height), Qt.GlobalColor.red)
+    painter.end()
+    buffer = QBuffer()
+    buffer.open(QIODevice.OpenModeFlag.WriteOnly)
+    assert picture.save(buffer, 'PNG')
+    load('mp3', [{**FRONT, 'data': bytes(buffer.data())}])
+    pic = artwork(user, mainwin, qtbot)
+    select(user, 1)
+    label = pic.label
+    assert pic._image_size.text() == f'{width}x{height}'
+    # The whole picture is in view, so no scroll bar has anything to show.
+    shown = label.mapFromScene(label.sceneRect()).boundingRect()
+    assert label.viewport().rect().contains(shown)
+    assert label.horizontalScrollBar().maximum() == label.verticalScrollBar().maximum() == 0
