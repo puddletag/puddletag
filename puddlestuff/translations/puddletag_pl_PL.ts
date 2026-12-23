@@ -1521,7 +1521,7 @@ Polski: &lt;b&gt;Tomasz „Ludvick” Niedzielski&lt;/b&gt;.
     </message>
     <message>
         <source>Sentence case</source>
-        <translation type="unfinished"></translation>
+        <translation>Jak w zdaniu</translation>
     </message>
     <message>
         <source>For &amp;Mixed Case, after any of:</source>
