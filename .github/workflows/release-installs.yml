@@ -48,12 +48,10 @@ jobs:
         releases = []
         for metadata in newest(), newest('--pre'):
             # The newest Python its classifiers name, which are the Pythons tests.yml
-            # tested it on (tests/unit/test_packaging.py keeps the two equal). 2.5.0
-            # names none: its compiled pins have wheels up to 3.12. Once a 3.x final
-            # is out, 2.5.0 is no longer checked and 3.12 can go.
+            # tested it on (tests/unit/test_packaging.py keeps the two equal).
             pythons = [m[1] for c in metadata['classifier']
                        if (m := re.fullmatch(r'Programming Language :: Python :: (3\.\d+)', c))]
-            python = max(pythons, key=lambda v: int(v.split('.')[1]), default='3.12')
+            python = max(pythons, key=lambda v: int(v.split('.')[1]))
             release = {'python': python, 'version': metadata['version']}
             if release not in releases:
                 releases.append(release)
