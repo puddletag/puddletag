@@ -14,6 +14,7 @@
 import sys, os
 
 import sphinx_bootstrap_theme
+from docutils import nodes
 
 # If extensions (or modules to document with autodoc) are in another directory,
 # add these directories to sys.path here. If the directory is relative to the
@@ -276,3 +277,20 @@ latex_documents = [
 
 # If false, no module index is generated.
 # latex_domain_indices = True
+
+
+# -- The News page -------------------------------------------------------------
+
+# CHANGELOG.md always starts with [Unreleased], which release.py leaves empty.
+# With nothing under it, its heading would only stand above the newest release.
+def drop_empty_unreleased(app, doctree):
+    if app.env.docname != "news":
+        return
+    for section in list(doctree.findall(nodes.section)):
+        if "unreleased" in section["ids"] and len(section) == 1:
+            section.parent.remove(section)
+
+
+def setup(app):
+    # Below the default priority, 500, at which Sphinx lists the page's headings.
+    app.connect("doctree-read", drop_empty_unreleased, priority=400)
