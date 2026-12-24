@@ -16,11 +16,11 @@ class ActionDialog(ActionWindow):
         self.receives = [(SELECTIONCHANGED, self._update)]
         if 'status' in kwargs:
             self._status = kwargs['status']
-            del (kwargs['status'])
+            del kwargs['status']
         super(ActionDialog, self).__init__(*args, **kwargs)
         self.okcancel.okButton.hide()
         self.okcancel.cancelButton.hide()
-        self._apply = QPushButton(translate("Defaults", 'Appl&y'))
+        self._apply = QPushButton(translate('Defaults', 'Appl&y'))
         write = lambda funcs: applyaction(self._status['selectedfiles'], funcs)
         self._apply.clicked.connect(partial(self.okClicked, False))
         self.donewithmyshit.connect(write)
@@ -76,11 +76,11 @@ class FunctionDialog(CreateFunction):
         self.receives = [(SELECTIONCHANGED, self._update)]
         if 'status' in kwargs:
             self._status = kwargs['status']
-            del (kwargs['status'])
+            del kwargs['status']
         super(FunctionDialog, self).__init__(*args, **kwargs)
         self.okcancel.okButton.hide()
         self.okcancel.cancelButton.hide()
-        self._apply = QPushButton(translate("Defaults", 'Appl&y'))
+        self._apply = QPushButton(translate('Defaults', 'Appl&y'))
         write = lambda func: run_func(self._status['selectedfiles'], func)
         self._apply.clicked.connect(partial(self.okClicked, False))
         self.valschanged.connect(write)
@@ -120,6 +120,4 @@ class FunctionDialog(CreateFunction):
         return super(FunctionDialog, self).showEvent(event)
 
 
-controls = [
-    ("Functions", FunctionDialog, RIGHTDOCK, False),
-    ("Actions", ActionDialog, RIGHTDOCK, False)]
+controls = [('Functions', FunctionDialog, RIGHTDOCK, False), ('Actions', ActionDialog, RIGHTDOCK, False)]

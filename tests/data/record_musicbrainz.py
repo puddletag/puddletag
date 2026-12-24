@@ -8,6 +8,7 @@ access; the tests never run it.
 
     venv/bin/python tests/data/record_musicbrainz.py
 """
+
 import time
 import urllib.error
 import urllib.request
@@ -18,9 +19,11 @@ OUT = Path(__file__).parent / 'musicbrainz'
 SERVER = 'https://musicbrainz.org/ws/2/'
 USER_AGENT = 'puddletag-tests (https://github.com/puddletag/puddletag)'
 # What puddletag's retrieve_album asks for.
-INC = ('recordings+artist-credits+labels+isrcs+tags+ratings'
-       '+artist-rels+recording-rels+release-rels+release-group-rels'
-       '+url-rels+work-rels+recording-level-rels+work-level-rels')
+INC = (
+    'recordings+artist-credits+labels+isrcs+tags+ratings'
+    '+artist-rels+recording-rels+release-rels+release-group-rels'
+    '+url-rels+work-rels+recording-level-rels+work-level-rels'
+)
 RELEASES = [
     '33eff102-8312-4be2-b3d9-5bd9957f0158',  # Various Artists
     '6bb3793b-f991-378e-9bff-0bd3117f2298',  # Abbey Road
@@ -29,15 +32,21 @@ RELEASES = [
 ]
 # As puddletag's search_album builds it, for two results.
 SEARCHES = {
-    'search-abbey-road-the-beatles.xml':
-        'release/?query=release:Abbey+Road%20AND%20artistname:The+Beatles&limit=2&offset=0',
-    'search-arid-the-beatles.xml':
-        'release/?query=arid%3Ab10bbbfc-cf9e-42e0-be17-e2c3e1d2600d&limit=2&offset=0',
+    'search-abbey-road-the-beatles.xml': 'release/?query=release:Abbey+Road%20AND%20artistname:The+Beatles&limit=2&offset=0',
+    'search-arid-the-beatles.xml': 'release/?query=arid%3Ab10bbbfc-cf9e-42e0-be17-e2c3e1d2600d&limit=2&offset=0',
 }
 # Not core data, which is all MusicBrainz releases under CC0: the Cover
 # Art Archive's flags, and the scores of MusicBrainz's search index.
-NOT_CC0 = ['annotation', 'cover-art-archive', 'genre-list', 'rating', 'tag-list',
-           'user-genre-list', 'user-rating', 'user-tag-list']
+NOT_CC0 = [
+    'annotation',
+    'cover-art-archive',
+    'genre-list',
+    'rating',
+    'tag-list',
+    'user-genre-list',
+    'user-rating',
+    'user-tag-list',
+]
 NOT_CC0_ATTRIBUTES = ['ns2:score']
 # Relationships puddletag doesn't read.
 UNREAD = ['url', 'work']

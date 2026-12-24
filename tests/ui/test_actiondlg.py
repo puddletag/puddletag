@@ -4,6 +4,7 @@ window as a user runs them, with clicks and keys in the windows. Each result
 is checked in the window, in the saved .action files and settings, and in
 the files and the table. Synthetic files, tags and actions.
 """
+
 import importlib
 import json
 import logging
@@ -32,7 +33,6 @@ Ctrl = Qt.KeyboardModifier.ControlModifier
 Shift = Qt.KeyboardModifier.ShiftModifier
 
 
-
 def test_functions_dialog_can_shrink_with_long_history(qtbot, qapp, clean_profile):
     from puddlestuff.actiondlg import CreateFunction
     from puddlestuff.constants import CONFIGDIR
@@ -40,8 +40,7 @@ def test_functions_dialog_can_shrink_with_long_history(qtbot, qapp, clean_profil
     from puddlestuff.puddleobjects import PuddleConfig
 
     pattern = '%title%' * 100
-    PuddleConfig(os.path.join(CONFIGDIR, 'combos')).set(
-        '&Format string', 'values', [pattern])
+    PuddleConfig(os.path.join(CONFIGDIR, 'combos')).set('&Format string', 'values', [pattern])
 
     dialog = CreateFunction(Function('format'))
     qtbot.addWidget(dialog)
@@ -239,8 +238,12 @@ def write_action(filename, name, functions):
     """A synthetic .action file; functions are (func_name, fields, arguments)."""
     data = {'info': {'name': name}}
     for i, (func_name, fields, arguments) in enumerate(functions):
-        data[f'Func{i}'] = {'arguments': arguments, 'fields': fields,
-                            'func_name': func_name, 'module': 'puddlestuff.functions'}
+        data[f'Func{i}'] = {
+            'arguments': arguments,
+            'fields': fields,
+            'func_name': func_name,
+            'module': 'puddlestuff.functions',
+        }
     with open(action_path(filename), 'w') as f:
         json.dump(data, f)
 
@@ -282,8 +285,7 @@ def test_add_action(loaded, user, qtbot, dialogs):
     check(user, window, 'Upper')
     user.click(window.okcancel.okButton)
     written(qtbot, user, paths[1], 'title', ['TITLE 2'])
-    expected = [{'artist': ['artist 1'], 'title': ['TITLE 1']},
-                {'artist': ['artist 2'], 'title': ['TITLE 2']}]
+    expected = [{'artist': ['artist 1'], 'title': ['TITLE 1']}, {'artist': ['artist 2'], 'title': ['TITLE 2']}]
     assert in_files(paths) == expected
     assert in_table(table) == expected
 
@@ -378,7 +380,9 @@ def test_action_order_kept_on_reopen(loaded, mainwin, user, qtbot):
     user.click(window.buttonlist.movedownButton)
     close_window(user, qtbot, window)
     assert PuddleConfig().get('puddleactions', 'order', []) == [
-        action_path('standard.action'), action_path('caseconversion.action')]
+        action_path('standard.action'),
+        action_path('caseconversion.action'),
+    ]
     [dock] = mainwin.findChildren(ActionDialog)
     assert names(dock.listbox) == ['Standard', 'Case Conversion']
     window = open_actions(user, qtbot)
@@ -461,7 +465,9 @@ def test_remove_two_actions_then_edit(loaded, user, qtbot):
     user.click(window.buttonlist.removeButton)
     assert names(window.listbox) == ['Case Conversion', 'V', 'W']
     assert sorted(f for f in os.listdir(ACTIONDIR) if f.endswith('.deleted')) == [
-        'standard.action.deleted', 'u.action.deleted']
+        'standard.action.deleted',
+        'u.action.deleted',
+    ]
     editor = edit_action(user, qtbot, window, 1)
     assert editor.windowTitle() == 'Edit Action: V'
     user.click(editor.okcancel.cancelButton)
@@ -835,9 +841,11 @@ def test_plugin_function_with_a_check_box(loaded, user, qtbot, monkeypatch):
     def exclaim(text, loud):
         return text + '!' if loud else text
 
-    monkeypatch.setitem(functions.functions, 'synthetic_exclaim',
-                        PluginFunction('Synthetic exclaim', exclaim, 'Exclaim $0, loud: $1',
-                                       args=[('&Loud', 'check', True)]))
+    monkeypatch.setitem(
+        functions.functions,
+        'synthetic_exclaim',
+        PluginFunction('Synthetic exclaim', exclaim, 'Exclaim $0, loud: $1', args=[('&Loud', 'check', True)]),
+    )
     table, paths = loaded
     user.click_menu('&Functions')
     function = opened(qtbot, CreateFunction)
@@ -849,8 +857,7 @@ def test_plugin_function_with_a_check_box(loaded, user, qtbot, monkeypatch):
     type_into(user, widget.tagcombo.lineEdit(), 'title')
     user.click(function.okcancel.okButton)
     written(qtbot, user, paths[1], 'title', ['title 2!'])
-    expected = [{'artist': ['artist 1'], 'title': ['title 1!']},
-                {'artist': ['artist 2'], 'title': ['title 2!']}]
+    expected = [{'artist': ['artist 1'], 'title': ['title 1!']}, {'artist': ['artist 2'], 'title': ['title 2!']}]
     assert in_files(paths) == expected
     assert in_table(table) == expected
     # Docs-silent: the function used last is selected again.
@@ -877,9 +884,16 @@ def test_wheel_scrolls_a_wide_preview_sideways(mainwin, make_audio, tmp_path, qt
     upper_case(user, qtbot, function, 'title')
     label = function.exlabel
     qtbot.waitUntil(lambda: label.horizontalScrollBar().isVisible())
-    event = QWheelEvent(QPointF(5, 5), QPointF(label.mapToGlobal(QPoint(5, 5))), QPoint(), QPoint(0, -120),
-                        Qt.MouseButton.NoButton, Qt.KeyboardModifier.NoModifier,
-                        Qt.ScrollPhase.NoScrollPhase, False)
+    event = QWheelEvent(
+        QPointF(5, 5),
+        QPointF(label.mapToGlobal(QPoint(5, 5))),
+        QPoint(),
+        QPoint(0, -120),
+        Qt.MouseButton.NoButton,
+        Qt.KeyboardModifier.NoModifier,
+        Qt.ScrollPhase.NoScrollPhase,
+        False,
+    )
     QApplication.sendEvent(label.viewport(), event)
     assert label.horizontalScrollBar().value() > 0
     user.click(function.okcancel.cancelButton)
@@ -892,13 +906,18 @@ def test_wheel_scrolls_a_wide_preview_sideways(mainwin, make_audio, tmp_path, qt
 # Regexp Action on a multi-value field, even if there is no match, the
 # double-slash is replaced by a single slash, joining all values together
 # awkwardly."
-@pytest.mark.parametrize('regexp, replacement, expected', [
-    ('B', 'A', ['A']),
-    ('B', 'C', ['A', 'C']),
-    ('zzz', '', ['A', 'B']),
-], ids=['values become equal', 'match', 'no match'])
-def test_replace_with_regexp_keeps_multiple_values(mainwin, make_audio, tmp_path, qtbot, user,
-                                                    regexp, replacement, expected):
+@pytest.mark.parametrize(
+    'regexp, replacement, expected',
+    [
+        ('B', 'A', ['A']),
+        ('B', 'C', ['A', 'C']),
+        ('zzz', '', ['A', 'B']),
+    ],
+    ids=['values become equal', 'match', 'no match'],
+)
+def test_replace_with_regexp_keeps_multiple_values(
+    mainwin, make_audio, tmp_path, qtbot, user, regexp, replacement, expected
+):
     path = make_audio('01.mp3', tmp_path / 'multi', artist=['A', 'B'], title='title 1')
     mainwin.openDir(str(path.parent), False)
     table = mainwin._table
@@ -954,6 +973,7 @@ def press_escape(user):
     def close(window):
         user.activate(window)
         user.press(Key.Key_Escape)
+
     return close
 
 
@@ -967,7 +987,8 @@ def forget_sizes():
 
 
 WINDOWS = pytest.mark.parametrize(
-    'open_window', [open_edit_action, open_import], ids=['Edit Action', 'Import tags from text'])
+    'open_window', [open_edit_action, open_import], ids=['Edit Action', 'Import tags from text']
+)
 
 
 @WINDOWS
@@ -1090,8 +1111,9 @@ def test_action_with_an_unknown_function(loaded, user, qtbot):
     # **Unknown function:** and the function's name ... Running the action
     # skips them."
     table, paths = loaded
-    write_action('mixed.action', 'Mixed up', [('nosuch', ['title'], ['x']),
-                                              ('titleCase', ['title'], ['UPPER CASE', '., !'])])
+    write_action(
+        'mixed.action', 'Mixed up', [('nosuch', ['title'], ['x']), ('titleCase', ['title'], ['UPPER CASE', '., !'])]
+    )
     window = open_actions(user, qtbot)
     assert names(window.listbox) == ['Case Conversion', 'Mixed up', 'Standard']
     editor = edit_action(user, qtbot, window, 1)
@@ -1102,8 +1124,7 @@ def test_action_with_an_unknown_function(loaded, user, qtbot):
     check(user, window, 'Mixed up')
     user.click(window.okcancel.okButton)
     written(qtbot, user, paths[1], 'title', ['TITLE 2'])
-    expected = [{'artist': ['artist 1'], 'title': ['TITLE 1']},
-                {'artist': ['artist 2'], 'title': ['TITLE 2']}]
+    expected = [{'artist': ['artist 1'], 'title': ['TITLE 1']}, {'artist': ['artist 2'], 'title': ['TITLE 2']}]
     assert in_files(paths) == expected
     qtbot.waitUntil(lambda: in_table(table) == expected)
 
@@ -1197,9 +1218,16 @@ def test_wheel_scrolls_a_tall_preview_down(loaded, user, qtbot):
     qtbot.waitUntil(lambda: label.verticalScrollBar().isVisible())
     assert not label.horizontalScrollBar().isVisible()
     assert label.verticalScrollBar().value() == 0
-    event = QWheelEvent(QPointF(5, 5), QPointF(label.mapToGlobal(QPoint(5, 5))), QPoint(), QPoint(0, -120),
-                        Qt.MouseButton.NoButton, Qt.KeyboardModifier.NoModifier,
-                        Qt.ScrollPhase.NoScrollPhase, False)
+    event = QWheelEvent(
+        QPointF(5, 5),
+        QPointF(label.mapToGlobal(QPoint(5, 5))),
+        QPoint(),
+        QPoint(0, -120),
+        Qt.MouseButton.NoButton,
+        Qt.KeyboardModifier.NoModifier,
+        Qt.ScrollPhase.NoScrollPhase,
+        False,
+    )
     QApplication.sendEvent(label.viewport(), event)
     assert label.verticalScrollBar().value() > 0
     user.click(function.okcancel.cancelButton)
@@ -1249,13 +1277,16 @@ def plugin_function(monkeypatch):
     def exclaim(text, loud):
         return text + '!' if loud else text
 
-    monkeypatch.setitem(functions.functions, 'synthetic_exclaim',
-                        PluginFunction('Synthetic exclaim', exclaim, 'Exclaim $0, loud: $1',
-                                       args=[('&Loud', 'check', True)]))
+    monkeypatch.setitem(
+        functions.functions,
+        'synthetic_exclaim',
+        PluginFunction('Synthetic exclaim', exclaim, 'Exclaim $0, loud: $1', args=[('&Loud', 'check', True)]),
+    )
 
 
 def test_functions_dock_opens_on_the_first_function_once_the_last_is_gone(
-        plugin_function, loaded, mainwin, user, qtbot, restart, monkeypatch):
+    plugin_function, loaded, mainwin, user, qtbot, restart, monkeypatch
+):
     # menus.txt (Windows > Functions) "Shows the Functions dialog as a tool
     # window. Click Apply to apply changes to the selected files." The docs
     # say nothing more. The dock opens on the function it showed when
@@ -1325,11 +1356,19 @@ FUNCTION_EXAMPLE = DOCS / 'source' / 'functionplugin.tar.gz'
 # artist" (plugins.txt), on the genre; Case Conversion with its arguments
 # changed by hand to a number; Case Conversion to UPPER CASE on the title.
 NEWER_STEP = {'arguments': ['x'], 'fields': ['genre'], 'func_name': 'nosuch', 'module': 'puddlestuff.functions'}
-PLUGIN_STEP = {'arguments': ['_live', 'One', False], 'fields': ['genre'], 'func_name': 'append_text',
-               'module': 'puddlestuff.plugins.functionplugin'}
+PLUGIN_STEP = {
+    'arguments': ['_live', 'One', False],
+    'fields': ['genre'],
+    'func_name': 'append_text',
+    'module': 'puddlestuff.plugins.functionplugin',
+}
 UNREADABLE_STEP = {'arguments': 5, 'fields': ['title'], 'func_name': 'titleCase', 'module': 'puddlestuff.functions'}
-UPPER_TITLE = {'arguments': ['UPPER CASE', '., !'], 'fields': ['title'], 'func_name': 'titleCase',
-               'module': 'puddlestuff.functions'}
+UPPER_TITLE = {
+    'arguments': ['UPPER CASE', '., !'],
+    'fields': ['title'],
+    'func_name': 'titleCase',
+    'module': 'puddlestuff.functions',
+}
 
 
 def upper(i):
@@ -1359,6 +1398,7 @@ def forget_plugins():
     MainWin adds a ticked plugin's functions to module-level lists and
     Python keeps the module, so a test that ticked one would leave them to
     the next test in the process."""
+
     def from_plugin(function):
         # A PluginFunction wraps the plugin's own function.
         return getattr(function, 'function', function).__module__.startswith('puddlestuff.plugins.')
@@ -1366,8 +1406,11 @@ def forget_plugins():
     for key in [key for key, function in functions.functions.items() if from_plugin(function)]:
         del functions.functions[key]
     functions.no_preview[:] = [function for function in functions.no_preview if not from_plugin(function)]
-    for name in [name for name, module in sys.modules.items() if name.startswith('puddlestuff.plugins.')
-                 and (getattr(module, '__file__', None) or '').startswith(PLUGINDIR)]:
+    for name in [
+        name
+        for name, module in sys.modules.items()
+        if name.startswith('puddlestuff.plugins.') and (getattr(module, '__file__', None) or '').startswith(PLUGINDIR)
+    ]:
         del sys.modules[name]
     importlib.invalidate_caches()
 
@@ -1406,8 +1449,10 @@ def broken_plugin(clean_profile, no_plugin_functions):
     before loaded."""
     folder = Path(PLUGINDIR) / 'brokenfuncs'
     folder.mkdir(parents=True)
-    (folder / 'info').write_text('[info]\nauthor = Synthetic Author\ndescription = A synthetic plugin\n'
-                                 'name = Broken Functions\npuddletag_version = 2.5.0\nversion = 1.0\n')
+    (folder / 'info').write_text(
+        '[info]\nauthor = Synthetic Author\ndescription = A synthetic plugin\n'
+        'name = Broken Functions\npuddletag_version = 2.5.0\nversion = 1.0\n'
+    )
     (folder / '__init__.py').write_text("raise RuntimeError('synthetic import failure')\n")
     tick('brokenfuncs')
 
@@ -1494,8 +1539,11 @@ def test_unknown_step_listed_in_edit_action(no_plugin_functions, loaded, user, q
     close_window(user, qtbot, window)
 
 
-@pytest.mark.parametrize('button, expected', [('moveupButton', [PLUGIN_STEP, UPPER_TITLE]),
-                                              ('removeButton', [UPPER_TITLE])], ids=['move up', 'remove'])
+@pytest.mark.parametrize(
+    'button, expected',
+    [('moveupButton', [PLUGIN_STEP, UPPER_TITLE]), ('removeButton', [UPPER_TITLE])],
+    ids=['move up', 'remove'],
+)
 def test_unknown_step_moved_or_removed(button, expected, no_plugin_functions, loaded, user, qtbot):
     # menus.txt, Actions: "you can move or remove them". Synthetic action.
     write_steps('tidy.action', 'Tidy', UPPER_TITLE, PLUGIN_STEP)
@@ -1574,7 +1622,7 @@ def skipped_once(loaded, user, qtbot, listed, *sections, quick=False):
     run_checked(user, qtbot, window, 'Tidy')
     written(qtbot, user, paths[1], 'title', ['TITLE 2'])
     [(text, details)] = skipped_steps(listed)
-    assert details.startswith(f"{action_path('tidy.action')}, Func1:\n")
+    assert details.startswith(f'{action_path("tidy.action")}, Func1:\n')
     qtbot.waitUntil(lambda: in_table(table) == [upper(1), upper(2)])
     assert in_files(paths) == [upper(1), upper(2)]
     return text, details
@@ -1587,8 +1635,10 @@ def skipped_once(loaded, user, qtbot, listed, *sections, quick=False):
 @pytest.mark.parametrize('module', ['nosuch.module', 'puddlestuff.functions'])
 def test_running_an_action_says_which_step_it_skipped(module, loaded, user, qtbot, listed):
     text, details = skipped_once(loaded, user, qtbot, listed, UPPER_TITLE, dict(NEWER_STEP, module=module))
-    assert text == ('Action Tidy skipped step 2, nosuch: puddletag has no such function. '
-                    'The action may come from a newer version of puddletag.')
+    assert text == (
+        'Action Tidy skipped step 2, nosuch: puddletag has no such function. '
+        'The action may come from a newer version of puddletag.'
+    )
     assert f'"module": "{module}"' in details
     assert 'Traceback' not in details
     assert [m.levelname for m in listed.messages(logging.WARNING)] == ['WARNING']
@@ -1598,32 +1648,41 @@ def test_skipped_step_of_a_plugin_that_is_off(example_plugin, loaded, user, qtbo
     # Also plugins.txt: "To use a plugin, tick it on the Plugins page of
     # Edit->Preferences, then restart puddletag."
     text, details = skipped_once(loaded, user, qtbot, listed, UPPER_TITLE, PLUGIN_STEP)
-    assert text == ('Action Tidy skipped step 2, append_text: its plugin, Example Functions, is off. '
-                    'Tick it on the Plugins page of Edit->Preferences, then restart puddletag.')
+    assert text == (
+        'Action Tidy skipped step 2, append_text: its plugin, Example Functions, is off. '
+        'Tick it on the Plugins page of Edit->Preferences, then restart puddletag.'
+    )
     assert 'Traceback' not in details
 
 
 def test_skipped_step_of_a_plugin_that_didnt_load(broken_plugin, loaded, user, qtbot, listed):
     # Also plugins.txt: "A plugin that can't be loaded is left out, and the
     # reason is listed in **Messages** (Help menu)."
-    step = {'arguments': [], 'fields': ['genre'], 'func_name': 'tidy_up',
-            'module': 'puddlestuff.plugins.brokenfuncs'}
+    step = {'arguments': [], 'fields': ['genre'], 'func_name': 'tidy_up', 'module': 'puddlestuff.plugins.brokenfuncs'}
     text, details = skipped_once(loaded, user, qtbot, listed, UPPER_TITLE, step)
-    assert text == "Action Tidy skipped step 2, tidy_up: its plugin, Broken Functions, didn't load when puddletag started."
+    assert (
+        text == "Action Tidy skipped step 2, tidy_up: its plugin, Broken Functions, didn't load when puddletag started."
+    )
     assert 'RuntimeError: synthetic import failure' in details
 
 
 def test_skipped_step_of_a_plugin_that_isnt_installed(no_plugin_functions, loaded, user, qtbot, listed):
     text, details = skipped_once(loaded, user, qtbot, listed, UPPER_TITLE, PLUGIN_STEP)
-    assert text == ("Action Tidy skipped step 2, append_text: it needs the plugin in the folder functionplugin, "
-                    f"which isn't installed. Put that folder in {PLUGINDIR}, tick the plugin on the Plugins page "
-                    "of Edit->Preferences, then restart puddletag.")
+    assert text == (
+        'Action Tidy skipped step 2, append_text: it needs the plugin in the folder functionplugin, '
+        f"which isn't installed. Put that folder in {PLUGINDIR}, tick the plugin on the Plugins page "
+        'of Edit->Preferences, then restart puddletag.'
+    )
     assert 'Traceback' not in details
 
 
 def test_skipped_step_its_plugin_doesnt_have(example_plugin_on, loaded, user, qtbot, listed):
-    step = {'arguments': ['x'], 'fields': ['genre'], 'func_name': 'nosuch',
-            'module': 'puddlestuff.plugins.functionplugin'}
+    step = {
+        'arguments': ['x'],
+        'fields': ['genre'],
+        'func_name': 'nosuch',
+        'module': 'puddlestuff.plugins.functionplugin',
+    }
     text, details = skipped_once(loaded, user, qtbot, listed, UPPER_TITLE, step)
     assert text == 'Action Tidy skipped step 2, nosuch: its plugin, Example Functions, has no such function.'
     assert 'Traceback' not in details
@@ -1631,8 +1690,10 @@ def test_skipped_step_its_plugin_doesnt_have(example_plugin_on, loaded, user, qt
 
 def test_skipped_step_puddletag_cant_read(loaded, user, qtbot, listed):
     text, details = skipped_once(loaded, user, qtbot, listed, UPPER_TITLE, UNREADABLE_STEP)
-    assert text == ("Action Tidy skipped step 2, titleCase: puddletag couldn't read the step "
-                    "(TypeError: 'int' object is not iterable).")
+    assert text == (
+        "Action Tidy skipped step 2, titleCase: puddletag couldn't read the step "
+        "(TypeError: 'int' object is not iterable)."
+    )
     assert 'Traceback (most recent call last)' in details
     assert "TypeError: 'int' object is not iterable" in details
 
@@ -1641,8 +1702,10 @@ def test_quick_action_says_which_step_it_skipped(loaded, user, qtbot, listed):
     # Also menus.txt, Quick Actions: "all the functions in an action is
     # applied to the selected cells".
     text, details = skipped_once(loaded, user, qtbot, listed, UPPER_TITLE, NEWER_STEP, quick=True)
-    assert text == ('Action Tidy skipped step 2, nosuch: puddletag has no such function. '
-                    'The action may come from a newer version of puddletag.')
+    assert text == (
+        'Action Tidy skipped step 2, nosuch: puddletag has no such function. '
+        'The action may come from a newer version of puddletag.'
+    )
 
 
 def test_apply_with_no_file_selected_says_nothing(mainwin, user, qtbot, restart, listed):
@@ -1656,6 +1719,7 @@ def test_apply_with_no_file_selected_says_nothing(mainwin, user, qtbot, restart,
     qtbot.waitUntil(dock.isVisible)
     check(user, dock, 'Tidy')
     from PyQt6.QtWidgets import QPushButton
+
     [apply] = [b for b in dock.findChildren(QPushButton) if b.text() == 'Appl&y']
     user.click(apply)
     qtbot.wait(200)
@@ -1698,10 +1762,13 @@ def preview_of_artwork(user, window):
     return window._examplelabel.text()
 
 
-@pytest.mark.parametrize('names, expected', [
-    pytest.param('a.png', '<b>__image</b>: 1 image', id='one'),
-    pytest.param('a.png;b.png', '<b>__image</b>: 2 images', id='two'),
-])
+@pytest.mark.parametrize(
+    'names, expected',
+    [
+        pytest.param('a.png', '<b>__image</b>: 1 image', id='one'),
+        pytest.param('a.png;b.png', '<b>__image</b>: 2 images', id='two'),
+    ],
+)
 def test_action_preview_counts_the_images(artwork_action, mainwin, user, qtbot, names, expected):
     # function.txt, Load Artwork: "Loads the artwork in filenames to the
     # specified file." The preview's wording is the maintainer's call.
@@ -1715,10 +1782,13 @@ def test_action_preview_counts_the_images(artwork_action, mainwin, user, qtbot, 
     assert mainwin._table.model().taginfo[0].images == []
 
 
-@pytest.mark.parametrize('names, expected', [
-    pytest.param('a.png', '<b>__image</b>: 1 Bild', id='one'),
-    pytest.param('a.png;b.png', '<b>__image</b>: 2 Bilder', id='two'),
-])
+@pytest.mark.parametrize(
+    'names, expected',
+    [
+        pytest.param('a.png', '<b>__image</b>: 1 Bild', id='one'),
+        pytest.param('a.png;b.png', '<b>__image</b>: 2 Bilder', id='two'),
+    ],
+)
 def test_action_preview_image_count_is_translated(artwork_action, mainwin, user, qtbot, names, expected):
     # translate.txt: "Open this file in Qt Linguist and translate to your
     # heart's content."; function.txt, Load Artwork: "Loads the artwork in
@@ -1726,8 +1796,7 @@ def test_action_preview_image_count_is_translated(artwork_action, mainwin, user,
     # translation. Qt fills %n only when the code passes the count.
     path, save = artwork_action
     save(names)
-    translator = SyntheticTranslation({('Defaults', '%n images'): '%n Bilder',
-                                       ('Defaults', '1 image'): '1 Bild'})
+    translator = SyntheticTranslation({('Defaults', '%n images'): '%n Bilder', ('Defaults', '1 image'): '1 Bild'})
     QApplication.installTranslator(translator)
     try:
         window = open_actions(user, qtbot)

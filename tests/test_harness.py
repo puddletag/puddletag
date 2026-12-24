@@ -1,4 +1,5 @@
 """Checks that the shared test setup in conftest.py does its job."""
+
 import os
 import urllib.error
 import urllib.request
@@ -37,6 +38,7 @@ def test_unexpected_dialog_raises_and_is_recorded(dialogs):
 @pytest.mark.parametrize('name', ['a.mp3', 'a.m4a', 'a.ogg', 'a.flac', 'a.wv', 'a.wma'])
 def test_make_audio_writes_tags_puddletag_can_read(make_audio, name):
     from puddlestuff import audioinfo
+
     path = make_audio(name, artist='Synthetic Artist', title='Synthetic Title')
     tag = audioinfo.Tag(str(path))
     fields = {key: tag[key] for key in tag if not key.startswith('__')}
@@ -55,10 +57,13 @@ EOF
 """
 
 
-@pytest.mark.parametrize('ci, outcome', [
-    (None, pytest.skip.Exception),    # a contributor's machine: skip
-    ('true', pytest.fail.Exception),  # CI must not skip
-])
+@pytest.mark.parametrize(
+    'ci, outcome',
+    [
+        (None, pytest.skip.Exception),  # a contributor's machine: skip
+        ('true', pytest.fail.Exception),  # CI must not skip
+    ],
+)
 def test_make_audio_without_the_encoder(make_audio, monkeypatch, tmp_path, ci, outcome):
     ffmpeg = tmp_path / 'bin' / 'ffmpeg'
     ffmpeg.parent.mkdir()

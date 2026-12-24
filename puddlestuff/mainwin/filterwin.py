@@ -1,5 +1,5 @@
 from PyQt6.QtCore import pyqtSignal
-from PyQt6.QtWidgets import (QWidget, QLineEdit, QPushButton)
+from PyQt6.QtWidgets import QWidget, QLineEdit, QPushButton
 
 from ..constants import BOTTOMDOCK
 from ..puddleobjects import create_buddy, PuddleCombo
@@ -17,20 +17,18 @@ class FilterView(QWidget):
         self.combo = PuddleCombo('filter_text')
         self.combo.setEditText('')
         self.combo.combo.setLineEdit(edit)
-        hbox = create_buddy(translate("Defaults", "Filter: "), self.combo)
+        hbox = create_buddy(translate('Defaults', 'Filter: '), self.combo)
         go_button = QPushButton(translate('Defaults', 'Go'))
         hbox.addWidget(go_button)
         self.setLayout(hbox)
 
-        emit_filter = lambda: self.filter.emit(
-            str(edit.text()))
+        emit_filter = lambda: self.filter.emit(str(edit.text()))
         go_button.clicked.connect(emit_filter)
         edit.returnPressed.connect(emit_filter)
-        self.combo.combo.activated.connect(
-            lambda i: emit_filter())
+        self.combo.combo.activated.connect(lambda i: emit_filter())
 
     def saveSettings(self):
         self.combo.save()
 
 
-control = ("Filter", FilterView, BOTTOMDOCK, True)
+control = ('Filter', FilterView, BOTTOMDOCK, True)

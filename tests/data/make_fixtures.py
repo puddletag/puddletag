@@ -7,6 +7,7 @@ licenses. Needs network access; the tests never run it.
 
     venv/bin/python tests/data/make_fixtures.py
 """
+
 import hashlib
 import io
 import struct
@@ -25,23 +26,35 @@ SOURCES = [
     ('musopen-canon.m4a', CANON + 'm4a', 'md5', 'fadb5931ccf05e3bfb24d4cea337f7f9'),
     ('musopen-canon.mp3', CANON + 'mp3', 'md5', 'dc0da3cf414d8872f77952d6eaf0a41f'),
     ('musopen-canon.ogg', CANON + 'ogg', 'md5', '4b61554772b53d5f170f36865747337c'),
-    ('musopen-goldberg-aria.flac',
-     'https://archive.org/download/MusopenCollectionAsFlac/Bach_GoldbergVariations/'
-     'JohannSebastianBach-01-GoldbergVariationsBwv.988-Aria.flac',
-     'md5', '853f9f9396946c3842ccbbcecf55a73d'),
-    ('marine-band-maple-leaf-rag.ogg',
-     'https://upload.wikimedia.org/wikipedia/commons/3/3a/'
-     '1906_-_Scott_Joplin%27s_Maple_Leaf_Rag_%281899%29_played_by_the_United_States_Marine_Band.ogg',
-     'sha1', 'b76a36d2811a6aede6b3fe3c58c314ba501c4716'),
+    (
+        'musopen-goldberg-aria.flac',
+        'https://archive.org/download/MusopenCollectionAsFlac/Bach_GoldbergVariations/'
+        'JohannSebastianBach-01-GoldbergVariationsBwv.988-Aria.flac',
+        'md5',
+        '853f9f9396946c3842ccbbcecf55a73d',
+    ),
+    (
+        'marine-band-maple-leaf-rag.ogg',
+        'https://upload.wikimedia.org/wikipedia/commons/3/3a/'
+        '1906_-_Scott_Joplin%27s_Maple_Leaf_Rag_%281899%29_played_by_the_United_States_Marine_Band.ogg',
+        'sha1',
+        'b76a36d2811a6aede6b3fe3c58c314ba501c4716',
+    ),
     # 'git-blob' is the hash GitHub publishes for a file.
-    ('mp3tag/iTunes#Spain.src',
-     'https://raw.githubusercontent.com/jonaaa20/itunes-web-sources/'
-     '598812c26e88924e8bf3c72fe57d7ddd9b196f76/v0.2/iTunes%23Spain.src',
-     'git-blob', '69d56cd7fe2b94d4958bc82ce6ae419fb937acd2'),
-    ('mp3tag/LICENSE',
-     'https://raw.githubusercontent.com/jonaaa20/itunes-web-sources/'
-     '598812c26e88924e8bf3c72fe57d7ddd9b196f76/LICENSE',
-     'git-blob', '261eeb9e9f8b2b4b0d119366dda99c6fd7d35c64'),
+    (
+        'mp3tag/iTunes#Spain.src',
+        'https://raw.githubusercontent.com/jonaaa20/itunes-web-sources/'
+        '598812c26e88924e8bf3c72fe57d7ddd9b196f76/v0.2/iTunes%23Spain.src',
+        'git-blob',
+        '69d56cd7fe2b94d4958bc82ce6ae419fb937acd2',
+    ),
+    (
+        'mp3tag/LICENSE',
+        'https://raw.githubusercontent.com/jonaaa20/itunes-web-sources/'
+        '598812c26e88924e8bf3c72fe57d7ddd9b196f76/LICENSE',
+        'git-blob',
+        '261eeb9e9f8b2b4b0d119366dda99c6fd7d35c64',
+    ),
 ]
 
 
@@ -53,7 +66,7 @@ def trim_mp3(data):
     if data[5] & 0x10:  # footer
         size += 10
     id3v1 = data[-128:] if data[-128:-125] == b'TAG' else b''
-    return data[:size + AUDIO_BYTES] + id3v1
+    return data[: size + AUDIO_BYTES] + id3v1
 
 
 def trim_flac(data):
@@ -63,9 +76,9 @@ def trim_flac(data):
     end = 4
     while True:
         flags = data[end]
-        end += 4 + int.from_bytes(data[end + 1:end + 4], 'big')
+        end += 4 + int.from_bytes(data[end + 1 : end + 4], 'big')
         if flags & 0x80:  # the last metadata block
-            return data[:end + AUDIO_BYTES]
+            return data[: end + AUDIO_BYTES]
 
 
 def trim_ogg(data):
@@ -73,7 +86,7 @@ def trim_ogg(data):
     fileobj = io.BytesIO(data)
     while True:
         if OggPage(fileobj).position > 0:
-            return data[:fileobj.tell()]
+            return data[: fileobj.tell()]
 
 
 def trim_m4a(data):
@@ -81,9 +94,9 @@ def trim_m4a(data):
     audio, with its size field changed to match."""
     start = 0
     while True:
-        size, kind = struct.unpack('>I4s', data[start:start + 8])
+        size, kind = struct.unpack('>I4s', data[start : start + 8])
         if kind == b'mdat':
-            audio = data[start + 8:start + 8 + AUDIO_BYTES]
+            audio = data[start + 8 : start + 8 + AUDIO_BYTES]
             return data[:start] + struct.pack('>I4s', 8 + len(audio), b'mdat') + audio
         if size < 8:
             raise ValueError(f'unexpected atom size {size} at {start}')
@@ -102,7 +115,8 @@ def digest(algorithm, data):
 def main():
     for name, url, algorithm, published in SOURCES:
         request = urllib.request.Request(
-            url, headers={'User-Agent': 'puddletag-tests (https://github.com/puddletag/puddletag)'})
+            url, headers={'User-Agent': 'puddletag-tests (https://github.com/puddletag/puddletag)'}
+        )
         with urllib.request.urlopen(request) as response:
             data = response.read()
         if digest(algorithm, data) != published:

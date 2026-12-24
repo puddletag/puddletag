@@ -1,15 +1,37 @@
 # -*- coding: utf-8 -*-
 """Dialog's that crop up along the application, but are used at at most
 one place, and aren't that complicated are put here."""
+
 import logging
 import os
 from copy import deepcopy
 
 from PyQt6.QtCore import QItemSelectionModel, QT_TRANSLATE_NOOP, Qt, pyqtSignal
 from PyQt6.QtGui import QPalette, QBrush
-from PyQt6.QtWidgets import QAbstractItemView, QApplication, QCheckBox, QComboBox, QCompleter, \
-    QDialog, QFileDialog, QFrame, QGridLayout, QHBoxLayout, QHeaderView, QLabel, QLineEdit, QMessageBox, \
-    QPlainTextEdit, QPushButton, QSpinBox, QTableWidget, QTableWidgetItem, QTextEdit, QToolButton, QVBoxLayout
+from PyQt6.QtWidgets import (
+    QAbstractItemView,
+    QApplication,
+    QCheckBox,
+    QComboBox,
+    QCompleter,
+    QDialog,
+    QFileDialog,
+    QFrame,
+    QGridLayout,
+    QHBoxLayout,
+    QHeaderView,
+    QLabel,
+    QLineEdit,
+    QMessageBox,
+    QPlainTextEdit,
+    QPushButton,
+    QSpinBox,
+    QTableWidget,
+    QTableWidgetItem,
+    QTextEdit,
+    QToolButton,
+    QVBoxLayout,
+)
 
 from . import findfunc, steps
 from .audioinfo import commontags, FILETAGS, PATH
@@ -17,9 +39,18 @@ from .colours import derived, readable_text
 from .colours import saved as colours_saved
 from .constants import HOMEDIR, KEEP
 from .puddleobjects import (
-    get_icon, gettaglist, partial,
-    settaglist, winsettings, ListButtons, MoveButtons, OKCancel,
-    PicWidget, PuddleConfig, natural_sort_key)
+    get_icon,
+    gettaglist,
+    partial,
+    settaglist,
+    winsettings,
+    ListButtons,
+    MoveButtons,
+    OKCancel,
+    PicWidget,
+    PuddleConfig,
+    natural_sort_key,
+)
 from .translations import translate
 from .util import pprint_tag
 from .util import to_string
@@ -28,7 +59,7 @@ ADD, EDIT, REMOVE = (1, 2, 3)
 UNCHANGED = 0
 BOLD = 1
 ITALICS = 2
-TAG_DISP = "<b>%s: </b> %s, "
+TAG_DISP = '<b>%s: </b> %s, '
 
 
 class RefusalLabel(QLabel):
@@ -58,13 +89,11 @@ class RefusalLabel(QLabel):
 class AutonumberDialog(QDialog):
     newtracks = pyqtSignal(int, int, bool, int, str, str, bool, name='newtracks')
 
-    def __init__(self, parent=None, minval=0, numtracks=0,
-                 enablenumtracks=False):
+    def __init__(self, parent=None, minval=0, numtracks=0, enablenumtracks=False):
 
         QDialog.__init__(self, parent)
 
-        self.setWindowTitle(
-            translate('Autonumbering Wizard', "Autonumbering Wizard"))
+        self.setWindowTitle(translate('Autonumbering Wizard', 'Autonumbering Wizard'))
         winsettings('autonumbering', self)
 
         def hbox(*widgets):
@@ -79,7 +108,7 @@ class AutonumberDialog(QDialog):
         self._start.setValue(minval)
         self._start.setMaximum(65536)
 
-        startlabel = QLabel(translate('Autonumbering Wizard', "&Start: "))
+        startlabel = QLabel(translate('Autonumbering Wizard', '&Start: '))
         startlabel.setBuddy(self._start)
 
         vbox.addLayout(hbox(startlabel, self._start))
@@ -89,30 +118,28 @@ class AutonumberDialog(QDialog):
         self._padlength.setMaximum(65535)
         self._padlength.setMinimum(1)
 
-        label = QLabel(translate('Autonumbering Wizard',
-                                 'Max length after padding with zeroes: '))
+        label = QLabel(translate('Autonumbering Wizard', 'Max length after padding with zeroes: '))
         label.setBuddy(self._padlength)
 
         vbox.addLayout(hbox(label, self._padlength))
 
-        self._separator = QCheckBox(translate('Autonumbering Wizard',
-                                              "Add track &separator ['/']: Number of tracks"))
+        self._separator = QCheckBox(translate('Autonumbering Wizard', "Add track &separator ['/']: Number of tracks"))
         self._numtracks = QSpinBox()
         self._numtracks.setEnabled(False)
         self._numtracks.setMaximum(65535)
         if numtracks:
             self._numtracks.setValue(numtracks)
-        self._restart_numbering = QCheckBox(translate('Autonumbering Wizard',
-                                                      "&Restart numbering at each directory group."))
-        self._restart_numbering.stateChanged.connect(
-            self.showDirectorySplittingOptions)
+        self._restart_numbering = QCheckBox(
+            translate('Autonumbering Wizard', '&Restart numbering at each directory group.')
+        )
+        self._restart_numbering.stateChanged.connect(self.showDirectorySplittingOptions)
 
         vbox.addLayout(hbox(self._separator, self._numtracks))
         vbox.addWidget(self._restart_numbering)
 
         self.custom_numbering_widgets = []
 
-        label = QLabel(translate('Autonumbering Wizard', "Group tracks using pattern: "))
+        label = QLabel(translate('Autonumbering Wizard', 'Group tracks using pattern: '))
 
         self.grouping = QLineEdit()
         label.setBuddy(self.grouping)
@@ -120,7 +147,7 @@ class AutonumberDialog(QDialog):
         vbox.addLayout(hbox(label, self.grouping))
         self.custom_numbering_widgets.extend([label, self.grouping])
 
-        label = QLabel(translate('Autonumbering Wizard', "Output field: "))
+        label = QLabel(translate('Autonumbering Wizard', 'Output field: '))
 
         self.output_field = QComboBox()
         label.setBuddy(self.output_field)
@@ -135,8 +162,7 @@ class AutonumberDialog(QDialog):
         vbox.addLayout(hbox(label, self.output_field))
         self.custom_numbering_widgets.extend([label, self.output_field])
 
-        self.count_by_group = QCheckBox(translate('Autonumbering Wizard',
-                                                  'Increase counter only on group change'))
+        self.count_by_group = QCheckBox(translate('Autonumbering Wizard', 'Increase counter only on group change'))
         vbox.addWidget(self.count_by_group)
         self.custom_numbering_widgets.append(self.count_by_group)
 
@@ -149,8 +175,7 @@ class AutonumberDialog(QDialog):
 
         okcancel.ok.connect(self.emitValuesAndSave)
         okcancel.cancel.connect(self.close)
-        self._separator.stateChanged.connect(
-            lambda v: self._numtracks.setEnabled(v == Qt.CheckState.Checked.value))
+        self._separator.stateChanged.connect(lambda v: self._numtracks.setEnabled(v == Qt.CheckState.Checked.value))
 
         # self._restart_numbering.stateChanged.connect(
         #              self.showDirectorySplittingOptions)
@@ -165,28 +190,31 @@ class AutonumberDialog(QDialog):
 
         if is_checked:
             self._numtracks.setVisible(False)
-            self._separator.setText(translate('Autonumbering Wizard',
-                                              "Add track &separator ['/']"))
+            self._separator.setText(translate('Autonumbering Wizard', "Add track &separator ['/']"))
         else:
             self._numtracks.setVisible(True)
-            self._separator.setText(translate('Autonumbering Wizard',
-                                              "Add track &separator ['/']: Number of tracks"))
+            self._separator.setText(translate('Autonumbering Wizard', "Add track &separator ['/']: Number of tracks"))
 
     def emitValuesAndSave(self):
         self.refusal.clear()
         if self._restart_numbering.isChecked():
             if not self.grouping.text():
-                self.refusal.refuse("Autonumbering Wizard", QT_TRANSLATE_NOOP(
-                    "Autonumbering Wizard",
-                    "The field specified to use as a directory splitter was invalid. "
-                    "Please check your values."))
+                self.refusal.refuse(
+                    'Autonumbering Wizard',
+                    QT_TRANSLATE_NOOP(
+                        'Autonumbering Wizard',
+                        'The field specified to use as a directory splitter was invalid. Please check your values.',
+                    ),
+                )
                 return
 
             if not self.output_field.currentText() or self.output_field.currentText() in FILETAGS:
-                self.refusal.refuse("Autonumbering Wizard", QT_TRANSLATE_NOOP(
-                    "Autonumbering Wizard",
-                    "The output field specified was invalid. "
-                    "Please check your values."))
+                self.refusal.refuse(
+                    'Autonumbering Wizard',
+                    QT_TRANSLATE_NOOP(
+                        'Autonumbering Wizard', 'The output field specified was invalid. Please check your values.'
+                    ),
+                )
                 return
 
         if self._numtracks.isVisible():
@@ -228,15 +256,12 @@ class AutonumberDialog(QDialog):
         cparser = PuddleConfig()
         section = 'autonumbering'
         self._start.setValue(cparser.get(section, 'start', 1))
-        self._separator.setChecked(
-            cparser.get(section, 'separator', False))
+        self._separator.setChecked(cparser.get(section, 'separator', False))
         self._padlength.setValue(cparser.get(section, 'padlength', 1))
 
-        self._restart_numbering.setChecked(
-            cparser.get(section, 'restart', False))
+        self._restart_numbering.setChecked(cparser.get(section, 'restart', False))
 
-        self.count_by_group.setChecked(
-            cparser.get(section, 'count_by_group', False))
+        self.count_by_group.setChecked(cparser.get(section, 'count_by_group', False))
 
         self.showDirectorySplittingOptions(self._restart_numbering.isChecked())
 
@@ -267,22 +292,22 @@ class AutonumberDialog(QDialog):
 
 class ImportTextFile(QDialog):
     """Dialog that importing a text file to retrieve tags from."""
+
     Newtags = pyqtSignal(list, str, name='Newtags')
 
     def __init__(self, parent=None, filename=None, clipboard=None):
         QDialog.__init__(self, parent)
         self.setModal(True)
 
-        self.setWindowTitle(
-            translate('Text File -> Tag', "Import tags from text file"))
+        self.setWindowTitle(translate('Text File -> Tag', 'Import tags from text file'))
         winsettings('importwin', self)
 
         grid = QGridLayout()
 
-        self.label = QLabel(translate('Text File -> Tag', "Text"))
+        self.label = QLabel(translate('Text File -> Tag', 'Text'))
         grid.addWidget(self.label, 0, 0)
 
-        self.label = QLabel(translate('Text File -> Tag', "Tag preview"))
+        self.label = QLabel(translate('Text File -> Tag', 'Tag preview'))
         grid.addWidget(self.label, 0, 2)
 
         self.file = QTextEdit()
@@ -302,10 +327,8 @@ class ImportTextFile(QDialog):
         self.ok = okcancel.okButton
         self.cancel = okcancel.cancelButton
 
-        self.openfile = QPushButton(
-            translate('Text File -> Tag', "&Select File"))
-        getclip = QPushButton(
-            translate('Text File -> Tag', "&Paste Clipboard"))
+        self.openfile = QPushButton(translate('Text File -> Tag', '&Select File'))
+        getclip = QPushButton(translate('Text File -> Tag', '&Paste Clipboard'))
         getclip.clicked.connect(self.openClipBoard)
 
         hbox.addWidget(self.openfile)
@@ -332,8 +355,7 @@ class ImportTextFile(QDialog):
     def emitValues(self):
         """When I'm done, emit a signal with the updated tags."""
         self.close()
-        self.Newtags.emit(self.dicttags,
-                          str(self.patterncombo.currentText()))
+        self.Newtags.emit(self.dicttags, str(self.patterncombo.currentText()))
 
     def fillTags(self, string=None):  # string is there purely for the SIGNAL
         """Fill the tag textbox."""
@@ -342,16 +364,14 @@ class ImportTextFile(QDialog):
             if tags:
                 return pprint_tag(tags, TAG_DISP, True)[:-2]
             else:
-                return ""
+                return ''
 
         self.dicttags = []
         self.tags.clear()
-        for z in self.lines.split("\n"):
-            self.dicttags.append(findfunc.filenametotag(
-                str(self.patterncombo.currentText()), z, False, False))
+        for z in self.lines.split('\n'):
+            self.dicttags.append(findfunc.filenametotag(str(self.patterncombo.currentText()), z, False, False))
         if self.dicttags:
-            self.tags.setHtml(
-                "<br/>".join([formattag(z) for z in self.dicttags]))
+            self.tags.setHtml('<br/>'.join([formattag(z) for z in self.dicttags]))
 
     def openFile(self, filename=None, dirpath=None):
         """Open the file and fills the textboxes."""
@@ -359,8 +379,9 @@ class ImportTextFile(QDialog):
             dirpath = self.lastDir
 
         if not filename:
-            selectedFile = QFileDialog.getOpenFileName(self,
-                                                       translate('Text File -> Tag', 'Select Text File...'), dirpath)
+            selectedFile = QFileDialog.getOpenFileName(
+                self, translate('Text File -> Tag', 'Select Text File...'), dirpath
+            )
             filename = selectedFile[0]
 
         if not filename:
@@ -370,30 +391,27 @@ class ImportTextFile(QDialog):
             with open(filename, 'r') as f:
                 lines = f.readlines()
         except (OSError, UnicodeDecodeError) as detail:
-            errormsg = translate('Text File -> Tag',
-                                 "The file <b>{}</b> couldn't be loaded.<br /> "
-                                 "Do you want to choose another?"
-                                 ).format(filename)
+            errormsg = translate(
+                'Text File -> Tag', "The file <b>{}</b> couldn't be loaded.<br /> Do you want to choose another?"
+            ).format(filename)
 
-            ret = QMessageBox.question(self,
-                                       translate('Text File -> Tag', "Error"),
-                                       errormsg)
+            ret = QMessageBox.question(self, translate('Text File -> Tag', 'Error'), errormsg)
 
-            steps.record('Answered "choose another text file": '
-                         f'{"Yes" if ret == QMessageBox.StandardButton.Yes else "No"}')
+            steps.record(
+                f'Answered "choose another text file": {"Yes" if ret == QMessageBox.StandardButton.Yes else "No"}'
+            )
             if ret == QMessageBox.StandardButton.Yes:
                 return self.openFile()
             else:
                 return detail
 
         self.lines = lines
-        self.file.setPlainText("".join(self.lines))
+        self.file.setPlainText(''.join(self.lines))
         self.setLines()
         self.fillTags()
         self.show()
         self.file.textChanged.connect(self.setLines)
-        self.patterncombo.editTextChanged.connect(
-            self.fillTags)
+        self.patterncombo.editTextChanged.connect(self.fillTags)
         self.lastDir = os.path.dirname(filename)
 
     def openClipBoard(self):
@@ -440,6 +458,7 @@ class EditField(QDialog):
     in the form {field: value}.
     (Because the user might choose to edit a different tag,
     then the one that was chosen and you'd want to delete that one)"""
+
     donewithmyshit = pyqtSignal(str, str, object, name='donewithmyshit')
 
     def __init__(self, field=None, parent=None, field_list=None, edit=True):
@@ -450,7 +469,7 @@ class EditField(QDialog):
 
         self.vbox = QVBoxLayout()
 
-        label = QLabel(translate('Edit Field', "&Field"))
+        label = QLabel(translate('Edit Field', '&Field'))
         self.tagcombo = QComboBox()
         self.tagcombo.setEditable(True)
         label.setBuddy(self.tagcombo)
@@ -462,7 +481,7 @@ class EditField(QDialog):
 
         # Get the previous field
         self.__oldField = field
-        label1 = QLabel(translate('Edit Field', "&Value"))
+        label1 = QLabel(translate('Edit Field', '&Value'))
         self.value = TextEdit()
         self.value.setTabChangesFocus(True)
         label1.setBuddy(self.value)
@@ -493,10 +512,7 @@ class EditField(QDialog):
 
     def ok(self):
         self.close()
-        self.donewithmyshit.emit(
-            str(self.tagcombo.currentText()),
-            str(self.value.toPlainText()),
-            self.__oldField)
+        self.donewithmyshit.emit(str(self.tagcombo.currentText()), str(self.value.toPlainText()), self.__oldField)
 
 
 class StatusWidgetItem(QTableWidgetItem):
@@ -617,10 +633,10 @@ class StatusWidgetCombo(QComboBox):
         else:
             color = brush.color().name()
             text = readable_text(brush.color(), self.palette())
-        sheet = "background-color: %s;" % color
+        sheet = 'background-color: %s;' % color
         if text is not None:
-            sheet += " color: %s;" % text.name()
-        self.setStyleSheet("QComboBox { %s }" % sheet)
+            sheet += ' color: %s;' % text.name()
+        self.setStyleSheet('QComboBox { %s }' % sheet)
 
     def reset(self):
         self.clear()
@@ -641,11 +657,11 @@ class ExTags(QDialog):
     """A dialog that shows you the tags in a file
 
     In addition, any attached cover art is shown."""
+
     rowChanged = pyqtSignal(object, name='rowChanged')
     extendedtags = pyqtSignal(dict, name='extendedtags')
 
-    def __init__(self, parent=None, row=None, files=None, preview_mode=False,
-                 artwork=True, status=None):
+    def __init__(self, parent=None, row=None, files=None, preview_mode=False, artwork=True, status=None):
 
         if status is None:
             status = {'cover_pattern': 'folder'}
@@ -664,9 +680,7 @@ class ExTags(QDialog):
         self.table.verticalHeader().setVisible(False)
         self.table.setSortingEnabled(True)
         self.table.setSelectionBehavior(QAbstractItemView.SelectionBehavior.SelectRows)
-        self.table.setHorizontalHeaderLabels([
-            translate('Extended Tags', 'Field'),
-            translate('Extended Tags', 'Value')])
+        self.table.setHorizontalHeaderLabels([translate('Extended Tags', 'Field'), translate('Extended Tags', 'Value')])
 
         header = self.table.horizontalHeader()
         header.setVisible(True)
@@ -675,8 +689,7 @@ class ExTags(QDialog):
         header.setSortIndicator(0, Qt.SortOrder.AscendingOrder)
 
         self.piclabel = PicWidget(buttons=True)
-        self.piclabel.imageChanged.connect(
-            self._imageChanged)
+        self.piclabel.imageChanged.connect(self._imageChanged)
 
         self.piclabel.removepic.clicked.connect(self.removePic)
 
@@ -694,8 +707,7 @@ class ExTags(QDialog):
         self.okcancel.insertWidget(0, buttons)
 
         self._reset = QToolButton()
-        self._reset.setToolTip(translate('Extended Tags',
-                                         'Resets the selected fields to their original value.'))
+        self._reset.setToolTip(translate('Extended Tags', 'Resets the selected fields to their original value.'))
         self._reset.setIcon(get_icon('edit-undo'))
         self._reset.clicked.connect(self.resetFields)
 
@@ -821,24 +833,20 @@ class ExTags(QDialog):
         if prevtag is not None:
             if duplicate:
                 row = rowcount
-                self._settag(rowcount, tag, value, ADD,
-                             self.previewMode, True)
+                self._settag(rowcount, tag, value, ADD, self.previewMode, True)
             else:
                 if tag == prevtag[0]:
                     row = self.table.currentRow()
-                    self._settag(row, tag, value, EDIT,
-                                 self.previewMode, True)
+                    self._settag(row, tag, value, EDIT, self.previewMode, True)
                     if row + 1 < rowcount:
                         self.table.selectRow(row + 1)
                 else:
                     cur_item = self.table.item(self.table.currentRow(), 0)
                     self.resetFields([cur_item])
-                    self.table.setCurrentItem(cur_item,
-                                              QItemSelectionModel.SelectionFlag.ClearAndSelect)
+                    self.table.setCurrentItem(cur_item, QItemSelectionModel.SelectionFlag.ClearAndSelect)
                     self.table.selectRow(self.table.row(cur_item))
                     self.removeField()
-                    valitem = self._settag(rowcount, tag,
-                                           value, ADD, self.previewMode, True)
+                    valitem = self._settag(rowcount, tag, value, ADD, self.previewMode, True)
                     cur_item.linked = [valitem]
                     if value == KEEP:
                         self._keep_renames.append((valitem, prevtag[0]))
@@ -888,8 +896,7 @@ class ExTags(QDialog):
         cparser = PuddleConfig()
         palette = self.table.palette()
         colours = {}
-        for status, key, kind in ((ADD, 'add', 'added'), (EDIT, 'edit', 'edited'),
-                                  (REMOVE, 'remove', 'removed')):
+        for status, key, kind in ((ADD, 'add', 'added'), (EDIT, 'edit', 'edited'), (REMOVE, 'remove', 'removed')):
             colour = colours_saved(cparser, 'extendedtags', key) or derived(kind, palette)
             colours[status] = QBrush(colour)
         return colours
@@ -911,8 +918,7 @@ class ExTags(QDialog):
         get_field = self.get_field
         tags = {}
         lowered = {}
-        listitems = [get_field(row, True) for row
-                     in range(self.table.rowCount())]
+        listitems = [get_field(row, True) for row in range(self.table.rowCount())]
 
         for field, val, status in listitems:
             if status != REMOVE:
@@ -947,12 +953,11 @@ class ExTags(QDialog):
             audio = audios[0]
             self._loadsingle(audio)
         else:
-            self.setWindowTitle(
-                translate('Extended Tags', 'Extended Tags: %n files', None, len(audios)))
+            self.setWindowTitle(translate('Extended Tags', 'Extended Tags: %n files', None, len(audios)))
 
             common, numvalues, imagetags = commontags(audios)
             images = common['__image']
-            del (common['__image'])
+            del common['__image']
             previews = set(audios[0].preview)
             italics = set(audios[0].equal_fields())
             self.piclabel.currentFile = audios[0]
@@ -1133,21 +1138,19 @@ class ExTags(QDialog):
             if not self.piclabel.images:
                 tags['__image'] = []
             else:
-                tags["__image"] = self.piclabel.images
+                tags['__image'] = self.piclabel.images
         newtags = [z for z in tags if z not in self.get_fieldlist]
         if newtags and newtags != ['__image']:
             settaglist(newtags + self.get_fieldlist)
         self.extendedtags.emit(tags)
 
-    def _settag(self, row, field, value, status=None, preview=False,
-                check=False, multi=False):
+    def _settag(self, row, field, value, status=None, preview=False, check=False, multi=False):
 
         tb = self.table
         tb.setSortingEnabled(False)
         if row >= tb.rowCount():
             tb.insertRow(row)
-            field_item = StatusWidgetItem(field, status,
-                                          self._colors, preview)
+            field_item = StatusWidgetItem(field, status, self._colors, preview)
             tb.setItem(row, 0, field_item)
             if not multi and (len(value) == 1 or isinstance(value, str)):
                 valitem = StatusWidgetItem(to_string(value), status, self._colors, preview)
@@ -1180,8 +1183,7 @@ class ExTags(QDialog):
                             combo.status = EDIT
                             # Each file keeps its own values under the new
                             # spelling; the added value joins them.
-                            if combo.currentText() == KEEP and item not in [
-                                    z for z, old in self._keep_renames]:
+                            if combo.currentText() == KEEP and item not in [z for z, old in self._keep_renames]:
                                 self._keep_renames.append((item, text))
 
         tb.setSortingEnabled(True)

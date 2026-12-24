@@ -1,6 +1,7 @@
 """What puddletag keeps of what it tells the user: the session's list of
 messages (puddlestuff.messages), as menus.txt's Help > Messages describes
 it. No window here. Synthetic messages."""
+
 import ast
 import logging
 import threading
@@ -67,8 +68,7 @@ def test_every_level_of_puddletags_own_is_listed(listed):
     logging.warning('w')
     logging.error('e')
 
-    assert listed(logging.DEBUG) == [('DEBUG', 'd'), ('INFO', 'i'), ('NOTICE', 'n'),
-                                     ('WARNING', 'w'), ('ERROR', 'e')]
+    assert listed(logging.DEBUG) == [('DEBUG', 'd'), ('INFO', 'i'), ('NOTICE', 'n'), ('WARNING', 'w'), ('ERROR', 'e')]
     assert listed() == [('INFO', 'i'), ('NOTICE', 'n'), ('WARNING', 'w'), ('ERROR', 'e')]
 
 
@@ -235,9 +235,12 @@ def test_package_has_no_print_or_message_box():
                 continue
             func = node.func
             printed = isinstance(func, ast.Name) and func.id == 'print'
-            boxed = (isinstance(func, ast.Attribute) and isinstance(func.value, ast.Name)
-                     and func.value.id == 'QMessageBox'
-                     and func.attr in ('critical', 'information', 'warning'))
+            boxed = (
+                isinstance(func, ast.Attribute)
+                and isinstance(func.value, ast.Name)
+                and func.value.id == 'QMessageBox'
+                and func.attr in ('critical', 'information', 'warning')
+            )
             if printed or boxed:
                 found.append(f'{path}:{node.lineno}')
     assert found == []
@@ -256,17 +259,26 @@ def test_messages_are_marked_for_translation():
     def check(node, path):
         if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)) and node.name in passing_on:
             return
-        if (isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute)
-                and node.func.attr in levels):
+        if isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute) and node.func.attr in levels:
             owner = node.func.value
-            ours = (isinstance(owner, ast.Name) and owner.id in ('logging', 'messages')
-                    or isinstance(owner, ast.Call) and getattr(owner.func, 'attr', None) == 'getLogger')
+            ours = (
+                isinstance(owner, ast.Name)
+                and owner.id in ('logging', 'messages')
+                or isinstance(owner, ast.Call)
+                and getattr(owner.func, 'attr', None) == 'getLogger'
+            )
             position = 1 if node.func.attr == 'log' else 0
             arg = node.args[position] if len(node.args) > position else None
-            marked = (isinstance(arg, ast.Call) and isinstance(arg.func, ast.Name)
-                      and arg.func.id == 'QT_TRANSLATE_NOOP' and len(arg.args) == 2
-                      and isinstance(arg.args[0], ast.Constant) and arg.args[0].value == 'Messages'
-                      and isinstance(arg.args[1], ast.Constant) and isinstance(arg.args[1].value, str))
+            marked = (
+                isinstance(arg, ast.Call)
+                and isinstance(arg.func, ast.Name)
+                and arg.func.id == 'QT_TRANSLATE_NOOP'
+                and len(arg.args) == 2
+                and isinstance(arg.args[0], ast.Constant)
+                and arg.args[0].value == 'Messages'
+                and isinstance(arg.args[1], ast.Constant)
+                and isinstance(arg.args[1].value, str)
+            )
             if ours and not marked:
                 found.append(f'{path}:{node.lineno}')
         for child in ast.iter_child_nodes(node):

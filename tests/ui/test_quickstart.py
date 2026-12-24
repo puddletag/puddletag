@@ -1,6 +1,7 @@
 """The Quick start page (quickstart.txt), followed step by step as a user
 follows it: the menu items and keys it names, on a synthetic album of
 three MP3s."""
+
 import pytest
 from PyQt6.QtCore import Qt
 
@@ -26,9 +27,10 @@ TITLES = ['Opening Hush', 'Zero', 'Room Tone']
 @pytest.fixture
 def album(make_audio, tmp_path):
     folder = tmp_path / 'Nothing to Hear'
-    paths = [make_audio(f'track{i}.mp3', folder, artist='The Silent Frames', title=title,
-                        tracknumber=str(i))
-             for i, title in enumerate(TITLES, 1)]
+    paths = [
+        make_audio(f'track{i}.mp3', folder, artist='The Silent Frames', title=title, tracknumber=str(i))
+        for i, title in enumerate(TITLES, 1)
+    ]
     return folder, paths
 
 
@@ -182,9 +184,10 @@ def test_tag_panel_gives_every_file_the_album(mainwin, opened_album, qtbot, user
     save(user)
     qtbot.waitUntil(lambda: all(in_file(path).get('album') == ['Nothing to Hear'] for path in paths))
     user.activate()
-    expected = [{'album': ['Nothing to Hear'], 'artist': ['The Silent Frames'], 'title': [title],
-                 'track': [str(number)]}
-                for number, title in enumerate(TITLES, 1)]
+    expected = [
+        {'album': ['Nothing to Hear'], 'artist': ['The Silent Frames'], 'title': [title], 'track': [str(number)]}
+        for number, title in enumerate(TITLES, 1)
+    ]
     assert [in_file(path) for path in paths] == expected
     assert in_table(table) == expected
 

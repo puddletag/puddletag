@@ -4,6 +4,7 @@ loaded, the playlist written (a name that isn't UTF-8 too), and what a
 load or a failed save leaves behind (the working folder, open files, the
 last folder, the old playlist). Synthetic files.
 """
+
 import gc
 import os
 import shutil
@@ -31,8 +32,7 @@ GET_DIRECTORY = 'QFileDialog.getExistingDirectory'
 def music(mainwin, make_audio, tmp_path, qtbot, user):
     """music/01.mp3 and music/02.mp3, opened, and an empty lists/."""
     folder = tmp_path / 'music'
-    paths = [make_audio(f'0{i}.mp3', folder, artist=f'Artist {i}', title=f'Title {i}')
-             for i in (1, 2)]
+    paths = [make_audio(f'0{i}.mp3', folder, artist=f'Artist {i}', title=f'Title {i}') for i in (1, 2)]
     (tmp_path / 'lists').mkdir()
     mainwin.openDir(str(folder), False)
     table = mainwin._table
@@ -110,11 +110,11 @@ def filter_table(user, mainwin, text):
 
 def unclosed(caught, path):
     """The ResourceWarnings among caught that name this file."""
-    return [str(w.message) for w in caught
-            if issubclass(w.category, ResourceWarning) and str(path) in str(w.message)]
+    return [str(w.message) for w in caught if issubclass(w.category, ResourceWarning) and str(path) in str(w.message)]
 
 
 # Reading and writing ---------------------------------------------------------
+
 
 def test_load_playlist_not_utf8_leaves_the_working_folder(mainwin, user, dialogs, listed, tmp_path, monkeypatch):
     # Synthetic (docs-silent): a playlist that isn't UTF-8 says so and leaves
@@ -131,11 +131,14 @@ def test_load_playlist_not_utf8_leaves_the_working_folder(mainwin, user, dialogs
     assert mainwin._table.model().rowCount() == 0
 
 
-@pytest.mark.parametrize('content, encoding', [('#EXTM3U\nmusic/01.mp3\n', 'utf-8'),
-                                               ('#EXTM3U\nÖlü.mp3\n', 'latin-1')],
-                         ids=['UTF-8', 'not UTF-8'])
-def test_load_playlist_closes_the_file(mainwin, make_audio, user, dialogs, qtbot, tmp_path, monkeypatch,
-                                       content, encoding):
+@pytest.mark.parametrize(
+    'content, encoding',
+    [('#EXTM3U\nmusic/01.mp3\n', 'utf-8'), ('#EXTM3U\nÖlü.mp3\n', 'latin-1')],
+    ids=['UTF-8', 'not UTF-8'],
+)
+def test_load_playlist_closes_the_file(
+    mainwin, make_audio, user, dialogs, qtbot, tmp_path, monkeypatch, content, encoding
+):
     # Synthetic (docs-silent): the playlist is closed once read.
     p1 = make_audio('01.mp3', tmp_path / 'music', title='Title 1')
     path = tmp_path / 'list.m3u'
@@ -150,8 +153,7 @@ def test_load_playlist_closes_the_file(mainwin, make_audio, user, dialogs, qtbot
     assert unclosed(caught, path) == []
 
 
-def test_save_playlist_relative_entries_up_to_the_root(mainwin, make_audio, user, dialogs, qtbot, tmp_path,
-                                                       elsewhere):
+def test_save_playlist_relative_entries_up_to_the_root(mainwin, make_audio, user, dialogs, qtbot, tmp_path, elsewhere):
     # "Entries relative to the playlist's folder: When enabled, the entries
     # are written relative to the playlist's folder, not as absolute paths."
     # The music and the playlist share only /.
@@ -183,9 +185,13 @@ def test_save_then_load_relative_playlist(mainwin, music, user, dialogs, qtbot, 
     select_rows(user, 0, 1)
     out = tmp_path / 'lists' / 'out.m3u'
     lines = save_playlist(user, dialogs, out)
-    assert lines == ['#EXTM3U',
-                     '#EXTINF: 1, Artist 1 - Title 1', os.path.join('..', 'music', '01.mp3'),
-                     '#EXTINF: 1, Artist 2 - Title 2', os.path.join('..', 'music', '02.mp3')]
+    assert lines == [
+        '#EXTM3U',
+        '#EXTINF: 1, Artist 1 - Title 1',
+        os.path.join('..', 'music', '01.mp3'),
+        '#EXTINF: 1, Artist 2 - Title 2',
+        os.path.join('..', 'music', '02.mp3'),
+    ]
     empty = tmp_path / 'empty'
     empty.mkdir()
     mainwin.openDir(str(empty), False)
@@ -246,6 +252,7 @@ def test_load_playlist_skips_a_bom_and_blank_lines(mainwin, make_audio, user, di
 
 
 # Load playlist and the folders ------------------------------------------------
+
 
 @pytest.fixture
 def music_and_playlist(music, make_audio, tmp_path, qtbot, user, dialogs):
@@ -343,6 +350,7 @@ def test_refresh_keeps_a_playlist_file_from_a_subfolder(mainwin, make_audio, use
 
 # Docs-silent pins -------------------------------------------------------------
 
+
 def test_load_playlist_unreadable(mainwin, user, dialogs, listed, tmp_path, monkeypatch):
     # menus.txt, Load playlist: "Opens a dialog to import an m3u playlist
     # into puddletag." A playlist without read permission shows the error
@@ -419,8 +427,10 @@ def latin1_music(mainwin, make_audio, tmp_path, qtbot, user):
     """music/01.mp3 and music/café.mp3 with its name in Latin-1 bytes, not
     UTF-8, opened, and an empty lists/. Synthetic names."""
     folder = tmp_path / 'music'
-    paths = [make_audio('01.mp3', folder, artist='Artist 1', title='Title 1'),
-             make_audio(os.fsdecode(b'caf\xe9.mp3'), folder, artist='Artist 2', title='Title 2')]
+    paths = [
+        make_audio('01.mp3', folder, artist='Artist 1', title='Title 1'),
+        make_audio(os.fsdecode(b'caf\xe9.mp3'), folder, artist='Artist 2', title='Title 2'),
+    ]
     (tmp_path / 'lists').mkdir()
     mainwin.openDir(str(folder), False)
     table = mainwin._table
@@ -439,8 +449,7 @@ def save_playlist_as(user, dialogs, out):
 
 
 @pytest.mark.parametrize('relative', [False, True], ids=['absolute', 'relative'])
-def test_save_playlist_writes_a_name_that_isnt_utf8_as_on_disk(latin1_music, user, dialogs, listed,
-                                                              tmp_path, relative):
+def test_save_playlist_writes_a_name_that_isnt_utf8_as_on_disk(latin1_music, user, dialogs, listed, tmp_path, relative):
     # menus.txt, Save playlist: "Save's the selected files of the File_view
     # to a playlist, or every file when none is selected." preferences.txt:
     # "Write extended info: When enabled, the pattern below it is used to
@@ -460,14 +469,16 @@ def test_save_playlist_writes_a_name_that_isnt_utf8_as_on_disk(latin1_music, use
         entries = [os.fsencode(os.path.join('..', 'music', p.name)) for p in (p1, p2)]
     else:
         entries = [bytes(p) for p in (p1, p2)]
-    assert out.read_bytes() == b'\n'.join([b'#EXTM3U', b'#EXTINF: 1, Artist 1 - Title 1', entries[0],
-                                           b'#EXTINF: 1, Artist 2 - Title 2', entries[1]])
+    assert out.read_bytes() == b'\n'.join(
+        [b'#EXTM3U', b'#EXTINF: 1, Artist 1 - Title 1', entries[0], b'#EXTINF: 1, Artist 2 - Title 2', entries[1]]
+    )
     assert listed() == []
     assert loaded_paths(table) == [str(p1), str(p2)]
 
 
-def test_load_playlist_refuses_a_saved_name_that_isnt_utf8(latin1_music, mainwin, user, dialogs, listed,
-                                                           qtbot, tmp_path):
+def test_load_playlist_refuses_a_saved_name_that_isnt_utf8(
+    latin1_music, mainwin, user, dialogs, listed, qtbot, tmp_path
+):
     # menus.txt, Load playlist: "Opens a dialog to import an m3u playlist
     # into puddletag." The playlist Save playlist wrote with a name that
     # isn't UTF-8 is refused, as any playlist that isn't UTF-8 is
@@ -485,8 +496,9 @@ def test_load_playlist_refuses_a_saved_name_that_isnt_utf8(latin1_music, mainwin
     assert table.model().rowCount() == 0
 
 
-def test_save_playlist_on_a_full_disk_leaves_the_old_playlist(mainwin, make_audio, user, dialogs, listed,
-                                                              qtbot, tmp_path):
+def test_save_playlist_on_a_full_disk_leaves_the_old_playlist(
+    mainwin, make_audio, user, dialogs, listed, qtbot, tmp_path
+):
     # menus.txt, Save playlist: "Save's the selected files of the File_view
     # to a playlist". A save that fails leaves the playlist that was there as
     # it was and says it couldn't write it (docs-silent; the maintainer's
@@ -522,8 +534,7 @@ def test_save_playlist_through_a_symlink_keeps_the_link(music, user, dialogs, tm
     link.symlink_to(real)
     select_rows(user, 0, 1)
     lines = save_playlist(user, dialogs, link)
-    assert lines == ['#EXTM3U', '#EXTINF: 1, Artist 1 - Title 1', str(p1),
-                     '#EXTINF: 1, Artist 2 - Title 2', str(p2)]
+    assert lines == ['#EXTM3U', '#EXTINF: 1, Artist 1 - Title 1', str(p1), '#EXTINF: 1, Artist 2 - Title 2', str(p2)]
     assert link.is_symlink()
     assert link.readlink() == real
     assert real.read_text(encoding='utf-8').split('\n') == lines
@@ -538,13 +549,11 @@ def test_save_playlist_keeps_the_permissions(music, user, dialogs, tmp_path):
     out.chmod(0o640)
     select_rows(user, 0, 1)
     lines = save_playlist(user, dialogs, out)
-    assert lines == ['#EXTM3U', '#EXTINF: 1, Artist 1 - Title 1', str(p1),
-                     '#EXTINF: 1, Artist 2 - Title 2', str(p2)]
+    assert lines == ['#EXTM3U', '#EXTINF: 1, Artist 1 - Title 1', str(p1), '#EXTINF: 1, Artist 2 - Title 2', str(p2)]
     assert out.stat().st_mode & 0o777 == 0o640
 
 
-def test_save_playlist_in_a_read_only_folder_leaves_the_playlist(music, user, dialogs, listed, tmp_path,
-                                                                 request):
+def test_save_playlist_in_a_read_only_folder_leaves_the_playlist(music, user, dialogs, listed, tmp_path, request):
     # menus.txt, Save playlist: "Save's the selected files of the File_view
     # to a playlist". A playlist that may be changed, in a folder that may
     # not, is left as it was with an error message: the new list is written

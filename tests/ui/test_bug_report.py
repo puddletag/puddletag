@@ -3,6 +3,7 @@ for review before it goes to GitHub's issue form
 (.github/ISSUE_TEMPLATE/bug_report.yaml), as a user opens, edits, copies
 and sends it. The browser is caught before it gets the address.
 """
+
 import logging
 import os
 import platform
@@ -135,8 +136,9 @@ def test_copy_puts_the_report_on_the_clipboard(mainwin, qtbot, user, opened):
     user.click(button(window, '&Copy'))
 
     system = box(window, 'Information about your system').toPlainText()
-    assert QApplication.clipboard().text() == ('### Current Behavior\n\nSynthetic text\n\n'
-                                               '### Information about your system\n\n' + system)
+    assert QApplication.clipboard().text() == (
+        '### Current Behavior\n\nSynthetic text\n\n### Information about your system\n\n' + system
+    )
     assert window.isVisible()
     assert opened == []
 
@@ -154,11 +156,17 @@ def test_report_too_long_for_the_address_goes_through_the_clipboard(mainwin, qtb
 
     [url] = opened
     assert len(url) <= MAX_URL_LENGTH
-    assert fields(url)['current'] == ('The report was too long for the address, so puddletag put it on the '
-                                      'clipboard: paste it here.')
+    assert fields(url)['current'] == (
+        'The report was too long for the address, so puddletag put it on the clipboard: paste it here.'
+    )
     assert 'x' * 8000 in QApplication.clipboard().text()
-    assert listed() == [('NOTICE', 'The report is too long to send in the address, so puddletag put it on the '
-                                   'clipboard: paste it into the issue.')]
+    assert listed() == [
+        (
+            'NOTICE',
+            'The report is too long to send in the address, so puddletag put it on the '
+            'clipboard: paste it into the issue.',
+        )
+    ]
 
 
 def attach_box(window):
@@ -205,9 +213,11 @@ def test_attaching_shows_the_warning_and_the_sessions_log(mainwin, qtbot, user):
     tick_attach(user, window)
 
     assert log_warning(window).isVisible()
-    assert log_warning(window).text() == ('The log may hold the names of your files and folders and some of '
-                                          "their tags: read it, and remove what you don't want to share, "
-                                          'before you send it.')
+    assert log_warning(window).text() == (
+        'The log may hold the names of your files and folders and some of '
+        "their tags: read it, and remove what you don't want to share, "
+        'before you send it.'
+    )
     lines = log_box(window).toPlainText().splitlines()
     assert re.fullmatch(r'\[[\d:, -]+\]WARNING:Synthetic warning', lines[-2])
     assert re.fullmatch(r'\[[\d:, -]+\]DEBUG:Synthetic debug line about ~/Music/Synthetic\.mp3', lines[-1])
@@ -247,11 +257,16 @@ def test_what_the_box_holds_is_what_is_sent(mainwin, qtbot, user, opened, listed
     assert QApplication.clipboard().text().endswith(f'### Log\n\n```\n{text}\n```')
     assert text.endswith('Synthetic edit')
     [url] = opened
-    assert fields(url)['current'] == ('The report was too long for the address, so puddletag put it on the '
-                                      'clipboard: paste it here.')
+    assert fields(url)['current'] == (
+        'The report was too long for the address, so puddletag put it on the clipboard: paste it here.'
+    )
     assert [(level, message) for level, message in listed() if level == 'NOTICE'] == [
-        ('NOTICE', 'The report is too long to send in the address, so puddletag put it on the clipboard: '
-                   'paste it into the issue.')]
+        (
+            'NOTICE',
+            'The report is too long to send in the address, so puddletag put it on the clipboard: '
+            'paste it into the issue.',
+        )
+    ]
 
 
 def test_save_log_writes_the_box(mainwin, qtbot, user, tmp_path, dialogs):
@@ -291,8 +306,7 @@ def test_a_log_too_long_for_github_keeps_its_newest_lines(mainwin, qtbot, user, 
     text = QApplication.clipboard().text()
     assert len(text) <= 65536
     log = text.split('### Log\n\n```\n', 1)[1].removesuffix('\n```').splitlines()
-    left_out = int(re.fullmatch(r'\[\.\.\. (\d+) older lines left out: Save Log keeps them \.\.\.\]',
-                                log[0])[1])
+    left_out = int(re.fullmatch(r'\[\.\.\. (\d+) older lines left out: Save Log keeps them \.\.\.\]', log[0])[1])
     assert left_out > 0
     assert log[1:] == lines[left_out:]
     assert log[-1].endswith('Synthetic newest line')
@@ -335,9 +349,11 @@ def test_report_lists_the_steps_that_led_there(mainwin, make_audio, tmp_path, qt
 
     window = open_review(mainwin, qtbot, user)
 
-    expected = ('puddletag recorded these steps, oldest first:\n'
-                '1. Loaded 2 files (mp3) from 1 folder\n'
-                '2. Remove Tag (removeTags)')
+    expected = (
+        'puddletag recorded these steps, oldest first:\n'
+        '1. Loaded 2 files (mp3) from 1 folder\n'
+        '2. Remove Tag (removeTags)'
+    )
     assert steps_text(window) == expected
     user.click(button(window, 'Open on GitHub'))
     [url] = opened
@@ -357,8 +373,8 @@ def test_steps_keep_the_last_twenty(mainwin, make_audio, tmp_path, qtbot, user):
     window = open_review(mainwin, qtbot, user)
 
     assert steps_text(window).splitlines() == (
-        ['puddletag recorded these steps, oldest first:']
-        + [f'{n}. Select All (selectAll)' for n in range(1, 21)])
+        ['puddletag recorded these steps, oldest first:'] + [f'{n}. Select All (selectAll)' for n in range(1, 21)]
+    )
 
 
 def test_steps_leave_out_tags_and_names(mainwin, make_audio, tmp_path, qtbot, user):
@@ -418,9 +434,11 @@ def test_report_after_extended_tags_names_no_file(mainwin, make_audio, tmp_path,
     review = open_review(mainwin, qtbot, user)
     user.click(button(review, '&Copy'))
 
-    assert steps_text(review).splitlines()[1:] == ['1. Loaded 1 file (mp3) from 1 folder',
-                                                   '2. Extended Tags (extended_tags)',
-                                                   '3. Opened window: ExTags']
+    assert steps_text(review).splitlines()[1:] == [
+        '1. Loaded 1 file (mp3) from 1 folder',
+        '2. Extended Tags (extended_tags)',
+        '3. Opened window: ExTags',
+    ]
     report = QApplication.clipboard().text()
     # The report leaves the user name out of the temporary folder's path,
     # so the path is looked for as the report would give it.
@@ -456,12 +474,15 @@ def system_lines(mainwin, qtbot, user):
     return dict(line.split(': ', 1) for line in lines)
 
 
-@pytest.mark.parametrize('release, shown', [
-    ({'NAME': 'Synth Linux', 'VERSION': '9 (Sandy)'}, 'Synth Linux 9 (Sandy)'),
-    ({'ID': 'synth', 'VERSION_ID': '9'}, 'synth 9'),
-    ({'ID': 'synth', 'VERSION_CODENAME': 'sandy'}, 'synth sandy'),
-    ({}, 'Linux'),
-])
+@pytest.mark.parametrize(
+    'release, shown',
+    [
+        ({'NAME': 'Synth Linux', 'VERSION': '9 (Sandy)'}, 'Synth Linux 9 (Sandy)'),
+        ({'ID': 'synth', 'VERSION_ID': '9'}, 'synth 9'),
+        ({'ID': 'synth', 'VERSION_CODENAME': 'sandy'}, 'synth sandy'),
+        ({}, 'Linux'),
+    ],
+)
 def test_os_line_without_a_pretty_name(mainwin, qtbot, user, monkeypatch, release, shown):
     # menus.txt, Help: "filled in with your system (puddletag's version, your
     # OS, display server and desktop, ...)"; bug_report.yaml's example is
@@ -488,11 +509,14 @@ def test_os_line_from_the_distro_package(mainwin, qtbot, user, monkeypatch):
     assert lines['OS'] == 'Synth Linux 9 (Sandy)'
 
 
-@pytest.mark.parametrize('system, shown', [
-    ('Darwin', 'macOS 15.1'),
-    ('FreeBSD', 'FreeBSD 14.1-RELEASE FreeBSD 14.1-RELEASE GENERIC'),
-    ('Windows', 'Windows 11'),
-])
+@pytest.mark.parametrize(
+    'system, shown',
+    [
+        ('Darwin', 'macOS 15.1'),
+        ('FreeBSD', 'FreeBSD 14.1-RELEASE FreeBSD 14.1-RELEASE GENERIC'),
+        ('Windows', 'Windows 11'),
+    ],
+)
 def test_os_line_on_other_systems(mainwin, qtbot, user, monkeypatch, system, shown):
     # menus.txt, Help: "filled in with your system (puddletag's version, your
     # OS, display server and desktop, ...)"; bug_report.yaml's example is
@@ -509,13 +533,16 @@ def test_os_line_on_other_systems(mainwin, qtbot, user, monkeypatch, system, sho
     assert lines['OS'] == shown
 
 
-@pytest.mark.parametrize('name, env, shown', [
-    ('', {}, 'unknown'),
-    ('wayland', {}, 'wayland'),
-    ('xcb', {}, 'x11'),
-    ('xcb', {'WAYLAND_DISPLAY': 'wayland-0'}, 'xwayland'),
-    ('xcb', {'XDG_SESSION_TYPE': 'wayland'}, 'xwayland'),
-])
+@pytest.mark.parametrize(
+    'name, env, shown',
+    [
+        ('', {}, 'unknown'),
+        ('wayland', {}, 'wayland'),
+        ('xcb', {}, 'x11'),
+        ('xcb', {'WAYLAND_DISPLAY': 'wayland-0'}, 'xwayland'),
+        ('xcb', {'XDG_SESSION_TYPE': 'wayland'}, 'xwayland'),
+    ],
+)
 def test_display_server_line(mainwin, qtbot, user, monkeypatch, name, env, shown):
     # menus.txt, Help: "filled in with your system (puddletag's version, your
     # OS, display server and desktop, ...)"; bug_report.yaml's example is

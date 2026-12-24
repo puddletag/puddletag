@@ -4,6 +4,7 @@ Actions menu, and the key runs them on the selected files. Edit
 Shortcuts, the same button's menu, changes or removes them. Synthetic
 files and tags.
 """
+
 import json
 import logging
 import os
@@ -12,12 +13,21 @@ import shutil
 import pytest
 from PyQt6.QtCore import QEvent, Qt, QTimer, QTranslator
 from PyQt6.QtGui import QKeyEvent
-from PyQt6.QtWidgets import (QAbstractItemView, QApplication, QDialog, QLabel, QLineEdit, QMenu,
-                             QPushButton, QStyle, QStyleOptionViewItem, QToolButton)
+from PyQt6.QtWidgets import (
+    QAbstractItemView,
+    QApplication,
+    QDialog,
+    QLabel,
+    QLineEdit,
+    QMenu,
+    QPushButton,
+    QStyle,
+    QStyleOptionViewItem,
+    QToolButton,
+)
 
 from puddlestuff import action_shortcuts, audioinfo, constants
-from puddlestuff.actiondlg import (ActionWindow, CreateAction, CreateFunction, ShortcutDialog,
-                                   ShortcutName)
+from puddlestuff.actiondlg import ActionWindow, CreateAction, CreateFunction, ShortcutDialog, ShortcutName
 from puddlestuff.puddleobjects import PuddleConfig
 
 pytestmark = pytest.mark.ui
@@ -52,8 +62,7 @@ def mixed(i):
 def loaded(mainwin, make_audio, tmp_path, qtbot, user):
     """Two files, the first one selected."""
     music = tmp_path / 'music'
-    paths = [make_audio(f'0{i}.mp3', music, **{field: f'{field} {i}' for field in FIELDS})
-             for i in (1, 2)]
+    paths = [make_audio(f'0{i}.mp3', music, **{field: f'{field} {i}' for field in FIELDS}) for i in (1, 2)]
     mainwin.openDir(str(music), False)
     table = mainwin._table
     qtbot.waitUntil(lambda: table.model().rowCount() == 2)
@@ -142,13 +151,15 @@ def let_go(key, held):
 
 def invalid_labels(dialog):
     """The visible "Invalid shortcut sequence." messages of an Edit Shortcut window."""
-    return [label.text() for label in dialog.findChildren(QLabel)
-            if label.isVisible() and label.text() == 'Invalid shortcut sequence.']
+    return [
+        label.text()
+        for label in dialog.findChildren(QLabel)
+        if label.isVisible() and label.text() == 'Invalid shortcut sequence.'
+    ]
 
 
 def tool_button(window, tooltip):
-    [found] = [b for b in window.findChildren(QToolButton)
-               if b.toolTip() == tooltip and b.window() is window]
+    [found] = [b for b in window.findChildren(QToolButton) if b.toolTip() == tooltip and b.window() is window]
     return found
 
 
@@ -157,6 +168,7 @@ def answer(monkeypatch, user, cls, steps):
     stands in for on QDialog. Patched on the dialog's own class, exec()
     shows the real dialog and steps(dialog) types and clicks in it, as a
     user does, before it returns."""
+
     def exec_(dialog):
         dialog.show()
         user.activate(dialog)
@@ -168,25 +180,30 @@ def answer(monkeypatch, user, cls, steps):
 
 def naming(user, name=None):
     """Answers the name dialog: the name it offers, or the one typed."""
+
     def steps(dialog):
         if name is not None:
             user.press(Key.Key_A, Ctrl)
             user.type(name)
         user.click(dialog._ok)
+
     return steps
 
 
 def pressing(user, key, modifier=Ctrl):
     """Answers the key dialog: presses the key, then OK."""
+
     def steps(dialog):
         user.press(key, modifier)
         user.click(button(dialog, 'OK'))
+
     return steps
 
 
 def no_key(user):
     def steps(dialog):
         user.click(button(dialog, "&Don't assign keyboard shortcut."))
+
     return steps
 
 
@@ -245,7 +262,7 @@ def shortcuts_on_menu(win):
     """The (name, key) of each item after the Actions menu's separator."""
     items = actions_menu(win).actions()
     last = max(i for i, item in enumerate(items) if item.isSeparator())
-    return [(item.text(), item.shortcut().toString()) for item in items[last + 1:]]
+    return [(item.text(), item.shortcut().toString()) for item in items[last + 1 :]]
 
 
 def menu_item(win, name):
@@ -612,8 +629,19 @@ def test_eleven_shortcuts_keep_their_keys(loaded, mainwin, user, qtbot, monkeypa
     # The docs don't say; this is what puddletag should do: pressing OK in
     # Edit Shortcuts without a change leaves every shortcut with its own
     # key.
-    keys = [Key.Key_1, Key.Key_2, Key.Key_3, Key.Key_4, Key.Key_5, Key.Key_6, Key.Key_7,
-            Key.Key_8, Key.Key_9, Key.Key_0, Key.Key_B]
+    keys = [
+        Key.Key_1,
+        Key.Key_2,
+        Key.Key_3,
+        Key.Key_4,
+        Key.Key_5,
+        Key.Key_6,
+        Key.Key_7,
+        Key.Key_8,
+        Key.Key_9,
+        Key.Key_0,
+        Key.Key_B,
+    ]
     table, paths = loaded
     window = open_actions(user, qtbot)
     check(user, window, 'Case Conversion')
@@ -735,8 +763,7 @@ def test_duplicate(loaded, mainwin, user, qtbot, monkeypatch):
     assert dialog.windowTitle() == 'Duplicate Shortcut'
     assert dialog._name.text() == 'Case Conversion'
     assert dialog._ok.isEnabled() is False
-    assert [dialog._newActionList.item(i).text() for i in range(dialog._newActionList.count())] \
-        == ['Case Conversion']
+    assert [dialog._newActionList.item(i).text() for i in range(dialog._newActionList.count())] == ['Case Conversion']
     assert key_text(dialog._shortcut) == ''
     name_it(user, dialog, 'Case Copy')
     user.click(dialog._shortcut)
@@ -862,8 +889,9 @@ def test_add_shortcut_window_strings_are_translated(loaded, mainwin, user, qtbot
     window = open_actions(user, qtbot)
     check(user, window, 'Case Conversion')
     editor = edit_shortcuts(user, qtbot, window)
-    translator = SyntheticTranslation({('Shortcuts', 'Add Shortcut'): 'Synthetic Add',
-                                       ('Shortcuts', 'Shortcut &Name: '): 'Synthetic &Name'})
+    translator = SyntheticTranslation(
+        {('Shortcuts', 'Add Shortcut'): 'Synthetic Add', ('Shortcuts', 'Shortcut &Name: '): 'Synthetic &Name'}
+    )
     QApplication.installTranslator(translator)
     try:
         dialog = add_shortcut(user, qtbot, editor)
@@ -1077,12 +1105,15 @@ def test_modifier_alone_disables_ok(loaded, qtbot, user, monkeypatch, mainwin):
     assert shortcuts_on_menu(mainwin) == [('Case Conversion', '')]
 
 
-@pytest.mark.parametrize('key, modifier, text', [
-    (Key.Key_5, Keypad, '5'),
-    (Key.Key_Backspace, NoModifier, 'Backspace'),
-    (Key.Key_Escape, NoModifier, 'Esc'),
-    (Key.Key_Return, NoModifier, 'Return'),
-])
+@pytest.mark.parametrize(
+    'key, modifier, text',
+    [
+        (Key.Key_5, Keypad, '5'),
+        (Key.Key_Backspace, NoModifier, 'Backspace'),
+        (Key.Key_Escape, NoModifier, 'Esc'),
+        (Key.Key_Return, NoModifier, 'Return'),
+    ],
+)
 def test_unusual_keys_are_keys(loaded, qtbot, user, monkeypatch, mainwin, key, modifier, text):
     # The docs don't say; this is what puddletag does: the keypad's 5, Backspace,
     # Esc and Return pressed alone are keys, shown by their name, that OK saves;
@@ -1116,8 +1147,13 @@ def test_tab_moves_to_the_buttons(loaded, qtbot, user, monkeypatch, mainwin):
 
     def steps(dialog):
         user.press(Key.Key_Tab)
-        seen.append((key_text(dialog._text), button(dialog, 'OK').isEnabled(),
-                     isinstance(QApplication.focusWidget(), QPushButton)))
+        seen.append(
+            (
+                key_text(dialog._text),
+                button(dialog, 'OK').isEnabled(),
+                isinstance(QApplication.focusWidget(), QPushButton),
+            )
+        )
         user.click(button(dialog, "&Don't assign keyboard shortcut."))
 
     assign(user, monkeypatch, window, steps)
@@ -1421,11 +1457,16 @@ def write_tidy():
     """A synthetic action, Tidy: the Case Conversion step (tut2.txt:58),
     then a step whose function puddletag doesn't have, as a newer puddletag
     could save it."""
-    data = {'Func0': {'arguments': ['Mixed Case', '., !'], 'fields': FIELDS, 'func_name': 'titleCase',
-                      'module': 'puddlestuff.functions'},
-            'Func1': {'arguments': ['x'], 'fields': ['genre'], 'func_name': 'nosuch',
-                      'module': 'puddlestuff.functions'},
-            'info': {'name': 'Tidy'}}
+    data = {
+        'Func0': {
+            'arguments': ['Mixed Case', '., !'],
+            'fields': FIELDS,
+            'func_name': 'titleCase',
+            'module': 'puddlestuff.functions',
+        },
+        'Func1': {'arguments': ['x'], 'fields': ['genre'], 'func_name': 'nosuch', 'module': 'puddlestuff.functions'},
+        'info': {'name': 'Tidy'},
+    }
     with open(os.path.join(constants.ACTIONDIR, 'tidy.action'), 'w') as f:
         json.dump(data, f)
 
@@ -1446,8 +1487,10 @@ def test_shortcut_runs_an_action_with_an_unknown_step(mainwin, loaded, user, qtb
     assert in_files(paths) == [mixed(1), tags(2)]
     assert in_table(table) == [mixed(1), tags(2)]
     [warning] = listed.messages(logging.WARNING)
-    assert warning.text() == ('Action Tidy skipped step 2, nosuch: puddletag has no such function. '
-                              'The action may come from a newer version of puddletag.')
+    assert warning.text() == (
+        'Action Tidy skipped step 2, nosuch: puddletag has no such function. '
+        'The action may come from a newer version of puddletag.'
+    )
 
 
 def test_assign_shortcut_windows_are_titled_after_the_button(loaded, user, qtbot, monkeypatch):
@@ -1463,6 +1506,7 @@ def test_assign_shortcut_windows_are_titled_after_the_button(loaded, user, qtbot
         def run(dialog):
             seen.append((dialog.windowTitle(), dialog.parent() is window))
             steps(dialog)
+
         return run
 
     answer(monkeypatch, user, ShortcutName, noting(naming(user, 'Synthetic')))

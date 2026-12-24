@@ -1,5 +1,6 @@
 """The code, checked by ruff with the settings in pyproject.toml's
 [tool.ruff], as tests.yml's lint job checks it."""
+
 import importlib.util
 import os
 import subprocess
@@ -20,8 +21,11 @@ def test_ruff_finds_no_errors():
         if os.environ.get('CI'):  # set by GitHub Actions; CI must not skip this
             pytest.fail('ruff is missing')
         pytest.skip('ruff is missing')
-    done = subprocess.run([sys.executable, '-m', 'ruff', 'check', '--no-cache', '--quiet',
-                           '--output-format=concise'],
-                          cwd=ROOT, capture_output=True, text=True)
+    done = subprocess.run(
+        [sys.executable, '-m', 'ruff', 'check', '--no-cache', '--quiet', '--output-format=concise'],
+        cwd=ROOT,
+        capture_output=True,
+        text=True,
+    )
     assert done.stdout.splitlines() == []
     assert done.returncode == 0, done.stderr

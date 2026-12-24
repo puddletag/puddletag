@@ -4,14 +4,22 @@ window shows and is the right one, and Cancel closes it without changing
 the files, the table or the saved settings. What's inside each window is
 tested elsewhere. Synthetic files and keys.
 """
+
 import logging
 import os
 import time
 
 import pytest
 from PyQt6.QtCore import Qt
-from PyQt6.QtWidgets import (QApplication, QCheckBox, QDockWidget, QPushButton, QStyle,
-                             QStyleOptionButton, QStyleOptionViewItem)
+from PyQt6.QtWidgets import (
+    QApplication,
+    QCheckBox,
+    QDockWidget,
+    QPushButton,
+    QStyle,
+    QStyleOptionButton,
+    QStyleOptionViewItem,
+)
 
 from puddlestuff import audioinfo
 from puddlestuff.actiondlg import ActionWindow
@@ -103,6 +111,7 @@ def check(user, listbox, name):
 
 # Preferences
 
+
 @pytest.fixture
 def preferences_key(clean_profile):
     """A key for Preferences, set in Preferences > Shortcuts in an earlier
@@ -117,14 +126,14 @@ def test_preferences_opens_from_the_edit_menu(mainwin, qtbot, user):
     # preferences.txt describes the General page first.
     assert user.action('&Preferences').isEnabled()
     window = user.open_preferences()
-    shown = [title for title, widget, control in window._widgets.values()
-             if widget is window.stack.currentWidget()]
-    assert {'modal': QApplication.activeModalWidget() is not None,
-            'page': shown,
-            'parent': window.parent() is mainwin,
-            'title': window.windowTitle(),
-            'window': window.isWindow()} == {'modal': False, 'page': ['General'], 'parent': True,
-                                             'title': 'puddletag settings', 'window': True}
+    shown = [title for title, widget, control in window._widgets.values() if widget is window.stack.currentWidget()]
+    assert {
+        'modal': QApplication.activeModalWidget() is not None,
+        'page': shown,
+        'parent': window.parent() is mainwin,
+        'title': window.windowTitle(),
+        'window': window.isWindow(),
+    } == {'modal': False, 'page': ['General'], 'parent': True, 'title': 'puddletag settings', 'window': True}
     user.close_preferences(window, 'Cancel')
     assert not window.isVisible()
 
@@ -164,6 +173,7 @@ def test_preferences_cancel_saves_nothing(mainwin, qtbot, user):
 
 # The Actions window
 
+
 def test_actions_window_cancel_runs_nothing(loaded, mainwin, qtbot, user):
     # menus.txt (Actions): "Opens the actions dialog, with which you can edit
     # actions." tut2.txt: "It opens up the Actions window" and "What they do
@@ -173,8 +183,7 @@ def test_actions_window_cancel_runs_nothing(loaded, mainwin, qtbot, user):
     user.click_cell(user.cell(1, 'title'), Shift)
     user.click_menu('&Actions')
     window = modal(qtbot, ActionWindow)
-    assert {'parent': window.parent() is mainwin, 'title': window.windowTitle()} == \
-        {'parent': True, 'title': 'Actions'}
+    assert {'parent': window.parent() is mainwin, 'title': window.windowTitle()} == {'parent': True, 'title': 'Actions'}
     check(user, window.listbox, 'Case Conversion')
     user.click(window.okcancel.cancelButton)
     qtbot.waitUntil(lambda: QApplication.activeModalWidget() is None)
@@ -192,6 +201,7 @@ def test_actions_window_cancel_runs_nothing(loaded, mainwin, qtbot, user):
 
 
 # The Music Library
+
 
 def open_music_library(qtbot, user):
     """Tools > Import Music Library...; returns the window."""
@@ -212,8 +222,10 @@ def test_import_music_library_opens_its_window(mainwin, qtbot, user):
     assert user.action('&Import Music Library...').isEnabled()
     before = docks(mainwin)
     window = open_music_library(qtbot, user)
-    assert {'parent': window.parent() is mainwin, 'title': window.windowTitle()} == \
-        {'parent': True, 'title': 'Import Music Library'}
+    assert {'parent': window.parent() is mainwin, 'title': window.windowTitle()} == {
+        'parent': True,
+        'title': 'Import Music Library',
+    }
     cancel_music_library(qtbot, user, window)
     assert docks(mainwin) == before
 

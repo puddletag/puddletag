@@ -2,6 +2,7 @@
 its list, its options changed, then OK, Cancel, Esc or Enter; the config
 files and the main window checked, also after a restart (preferences.txt,
 menus.txt, translate.txt, tags.txt). Files and profiles are synthetic."""
+
 import logging
 import os
 from copy import deepcopy
@@ -9,9 +10,22 @@ from copy import deepcopy
 import mutagen.id3
 import pytest
 from PyQt6.QtCore import QFile, QIODevice, QPoint, Qt, QTranslator
-from PyQt6.QtWidgets import (QApplication, QCheckBox, QColorDialog, QComboBox, QLabel, QLineEdit, QMenu,
-                             QPushButton, QRadioButton, QStyle, QStyleOptionButton,
-                             QStyleOptionViewItem, QToolButton, QWidget)
+from PyQt6.QtWidgets import (
+    QApplication,
+    QCheckBox,
+    QColorDialog,
+    QComboBox,
+    QLabel,
+    QLineEdit,
+    QMenu,
+    QPushButton,
+    QRadioButton,
+    QStyle,
+    QStyleOptionButton,
+    QStyleOptionViewItem,
+    QToolButton,
+    QWidget,
+)
 
 from puddlestuff import audioinfo, confirmations, constants, puddlesettings
 from puddlestuff.mainwin.tagpanel import FrameCombo
@@ -70,16 +84,22 @@ def click_box(user, box):
     across the page, and a click at its center misses its label."""
     option = QStyleOptionButton()
     box.initStyleOption(option)
-    element = (QStyle.SubElement.SE_RadioButtonIndicator if isinstance(box, QRadioButton)
-               else QStyle.SubElement.SE_CheckBoxIndicator)
+    element = (
+        QStyle.SubElement.SE_RadioButtonIndicator
+        if isinstance(box, QRadioButton)
+        else QStyle.SubElement.SE_CheckBoxIndicator
+    )
     user.click(box, box.style().subElementRect(element, option, box).center())
 
 
 def button(widget, name):
     """The visible button named name, without its '&': icon-only buttons
     by their tooltip, the others by their text."""
-    [found] = [b for b in widget.findChildren((QPushButton, QToolButton))
-               if b.isVisible() and name in (b.toolTip(), b.text().replace('&', ''))]
+    [found] = [
+        b
+        for b in widget.findChildren((QPushButton, QToolButton))
+        if b.isVisible() and name in (b.toolTip(), b.text().replace('&', ''))
+    ]
     return found
 
 
@@ -173,6 +193,7 @@ def pick_colour(user, qtbot, page, row, html, close='OK'):
 
 # The window
 
+
 def edit_colours(user, qtbot, page):
     pick_colour(user, qtbot, page, 1, '#010203')
 
@@ -215,9 +236,17 @@ def edit_tags(user, qtbot, page):
     click_box(user, find_box(page, 'Write ID3v2.&3'))
 
 
-PAGE_EDITS = {'Colours': edit_colours, 'Confirmations': edit_confirmations, 'General': edit_general,
-              'Genres': edit_genres, 'Mappings': edit_mappings, 'Playlist': edit_playlist,
-              'Plugins': edit_plugins, 'Tag Panel': edit_tag_panel, 'Tags': edit_tags}
+PAGE_EDITS = {
+    'Colours': edit_colours,
+    'Confirmations': edit_confirmations,
+    'General': edit_general,
+    'Genres': edit_genres,
+    'Mappings': edit_mappings,
+    'Playlist': edit_playlist,
+    'Plugins': edit_plugins,
+    'Tag Panel': edit_tag_panel,
+    'Tags': edit_tags,
+}
 
 
 class SyntheticTranslation(QTranslator):
@@ -244,8 +273,10 @@ def restored_confirmations(monkeypatch):
     outlives the test's profile; the test puts it back. puddletag.py registers its
     confirmations in that dict when first imported, which must not happen inside the copy."""
     import puddlestuff.puddletag  # noqa: F401
-    monkeypatch.setattr(confirmations, '_confirmations',
-                        {name: list(entry) for name, entry in confirmations._confirmations.items()})
+
+    monkeypatch.setattr(
+        confirmations, '_confirmations', {name: list(entry) for name, entry in confirmations._confirmations.items()}
+    )
 
 
 @pytest.mark.parametrize('page', sorted(PAGE_EDITS))
@@ -253,6 +284,7 @@ def test_cancel_on_a_page_leaves_the_config_as_it_was(mainwin, qtbot, user, page
     # preferences.txt: "**Cancel** or **Esc** closes the window without
     # saving anything", whatever page was edited (synthetic edits).
     from puddlestuff.puddletag import status
+
     before = config_files()
     genres = list(status['genres'])
     window = user.open_preferences(page)
@@ -305,8 +337,10 @@ def test_page_that_fails_names_itself_and_stays_open(mainwin, qtbot, user, liste
     assert '<b>Tag Panel</b>' in warnings_shown(window)[0]
     assert window.isVisible()
     assert listed() == []
-    assert any(text.startswith('Refused: An error occurred while saving the settings of <b>Tag Panel</b>')
-               for level, text in listed(logging.DEBUG))
+    assert any(
+        text.startswith('Refused: An error occurred while saving the settings of <b>Tag Panel</b>')
+        for level, text in listed(logging.DEBUG)
+    )
     user.close_preferences(window, 'Cancel')
 
 
@@ -390,6 +424,7 @@ def test_window_title_is_translated(mainwin, qtbot, user):
 
 # General: language, sort options, sort order after a restart
 
+
 def language_combo(window):
     [combo] = window.stack.currentWidget().findChildren(QComboBox)
     return combo
@@ -432,8 +467,11 @@ def add_sort_option(window, qtbot, user, dialogs, text):
     user.activate(window)
 
 
-@pytest.mark.parametrize('shown, saved_value', [('de', 'de'), ('Default', 'default'), ('<Autodetect>', 'auto')],
-                         ids=['picked', 'default', 'autodetect'])
+@pytest.mark.parametrize(
+    'shown, saved_value',
+    [('de', 'de'), ('Default', 'default'), ('<Autodetect>', 'auto')],
+    ids=['picked', 'default', 'autodetect'],
+)
 def test_language_is_saved_and_shown_again(mainwin, qtbot, user, restart, shown, saved_value):
     # translate.txt:38: "you'll have the option to switch to the language in **Edit->Preferences**"
     window = user.open_preferences()
@@ -485,8 +523,12 @@ def test_edit_sort_options_adds_a_sort_by_item(mainwin, qtbot, user, dialogs):
     user.close_preferences(window)
 
     assert 'artist/title' in [a.text() for a in sort_by_menu(mainwin).actions()]
-    assert saved('table', 'sortoptions') == ['__filename,track,__dirpath', 'track, album',
-                                             '__filename,album,__dirpath', 'artist, title']
+    assert saved('table', 'sortoptions') == [
+        '__filename,track,__dirpath',
+        'track, album',
+        '__filename,album,__dirpath',
+        'artist, title',
+    ]
 
 
 def test_edit_sort_options_then_cancel_changes_nothing(mainwin, qtbot, user, dialogs):
@@ -517,6 +559,7 @@ def test_sort_picked_is_used_after_a_restart(mainwin, make_audio, tmp_path, qtbo
 
 
 # Mappings
+
 
 def mapping_rows(page):
     table = page._table
@@ -707,11 +750,14 @@ def test_puddletag_row_hides_no_other_row(mainwin, user, qtbot, restart):
     window = user.open_preferences('Mappings')
 
     assert sorted(mapping_rows(window.stack.currentWidget())) == [
-        ('ID3', 'artist', 'singer'), ('puddletag', 'artist', 'performer')]
+        ('ID3', 'artist', 'singer'),
+        ('puddletag', 'artist', 'performer'),
+    ]
 
 
 # Genres: "The list of genres as used in the Tag Panel." and "Edit to your
 # hearts content." (preferences.txt). The genre name is synthetic.
+
 
 def genres_page(user):
     """Opens the Genres page; returns the window, the page and a function
@@ -751,6 +797,7 @@ def test_new_genre_reaches_the_tag_panel_and_the_genres_file(mainwin, make_audio
 def test_new_genre_moved_while_typed_keeps_its_name(mainwin, user):
     # #470: a new genre moved up before Enter lost its name.
     from puddlestuff.puddletag import status
+
     window, page, texts = genres_page(user)
     user.click(button(page, 'Add'))
     user.type('Synthetic Genre')
@@ -762,6 +809,7 @@ def test_new_genre_moved_while_typed_keeps_its_name(mainwin, user):
 
 def test_edited_genre_is_renamed(mainwin, user):
     from puddlestuff.puddletag import status
+
     window, page, texts = genres_page(user)
     first = texts()[0]
     click_genre(user, page, 0)
@@ -774,6 +822,7 @@ def test_edited_genre_is_renamed(mainwin, user):
 
 def test_removed_genre_is_gone(mainwin, user):
     from puddlestuff.puddletag import status
+
     window, page, texts = genres_page(user)
     before = len(texts())
     last = texts()[-1]
@@ -786,6 +835,7 @@ def test_removed_genre_is_gone(mainwin, user):
 
 def test_three_genres_moved_down_together(mainwin, user):
     from puddlestuff.puddletag import status
+
     window, page, texts = genres_page(user)
     g = texts()[:4]
     click_genre(user, page, 0)
@@ -797,6 +847,7 @@ def test_three_genres_moved_down_together(mainwin, user):
 
 
 # Tags, Colours, Plugins and Confirmations
+
 
 def one_song(make_audio, tmp_path):
     return make_audio('01.mp3', tmp_path / 'music', title='One')
@@ -822,12 +873,15 @@ def test_write_id3v2_3_writes_v2_3(mainwin, user, qtbot, make_audio, tmp_path):
     user.close_preferences(window, 'Cancel')
 
 
-@pytest.mark.parametrize('choice, had_v1, title', [
-    ("Remove ID3v1 tag.", True, None),
-    ("Update the ID3v1 tag's values only if an ID3v1 tag is present.", False, None),
-    ("Update the ID3v1 tag's values only if an ID3v1 tag is present.", True, b'Two'),
-    ("Create an ID3v1 tag if it's not present. Otherwise update it.", False, b'Two'),
-])
+@pytest.mark.parametrize(
+    'choice, had_v1, title',
+    [
+        ('Remove ID3v1 tag.', True, None),
+        ("Update the ID3v1 tag's values only if an ID3v1 tag is present.", False, None),
+        ("Update the ID3v1 tag's values only if an ID3v1 tag is present.", True, b'Two'),
+        ("Create an ID3v1 tag if it's not present. Otherwise update it.", False, b'Two'),
+    ],
+)
 def test_id3v1_choice(choice, had_v1, title, mainwin, user, qtbot, make_audio, tmp_path):
     # preferences.txt: "puddletag writes only ID3v2 tags. For the ID3v1 tag,
     # choose what saving does", each choice as the window words it. The
@@ -876,9 +930,9 @@ def test_artwork_pattern_is_kept_after_a_restart(mainwin, user, qtbot, restart):
     # preferences.txt: "Default pattern to use when saving artwork: The
     # pattern used for the name of an image file when you save artwork."
     from puddlestuff.puddletag import status
+
     window = user.open_preferences('Tags')
-    replace_text(user, buddy(window.stack.currentWidget(), 'Default &pattern to use when saving artwork'),
-                 'cover')
+    replace_text(user, buddy(window.stack.currentWidget(), 'Default &pattern to use when saving artwork'), 'cover')
     user.close_preferences(window)
 
     assert status['cover_pattern'] == 'cover'
@@ -963,8 +1017,7 @@ def test_confirmation_shows_the_programs_wording(mainwin, user, qtbot, restart, 
     # preferences.txt: "Confirmations let you know that you're about to do
     # something that can't be reversed." The program's wording is shown, not
     # the one an earlier profile saved (synthetic).
-    monkeypatch.setitem(confirmations._confirmations, 'trash_files',
-                        list(confirmations._confirmations['trash_files']))
+    monkeypatch.setitem(confirmations._confirmations, 'trash_files', list(confirmations._confirmations['trash_files']))
     cparser = PuddleConfig(os.path.join(constants.CONFIGDIR, 'confirmations'))
     cparser.set('Config0', 'name', 'trash_files')
     cparser.set('Config0', 'value', True)
@@ -991,7 +1044,9 @@ def restored_mappings(monkeypatch):
         monkeypatch.setattr(cls, 'revmapping', deepcopy(cls.revmapping))
 
 
-def test_global_mapping_is_listed_and_saved_once(mainwin, user, qtbot, restart, restored_mappings, make_audio, tmp_path):
+def test_global_mapping_is_listed_and_saved_once(
+    mainwin, user, qtbot, restart, restored_mappings, make_audio, tmp_path
+):
     # preferences.txt: "A mapping whose Tag is global applies to every tag
     # type." Synthetic mapping and file.
     make_audio('01.flac', tmp_path / 'music', comment='Synthetic comment')
@@ -1015,6 +1070,7 @@ def test_global_mapping_is_listed_and_saved_once(mainwin, user, qtbot, restart, 
 class SyntheticPage(QWidget):
     """A plugin's Preferences page (add_config_widget) that refuses its
     values only when it saves, as pages could before validateSettings."""
+
     title = 'Synthetic Page'
 
     def __init__(self, parent=None, status=None):
@@ -1029,6 +1085,7 @@ def no_translations(tmp_path):
     """An install that ships no .qm file. The translations search path is
     the whole process's: it's put back."""
     from PyQt6.QtCore import QDir
+
     folder = tmp_path / 'no translations'
     folder.mkdir()
     paths = QDir.searchPaths('translations')
@@ -1058,7 +1115,8 @@ def test_plugin_page_that_refuses_names_itself_and_stays_open(mainwin, qtbot, us
     user.click(window.okbuttons.okButton)
     qtbot.waitUntil(lambda: bool(warnings_shown(window)))
     assert warnings_shown(window) == [
-        'An error occurred while saving the settings of <b>Synthetic Page</b>: Synthetic refusal']
+        'An error occurred while saving the settings of <b>Synthetic Page</b>: Synthetic refusal'
+    ]
     assert window.isVisible()
     user.close_preferences(window, 'Cancel')
 
@@ -1082,6 +1140,7 @@ def test_preferences_list_answers_nothing_for_an_invalid_index(mainwin, qtbot, u
     # Qt lets a view ask a model about any index; the page list answers nothing for an
     # invalid one (no click, hover or key in the list asks, so this asks it directly).
     from PyQt6.QtCore import QModelIndex
+
     window = user.open_preferences()
     assert window.model.data(QModelIndex()) is None
     user.close_preferences(window, 'Cancel')

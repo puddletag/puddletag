@@ -9,18 +9,14 @@ from ..puddleobjects import natural_sort_key, ratio
 from ..tagsources import RetrievalError
 from ..translations import translate
 from ..util import sorted_split_by_field, split_by_field, to_string
-from ..mainwin.tagsources import (strip as strip_fields,
-                                  DEFAULT_REGEXP,
-                                  apply_regexps)
+from ..mainwin.tagsources import strip as strip_fields, DEFAULT_REGEXP, apply_regexps
 
 
 def set_status(v):
     """The Mass Tagging window replaces this when it's imported, to write to its log."""
 
 
-NO_MATCH_OPTIONS = [
-    translate('Masstagging', 'Continue'),
-    translate('Masstagging', 'Stop')]
+NO_MATCH_OPTIONS = [translate('Masstagging', 'Continue'), translate('Masstagging', 'Stop')]
 
 CONTINUE = 0
 STOP = 1
@@ -28,52 +24,42 @@ STOP = 1
 DEFAULT_PATTERN = '%artist% - %album%/%track% - %title%'
 DEFAULT_NAME = translate('Masstagging', 'Default Profile')
 
-POLLING = translate("Masstagging", "<b>Polling: {}</b>")
-SOURCE_NOT_FOUND = translate("Masstagging", "Tag source <b>{}</b> not found: skipped.")
-MATCH_ARTIST_ALBUM = translate("Masstagging",
-                               'Retrieving matching album. <b>{} - {}</b>')
-MATCH_ARTIST = translate("Masstagging",
-                         'Retrieving matching album. Artist=<b>{}</b>')
-MATCH_ALBUM = translate("Masstagging",
-                        'Retrieving matching album. Album=<b>{}</b>')
-MATCH_NO_INFO = translate("Masstagging", 'Retrieving matching album.')
+POLLING = translate('Masstagging', '<b>Polling: {}</b>')
+SOURCE_NOT_FOUND = translate('Masstagging', 'Tag source <b>{}</b> not found: skipped.')
+MATCH_ARTIST_ALBUM = translate('Masstagging', 'Retrieving matching album. <b>{} - {}</b>')
+MATCH_ARTIST = translate('Masstagging', 'Retrieving matching album. Artist=<b>{}</b>')
+MATCH_ALBUM = translate('Masstagging', 'Retrieving matching album. Album=<b>{}</b>')
+MATCH_NO_INFO = translate('Masstagging', 'Retrieving matching album.')
 
-SEARCHING_ARTIST_ALBUM = ':insert' + translate("Masstagging",
-                                               'Starting search for: <br />artist=<b>{}</b> '
-                                               '<br />album=<b>{}</b><br />')
-SEARCHING_ARTIST = ':insert' + translate("Masstagging",
-                                         'Starting search for: <br />artist=<b>{}</b>'
-                                         '<br />album=No album name found.')
-SEARCHING_ALBUM = ':insert' + translate("Masstagging",
-                                        'Starting search for: <br />album=<b>{}</b>'
-                                        '<br />artist=No artist found.')
-SEARCHING_NO_INFO = ':insert' + translate("Masstagging",
-                                          'No artist or album info found in files. Starting search.')
+SEARCHING_ARTIST_ALBUM = ':insert' + translate(
+    'Masstagging', 'Starting search for: <br />artist=<b>{}</b> <br />album=<b>{}</b><br />'
+)
+SEARCHING_ARTIST = ':insert' + translate(
+    'Masstagging', 'Starting search for: <br />artist=<b>{}</b><br />album=No album name found.'
+)
+SEARCHING_ALBUM = ':insert' + translate(
+    'Masstagging', 'Starting search for: <br />album=<b>{}</b><br />artist=No artist found.'
+)
+SEARCHING_NO_INFO = ':insert' + translate('Masstagging', 'No artist or album info found in files. Starting search.')
 
-NO_RESULTS_FOUND = translate("Masstagging", '<b>No results were found.</b>')
-ONE_RESULT_FOUND = translate("Masstagging", '<b>One</b> result found.')
+NO_RESULTS_FOUND = translate('Masstagging', '<b>No results were found.</b>')
+ONE_RESULT_FOUND = translate('Masstagging', '<b>One</b> result found.')
 
-ONE_MATCHING_ALBUM_FOUND = translate("Masstagging",
-                                     '<b>One</b> possibly matching album found.')
-NO_MATCHES = translate("Masstagging",
-                       "No matches found for tag source <b>{}</b>")
+ONE_MATCHING_ALBUM_FOUND = translate('Masstagging', '<b>One</b> possibly matching album found.')
+NO_MATCHES = translate('Masstagging', 'No matches found for tag source <b>{}</b>')
 
-RETRIEVING_NEXT = translate("Masstagging",
-                            'Previously retrieved result does not match. '
-                            'Retrieving next matching album.')
+RETRIEVING_NEXT = translate(
+    'Masstagging', 'Previously retrieved result does not match. Retrieving next matching album.'
+)
 
-RECHECKING = translate("Masstagging",
-                       '<br />Rechecking with results from <b>{}</b>.<br />')
+RECHECKING = translate('Masstagging', '<br />Rechecking with results from <b>{}</b>.<br />')
 
-VALID_FOUND = translate("Masstagging",
-                        '<br />Valid matches were found for the album.')
+VALID_FOUND = translate('Masstagging', '<br />Valid matches were found for the album.')
 
-NO_VALID_FOUND = translate("Masstagging",
-                           '<b>No valid matches were found for the album.</b>')
+NO_VALID_FOUND = translate('Masstagging', '<b>No valid matches were found for the album.</b>')
 
 
 class MassTagFlag(object):
-
     def __init__(self):
         self.stop = False
         object.__init__(self)
@@ -82,10 +68,20 @@ class MassTagFlag(object):
 def brute_force_results(audios, retrieved):
     matched = {}
 
-    audios = sorted(audios, key=lambda f: (natural_sort_key(to_string(f.get('discnumber', ''))),
-                                           natural_sort_key(to_string(f.get('track', f['__filename'])))))
-    retrieved = sorted(retrieved, key=lambda t: (natural_sort_key(to_string(t.get('discnumber', ''))),
-                                                 natural_sort_key(to_string(t.get('track', t.get('title', ''))))))
+    audios = sorted(
+        audios,
+        key=lambda f: (
+            natural_sort_key(to_string(f.get('discnumber', ''))),
+            natural_sort_key(to_string(f.get('track', f['__filename']))),
+        ),
+    )
+    retrieved = sorted(
+        retrieved,
+        key=lambda t: (
+            natural_sort_key(to_string(t.get('discnumber', ''))),
+            natural_sort_key(to_string(t.get('track', t.get('title', '')))),
+        ),
+    )
 
     for audio, result in zip(audios, retrieved):
         matched[audio] = result
@@ -101,7 +97,7 @@ def check_result(result, audios):
         for num in track_nums:
             try:
                 num = int(num.split('/')[0])
-            except (TypeError, ValueError):
+            except TypeError, ValueError:
                 continue
             max_num = num if num > max_num else max_num
         if max_num != 0 and max_num == len(result.tracks):
@@ -177,8 +173,7 @@ def find_best(matches, files, minimum=0.7):
             by_count.append(match)
 
     # sorted is stable, so equal scores keep the source's order.
-    return [match for score, match in
-            sorted(scored, key=itemgetter(0), reverse=True)] + by_count
+    return [match for score, match in sorted(scored, key=itemgetter(0), reverse=True)] + by_count
 
 
 def get_artist_album(files):
@@ -209,20 +204,19 @@ def get_match_str(info):
         return MATCH_NO_INFO
 
 
-get_lower = lambda f, key, default = '': to_string(f.get(key, default)).lower()
+get_lower = lambda f, key, default='': to_string(f.get(key, default)).lower()
 
 
 def ratio_compare(d1, d2, key):
     if key == 'track':
         try:
             return 1.0 if to_int(d1.get(key)) == to_int(d2.get(key)) else 0.0
-        except (TypeError, ValueError):
+        except TypeError, ValueError:
             pass
     return ratio(get_lower(d1, key, 'a'), get_lower(d2, key, 'b'))
 
 
-def match_files(files, tracks, minimum=0.7, keys=None, jfdi=False,
-                existing=False, as_index=False):
+def match_files(files, tracks, minimum=0.7, keys=None, jfdi=False, existing=False, as_index=False):
     keys = [k for k in keys or [] if k] or ['artist', 'title']
     if 'track' in keys and len(keys) > 1:
         keys = keys[::]
@@ -273,7 +267,7 @@ def match_files(files, tracks, minimum=0.7, keys=None, jfdi=False,
                 get_best(prev_matched, matched[prev_matched])
                 break
             else:
-                del (t_indexes[t_index])
+                del t_indexes[t_index]
                 if not t_indexes:
                     break
                 best_match = max(list(t_indexes.items()), key=itemgetter(1))
@@ -290,14 +284,12 @@ def match_files(files, tracks, minimum=0.7, keys=None, jfdi=False,
     for t in tracks:
         if '#exact' in t:
             ret[t['#exact'].cls] = t
-            del (t['#exact'])
+            del t['#exact']
 
     if jfdi:
-        unmatched_tracks = [t for i, t in enumerate(tracks) if i
-                            not in assigned]
+        unmatched_tracks = [t for i, t in enumerate(tracks) if i not in assigned]
         unmatched_files = [f for f in files if getattr(f, 'cls', f) not in ret]
-        ret.update((getattr(f, 'cls', f), t) for f, t in
-                   brute_force_results(unmatched_files, unmatched_tracks).items())
+        ret.update((getattr(f, 'cls', f), t) for f, t in brute_force_results(unmatched_files, unmatched_tracks).items())
 
     if existing:
         ret = dict((f, dict_difference(f, r)) for f, r in ret.items())
@@ -336,11 +328,10 @@ def merge_tsp_tracks(profiles):
         if not tsp.matched or tsp.result is None:
             continue
 
-        tags = [strip_fields(t, tsp.fields, leave_exact=True)
-                for t in tsp.result.merged]
+        tags = [strip_fields(t, tsp.fields, leave_exact=True) for t in tsp.result.merged]
 
         if len(tags) > len(ret):
-            ret.extend(tags[len(ret):])
+            ret.extend(tags[len(ret) :])
         if tsp.replace_fields:
             to_repl.append([tags, tsp.replace_fields])
         for i, t in enumerate(tags):
@@ -353,8 +344,7 @@ def merge_tsp_tracks(profiles):
     return ret
 
 
-def masstag(mtp, files, flag=None, mtp_error_func=None,
-            tsp_error_func=None, print_status=True):
+def masstag(mtp, files, flag=None, mtp_error_func=None, tsp_error_func=None, print_status=True):
     not_found = []
     found = []
 
@@ -384,7 +374,7 @@ def masstag(mtp, files, flag=None, mtp_error_func=None,
         if flag.stop:
             break
         if len(results) > 1:
-            set_status(translate("Masstagging", '<b>%n</b> results found.', None, len(results)))
+            set_status(translate('Masstagging', '<b>%n</b> results found.', None, len(results)))
         elif not results:
             set_status(NO_RESULTS_FOUND)
         else:
@@ -400,8 +390,7 @@ def masstag(mtp, files, flag=None, mtp_error_func=None,
             continue
 
         if len(matches) > 1:
-            set_status(translate("Masstagging", '<b>%n</b> possibly matching albums found.',
-                                 None, len(matches)))
+            set_status(translate('Masstagging', '<b>%n</b> possibly matching albums found.', None, len(matches)))
         else:
             set_status(ONE_MATCHING_ALBUM_FOUND)
 
@@ -409,7 +398,7 @@ def masstag(mtp, files, flag=None, mtp_error_func=None,
         result = tsp.retrieve(matches[0], errors=tsp_error_func)
 
         while not check_result(result, files):
-            del (matches[0])
+            del matches[0]
             if flag.stop:
                 matches.clear()
             if matches:
@@ -434,16 +423,21 @@ def masstag(mtp, files, flag=None, mtp_error_func=None,
     if not_found and found and not stopped and not flag.stop:
         set_status(RECHECKING.format(found[0].tag_source.name))
         merged = found[0].result.merged
-        audios_copy = [combine_tracks(t, merged[i] if i < len(merged) else found[0].result.info)
-                       for i, t in enumerate(map(deepcopy, files))]
+        audios_copy = [
+            combine_tracks(t, merged[i] if i < len(merged) else found[0].result.info)
+            for i, t in enumerate(map(deepcopy, files))
+        ]
 
-        new_mtp = MassTagProfile(translate("Masstagging", 'Rechecking'),
-                                 files=audios_copy, profiles=not_found,
-                                 album_bound=mtp.album_bound, track_bound=mtp.track_bound,
-                                 regexps=mtp.regexps)
+        new_mtp = MassTagProfile(
+            translate('Masstagging', 'Rechecking'),
+            files=audios_copy,
+            profiles=not_found,
+            album_bound=mtp.album_bound,
+            track_bound=mtp.track_bound,
+            regexps=mtp.regexps,
+        )
 
-        ret = masstag(new_mtp, audios_copy, flag,
-                      mtp_error_func, tsp_error_func, False)
+        ret = masstag(new_mtp, audios_copy, flag, mtp_error_func, tsp_error_func, False)
 
     if found:
         return [tsp.result for tsp in found] + ret
@@ -462,7 +456,7 @@ def replace_tracknumbers(files, tracks):
     def number(t, key):
         try:
             return 0, to_int(t[key]), ''
-        except (ValueError, TypeError):
+        except ValueError, TypeError:
             return 1, 0, to_string(t[key])
 
     files = sorted(files, key=lambda f: natural_sort_key(to_string(f.get('track', f[FILENAME]))))
@@ -476,7 +470,7 @@ def replace_tracknumbers(files, tracks):
             track_count += 1
             try:
                 new_discnum = to_int(t['discnumber'])
-            except (ValueError, TypeError):
+            except ValueError, TypeError:
                 continue
             if new_discnum > discnum:
                 offset = track_count - 1
@@ -484,7 +478,7 @@ def replace_tracknumbers(files, tracks):
             try:
                 f_tracknum = to_int(f['track'])
                 t_tracknum = to_int(t['track'])
-            except (ValueError, TypeError, KeyError):
+            except ValueError, TypeError, KeyError:
                 continue
             if f_tracknum > t_tracknum:
                 f['track'] = [str(f_tracknum - offset)]
@@ -514,10 +508,20 @@ def to_int(v):
 
 
 class MassTagProfile(object):
-
-    def __init__(self, name=DEFAULT_NAME, desc='', fields=None, files=None,
-                 file_pattern=DEFAULT_PATTERN, profiles=None, album_bound=0.50,
-                 track_bound=0.80, jfdi=True, leave_existing=False, regexps=''):
+    def __init__(
+        self,
+        name=DEFAULT_NAME,
+        desc='',
+        fields=None,
+        files=None,
+        file_pattern=DEFAULT_PATTERN,
+        profiles=None,
+        album_bound=0.50,
+        track_bound=0.80,
+        jfdi=True,
+        leave_existing=False,
+        regexps='',
+    ):
 
         object.__init__(self)
 
@@ -548,8 +552,7 @@ class MassTagProfile(object):
         self.files = files
 
         if regexps:
-            changed_files = \
-                [apply_regexps(f, regexps) for f in files]
+            changed_files = [apply_regexps(f, regexps) for f in files]
             rxp_album = changed_files[0][0]
             changed_files = [z[1] for z in changed_files]
 
@@ -565,9 +568,9 @@ class MassTagProfile(object):
                 results = profile.search(files)
                 if regexps and rxp_album and not (flag is not None and flag.stop):
                     profile.clear_results()
-                    set_status(translate('Masstagging',
-                                         "Retrying search with album name: <b>{}</b>"
-                                         ).format(rxp_album.strip()))
+                    set_status(
+                        translate('Masstagging', 'Retrying search with album name: <b>{}</b>').format(rxp_album.strip())
+                    )
                     rxp_results = profile.search(changed_files)
                     results.extend(rxp_results)
                     profile.clear_results()
@@ -587,7 +590,6 @@ class MassTagProfile(object):
 
 
 class Result(object):
-
     def __init__(self, info=None, tracks=None, tag_source=None):
         object.__init__(self)
 
@@ -626,9 +628,7 @@ class Result(object):
 
 
 class TagSourceProfile(object):
-
-    def __init__(self, files=None, tag_source=None, fields=None,
-                 if_no_result=CONTINUE, replace_fields=None):
+    def __init__(self, files=None, tag_source=None, fields=None, if_no_result=CONTINUE, replace_fields=None):
 
         object.__init__(self)
 

@@ -2,12 +2,13 @@
 Preferences > General), left behind when it stopped in the middle of a
 write: named in Messages at the next start. Synthetic copies and process
 numbers."""
+
 import os
 
 from puddlestuff import constants, util
 
 # A process number no process can have: Linux's largest is 2**22.
-GONE = 2 ** 22 + 1
+GONE = 2**22 + 1
 
 
 def left(name, original, complete=True):
@@ -28,11 +29,16 @@ def left(name, original, complete=True):
 # the copy stays, and the next time puddletag starts it names the file and
 # its copy in **Messages**".
 
+
 def test_copy_left_by_a_write_cut_short_is_named(clean_profile, listed):
     folder, copy = left(f'{GONE}-0123abcd', '/music/01.mp3')
     util.unfinished_saves()
-    assert listed() == [('WARNING', 'puddletag stopped while it was writing /music/01.mp3: '
-                                    f'the file as it was before is kept as {copy}')]
+    assert listed() == [
+        (
+            'WARNING',
+            f'puddletag stopped while it was writing /music/01.mp3: the file as it was before is kept as {copy}',
+        )
+    ]
     assert os.path.exists(copy)
 
 

@@ -8,6 +8,7 @@ keep them as Disc and Album Artist (foobar2000, Winamp), or AlbumArtist
 (Mp3tag). Keys are compared with their case, which a save keeps (#419).
 Synthetic files and values.
 """
+
 import copy
 
 import mutagen.apev2
@@ -46,8 +47,9 @@ def stored(path):
 
 def pictures(path):
     """The file's binary items, as written."""
-    return {key: value.value for key, value in mutagen.apev2.APEv2(str(path)).items()
-            if value.kind == mutagen.apev2.BINARY}
+    return {
+        key: value.value for key, value in mutagen.apev2.APEv2(str(path)).items() if value.kind == mutagen.apev2.BINARY
+    }
 
 
 @pytest.mark.parametrize('ext', APE_FORMATS)
@@ -56,12 +58,20 @@ def test_names(make_audio, ext):
     # lower case (TITLE shows as title)".
     path = ape_file(make_audio, ext, ARTIST='Band', MyField='x', Title='Song', Track='3', Year='2001')
     assert audioinfo.usertags(audioinfo.Tag(str(path))) == {
-        'artist': ['Band'], 'myfield': ['x'], 'title': ['Song'], 'track': ['3'], 'year': ['2001']}
+        'artist': ['Band'],
+        'myfield': ['x'],
+        'title': ['Song'],
+        'track': ['3'],
+        'year': ['2001'],
+    }
 
 
 @pytest.mark.parametrize('ext', APE_FORMATS)
-@pytest.mark.parametrize('keys', [{'Disc': '1/2', 'Album Artist': 'Band'},
-                                  {'Disc': '1/2', 'AlbumArtist': 'Band'}], ids=['foobar2000', 'Mp3tag'])
+@pytest.mark.parametrize(
+    'keys',
+    [{'Disc': '1/2', 'Album Artist': 'Band'}, {'Disc': '1/2', 'AlbumArtist': 'Band'}],
+    ids=['foobar2000', 'Mp3tag'],
+)
 def test_disc_and_album_artist_names(make_audio, mapping, ext, keys):
     # tags.txt: "APEv2: disc shows as discnumber, and album artist as
     # albumartist".
@@ -70,11 +80,15 @@ def test_disc_and_album_artist_names(make_audio, mapping, ext, keys):
 
 
 @pytest.mark.parametrize('ext', APE_FORMATS)
-@pytest.mark.parametrize('keys, expected', [
-    ({'Title': 'Song'}, {'Title': 'Song', 'Disc': '2/2', 'Album Artist': 'Other'}),
-    ({'Disc': '1/2', 'Album Artist': 'Band'}, {'Disc': '2/2', 'Album Artist': 'Other'}),
-    ({'Disc': '1/2', 'AlbumArtist': 'Band'}, {'Disc': '2/2', 'AlbumArtist': 'Other'}),
-], ids=['new', 'foobar2000', 'Mp3tag'])
+@pytest.mark.parametrize(
+    'keys, expected',
+    [
+        ({'Title': 'Song'}, {'Title': 'Song', 'Disc': '2/2', 'Album Artist': 'Other'}),
+        ({'Disc': '1/2', 'Album Artist': 'Band'}, {'Disc': '2/2', 'Album Artist': 'Other'}),
+        ({'Disc': '1/2', 'AlbumArtist': 'Band'}, {'Disc': '2/2', 'AlbumArtist': 'Other'}),
+    ],
+    ids=['new', 'foobar2000', 'Mp3tag'],
+)
 def test_saved_under_the_files_key(make_audio, mapping, ext, keys, expected):
     # tags.txt: "they're saved under the file's own key, or as Disc and Album
     # Artist".
@@ -104,11 +118,23 @@ def test_new_keys_with_each_word_capitalised(make_audio, ext):
     # ISRC and LC".
     path = ape_file(make_audio, ext)
     tag = audioinfo.Tag(str(path))
-    tag.update({'debut album': ['First'], 'isrc': ['XX0000000000'], 'myfield': ['x'],
-                'record date': ['2001'], 'title': ['Song']})
+    tag.update(
+        {
+            'debut album': ['First'],
+            'isrc': ['XX0000000000'],
+            'myfield': ['x'],
+            'record date': ['2001'],
+            'title': ['Song'],
+        }
+    )
     tag.save()
-    assert stored(path) == {'Debut album': 'First', 'ISRC': 'XX0000000000', 'Myfield': 'x',
-                            'Record Date': '2001', 'Title': 'Song'}
+    assert stored(path) == {
+        'Debut album': 'First',
+        'ISRC': 'XX0000000000',
+        'Myfield': 'x',
+        'Record Date': '2001',
+        'Title': 'Song',
+    }
 
 
 @pytest.mark.parametrize('ext', APE_FORMATS)
@@ -135,7 +161,10 @@ def test_old_names_still_write(make_audio, mapping, ext):
     tag.update({'disc': ['1/2'], 'album artist': ['Band']})
     tag.save()
     assert audioinfo.usertags(audioinfo.Tag(str(path))) == {
-        'title': ['Song'], 'discnumber': ['1/2'], 'albumartist': ['Band']}
+        'title': ['Song'],
+        'discnumber': ['1/2'],
+        'albumartist': ['Band'],
+    }
 
 
 @pytest.mark.parametrize('ext', APE_FORMATS)
@@ -152,7 +181,10 @@ def test_save_keeps_an_external_item(make_audio, ext):
     tag.save()
     saved = mutagen.apev2.APEv2(str(path))
     assert (saved['Link'].kind, str(saved['Link']), 'link' in audioinfo.usertags(audioinfo.Tag(str(path)))) == (
-        mutagen.apev2.EXTERNAL, 'http://example.org/', False)
+        mutagen.apev2.EXTERNAL,
+        'http://example.org/',
+        False,
+    )
 
 
 @pytest.mark.parametrize('ext', APE_FORMATS)
@@ -199,8 +231,10 @@ def test_save_keeps_text_under_a_cover_key(make_audio, ext, key):
     shown = audioinfo.usertags(tag)
     tag.update({'title': ['New']})
     tag.save()
-    assert (shown, stored(path)) == ({'title': ['Song'], key.lower(): ['Not a picture']},
-                                     {'Title': 'New', key: 'Not a picture'})
+    assert (shown, stored(path)) == (
+        {'title': ['Song'], key.lower(): ['Not a picture']},
+        {'Title': 'New', key: 'Not a picture'},
+    )
 
 
 @pytest.mark.parametrize('ext', APE_FORMATS)
@@ -241,6 +275,7 @@ def test_id3_edit_keeps_an_mp3_s_apev2_tag(make_audio):
 
 
 # A file with no APEv2 tag, the cover and file information lines.
+
 
 def test_ape_file_without_an_apev2_tag(make_audio):
     # tags.txt: "__tag_read: The tag that'll get written to in the file." and

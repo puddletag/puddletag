@@ -41,13 +41,18 @@ def add_seconds(parent=None):
                 os.utime(f.filepath, ns=(stat.st_atime_ns, stat.st_mtime_ns + 2_000_000_000))
             except (IOError, OSError) as e:
                 filename = f[audioinfo.PATH]
-                m = messages.Text(QT_TRANSLATE_NOOP('Messages', "Couldn't change the modification time of %s: %s"),
-                                  filename, e.strerror, exc_info=e)
+                m = messages.Text(
+                    QT_TRANSLATE_NOOP('Messages', "Couldn't change the modification time of %s: %s"),
+                    filename,
+                    e.strerror,
+                    exc_info=e,
+                )
                 if row == rows[-1]:
                     yield m, 1
                 else:
                     yield m, len(rows)
 
-    s = progress(func, QApplication.translate("Adding 2 seconds to mod times...",
-                                              'Setting modification time '), len(files))
+    s = progress(
+        func, QApplication.translate('Adding 2 seconds to mod times...', 'Setting modification time '), len(files)
+    )
     s(parent)

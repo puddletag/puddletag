@@ -3,6 +3,7 @@ selected or the files leave the table (plugins.txt, Extended Tags):
 puddletag asks whether to save them. Each answer is checked in the files,
 the table and the dock. Synthetic files.
 """
+
 import pytest
 from PyQt6.QtCore import QPoint, Qt
 from PyQt6.QtWidgets import QMessageBox
@@ -10,8 +11,7 @@ from PyQt6.QtWidgets import QMessageBox
 from puddlestuff.helperwin import ExTags
 from puddlestuff.mainwin.tagpanel import FrameCombo
 from puddlestuff.puddleobjects import MoveButtons
-from test_extended_tags import (click_row, double_click_row, edit_field, fill_field, in_file, row_of, rows,
-                                show_dock)
+from test_extended_tags import click_row, double_click_row, edit_field, fill_field, in_file, row_of, rows, show_dock
 from test_extended_tags import dock as dock
 from test_extended_tags import load as load
 from test_filter_panel import enter_filter
@@ -68,9 +68,9 @@ def statuses(widget):
     return [widget.table.item(row, 0).status for row in range(widget.table.rowCount())]
 
 
-@pytest.mark.parametrize('answer', [pytest.param(Cancel, id='Cancel'),
-                                    pytest.param(Discard, id='Discard'),
-                                    pytest.param(Save, id='Save')])
+@pytest.mark.parametrize(
+    'answer', [pytest.param(Cancel, id='Cancel'), pytest.param(Discard, id='Discard'), pytest.param(Save, id='Save')]
+)
 def test_other_row_asks(edited, mainwin, user, qtbot, dialogs, answer):
     # plugins.txt: "If you select other files, [...] puddletag asks whether
     # to save them". Docs silent on the answers' effects; the maintainer's
@@ -120,10 +120,15 @@ def filter_shows_the_file(user, mainwin):
     enter_filter(user, mainwin, 'T2')
 
 
-@pytest.mark.parametrize('command, artist', [pytest.param(another_cell, None, id='another cell of the row'),
-                                             pytest.param(cell_edited, 'Zed', id='cell edited'),
-                                             pytest.param(sorted_by_title, None, id='sorted'),
-                                             pytest.param(filter_shows_the_file, None, id='Filter shows the file')])
+@pytest.mark.parametrize(
+    'command, artist',
+    [
+        pytest.param(another_cell, None, id='another cell of the row'),
+        pytest.param(cell_edited, 'Zed', id='cell edited'),
+        pytest.param(sorted_by_title, None, id='sorted'),
+        pytest.param(filter_shows_the_file, None, id='Filter shows the file'),
+    ],
+)
 def test_edits_stay_while_the_same_file_is_selected(dock, mainwin, load, user, qtbot, dialogs, command, artist):
     # plugins.txt: "while the same files stay selected, your changes stay in
     # the window". Docs silent: which commands keep the files selected.
@@ -153,8 +158,10 @@ def test_edits_stay_while_the_same_file_is_selected(dock, mainwin, load, user, q
 def test_every_kind_of_edit_is_put_back(dock, mainwin, load, user, qtbot, dialogs):
     # plugins.txt: "while the same files stay selected, your changes stay in
     # the window". Docs silent on which kinds of change; synthetic files.
-    paths = load({'album': 'A1', 'title': 'T1'},
-                 {'album': 'A2', 'artist': ['One', 'Two'], 'composer': 'C', 'genre': 'Pop', 'title': 'T2'})
+    paths = load(
+        {'album': 'A1', 'title': 'T1'},
+        {'album': 'A2', 'artist': ['One', 'Two'], 'composer': 'C', 'genre': 'Pop', 'title': 'T2'},
+    )
     widget = show_dock(user, qtbot, mainwin)
     user.click_cell(user.cell(1, 'title'))
     edit_field(user, qtbot, widget, 'title', 'New')
@@ -180,13 +187,18 @@ def test_every_kind_of_edit_is_put_back(dock, mainwin, load, user, qtbot, dialog
     user.activate()
     user.click_menu('Save Extended')
     qtbot.waitUntil(lambda: in_file(paths[1]).get('artist') == ['One', 'Three'])
-    assert in_file(paths[1]) == {'album': ['A2'], 'artist': ['One', 'Three'], 'composer': ['C'], 'genre': ['Pop'],
-                                 'title': ['T2']}
+    assert in_file(paths[1]) == {
+        'album': ['A2'],
+        'artist': ['One', 'Three'],
+        'composer': ['C'],
+        'genre': ['Pop'],
+        'title': ['T2'],
+    }
 
 
-@pytest.mark.parametrize('answer', [pytest.param(Cancel, id='Cancel'),
-                                    pytest.param(Discard, id='Discard'),
-                                    pytest.param(Save, id='Save')])
+@pytest.mark.parametrize(
+    'answer', [pytest.param(Cancel, id='Cancel'), pytest.param(Discard, id='Discard'), pytest.param(Save, id='Save')]
+)
 @pytest.mark.parametrize('command', ['&Refresh', '&Unload Everything', '&Exit'])
 def test_commands_that_take_the_files_out_ask(edited, mainwin, user, qtbot, dialogs, command, answer):
     # plugins.txt: "If you [...] load or refresh folders, unload everything
@@ -244,11 +256,16 @@ def title_removed_then_reset(user, qtbot, widget):
     user.click(widget._reset)
 
 
-@pytest.mark.parametrize('change', [pytest.param(row_clicked, id='click'),
-                                    pytest.param(title_reset, id='edited then reset'),
-                                    pytest.param(title_typed_back, id='typed back'),
-                                    pytest.param(field_added_then_removed, id='added then removed'),
-                                    pytest.param(title_removed_then_reset, id='removed then reset')])
+@pytest.mark.parametrize(
+    'change',
+    [
+        pytest.param(row_clicked, id='click'),
+        pytest.param(title_reset, id='edited then reset'),
+        pytest.param(title_typed_back, id='typed back'),
+        pytest.param(field_added_then_removed, id='added then removed'),
+        pytest.param(title_removed_then_reset, id='removed then reset'),
+    ],
+)
 def test_no_edit_asks_nothing(dock, mainwin, load, user, qtbot, dialogs, change):
     # Docs silent; a change that leaves every row as the file has it isn't
     # an unsaved edit. Synthetic files.
@@ -262,10 +279,12 @@ def test_no_edit_asks_nothing(dock, mainwin, load, user, qtbot, dialogs, change)
     assert dialogs.calls == []
 
 
-PANEL_TEXT = [pytest.param([Save, Save], [PANEL, DOCK], ['Typed'], ['Rock'], 'Typed', id='Save, Save'),
-              pytest.param([Save, Cancel], [PANEL, DOCK], ['Typed'], None, 'Typed', id='Save, Cancel'),
-              pytest.param([Cancel], [PANEL], ['A1'], None, 'Typed', id='Cancel'),
-              pytest.param([Discard, Cancel], [PANEL, DOCK], ['A1'], None, 'A1', id='Discard, Cancel')]
+PANEL_TEXT = [
+    pytest.param([Save, Save], [PANEL, DOCK], ['Typed'], ['Rock'], 'Typed', id='Save, Save'),
+    pytest.param([Save, Cancel], [PANEL, DOCK], ['Typed'], None, 'Typed', id='Save, Cancel'),
+    pytest.param([Cancel], [PANEL], ['A1'], None, 'Typed', id='Cancel'),
+    pytest.param([Discard, Cancel], [PANEL, DOCK], ['A1'], None, 'A1', id='Discard, Cancel'),
+]
 
 
 @pytest.mark.parametrize('how', ['click', 'exit'])
@@ -377,8 +396,9 @@ def test_renamed_keep_field_keeps_each_value(dock, mainwin, load, user, qtbot, d
     if how == 'question':
         dialogs.answer('QMessageBox.question', Save)
         user.click_cell(user.cell(0, 'title'))
-        qtbot.waitUntil(lambda: questions(dialogs) == [
-            'Save the changes made in Extended Tags to 2 files?\n\n01.mp3\n02.mp3'])
+        qtbot.waitUntil(
+            lambda: questions(dialogs) == ['Save the changes made in Extended Tags to 2 files?\n\n01.mp3\n02.mp3']
+        )
     else:
         sort_by_title(user)
         qtbot.wait(200)
@@ -422,12 +442,17 @@ def test_confirmation_turned_off(edited, mainwin, user, qtbot, dialogs, monkeypa
     # in the Extended Tags tool window are thrown away without asking.
     from PyQt6.QtWidgets import QCheckBox
     from puddlestuff import confirmations
+
     widget, paths = edited
-    monkeypatch.setattr(confirmations, '_confirmations',
-                        {name: list(entry) for name, entry in confirmations._confirmations.items()})
+    monkeypatch.setattr(
+        confirmations, '_confirmations', {name: list(entry) for name, entry in confirmations._confirmations.items()}
+    )
     window = user.open_preferences('Confirmations')
-    [box] = [c for c in window.findChildren(QCheckBox)
-             if c.text() == 'Confirm when unsaved changes in the Tag Panel or Extended Tags would be lost.']
+    [box] = [
+        c
+        for c in window.findChildren(QCheckBox)
+        if c.text() == 'Confirm when unsaved changes in the Tag Panel or Extended Tags would be lost.'
+    ]
     assert box.isChecked()
     user.click(box)
     user.close_preferences(window)

@@ -5,9 +5,26 @@ from functools import partial
 
 from PyQt6.QtCore import QT_TRANSLATE_NOOP, Qt, pyqtSignal
 from PyQt6.QtGui import QAction
-from PyQt6.QtWidgets import QAbstractItemView, QCheckBox, QComboBox, QCompleter, \
-    QDialog, QFrame, QGridLayout, QInputDialog, QLabel, QLineEdit, QListWidgetItem, QMenu, \
-    QScrollArea, QSizePolicy, QStackedWidget, QToolButton, QVBoxLayout, QWidget
+from PyQt6.QtWidgets import (
+    QAbstractItemView,
+    QCheckBox,
+    QComboBox,
+    QCompleter,
+    QDialog,
+    QFrame,
+    QGridLayout,
+    QInputDialog,
+    QLabel,
+    QLineEdit,
+    QListWidgetItem,
+    QMenu,
+    QScrollArea,
+    QSizePolicy,
+    QStackedWidget,
+    QToolButton,
+    QVBoxLayout,
+    QWidget,
+)
 from pyparsing import DelimitedList, alphanums, Combine, Word, QuotedString
 
 from . import findfunc, functions
@@ -16,16 +33,17 @@ from .audioinfo import INFOTAGS, READONLY
 from .constants import ACTIONDIR, CHECKBOX, COMBO, CONFIGDIR, TEXT
 from .findfunc import Function, apply_macros, apply_actions, Macro
 from .helperwin import RefusalLabel
-from .puddleobjects import (ListBox, OKCancel, ListButtons, winsettings, gettaglist, settaglist, safe_name, action_files)
+from .puddleobjects import ListBox, OKCancel, ListButtons, winsettings, gettaglist, settaglist, safe_name, action_files
 from .puddleobjects import PuddleConfig, PuddleCombo
 from .puddleobjects import ShortcutEditor
-from .util import (PluginFunction, translate, pprint_tag)
+from .util import PluginFunction, translate, pprint_tag
 
 READONLY = list(READONLY)
 FUNC_SETTINGS = os.path.join(CONFIGDIR, 'function_settings')
 
-FIELDS_TOOLTIP = translate('Functions Dialog',
-                           """<p>Fields that will
+FIELDS_TOOLTIP = translate(
+    'Functions Dialog',
+    """<p>Fields that will
                            get written to.</p>
                        
                            <ul>
@@ -39,7 +57,8 @@ FIELDS_TOOLTIP = translate('Functions Dialog',
                            <li>'~' will write to all the fields, except what follows it
                            . Eg <b>~artist, title</b> will write to all but the artist and
                            title fields found in the selected files.</li>
-                           </ul>""")
+                           </ul>""",
+)
 
 
 def displaytags(tags):
@@ -48,7 +67,7 @@ def displaytags(tags):
         return translate('Functions Dialog', '<b>No change.</b>')
 
     if text.endswith('<br />'):
-        text = text[:-len('<br />')]
+        text = text[: -len('<br />')]
     return text
 
 
@@ -182,15 +201,15 @@ class FunctionDialog(QWidget):
 
     updateExample = pyqtSignal(object, name='updateExample')
 
-    def __init__(self, funcname, selected_fields=False, userargs=None,
-                 default_fields=None, parent=None, example=None, text=None):
+    def __init__(
+        self, funcname, selected_fields=False, userargs=None, default_fields=None, parent=None, example=None, text=None
+    ):
         """funcname is name the function you want to use(can be either string, or functions.py function).
         if combotags is true then a combobox with tags that the user can choose from are shown.
         userargs is the default values you want to fill the controls in the dialog with
         [make sure they don't exceed the number of arguments of funcname]."""
         QWidget.__init__(self, parent)
-        identifier = QuotedString('"') | Combine(Word
-                                                 (alphanums + ' !"#$%&\'()*+-./:;<=>?@[\\]^_`{|}~'))
+        identifier = QuotedString('"') | Combine(Word(alphanums + ' !"#$%&\'()*+-./:;<=>?@[\\]^_`{|}~'))
         tags = DelimitedList(identifier)
         self.func = Function(funcname)
         docstr = self.func.doc[1:]
@@ -199,11 +218,9 @@ class FunctionDialog(QWidget):
         self._selectedFields = selected_fields
 
         if selected_fields:
-            fields = ['__all'] + sorted(INFOTAGS) + \
-                     selected_fields + gettaglist()
+            fields = ['__all'] + sorted(INFOTAGS) + selected_fields + gettaglist()
         else:
-            fields = ['__selected', '__all'] + sorted(INFOTAGS) + \
-                     gettaglist()
+            fields = ['__selected', '__all'] + sorted(INFOTAGS) + gettaglist()
 
         self.tagcombo = QComboBox(self)
         self.tagcombo.setToolTip(FIELDS_TOOLTIP)
@@ -214,7 +231,7 @@ class FunctionDialog(QWidget):
         self.tagcombo.editTextChanged.connect(self.showexample)
 
         if self.func.function not in functions.no_fields:
-            label = QLabel(translate('Defaults', "&Fields"))
+            label = QLabel(translate('Defaults', '&Fields'))
             self.vbox.addWidget(label)
             self.vbox.addWidget(self.tagcombo)
             label.setBuddy(self.tagcombo)
@@ -282,8 +299,7 @@ class FunctionDialog(QWidget):
             [z.save() for z in self.textcombos]
         self.func.setArgs(newargs)
 
-        fields = [z.strip() for z in
-                  str(self.tagcombo.currentText()).split(",") if z]
+        fields = [z.strip() for z in str(self.tagcombo.currentText()).split(',') if z]
 
         if self.func.function in functions.no_fields:
             self.func.setTag(['just nothing to do with this'])
@@ -294,8 +310,7 @@ class FunctionDialog(QWidget):
     def _createControl(self, label, ctype, default=None):
         if ctype == 'text':
             control = self._controls['text'](label, parent=self)
-            control.combo.setSizeAdjustPolicy(
-                QComboBox.SizeAdjustPolicy.AdjustToMinimumContentsLengthWithIcon)
+            control.combo.setSizeAdjustPolicy(QComboBox.SizeAdjustPolicy.AdjustToMinimumContentsLengthWithIcon)
             control.combo.setMinimumContentsLength(20)
         else:
             control = self._controls[ctype](self)
@@ -314,7 +329,7 @@ class FunctionDialog(QWidget):
         elif ctype == 'check':
             func = control.checkState
             if default:
-                if default[0] == "True" or default[0] is True:
+                if default[0] == 'True' or default[0] is True:
                     control.setChecked(True)
                 else:
                     control.setChecked(False)
@@ -357,13 +372,11 @@ class FunctionDialog(QWidget):
             audio = self.example
             try:
                 if self.func.function in functions.no_preview:
-                    self.updateExample.emit(
-                        translate('Functions Dialog',
-                                  'No preview is shown for this function.'))
+                    self.updateExample.emit(translate('Functions Dialog', 'No preview is shown for this function.'))
                     return
-                fields = findfunc.parse_field_list(self.func.tag, audio,
-                                                   self._selectedFields)
+                fields = findfunc.parse_field_list(self.func.tag, audio, self._selectedFields)
                 from .puddletag import status
+
                 files = status['selectedfiles']
                 files = str(len(files)) if files else '1'
                 state = {'__counter': '0', '__total_files': files}
@@ -414,15 +427,15 @@ class FunctionDialog(QWidget):
 class CreateFunction(QDialog):
     """A dialog to allow the creation of functions using only one window and a QStackedWidget.
     For each function in functions, a dialog is created and displayed in the stacked widget."""
+
     valschanged = pyqtSignal(object, name='valschanged')
 
-    def __init__(self, prevfunc=None, selected_fields=None, parent=None,
-                 example=None, text=None):
+    def __init__(self, prevfunc=None, selected_fields=None, parent=None, example=None, text=None):
         """tags is a list of the tags you want to show in the FunctionDialog.
         Each item should be in the form (DisplayName, tagname) as used in audioinfo.
         prevfunc is a Function object that is to be edited."""
         QDialog.__init__(self, parent)
-        self.setWindowTitle(translate('Functions Dialog', "Functions"))
+        self.setWindowTitle(translate('Functions Dialog', 'Functions'))
         winsettings('createfunction', self)
 
         # Allow __selected field to be used.
@@ -433,7 +446,7 @@ class CreateFunction(QDialog):
         for z, funcname in functions.functions.items():
             if isinstance(funcname, PluginFunction):
                 self.realfuncs.append(funcname)
-            elif callable(funcname) and (not (funcname.__name__.startswith("__") or (funcname.__doc__ is None))):
+            elif callable(funcname) and (not (funcname.__name__.startswith('__') or (funcname.__doc__ is None))):
                 self.realfuncs.append(z)
 
         funcnames = [(Function(z).funcname, z) for z in self.realfuncs]
@@ -442,8 +455,7 @@ class CreateFunction(QDialog):
 
         self.vbox = QVBoxLayout()
         self.functions = QComboBox()
-        self.functions.addItems(
-            sorted([translate('Functions', x[0]) for x in funcnames]))
+        self.functions.addItems(sorted([translate('Functions', x[0]) for x in funcnames]))
         self.vbox.addWidget(self.functions)
 
         self.stack = QStackedWidget()
@@ -466,8 +478,7 @@ class CreateFunction(QDialog):
         self.exlabel = ScrollLabel('')
 
         if prevfunc is not None:
-            index = self.functions.findText(
-                translate('Functions', prevfunc.funcname))
+            index = self.functions.findText(translate('Functions', prevfunc.funcname))
             if index >= 0:
                 self.functions.setCurrentIndex(index)
                 self.createWindow(index, prevfunc.tag, prevfunc.args)
@@ -487,9 +498,9 @@ class CreateFunction(QDialog):
         if it doesn't exist already."""
         self.stack.setFrameStyle(QFrame.Shape.Box)
         if index not in self.stackWidgets:
-            widget = FunctionDialog(self.realfuncs[index],
-                                    self.selectedFields, args, fields,
-                                    example=self.example, text=self._text)
+            widget = FunctionDialog(
+                self.realfuncs[index], self.selectedFields, args, fields, example=self.example, text=self._text
+            )
             if args is None:
                 widget.loadSettings()
             self.stackWidgets.update({index: widget})
@@ -526,13 +537,13 @@ class CreateFunction(QDialog):
         func = self.stack.currentWidget().func
         self.refusal.clear()
         if not self.allowSelected and '__selected' in fields:
-            self.refusal.refuse('Actions', QT_TRANSLATE_NOOP(
-                'Actions', "Error: Using <b>__selected</b> in Actions is not allowed."))
+            self.refusal.refuse(
+                'Actions', QT_TRANSLATE_NOOP('Actions', 'Error: Using <b>__selected</b> in Actions is not allowed.')
+            )
             return False
         elif func is not None and func not in functions.no_fields:
             if not [_f for _f in fields if _f]:
-                self.refusal.refuse('Actions', QT_TRANSLATE_NOOP(
-                    'Actions', "Please enter some fields to write to."))
+                self.refusal.refuse('Actions', QT_TRANSLATE_NOOP('Actions', 'Please enter some fields to write to.'))
                 return False
         return True
 
@@ -564,6 +575,7 @@ class CreateFunction(QDialog):
 
 class CreateAction(QDialog):
     "An action is defined as a collection of functions. This dialog serves the purpose of creating an action"
+
     donewithmyshit = pyqtSignal(list, name='donewithmyshit')
 
     def __init__(self, parent=None, prevfunctions=None, example=None):
@@ -571,7 +583,7 @@ class CreateAction(QDialog):
         Each item should be in the form (DisplayName, tagname as used in audioinfo).
         prevfunction is the previous function that is to be edited."""
         QDialog.__init__(self, parent)
-        self.setWindowTitle(translate('Actions', "Modify Action"))
+        self.setWindowTitle(translate('Actions', 'Modify Action'))
         winsettings('editaction', self)
         self.grid = QGridLayout()
 
@@ -595,15 +607,14 @@ class CreateAction(QDialog):
         self.buttonlist.duplicate.connect(self.duplicate)
         self.listbox.currentRowChanged.connect(self.enableEditButtons)
         self.listbox.itemDoubleClicked.connect(self.edit)
-        
+
         if len(self.functions) == 0:
             self.buttonlist.duplicateButton.setEnabled(False)
             self.buttonlist.editButton.setEnabled(False)
 
         if prevfunctions is not None:
             self.functions = copy(prevfunctions)
-            self.listbox.addItems([function.description() for
-                                   function in self.functions])
+            self.listbox.addItems([function.description() for function in self.functions])
 
         if example:
             self._examplelabel = ScrollLabel('')
@@ -622,6 +633,7 @@ class CreateAction(QDialog):
             return
         try:
             from .puddletag import status
+
             files = status['selectedfiles']
             files = str(len(files)) if files else '1'
             state = {'__counter': '0', '__total_files': files}
@@ -671,8 +683,7 @@ class CreateAction(QDialog):
     def edit(self):
         if self.isUnknown(self.listbox.currentRow()):
             return
-        self.win = CreateFunction(self.functions[self.listbox.currentRow()],
-                                  parent=self, example=self.example)
+        self.win = CreateFunction(self.functions[self.listbox.currentRow()], parent=self, example=self.example)
         self.win.allowSelected = False
         self.win.setModal(True)
         self.win.show()
@@ -697,8 +708,7 @@ class CreateAction(QDialog):
     def duplicate(self):
         if self.isUnknown(self.listbox.currentRow()):
             return
-        self.win = CreateFunction(self.functions[self.listbox.currentRow()],
-                                  parent=self, example=self.example)
+        self.win = CreateFunction(self.functions[self.listbox.currentRow()], parent=self, example=self.example)
         self.win.allowSelected = False
         self.win.setModal(True)
         self.win.show()
@@ -721,6 +731,7 @@ class ActionWindow(QDialog):
     It returns a list of lists.
     Each element of a list contains one complete action. While
     the elements of that action are just normal Function objects."""
+
     donewithmyshit = pyqtSignal(list, name='donewithmyshit')
     actionOrderChanged = pyqtSignal(name='actionOrderChanged')
     checkedChanged = pyqtSignal(list, name='checkedChanged')
@@ -728,7 +739,7 @@ class ActionWindow(QDialog):
     def __init__(self, parent=None, example=None, quickaction=None):
         """tags are the tags to be shown in the FunctionDialog"""
         QDialog.__init__(self, parent)
-        self.setWindowTitle(translate('Actions', "Actions"))
+        self.setWindowTitle(translate('Actions', 'Actions'))
         winsettings('actions', self)
         self._shortcuts = []
         self._quickaction = quickaction
@@ -757,10 +768,15 @@ class ActionWindow(QDialog):
         x = QAction(translate('Actions', 'Assign &Shortcut'), self)
         self.shortcutButton = QToolButton()
         self.shortcutButton.setDefaultAction(x)
-        x.setToolTip(translate('Actions', '''<p>Creates a
+        x.setToolTip(
+            translate(
+                'Actions',
+                """<p>Creates a
             shortcut for the checked actions on the Actions menu.
             Use Edit Shortcuts (found by pressing down on this button)
-            to edit shortcuts after the fact.</p>'''))
+            to edit shortcuts after the fact.</p>""",
+            )
+        )
         menu = QMenu(self)
         edit_shortcuts = QAction(translate('Actions', 'Edit Shortcuts'), menu)
         edit_shortcuts.triggered.connect(self.editShortcuts)
@@ -809,17 +825,17 @@ class ActionWindow(QDialog):
         macros = self.checked()
         names = [m.name for m in macros]
         from .action_shortcuts import taken_names
+
         (name, ok) = ShortcutName(self.shortcutNames() + taken_names(), names[0], self).getText()
 
         if name and ok:
             from . import puddletag
-            shortcuts = [k.toString() for z in puddletag.status['actions']
-                         for k in z.shortcuts()]
+
+            shortcuts = [k.toString() for z in puddletag.status['actions'] for k in z.shortcuts()]
             (shortcut, ok) = ShortcutDialog(shortcuts, self).getShortcut()
             name = str(name)
 
-            from .action_shortcuts import (
-                create_action_shortcut, save_shortcut)
+            from .action_shortcuts import create_action_shortcut, save_shortcut
 
             filenames = [m.filename for m in macros]
 
@@ -831,6 +847,7 @@ class ActionWindow(QDialog):
 
     def editShortcuts(self):
         from . import action_shortcuts
+
         win = action_shortcuts.ShortcutEditor(True, self, True)
         win.setModal(True)
         win.show()
@@ -843,8 +860,7 @@ class ActionWindow(QDialog):
 
     def remove(self):
         listbox = self.listbox
-        rows = sorted([listbox.row(item) for item in
-                       listbox.selectedItems()])
+        rows = sorted([listbox.row(item) for item in listbox.selectedItems()])
 
         for row in rows:
             filename = self.macros[row].filename
@@ -852,8 +868,7 @@ class ActionWindow(QDialog):
         for row in reversed(rows):
             listbox.takeItem(row)
 
-        self.macros = dict(enumerate(m for row, m in sorted(self.macros.items())
-                                     if row not in rows))
+        self.macros = dict(enumerate(m for row, m in sorted(self.macros.items()) if row not in rows))
 
     def enableListButtons(self, val):
         if val == -1:
@@ -863,8 +878,7 @@ class ActionWindow(QDialog):
 
     def enableOK(self, val):
         item = self.listbox.item
-        enable = [row for row in range(self.listbox.count()) if
-                  item(row).checkState() == Qt.CheckState.Checked]
+        enable = [row for row in range(self.listbox.count()) if item(row).checkState() == Qt.CheckState.Checked]
         if enable:
             self.okcancel.okButton.setEnabled(True)
             self.shortcutButton.setEnabled(True)
@@ -873,12 +887,15 @@ class ActionWindow(QDialog):
             self.shortcutButton.setEnabled(False)
 
     def nameRefusal(self):
-        self.refusal.refuse('Actions', QT_TRANSLATE_NOOP(
-            'Actions', "An action's name can't be only spaces, dots or the characters / \\ * ? \" | :"))
+        self.refusal.refuse(
+            'Actions',
+            QT_TRANSLATE_NOOP(
+                'Actions', "An action's name can't be only spaces, dots or the characters / \\ * ? \" | :"
+            ),
+        )
 
     def takenRefusal(self, name):
-        self.refusal.refuse('Actions', QT_TRANSLATE_NOOP(
-            'Actions', 'An action named <b>{}</b> already exists.'), name)
+        self.refusal.refuse('Actions', QT_TRANSLATE_NOOP('Actions', 'An action named <b>{}</b> already exists.'), name)
 
     def renameAction(self, item):
         name = str(item.text())
@@ -889,8 +906,7 @@ class ActionWindow(QDialog):
             return
         self.refusal.clear()
         if not name:
-            refuse = partial(self.refusal.refuse, 'Actions', QT_TRANSLATE_NOOP(
-                'Actions', 'An action needs a name.'))
+            refuse = partial(self.refusal.refuse, 'Actions', QT_TRANSLATE_NOOP('Actions', 'An action needs a name.'))
         elif not has_file_name(name):
             refuse = self.nameRefusal
         elif name in names:
@@ -921,14 +937,14 @@ class ActionWindow(QDialog):
 
         if selectedrows:
             from .puddletag import status
+
             files = status['selectedfiles']
             total = str(len(files)) if files else '1'
             state = {'__counter': '0', '__total_files': total}
 
             macros = [self.macros[i] for i in selectedrows]
             try:
-                tags = apply_macros(macros, self.example, state,
-                                    self._quickaction)
+                tags = apply_macros(macros, self.example, state, self._quickaction)
                 self._examplelabel.setText(displaytags(tags))
             except findfunc.ParseError as e:
                 self._examplelabel.setText(e.message)
@@ -946,17 +962,19 @@ class ActionWindow(QDialog):
             base = os.path.splitext(filename)[0]
             i = 0
             while os.path.exists(filename):
-                filename = "%s_%d" % (base, i) + '.action'
+                filename = '%s_%d' % (base, i) + '.action'
                 i += 1
             macro.save(filename)
             macro.filename = filename
         return filename
 
     def add(self):
-        (text, ok) = QInputDialog.getText(self,
-                                          translate('Actions', "New Action"),
-                                          translate('Actions', "Enter a name for the new action."),
-                                          QLineEdit.EchoMode.Normal)
+        (text, ok) = QInputDialog.getText(
+            self,
+            translate('Actions', 'New Action'),
+            translate('Actions', 'Enter a name for the new action.'),
+            QLineEdit.EchoMode.Normal,
+        )
 
         self.refusal.clear()
         if (ok is True) and text:
@@ -973,8 +991,7 @@ class ActionWindow(QDialog):
         else:
             return
         win = CreateAction(self, example=self.example)
-        win.setWindowTitle(translate('Actions', "Add Action: ") + \
-                           self.listbox.item(self.listbox.count() - 1).text())
+        win.setWindowTitle(translate('Actions', 'Add Action: ') + self.listbox.item(self.listbox.count() - 1).text())
         win.setModal(True)
         win.donewithmyshit.connect(self.addBuddy)
         win.rejected.connect(lambda: self.listbox.takeItem(self.listbox.count() - 1))
@@ -990,8 +1007,7 @@ class ActionWindow(QDialog):
     def edit(self):
         m = self.macros[self.listbox.currentRow()]
         win = CreateAction(self, m.actions, example=self.example)
-        win.setWindowTitle(
-            translate('Actions', "Edit Action: ") + m.name)
+        win.setWindowTitle(translate('Actions', 'Edit Action: ') + m.name)
         win.show()
         win.donewithmyshit.connect(self.editBuddy)
 
@@ -1007,8 +1023,7 @@ class ActionWindow(QDialog):
     def checkedRows(self):
         l = self.listbox
         items = [l.item(z) for z in range(l.count())]
-        checked = [i for i, z in enumerate(items) if
-                   z.checkState() == Qt.CheckState.Checked]
+        checked = [i for i, z in enumerate(items) if z.checkState() == Qt.CheckState.Checked]
         return checked
 
     def saveChecked(self):
@@ -1049,10 +1064,12 @@ class ActionWindow(QDialog):
         row = l.currentRow()
         oldname = self.macros[row].name
 
-        (text, ok) = QInputDialog.getText(self,
-                                          translate('Actions', "Copy {} action").format(oldname),
-                                          translate('Actions', "Enter a name for the new action."),
-                                          QLineEdit.EchoMode.Normal)
+        (text, ok) = QInputDialog.getText(
+            self,
+            translate('Actions', 'Copy {} action').format(oldname),
+            translate('Actions', 'Enter a name for the new action.'),
+            QLineEdit.EchoMode.Normal,
+        )
         self.refusal.clear()
         if not (ok and text):
             return
@@ -1067,8 +1084,7 @@ class ActionWindow(QDialog):
         actions = deepcopy(self.macros[row].actions)
 
         win = CreateAction(self, actions, example=self.example)
-        win.setWindowTitle(
-            translate('Actions', "Edit Action: {}").format(name))
+        win.setWindowTitle(translate('Actions', 'Edit Action: {}').format(name))
 
         win.show()
         dupebuddy = partial(self.duplicateBuddy, name)
@@ -1088,4 +1104,5 @@ class ActionWindow(QDialog):
 
     def shortcutNames(self):
         from .action_shortcuts import load_settings
+
         return [name for name, filename in load_settings()[1]]

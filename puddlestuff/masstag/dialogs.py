@@ -5,16 +5,48 @@ from copy import deepcopy
 from functools import partial
 
 from PyQt6.QtCore import QMutex, QObject, QT_TRANSLATE_NOOP, pyqtSignal
-from PyQt6.QtWidgets import QCheckBox, QComboBox, QDialog, QGridLayout, QHBoxLayout, QLabel, \
-    QLineEdit, QPushButton, QSpinBox, QTextEdit, QVBoxLayout, QWidget
+from PyQt6.QtWidgets import (
+    QCheckBox,
+    QComboBox,
+    QDialog,
+    QGridLayout,
+    QHBoxLayout,
+    QLabel,
+    QLineEdit,
+    QPushButton,
+    QSpinBox,
+    QTextEdit,
+    QVBoxLayout,
+    QWidget,
+)
 
 from .. import masstag as masstag_module
 from ..constants import RIGHTDOCK
-from ..masstag import (NO_MATCH_OPTIONS, NO_VALID_FOUND, VALID_FOUND, fields_from_text, match_files, masstag,
-                       merge_tsp_tracks, split_files, MassTagFlag, MassTagProfile, TagSourceProfile)
-from ..masstag.config import (PROFILEDIR, load_all_mtps, save_mtp)
-from ..puddleobjects import (create_buddy, winsettings, ListButtons, ListBox, OKCancel, PuddleConfig, PuddleThread,
-                            settings_not_saved, write_atomic)
+from ..masstag import (
+    NO_MATCH_OPTIONS,
+    NO_VALID_FOUND,
+    VALID_FOUND,
+    fields_from_text,
+    match_files,
+    masstag,
+    merge_tsp_tracks,
+    split_files,
+    MassTagFlag,
+    MassTagProfile,
+    TagSourceProfile,
+)
+from ..masstag.config import PROFILEDIR, load_all_mtps, save_mtp
+from ..puddleobjects import (
+    create_buddy,
+    winsettings,
+    ListButtons,
+    ListBox,
+    OKCancel,
+    PuddleConfig,
+    PuddleThread,
+    settings_not_saved,
+    write_atomic,
+)
 from ..tagsources import MissingProgramError, status_obj as tagsources_status_obj
 from ..translations import translate
 
@@ -43,8 +75,7 @@ class MassTagEdit(QDialog):
     def __init__(self, tag_sources, profiles=None, parent=None):
         super(MassTagEdit, self).__init__(parent)
 
-        self.setWindowTitle(translate('Profile Config',
-                                      'Configure Mass Tagging Profiles'))
+        self.setWindowTitle(translate('Profile Config', 'Configure Mass Tagging Profiles'))
         winsettings('masstag_edit', self)
 
         self.listbox = ListBox()
@@ -57,24 +88,23 @@ class MassTagEdit(QDialog):
 
         connect = lambda control, signal, slot: getattr(control, signal).connect(slot)
 
-        connect(okcancel, "ok", self.okClicked)
-        connect(okcancel, "cancel", self.close)
-        connect(self.buttonlist, "add", self.addClicked)
-        connect(self.buttonlist, "edit", self.editClicked)
-        connect(self.buttonlist, "moveup", self.moveUp)
-        connect(self.buttonlist, "movedown", self.moveDown)
-        connect(self.buttonlist, "remove", self.remove)
-        connect(self.buttonlist, "duplicate", self.dupClicked)
-        connect(self.listbox, "itemDoubleClicked", self.editClicked)
-        connect(self.listbox, "currentRowChanged", self.enableListButtons)
+        connect(okcancel, 'ok', self.okClicked)
+        connect(okcancel, 'cancel', self.close)
+        connect(self.buttonlist, 'add', self.addClicked)
+        connect(self.buttonlist, 'edit', self.editClicked)
+        connect(self.buttonlist, 'moveup', self.moveUp)
+        connect(self.buttonlist, 'movedown', self.moveDown)
+        connect(self.buttonlist, 'remove', self.remove)
+        connect(self.buttonlist, 'duplicate', self.dupClicked)
+        connect(self.listbox, 'itemDoubleClicked', self.editClicked)
+        connect(self.listbox, 'currentRowChanged', self.enableListButtons)
 
         self.enableListButtons(self.listbox.currentRow())
 
         layout = QVBoxLayout()
         self.setLayout(layout)
 
-        layout.addWidget(QLabel(translate('Profile Config',
-                                          'Masstagging Profiles')))
+        layout.addWidget(QLabel(translate('Profile Config', 'Masstagging Profiles')))
 
         list_layout = QHBoxLayout()
         list_layout.addWidget(self.listbox, 1)
@@ -135,7 +165,7 @@ class MassTagEdit(QDialog):
 
     def remove(self):
         row = self.listbox.currentRow()
-        del (self._profiles[row])
+        del self._profiles[row]
         self.listbox.takeItem(row)
 
     def replaceProfile(self, row, profile):
@@ -186,8 +216,7 @@ class MTProfileEdit(QDialog):
         self.tag_sources = tag_sources
         self._tsps = []
 
-        self._name = QLineEdit(translate('Profile Editor',
-                                         'Masstagging Profile'))
+        self._name = QLineEdit(translate('Profile Editor', 'Masstagging Profile'))
 
         self._desc = QLineEdit()
 
@@ -199,85 +228,117 @@ class MTProfileEdit(QDialog):
         self.buttonlist = ListButtons()
 
         self.pattern = QLineEdit('%artist% - %album%/%track% - %title%')
-        self.pattern.setToolTip(translate('Profile Editor',
-                                          "<p>If no tag information is found in a file, "
-                                          "the tags retrieved using this pattern will be used instead.</p>"))
+        self.pattern.setToolTip(
+            translate(
+                'Profile Editor',
+                '<p>If no tag information is found in a file, '
+                'the tags retrieved using this pattern will be used instead.</p>',
+            )
+        )
 
         self.albumBound = QSpinBox()
         self.albumBound.setRange(0, 100)
         self.albumBound.setValue(70)
-        self.albumBound.setToolTip(translate('Profile Editor',
-                                             "<p>The album's artist and album name are each compared "
-                                             "with the files' by fuzzy matching. The album matches "
-                                             "when both are at least this percentage alike. "
-                                             "A search result with as many tracks as the selected "
-                                             "files also matches, whatever its names.</p>"))
+        self.albumBound.setToolTip(
+            translate(
+                'Profile Editor',
+                "<p>The album's artist and album name are each compared "
+                "with the files' by fuzzy matching. The album matches "
+                'when both are at least this percentage alike. '
+                'A search result with as many tracks as the selected '
+                'files also matches, whatever its names.</p>',
+            )
+        )
 
         self.matchFields = QLineEdit('artist, title')
-        self.matchFields.setToolTip(translate('Profile Editor',
-                                              '<p>The fields listed here are compared between each file '
-                                              'and each retrieved track by fuzzy matching; a track '
-                                              'lacking one of them is skipped. The field with the '
-                                              'lowest match percentage decides, and the track matches '
-                                              'when that is at least the "Minimum percentage required '
-                                              'for track match". An empty box means artist and title; '
-                                              'track is ignored beside other fields.</p>'))
+        self.matchFields.setToolTip(
+            translate(
+                'Profile Editor',
+                '<p>The fields listed here are compared between each file '
+                'and each retrieved track by fuzzy matching; a track '
+                'lacking one of them is skipped. The field with the '
+                'lowest match percentage decides, and the track matches '
+                'when that is at least the "Minimum percentage required '
+                'for track match". An empty box means artist and title; '
+                'track is ignored beside other fields.</p>',
+            )
+        )
 
         self.trackBound = QSpinBox()
         self.trackBound.setRange(0, 100)
         self.trackBound.setValue(80)
 
-        self.jfdi = QCheckBox(translate('Profile Editor',
-                                        'Brute force unmatched files.'))
-        self.jfdi.setToolTip(translate('Profile Editor',
-                                       "<p>Check to enable brute forcing matches. "
-                                       " If a proper match isn't found for a file, "
-                                       'the unmatched files are sorted by discnumber, then '
-                                       'track (or by filename without them), the retrieved '
-                                       'tracks by discnumber, then track, and paired in '
-                                       'order.</p>'))
+        self.jfdi = QCheckBox(translate('Profile Editor', 'Brute force unmatched files.'))
+        self.jfdi.setToolTip(
+            translate(
+                'Profile Editor',
+                '<p>Check to enable brute forcing matches. '
+                " If a proper match isn't found for a file, "
+                'the unmatched files are sorted by discnumber, then '
+                'track (or by filename without them), the retrieved '
+                'tracks by discnumber, then track, and paired in '
+                'order.</p>',
+            )
+        )
 
-        self.existing = QCheckBox(translate('Profile Editor',
-                                            'Update empty fields only.'))
+        self.existing = QCheckBox(translate('Profile Editor', 'Update empty fields only.'))
 
         self.grid = QGridLayout()
         self.setLayout(self.grid)
 
-        self.grid.addLayout(create_buddy(
-            translate('Profile Editor', '&Name:'), self._name), 0, 0, 1, 2)
-        self.grid.addLayout(create_buddy(
-            translate('Profile Editor', '&Description'), self._desc), 1, 0, 1, 2)
+        self.grid.addLayout(create_buddy(translate('Profile Editor', '&Name:'), self._name), 0, 0, 1, 2)
+        self.grid.addLayout(create_buddy(translate('Profile Editor', '&Description'), self._desc), 1, 0, 1, 2)
         self.grid.addWidget(self.listbox, 2, 0)
         self.grid.setRowStretch(2, 1)
         self.grid.addLayout(self.buttonlist, 2, 1)
-        self.grid.addLayout(create_buddy(translate('Profile Editor',
-                                                   'Pattern to match filenames against.'),
-                                         self.pattern, QVBoxLayout()), 3, 0, 1, 2)
-        self.grid.addLayout(create_buddy(translate('Profile Editor',
-                                                   'Minimum percentage required for album matches.'),
-                                         self.albumBound), 4, 0, 1, 2)
-        self.grid.addLayout(create_buddy(translate('Profile Editor',
-                                                   'Match tracks using fields: '),
-                                         self.matchFields, QVBoxLayout()), 5, 0, 1, 2)
-        self.grid.addLayout(create_buddy(translate('Profile Editor',
-                                                   'Minimum percentage required for track match.'),
-                                         self.trackBound), 6, 0, 1, 2)
+        self.grid.addLayout(
+            create_buddy(
+                translate('Profile Editor', 'Pattern to match filenames against.'), self.pattern, QVBoxLayout()
+            ),
+            3,
+            0,
+            1,
+            2,
+        )
+        self.grid.addLayout(
+            create_buddy(
+                translate('Profile Editor', 'Minimum percentage required for album matches.'), self.albumBound
+            ),
+            4,
+            0,
+            1,
+            2,
+        )
+        self.grid.addLayout(
+            create_buddy(translate('Profile Editor', 'Match tracks using fields: '), self.matchFields, QVBoxLayout()),
+            5,
+            0,
+            1,
+            2,
+        )
+        self.grid.addLayout(
+            create_buddy(translate('Profile Editor', 'Minimum percentage required for track match.'), self.trackBound),
+            6,
+            0,
+            1,
+            2,
+        )
         self.grid.addWidget(self.jfdi, 7, 0, 1, 2)
         self.grid.addWidget(self.existing, 8, 0, 1, 2)
         self.grid.addLayout(self.okcancel, 9, 0, 1, 2)
 
         connect = lambda control, signal, slot: getattr(control, signal).connect(slot)
 
-        connect(self.okcancel, "ok", self.okClicked)
-        connect(self.okcancel, "cancel", self.close)
-        connect(self.buttonlist, "add", self.addClicked)
-        connect(self.buttonlist, "edit", self.editClicked)
-        connect(self.buttonlist, "moveup", self.moveUp)
-        connect(self.buttonlist, "movedown", self.moveDown)
-        connect(self.buttonlist, "remove", self.remove)
-        connect(self.buttonlist, "duplicate", self.dupClicked)
-        connect(self.listbox, "itemDoubleClicked", self.editClicked)
-        connect(self.listbox, "currentRowChanged", self.enableListButtons)
+        connect(self.okcancel, 'ok', self.okClicked)
+        connect(self.okcancel, 'cancel', self.close)
+        connect(self.buttonlist, 'add', self.addClicked)
+        connect(self.buttonlist, 'edit', self.editClicked)
+        connect(self.buttonlist, 'moveup', self.moveUp)
+        connect(self.buttonlist, 'movedown', self.moveDown)
+        connect(self.buttonlist, 'remove', self.remove)
+        connect(self.buttonlist, 'duplicate', self.dupClicked)
+        connect(self.listbox, 'itemDoubleClicked', self.editClicked)
+        connect(self.listbox, 'currentRowChanged', self.enableListButtons)
 
         if profile is not None:
             self.setProfile(profile)
@@ -328,22 +389,28 @@ class MTProfileEdit(QDialog):
         self.listbox.moveUp(self._tsps)
 
     def okClicked(self):
-        fields = [z.strip() for z in
-                  str(self.matchFields.text()).split(',')]
+        fields = [z.strip() for z in str(self.matchFields.text()).split(',')]
 
-        mtp = MassTagProfile(str(self._name.text()),
-                             str(self._desc.text()), fields, None,
-                             str(self.pattern.text()), self._tsps,
-                             self.albumBound.value() / 100.0,
-                             self.trackBound.value() / 100.0, self.jfdi.isChecked(),
-                             self.existing.isChecked(), '')
+        mtp = MassTagProfile(
+            str(self._name.text()),
+            str(self._desc.text()),
+            fields,
+            None,
+            str(self.pattern.text()),
+            self._tsps,
+            self.albumBound.value() / 100.0,
+            self.trackBound.value() / 100.0,
+            self.jfdi.isChecked(),
+            self.existing.isChecked(),
+            '',
+        )
 
         self.profileChanged.emit(mtp)
         self.close()
 
     def remove(self):
         row = self.listbox.currentRow()
-        del (self._tsps[row])
+        del self._tsps[row]
         self.listbox.takeItem(row)
 
     def setProfile(self, profile):
@@ -368,8 +435,7 @@ class TSProfileEdit(QDialog):
 
     def __init__(self, tag_sources, profile=None, parent=None):
         super(TSProfileEdit, self).__init__(parent)
-        self.setWindowTitle(translate('Profile Editor',
-                                      'Edit Tag Source Config'))
+        self.setWindowTitle(translate('Profile Editor', 'Edit Tag Source Config'))
         winsettings('ts_profile_edit', self)
         self.tag_sources = tag_sources
 
@@ -377,69 +443,71 @@ class TSProfileEdit(QDialog):
         self.setLayout(layout)
 
         self.fields = QLineEdit(self)
-        layout.addLayout(
-            create_buddy(translate('Defaults', 'Fields: '), self.fields))
-        self.fields.setToolTip(translate('Profile Editor',
-                                         '<p>Enter a comma-separated list of fields to retrieve. '
-                                         'Leave empty to retrieve all available fields/values. '
-
-                                         '<br /><br />Eg. <b>artist, album, title</b> will '
-                                         'only retrieve the artist, album and title fields of '
-                                         'from the Tag Source. '
-
-                                         '<br /><br />Start the list with '
-                                         'the tilde (~) character to write all retrieved fields '
-                                         ', but the ones listed. Eg the field list '
-                                         '<b>~composer,__image</b> will write all fields but the '
-                                         'composer and __image (aka cover art) fields.</p>'
-
-                                         '<p>If a field has been retrieved in a previous '
-                                         'Tag Source the values will be combined if they differ. '
-                                         'Eg. If genre=<b>Rock</b> for the first tag source polled '
-                                         'and genre=<b>Alternative</b> for the tag source '
-                                         'polled second then the resulting field will have '
-                                         'multiple-values ie. genre=<b>Rock\\\\Rap</b>'))
+        layout.addLayout(create_buddy(translate('Defaults', 'Fields: '), self.fields))
+        self.fields.setToolTip(
+            translate(
+                'Profile Editor',
+                '<p>Enter a comma-separated list of fields to retrieve. '
+                'Leave empty to retrieve all available fields/values. '
+                '<br /><br />Eg. <b>artist, album, title</b> will '
+                'only retrieve the artist, album and title fields of '
+                'from the Tag Source. '
+                '<br /><br />Start the list with '
+                'the tilde (~) character to write all retrieved fields '
+                ', but the ones listed. Eg the field list '
+                '<b>~composer,__image</b> will write all fields but the '
+                'composer and __image (aka cover art) fields.</p>'
+                '<p>If a field has been retrieved in a previous '
+                'Tag Source the values will be combined if they differ. '
+                'Eg. If genre=<b>Rock</b> for the first tag source polled '
+                'and genre=<b>Alternative</b> for the tag source '
+                'polled second then the resulting field will have '
+                'multiple-values ie. genre=<b>Rock\\\\Rap</b>',
+            )
+        )
 
         self.replace_fields = QLineEdit(self)
-        layout.addLayout(create_buddy(translate('Profile Editor',
-                                                'Fields to replace: '), self.replace_fields))
-        self.replace_fields.setToolTip(translate('Profile Editor',
-                                                 'Enter a comma-separated lists of fields that\'ll replace any '
-                                                 'retrieved from previously polled tag sources. '
-
-                                                 '<br />Start the list with the tilde (~) character to replace all '
-                                                 'but the fields you list. <br />'
-                                                 '<b>NB: Fields listed here must also be listed in the '
-                                                 'list of fields to retrieve.</b>'
-
-                                                 '<br /><br />Eg. Assume you have two Tag Sources. '
-                                                 'The first retrieves <b>artist=Freshlyground, '
-                                                 'album=Nomvula, genre=Afro Pop</b>. The second source gets '
-                                                 '<b>artist=Freshly Ground, album=Nomvula, '
-                                                 'genre=Pop</b>. '
-                                                 'For the second Tag Source, setting just <b>artist</b> as the '
-                                                 'list of fields to replace will overwrite the artist '
-                                                 'field retrieved from the first tag source. '
-                                                 'The resulting retrieved fields/values as shown in puddletag will '
-                                                 'then be <b>artist=Freshly Ground, album=Nomvula, '
-                                                 'genre=Afro Pop\\\\Pop</b>.'))
+        layout.addLayout(create_buddy(translate('Profile Editor', 'Fields to replace: '), self.replace_fields))
+        self.replace_fields.setToolTip(
+            translate(
+                'Profile Editor',
+                "Enter a comma-separated lists of fields that'll replace any "
+                'retrieved from previously polled tag sources. '
+                '<br />Start the list with the tilde (~) character to replace all '
+                'but the fields you list. <br />'
+                '<b>NB: Fields listed here must also be listed in the '
+                'list of fields to retrieve.</b>'
+                '<br /><br />Eg. Assume you have two Tag Sources. '
+                'The first retrieves <b>artist=Freshlyground, '
+                'album=Nomvula, genre=Afro Pop</b>. The second source gets '
+                '<b>artist=Freshly Ground, album=Nomvula, '
+                'genre=Pop</b>. '
+                'For the second Tag Source, setting just <b>artist</b> as the '
+                'list of fields to replace will overwrite the artist '
+                'field retrieved from the first tag source. '
+                'The resulting retrieved fields/values as shown in puddletag will '
+                'then be <b>artist=Freshly Ground, album=Nomvula, '
+                'genre=Afro Pop\\\\Pop</b>.',
+            )
+        )
 
         self.source = QComboBox()
         self.source.addItems([source.name for source in tag_sources])
-        layout.addLayout(create_buddy(
-            translate('Profile Editor', '&Source'), self.source))
+        layout.addLayout(create_buddy(translate('Profile Editor', '&Source'), self.source))
 
         self.no_match = QComboBox()
         self.no_match.addItems(NO_MATCH_OPTIONS)
-        layout.addLayout(create_buddy(translate('Profile Editor',
-                                                '&If no results found: '), self.no_match))
-        self.no_match.setToolTip(translate('Profile Editor',
-                                           '<p><b>Continue</b>: The lookup for the current album will continue '
-                                           'by checking the other tag sources if no matching results '
-                                           'were found for this tag source.</p>'
-
-                                           '<p><b>Stop:</b> The lookup for the current album will '
-                                           'stop and any previously retrieved results will be used.</p>'))
+        layout.addLayout(create_buddy(translate('Profile Editor', '&If no results found: '), self.no_match))
+        self.no_match.setToolTip(
+            translate(
+                'Profile Editor',
+                '<p><b>Continue</b>: The lookup for the current album will continue '
+                'by checking the other tag sources if no matching results '
+                'were found for this tag source.</p>'
+                '<p><b>Stop:</b> The lookup for the current album will '
+                'stop and any previously retrieved results will be used.</p>',
+            )
+        )
 
         okcancel = OKCancel()
         okcancel.ok.connect(self._okClicked)
@@ -458,8 +526,7 @@ class TSProfileEdit(QDialog):
         fields = fields_from_text(str(self.fields.text()))
         replace_fields = fields_from_text(str(self.replace_fields.text()))
 
-        profile = TagSourceProfile(None, source, fields, no_result,
-                                   replace_fields)
+        profile = TagSourceProfile(None, source, fields, no_result, replace_fields)
 
         self.close()
         self.profileChanged.emit(profile)
@@ -484,8 +551,7 @@ class MassTagWindow(QWidget):
     def __init__(self, parent=None, status=None):
         super(MassTagWindow, self).__init__(parent)
         self.receives = []
-        self.emits = ['setpreview', 'clearpreview', 'enable_preview_mode',
-                      'writepreview', 'disable_preview_mode']
+        self.emits = ['setpreview', 'clearpreview', 'enable_preview_mode', 'writepreview', 'disable_preview_mode']
         self.__flag = MassTagFlag()
         self.__flag.stop = False
 
@@ -533,7 +599,7 @@ class MassTagWindow(QWidget):
     def _appendLog(self, text):
         mutex.lock()
         if text.startswith(':insert'):
-            text = text[len(':insert'):]
+            text = text[len(':insert') :]
             pos = len(self._log.toPlainText()) - 1
             pos = 0 if pos < 0 else pos
             self._log.textCursor().setPosition(pos)
@@ -582,9 +648,11 @@ class MassTagWindow(QWidget):
         index = PuddleConfig().get('masstagging', 'lastindex', 0)
         self.setProfiles(load_all_mtps(PROFILEDIR, self.tag_sources, errors))
         for filename, error in errors:
-            self._appendLog(translate(
-                'Masstagging', "The profile file <b>{}</b> can't be read and was skipped: {}"
-            ).format(filename, error))
+            self._appendLog(
+                translate('Masstagging', "The profile file <b>{}</b> can't be read and was skipped: {}").format(
+                    filename, error
+                )
+            )
         if index < self.profileCombo.count():
             self.profileCombo.setCurrentIndex(index)
 
@@ -609,21 +677,17 @@ class MassTagWindow(QWidget):
     def _start(self):
         mtp = self.profile
         if self.profile == None:
-            set_status(translate('Masstagging',
-                                 '<b>Please choose a tagging profile.</b>'))
+            set_status(translate('Masstagging', '<b>Please choose a tagging profile.</b>'))
             self._startButton.setText(translate('Masstagging', '&Search'))
             return None
 
-        tag_groups = split_files(self._status['selectedfiles'],
-                                 mtp.file_pattern)
+        tag_groups = split_files(self._status['selectedfiles'], mtp.file_pattern)
 
-        search_msg = translate('Masstagging',
-                               "An error occurred during the search: <b>{}</b>")
+        search_msg = translate('Masstagging', 'An error occurred during the search: <b>{}</b>')
 
-        retrieve_msg = translate('Masstagging',
-                                 "An error occurred during album retrieval: <b>{}</b>")
+        retrieve_msg = translate('Masstagging', 'An error occurred during album retrieval: <b>{}</b>')
 
-        error_msg = translate('Masstagging', "An error occurred: <b>{}</b>")
+        error_msg = translate('Masstagging', 'An error occurred: <b>{}</b>')
 
         def search_error(error, mtp):
             thread.statusChanged.emit(search_msg.format(str(error)))
@@ -640,13 +704,12 @@ class MassTagWindow(QWidget):
                 try:
                     mtp.clear()
 
-                    masstag(mtp, files, self.__flag, search_error,
-                            retrieval_error)
+                    masstag(mtp, files, self.__flag, search_error, retrieval_error)
 
                     retrieved = merge_tsp_tracks(mtp.profiles)
-                    ret = match_files(files, retrieved,
-                                      mtp.track_bound, mtp.fields,
-                                      mtp.jfdi, mtp.leave_existing, True)[0]
+                    ret = match_files(
+                        files, retrieved, mtp.track_bound, mtp.fields, mtp.jfdi, mtp.leave_existing, True
+                    )[0]
 
                     set_status(VALID_FOUND if ret else NO_VALID_FOUND)
                     if ret:
@@ -656,16 +719,19 @@ class MassTagWindow(QWidget):
                     break
                 except Exception as e:
                     # An exception escaping the thread aborts puddletag.
-                    logging.error(QT_TRANSLATE_NOOP('Messages', 'Mass Tagging failed on a group of files: %s'), e,
-                                  exc_info=True, extra={'shown': True})
+                    logging.error(
+                        QT_TRANSLATE_NOOP('Messages', 'Mass Tagging failed on a group of files: %s'),
+                        e,
+                        exc_info=True,
+                        extra={'shown': True},
+                    )
                     thread.statusChanged.emit(error_msg.format(str(e)))
 
                 set_status('<hr width="45%" /><br />')
 
         def finished(value):
             if not (value is True):
-                set_status(translate('Masstagging',
-                                     '<b>Lookups completed.</b>'))
+                set_status(translate('Masstagging', '<b>Lookups completed.</b>'))
             self._startButton.setText(translate('Masstagging', '&Search'))
             self._startButton.setEnabled(True)
             self.__flag.stop = False

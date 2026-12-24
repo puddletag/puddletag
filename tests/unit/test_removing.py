@@ -11,6 +11,7 @@ fields", menus.txt), saved as empty text; and the Remove Fields function
 (function.txt). Remove Tag (menus.txt): "Removes the tags of selected
 files."
 """
+
 import mutagen
 import pytest
 
@@ -82,4 +83,4 @@ def test_remove_all_fields_except_nothing_leaves_padding(make_audio):
     save(path, apply_function('remove_except', path, ''))
     data = path.read_bytes()
     size = sum(b << shift for b, shift in zip(data[6:10], (21, 14, 7, 0)))  # synchsafe
-    assert (data[:3], size > 0, set(data[10:10 + size]), native(path)) == (b'ID3', True, {0}, [])
+    assert (data[:3], size > 0, set(data[10 : 10 + size]), native(path)) == (b'ID3', True, {0}, [])

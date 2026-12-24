@@ -8,6 +8,7 @@ data(), a worker thread), and one at a time: errors that happen while it's
 open are counted in it, and an error that keeps happening, again and again
 within two seconds, is only logged until it stops.
 """
+
 import logging
 import re
 import sys
@@ -43,16 +44,24 @@ def _log(summary, exc_info):
     # Its own box shows it: the Messages window lists it without opening.
     logging.getLogger(__name__).error(
         QT_TRANSLATE_NOOP('Messages', "puddletag ran into an error it didn't expect: %s"),
-        summary, exc_info=exc_info, extra={'shown': True})
+        summary,
+        exc_info=exc_info,
+        extra={'shown': True},
+    )
 
 
 def _message(summary, details, parent, informative=None):
     message = QMessageBox(QMessageBox.Icon.Critical, 'puddletag', summary, parent=parent)
     message.setWindowModality(Qt.WindowModality.ApplicationModal)
     message.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose)
-    message.setInformativeText(informative or translate(
-        'Errors', "puddletag ran into an error it didn't expect. It keeps running, but the command "
-                  "that failed may have stopped part way: check the files it was working on."))
+    message.setInformativeText(
+        informative
+        or translate(
+            'Errors',
+            "puddletag ran into an error it didn't expect. It keeps running, but the command "
+            'that failed may have stopped part way: check the files it was working on.',
+        )
+    )
     message.setDetailedText(details)
     report = message.addButton(translate('Menus', '&Report a problem'), QMessageBox.ButtonRole.ActionRole)
     close = message.addButton(QMessageBox.StandardButton.Close)
@@ -61,6 +70,7 @@ def _message(summary, details, parent, informative=None):
 
     def send():
         from . import bugreport
+
         message.close()
         bugreport.report_error(parent, summary, details)
 
@@ -74,9 +84,11 @@ def report_startup_error(exc_type, exc_value, exc_tb):
     summary = ''.join(traceback.format_exception_only(exc_type, exc_value)).strip()
     _log(summary, (exc_type, exc_value, exc_tb))
     details = ''.join(traceback.format_exception(exc_type, exc_value, exc_tb))
-    _message(summary, details, None, translate(
-        'Errors', "puddletag ran into an error it didn't expect and can't start.")).exec()
+    _message(
+        summary, details, None, translate('Errors', "puddletag ran into an error it didn't expect and can't start.")
+    ).exec()
     from . import bugreport
+
     for window in list(bugreport._windows):
         window.exec()
 
@@ -106,8 +118,7 @@ class ErrorHook(QObject):
     def threadhook(self, args):
         if args.exc_type is SystemExit:
             return
-        self._handle(args.exc_type, args.exc_value, args.exc_traceback,
-                     lambda: self._previous_thread(args))
+        self._handle(args.exc_type, args.exc_value, args.exc_traceback, lambda: self._previous_thread(args))
 
     def _handle(self, exc_type, exc_value, exc_tb, previous):
         if issubclass(exc_type, KeyboardInterrupt):
@@ -131,11 +142,14 @@ class ErrorHook(QObject):
         if self._message is not None:
             self._more += 1
             if self._more == 1:
-                more = translate('Errors', 'Another error happened while this message was open; '
-                                           'it is in the log.')
+                more = translate('Errors', 'Another error happened while this message was open; it is in the log.')
             else:
-                more = translate('Errors', '%n more errors happened while this message was open; '
-                                           'they are in the log.', None, self._more)
+                more = translate(
+                    'Errors',
+                    '%n more errors happened while this message was open; they are in the log.',
+                    None,
+                    self._more,
+                )
             self._message.setInformativeText(self._base + '\n\n' + more)
             return
         if last is not None and now - last < REPEAT_SECONDS:

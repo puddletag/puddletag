@@ -1,4 +1,5 @@
 """Helpers in puddleobjects."""
+
 import json
 import os
 import threading
@@ -10,9 +11,21 @@ from PyQt6.QtGui import QAction, QStandardItemModel
 from PyQt6.QtWidgets import QLineEdit, QTreeView, QVBoxLayout
 
 from puddlestuff import puddleobjects
-from puddlestuff.puddleobjects import (PuddleConfig, PuddleHeader, PuddleThread, create_buddy,
-                                      fnmatch, get_icon, get_languages, getfiles, issubfolder,
-                                      natural_sort_key, ratio, removeslash, unique)
+from puddlestuff.puddleobjects import (
+    PuddleConfig,
+    PuddleHeader,
+    PuddleThread,
+    create_buddy,
+    fnmatch,
+    get_icon,
+    get_languages,
+    getfiles,
+    issubfolder,
+    natural_sort_key,
+    ratio,
+    removeslash,
+    unique,
+)
 
 
 @pytest.fixture
@@ -21,6 +34,7 @@ def unsorted_walk(monkeypatch):
 
     Like the real one, it honours in-place edits of the folder list.
     """
+
     def walk(top):
         dirnames = ['cd2', 'cd10', 'cd1']
         yield top, dirnames, ['top.mp3']
@@ -35,8 +49,11 @@ def test_subfolders_are_read_in_name_order(tmp_path, unsorted_walk):
     # Synthetic folders and files: files named alike in two folders stay in
     # this order in the table.
     assert list(getfiles(str(tmp_path), True)) == [
-        str(tmp_path / 'top.mp3'), str(tmp_path / 'cd1' / '01.mp3'),
-        str(tmp_path / 'cd2' / '01.mp3'), str(tmp_path / 'cd10' / '01.mp3')]
+        str(tmp_path / 'top.mp3'),
+        str(tmp_path / 'cd1' / '01.mp3'),
+        str(tmp_path / 'cd2' / '01.mp3'),
+        str(tmp_path / 'cd10' / '01.mp3'),
+    ]
 
 
 def test_subfolders_are_skipped_when_not_asked_for(tmp_path, unsorted_walk):
@@ -69,8 +86,8 @@ def test_config_write_failure_keeps_the_file(tmp_path, monkeypatch, listed):
     monkeypatch.setattr(puddleobjects.os, 'replace', replace)
     config.set('section', 'key', 'new')
     assert [text for level, text in listed() if level == 'WARNING'] == [
-        f"Can't save puddletag's settings in {tmp_path}: disk full. "
-        "Settings you change won't be kept."]
+        f"Can't save puddletag's settings in {tmp_path}: disk full. Settings you change won't be kept."
+    ]
     assert path.read_bytes() == before
     assert not (tmp_path / 'puddletag.conf.tmp').exists()
 
@@ -100,13 +117,16 @@ def test_create_buddy_in_a_column(qapp):
     assert box.itemAt(1).widget() is edit
 
 
-@pytest.mark.parametrize('parent, child, level, expected', [
-    ('/a', '/a/b', 1, True),
-    ('/a', '/a/b/c', 1, False),
-    ('/a', '/a/b/c', None, True),
-    ('/a', '/ab', None, False),
-    ('/a/', '/a/b', 1, True),
-])
+@pytest.mark.parametrize(
+    'parent, child, level, expected',
+    [
+        ('/a', '/a/b', 1, True),
+        ('/a', '/a/b/c', 1, False),
+        ('/a', '/a/b/c', None, True),
+        ('/a', '/ab', None, False),
+        ('/a/', '/a/b', 1, True),
+    ],
+)
 def test_issubfolder(parent, child, level, expected):
     # The docs don't say. Synthetic paths.
     assert issubfolder(parent, child, level) is expected
@@ -146,14 +166,17 @@ def test_getfiles_skips_a_missing_path_and_yields_a_file(tmp_path):
 NAMES = ['[x', ']x', '^x', 'ax', 'bx', 'cover1.jpg', 'cover12.jpg']
 
 
-@pytest.mark.parametrize('pattern, expected', [
-    ('cover?.jpg', ['cover1.jpg']),
-    ('[ab]x', ['ax', 'bx']),
-    ('[!a]x', ['[x', ']x', '^x', 'bx']),
-    ('[]a]x', [']x', 'ax']),
-    ('[^a]x', ['^x', 'ax']),
-    ('[x', ['[x']),
-])
+@pytest.mark.parametrize(
+    'pattern, expected',
+    [
+        ('cover?.jpg', ['cover1.jpg']),
+        ('[ab]x', ['ax', 'bx']),
+        ('[!a]x', ['[x', ']x', '^x', 'bx']),
+        ('[]a]x', [']x', 'ax']),
+        ('[^a]x', ['^x', 'ax']),
+        ('[x', ['[x']),
+    ],
+)
 def test_fnmatch_shell_wildcards(pattern, expected):
     # function.txt (Load artwork): "Filenames are a semicolon-separated list
     # of shell-style wildcards, eg. *.jpg;*.png". Synthetic names.
@@ -232,15 +255,18 @@ def test_header_menu_with_extra_actions(qapp):
     assert menu.actions()[1].isSeparator()
 
 
-@pytest.mark.parametrize('seq, stable, expected', [
-    ([], False, []),
-    ([1, 1], False, [1]),
-    ([[1], [1]], False, [[1]]),
-    ([{1: 2}, {1: 2}], False, [{1: 2}]),
-    ([3, 1, 3], True, [3, 1]),
-    ([[2], [1], [2]], True, [[2], [1]]),
-    ([{1: 2}, {1: 2}], True, [{1: 2}]),
-])
+@pytest.mark.parametrize(
+    'seq, stable, expected',
+    [
+        ([], False, []),
+        ([1, 1], False, [1]),
+        ([[1], [1]], False, [[1]]),
+        ([{1: 2}, {1: 2}], False, [{1: 2}]),
+        ([3, 1, 3], True, [3, 1]),
+        ([[2], [1], [2]], True, [[2], [1]]),
+        ([{1: 2}, {1: 2}], True, [{1: 2}]),
+    ],
+)
 def test_unique(seq, stable, expected):
     # The docs don't say. Synthetic lists.
     assert unique(seq, stable) == expected

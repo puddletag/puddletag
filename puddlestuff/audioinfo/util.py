@@ -34,7 +34,8 @@ fn_hash = {
     EXTENSION: 'ext',
     DIRPATH: 'dirpath',
     DIRNAME: 'dirname',
-    FILENAME_NO_EXT: 'filename_no_ext'}
+    FILENAME_NO_EXT: 'filename_no_ext',
+}
 
 splitext = lambda x: path.splitext(x)[1][1:].lower()
 
@@ -75,7 +76,7 @@ def commontags(audios):
         combined - A dictionary containing all the fields found
         in audios as keys and the first value corresponding
         to that key found.
-        
+
         Another dictionary with the same keys as combined.
         For each key, the value is the number of items
         found in audios that have exactly the same value
@@ -150,14 +151,14 @@ def cover_info(images, d=None):
 
     if d is not None:
         if not info[IMAGE_MIMETYPE]:
-            del (info[IMAGE_MIMETYPE])
+            del info[IMAGE_MIMETYPE]
             try:
-                del (d[IMAGE_MIMETYPE])
+                del d[IMAGE_MIMETYPE]
             except KeyError:
                 pass
         if IMAGE_SIZE not in info:
             try:
-                del (d[IMAGE_SIZE])
+                del d[IMAGE_SIZE]
             except KeyError:
                 pass
         d.update(info)
@@ -227,34 +228,26 @@ def getinfo(filename):
     accessed = fileinfo[ST_ATIME]
     modified = fileinfo[ST_MTIME]
     created = fileinfo[ST_CTIME]
-    return ({
-        "__size": str(size),
+    return {
+        '__size': str(size),
         '__file_size': str_filesize(size),
         '__file_size_bytes': str(size),
         '__file_size_kb': '%d KB' % int(size / 1024),
-        '__file_size_mb': '%.2f MB' % (size / 1024.0 ** 2),
-
-        "__created": strtime(created),
+        '__file_size_mb': '%.2f MB' % (size / 1024.0**2),
+        '__created': strtime(created),
         '__file_create_date': get_time('%Y-%m-%d', created),
-        '__file_create_datetime':
-            get_time('%Y-%m-%d %H:%M:%S', created),
+        '__file_create_datetime': get_time('%Y-%m-%d %H:%M:%S', created),
         '__file_create_datetime_raw': str(created),
-
-        "__modified": strtime(modified),
+        '__modified': strtime(modified),
         '__file_mod_date': get_time('%Y-%m-%d', modified),
-        '__file_mod_datetime':
-            get_time('%Y-%m-%d %H:%M:%S', modified),
+        '__file_mod_datetime': get_time('%Y-%m-%d %H:%M:%S', modified),
         '__file_mod_datetime_raw': str(modified),
-
         '__accessed': strtime(accessed),
         '__file_access_date': get_time('%Y-%m-%d', accessed),
-        '__file_access_datetime':
-            get_time('%Y-%m-%d %H:%M:%S', accessed),
+        '__file_access_datetime': get_time('%Y-%m-%d %H:%M:%S', accessed),
         '__file_access_datetime_raw': str(accessed),
-
         '__app': app_name,
-
-    })
+    }
 
 
 def get_filename_tags(filepath: str) -> dict:
@@ -324,24 +317,24 @@ def info_to_dict(info):
         # 48 kHz, whatever the rate of what was encoded.
         sample_rate = 48000 if isinstance(info, mutagen.oggopus.OggOpusInfo) else None
     if sample_rate is not None:
-        tags["__frequency"] = strfrequency(sample_rate)
-        tags["__frequency_num"] = sample_rate / 1000.0
+        tags['__frequency'] = strfrequency(sample_rate)
+        tags['__frequency_num'] = sample_rate / 1000.0
 
     try:
         # Rounded first, as both fields round down: mutagen's ASF length is
         # a difference of floats, 0.9999999999999996 for a 1-second file.
         length = round(info.length, 6)
-        tags["__length"] = strlength(length)
-        tags["__length_seconds"] = str(int(length))
+        tags['__length'] = strlength(length)
+        tags['__length_seconds'] = str(int(length))
     except AttributeError:
         pass
 
     try:
-        tags["__bitrate"] = strbitrate(info.bitrate)
-        tags["__bitrate_num"] = str(int(info.bitrate / 1000))
+        tags['__bitrate'] = strbitrate(info.bitrate)
+        tags['__bitrate_num'] = str(int(info.bitrate / 1000))
     except AttributeError:
-        tags["__bitrate"] = '0 kb/s'
-        tags["__bitrate_num"] = 0
+        tags['__bitrate'] = '0 kb/s'
+        tags['__bitrate_num'] = 0
 
     try:
         tags['__bitspersample'] = str(info.bits_per_sample)
@@ -428,15 +421,14 @@ def keys_deco(func):
         else:
             mapping = self.mapping
             revmapping = self.revmapping
-            return [mapping.get(k, k) for k in func(self)
-                    if not (k in revmapping and k not in mapping)]
+            return [mapping.get(k, k) for k in func(self) if not (k in revmapping and k not in mapping)]
 
     return f
 
 
 def lngfrequency(value):
     """Converts the string 'x kHz' to x Hz (returned as long)."""
-    return int(Decimal(value.split(" ")[0]) * 1000)
+    return int(Decimal(value.split(' ')[0]) * 1000)
 
 
 def lnglength(value):
@@ -454,7 +446,7 @@ def lnglength(value):
 
 
 def lngtime(value):
-    '''Converts time in %Y-%m-%d %H:%M:%S format to seconds.'''
+    """Converts time in %Y-%m-%d %H:%M:%S format to seconds."""
     return calendar.timegm(time.strptime(value, '%Y-%m-%d %H:%M:%S'))
 
 
@@ -472,7 +464,8 @@ _image_defaults = {
     DESCRIPTION: lambda i: i.get(DESCRIPTION, ''),
     MIMETYPE: lambda i: i.get(MIMETYPE, None) or get_mime(i[DATA]),
     IMAGETYPE: lambda i: i.get(IMAGETYPE, DEFAULT_COVER),
-    DATA: lambda i: i[DATA]}
+    DATA: lambda i: i[DATA],
+}
 
 
 def parse_image(image, keys=None):
@@ -501,9 +494,9 @@ def setdeco(func):
 
 
 def setmodtime(fn, atime, mtime):
-    '''Sets the access and modification times of fn.
+    """Sets the access and modification times of fn.
 
-    atime and mtime should both be in "%Y-%m-%d %H:%M:%S" format.'''
+    atime and mtime should both be in "%Y-%m-%d %H:%M:%S" format."""
     mtime = lngtime(mtime)
     atime = lngtime(atime)
     os.utime(fn, (atime, mtime))
@@ -544,17 +537,17 @@ def str_filesize(size):
     >>>str_filesize(1024**3)
     '1.00 GB'
     """
-    valid = [z for z in _sizes if size >= 1024 ** z]
+    valid = [z for z in _sizes if size >= 1024**z]
     val = max(valid, default=0)
     if val < 2:
-        return '%d %s' % (size / (1024 ** val), _sizes[val])
+        return '%d %s' % (size / (1024**val), _sizes[val])
     else:
-        return '%.2f %s' % (size / (1024.0 ** val), _sizes[val])
+        return '%.2f %s' % (size / (1024.0**val), _sizes[val])
 
 
 def strfrequency(value):
     """Converts the frequency Hz to a string in kHz."""
-    return "%.1f kHz" % (value / 1000.0)
+    return '%.1f kHz' % (value / 1000.0)
 
 
 def stringtags(tag, leaveNone=False):
@@ -567,7 +560,7 @@ def stringtags(tag, leaveNone=False):
     leaveNone = False will remove any values
     considered empty from being part of the returned dictionary.
     eg. '', [''], None.
-    Otherwise, they're returned as ''    
+    Otherwise, they're returned as ''
     """
 
     newtag = {}
@@ -615,11 +608,12 @@ def strlength(value):
 
 def strtime(seconds):
     """Converts UNIX time(in seconds) to more Human Readable format."""
-    return time.strftime("%Y-%m-%d %H:%M:%S", time.gmtime(seconds))
+    return time.strftime('%Y-%m-%d %H:%M:%S', time.gmtime(seconds))
 
 
 def tag_to_json(audio, fields=None):
     from .. import audioinfo
+
     if isinstance(audio, str):
         try:
             audio = audioinfo.Tag(audio)
@@ -668,8 +662,7 @@ def to_string(value, errors='strict'):
 
 def usertags(tag):
     """Return dictionary of all editable key, value pairs found in tag."""
-    ret = dict((z, v) for z, v in tag.items() if isinstance(z, str)
-               and not z.startswith('__'))
+    ret = dict((z, v) for z, v in tag.items() if isinstance(z, str) and not z.startswith('__'))
     return ret
 
 
@@ -735,7 +728,7 @@ class CaselessDict(dict):
 
     def __delitem__(self, key):
         dict.__delitem__(self, self._keys[key.lower()])
-        del (self._keys[key.lower()])
+        del self._keys[key.lower()]
 
     def __getitem__(self, key):
         return dict.__getitem__(self, self._keys[key.lower()])
@@ -789,8 +782,7 @@ class MockTag(object):
     def ext(self, val):
         if val:
             val = path_to_string(val)
-            self.filepath = '%s%s%s' % (path.splitext(self.filepath)[0],
-                                        path.extsep, val)
+            self.filepath = '%s%s%s' % (path.splitext(self.filepath)[0], path.extsep, val)
         else:
             self.filepath = path.splitext(self.filepath)[0]
 
@@ -849,7 +841,7 @@ class MockTag(object):
 
     def clear(self):
         for key in self.usertags:
-            del (self[key])
+            del self[key]
 
     def get(self, key, default=None):
         return self[key] if key in self else default
@@ -871,8 +863,7 @@ class MockTag(object):
     def set_attrs(self, attrs, tags=None):
         if tags is None:
             tags = self
-        [setattr(self, z, tags['__%s' % z]) for z in attrs if
-         '__%s' % z in tags]
+        [setattr(self, z, tags['__%s' % z]) for z in attrs if '__%s' % z in tags]
 
     def stringtags(self):
         return stringtags(self)

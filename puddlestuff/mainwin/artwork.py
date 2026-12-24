@@ -13,8 +13,7 @@ from ..puddleobjects import PicWidget
 
 
 def svg_to_pic(data, desc):
-    return {'data': data, 'size': len(data),
-            'description': desc, 'imagetype': 3}
+    return {'data': data, 'size': len(data), 'description': desc, 'imagetype': 3}
 
 
 def get_font(rect, *text):
@@ -38,8 +37,8 @@ def create_svg(text, font, box, ink, rect=None):
     generator.setOutputDevice(buffer)
     generator.setSize(rect.size())
     generator.setViewBox(rect)
-    generator.setTitle("puddletag image")
-    generator.setDescription("just to see")
+    generator.setTitle('puddletag image')
+    generator.setDescription('just to see')
 
     painter = QPainter()
     painter.begin(generator)
@@ -121,8 +120,7 @@ class ArtworkWidget(QWidget):
             box = palette.color(QPalette.ColorRole.Base)
             ink = palette.color(QPalette.ColorRole.Text)
             data = (create_svg(KEEP, font, box, ink), create_svg(BLANK, font, box, ink))
-            self._readOnly = tuple([svg_to_pic(datum, desc) for datum, desc
-                                    in zip(data, (KEEP, BLANK))])
+            self._readOnly = tuple([svg_to_pic(datum, desc) for datum, desc in zip(data, (KEEP, BLANK))])
         return self._readOnly
 
     def changeEvent(self, event):

@@ -22,7 +22,7 @@ def do(cursor):
 def _else(cursor):
     num_if = 0
 
-    for i, (command, l, a) in enumerate(cursor.source[cursor.cmd_index + 1:]):
+    for i, (command, l, a) in enumerate(cursor.source[cursor.cmd_index + 1 :]):
         if command == 'if' or command == 'ifnot':
             num_if += 1
         elif command == 'endif':
@@ -33,12 +33,13 @@ def _else(cursor):
                 num_if -= 1
 
 
-def endif(cursor): return
+def endif(cursor):
+    return
 
 
 def findinline(cursor, text, n=1, exit=None):
     cursor.log('findinline %s %d\n' % (text, n))
-    line = cursor.line[cursor.charno:]
+    line = cursor.line[cursor.charno :]
     i = 1
     start = 0
     while line.find(text, start) != -1:
@@ -60,7 +61,7 @@ def findline(cursor, text, index=1, exit=None, no_case=False):
         text = text.lower()
     if index < 0:
         index = 0 - index
-        lines = reversed(cursor.all_lines[:cursor.lineno])
+        lines = reversed(cursor.all_lines[: cursor.lineno])
         for i, line in enumerate(lines):
             if no_case:
                 line = line.lower()
@@ -106,14 +107,14 @@ def gotoline(cursor, num):
 
 def _if(cursor, text, ifnot=False):
     if ifnot:
-        if not cursor.line[cursor.charno:].startswith(text):
+        if not cursor.line[cursor.charno :].startswith(text):
             return
     else:
-        if cursor.line[cursor.charno:].startswith(text):
+        if cursor.line[cursor.charno :].startswith(text):
             return
 
     num_if = 0
-    for i, (command, lineno, args) in enumerate(cursor.source[cursor.cmd_index + 1:]):
+    for i, (command, lineno, args) in enumerate(cursor.source[cursor.cmd_index + 1 :]):
         if command in ('if', 'ifnot'):
             num_if += 1
             # print 'if', cursor.source[i + cursor.cmd_index + 1]
@@ -144,7 +145,7 @@ def joinlines(cursor, num):
         return
     count = len(lines) if num == -1 else min(num + 1, len(lines))
     cursor.all_lines[cursor.lineno] = ''.join(z.strip() for z in lines[:count])
-    del (cursor.all_lines[cursor.lineno + 1: cursor.lineno + count])
+    del cursor.all_lines[cursor.lineno + 1 : cursor.lineno + count]
     cursor.lineno = cursor.lineno
 
 
@@ -167,8 +168,7 @@ def joinuntil(cursor, text):
 
     append = [line[index:]] if line[index:].strip() else []
     al = cursor.all_lines
-    cursor.all_lines = al[:cursor.lineno] + [''.join(ret)] + \
-                       append + al[cursor.lineno + len(ret):]
+    cursor.all_lines = al[: cursor.lineno] + [''.join(ret)] + append + al[cursor.lineno + len(ret) :]
     cursor.lineno = cursor.lineno
 
 
@@ -218,8 +218,7 @@ def replace(cursor, s, repl):
 
 
 def regexpreplace(cursor, regexp, s):
-    text = replace_regex({}, cursor.line, regexp, s,
-                         matchcase=True)
+    text = replace_regex({}, cursor.line, regexp, s, matchcase=True)
     # Now uses whole line instead of just from the current char onwards
     # because Mp3tag is being a fucking idiot.
     cursor.line = text
@@ -232,7 +231,7 @@ def say(cursor, text):
 
 
 def saynchars(cursor, num):
-    cursor.cache += cursor.line[cursor.charno: cursor.charno + num]
+    cursor.cache += cursor.line[cursor.charno : cursor.charno + num]
     cursor.charno += num
 
 
@@ -241,7 +240,7 @@ def saynewline(cursor):
 
 
 def saynextnumber(cursor):
-    m = re.search(r'\d+', cursor.line[cursor.charno:])
+    m = re.search(r'\d+', cursor.line[cursor.charno :])
     if m is None:
         return
     cursor.log('Saying number %s\n' % m.group())
@@ -250,7 +249,7 @@ def saynextnumber(cursor):
 
 
 def saynextword(cursor):
-    m = re.search(r'\w+', cursor.line[cursor.charno:])
+    m = re.search(r'\w+', cursor.line[cursor.charno :])
     if m is None:
         return
     cursor.cache += m.group()
@@ -270,9 +269,9 @@ def sayregexp(cursor, rexp, separator=' ', check=None):
     if (check is not None) and (check not in cursor.line):
         return
     if check:
-        line = cursor.line[cursor.charno: cursor.line.find(check, cursor.charno)]
+        line = cursor.line[cursor.charno : cursor.line.find(check, cursor.charno)]
     else:
-        line = cursor.line[cursor.charno:]
+        line = cursor.line[cursor.charno :]
     matches = [match.group() for match in re.finditer(rexp, line)]
     cursor.cache += separator.join(matches)
 
@@ -280,15 +279,15 @@ def sayregexp(cursor, rexp, separator=' ', check=None):
 def sayrest(cursor):
     cursor.log('Saying the rest of line from position %d.' % cursor.charno)
     cursor.log('Line: %s.' % cursor.line)
-    cursor.log('Saying: %s\n' % cursor.line[cursor.charno:])
-    cursor.cache += cursor.line[cursor.charno:]
+    cursor.log('Saying: %s\n' % cursor.line[cursor.charno :])
+    cursor.cache += cursor.line[cursor.charno :]
     cursor.charno = len(cursor.line)
 
 
 def sayuntil(cursor, text):
     cursor.log('SayUntil start: %d' % cursor.charno)
     cursor.log('Line: %s.' % cursor.line)
-    line = cursor.line[cursor.charno:]
+    line = cursor.line[cursor.charno :]
     index = line.find(text)
     if index != -1:
         cursor.cache += line[:index]
@@ -304,7 +303,7 @@ def sayuntil(cursor, text):
 def sayuntilml(cursor, text):
     cache = []
     lines = [z.strip() for z in cursor.lines]
-    lines[0] = cursor.line[cursor.charno:]
+    lines[0] = cursor.line[cursor.charno :]
     for i, line in enumerate(lines):
         index = line.find(text)
         if index == -1:
@@ -332,7 +331,7 @@ def _set(cursor, field, value=None):
 
 def _while(cursor, condition, numtimes=None):
     nested = 0
-    for i, (cmd, lineno, args) in enumerate(reversed(cursor.source[:cursor.cmd_index])):
+    for i, (cmd, lineno, args) in enumerate(reversed(cursor.source[: cursor.cmd_index])):
         if cmd == 'while':
             nested += 1
         elif cmd == 'do':
@@ -341,8 +340,9 @@ def _while(cursor, condition, numtimes=None):
                 continue
             do_index = cursor.cmd_index - i - 1
             cursor.passes[do_index] = cursor.passes.get(do_index, 0) + 1
-            if (cursor.line[cursor.charno:].startswith(condition)
-                    and (numtimes is None or cursor.passes[do_index] < numtimes)):
+            if cursor.line[cursor.charno :].startswith(condition) and (
+                numtimes is None or cursor.passes[do_index] < numtimes
+            ):
                 cursor.next_cmd = do_index
                 return True
             cursor.passes[do_index] = 0
@@ -355,7 +355,6 @@ def unspace(cursor):
 
 
 class TagProcessor(HTMLParser):
-
     def reset(self):
         self.pieces = []
         HTMLParser.reset(self)
@@ -396,4 +395,5 @@ FUNCTIONS = {
     'sayuntilml': sayuntilml,
     'set': _set,
     'unspace': unspace,
-    'while': _while}
+    'while': _while,
+}

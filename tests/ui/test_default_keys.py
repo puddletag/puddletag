@@ -6,6 +6,7 @@ menus show. The keys are pressed as Qt's test platform sends
 them, without a keyboard layout; what a US keyboard sends for each is in
 the comments. Synthetic files.
 """
+
 import importlib.util
 import json
 import os
@@ -29,7 +30,8 @@ Meta = Qt.KeyboardModifier.MetaModifier
 Shift = Qt.KeyboardModifier.ShiftModifier
 DATA = os.path.join(os.path.dirname(puddlestuff.__file__), 'data')
 SPEC = importlib.util.spec_from_file_location(
-    'default_keys', os.path.join(os.path.dirname(__file__), os.pardir, os.pardir, 'docs', 'default_keys.py'))
+    'default_keys', os.path.join(os.path.dirname(__file__), os.pardir, os.pardir, 'docs', 'default_keys.py')
+)
 default_keys = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(default_keys)
 
@@ -54,8 +56,11 @@ def shown_keys(window):
     and those commands' names and keys, as the menu shows them."""
     result = []
     for item in window.menuBar().actions():
-        rows = [(default_keys.plain(action.text()), [key.toString() for key in action.shortcuts()])
-                for action in item.menu().actions() if action.shortcuts()]
+        rows = [
+            (default_keys.plain(action.text()), [key.toString() for key in action.shortcuts()])
+            for action in item.menu().actions()
+            if action.shortcuts()
+        ]
         if rows:
             result.append((default_keys.plain(item.text()), rows))
     return result
@@ -115,8 +120,10 @@ UP = [
 US_SHIFTED = set('!"#$%&()*+:<>?@^_{|}~')
 
 
-@pytest.fixture(params=[(33, False), (33, True), (36, False), (36, True)],
-                ids=['2.5.0', '2.5.0 edited', '3.0.0b1', '3.0.0b1 edited'])
+@pytest.fixture(
+    params=[(33, False), (33, True), (36, False), (36, True)],
+    ids=['2.5.0', '2.5.0 edited', '3.0.0b1', '3.0.0b1 edited'],
+)
 def earlier_profile(request, clean_profile):
     """The menus and shortcuts files of 2.5.0 (version 33) or 3.0.0b1 (36), as
     installed or with Select All's key changed to Ctrl+Alt+A by hand
@@ -127,8 +134,7 @@ def earlier_profile(request, clean_profile):
         with open(os.path.join(DATA, f'{name}-{version}'), encoding='utf-8') as f:
             files[name] = json.load(f)
     if edited:
-        [entry] = [e for e in files['shortcuts'].values()
-                   if isinstance(e, dict) and e.get('name') == 'Select &All']
+        [entry] = [e for e in files['shortcuts'].values() if isinstance(e, dict) and e.get('name') == 'Select &All']
         entry['shortcut'] = 'Ctrl+Alt+A'
     for name, data in files.items():
         with open(os.path.join(constants.CONFIGDIR, name), 'w', encoding='utf-8') as f:
@@ -255,8 +261,14 @@ def test_every_command_with_a_key_has_one_a_us_keyboard_types(mainwin):
     # Ctrl+Shift+= as Ctrl++, so a key that names Shift with a symbol typed
     # with Shift can't be pressed. A key that names the symbol without Shift
     # (Ctrl++) can: Qt adds the Shift.
-    assert sorted(a.text() for a in status['actions']
-                  if a.shortcuts() and all(names_shift_on_shifted_symbol(k) for k in a.shortcuts())) == []
+    assert (
+        sorted(
+            a.text()
+            for a in status['actions']
+            if a.shortcuts() and all(names_shift_on_shifted_symbol(k) for k in a.shortcuts())
+        )
+        == []
+    )
 
 
 def test_new_key_reaches_a_profile_of_an_earlier_version(earlier_profile, mainwin, user):

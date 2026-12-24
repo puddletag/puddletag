@@ -47,7 +47,7 @@ import pyparsing
 
 from . import audioinfo
 from .audioinfo import encode_fn, tag_versions
-from .puddleobjects import (safe_name, fnmatch, natural_sort_key)
+from .puddleobjects import safe_name, fnmatch, natural_sort_key
 from .translations import translate
 
 PATH = audioinfo.PATH
@@ -68,7 +68,7 @@ def _compare(op, text, text1):
     # As the Filter does: numbers if both are numbers, else text.
     try:
         text, text1 = float(text), float(text1)
-    except (TypeError, ValueError):
+    except TypeError, ValueError:
         pass
     return true if op(text, text1) else false
 
@@ -90,10 +90,10 @@ def _pad(text, numlen):
 
 
 def autonumbering(r_tags, minimum=1, restart=False, padding=1, state=None):
-    '''Autonumbering, "Autonumbering: $0, Start: $1, Restart for dir: $2, Padding: $3"
-oi,spinbox,1
-aoeu,check, False
-au,spinbox,1'''
+    """Autonumbering, "Autonumbering: $0, Start: $1, Restart for dir: $2, Padding: $3"
+    oi,spinbox,1
+    aoeu,check, False
+    au,spinbox,1"""
     if restart:
         if 'autonumbering' not in state:
             state['autonumbering'] = defaultdict(lambda: 0)
@@ -133,18 +133,17 @@ def caps2(text):
     # Capitalizes the first letter of each word in string and
     # leaves all other characters unchanged.
     upcase = set(i for i, char in enumerate(text) if char.upper() == char)
-    return "".join(ch.upper() if i in upcase else ch
-                   for i, ch in enumerate(text.title()))
+    return ''.join(ch.upper() if i in upcase else ch for i, ch in enumerate(text.title()))
 
 
 def caps3(text):
     # Capitalizes the first letter of the string and converts
     # the rest to lower case.
     try:
-        start = re.search(r"\w", text, re.U).start(0)
+        start = re.search(r'\w', text, re.U).start(0)
     except AttributeError:
         return text
-    return text[:start] + text[start].upper() + text[start + 1:].lower()
+    return text[:start] + text[start].upper() + text[start + 1 :].lower()
 
 
 def ceiling(n_value):
@@ -170,17 +169,17 @@ def eql(text, text1):
 
 # Contributed by Stjujsckij Nickolaj
 def enconvert(text, enc_name):
-    ''' Convert from non-standard encoding, "Convert to encoding: $0, Encoding: $1"
+    """ Convert from non-standard encoding, "Convert to encoding: $0, Encoding: $1"
 &Encoding, combo, cp1250, cp1251, cp1252, cp1253, cp1254, cp1255, cp1256, cp1257, cp1258,\
-euc_jp, cp932, euc_jis_2004, shift_jis, johab, big5, big5hkscs, gb2312, gb18030, gbk, hz'''
+euc_jp, cp932, euc_jis_2004, shift_jis, johab, big5, big5hkscs, gb2312, gb18030, gbk, hz"""
     try:
         # Checked on its own: decode() isn't reached for a value returned as
         # it is below, and doesn't look at the name for an empty one.
         b'a'.decode(enc_name, 'replace')
-    except (LookupError, ValueError):
+    except LookupError, ValueError:
         raise FuncError(translate('Functions', 'Unknown encoding: "{}"').format(enc_name))
     try:
-        raw = text.encode("latin1")
+        raw = text.encode('latin1')
     except UnicodeEncodeError:
         # Text mis-read as Latin-1 has only Latin-1 characters: this value
         # was read right, and converting it would turn the rest into "?".
@@ -190,7 +189,7 @@ euc_jp, cp932, euc_jis_2004, shift_jis, johab, big5, big5hkscs, gb2312, gb18030,
 
 def filenametotag(m_tags, p_pattern):
     """Filename to Tag, File->Tag '$1'
-&Pattern, text"""
+    &Pattern, text"""
     return findfunc.filenametotag(p_pattern, m_tags[PATH], True)
 
 
@@ -200,7 +199,7 @@ def floor(n_value):
 
 def formatValue(m_tags, p_pattern, state=None):
     """Format value, Format $0 using $1
-&Format string, text"""
+    &Format string, text"""
     ret = findfunc.parsefunc(p_pattern, m_tags, state=state)
     if not ret:
         return
@@ -247,8 +246,8 @@ def iflonger(a, b, text, text1):
 
 
 def import_text(m_tags, p_pattern, r_tags):
-    '''Import text file, "Text File: $0, '$1'"
-&Pattern (can be relative path), text, lyrics.txt'''
+    """Import text file, "Text File: $0, '$1'"
+    &Pattern (can be relative path), text, lyrics.txt"""
     filename = tag_to_filename(p_pattern, m_tags, r_tags, False)
     if not filename:
         return
@@ -272,7 +271,7 @@ def isdigit(text):
 def left(text, n):
     try:
         n = int(n)
-    except (TypeError, ValueError):
+    except TypeError, ValueError:
         raise FuncError(translate('Functions', 'Integer expected, got "{}"').format(n))
     return text[:n]
 
@@ -298,10 +297,10 @@ def _load_image(filename):
 
 
 def load_images(r_tags, filepatterns, desc, matchcase, state=None):
-    '''Load Artwork, "Artwork: Filenames='$1', Description='$2', Case Sensitive=$3"
-"&Filenames to check (;-separated, shell wildcards [eg. *] allowed)", text
-&Default description (can be pattern):, text
-Match filename's &case:, check'''
+    """Load Artwork, "Artwork: Filenames='$1', Description='$2', Case Sensitive=$3"
+    "&Filenames to check (;-separated, shell wildcards [eg. *] allowed)", text
+    &Default description (can be pattern):, text
+    Match filename's &case:, check"""
     tags = r_tags
 
     images = []
@@ -314,8 +313,10 @@ Match filename's &case:, check'''
             names = os.listdir(folder)
         except OSError:
             continue
-        for name in sorted(fnmatch(os.path.basename(entry), names, matchcase),
-                           key=lambda x: natural_sort_key(x, case_insensitive=not matchcase)):
+        for name in sorted(
+            fnmatch(os.path.basename(entry), names, matchcase),
+            key=lambda x: natural_sort_key(x, case_insensitive=not matchcase),
+        ):
             filename = os.path.join(folder, name)
             if filename not in filenames:
                 filenames.append(filename)
@@ -339,8 +340,8 @@ def lower(text):
 
 
 def merge_values(m_text, separator=';'):
-    '''Merge field, "Merge field: $0, sep='$1'"
-&Separator, text, ;'''
+    """Merge field, "Merge field: $0, sep='$1'"
+    &Separator, text, ;"""
     if isinstance(m_text, str):
         return m_text
     else:
@@ -380,7 +381,7 @@ def meta(m_tags, field, n_index=None):
 def mid(text, n_start, n_len):
     n_start = int(n_start)
     n_len = int(n_len)
-    return str(text)[n_start: n_start + n_len]
+    return str(text)[n_start : n_start + n_len]
 
 
 def mod(n_x, n_y):
@@ -390,8 +391,7 @@ def mod(n_x, n_y):
         return
 
 
-def tag_to_filename(pattern, m_tags, r_tags, ext=True, state=None,
-                    is_dir=False):
+def tag_to_filename(pattern, m_tags, r_tags, ext=True, state=None, is_dir=False):
     if not pattern:
         return
     if state is None:
@@ -401,7 +401,7 @@ def tag_to_filename(pattern, m_tags, r_tags, ext=True, state=None,
     tf = findfunc.parsefunc
     path_join = os.path.join
 
-    path_seps, text = tf(pattern, tags, state=state, path_sep="/")
+    path_seps, text = tf(pattern, tags, state=state, path_sep='/')
 
     start_pos = 0
     new_dirs = []
@@ -416,7 +416,7 @@ def tag_to_filename(pattern, m_tags, r_tags, ext=True, state=None,
         # A folder's last part can come out empty too (a file's is its
         # name), and then makes no folder either.
         if not (is_dir and new_dirs and start_pos + 1 == len(text)):
-            new_dirs.append(safe_name(text[start_pos + 1:]))
+            new_dirs.append(safe_name(text[start_pos + 1 :]))
     else:
         new_dirs = [safe_name(text)]
 
@@ -427,7 +427,6 @@ def tag_to_filename(pattern, m_tags, r_tags, ext=True, state=None,
     if os.path.isabs(pattern):
         return add_extension('/' + '/'.join(map(safe_name, new_dirs)), tags, ext)
     else:
-
         subdirs = new_dirs
         # One level up per folder made, not per separator: a folder left out
         # as empty must not move the file higher.
@@ -438,12 +437,12 @@ def tag_to_filename(pattern, m_tags, r_tags, ext=True, state=None,
         new_fn = encode_fn(path_join(*new_dirs))
 
         if new_fn.startswith('./'):
-            return add_extension(path_join(dirpath, new_fn[len('./'):]), tags, ext)
+            return add_extension(path_join(dirpath, new_fn[len('./') :]), tags, ext)
         elif new_fn.startswith('../'):
             parent = dirpath
             while new_fn.startswith('../'):
                 parent = os.path.dirname(parent)
-                new_fn = new_fn[len('../'):]
+                new_fn = new_fn[len('../') :]
             return add_extension(path_join(parent, new_fn), tags, ext)
         elif count and '..' not in subdirs:
             subdirs = dirpath.split('/')
@@ -451,7 +450,7 @@ def tag_to_filename(pattern, m_tags, r_tags, ext=True, state=None,
                 parent = ['']
             else:
                 if is_dir:
-                    parent = subdirs[:-(count + 1)]
+                    parent = subdirs[: -(count + 1)]
                 else:
                     parent = subdirs[:-(count)]
         else:
@@ -468,12 +467,12 @@ def add_extension(fn, tags, addext=None):
     if not addext:
         return fn
     else:
-        return fn + os.path.extsep + encode_fn(tags["__ext"])
+        return fn + os.path.extsep + encode_fn(tags['__ext'])
 
 
 def move(m_tags, p_pattern, r_tags, ext=True, state=None):
     """Tag to filename, Tag->File: $1
-&Pattern, text"""
+    &Pattern, text"""
 
     fn = tag_to_filename(p_pattern, m_tags, r_tags, ext, state)
 
@@ -499,13 +498,13 @@ def not_(text):
 
 def num(text, n_len, add_sep=false):
     if not text:
-        return ""
+        return ''
     n_len = int(n_len)
 
-    sep_index = text.find("/")
+    sep_index = text.find('/')
 
     if sep_index >= 0:
-        total = text[sep_index + 1:]
+        total = text[sep_index + 1 :]
         tracknum = text[:sep_index]
     else:
         total = None
@@ -514,7 +513,7 @@ def num(text, n_len, add_sep=false):
     tracknum = tracknum.lstrip('0')
 
     if total and check_truth(add_sep):
-        return "%s/%s" % (tracknum.zfill(n_len), total)
+        return '%s/%s' % (tracknum.zfill(n_len), total)
     else:
         return tracknum.zfill(n_len)
 
@@ -529,6 +528,7 @@ def or_(text, text1):
 
 def rand():
     import random
+
     return str(random.random())
 
 
@@ -538,7 +538,7 @@ def _round(n_value):
 
 
 def re_escape(rex, chars=r'^$[]\+*?.(){},|'):
-    escaped = ""
+    escaped = ''
     for ch in rex:
         if ch in chars:
             escaped = escaped + '\\' + ch
@@ -552,16 +552,15 @@ def pat_escape(p_pat):
 
 
 def remove_fields():
-    '''Remove Fields, <blank> $0'''
+    """Remove Fields, <blank> $0"""
     return ''
 
 
 def remove_except(tags, fields):
-    '''Remove all fields except, "Remove fields except: $1"
-&Field list (; separated):, text, '''
+    """Remove all fields except, "Remove fields except: $1"
+    &Field list (; separated):, text,"""
     fields = [field.strip() for field in fields.split(';')]
-    ret = dict([(field, '') for field in audioinfo.usertags(tags)
-                if field not in fields])
+    ret = dict([(field, '') for field in audioinfo.usertags(tags) if field not in fields])
     if '__image' not in fields:
         ret['__image'] = []
     if ret:
@@ -569,11 +568,11 @@ def remove_except(tags, fields):
 
 
 def replace(text, word, replaceword, matchcase=False, whole=False, chars=None):
-    '''Replace, "Replace $0: '$1' -> '$2', Match Case: $3, Words Only: $4"
-&Replace, text
-w&ith:, text
-Match c&ase:, check
-only as &whole word, check'''
+    """Replace, "Replace $0: '$1' -> '$2', Match Case: $3, Words Only: $4"
+    &Replace, text
+    w&ith:, text
+    Match c&ase:, check
+    only as &whole word, check"""
     if not word:
         return text
     matchcase, whole = check_truth(matchcase), check_truth(whole)
@@ -616,9 +615,9 @@ def _mark_groups(repl, groups):
 
 def replaceWithReg(m_tags, text, regex, repl='', matchcase=False, m_text=None, state=None):
     """Replace with RegExp, "RegReplace $0: RegExp '$1' with '$2', Match Case: $3"
-&Regular Expression, text
-Replace &matches with:, text
-Match &Case, check"""
+    &Regular Expression, text
+    Replace &matches with:, text
+    Match &Case, check"""
 
     if not regex:
         return text
@@ -638,7 +637,7 @@ Match &Case, check"""
         if not group:
             d = {}
         elif groups:
-            d = dict([(i, z if z is not None else "") for i, z in enumerate(groups, 1)])
+            d = dict([(i, z if z is not None else '') for i, z in enumerate(groups, 1)])
             d[0] = group
         else:
             d = {1: group, 0: group}
@@ -685,7 +684,7 @@ def to_ascii(t_fn):
 
 def remove_dupes(m_text, matchcase=False):
     """Remove duplicate values, "Remove Dupes: $0, Match Case $1"
-Match &Case, check"""
+    Match &Case, check"""
     text = m_text
     if isinstance(text, str):
         return text
@@ -708,16 +707,16 @@ Match &Case, check"""
 def right(text, n):
     try:
         n = int(n)
-    except (TypeError, ValueError):
+    except TypeError, ValueError:
         raise FuncError(translate('Functions', 'Integer expected, got "{}"').format(n))
     if n == 0:
         return ''
-    return text[-int(n):]
+    return text[-int(n) :]
 
 
 def save_artwork(m_tags, pattern, r_tags, state=None, write=True):
     """Export artwork to file, "Export Art: pattern='$1'"
-&Pattern (extension not required), text, folder_%img_counter%"""
+    &Pattern (extension not required), text, folder_%img_counter%"""
     if state is None:
         state = {}
 
@@ -737,8 +736,7 @@ def save_artwork(m_tags, pattern, r_tags, state=None, write=True):
     for i, image in enumerate(images):
         data = image[audioinfo.DATA]
         new_state['img_desc'] = image.get(audioinfo.DESCRIPTION, '')
-        new_state['img_type'] = audioinfo.IMAGETYPES[
-            image.get(audioinfo.IMAGETYPE, 3)]
+        new_state['img_type'] = audioinfo.IMAGETYPES[image.get(audioinfo.IMAGETYPE, 3)]
         mime = image.get(audioinfo.MIMETYPE, '')
         if not mime:
             mime = audioinfo.get_mime(data)
@@ -752,8 +750,7 @@ def save_artwork(m_tags, pattern, r_tags, state=None, write=True):
 
         new_state['img_mime'] = mime
         new_state['img_counter'] = str(i + 1)
-        fn = tag_to_filename(pattern, m_tags, r_tags,
-                             False, new_state)
+        fn = tag_to_filename(pattern, m_tags, r_tags, False, new_state)
         if not fn:
             continue
         fn += extension
@@ -779,20 +776,18 @@ def save_artwork(m_tags, pattern, r_tags, state=None, write=True):
 
 def sort_field(m_text, order='Ascending', matchcase=False):
     """Sort values, "Sort $0, order='$1', Match Case='$2'"
-&Order, combo, Ascending, Descending,
-Match &Case, check"""
+    &Order, combo, Ascending, Descending,
+    Match &Case, check"""
     text = m_text
 
     if isinstance(text, str):
         return text
-    return sorted(text,
-                  key=lambda x: natural_sort_key(x, case_insensitive=not matchcase),
-                  reverse=order != 'Ascending')
+    return sorted(text, key=lambda x: natural_sort_key(x, case_insensitive=not matchcase), reverse=order != 'Ascending')
 
 
 def split_by_sep(m_text, sep):
     """Split fields using separator, "Split using separator $0: sep='$1'"
-&Separator, text, ;"""
+    &Separator, text, ;"""
     if isinstance(m_text, str):
         return m_text
     else:
@@ -806,7 +801,7 @@ def split_by_sep(m_text, sep):
 
 
 def strip(text):
-    '''Trim whitespace, Trim $0'''
+    """Trim whitespace, Trim $0"""
     return text.strip()
 
 
@@ -822,8 +817,8 @@ def sub(n_1, n_2):
 
 
 def tag_dir(m_tags, pattern, r_tags, state=None):
-    '''Tag to Dir, "Tag->Dir: $1"
-&Pattern (can be relative path), text, %artist% - %album%'''
+    """Tag to Dir, "Tag->Dir: $1"
+    &Pattern (can be relative path), text, %artist% - %album%"""
     if 'tag_dir' not in state:
         state['tag_dir'] = set()
 
@@ -841,28 +836,26 @@ def tag_dir(m_tags, pattern, r_tags, state=None):
 
 def texttotag(tags, input_text, p_pattern, output, state=None):
     """Text to Tag, "Text to Tag: $0 -> $1, $2"
-&Text, text
-&Pattern, text
-&Output, text"""
-    tagpattern = pyparsing.Literal('%').suppress() + \
-                 pyparsing.Word(pyparsing.nums)
+    &Text, text
+    &Pattern, text
+    &Output, text"""
+    tagpattern = pyparsing.Literal('%').suppress() + pyparsing.Word(pyparsing.nums)
     input_text = findfunc.parsefunc(input_text, tags, state=state)
     d = findfunc.tagtotag(p_pattern, input_text, tagpattern)
     if d:
         for key in d:
-            output = output.replace('%' +
-                                    str(key), pat_escape(str(d[key])))
+            output = output.replace('%' + str(key), pat_escape(str(d[key])))
         return findfunc.parsefunc(output, tags, state=state)
     return None
 
 
 def titleCase(text, ctype=None, characters=None):
     '''Case conversion, "Convert Case: $0: $1"
-&Type, combo, Mixed Case,UPPER CASE,lower case,Sentence case
-"For &Mixed Case, after any of:", text, "., !"'''
+    &Type, combo, Mixed Case,UPPER CASE,lower case,Sentence case
+    "For &Mixed Case, after any of:", text, "., !"'''
     if characters is None:
         characters = ['.', '(', ')', ' ', '!']
-    if ctype == "UPPER CASE":
+    if ctype == 'UPPER CASE':
         return text.upper()
     elif ctype == 'lower case':
         return text.lower()
@@ -873,7 +866,7 @@ def titleCase(text, ctype=None, characters=None):
     try:
         text[0] = text[0].upper()
     except IndexError:
-        return ""
+        return ''
     for char in range(len(text)):
         try:
             if text[char] in characters:
@@ -882,16 +875,16 @@ def titleCase(text, ctype=None, characters=None):
                 text[char + 1] = text[char + 1].lower()
         except IndexError:
             pass
-    return "".join(text)
+    return ''.join(text)
 
 
 _update = {'APEv2': audioinfo.apev2.Tag, 'ID3': audioinfo.id3.Tag}
 
 
 def update_from_tag(r_tags, fields, tag='APEv2'):
-    '''Update from tag, "Update from $2, Fields: $1"
-&Field list (; separated):, text,
-&Tag, combo, APEv2, ID3'''
+    """Update from tag, "Update from $2, Fields: $1"
+    &Field list (; separated):, text,
+    &Tag, combo, APEv2, ID3"""
     try:
         if tag == 'ID3':
             # The ID3 tag alone: ID3's tag class opens the file as an MP3,
@@ -902,7 +895,7 @@ def update_from_tag(r_tags, fields, tag='APEv2'):
             values = tag.usertags if tag is not None else None
         if values is None:
             return
-    except (EnvironmentError, mutagen.MutagenError):
+    except EnvironmentError, mutagen.MutagenError:
         return
     values = dict((k, v) for k, v in values.items() if not k.startswith('__'))
     fields = [_f for _f in [z.strip() for z in fields.split(';')] if _f]
@@ -911,11 +904,9 @@ def update_from_tag(r_tags, fields, tag='APEv2'):
     else:
         if fields[0].startswith('~'):
             fields[0] = fields[0][1:]
-            return dict([(k, v) for k, v in values.items()
-                         if k not in fields])
+            return dict([(k, v) for k, v in values.items() if k not in fields])
         else:
-            return dict([(k, v) for k, v in values.items()
-                         if k in fields])
+            return dict([(k, v) for k, v in values.items() if k in fields])
 
 
 def upper(text):
@@ -924,6 +915,7 @@ def upper(text):
 
 def validate(text, to=None, chars=None):
     from .puddleobjects import safe_name
+
     if chars is None:
         return safe_name(text, to=to)
     else:
@@ -931,72 +923,71 @@ def validate(text, to=None, chars=None):
 
 
 functions = {
-    "add": add,
-    "and": and_,
+    'add': add,
+    'and': and_,
     'artwork': load_images,
     'autonumbering': autonumbering,
-    "caps": caps,
-    "caps2": caps2,
-    "caps3": caps3,
-    "ceiling": ceiling,
-    "char": char,
-    "div": div,
-    "enconvert": enconvert,
-    "equals": eql,
+    'caps': caps,
+    'caps2': caps2,
+    'caps3': caps3,
+    'ceiling': ceiling,
+    'char': char,
+    'div': div,
+    'enconvert': enconvert,
+    'equals': eql,
     'filenametotag': filenametotag,
-    "find": find,
-    "floor": floor,
-    "format": formatValue,
-    "geql": geql,
-    "grtr": grtr,
-    "hasformat": hasformat,
-    "if": if_,
-    "iflonger": iflonger,
+    'find': find,
+    'floor': floor,
+    'format': formatValue,
+    'geql': geql,
+    'grtr': grtr,
+    'hasformat': hasformat,
+    'if': if_,
+    'iflonger': iflonger,
     'import_text': import_text,
-    "isdigit": isdigit,
-    "left": left,
-    "len": len_,
-    "leql": leql,
-    "less": less,
-    "lower": lower,
+    'isdigit': isdigit,
+    'left': left,
+    'len': len_,
+    'leql': leql,
+    'less': less,
+    'lower': lower,
     'merge_values': merge_values,
     'meta_sep': meta_sep,
     'meta': meta,
-    "mid": mid,
-    "mod": mod,
-    "move": move,
-    "mul": mul,
+    'mid': mid,
+    'mod': mod,
+    'move': move,
+    'mul': mul,
     'remove_dupes': remove_dupes,
-    "neql": neql,
-    "not": not_,
-    "num": num,
-    "odd": odd,
-    "or": or_,
-    "rand": rand,
-    "re_escape": re_escape,
+    'neql': neql,
+    'not': not_,
+    'num': num,
+    'odd': odd,
+    'or': or_,
+    'rand': rand,
+    're_escape': re_escape,
     'remove_except': remove_except,
-    "replace": replace,
-    "regex": replaceWithReg,
-    "right": right,
-    "round": _round,
+    'replace': replace,
+    'regex': replaceWithReg,
+    'right': right,
+    'round': _round,
     'save_artwork': save_artwork,
     'sort': sort_field,
     'split_by_sep': split_by_sep,
-    "strip": strip,
-    "sub": sub,
+    'strip': strip,
+    'sub': sub,
     'tag_dir': tag_dir,
-    "texttotag": texttotag,
-    "titleCase": titleCase,
+    'texttotag': texttotag,
+    'titleCase': titleCase,
     'remove_fields': remove_fields,
-    "upper": upper,
+    'upper': upper,
     'update_from_tag': update_from_tag,
-    "validate": validate,
+    'validate': validate,
     'to_ascii': to_ascii,
-    'to_num': to_num
+    'to_num': to_num,
 }
 
-no_fields = [filenametotag, load_images, move, remove_except,
-             save_artwork, tag_dir, update_from_tag]
+no_fields = [filenametotag, load_images, move, remove_except, save_artwork, tag_dir, update_from_tag]
 no_preview = [autonumbering, load_images, save_artwork]
 
 from . import findfunc

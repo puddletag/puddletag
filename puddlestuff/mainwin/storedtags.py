@@ -122,8 +122,7 @@ class StoredTags(QScrollArea):
                     grid.addWidget(field, row + offset, 0)
                     vlabel = QLabel(value)
                     grid.addWidget(vlabel, row + offset, 1)
-                grid.setRowMinimumHeight(grid.rowCount(),
-                                         vlabel.sizeHint().height())
+                grid.setRowMinimumHeight(grid.rowCount(), vlabel.sizeHint().height())
                 offset += grid.rowCount() + 1
             vbox = QVBoxLayout()
             vbox.addStretch()

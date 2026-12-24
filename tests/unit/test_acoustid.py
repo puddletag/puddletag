@@ -6,6 +6,7 @@ record_acoustid.py); every other reply is synthetic, in its shape, and names a
 recorded MusicBrainz release. fpcalc is a stub, but for the two real_fpcalc
 tests.
 """
+
 import json
 import os
 import re
@@ -39,8 +40,10 @@ MBID = '4e0d8649-1f89-44f3-91af-4c0dbee81f28'
 REFUSAL = 'error 6: invalid user API key ("User with the API key does not exist")'
 SUBMIT = '/v2/submit'
 # Synthetic, in the shape of the service's errors.
-SUBMIT_ERROR = ('{"error": {"code": 6, "message": "invalid user API key (\\"User with the API key '
-                'does not exist\\")"}, "status": "error"}')
+SUBMIT_ERROR = (
+    '{"error": {"code": 6, "message": "invalid user API key (\\"User with the API key '
+    'does not exist\\")"}, "status": "error"}'
+)
 # Synthetic, in the shape of the service docs' example.
 SUBMITTED = '{"status": "ok", "submissions": [{"id": 123456789, "status": "pending"}]}'
 USER_KEY = 'synthetic-user-key'
@@ -52,16 +55,25 @@ def recorded_reply():
 
 def release(release_id=ABBEY_ROAD, title='Abbey Road'):
     """A release as a lookup gives it. Synthetic, in the recorded reply's shape."""
-    return {'id': release_id, 'medium_count': 1, 'title': title, 'track_count': 17,
-            'mediums': [{'position': 1, 'track_count': 17, 'tracks': [{'position': 1}]}]}
+    return {
+        'id': release_id,
+        'medium_count': 1,
+        'title': title,
+        'track_count': 17,
+        'mediums': [{'position': 1, 'track_count': 17, 'tracks': [{'position': 1}]}],
+    }
 
 
 def recording(title='Come Together', recording_id=COME_TOGETHER, releases=None):
     """A recording as a lookup gives it, on Abbey Road unless releases says
     otherwise. Synthetic, in the recorded reply's shape."""
-    return {'artists': [{'id': BEATLES, 'name': 'The Beatles'}], 'duration': 259.0,
-            'id': recording_id, 'releases': [release()] if releases is None else releases,
-            'title': title}
+    return {
+        'artists': [{'id': BEATLES, 'name': 'The Beatles'}],
+        'duration': 259.0,
+        'id': recording_id,
+        'releases': [release()] if releases is None else releases,
+        'title': title,
+    }
 
 
 def reply(*recordings, score=0.9):
@@ -102,11 +114,19 @@ def exact(tracks):
 
 def sources_listed(path):
     """The tag sources a freshly started puddletag lists with this PATH."""
-    code = ('import puddlestuff.resource\n'
-            'from puddlestuff import tagsources\n'
-            'print(*(source.name for source in tagsources.tagsources), sep="\\n")\n')
-    done = subprocess.run([sys.executable, '-c', code], capture_output=True, check=True, cwd=REPO,
-                          env=dict(os.environ, PATH=str(path)), text=True)
+    code = (
+        'import puddlestuff.resource\n'
+        'from puddlestuff import tagsources\n'
+        'print(*(source.name for source in tagsources.tagsources), sep="\\n")\n'
+    )
+    done = subprocess.run(
+        [sys.executable, '-c', code],
+        capture_output=True,
+        check=True,
+        cwd=REPO,
+        env=dict(os.environ, PATH=str(path)),
+        text=True,
+    )
     return done.stdout.splitlines()
 
 
@@ -114,8 +134,9 @@ def sources_listed(path):
 def source(acoust_id, acoustid_service):
     """AcoustID as the Tag Sources window builds it, on the local server,
     which serves the recorded Abbey Road."""
-    acoustid_service.add(ABBEY_ROAD_PATH, DATA / 'musicbrainz' / f'release-{ABBEY_ROAD}.xml',
-                         content_type='application/xml')
+    acoustid_service.add(
+        ABBEY_ROAD_PATH, DATA / 'musicbrainz' / f'release-{ABBEY_ROAD}.xml', content_type='application/xml'
+    )
     return acoust_id.AcoustID()
 
 
@@ -166,6 +187,7 @@ def closed_server():
 
 # Loading, preferences and parsers --------------------------------------------
 
+
 def test_listed_with_fpcalc_installed(fpcalc):
     # "tag sources supporting lookups from Discogs, FreeDB, MusicBrainz and
     # AcoustID"; "you need to have chromaprint (specifically the fpcalc
@@ -183,8 +205,11 @@ def test_listed_without_fpcalc(tmp_path):
 def test_preferences_offer_the_minimum_score_and_the_key(acoust_id):
     # The docs don't say; this is what puddletag does.
     from puddlestuff.constants import SPINBOX, TEXT
-    assert acoust_id.AcoustID().preferences == [['Minimum Score', SPINBOX, [0, 100, 80], 'Minimum Score'],
-                                                ['AcoustID Key', TEXT, '', 'AcoustID Key']]
+
+    assert acoust_id.AcoustID().preferences == [
+        ['Minimum Score', SPINBOX, [0, 100, 80], 'Minimum Score'],
+        ['AcoustID Key', TEXT, '', 'AcoustID Key'],
+    ]
 
 
 def test_minimum_score_is_a_percentage(acoust_id):
@@ -202,24 +227,38 @@ def test_recorded_reply_gives_the_recordings_track(acoust_id):
     # synthetic.
     release_id = 'ab46c4ff-af73-4ed4-bbfb-665d6358b7ec'
     [(albums, track)] = acoust_id.parse_lookup_result(recorded_reply(), fp='AQABsynthetic')
-    assert albums == [{'#album_id': release_id, '__numtracks': '108',
-                       'album': 'The Complete Works of Frédéric Chopin', 'artist': 'Aya Higuchi',
-                       'country': 'XW', 'discs': '1', 'mbrainz_album_id': release_id,
-                       'track': '106'}]
-    assert track == {'#score': 0.99827456, '__length': '00:43',
-                     'acoustid_fingerprint': 'AQABsynthetic',
-                     'acoustid_id': '93a95c37-79d9-435d-978a-2529991aec27',
-                     'artist': 'Aya Higuchi',
-                     'mbrainz_artist_id': '1c3f22d8-961c-46d0-bdf0-6c15a463697f',
-                     'mbrainz_track_id': 'ba53f6d0-2686-43ba-a34a-b9af5c19405e',
-                     'title': 'Miscellaneous no. 17 - Op. posth. Canon: F minor'}
+    assert albums == [
+        {
+            '#album_id': release_id,
+            '__numtracks': '108',
+            'album': 'The Complete Works of Frédéric Chopin',
+            'artist': 'Aya Higuchi',
+            'country': 'XW',
+            'discs': '1',
+            'mbrainz_album_id': release_id,
+            'track': '106',
+        }
+    ]
+    assert track == {
+        '#score': 0.99827456,
+        '__length': '00:43',
+        'acoustid_fingerprint': 'AQABsynthetic',
+        'acoustid_id': '93a95c37-79d9-435d-978a-2529991aec27',
+        'artist': 'Aya Higuchi',
+        'mbrainz_artist_id': '1c3f22d8-961c-46d0-bdf0-6c15a463697f',
+        'mbrainz_track_id': 'ba53f6d0-2686-43ba-a34a-b9af5c19405e',
+        'title': 'Miscellaneous no. 17 - Op. posth. Canon: F minor',
+    }
 
 
-@pytest.mark.parametrize('date, year', [
-    ({'year': 1969, 'month': 9, 'day': 26}, '1969-09-26'),
-    ({'year': 1969, 'month': 9}, '1969-09'),
-    ({'year': 1969}, '1969'),
-])
+@pytest.mark.parametrize(
+    'date, year',
+    [
+        ({'year': 1969, 'month': 9, 'day': 26}, '1969-09-26'),
+        ({'year': 1969, 'month': 9}, '1969-09'),
+        ({'year': 1969}, '1969'),
+    ],
+)
 def test_release_date_becomes_the_year(acoust_id, date, year):
     # The docs don't say; this is what puddletag does. Synthetic dates.
     assert acoust_id.parse_release_data(dict(release(), date=date))['year'] == year
@@ -229,7 +268,10 @@ def test_result_without_recordings_keeps_acoustids_id(acoust_id):
     # "acoustid_id: The AcoustID identifier for a track as returned by the
     # AcoustID webservice". Synthetic reply.
     assert acoust_id.parse_lookup_result(json.loads(reply()), fp='AQABsynthetic') == {
-        '#score': 0.9, 'acoustid_fingerprint': 'AQABsynthetic', 'acoustid_id': ACOUSTID_ID}
+        '#score': 0.9,
+        'acoustid_fingerprint': 'AQABsynthetic',
+        'acoustid_id': ACOUSTID_ID,
+    }
 
 
 def test_no_results_is_no_match(acoust_id):
@@ -254,13 +296,14 @@ def test_recording_without_a_title_has_no_album(acoust_id):
     # "acoustid_id: The AcoustID identifier for a track as returned by the
     # AcoustID webservice". Synthetic recording.
     assert acoust_id.parse_recording_data({'id': COME_TOGETHER}, {'#score': 0.9}) == (
-        {}, {'#score': 0.9, 'mbrainz_track_id': COME_TOGETHER})
+        {},
+        {'#score': 0.9, 'mbrainz_track_id': COME_TOGETHER},
+    )
 
 
 def test_recording_keeps_its_first_artist(acoust_id):
     # The docs don't say; this is what puddletag does. Synthetic recording.
-    artists = [{'id': BEATLES, 'joinphrase': ' feat. ', 'name': 'The Beatles'},
-               {'id': 'b', 'name': 'Billy Preston'}]
+    artists = [{'id': BEATLES, 'joinphrase': ' feat. ', 'name': 'The Beatles'}, {'id': 'b', 'name': 'Billy Preston'}]
     albums, track = acoust_id.parse_recording_data(dict(recording(releases=[]), artists=artists))
     assert track['artist'] == 'The Beatles'
     assert track['mbrainz_artist_id'] == BEATLES
@@ -268,15 +311,22 @@ def test_recording_keeps_its_first_artist(acoust_id):
 
 # Fingerprints and the request ------------------------------------------------
 
+
 def test_lookup_sends_the_files_fingerprint_and_length(source, fpcalc, acoustid_service, make_audio):
     # tagsources.txt: "calculating a unique fingerprint for your audio files".
     path = make_audio('a.flac')  # synthetic: no tags
     answer(acoustid_service, reply())
     list(source.search('', tags(path)))
     assert fpcalc.files == [str(path)]
-    assert lookups(acoustid_service) == [{
-        'client': ['gT8GJxhO'], 'duration': ['42'], 'fingerprint': ['AQABsynthetic'],
-        'format': ['json'], 'meta': ['releases recordings tracks']}]
+    assert lookups(acoustid_service) == [
+        {
+            'client': ['gT8GJxhO'],
+            'duration': ['42'],
+            'fingerprint': ['AQABsynthetic'],
+            'format': ['json'],
+            'meta': ['releases recordings tracks'],
+        }
+    ]
 
 
 def test_fingerprint_in_the_file_skips_fpcalc(source, fpcalc, acoustid_service, log, make_audio):
@@ -354,6 +404,7 @@ def test_source_leaves_pyacoustid_alone(acoust_id, monkeypatch):
 
 # Search, Minimum Score and the merge -----------------------------------------
 
+
 def test_each_file_goes_to_the_release_most_files_share(source, acoustid_service, make_audio):
     # The docs don't say. Synthetic replies: the first two recordings are on two releases,
     # the third on one.
@@ -361,8 +412,9 @@ def test_each_file_goes_to_the_release_most_files_share(source, acoustid_service
     both = [release('other-release', 'Other'), release()]
     answer(acoustid_service, reply(recording('Come Together', releases=both)), fingerprint='AQAB1')
     answer(acoustid_service, reply(recording('Something', SOMETHING, both)), fingerprint='AQAB2')
-    answer(acoustid_service, reply(recording('Oh! Darling', 'de896c41-463d-4eaa-8fe4-d826e2afa0f8')),
-           fingerprint='AQAB3')
+    answer(
+        acoustid_service, reply(recording('Oh! Darling', 'de896c41-463d-4eaa-8fe4-d826e2afa0f8')), fingerprint='AQAB3'
+    )
     [(album, tracks)] = list(source.search('', tags(*paths)))
     assert album['album'] == 'Abbey Road'
     assert [t['title'] for t in exact(tracks)] == ['Come Together', 'Something', 'Oh! Darling']
@@ -382,8 +434,9 @@ def test_files_without_a_release_share_an_empty_album(source, acoustid_service, 
     assert not [r for r in acoustid_service.requests if r.path.startswith('/ws/2/')]
 
 
-@pytest.mark.parametrize(('score', 'percent', 'kept'), [
-    (0.79, 80, False), (0.8, 80, True), (0.6, 50, True), (0.49, 50, False)])
+@pytest.mark.parametrize(
+    ('score', 'percent', 'kept'), [(0.79, 80, False), (0.8, 80, True), (0.6, 50, True), (0.49, 50, False)]
+)
 def test_minimum_score_filters(source, acoustid_service, make_audio, score, percent, kept):
     # The docs don't say; the preference's name, "Minimum Score".
     path = make_audio('a.flac')
@@ -510,9 +563,10 @@ def test_recording_without_artists_joins_the_release(source, acoustid_service, m
 def test_first_result_with_recordings_is_used(source, acoustid_service, make_audio):
     # The docs don't say. Synthetic: the first result has no recordings.
     path = make_audio('a.flac')
-    body = {'results': [{'id': ACOUSTID_ID, 'score': 0.95},
-                        {'id': 'b', 'recordings': [recording()], 'score': 0.9}],
-            'status': 'ok'}
+    body = {
+        'results': [{'id': ACOUSTID_ID, 'score': 0.95}, {'id': 'b', 'recordings': [recording()], 'score': 0.9}],
+        'status': 'ok',
+    }
     answer(acoustid_service, json.dumps(body))
     [(album, tracks)] = list(source.search('', tags(path)))
     assert album['album'] == 'Abbey Road'
@@ -529,6 +583,7 @@ def test_fingerprint_of_many_values_is_calculated_again(source, fpcalc, acoustid
 
 
 # Submitting ------------------------------------------------------------------
+
 
 def test_submit_needs_the_users_key(source, acoustid_service, make_audio):
     # acoustid.org/webservice, Submit: "user": required, "users's API key". The
@@ -553,8 +608,7 @@ def test_ten_files_go_in_one_request(submitter, acoustid_service, log, statuses,
     assert sending(log) == statuses == ['Submitting data to AcoustID: 1 to 10 of 10.']
 
 
-def test_eleventh_file_goes_in_a_second_request(submitter, acoustid_service, log, statuses,
-                                                make_audio):
+def test_eleventh_file_goes_in_a_second_request(submitter, acoustid_service, log, statuses, make_audio):
     # acoustid.org/webservice, Submit: "Multiple fingerprints can be submitted
     # in one call." The number ten: the docs don't say; this is what puddletag
     # does.
@@ -565,8 +619,7 @@ def test_eleventh_file_goes_in_a_second_request(submitter, acoustid_service, log
     assert 'fingerprint.10' not in first
     assert second['fingerprint.0'] == ['AQAB10']
     assert 'fingerprint.1' not in second
-    assert statuses == ['Submitting data to AcoustID: 1 to 10 of 11.',
-                        'Submitting data to AcoustID: 11 to 11 of 11.']
+    assert statuses == ['Submitting data to AcoustID: 1 to 10 of 11.', 'Submitting data to AcoustID: 11 to 11 of 11.']
     assert sending(log) == statuses
 
 
@@ -579,8 +632,7 @@ def test_submits_wait_between_requests(submitter, acoustid_clock, make_audio):
 
 
 @pytest.mark.parametrize(('duration', 'sent'), [(42, '42'), (42.9, '42')])
-def test_computed_fingerprint_is_submitted(submitter, fpcalc, acoustid_service, log, make_audio,
-                                           duration, sent):
+def test_computed_fingerprint_is_submitted(submitter, fpcalc, acoustid_service, log, make_audio, duration, sent):
     # acoustid.org/webservice, Submit: "duration": "duration of the whole audio
     # file in seconds"; "fingerprint": "audio fingerprint data". The second
     # length is synthetic: fpcalc prints whole seconds, and pyacoustid cuts
@@ -595,8 +647,7 @@ def test_computed_fingerprint_is_submitted(submitter, fpcalc, acoustid_service, 
     assert 'Calculating ID' in log
 
 
-def test_fingerprint_in_the_file_is_submitted_without_fpcalc(submitter, fpcalc, acoustid_service,
-                                                             log, make_audio):
+def test_fingerprint_in_the_file_is_submitted_without_fpcalc(submitter, fpcalc, acoustid_service, log, make_audio):
     # The docs don't say; this is what puddletag does.
     path = make_audio('a.flac', acoustid_fingerprint='AQABstored')
     submitter.submit(tags(path))
@@ -617,8 +668,7 @@ def test_fingerprint_goes_as_plain_text(submitter, fpcalc, acoustid_service, mak
     assert form['fingerprint.0'] == ['AQAB-_synthetic']
 
 
-def test_files_before_a_failed_last_file_are_sent(submitter, fpcalc, acoustid_service, log,
-                                                  make_audio):
+def test_files_before_a_failed_last_file_are_sent(submitter, fpcalc, acoustid_service, log, make_audio):
     # The docs don't say.
     fpcalc.fail()
     first = make_audio('a.flac', acoustid_fingerprint='AQABa')
@@ -632,8 +682,7 @@ def test_files_before_a_failed_last_file_are_sent(submitter, fpcalc, acoustid_se
     assert 'Error generating fingerprint: fpcalc exited with status 2' in log
 
 
-def test_file_fpcalc_cant_read_leaves_the_others(submitter, fpcalc, acoustid_service, log,
-                                                 make_audio):
+def test_file_fpcalc_cant_read_leaves_the_others(submitter, fpcalc, acoustid_service, log, make_audio):
     # The docs don't say.
     fpcalc.fail()
     first = make_audio('a.flac', acoustid_fingerprint='AQABa')
@@ -646,11 +695,12 @@ def test_file_fpcalc_cant_read_leaves_the_others(submitter, fpcalc, acoustid_ser
     assert sending(log) == ['Submitting data to AcoustID: 1 to 3 of 3.']
 
 
-@pytest.mark.parametrize(('body', 'status', 'message'), [
-    (SUBMIT_ERROR, 400, REFUSAL), ('not json', 500, 'response is not valid JSON')],
-    ids=['refused', 'unreadable'])
-def test_refusal_stops_the_submit(submitter, acoustid_service, log, make_audio, body, status,
-                                  message):
+@pytest.mark.parametrize(
+    ('body', 'status', 'message'),
+    [(SUBMIT_ERROR, 400, REFUSAL), ('not json', 500, 'response is not valid JSON')],
+    ids=['refused', 'unreadable'],
+)
+def test_refusal_stops_the_submit(submitter, acoustid_service, log, make_audio, body, status, message):
     # The docs don't say. Like the search's first error, which is raised.
     paths = [make_audio(f'{n}.flac', acoustid_fingerprint=f'AQAB{n}') for n in range(11)]
     acoustid_service.add(SUBMIT, body, status=status, content_type='application/json')
@@ -664,8 +714,9 @@ def test_refusal_stops_the_submit(submitter, acoustid_service, log, make_audio, 
 def test_refusal_of_a_later_request_keeps_the_first(submitter, acoustid_service, log, make_audio):
     # The docs don't say.
     paths = [make_audio(f'{n}.flac', acoustid_fingerprint=f'AQAB{n}') for n in range(11)]
-    acoustid_service.add(SUBMIT, SUBMIT_ERROR, status=400, content_type='application/json',
-                         form={'fingerprint.0': 'AQAB10'})
+    acoustid_service.add(
+        SUBMIT, SUBMIT_ERROR, status=400, content_type='application/json', form={'fingerprint.0': 'AQAB10'}
+    )
     with pytest.raises(SubmissionError):
         submitter.submit(tags(*paths))
     assert len(submissions(acoustid_service)) == 2
@@ -702,8 +753,15 @@ def test_nothing_to_send_says_so(submitter, fpcalc, acoustid_service, make_audio
 
 # What a submit sends ---------------------------------------------------------
 
-FIELDS = {'album': 'The Division Bell', 'artist': 'Pink Floyd', 'date': '1994', 'discnumber': '1',
-          'genre': 'Rock', 'title': 'High Hopes', 'tracknumber': '11'}
+FIELDS = {
+    'album': 'The Division Bell',
+    'artist': 'Pink Floyd',
+    'date': '1994',
+    'discnumber': '1',
+    'genre': 'Rock',
+    'title': 'High Hopes',
+    'tracknumber': '11',
+}
 
 
 def flac_with_fields(make_audio):
@@ -730,10 +788,19 @@ def test_fields_go_under_the_services_names(submitter, acoustid_service, make_au
     (form,) = submissions(acoustid_service)
     # The bitrate depends on the encoder: the next tests look at it.
     assert {key: value for key, value in form.items() if key != 'bitrate.0'} == {
-        'album.0': ['The Division Bell'], 'artist.0': ['Pink Floyd'], 'client': ['gT8GJxhO'],
-        'discno.0': ['1'], 'duration.0': ['1'], 'fingerprint.0': ['AQABstored'], 'format': ['json'],
-        'mbid.0': [MBID], 'track.0': ['High Hopes'], 'trackno.0': ['11'], 'user': [USER_KEY],
-        'year.0': ['1994']}
+        'album.0': ['The Division Bell'],
+        'artist.0': ['Pink Floyd'],
+        'client': ['gT8GJxhO'],
+        'discno.0': ['1'],
+        'duration.0': ['1'],
+        'fingerprint.0': ['AQABstored'],
+        'format': ['json'],
+        'mbid.0': [MBID],
+        'track.0': ['High Hopes'],
+        'trackno.0': ['11'],
+        'user': [USER_KEY],
+        'year.0': ['1994'],
+    }
 
 
 def test_puid_is_sent(submitter, acoustid_service, make_audio):
@@ -774,11 +841,13 @@ def test_file_without_a_bitrate_is_sent(submitter, acoustid_service, make_audio)
 
 # Values a submit changes -----------------------------------------------------
 
+
 def test_track_disc_and_year_go_as_the_service_reads_them(submitter, acoustid_service, make_audio):
     # webservice, Submit: "track number", 11; "disc number", 1; "album
     # release year", 1994.
-    path = make_audio('a.flac', acoustid_fingerprint='AQABstored', date='2001-05-06', discnumber='1/2',
-                      tracknumber='3/12')
+    path = make_audio(
+        'a.flac', acoustid_fingerprint='AQABstored', date='2001-05-06', discnumber='1/2', tracknumber='3/12'
+    )
     submitter.submit(tags(path))
     (form,) = submissions(acoustid_service)
     assert form['discno.0'] == ['1']
@@ -806,8 +875,14 @@ def test_several_values_are_joined_for_the_service(submitter, acoustid_service, 
 def test_where_the_service_takes_one_value_the_first_goes(submitter, acoustid_service, make_audio):
     # webservice, Submit: "track number", 11; "disc number", 1; "album
     # release year", 1994; "corresponding MusicBrainz recording ID".
-    path = make_audio('a.flac', acoustid_fingerprint='AQABstored', date=['2001', '2002'],
-                      discnumber=['1', '2'], musicbrainz_trackid=[MBID, 'other'], tracknumber=['3', '4'])
+    path = make_audio(
+        'a.flac',
+        acoustid_fingerprint='AQABstored',
+        date=['2001', '2002'],
+        discnumber=['1', '2'],
+        musicbrainz_trackid=[MBID, 'other'],
+        tracknumber=['3', '4'],
+    )
     submitter.submit(tags(path))
     (form,) = submissions(acoustid_service)
     assert form['discno.0'] == ['1']
@@ -819,8 +894,7 @@ def test_where_the_service_takes_one_value_the_first_goes(submitter, acoustid_se
 def test_fields_named_like_the_services_are_not_sent(submitter, acoustid_service, make_audio):
     # The docs don't say; the maintainer's call: only the file's real values go.
     # Synthetic: fields named like the service's parameters.
-    path = make_audio('a.flac', acoustid_fingerprint='AQABstored', bitrate='999', discno='2',
-                      mbid='other', trackno='7')
+    path = make_audio('a.flac', acoustid_fingerprint='AQABstored', bitrate='999', discno='2', mbid='other', trackno='7')
     submitter.submit(tags(path))
     (form,) = submissions(acoustid_service)
     for name in ('bitrate.0', 'discno.0', 'mbid.0', 'trackno.0'):
@@ -831,9 +905,17 @@ def test_field_named_like_the_services_leaves_the_real_value(submitter, acoustid
     # The docs don't say; the maintainer's call. Synthetic: a plain dict, not a
     # file, because a file's fields come in a different order on each run, and
     # here the field named like the service's must come after the real one.
-    tag = {'__length': '00:42', '__path': '/music/a.flac', 'acoustid_fingerprint': ['AQABdict'],
-           'discnumber': ['1'], 'discno': ['2'], 'mbrainz_track_id': [MBID], 'mbid': ['other'],
-           'track': ['3'], 'trackno': ['7']}
+    tag = {
+        '__length': '00:42',
+        '__path': '/music/a.flac',
+        'acoustid_fingerprint': ['AQABdict'],
+        'discnumber': ['1'],
+        'discno': ['2'],
+        'mbrainz_track_id': [MBID],
+        'mbid': ['other'],
+        'track': ['3'],
+        'trackno': ['7'],
+    }
     submitter.submit([tag])
     (form,) = submissions(acoustid_service)
     assert form['discno.0'] == ['1']
@@ -842,6 +924,7 @@ def test_field_named_like_the_services_leaves_the_real_value(submitter, acoustid
 
 
 # Fingerprints in the file ----------------------------------------------------
+
 
 def mp3_with_picards_fingerprint(make_audio):
     path = make_audio('a.mp3')
@@ -869,8 +952,7 @@ def test_picards_fingerprint_is_read_by_a_search(source, fpcalc, acoustid_servic
 
 
 @pytest.mark.parametrize('name', ['a.apl', 'a.tta'])
-def test_fingerprint_without_a_length_is_calculated_again(submitter, fpcalc, acoustid_service,
-                                                          make_audio, name):
+def test_fingerprint_without_a_length_is_calculated_again(submitter, fpcalc, acoustid_service, make_audio, name):
     # acoustid.org/webservice, Submit: "duration of the whole audio file in
     # seconds", 641. puddletag reads only the APEv2 tag in these files, so it
     # has no length for them.
@@ -883,8 +965,7 @@ def test_fingerprint_without_a_length_is_calculated_again(submitter, fpcalc, aco
     assert form['fingerprint.0'] == ['AQABsynthetic']
 
 
-def test_search_calculates_a_fingerprint_without_a_length(source, fpcalc, acoustid_service,
-                                                          make_audio):
+def test_search_calculates_a_fingerprint_without_a_length(source, fpcalc, acoustid_service, make_audio):
     # acoustid.org/webservice, Submit: "duration of the whole audio file in
     # seconds", 641. puddletag reads only the APEv2 tag in these files, so it
     # has no length for them.
@@ -897,6 +978,7 @@ def test_search_calculates_a_fingerprint_without_a_length(source, fpcalc, acoust
 
 # The service's address -------------------------------------------------------
 
+
 def test_requests_go_to_the_services_https_address(acoust_id):
     # acoustid.org/webservice, Submit: https://api.acoustid.org/v2/submit
     assert acoustid.API_BASE_URL == 'https://api.acoustid.org/v2/'
@@ -904,8 +986,8 @@ def test_requests_go_to_the_services_https_address(acoust_id):
 
 # Without fpcalc --------------------------------------------------------------
 
-def test_search_without_fpcalc_stops_at_the_first_file(source, acoustid_service, log, listed,
-                                                       make_audio, no_fpcalc):
+
+def test_search_without_fpcalc_stops_at_the_first_file(source, acoustid_service, log, listed, make_audio, no_fpcalc):
     # The note: "searching with it (in the Tag Sources window or a Mass
     # Tagging run) ... stops with a message saying what to install". The
     # maintainer: one message, no traceback. Synthetic files.
@@ -916,29 +998,26 @@ def test_search_without_fpcalc_stops_at_the_first_file(source, acoustid_service,
     assert str(error.value) == no_fpcalc.MESSAGE
     assert lookups(acoustid_service) == []
     assert not any(line.startswith('Error generating fingerprint') for line in log)
-    assert [(m.text(), m.details()) for m in listed.messages() if m.levelname == 'ERROR'] == [
-        (no_fpcalc.MESSAGE, '')]
+    assert [(m.text(), m.details()) for m in listed.messages() if m.levelname == 'ERROR'] == [(no_fpcalc.MESSAGE, '')]
 
 
 def test_submit_without_fpcalc_stops_at_the_first_file_that_needs_it(
-        submitter, acoustid_service, log, listed, make_audio, no_fpcalc):
+    submitter, acoustid_service, log, listed, make_audio, no_fpcalc
+):
     # "A fingerprint already in acoustid_fingerprint is sent as it is;
     # otherwise one is calculated"; the note: "clicking **Submit Tags**
     # stops with a message saying what to install". Synthetic files.
-    paths = [make_audio('a.flac', acoustid_fingerprint='AQABa'), make_audio('b.flac'),
-             make_audio('c.flac')]
+    paths = [make_audio('a.flac', acoustid_fingerprint='AQABa'), make_audio('b.flac'), make_audio('c.flac')]
     no_fpcalc.hide()
     with pytest.raises(SubmissionError) as error:
         submitter.submit(tags(*paths))
     assert str(error.value) == no_fpcalc.MESSAGE
     assert submissions(acoustid_service) == []
     assert not any(line.startswith('Error generating fingerprint') for line in log)
-    assert [(m.text(), m.details()) for m in listed.messages() if m.levelname == 'ERROR'] == [
-        (no_fpcalc.MESSAGE, '')]
+    assert [(m.text(), m.details()) for m in listed.messages() if m.levelname == 'ERROR'] == [(no_fpcalc.MESSAGE, '')]
 
 
-def test_fpcalc_named_in_the_environment_is_run(source, fpcalc, acoustid_service, make_audio,
-                                                no_fpcalc, monkeypatch):
+def test_fpcalc_named_in_the_environment_is_run(source, fpcalc, acoustid_service, make_audio, no_fpcalc, monkeypatch):
     # The note: "puddletag runs the fpcalc it finds on your PATH, or the one
     # the ``FPCALC`` environment variable names." Synthetic file.
     path = make_audio('a.flac')
@@ -950,8 +1029,9 @@ def test_fpcalc_named_in_the_environment_is_run(source, fpcalc, acoustid_service
     assert lookups(acoustid_service)[0]['fingerprint'] == ['AQABsynthetic']
 
 
-def test_search_runs_fpcalc_installed_after_a_failed_search(source, fpcalc, acoustid_service,
-                                                            make_audio, no_fpcalc, monkeypatch):
+def test_search_runs_fpcalc_installed_after_a_failed_search(
+    source, fpcalc, acoustid_service, make_audio, no_fpcalc, monkeypatch
+):
     # The docs are silent: once fpcalc is installed, the next search runs it
     # without a restart, as the maintainer decided. Synthetic file.
     path = make_audio('a.flac')
@@ -979,6 +1059,7 @@ def test_submit_prints_no_traceback(submitter, fpcalc, acoustid_service, make_au
 
 # The real fpcalc -------------------------------------------------------------
 
+
 def test_real_fpcalc_fingerprints_a_file(real_fpcalc, make_audio):
     # tagsources.txt: "calculating a unique fingerprint for your audio files".
     path = make_audio('a.flac', seconds=4)
@@ -996,6 +1077,7 @@ def test_real_fpcalc_refuses_a_second_of_silence(real_fpcalc, make_audio):
 
 
 # Corner cases ----------------------------------------------------------------
+
 
 def test_release_of_another_year_is_another_album(source, acoustid_service, make_audio):
     # The docs don't say; this is what puddletag does. Synthetic: the first file's recording is

@@ -12,15 +12,13 @@ def connect_shortcut(action, enabled, disabled=None, togglecheck=None):
         [emits[sig].append(c) for sig in c.emits]
 
     if enabled in emits:
-        [getattr(c, enabled).connect(
-            action.setEnabled) for c in emits[enabled]]
+        [getattr(c, enabled).connect(action.setEnabled) for c in emits[enabled]]
     else:
         logging.debug('No enable signal found for %s', action.text())
         action.setEnabled(False)
 
     if togglecheck and togglecheck in emits:
-        [getattr(c, togglecheck).connect(
-            action.setEnabled) for c in emits[togglecheck]]
+        [getattr(c, togglecheck).connect(action.setEnabled) for c in emits[togglecheck]]
 
 
 def connect_control(control):

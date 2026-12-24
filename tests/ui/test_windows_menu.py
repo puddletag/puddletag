@@ -3,6 +3,7 @@ describes them: each tool window shown and hidden from the Windows menu,
 the layout kept from one session to the next, Lock Layout's key, Reset
 Layout, and the window fitting the screen. Synthetic files and keys.
 """
+
 import pytest
 from PyQt6.QtCore import QEvent, QPoint, QPointF, QSettings, Qt
 from PyQt6.QtGui import QMouseEvent, QWheelEvent
@@ -49,9 +50,16 @@ def wheel(widget, notches):
     away from the user. The desktop sends the wheel to the widget under the
     pointer, whether it has the focus or not."""
     pos = QPointF(widget.rect().center())
-    event = QWheelEvent(pos, QPointF(widget.mapToGlobal(pos)), QPoint(0, 0), QPoint(0, 120 * notches),
-                        Qt.MouseButton.NoButton, Qt.KeyboardModifier.NoModifier,
-                        Qt.ScrollPhase.NoScrollPhase, False)
+    event = QWheelEvent(
+        pos,
+        QPointF(widget.mapToGlobal(pos)),
+        QPoint(0, 0),
+        QPoint(0, 120 * notches),
+        Qt.MouseButton.NoButton,
+        Qt.KeyboardModifier.NoModifier,
+        Qt.ScrollPhase.NoScrollPhase,
+        False,
+    )
     QApplication.sendEvent(widget, event)
 
 
@@ -67,9 +75,8 @@ DOCK_DOCS = {
     'Functions': 'menus.txt: "Functions: Shows the Functions dialog as a tool window."',
     'Mass Tagging': 'menus.txt: "Mass Tagging: See the Masstagging Tutorial for more info."',
     'Stored Tags': 'menus.txt: "Stored Tags: The Stored Tags dialog displays the Tags of the '
-                   'currently selected files as stored on disk."',
-    'Tag Panel': 'menus.txt: "Tag Panel: Select some files, fill in some text and save the '
-                 'changes (File->Save)."',
+    'currently selected files as stored on disk."',
+    'Tag Panel': 'menus.txt: "Tag Panel: Select some files, fill in some text and save the changes (File->Save)."',
 }
 
 
@@ -85,9 +92,17 @@ def test_windows_menu_lists_the_tool_windows_then_reset_layout(mainwin):
     menu = windows_menu(mainwin)
     entries = [a for a in menu.actions() if not a.isSeparator()]
     assert [(a.text(), a.shortcut().toString()) for a in entries] == [
-        ('Filter', 'F3'), ('Tag Panel', ''), ('Artwork', ''), ('Filesystem', ''),
-        ('Tag Sources', ''), ('Stored Tags', ''), ('Mass Tagging', ''),
-        ('Functions', ''), ('Actions', ''), ('&Reset Layout', '')]
+        ('Filter', 'F3'),
+        ('Tag Panel', ''),
+        ('Artwork', ''),
+        ('Filesystem', ''),
+        ('Tag Sources', ''),
+        ('Stored Tags', ''),
+        ('Mass Tagging', ''),
+        ('Functions', ''),
+        ('Actions', ''),
+        ('&Reset Layout', ''),
+    ]
     assert all(a.isCheckable() for a in entries[:-1])
     assert not entries[-1].isCheckable()
     actions = menu.actions()
@@ -133,9 +148,17 @@ def double_click_window_title(dock):
     """A floating tool window's title bar is the window system's, which hands
     Qt the double-click as a non-client event."""
     pos = QPoint(dock.width() // 2, -5)
-    QApplication.sendEvent(dock, QMouseEvent(QEvent.Type.NonClientAreaMouseButtonDblClick, QPointF(pos),
-                                             QPointF(dock.mapToGlobal(pos)), Qt.MouseButton.LeftButton,
-                                             Qt.MouseButton.LeftButton, Qt.KeyboardModifier.NoModifier))
+    QApplication.sendEvent(
+        dock,
+        QMouseEvent(
+            QEvent.Type.NonClientAreaMouseButtonDblClick,
+            QPointF(pos),
+            QPointF(dock.mapToGlobal(pos)),
+            Qt.MouseButton.LeftButton,
+            Qt.MouseButton.LeftButton,
+            Qt.KeyboardModifier.NoModifier,
+        ),
+    )
 
 
 def test_hidden_and_shown_docks_stay_so_after_a_restart(mainwin, user, qtbot, restart):
@@ -506,8 +529,7 @@ def toolbar(win):
 def layout(win):
     """{tool window: (its area, whether it's shown, whether it floats)},
     and the toolbar's (area, shown) under 'toolbar'."""
-    found = {name: (win.dockWidgetArea(dock), dock.isVisible(), dock.isFloating())
-             for name, dock in docks(win).items()}
+    found = {name: (win.dockWidgetArea(dock), dock.isVisible(), dock.isFloating()) for name, dock in docks(win).items()}
     found['toolbar'] = (win.toolBarArea(toolbar(win)), toolbar(win).isVisible())
     return found
 
@@ -526,8 +548,10 @@ def right_hand_tabs(win, user, qtbot):
         if not docks(win)[name].isVisible():
             toggle(user, name)
             qtbot.waitUntil(docks(win)[name].isVisible)
-    return {name: [d.objectName() for d in win.tabifiedDockWidgets(docks(win)[name])]
-            for name in ['Functions', 'Tag Sources']}
+    return {
+        name: [d.objectName() for d in win.tabifiedDockWidgets(docks(win)[name])]
+        for name in ['Functions', 'Tag Sources']
+    }
 
 
 def saved_layout():

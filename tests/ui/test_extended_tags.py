@@ -5,6 +5,7 @@ the files checked. menus.txt: "Open's the Extended Tags Dialog. With it
 you can edit/see all the supported fields in a file." Synthetic files and
 images.
 """
+
 import mutagen.flac
 import mutagen.id3
 import pytest
@@ -50,15 +51,20 @@ def put(path, *covers):
     """Covers as another program writes them, with mutagen (MP3)."""
     tags = mutagen.id3.ID3(str(path))
     for cover in covers:
-        tags.add(mutagen.id3.APIC(encoding=3, mime=cover['mime'], type=cover['imagetype'],
-                                  desc=cover['description'], data=cover['data']))
+        tags.add(
+            mutagen.id3.APIC(
+                encoding=3, mime=cover['mime'], type=cover['imagetype'], desc=cover['description'], data=cover['data']
+            )
+        )
     tags.save()
 
 
 def stored(path):
     """The covers an MP3 keeps, as mutagen reads them."""
-    return [{'data': p.data, 'description': p.desc, 'imagetype': p.type, 'mime': p.mime}
-            for p in mutagen.id3.ID3(str(path)).getall('APIC')]
+    return [
+        {'data': p.data, 'description': p.desc, 'imagetype': p.type, 'mime': p.mime}
+        for p in mutagen.id3.ID3(str(path)).getall('APIC')
+    ]
 
 
 def in_file(path):
@@ -70,6 +76,7 @@ def load(mainwin, make_audio, tmp_path, qtbot, user):
     """load({'title': 'T1'}, {'title': 'T2', 'covers': [FRONT]}) makes one
     MP3 per dict (01.mp3, 02.mp3, ...) with its tags and covers, loads them
     and selects them all. Synthetic."""
+
     def load(*files):
         music = tmp_path / 'music'
         paths = []
@@ -87,14 +94,14 @@ def load(mainwin, make_audio, tmp_path, qtbot, user):
         if len(paths) > 1:
             user.click_cell(user.cell(len(paths) - 1, 'title'), Shift)
         return paths
+
     return load
 
 
 def opened(qtbot, kind=ExTags):
     """The visible window of this kind (Extended Tags, or its Edit Field
     dialog) once it shows; closed ones stay among the top-level widgets."""
-    qtbot.waitUntil(lambda: any(isinstance(w, kind) and w.isVisible()
-                                for w in QApplication.topLevelWidgets()))
+    qtbot.waitUntil(lambda: any(isinstance(w, kind) and w.isVisible() for w in QApplication.topLevelWidgets()))
     [window] = [w for w in QApplication.topLevelWidgets() if isinstance(w, kind) and w.isVisible()]
     return window
 
@@ -114,8 +121,11 @@ def rows(window):
 
 
 def row_of(window, field, value=None):
-    [row] = [r for r in range(window.table.rowCount()) if window.get_field(r)[0] == field
-             and value in (None, window.get_field(r)[1])]
+    [row] = [
+        r
+        for r in range(window.table.rowCount())
+        if window.get_field(r)[0] == field and value in (None, window.get_field(r)[1])
+    ]
     return row
 
 
@@ -479,8 +489,10 @@ def test_field_with_two_values_of_one_file(load, user, qtbot):
     assert in_file(path)['artist'] == ['A', 'B']
 
 
-SEVERAL = ({'album': 'Album', 'artist': ['A', 'B'], 'genre': 'Rock', 'title': 'T1'},
-           {'album': 'Album', 'artist': ['A', 'B'], 'title': 'T2'})
+SEVERAL = (
+    {'album': 'Album', 'artist': ['A', 'B'], 'genre': 'Rock', 'title': 'T1'},
+    {'album': 'Album', 'artist': ['A', 'B'], 'title': 'T2'},
+)
 
 
 def test_several_files_show_each_field_once(load, user, qtbot):
@@ -490,8 +502,7 @@ def test_several_files_show_each_field_once(load, user, qtbot):
     load(*SEVERAL)
     win = open_window(user, qtbot)
     assert win.windowTitle() == 'Extended Tags: 2 files'
-    assert rows(win) == [('album', 'Album'), ('artist', 'A'), ('artist', 'B'),
-                         ('genre', '<keep>'), ('title', '<keep>')]
+    assert rows(win) == [('album', 'Album'), ('artist', 'A'), ('artist', 'B'), ('genre', '<keep>'), ('title', '<keep>')]
     assert entries(win, 'genre') == ['<keep>', 'Rock']
     assert entries(win, 'title') == ['<keep>', 'T1', 'T2', 'T1\\\\T2']
     win.close()
@@ -629,8 +640,9 @@ def test_same_cover_in_every_file(load, user, qtbot):
     # menus.txt: "Open's the Extended Tags Dialog. With it you can edit/see
     # all the supported fields in a file." Synthetic: files with the same
     # cover show it, and keep it when a field is edited.
-    paths = load({'album': 'Album', 'covers': [FRONT], 'title': 'T1'},
-                 {'album': 'Album', 'covers': [FRONT], 'title': 'T2'})
+    paths = load(
+        {'album': 'Album', 'covers': [FRONT], 'title': 'T1'}, {'album': 'Album', 'covers': [FRONT], 'title': 'T2'}
+    )
     win = open_window(user, qtbot)
     assert win.piclabel.images[0]['description'] == 'Front'
     double_click_row(user, win, row_of(win, 'album'))
@@ -646,8 +658,9 @@ def test_remove_cover_when_covers_differ(load, user, qtbot):
     # menus.txt: "Open's the Extended Tags Dialog. With it you can edit/see
     # all the supported fields in a file." Synthetic: Remove on the picture
     # removes every file's cover, whatever they were.
-    paths = load({'album': 'Album', 'covers': [FRONT], 'title': 'T1'},
-                 {'album': 'Album', 'covers': [BACK], 'title': 'T2'})
+    paths = load(
+        {'album': 'Album', 'covers': [FRONT], 'title': 'T1'}, {'album': 'Album', 'covers': [BACK], 'title': 'T2'}
+    )
     win = open_window(user, qtbot)
     assert win.piclabel.context == 'Cover Varies'
     user.click(win.piclabel.removepic)
@@ -711,8 +724,7 @@ def test_previews_of_several_files_in_the_window(load, user, qtbot):
     assert style(win, row_of(win, 'title')) == 'bold'
     assert style(win, row_of(win, 'album')) == 'italic'
     win.close()
-    assert [(in_file(p)['album'], in_file(p)['title']) for p in paths] == [
-        (['Album'], ['T1']), (['Album'], ['T2'])]
+    assert [(in_file(p)['album'], in_file(p)['title']) for p in paths] == [(['Album'], ['T1']), (['Album'], ['T2'])]
 
 
 def test_staged_cover_shown(load, mainwin, user, qtbot, dialogs, tmp_path):
@@ -785,6 +797,7 @@ def dock(clean_profile):
 def show_dock(user, qtbot, mainwin):
     """Windows->Extended Tags; the dock's widget."""
     from puddlestuff.plugins.extended_tags import ExTagsPlugin
+
     user.click_menu('Extended Tags')
     [widget] = mainwin.findChildren(ExTagsPlugin)
     qtbot.waitUntil(widget.isVisible)
@@ -855,12 +868,16 @@ def test_dock_rename_keep_row(dock, mainwin, load, user, qtbot):
     fill_field(user, qtbot, field='grouping', button='E&dit')
     user.activate()
     user.click_menu('Save Extended')
-    qtbot.waitUntil(lambda: [in_file(p) for p in paths] == [
-        {'grouping': ['M1'], 'title': ['T']}, {'grouping': ['M2'], 'title': ['T']}])
+    qtbot.waitUntil(
+        lambda: (
+            [in_file(p) for p in paths] == [{'grouping': ['M1'], 'title': ['T']}, {'grouping': ['M2'], 'title': ['T']}]
+        )
+    )
     user.activate()
     user.click_menu('&Undo')
-    qtbot.waitUntil(lambda: [in_file(p) for p in paths] == [
-        {'mood': ['M1'], 'title': ['T']}, {'mood': ['M2'], 'title': ['T']}])
+    qtbot.waitUntil(
+        lambda: [in_file(p) for p in paths] == [{'mood': ['M1'], 'title': ['T']}, {'mood': ['M2'], 'title': ['T']}]
+    )
 
 
 def test_dock_add_case_of_a_keep_row(dock, mainwin, load, user, qtbot):
@@ -938,10 +955,12 @@ def test_save_extended_keeps_the_field_list(dock, mainwin, load, user, qtbot):
     user.activate()
     user.press(Key.Key_E, Ctrl)
     # The dock is an ExTags too.
-    qtbot.waitUntil(lambda: any(isinstance(w, ExTags) and w.isVisible() and w is not widget
-                                for w in QApplication.topLevelWidgets()))
-    [window] = [w for w in QApplication.topLevelWidgets()
-                if isinstance(w, ExTags) and w.isVisible() and w is not widget]
+    qtbot.waitUntil(
+        lambda: any(isinstance(w, ExTags) and w.isVisible() and w is not widget for w in QApplication.topLevelWidgets())
+    )
+    [window] = [
+        w for w in QApplication.topLevelWidgets() if isinstance(w, ExTags) and w.isVisible() and w is not widget
+    ]
     user.activate(window)
     user.click(window.listbuttons.addButton)
     dialog = opened(qtbot, EditField)
@@ -999,8 +1018,7 @@ def test_window_colours_match_preferences(mainwin, user):
     window = user.open_preferences('Colours')
     page = window.stack.currentWidget()
 
-    assert [page.listbox.item(r, 0).background().color().getRgb()[:3] for r in (2, 3, 4)] == [
-        ADDED, EDITED, REMOVED]
+    assert [page.listbox.item(r, 0).background().color().getRgb()[:3] for r in (2, 3, 4)] == [ADDED, EDITED, REMOVED]
     user.close_preferences(window, 'Cancel')
 
 
@@ -1067,6 +1085,7 @@ def test_second_row_of_a_field_is_split(load, user, qtbot):
 
 # The window's title: the file's name, or how many files, never a folder.
 
+
 def test_title_names_the_file_shown(load, user, qtbot):
     # menus.txt: "Open's the Extended Tags Dialog. With it you can edit/see
     # all the supported fields in a file." The docs don't name the title;
@@ -1110,8 +1129,12 @@ def test_title_is_translated(load, user, qtbot):
     # translate.txt: "Open this file in Qt Linguist and translate to your
     # heart's content." Synthetic translation and files.
     load({'title': 'T1'}, {'title': 'T2'})
-    translator = SyntheticTranslation({('Extended Tags', 'Extended Tags: {}'): 'Synthetic tags of {}',
-                                       ('Extended Tags', 'Extended Tags: %n files'): 'Synthetic %n files'})
+    translator = SyntheticTranslation(
+        {
+            ('Extended Tags', 'Extended Tags: {}'): 'Synthetic tags of {}',
+            ('Extended Tags', 'Extended Tags: %n files'): 'Synthetic %n files',
+        }
+    )
     QApplication.installTranslator(translator)
     try:
         win = open_window(user, qtbot)

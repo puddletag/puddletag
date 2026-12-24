@@ -2,6 +2,7 @@
 their shortcuts and the File-View's right-click menu. Each paste is checked
 in the files and in the table. Synthetic files.
 """
+
 import base64
 import json
 import pickle
@@ -28,8 +29,7 @@ REAL_EXEC = QMessageBox.exec
 # Synthetic: a JPEG's start and end around 4 MiB of zeros; its base64 alone
 # is over 5 MiB.
 BIG_JPEG = b'\xff\xd8' + b'\0' * (4 * 1024 * 1024) + b'\xff\xd9'
-LARGE = ("That's a large amount of data to copy.\nIt may cause your system to lock up.\n\n"
-         "Do you want to go ahead?")
+LARGE = "That's a large amount of data to copy.\nIt may cause your system to lock up.\n\nDo you want to go ahead?"
 
 
 @pytest.fixture(autouse=True)
@@ -53,8 +53,10 @@ def load(mainwin, qtbot, user, paths):
 def loaded(mainwin, make_audio, tmp_path, qtbot, user):
     """Four MP3s: the first two to copy from, the last two to paste onto."""
     music = tmp_path / 'music'
-    paths = [make_audio(f'0{i}.mp3', music, artist=f'Artist {i}', title=f'Title {i}', album=f'Album {i}')
-             for i in (1, 2, 3, 4)]
+    paths = [
+        make_audio(f'0{i}.mp3', music, artist=f'Artist {i}', title=f'Title {i}', album=f'Album {i}')
+        for i in (1, 2, 3, 4)
+    ]
     return load(mainwin, qtbot, user, paths), paths
 
 
@@ -95,8 +97,11 @@ def by_right_click(name):
 def ways(name, *keys):
     """A command from the Edit menu, each of its shortcuts and the
     File-View's right-click menu."""
-    return {'Edit menu': by_menu(name), **{label: by_key(*key) for label, key in keys},
-            'right-click menu': by_right_click(name)}
+    return {
+        'Edit menu': by_menu(name),
+        **{label: by_key(*key) for label, key in keys},
+        'right-click menu': by_right_click(name),
+    }
 
 
 COPY = ways('&Copy Selection', ('Ctrl+C', (Key.Key_C,)))
@@ -117,7 +122,9 @@ def test_copy_selection(user, loaded, qtbot, copy):
     user.press(Key.Key_V, Ctrl)
     written(user, qtbot, lambda: in_file(paths[3], 'artist') == [['Artist 2']])
     assert [in_file(p, 'artist', 'title', 'album') for p in paths[2:]] == [
-        [['Artist 1'], ['Title 1'], ['Album 3']], [['Artist 2'], ['Title 2'], ['Album 4']]]
+        [['Artist 1'], ['Title 1'], ['Album 3']],
+        [['Artist 2'], ['Title 2'], ['Album 4']],
+    ]
     assert shown(table, 2, 'artist', 'title') == [['Artist 1'], ['Title 1']]
 
 
@@ -215,7 +222,11 @@ def test_paste_onto_selection(user, loaded, qtbot, paste_onto):
     paste_onto(user, user.cell(1, 'title'))
     qtbot.waitUntil(lambda: in_file(paths[1], 'title') == [['Artist 1']])
     assert in_file(paths[1], 'artist', 'title', 'album', 'originalartist') == [
-        ['Artist 2'], ['Artist 1'], ['Album 2'], ['Album 1']]
+        ['Artist 2'],
+        ['Artist 1'],
+        ['Album 2'],
+        ['Album 1'],
+    ]
     assert shown(table, 1, 'title', 'originalartist') == [['Artist 1'], ['Album 1']]
 
 

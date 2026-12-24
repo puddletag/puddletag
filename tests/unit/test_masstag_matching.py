@@ -6,11 +6,23 @@ several tag sources' tracks are combined. The functions are called the way
 the Mass Tagging window's Search button calls them, on synthetic file tags
 and synthetic albums shaped as a tag source returns them.
 """
+
 import pytest
 
-from puddlestuff.masstag import (CONTINUE, DEFAULT_PATTERN, STOP, MassTagFlag, MassTagProfile,
-                                 Result, TagSourceProfile, find_best, masstag, match_files,
-                                 merge_tsp_tracks, split_files)
+from puddlestuff.masstag import (
+    CONTINUE,
+    DEFAULT_PATTERN,
+    STOP,
+    MassTagFlag,
+    MassTagProfile,
+    Result,
+    TagSourceProfile,
+    find_best,
+    masstag,
+    match_files,
+    merge_tsp_tracks,
+    split_files,
+)
 from puddlestuff.puddleobjects import ratio
 from puddlestuff.tagsources import RetrievalError
 
@@ -18,14 +30,16 @@ from puddlestuff.tagsources import RetrievalError
 class FileTags(dict):
     """A file's tags as Mass Tagging gets them: a dict that hashes by
     identity, as audioinfo's tags do."""
+
     __hash__ = object.__hash__
 
 
 def file_tags(name, **tags):
     """A synthetic file /music/Album/<name> with these tags (lists of
     strings), on the album 'Album' unless the tags name another."""
-    return FileTags({'__dirpath': '/music/Album', '__filename': name,
-                     '__path': f'/music/Album/{name}', 'album': ['Album'], **tags})
+    return FileTags(
+        {'__dirpath': '/music/Album', '__filename': name, '__path': f'/music/Album/{name}', 'album': ['Album'], **tags}
+    )
 
 
 def searched(files, pattern=DEFAULT_PATTERN):
@@ -52,8 +66,7 @@ def polled(tracks, fields=None, replace_fields=None, info=None):
 
 def abbey_road_files():
     """Three synthetic files of Beatles' Abbey Road."""
-    return [FileTags(artist=['Beatles'], album=['Abbey Road'], title=[f'Song {n}'])
-            for n in (1, 2, 3)]
+    return [FileTags(artist=['Beatles'], album=['Abbey Road'], title=[f'Song {n}']) for n in (1, 2, 3)]
 
 
 def three_tracks():
@@ -75,8 +88,7 @@ def test_an_album_at_the_minimum_percentage_matches():
     assert find_best([result], files, minimum + 0.01) == []
 
 
-@pytest.mark.parametrize('artist, album', [('Beatlez', 'Abbey Road'),
-                                           ('Beatles', 'Abbey Rd')])
+@pytest.mark.parametrize('artist, album', [('Beatlez', 'Abbey Road'), ('Beatles', 'Abbey Rd')])
 def test_the_worse_of_artist_and_album_decides(artist, album):
     """tut5.txt, Minimum percentage required for album matches: "An album
     will be considered a match if its **album name** and its **artist** both
@@ -111,8 +123,7 @@ def test_every_album_with_as_many_tracks_as_files_matches():
     considered a match, whatever its album name and artist." Synthetic
     albums X, Y and Z, named nothing like the files'."""
     files = abbey_road_files()
-    x, y, z = (Result({'album': name, 'artist': name}, three_tracks())
-               for name in ('X', 'Y', 'Z'))
+    x, y, z = (Result({'album': name, 'artist': name}, three_tracks()) for name in ('X', 'Y', 'Z'))
 
     assert find_best([x, y, z], files) == [x, y, z]
 
@@ -123,8 +134,7 @@ def test_albums_with_the_same_names_all_match():
     match the files' by at least the percentage specified here." Synthetic
     albums that all have the files' names, told apart by the field 'n'."""
     files = abbey_road_files()
-    a, b, c = (Result({'album': 'Abbey Road', 'artist': 'Beatles', 'n': n}, [])
-               for n in (1, 2, 3))
+    a, b, c = (Result({'album': 'Abbey Road', 'artist': 'Beatles', 'n': n}, []) for n in (1, 2, 3))
 
     assert find_best([a, b, c], files) == [a, b, c]
 
@@ -147,8 +157,10 @@ def test_several_artists_are_compared_as_various_artists(_translated_strings):
     """Synthetic: two files by different artists on the album 'Hits', and a
     result by 'Various Artists', the name the app has once its translations
     load."""
-    files = [FileTags(artist=[artist], album=['Hits'], title=[f'Song {n}'])
-             for n, artist in enumerate(('Artist One', 'Artist Two'), 1)]
+    files = [
+        FileTags(artist=[artist], album=['Hits'], title=[f'Song {n}'])
+        for n, artist in enumerate(('Artist One', 'Artist Two'), 1)
+    ]
     result = Result({'album': 'Hits', 'artist': 'Various Artists'}, [])
 
     assert find_best([result], files) == [result]
@@ -209,7 +221,9 @@ def test_two_similar_titles_each_get_their_own_track(order):
     matched = match_files(searched(files), tracks, 0.7, ['title'])
 
     assert {f['__filename']: t['title'] for f, t in matched.items()} == {
-        'Love Me Do.mp3': ['Love Me Do'], 'Love Me Doo.mp3': ['Love Me Doo']}
+        'Love Me Do.mp3': ['Love Me Do'],
+        'Love Me Doo.mp3': ['Love Me Doo'],
+    }
 
 
 @pytest.mark.parametrize('order', [(0, 1), (1, 0)])
@@ -245,8 +259,7 @@ def test_update_empty_fields_only():
     stay; the album it lacks is filled (synthetic)."""
     song = file_tags('song.mp3', artist=['Artist'], genre=['Rock'], title=['Song'])
     del song['album']
-    tracks = [{'album': ['Album X'], 'artist': ['Artist'], 'genre': ['Jazz'],
-               'title': ['Song']}]
+    tracks = [{'album': ['Album X'], 'artist': ['Artist'], 'genre': ['Jazz'], 'title': ['Song']}]
 
     matched = match_files(searched([song]), tracks, 0.7, None, existing=True)
 
@@ -261,8 +274,7 @@ def test_update_empty_fields_only_fills_a_field_the_pattern_found():
     song = file_tags('Song.mp3', artist=['Artist'])
     tracks = [{'artist': ['Artist'], 'title': ['Song']}]
 
-    matched = match_files(searched([song], '%title%'), tracks, 0.7, None,
-                          existing=True)
+    matched = match_files(searched([song], '%title%'), tracks, 0.7, None, existing=True)
 
     assert matched == {song: {'title': ['Song']}}
 
@@ -307,8 +319,7 @@ def test_the_track_whose_lowest_field_is_highest_wins():
     and 0.875, track B's by 1.0 and 0.75: A's lowest is higher, though B's
     sum is (synthetic)."""
     song = file_tags('song.mp3', artist=['aaaaa'], title=['bbbbbbbb'])
-    tracks = [{'artist': ['aaaax'], 'title': ['bbbbbbbx']},
-              {'artist': ['aaaaa'], 'title': ['bbbbbbxx']}]
+    tracks = [{'artist': ['aaaax'], 'title': ['bbbbbbbx']}, {'artist': ['aaaaa'], 'title': ['bbbbbbxx']}]
 
     matched = match_files(searched([song]), tracks, 0.7, ['artist', 'title'])
 
@@ -324,27 +335,32 @@ def brute_forced(files, tracks, pattern=DEFAULT_PATTERN, **kwargs):
 
 def two_discs(per_disc):
     """Synthetic tracks of a two-disc album, `per_disc` tracks each."""
-    return [{'artist': ['Artist'], 'discnumber': [str(disc)],
-             'title': [f'Disc {disc} Track {n}'], 'track': [str(n)]}
-            for disc in (1, 2) for n in range(1, per_disc + 1)]
+    return [
+        {'artist': ['Artist'], 'discnumber': [str(disc)], 'title': [f'Disc {disc} Track {n}'], 'track': [str(n)]}
+        for disc in (1, 2)
+        for n in range(1, per_disc + 1)
+    ]
 
 
 def track_files(count):
     """Synthetic files 01.mp3, 02.mp3, ... numbered straight through."""
-    return [file_tags(f'{n:02}.mp3', artist=['Artist'], track=[str(n)])
-            for n in range(1, count + 1)]
+    return [file_tags(f'{n:02}.mp3', artist=['Artist'], track=[str(n)]) for n in range(1, count + 1)]
 
 
 def unlike_files():
     """Synthetic files that match no track on their own."""
-    return [file_tags('p.mp3', artist=['Artist'], title=['Track02'], track=['2']),
-            file_tags('q.mp3', artist=['Artist'], title=['Track01'], track=['1'])]
+    return [
+        file_tags('p.mp3', artist=['Artist'], title=['Track02'], track=['2']),
+        file_tags('q.mp3', artist=['Artist'], title=['Track01'], track=['1']),
+    ]
 
 
 def unlike_tracks():
     """Synthetic tracks that match none of unlike_files' files on their own."""
-    return [{'artist': ['Artist'], 'title': ['Come Together'], 'track': ['1']},
-            {'artist': ['Artist'], 'title': ['Something'], 'track': ['2']}]
+    return [
+        {'artist': ['Artist'], 'title': ['Come Together'], 'track': ['1']},
+        {'artist': ['Artist'], 'title': ['Something'], 'track': ['2']},
+    ]
 
 
 def test_brute_force_pairs_unmatched_files_by_track():
@@ -355,8 +371,7 @@ def test_brute_force_pairs_unmatched_files_by_track():
     **discnumber**, then **track**. Each retrieved track will then be paired
     with a file (in order) provided that file hasn't been matched
     previously." Synthetic."""
-    assert brute_forced(unlike_files(), unlike_tracks()) == {
-        'p.mp3': ['Something'], 'q.mp3': ['Come Together']}
+    assert brute_forced(unlike_files(), unlike_tracks()) == {'p.mp3': ['Something'], 'q.mp3': ['Come Together']}
 
 
 def test_brute_force_falls_back_to_the_file_name():
@@ -364,20 +379,22 @@ def test_brute_force_falls_back_to_the_file_name():
     **discnumber**, then **track** (if they're not present, **__filename**)".
     Synthetic."""
     files = [file_tags('b.mp3', artist=['Artist']), file_tags('a.mp3', artist=['Artist'])]
-    assert brute_forced(files, unlike_tracks()) == {
-        'a.mp3': ['Come Together'], 'b.mp3': ['Something']}
+    assert brute_forced(files, unlike_tracks()) == {'a.mp3': ['Come Together'], 'b.mp3': ['Something']}
 
 
 def test_brute_force_pairs_only_the_files_left_unmatched():
     """tut5.txt, Brute force unmatched files: "Each retrieved track will then
     be paired with a file (in order) provided that file hasn't been matched
     previously." Synthetic."""
-    files = [file_tags(f'{name}.mp3', artist=['Artist'], title=[title])
-             for name, title in (('01', 'Track01'), ('02', 'Something'), ('03', 'Track03'))]
-    tracks = [{'artist': ['Artist'], 'title': [title], 'track': [str(n)]}
-              for n, title in enumerate(('Come Together', 'Something', 'Maxwell'), 1)]
-    assert brute_forced(files, tracks) == {
-        '01.mp3': ['Come Together'], '02.mp3': ['Something'], '03.mp3': ['Maxwell']}
+    files = [
+        file_tags(f'{name}.mp3', artist=['Artist'], title=[title])
+        for name, title in (('01', 'Track01'), ('02', 'Something'), ('03', 'Track03'))
+    ]
+    tracks = [
+        {'artist': ['Artist'], 'title': [title], 'track': [str(n)]}
+        for n, title in enumerate(('Come Together', 'Something', 'Maxwell'), 1)
+    ]
+    assert brute_forced(files, tracks) == {'01.mp3': ['Come Together'], '02.mp3': ['Something'], '03.mp3': ['Maxwell']}
 
 
 def test_without_brute_force_unmatched_files_get_nothing():
@@ -393,7 +410,9 @@ def test_brute_force_uses_the_track_number_the_pattern_found():
     only in their names. Synthetic."""
     files = [file_tags('b - 1.mp3', artist=['Artist']), file_tags('a - 2.mp3', artist=['Artist'])]
     assert brute_forced(files, unlike_tracks(), '%title% - %track%') == {
-        'a - 2.mp3': ['Something'], 'b - 1.mp3': ['Come Together']}
+        'a - 2.mp3': ['Something'],
+        'b - 1.mp3': ['Come Together'],
+    }
 
 
 def test_brute_force_keeps_a_two_disc_album_in_order():
@@ -402,7 +421,10 @@ def test_brute_force_keeps_a_two_disc_album_in_order():
     four-track album. Synthetic."""
     files = [file_tags(f'{n}.mp3', artist=['Artist']) for n in (1, 2, 3)]
     assert brute_forced(files, two_discs(2)) == {
-        '1.mp3': ['Disc 1 Track 1'], '2.mp3': ['Disc 1 Track 2'], '3.mp3': ['Disc 2 Track 1']}
+        '1.mp3': ['Disc 1 Track 1'],
+        '2.mp3': ['Disc 1 Track 2'],
+        '3.mp3': ['Disc 2 Track 1'],
+    }
 
 
 def test_matching_by_track_renumbers_a_two_disc_album():
@@ -412,8 +434,11 @@ def test_matching_by_track_renumbers_a_two_disc_album():
     renumbered disc by disc before they're compared: with two discs of two
     tracks each, file 3 is compared with disc 2's track 1." Synthetic."""
     assert brute_forced(track_files(4), two_discs(2), keys=['track'], jfdi=False) == {
-        '01.mp3': ['Disc 1 Track 1'], '02.mp3': ['Disc 1 Track 2'],
-        '03.mp3': ['Disc 2 Track 1'], '04.mp3': ['Disc 2 Track 2']}
+        '01.mp3': ['Disc 1 Track 1'],
+        '02.mp3': ['Disc 1 Track 2'],
+        '03.mp3': ['Disc 2 Track 1'],
+        '04.mp3': ['Disc 2 Track 2'],
+    }
 
 
 def test_matching_by_track_renumbers_discs_of_more_than_nine_files():
@@ -422,7 +447,8 @@ def test_matching_by_track_renumbers_discs_of_more_than_nine_files():
     of six tracks: file 7 is compared with disc 2's track 1. Synthetic."""
     assert brute_forced(track_files(12), two_discs(6), keys=['track'], jfdi=False) == (
         {f'{n:02}.mp3': [f'Disc 1 Track {n}'] for n in range(1, 7)}
-        | {f'{n + 6:02}.mp3': [f'Disc 2 Track {n}'] for n in range(1, 7)})
+        | {f'{n + 6:02}.mp3': [f'Disc 2 Track {n}'] for n in range(1, 7)}
+    )
 
 
 def test_fields_cut_the_retrieved_tracks():
@@ -430,13 +456,12 @@ def test_fields_cut_the_retrieved_tracks():
     they're matched against the files. If the match fields aren't among them,
     no track will match a file, and the tracks can only be paired by brute
     force." Synthetic tracks and files."""
+
     def tracks():
-        return [{'artist': ['Artist'], 'genre': ['Rock'], 'title': [f'Song {n}']}
-                for n in (1, 2)]
+        return [{'artist': ['Artist'], 'genre': ['Rock'], 'title': [f'Song {n}']} for n in (1, 2)]
 
     def files():
-        return [file_tags(f'0{n}.mp3', artist=['Artist'], title=[f'Song {n}'])
-                for n in (1, 2)]
+        return [file_tags(f'0{n}.mp3', artist=['Artist'], title=[f'Song {n}']) for n in (1, 2)]
 
     cut = merge_tsp_tracks([polled(tracks(), fields=['genre'])])
     assert [dict(t) for t in cut] == [{'genre': ['Rock']}] * 2
@@ -451,8 +476,7 @@ def test_fields_with_a_tilde_leave_those_out():
     the Tag Source returned a tag with artist, title, album, track, genre
     fields. Only the artist, title, track fields would be written to the
     files." Synthetic track."""
-    track = {'album': ['Album X'], 'artist': ['Artist'], 'genre': ['Rock'],
-             'title': ['Song'], 'track': ['1']}
+    track = {'album': ['Album X'], 'artist': ['Artist'], 'genre': ['Rock'], 'title': ['Song'], 'track': ['1']}
     [cut] = merge_tsp_tracks([polled([track], fields=['~genre', 'album'])])
     assert set(cut) == {'artist', 'title', 'track'}
 
@@ -462,8 +486,7 @@ def test_an_empty_fields_box_keeps_every_field():
     from the Tag Source will be retrieved." Synthetic track and album."""
     track = {'artist': ['Artist'], 'title': ['Song'], 'track': ['1']}
     [cut] = merge_tsp_tracks([polled([track], fields=[], info={'album': ['Album X']})])
-    assert dict(cut) == {'album': ['Album X'], 'artist': ['Artist'],
-                         'title': ['Song'], 'track': ['1']}
+    assert dict(cut) == {'album': ['Album X'], 'artist': ['Artist'], 'title': ['Song'], 'track': ['1']}
 
 
 def freedb():
@@ -473,8 +496,7 @@ def freedb():
 
 def discogs():
     """tut5.txt's Discogs: "artist=TKZee, title=Felakai, genre=Kwaito\\Rap"."""
-    return polled([{'artist': ['TKZee'], 'genre': ['Kwaito', 'Rap'],
-                    'title': ['Felakai']}])
+    return polled([{'artist': ['TKZee'], 'genre': ['Kwaito', 'Rap'], 'title': ['Felakai']}])
 
 
 def test_several_sources_combine_the_last_polled_first():
@@ -482,8 +504,7 @@ def test_several_sources_combine_the_last_polled_first():
     listed first, giving the final tag. artist=TKZee, title=Felakai,
     genre=Kwaito\\Rap\\Dance". Synthetic tracks, as the docs give them."""
     [merged] = merge_tsp_tracks([freedb(), discogs()])
-    assert dict(merged) == {'artist': ['TKZee'], 'genre': ['Kwaito', 'Rap', 'Dance'],
-                            'title': ['Felakai']}
+    assert dict(merged) == {'artist': ['TKZee'], 'genre': ['Kwaito', 'Rap', 'Dance'], 'title': ['Felakai']}
 
 
 def test_fields_to_replace_take_that_sources_value():
@@ -491,21 +512,17 @@ def test_fields_to_replace_take_that_sources_value():
     combined in the final tag to TKZ\\TKZee, only the value from MusicBrainz
     will be used. ... artist=TKZ, title=Felakai, genre=Kwaito\\Rap\\Dance".
     Synthetic tracks, as the docs give them."""
-    musicbrainz = polled([{'artist': ['TKZ'], 'title': ['Felakai']}],
-                         replace_fields=['artist'])
+    musicbrainz = polled([{'artist': ['TKZ'], 'title': ['Felakai']}], replace_fields=['artist'])
     [merged] = merge_tsp_tracks([freedb(), discogs(), musicbrainz])
-    assert dict(merged) == {'artist': ['TKZ'], 'genre': ['Kwaito', 'Rap', 'Dance'],
-                            'title': ['Felakai']}
+    assert dict(merged) == {'artist': ['TKZ'], 'genre': ['Kwaito', 'Rap', 'Dance'], 'title': ['Felakai']}
 
 
 def test_the_last_source_replacing_a_field_wins():
     """tut5.txt, Fields to replace: "If a later tag source replaces the same
     fields as any previous tag source, that tag source's field will be used."
     Synthetic tracks."""
-    family = polled([{'artist': ['TKZee Family'], 'title': ['Felakai']}],
-                    replace_fields=['artist'])
-    musicbrainz = polled([{'artist': ['TKZ'], 'title': ['Felakai']}],
-                         replace_fields=['artist'])
+    family = polled([{'artist': ['TKZee Family'], 'title': ['Felakai']}], replace_fields=['artist'])
+    musicbrainz = polled([{'artist': ['TKZ'], 'title': ['Felakai']}], replace_fields=['artist'])
     [merged] = merge_tsp_tracks([freedb(), family, musicbrainz])
     assert merged['artist'] == ['TKZ']
 
@@ -532,6 +549,7 @@ class FakeSource:
     name, group_by, search() and retrieve(). It answers a search for an
     album and artist from the albums a test gives it, never from the web,
     and records what it was asked. Synthetic albums."""
+
     group_by = ['album', 'artist']
 
     def __init__(self, name, answers=None, on_retrieve=None, on_search=None):
@@ -546,15 +564,15 @@ class FakeSource:
         self.searches.append((album, sorted(artists)))
         if self.on_search:
             self.on_search()
-        return [(dict(info), []) for artist in sorted(artists)
-                for info, tracks in self.answers.get((album, artist), [])]
+        return [
+            (dict(info), []) for artist in sorted(artists) for info, tracks in self.answers.get((album, artist), [])
+        ]
 
     def retrieve(self, info):
         self.retrieved.append(dict(info))
         if self.on_retrieve:
             self.on_retrieve()
-        tracks = next(tracks for answer in self.answers.values()
-                      for album, tracks in answer if album == info)
+        tracks = next(tracks for answer in self.answers.values() for album, tracks in answer if album == info)
         return info, [dict(t) for t in tracks]
 
 
@@ -577,14 +595,15 @@ def album_files(count=2, **tags):
     """count synthetic files of ALBUM, titled and numbered as songs() titles
     and numbers its tracks, with these tags, as Search hands them over."""
     tags = {'album': [ALBUM['album']], 'artist': [ALBUM['artist']], **tags}
-    return searched([file_tags(f'0{n}.mp3', title=[f'Song {n}'], track=[str(n)], **tags)
-                     for n in range(1, count + 1)])
+    return searched([file_tags(f'0{n}.mp3', title=[f'Song {n}'], track=[str(n)], **tags) for n in range(1, count + 1)])
 
 
 def press_stop(flag):
     """What the Mass Tagging window's Stop button does to a running lookup."""
+
     def press():
         flag.stop = True
+
     return press
 
 
@@ -595,9 +614,9 @@ def lookup(*sources, album_bound=0.7, files=None, flag=None, stop=()):
     editor's album percentage. Returns the profile and what the lookup
     returned."""
     files = album_files() if files is None else files
-    profiles = [TagSourceProfile(tag_source=source,
-                                 if_no_result=STOP if source in stop else CONTINUE)
-                for source in sources]
+    profiles = [
+        TagSourceProfile(tag_source=source, if_no_result=STOP if source in stop else CONTINUE) for source in sources
+    ]
     mtp = MassTagProfile(album_bound=album_bound, files=files, profiles=profiles)
     return mtp, masstag(mtp, files, flag)
 
@@ -623,7 +642,10 @@ def test_sources_are_polled_in_the_order_listed(log):
     a, b, c = (FakeSource(name, knows((ALBUM, songs()))) for name in ('A', 'B', 'C'))
     mtp, results = lookup(a, b, c)
     assert [line for line in log if 'Polling' in line] == [
-        '<b>Polling: A</b>', '<b>Polling: B</b>', '<b>Polling: C</b>']
+        '<b>Polling: A</b>',
+        '<b>Polling: B</b>',
+        '<b>Polling: C</b>',
+    ]
     assert names(results) == ['A', 'B', 'C']
     assert a.searches == b.searches == c.searches == [('Album', ['Artist'])]
 
@@ -696,7 +718,8 @@ def test_an_album_whose_track_count_does_not_fit_is_skipped_for_the_next_match(l
         '<b>2</b> possibly matching albums found.',
         'Retrieving matching album. <b>Artist - Album</b>',
         'Previously retrieved result does not match. Retrieving next matching album.',
-        'Retrieving matching album. <b>Artist - Album</b>']
+        'Retrieving matching album. <b>Artist - Album</b>',
+    ]
 
 
 def test_a_source_whose_albums_do_not_fit_moves_on_to_the_next_source(log):
@@ -718,8 +741,7 @@ def test_an_album_with_as_many_tracks_as_the_highest_track_number_fits():
     album, once retrieved, is used only if it has as many tracks as the files
     you selected or as their highest track number." Files numbered 1 and 3
     match an album of 3 tracks. Synthetic files and albums."""
-    files = searched([file_tags(f'0{n}.mp3', artist=['Artist'], title=[f'Song {n}'], track=[str(n)])
-                      for n in (1, 3)])
+    files = searched([file_tags(f'0{n}.mp3', artist=['Artist'], title=[f'Song {n}'], track=[str(n)]) for n in (1, 3)])
     a = FakeSource('A', knows((ALBUM, songs(3))))
     mtp, results = lookup(a, files=files)
     assert a.retrieved == [ALBUM]
@@ -750,7 +772,8 @@ def test_the_log_follows_a_source_that_finds_the_album(log):
         '<b>Polling: A</b>',
         '<b>One</b> result found.',
         '<b>One</b> possibly matching album found.',
-        'Retrieving matching album. <b>Artist - Album</b>']
+        'Retrieving matching album. <b>Artist - Album</b>',
+    ]
 
 
 def test_the_log_says_when_a_source_finds_nothing(log):
@@ -761,7 +784,8 @@ def test_the_log_says_when_a_source_finds_nothing(log):
     assert log[:3] == [
         ':insertStarting search for: <br />artist=<b>Artist</b> <br />album=<b>Album</b><br />',
         '<b>Polling: A</b>',
-        '<b>No results were found.</b>']
+        '<b>No results were found.</b>',
+    ]
 
 
 def test_a_lookup_stopped_before_it_starts_polls_nothing():
@@ -789,8 +813,7 @@ def test_a_source_that_found_nothing_is_polled_again_with_the_found_data(log):
     assert a.retrieved == [alpha]
     assert names(results) == ['B', 'A']
     assert '<br />Rechecking with results from <b>B</b>.<br />' in log
-    assert [(t['artist'], t['genre']) for t in merge_tsp_tracks(mtp.profiles)] == [
-        (['Artist Alpha'], ['One'])] * 2
+    assert [(t['artist'], t['genre']) for t in merge_tsp_tracks(mtp.profiles)] == [(['Artist Alpha'], ['One'])] * 2
 
 
 def test_a_source_that_still_finds_nothing_leaves_the_album_found():
@@ -899,6 +922,7 @@ def test_a_source_whose_albums_are_below_the_album_percentage_says_so(log):
 # The Stop button: the docs don't describe it; tut5.txt's "use any previously
 # retrieved results" is the nearest rule. Synthetic albums.
 
+
 def test_stop_during_a_search_keeps_the_albums_already_retrieved():
     """tut5.txt, If no results found: "use any previously retrieved
     results"; applied here to a lookup stopped while the second source is
@@ -943,8 +967,9 @@ def test_an_album_with_as_many_tracks_as_the_files_fits_whatever_their_numbers()
     album, once retrieved, is used only if it has as many tracks as the files
     you selected or as their highest track number." Files numbered 2, 3 and 4
     match an album of 3 tracks by their count. Synthetic files and albums."""
-    files = searched([file_tags(f'0{n}.mp3', artist=['Artist'], title=[f'Song {n}'], track=[str(n)])
-                      for n in (2, 3, 4)])
+    files = searched(
+        [file_tags(f'0{n}.mp3', artist=['Artist'], title=[f'Song {n}'], track=[str(n)]) for n in (2, 3, 4)]
+    )
     a = FakeSource('A', knows((ALBUM, songs(3))))
     mtp, results = lookup(a, files=files)
 
@@ -952,10 +977,14 @@ def test_an_album_with_as_many_tracks_as_the_files_fits_whatever_their_numbers()
     assert names(results) == ['A']
 
 
-@pytest.mark.parametrize('info, line', [
-    ({'artist': 'Artist'}, 'Retrieving matching album. Artist=<b>Artist</b>'),
-    ({'album': 'Album'}, 'Retrieving matching album. Album=<b>Album</b>'),
-    ({}, 'Retrieving matching album.')])
+@pytest.mark.parametrize(
+    'info, line',
+    [
+        ({'artist': 'Artist'}, 'Retrieving matching album. Artist=<b>Artist</b>'),
+        ({'album': 'Album'}, 'Retrieving matching album. Album=<b>Album</b>'),
+        ({}, 'Retrieving matching album.'),
+    ],
+)
 def test_the_log_names_what_a_matching_album_has(log, info, line):
     """The docs don't describe this; it pins what the program does when a
     search result lacks its artist, its album or both: the log names only
@@ -983,26 +1012,27 @@ def test_a_file_that_loses_its_track_to_a_closer_file_takes_its_next_closest(ord
 
     matched = match_files(searched(files), tracks, 0.7, ['title'])
 
-    assert titles(matched) == {'Love Me Do.mp3': ['Love Me'],
-                               'Love Me Doo.mp3': ['Love Me Too']}
+    assert titles(matched) == {'Love Me Do.mp3': ['Love Me'], 'Love Me Doo.mp3': ['Love Me Too']}
 
 
-@pytest.mark.parametrize('discs, positions', [
-    (['A', 'A', 'B', 'B'], ['A1', 'A2', 'B1', 'B2']),
-    (['1'] * 4, ['A1', 'A2', 'B1', 'B2'])])
+@pytest.mark.parametrize(
+    'discs, positions', [(['A', 'A', 'B', 'B'], ['A1', 'A2', 'B1', 'B2']), (['1'] * 4, ['A1', 'A2', 'B1', 'B2'])]
+)
 def test_an_album_numbered_by_vinyl_side_still_matches_by_artist_and_title(discs, positions):
     """tut5.txt (Match tracks using fields): "If no fields are listed,
     **artist** and **title** are used." Tracks numbered by vinyl side (the
     sides as disc numbers, or one disc with the positions as tracks) match the
     files by artist and title, though their numbers aren't numbers. Synthetic
     files and tracks."""
-    files = searched([file_tags(f'0{n}.mp3', artist=['Artist'], title=[f'Song {n}'], track=[str(n)])
-                      for n in range(1, 5)])
-    tracks = [{'artist': ['Artist'], 'discnumber': [d], 'title': [f'Song {n}'], 'track': [p]}
-              for n, d, p in zip(range(1, 5), discs, positions)]
+    files = searched(
+        [file_tags(f'0{n}.mp3', artist=['Artist'], title=[f'Song {n}'], track=[str(n)]) for n in range(1, 5)]
+    )
+    tracks = [
+        {'artist': ['Artist'], 'discnumber': [d], 'title': [f'Song {n}'], 'track': [p]}
+        for n, d, p in zip(range(1, 5), discs, positions)
+    ]
 
-    assert titles(match_files(files, tracks, 0.8)) == {
-        f'0{n}.mp3': [f'Song {n}'] for n in range(1, 5)}
+    assert titles(match_files(files, tracks, 0.8)) == {f'0{n}.mp3': [f'Song {n}'] for n in range(1, 5)}
 
 
 def fail():
@@ -1062,14 +1092,14 @@ def test_an_album_with_as_many_tracks_as_the_highest_n_of_total_fits():
     you selected or as their highest track number." Files numbered 1/3 and
     3/3 (as a track number stored with its total reads) match an album of 3
     tracks. Synthetic files and albums."""
-    files = searched([file_tags(f'0{n}.mp3', artist=['Artist'], title=[f'Song {n}'], track=[f'{n}/3'])
-                      for n in (1, 3)])
+    files = searched([file_tags(f'0{n}.mp3', artist=['Artist'], title=[f'Song {n}'], track=[f'{n}/3']) for n in (1, 3)])
     a = FakeSource('A', knows((ALBUM, songs(3))))
     assert names(lookup(a, files=files)[1]) == ['A']
 
 
 # Matching by track compares numbers: the files' `n/total` and padded numbers
 # are read as the number.
+
 
 def test_matching_by_track_reads_n_of_total_as_n():
     """tut5.txt, Match tracks using fields: "**track** is used only when it's
@@ -1078,8 +1108,7 @@ def test_matching_by_track_reads_n_of_total_as_n():
     and tracks."""
     files = [file_tags(f'0{n}.mp3', artist=['Artist'], track=[f'{n}/3']) for n in (1, 2, 3)]
     tracks = [{'artist': ['Artist'], 'title': [f'Song {n}'], 'track': [str(n)]} for n in (1, 2, 3)]
-    assert brute_forced(files, tracks, keys=['track'], jfdi=False) == {
-        f'0{n}.mp3': [f'Song {n}'] for n in (1, 2, 3)}
+    assert brute_forced(files, tracks, keys=['track'], jfdi=False) == {f'0{n}.mp3': [f'Song {n}'] for n in (1, 2, 3)}
 
 
 def test_matching_by_track_reads_a_padded_number_as_the_number():
@@ -1088,8 +1117,7 @@ def test_matching_by_track_reads_a_padded_number_as_the_number():
     is track 1. Synthetic files and tracks."""
     files = [file_tags(f'0{n}.mp3', artist=['Artist'], track=[f'0{n}']) for n in (1, 2, 3)]
     tracks = [{'artist': ['Artist'], 'title': [f'Song {n}'], 'track': [str(n)]} for n in (1, 2, 3)]
-    assert brute_forced(files, tracks, keys=['track'], jfdi=False) == {
-        f'0{n}.mp3': [f'Song {n}'] for n in (1, 2, 3)}
+    assert brute_forced(files, tracks, keys=['track'], jfdi=False) == {f'0{n}.mp3': [f'Song {n}'] for n in (1, 2, 3)}
 
 
 def test_matching_by_track_renumbers_n_of_total_files_disc_by_disc():
@@ -1102,8 +1130,11 @@ def test_matching_by_track_renumbers_n_of_total_files_disc_by_disc():
     Synthetic."""
     files = [file_tags(f'{n:02}.mp3', artist=['Artist'], track=[f'{n}/4']) for n in range(1, 5)]
     assert brute_forced(files, two_discs(2), keys=['track'], jfdi=False) == {
-        '01.mp3': ['Disc 1 Track 1'], '02.mp3': ['Disc 1 Track 2'],
-        '03.mp3': ['Disc 2 Track 1'], '04.mp3': ['Disc 2 Track 2']}
+        '01.mp3': ['Disc 1 Track 1'],
+        '02.mp3': ['Disc 1 Track 2'],
+        '03.mp3': ['Disc 2 Track 1'],
+        '04.mp3': ['Disc 2 Track 2'],
+    }
 
 
 def test_the_recheck_compares_every_selected_file():
@@ -1114,8 +1145,12 @@ def test_the_recheck_compares_every_selected_file():
     artist's name and the other finds the album under it; the matching
     source's album has fewer tracks than there are files, and the recheck
     still compares all of them. Synthetic files and albums."""
-    files = searched([file_tags(name, artist=['Artist'], title=[f'Song {n}'], track=[str(n)])
-                      for name, n in (('01.mp3', 1), ('02.mp3', 2), ('02b.mp3', 2))])
+    files = searched(
+        [
+            file_tags(name, artist=['Artist'], title=[f'Song {n}'], track=[str(n)])
+            for name, n in (('01.mp3', 1), ('02.mp3', 2), ('02b.mp3', 2))
+        ]
+    )
     fixed = {'album': 'Album', 'artist': 'Artists'}
     a = FakeSource('A', knows((fixed, songs(3, genre=['One']))))
     b = FakeSource('B', {('Album', 'Artist'): [(fixed, songs(2, artist=['Artists']))]})
@@ -1132,8 +1167,12 @@ def test_files_whose_numbers_arent_numbers_fit_an_album_by_their_count():
     track numbers that aren't numbers; it pins what the program does: the
     files count, and the album with as many tracks is used. Synthetic files
     numbered as vinyl sides are, and a synthetic album."""
-    files = searched([file_tags(f'{p}.mp3', artist=['Artist'], title=[f'Song {n}'], track=[p])
-                      for n, p in enumerate(['A1', 'A2', 'B1'], 1)])
+    files = searched(
+        [
+            file_tags(f'{p}.mp3', artist=['Artist'], title=[f'Song {n}'], track=[p])
+            for n, p in enumerate(['A1', 'A2', 'B1'], 1)
+        ]
+    )
     a = FakeSource('A', knows((ALBUM, songs(3))))
     assert names(lookup(a, files=files)[1]) == ['A']
 
@@ -1144,7 +1183,7 @@ def test_matching_by_track_compares_positions_that_arent_numbers_as_text():
     numbers; it pins what the program does: they're compared as text.
     Synthetic files and tracks numbered as vinyl sides are."""
     files = [file_tags(f'{p}.mp3', artist=['Artist'], track=[p]) for p in ('A1', 'A2', 'B1')]
-    tracks = [{'artist': ['Artist'], 'title': [f'Song {p}'], 'track': [p]}
-              for p in ('A1', 'A2', 'B1')]
+    tracks = [{'artist': ['Artist'], 'title': [f'Song {p}'], 'track': [p]} for p in ('A1', 'A2', 'B1')]
     assert brute_forced(files, tracks, keys=['track'], jfdi=False) == {
-        f'{p}.mp3': [f'Song {p}'] for p in ('A1', 'A2', 'B1')}
+        f'{p}.mp3': [f'Song {p}'] for p in ('A1', 'A2', 'B1')
+    }

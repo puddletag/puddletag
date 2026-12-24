@@ -21,7 +21,7 @@ revmapping = {}
 def loadmapping(filepath, default=None):
     try:
         lines = open(filepath, 'r').read().split('\n')
-    except (IOError, OSError):
+    except IOError, OSError:
         if default:
             return default
         else:
@@ -33,7 +33,7 @@ def loadmapping(filepath, default=None):
             try:
                 mappings[tags[0]].update({tags[1]: tags[2]})
             except KeyError:
-                mappings[tags[0]] = ({tags[1]: tags[2]})
+                mappings[tags[0]] = {tags[1]: tags[2]}
     return mappings
 
 
@@ -107,7 +107,7 @@ def open_tag(filename, tag_class=lambda kind: kind[1]):
             # .ogg file: let the content decide.
             failure = error
 
-    with open(filename, "rb") as fileobj:
+    with open(filename, 'rb') as fileobj:
         header = fileobj.read(128)
         if header.startswith(APPLE_DOUBLE):
             return None
@@ -138,20 +138,28 @@ for m in tag_modules:
 # replaces it. APEv2's disc and album artist are renamed by its tag class
 # (apev2.FIELDS), so they hold whatever the mapping.
 DEFAULT_MAPPING = {
-    'APEv2': {'musicbrainz_albumid': 'mbrainz_album_id',
-              'musicbrainz_artistid': 'mbrainz_artist_id',
-              'musicbrainz_trackid': 'mbrainz_track_id'},
-    'ID3': {'MusicBrainz Album Id': 'mbrainz_album_id',
-            'MusicBrainz Artist Id': 'mbrainz_artist_id',
-            'ufid:http://musicbrainz.org': 'mbrainz_track_id'},
-    'MP4': {'MusicBrainz Album Id': 'mbrainz_album_id',
-            'MusicBrainz Artist Id': 'mbrainz_artist_id',
-            'MusicBrainz Track Id': 'mbrainz_track_id'},
-    'VorbisComment': {'date': 'year',
-                      'musicbrainz_albumid': 'mbrainz_album_id',
-                      'musicbrainz_artistid': 'mbrainz_artist_id',
-                      'musicbrainz_trackid': 'mbrainz_track_id',
-                      'tracknumber': 'track'},
+    'APEv2': {
+        'musicbrainz_albumid': 'mbrainz_album_id',
+        'musicbrainz_artistid': 'mbrainz_artist_id',
+        'musicbrainz_trackid': 'mbrainz_track_id',
+    },
+    'ID3': {
+        'MusicBrainz Album Id': 'mbrainz_album_id',
+        'MusicBrainz Artist Id': 'mbrainz_artist_id',
+        'ufid:http://musicbrainz.org': 'mbrainz_track_id',
+    },
+    'MP4': {
+        'MusicBrainz Album Id': 'mbrainz_album_id',
+        'MusicBrainz Artist Id': 'mbrainz_artist_id',
+        'MusicBrainz Track Id': 'mbrainz_track_id',
+    },
+    'VorbisComment': {
+        'date': 'year',
+        'musicbrainz_albumid': 'mbrainz_album_id',
+        'musicbrainz_artistid': 'mbrainz_artist_id',
+        'musicbrainz_trackid': 'mbrainz_track_id',
+        'tracknumber': 'track',
+    },
 }
 
 setmapping(deepcopy(DEFAULT_MAPPING))

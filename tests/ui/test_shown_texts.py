@@ -4,6 +4,7 @@ reached the translators. translate.txt: "Open this file in Qt Linguist
 and translate to your heart's content." Synthetic files. Reading the code:
 tests/unit/test_untranslated_texts.py.
 """
+
 import errno
 import os
 import re
@@ -12,8 +13,20 @@ from pathlib import Path
 
 import pytest
 from PyQt6.QtCore import QModelIndex, Qt, QTranslator
-from PyQt6.QtWidgets import (QAbstractButton, QApplication, QComboBox, QDockWidget, QGroupBox, QLabel, QLineEdit,
-                             QPushButton, QTableView, QTabWidget, QTreeView, QWidget)
+from PyQt6.QtWidgets import (
+    QAbstractButton,
+    QApplication,
+    QComboBox,
+    QDockWidget,
+    QGroupBox,
+    QLabel,
+    QLineEdit,
+    QPushButton,
+    QTableView,
+    QTabWidget,
+    QTreeView,
+    QWidget,
+)
 
 import puddlestuff
 from puddlestuff.helperwin import ExTags
@@ -26,13 +39,17 @@ pytestmark = pytest.mark.ui
 # tests/unit isn't importable when this file runs alone, so the .ts file is
 # read here.
 TS = Path(puddlestuff.__file__).parent / 'translations' / 'puddletag_de.ts'
-LISTED = {(context.find('name').text, message.find('source').text)
-          for context in ET.parse(TS).getroot().iter('context') for message in context.iter('message')}
+LISTED = {
+    (context.find('name').text, message.find('source').text)
+    for context in ET.parse(TS).getroot().iter('context')
+    for message in context.iter('message')
+}
 
 # What the windows show that isn't puddletag's own text.
 DATA = [
     r'[a-z_]+(/[a-z_]+)*:?',  # field names, and the sort orders made of them
-    r'\w+: <b>.*', r'<b>\w+</b>: .*',  # a file's fields and their values
+    r'\w+: <b>.*',
+    r'<b>\w+</b>: .*',  # a file's fields and their values
     r'\d+ \(.*\)',  # the status bar's count, length and size of the files
     r'Python: .*',  # About's versions
 ]
@@ -65,8 +82,10 @@ def shown(window):
             texts.extend(widget.tabText(i) for i in range(widget.count()))
         elif isinstance(widget, (QTableView, QTreeView)) and widget.model():
             model = widget.model()
-            texts.extend(str(model.headerData(i, Qt.Orientation.Horizontal, Qt.ItemDataRole.DisplayRole) or '')
-                         for i in range(model.columnCount(QModelIndex())))
+            texts.extend(
+                str(model.headerData(i, Qt.Orientation.Horizontal, Qt.ItemDataRole.DisplayRole) or '')
+                for i in range(model.columnCount(QModelIndex()))
+            )
         for action in QWidget.actions(widget):
             texts.append(action.text())
             if action.toolTip() != action.text().replace('&', ''):
@@ -100,6 +119,7 @@ def bracketed(clean_profile, monkeypatch):
     """The bracketing translator, installed before the windows are built.
     The module globals the language sets are put back at the end."""
     from puddlestuff import constants, puddleobjects
+
     tick(monkeypatch, 'dupe_fields', 'extended_tags', 'id3_tools', 'modified_time', 'save_tags', 'view_all_fields')
     for name in ('BLANK', 'KEEP', 'NO', 'SYNTAX_ARG_ERROR', 'SYNTAX_ERROR', 'VARIOUS', 'YES'):
         monkeypatch.setattr(constants, name, getattr(constants, name))
@@ -120,6 +140,7 @@ def test_windows_show_only_texts_translators_get(bracketed, mainwin, make_audio,
     from puddlestuff.puddleobjects import PuddleDock
     from puddlestuff.puddlesettings import SettingsDialog
     from puddlestuff.puddletag import status
+
     texts = set()
 
     def look(make):
@@ -159,50 +180,58 @@ def test_windows_show_only_texts_translators_get(bracketed, mainwin, make_audio,
 
     sources = [source() if isinstance(source, type) else source for source in tagsources.tagsources]
     for make in [
-            lambda: ActionWindow(mainwin, example=files[0]),
-            lambda: CreateAction(mainwin, example=files[0]),
-            lambda: ShortcutDialog(),
-            lambda: ShortcutName([]),
-            lambda: about.AboutPuddletag(mainwin),
-            lambda: action_shortcuts.Editor('⟦', '', [], [], []),
-            lambda: action_shortcuts.ShortcutEditor(True),
-            lambda: bugreport.ReviewWindow(mainwin, {name: '' for name, label in bugreport.FIELDS}),
-            functions,
-            lambda: helperwin.AutonumberDialog(mainwin, 1, 2, False),
-            lambda: helperwin.EditField(None, mainwin),
-            lambda: helperwin.ExTags(mainwin, 0, files),
-            lambda: helperwin.ImportTextFile(mainwin, clipboard=True),
-            lambda: masstag.MTProfileEdit(sources),
-            lambda: masstag.MassTagEdit(sources),
-            lambda: masstag.TSProfileEdit(sources),
-            lambda: musiclib.LibChooseDialog(mainwin),
-            preferences,
-            lambda: tagsources.SettingsDialog(mainwin),
-            lambda: tagsources.SortOptionEditor(['artist, album'], mainwin),
-            *[lambda file=file: tagmodel.Properties(file.info, mainwin) for file in files],
-            *[lambda s=s: tagsources.SimpleDialog(s.name, s.preferences, mainwin)
-              for s in sources if hasattr(s, 'preferences')],
+        lambda: ActionWindow(mainwin, example=files[0]),
+        lambda: CreateAction(mainwin, example=files[0]),
+        lambda: ShortcutDialog(),
+        lambda: ShortcutName([]),
+        lambda: about.AboutPuddletag(mainwin),
+        lambda: action_shortcuts.Editor('⟦', '', [], [], []),
+        lambda: action_shortcuts.ShortcutEditor(True),
+        lambda: bugreport.ReviewWindow(mainwin, {name: '' for name, label in bugreport.FIELDS}),
+        functions,
+        lambda: helperwin.AutonumberDialog(mainwin, 1, 2, False),
+        lambda: helperwin.EditField(None, mainwin),
+        lambda: helperwin.ExTags(mainwin, 0, files),
+        lambda: helperwin.ImportTextFile(mainwin, clipboard=True),
+        lambda: masstag.MTProfileEdit(sources),
+        lambda: masstag.MassTagEdit(sources),
+        lambda: masstag.TSProfileEdit(sources),
+        lambda: musiclib.LibChooseDialog(mainwin),
+        preferences,
+        lambda: tagsources.SettingsDialog(mainwin),
+        lambda: tagsources.SortOptionEditor(['artist, album'], mainwin),
+        *[lambda file=file: tagmodel.Properties(file.info, mainwin) for file in files],
+        *[
+            lambda s=s: tagsources.SimpleDialog(s.name, s.preferences, mainwin)
+            for s in sources
+            if hasattr(s, 'preferences')
+        ],
     ]:
         look(make)
     texts.update(shown(mainwin._messages))
 
-    missing = sorted((context, source) for context, source in bracketed.asked - LISTED
-                     # The right-click menu looks its separators up too, and
-                     # some texts are translated twice.
-                     if not is_qt(context) and source != 'separator' and '⟦' not in source)
+    missing = sorted(
+        (context, source)
+        for context, source in bracketed.asked - LISTED
+        # The right-click menu looks its separators up too, and
+        # some texts are translated twice.
+        if not is_qt(context) and source != 'separator' and '⟦' not in source
+    )
     # A module imported before the translator was installed shows its texts
     # without brackets, so a listed one passes here.
     known = re.compile('|'.join(filter(None, (pattern(source) for _, source in LISTED))), re.S)
     raw = sorted(text for text in texts if own_text(text, bracketed.asked) and not known.fullmatch(text))
-    assert (missing, raw) == ([], []), \
-        ('(asked for and not in the .ts files, shown without translate()). Mark the text with '
-         'QT_TRANSLATE_NOOP where it is written, then run `venv/bin/python update_translation.py de`.')
+    assert (missing, raw) == ([], []), (
+        '(asked for and not in the .ts files, shown without translate()). Mark the text with '
+        'QT_TRANSLATE_NOOP where it is written, then run `venv/bin/python update_translation.py de`.'
+    )
 
 
 @pytest.fixture
 def cover_types(clean_profile, monkeypatch):
     """A translation of one cover type. Name it before mainwin."""
     from puddlestuff import puddleobjects
+
     monkeypatch.setattr(puddleobjects, 'imagetypes', puddleobjects.imagetypes)
     translator = SyntheticTranslation({('Cover Type', 'Cover (front)'): 'Synthetic front'})
     QApplication.installTranslator(translator)

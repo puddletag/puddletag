@@ -45,15 +45,15 @@ def to_utf8(parent=None):
                 yield None
             except (IOError, OSError) as e:
                 filename = f[audioinfo.PATH]
-                m = messages.Text(QT_TRANSLATE_NOOP('Messages', "Couldn't convert %s: %s"),
-                                  filename, e.strerror, exc_info=e)
+                m = messages.Text(
+                    QT_TRANSLATE_NOOP('Messages', "Couldn't convert %s: %s"), filename, e.strerror, exc_info=e
+                )
                 if row == rows[-1]:
                     yield m, 1
                 else:
                     yield m, len(rows)
 
-    s = progress(func, QApplication.translate("ID3 Plugin",
-                                              'Converting '), len(files))
+    s = progress(func, QApplication.translate('ID3 Plugin', 'Converting '), len(files))
     s(parent)
 
 
@@ -74,15 +74,15 @@ def update_to_24(parent=None):
                 yield None
             except (IOError, OSError) as e:
                 filename = f[audioinfo.PATH]
-                m = messages.Text(QT_TRANSLATE_NOOP('Messages', "Couldn't convert %s: %s"),
-                                  filename, e.strerror, exc_info=e)
+                m = messages.Text(
+                    QT_TRANSLATE_NOOP('Messages', "Couldn't convert %s: %s"), filename, e.strerror, exc_info=e
+                )
                 if row == rows[-1]:
                     yield m, 1
                 else:
                     yield m, len(rows)
 
-    s = progress(func, QApplication.translate("ID3 Plugin",
-                                              'Updating '), len(files))
+    s = progress(func, QApplication.translate('ID3 Plugin', 'Updating '), len(files))
     s(parent)
 
 

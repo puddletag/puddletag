@@ -1,6 +1,5 @@
 # -*- coding: utf-8 -*-
-from PyQt6.QtWidgets import (QCheckBox, QLabel, QHBoxLayout, QSpinBox,
-                             QVBoxLayout, QWidget)
+from PyQt6.QtWidgets import QCheckBox, QLabel, QHBoxLayout, QSpinBox, QVBoxLayout, QWidget
 
 from .translations import translate
 
@@ -9,7 +8,7 @@ def sanitize(type_, value, default=None):
     if type_ is int:
         try:
             return int(value)
-        except (TypeError, ValueError):
+        except TypeError, ValueError:
             return default
     elif type_ is bool:
         if value is True or value == 'True':
@@ -30,7 +29,7 @@ class AutoNumbering(QWidget):
 
         vbox = QVBoxLayout()
 
-        startlabel = QLabel(translate('Autonumbering Wizard', "&Start: "))
+        startlabel = QLabel(translate('Autonumbering Wizard', '&Start: '))
         self._start = QSpinBox()
         startlabel.setBuddy(self._start)
         self._start.setValue(1)
@@ -46,7 +45,7 @@ class AutoNumbering(QWidget):
         self._padlength.setMinimum(1)
         vbox.addLayout(hbox(label, self._padlength))
 
-        self._restart_numbering = QCheckBox(translate('Autonumbering Wizard', "&Restart numbering at each directory."))
+        self._restart_numbering = QCheckBox(translate('Autonumbering Wizard', '&Restart numbering at each directory.'))
 
         vbox.addWidget(self._restart_numbering)
         vbox.addStretch()
@@ -63,10 +62,7 @@ class AutoNumbering(QWidget):
         self._padlength.setValue(padding)
 
     def arguments(self):
-        x = [
-            self._start.value(),
-            self._restart_numbering.isChecked(),
-            self._padlength.value()]
+        x = [self._start.value(), self._restart_numbering.isChecked(), self._padlength.value()]
         return x
 
 

@@ -5,6 +5,7 @@ tagsources/__init__.py, the default argument of puddleobjects.winsettings), so
 HOME and the XDG dirs are redirected here, when pytest imports this conftest
 and before any test module imports puddlestuff.
 """
+
 import atexit
 import gzip
 import http.server
@@ -62,8 +63,7 @@ def sandbox_root():
 _MODAL_FUNCTIONS = {
     QMessageBox: ('question', 'warning', 'critical', 'information', 'about', 'exec'),
     QDialog: ('exec',),
-    QFileDialog: ('getOpenFileName', 'getOpenFileNames', 'getSaveFileName',
-                  'getExistingDirectory'),
+    QFileDialog: ('getOpenFileName', 'getOpenFileNames', 'getSaveFileName', 'getExistingDirectory'),
     QInputDialog: ('getText', 'getMultiLineText', 'getItem', 'getInt', 'getDouble'),
 }
 
@@ -96,6 +96,7 @@ class ModalDialogs:
                 self.unexpected.append((name, args))
                 raise AssertionError(f'unexpected modal dialog {name}{args!r}')
             return self._answers[name].popleft()
+
         return stub
 
 
@@ -122,6 +123,7 @@ def dialogs(monkeypatch, request):
 
 
 # Network ---------------------------------------------------------------------
+
 
 class NetworkBlockedError(OSError):
     pass
@@ -155,6 +157,7 @@ def no_network(monkeypatch):
                 return real(sock, address)
             attempts.append(('connect', address))
             raise NetworkBlockedError(f'network access blocked in tests: {address!r}')
+
         return connect
 
     monkeypatch.setattr(socket, 'getaddrinfo', getaddrinfo)
@@ -167,10 +170,12 @@ def no_network(monkeypatch):
 
 # Local web server ------------------------------------------------------------
 
+
 @dataclass
 class ServedRequest:
     """A request the local web server answered: ``path`` unquoted, without
     the query; ``query`` as ``urllib.parse.parse_qs`` gives it."""
+
     method: str
     path: str
     query: dict
@@ -217,9 +222,13 @@ class WebServer:
                 split = urllib.parse.urlsplit(self.path)
                 length = int(self.headers.get('Content-Length') or 0)
                 request = ServedRequest(
-                    self.command, urllib.parse.unquote(split.path),
+                    self.command,
+                    urllib.parse.unquote(split.path),
                     urllib.parse.parse_qs(split.query, keep_blank_values=True),
-                    split.query, self.headers, self.rfile.read(length))
+                    split.query,
+                    self.headers,
+                    self.rfile.read(length),
+                )
                 status, body, content_type = server._answer(request)
                 self.send_response(status)
                 self.send_header('Content-Type', content_type)
@@ -231,12 +240,10 @@ class WebServer:
 
         self._httpd = http.server.ThreadingHTTPServer(('127.0.0.1', 0), Handler)
         self.url = f'http://127.0.0.1:{self._httpd.server_port}'
-        self._thread = threading.Thread(
-            target=self._httpd.serve_forever, kwargs={'poll_interval': 0.05}, daemon=True)
+        self._thread = threading.Thread(target=self._httpd.serve_forever, kwargs={'poll_interval': 0.05}, daemon=True)
         self._thread.start()
 
-    def add(self, path, body=b'', status=200, content_type='application/octet-stream',
-            query=None, form=None):
+    def add(self, path, body=b'', status=200, content_type='application/octet-stream', query=None, form=None):
         """``body``: bytes, str (sent as UTF-8) or a Path (its bytes)."""
         if isinstance(body, Path):
             body = body.read_bytes()
@@ -249,9 +256,11 @@ class WebServer:
         with self._lock:
             self.requests.append(request)
             for path, query, form, answer in reversed(self._routes):
-                if (path == request.path
-                        and all(request.query.get(name) == [value] for name, value in query.items())
-                        and all(request.form.get(name) == [value] for name, value in form.items())):
+                if (
+                    path == request.path
+                    and all(request.query.get(name) == [value] for name, value in query.items())
+                    and all(request.form.get(name) == [value] for name, value in form.items())
+                ):
                     return answer
             self.unmatched.append(f'{request.method} {request.path}?{request.raw_query}')
             return 404, f'no canned response for {request.method} {request.path}'.encode(), 'text/plain'
@@ -291,9 +300,9 @@ _CODECS = {
 # and Ogg; ASF and APEv2 need their native keys.
 _APEV2_KEYS = {'album': 'Album', 'artist': 'Artist', 'title': 'Title', 'tracknumber': 'Track'}
 _NATIVE_KEYS = {
-    'ape': _APEV2_KEYS, 'mpc': _APEV2_KEYS,
-    'wma': {'album': 'WM/AlbumTitle', 'artist': 'Author', 'title': 'Title',
-            'tracknumber': 'WM/TrackNumber'},
+    'ape': _APEV2_KEYS,
+    'mpc': _APEV2_KEYS,
+    'wma': {'album': 'WM/AlbumTitle', 'artist': 'Author', 'title': 'Title', 'tracknumber': 'WM/TrackNumber'},
     'wv': _APEV2_KEYS,
 }
 # Formats with an ID3 tag inside their own container: mutagen has no "easy"
@@ -316,8 +325,7 @@ def _ffmpeg_encoders(ffmpeg):
     leave out libvorbis or libmp3lame. Read once per ffmpeg in a test
     process, not once per file made; a test that puts another ffmpeg first
     on PATH gets that one's list."""
-    listing = subprocess.run([ffmpeg, '-hide_banner', '-encoders'],
-                             capture_output=True, text=True, check=True).stdout
+    listing = subprocess.run([ffmpeg, '-hide_banner', '-encoders'], capture_output=True, text=True, check=True).stdout
     # A legend, a "------" line, then one encoder per line:
     # " A....D flac                 FLAC (Free Lossless Audio Codec)"
     encoders = listing.split('------', 1)[1]
@@ -328,11 +336,29 @@ def _encode_silence(path, codec, seconds=1):
     if codec not in _ffmpeg_encoders(shutil.which('ffmpeg')):
         _missing(f'ffmpeg has no {codec} encoder')
     subprocess.run(
-        ['ffmpeg', '-nostdin', '-loglevel', 'error',
-         '-f', 'lavfi', '-i', 'anullsrc=r=44100:cl=mono', '-t', str(seconds),
-         '-map_metadata', '-1', '-fflags', '+bitexact', '-flags:a', '+bitexact',
-         '-c:a', codec, str(path)],
-        check=True)
+        [
+            'ffmpeg',
+            '-nostdin',
+            '-loglevel',
+            'error',
+            '-f',
+            'lavfi',
+            '-i',
+            'anullsrc=r=44100:cl=mono',
+            '-t',
+            str(seconds),
+            '-map_metadata',
+            '-1',
+            '-fflags',
+            '+bitexact',
+            '-flags:a',
+            '+bitexact',
+            '-c:a',
+            codec,
+            str(path),
+        ],
+        check=True,
+    )
 
 
 def _encode_video(path, seconds=1):
@@ -342,12 +368,37 @@ def _encode_video(path, seconds=1):
         if codec not in _ffmpeg_encoders(shutil.which('ffmpeg')):
             _missing(f'ffmpeg has no {codec} encoder')
     subprocess.run(
-        ['ffmpeg', '-nostdin', '-loglevel', 'error',
-         '-f', 'lavfi', '-i', 'color=c=black:s=64x48:r=25',
-         '-f', 'lavfi', '-i', 'anullsrc=r=44100:cl=mono', '-t', str(seconds),
-         '-map_metadata', '-1', '-fflags', '+bitexact', '-flags:v', '+bitexact', '-flags:a', '+bitexact',
-         '-c:v', 'mpeg1video', '-c:a', 'mp2', str(path)],
-        check=True)
+        [
+            'ffmpeg',
+            '-nostdin',
+            '-loglevel',
+            'error',
+            '-f',
+            'lavfi',
+            '-i',
+            'color=c=black:s=64x48:r=25',
+            '-f',
+            'lavfi',
+            '-i',
+            'anullsrc=r=44100:cl=mono',
+            '-t',
+            str(seconds),
+            '-map_metadata',
+            '-1',
+            '-fflags',
+            '+bitexact',
+            '-flags:v',
+            '+bitexact',
+            '-flags:a',
+            '+bitexact',
+            '-c:v',
+            'mpeg1video',
+            '-c:a',
+            'mp2',
+            str(path),
+        ],
+        check=True,
+    )
 
 
 def _write_ape_header(path):
@@ -369,23 +420,33 @@ DSD_RATE = 2822400  # DSD64: 64 times 44.1 kHz, one bit per sample
 
 def _write_dff(path):
     """A DSDIFF file: one second of mono, uncompressed DSD (all zero bits)."""
+
     def chunk(id_, data):
         # A big-endian 8-byte size, and a pad byte after odd-sized data.
         return id_ + struct.pack('>Q', len(data)) + data + b'\0' * (len(data) % 2)
+
     name = b'not compressed'
-    sound = (b'SND ' + chunk(b'FS  ', struct.pack('>L', DSD_RATE))
-             + chunk(b'CHNL', struct.pack('>H', 1) + b'C   ')
-             + chunk(b'CMPR', b'DSD ' + bytes([len(name)]) + name + b'\0'))
-    form = (b'DSD ' + chunk(b'FVER', struct.pack('>L', 0x01050000)) + chunk(b'PROP', sound)
-            + chunk(b'DSD ', bytes(DSD_RATE // 8)))
+    sound = (
+        b'SND '
+        + chunk(b'FS  ', struct.pack('>L', DSD_RATE))
+        + chunk(b'CHNL', struct.pack('>H', 1) + b'C   ')
+        + chunk(b'CMPR', b'DSD ' + bytes([len(name)]) + name + b'\0')
+    )
+    form = (
+        b'DSD '
+        + chunk(b'FVER', struct.pack('>L', 0x01050000))
+        + chunk(b'PROP', sound)
+        + chunk(b'DSD ', bytes(DSD_RATE // 8))
+    )
     path.write_bytes(chunk(b'FRM8', form))
 
 
 def _write_apl(path):
     """A Monkey's Audio link file: text pointing at a stretch of an .ape
     image (the lines Monkey's Audio's APELink.cpp looks for), no audio."""
-    path.write_bytes(b"[Monkey's Audio Image Link File]\r\nImage File=CD.ape\r\n"
-                     b"Start Block=0\r\nFinish Block=44100\r\n")
+    path.write_bytes(
+        b"[Monkey's Audio Image Link File]\r\nImage File=CD.ape\r\nStart Block=0\r\nFinish Block=44100\r\n"
+    )
 
 
 def _write_dsf(path):
@@ -395,8 +456,7 @@ def _write_dsf(path):
     # Format version, format ID (raw DSD), channel type (mono), channels,
     # sampling rate, bits per sample, samples, block size, reserved.
     fmt = struct.pack('<IIIIIIQII', 1, 0, 1, 1, DSD_RATE, 1, DSD_RATE, 4096, 0)
-    chunks = (b'fmt ' + struct.pack('<Q', 12 + len(fmt)) + fmt
-              + b'data' + struct.pack('<Q', 12 + len(data)) + data)
+    chunks = b'fmt ' + struct.pack('<Q', 12 + len(fmt)) + fmt + b'data' + struct.pack('<Q', 12 + len(data)) + data
     # File size, and no metadata yet: mutagen adds the ID3 tag at the end.
     path.write_bytes(b'DSD ' + struct.pack('<QQQ', 28, 28 + len(chunks), 0) + chunks)
 
@@ -471,6 +531,7 @@ def make_audio(tmp_path):
 
 # AcoustID --------------------------------------------------------------------
 
+
 class StubFpcalc:
     """Stands in for chromaprint's fpcalc, first on PATH: a shell script that
     prints what the real one prints and keeps the path of each file it's
@@ -483,7 +544,7 @@ class StubFpcalc:
         self.answer()
 
     def _write(self, body):
-        self._script.write_text(f"#!/bin/sh\necho \"$3\" >> '{self._calls}'\n{body}\n")
+        self._script.write_text(f'#!/bin/sh\necho "$3" >> \'{self._calls}\'\n{body}\n')
         self._script.chmod(0o755)
 
     def answer(self, duration=42, fingerprint='AQABsynthetic'):
@@ -514,18 +575,21 @@ class NoFpcalc:
     ffmpeg, which sits beside the system's fpcalc. MESSAGE is what
     puddletag says then, the maintainer's text."""
 
-    MESSAGE = ("AcoustID needs fpcalc, Chromaprint's fingerprinting program, and puddletag can't "
-               "find it. pip and uv can't install it: on Debian, Ubuntu and Mint install the "
-               "libchromaprint-tools package; elsewhere, get fpcalc from "
-               "https://acoustid.org/chromaprint.")
+    MESSAGE = (
+        "AcoustID needs fpcalc, Chromaprint's fingerprinting program, and puddletag can't "
+        "find it. pip and uv can't install it: on Debian, Ubuntu and Mint install the "
+        'libchromaprint-tools package; elsewhere, get fpcalc from '
+        'https://acoustid.org/chromaprint.'
+    )
 
     def __init__(self, monkeypatch):
         self._monkeypatch = monkeypatch
 
     def hide(self):
         folders = os.environ['PATH'].split(os.pathsep)
-        self._monkeypatch.setenv('PATH', os.pathsep.join(
-            folder for folder in folders if not os.path.exists(os.path.join(folder, 'fpcalc'))))
+        self._monkeypatch.setenv(
+            'PATH', os.pathsep.join(folder for folder in folders if not os.path.exists(os.path.join(folder, 'fpcalc')))
+        )
         self._monkeypatch.delenv('FPCALC', raising=False)
 
 
@@ -570,6 +634,7 @@ class WaitClock:
 def acoustid_clock(acoust_id, monkeypatch):
     import acoustid
     from puddlestuff.tagsources import musicbrainz
+
     clock = WaitClock()
     monkeypatch.setattr(acoustid, 'time', clock)
     # When pyacoustid last sent a request, kept on its rate limiter.
@@ -585,6 +650,7 @@ def acoustid_service(acoustid_clock, monkeypatch, web_server):
     clock that makes the sources' waits take no time."""
     import acoustid
     from puddlestuff.tagsources import musicbrainz
+
     # set_base_url changes this global: monkeypatch puts it back.
     monkeypatch.setattr(acoustid, 'API_BASE_URL', acoustid.API_BASE_URL)
     acoustid.set_base_url(web_server.url + '/v2')
@@ -594,9 +660,11 @@ def acoustid_service(acoustid_clock, monkeypatch, web_server):
 
 # Main window -----------------------------------------------------------------
 
+
 @pytest.fixture(scope='session')
 def _translated_strings():
     from puddlestuff import puddleobjects
+
     constants.trans_strings()
     puddleobjects.trans_imagetypes()
 
@@ -610,6 +678,7 @@ def clean_profile():
     MainWin fails without them.
     """
     from puddlestuff import puddleobjects, util
+
     for path in (constants.CONFIGDIR, constants.LOGDIR, constants.SAVEDIR):
         shutil.rmtree(path, ignore_errors=True)
         os.makedirs(path)
@@ -626,10 +695,12 @@ class Listed:
 
     def __call__(self, level=logging.INFO):
         from puddlestuff import messages
+
         return [(m.levelname, m.text()) for m in messages.session.messages(level)]
 
     def messages(self, level=logging.INFO):
         from puddlestuff import messages
+
         return messages.session.messages(level)
 
 
@@ -638,6 +709,7 @@ def listed():
     """The session's list of messages, emptied before each test: every
     test starts as a new puddletag does."""
     from puddlestuff import messages
+
     messages.install()
     messages.session.clear()
     return Listed()
@@ -653,8 +725,8 @@ def _module_emitters():
     from puddlestuff import messages, tagsources
     from puddlestuff.mainwin import funcs, previews
     from puddlestuff.masstag import dialogs as masstag_dialogs
-    return [funcs.obj, previews.obj, masstag_dialogs.status_obj, tagsources.status_obj,
-            messages.session.signals]
+
+    return [funcs.obj, previews.obj, masstag_dialogs.status_obj, tagsources.status_obj, messages.session.signals]
 
 
 def _disconnect_all(qobject):
@@ -671,6 +743,7 @@ def mainwin(qtbot, clean_profile, _translated_strings, dialogs):
     from puddlestuff import audioinfo, functions, puddlesettings
     from puddlestuff.mainwin import previews
     from puddlestuff.puddletag import MainWin, status
+
     tag = audioinfo.Tag
     scripting, no_preview = dict(functions.functions), list(functions.no_preview)
     win = MainWin()

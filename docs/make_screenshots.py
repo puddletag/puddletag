@@ -25,6 +25,7 @@ A scene is a function ``def name(studio)`` registered with
 It starts with ``studio.reset()``, drives the program through ``studio``
 (see ``Studio``) and saves each picture with ``studio.save(name, image)``.
 """
+
 import argparse
 import json
 import logging
@@ -43,13 +44,43 @@ from dataclasses import dataclass
 from datetime import datetime
 from pathlib import Path
 
-from PyQt6.QtCore import (QBuffer, QEvent, QIODevice, QItemSelection, QItemSelectionModel, QLocale,
-                          QModelIndex, QPoint, QPointF, QRect, Qt)
-from PyQt6.QtGui import (QBrush, QColor, QFont, QFontInfo, QIcon, QImage, QLinearGradient, QPainter,
-                         QPainterPath, QPen, QPolygonF, QRadialGradient)
+from PyQt6.QtCore import (
+    QBuffer,
+    QEvent,
+    QIODevice,
+    QItemSelection,
+    QItemSelectionModel,
+    QLocale,
+    QModelIndex,
+    QPoint,
+    QPointF,
+    QRect,
+    Qt,
+)
+from PyQt6.QtGui import (
+    QBrush,
+    QColor,
+    QFont,
+    QFontInfo,
+    QIcon,
+    QImage,
+    QLinearGradient,
+    QPainter,
+    QPainterPath,
+    QPen,
+    QPolygonF,
+    QRadialGradient,
+)
 from PyQt6.QtTest import QTest
-from PyQt6.QtWidgets import (QAbstractItemView, QApplication, QDialog, QDockWidget, QFileDialog,
-                             QInputDialog, QMessageBox)
+from PyQt6.QtWidgets import (
+    QAbstractItemView,
+    QApplication,
+    QDialog,
+    QDockWidget,
+    QFileDialog,
+    QInputDialog,
+    QMessageBox,
+)
 
 DOCS = Path(__file__).resolve().parent
 WORK_NAME = 'puddletag-screenshots'
@@ -83,30 +114,95 @@ class Album:
 
 
 NOTHING_TO_HEAR = Album(
-    'The Silent Frames', 'Nothing to Hear', list(zip(
-        ['Opening Hush', 'Zero Crossing', 'Room Tone', 'Noise Floor', 'Between the Notes',
-         'Empty Studio', 'Mute Button', 'Low Battery', 'Rests and Pauses', 'Fade to Nothing',
-         'Headroom', 'Dither', 'Last Sample'],
-        [214, 187, 243, 199, 261, 176, 228, 205, 252, 191, 236, 183, 270])),
-    tagged=False, pattern='The Silent Frames - {n:02d} - {title}.mp3')
+    'The Silent Frames',
+    'Nothing to Hear',
+    list(
+        zip(
+            [
+                'Opening Hush',
+                'Zero Crossing',
+                'Room Tone',
+                'Noise Floor',
+                'Between the Notes',
+                'Empty Studio',
+                'Mute Button',
+                'Low Battery',
+                'Rests and Pauses',
+                'Fade to Nothing',
+                'Headroom',
+                'Dither',
+                'Last Sample',
+            ],
+            [214, 187, 243, 199, 261, 176, 228, 205, 252, 191, 236, 183, 270],
+        )
+    ),
+    tagged=False,
+    pattern='The Silent Frames - {n:02d} - {title}.mp3',
+)
 LOW_LIGHT = Album(
-    'Ada Rest', 'Low Light', list(zip(
-        ['Small Hours', 'Night Bus', 'Porch Light', 'Kettle Song', 'Long Way Round',
-         'Window Seat', 'Slow Thaw', 'Blue Hour', 'Paper Lanterns', 'Goodnight Street'],
-        [201, 233, 187, 245, 212, 196, 260, 224, 189, 241])),
-    color='#24476b', year='2025', genre='Folk')
+    'Ada Rest',
+    'Low Light',
+    list(
+        zip(
+            [
+                'Small Hours',
+                'Night Bus',
+                'Porch Light',
+                'Kettle Song',
+                'Long Way Round',
+                'Window Seat',
+                'Slow Thaw',
+                'Blue Hour',
+                'Paper Lanterns',
+                'Goodnight Street',
+            ],
+            [201, 233, 187, 245, 212, 196, 260, 224, 189, 241],
+        )
+    ),
+    color='#24476b',
+    year='2025',
+    genre='Folk',
+)
 WHISPER_SONGS = Album(
-    'Mona Lisp', 'Whisper Songs', list(zip(
-        ['Hush Now', 'Soft Spoken', 'Indoor Voice', 'Library Card', 'Tiptoe', 'Murmur',
-         'Under My Breath', 'Quiet Car'],
-        [182, 207, 229, 194, 216, 175, 238, 203])),
-    color='#8e3b5f', year='2024', genre='Pop')
+    'Mona Lisp',
+    'Whisper Songs',
+    list(
+        zip(
+            [
+                'Hush Now',
+                'Soft Spoken',
+                'Indoor Voice',
+                'Library Card',
+                'Tiptoe',
+                'Murmur',
+                'Under My Breath',
+                'Quiet Car',
+            ],
+            [182, 207, 229, 194, 216, 175, 238, 203],
+        )
+    ),
+    color='#8e3b5f',
+    year='2024',
+    genre='Pop',
+)
 # Synthetic too: Cyrillic names, to show non-ASCII text.
 NIGHT_AIR = Album(
-    'Тихие Соседи', 'Ночной Эфир', tracks=[
-        ('Тишина', 205), ('Шёпот', 188), ('Полночь', 231), ('Пустой Зал', 197), ('Эхо', 244),
-        ('Снегопад', 176), ('Колыбельная', 219), ('Рассвет', 263)],
-    color='#3d5a3d', year='2023', genre='Ambient')
+    'Тихие Соседи',
+    'Ночной Эфир',
+    tracks=[
+        ('Тишина', 205),
+        ('Шёпот', 188),
+        ('Полночь', 231),
+        ('Пустой Зал', 197),
+        ('Эхо', 244),
+        ('Снегопад', 176),
+        ('Колыбельная', 219),
+        ('Рассвет', 263),
+    ],
+    color='#3d5a3d',
+    year='2023',
+    genre='Ambient',
+)
 ALBUMS = [LOW_LIGHT, NOTHING_TO_HEAR, WHISPER_SONGS]
 
 # The synthetic actions of the layout picture: (name, [(function, fields, arguments)]).
@@ -116,39 +212,71 @@ LAYOUT_ACTIONS = [
     ('Lowercase Genre', [('titleCase', ['genre'], ['lower case', '., !'])]),
     ('Number Tracks Two Digits', [('formatValue', ['track'], ['$num(%track%,2)'])]),
     ('Remove Comments', [('remove_fields', ['comment'], [])]),
-    ('Title Case Titles', [('titleCase', ['title'], ['Mixed Case', '., !'])])]
+    ('Title Case Titles', [('titleCase', ['title'], ['Mixed Case', '., !'])]),
+]
 
 TEXT_FILE_LINES = [
-    'Ada Rest - Small Hours', 'Mona Lisp - Hush Now', 'The Silent Frames - Room Tone',
-    'DJ Placeholder - Loop One', 'Quiet Neighbours - Thin Walls', 'Ada Rest - Night Bus',
-    'Low Fidelity Choir - Hum Along', 'Mona Lisp - Soft Spoken',
-    'The Understudies - Second Act', 'Kite Committee - Glide']
+    'Ada Rest - Small Hours',
+    'Mona Lisp - Hush Now',
+    'The Silent Frames - Room Tone',
+    'DJ Placeholder - Loop One',
+    'Quiet Neighbours - Thin Walls',
+    'Ada Rest - Night Bus',
+    'Low Fidelity Choir - Hum Along',
+    'Mona Lisp - Soft Spoken',
+    'The Understudies - Second Act',
+    'Kite Committee - Glide',
+]
 
 # Every picture, as the pages name it. A picture whose scene isn't defined
 # here (yet) maps to None.
-PICTURES = dict.fromkeys([
-    'screenshots/1.png', 'screenshots/2.png', 'screenshots/3.png', 'screenshots/4.png',
-    'screenshots/5.png',
-    'source/images/eg_tagsource.png', 'source/images/messages_window.png',
-    'source/images/tagsource_dialog_tut4.png',
-    'source/images/tut3_window.png',
-    'source/masstag_images/choose_profile.png', 'source/masstag_images/configure_profile.png',
-    'source/masstag_images/configure_tagsource.png',
-    'source/tut1/1full.png', 'source/tut1/2full.png', 'source/tut1/3full.png',
-    'source/tut1/4full.png', 'source/tut1/5full.png', 'source/tut1/6full.png',
-    'source/tut1/actions.png', 'source/tut1/actionsbutton.png', 'source/tut1/addfolder.png',
-    'source/tut1/caseaction.png', 'source/tut1/caseactionedit.png',
-    'source/tut1/filetotag.png', 'source/tut1/formataction.png', 'source/tut1/functions.png',
-    'source/tut1/importfile.png', 'source/tut1/importfilewindow.png',
-    'source/tut1/numbering.png', 'source/tut1/parentfolder.png', 'source/tut1/quickactions.png',
-    'source/tut1/reload.png', 'source/tut1/renamedir.png', 'source/tut1/tagtofile.png',
-    'source/tut1/textedit.png', 'source/tut1/toolbarbuttonscomplete.png',
-    'source/tut1/track.png'])
+PICTURES = dict.fromkeys(
+    [
+        'screenshots/1.png',
+        'screenshots/2.png',
+        'screenshots/3.png',
+        'screenshots/4.png',
+        'screenshots/5.png',
+        'source/images/eg_tagsource.png',
+        'source/images/messages_window.png',
+        'source/images/tagsource_dialog_tut4.png',
+        'source/images/tut3_window.png',
+        'source/masstag_images/choose_profile.png',
+        'source/masstag_images/configure_profile.png',
+        'source/masstag_images/configure_tagsource.png',
+        'source/tut1/1full.png',
+        'source/tut1/2full.png',
+        'source/tut1/3full.png',
+        'source/tut1/4full.png',
+        'source/tut1/5full.png',
+        'source/tut1/6full.png',
+        'source/tut1/actions.png',
+        'source/tut1/actionsbutton.png',
+        'source/tut1/addfolder.png',
+        'source/tut1/caseaction.png',
+        'source/tut1/caseactionedit.png',
+        'source/tut1/filetotag.png',
+        'source/tut1/formataction.png',
+        'source/tut1/functions.png',
+        'source/tut1/importfile.png',
+        'source/tut1/importfilewindow.png',
+        'source/tut1/numbering.png',
+        'source/tut1/parentfolder.png',
+        'source/tut1/quickactions.png',
+        'source/tut1/reload.png',
+        'source/tut1/renamedir.png',
+        'source/tut1/tagtofile.png',
+        'source/tut1/textedit.png',
+        'source/tut1/toolbarbuttonscomplete.png',
+        'source/tut1/track.png',
+    ]
+)
 SCENES = []
 
 
 def scene(*pictures):
     """Registers the decorated function as the scene making these pictures."""
+
     def register(func):
         unknown = [name for name in pictures if name not in PICTURES]
         assert not unknown, f'not in PICTURES: {unknown}'
@@ -157,6 +285,7 @@ def scene(*pictures):
         for name in pictures:
             PICTURES[name] = func
         return func
+
     return register
 
 
@@ -181,8 +310,12 @@ def _draw_text(painter, text, point, font, anchor):
     path = QPainterPath()
     path.addText(0, 0, font, text)
     box = path.boundingRect()
-    x = {'center': point.x() - box.center().x(), 'top': point.x() - box.center().x(),
-         'left': point.x() - box.left(), 'right': point.x() - box.right()}[anchor]
+    x = {
+        'center': point.x() - box.center().x(),
+        'top': point.x() - box.center().x(),
+        'left': point.x() - box.left(),
+        'right': point.x() - box.right(),
+    }[anchor]
     y = point.y() - box.top() if anchor == 'top' else point.y() - box.center().y()
     path.translate(x, y)
     pen = QPen(QColor('white'), 4)
@@ -204,16 +337,18 @@ def _draw_arrow(painter, start, end):
     painter.drawLine(start, base)
     painter.setPen(Qt.PenStyle.NoPen)
     painter.setBrush(QBrush(RED))
-    painter.drawPolygon(QPolygonF([end, QPointF(base.x() - 4.5 * uy, base.y() + 4.5 * ux),
-                                   QPointF(base.x() + 4.5 * uy, base.y() - 4.5 * ux)]))
+    painter.drawPolygon(
+        QPolygonF(
+            [end, QPointF(base.x() - 4.5 * uy, base.y() + 4.5 * ux), QPointF(base.x() + 4.5 * uy, base.y() - 4.5 * ux)]
+        )
+    )
 
 
 # Guards ----------------------------------------------------------------------
 
 _MODAL_FUNCTIONS = {
     QDialog: ('exec',),
-    QFileDialog: ('getExistingDirectory', 'getOpenFileName', 'getOpenFileNames',
-                  'getSaveFileName'),
+    QFileDialog: ('getExistingDirectory', 'getOpenFileName', 'getOpenFileNames', 'getSaveFileName'),
     QInputDialog: ('getDouble', 'getInt', 'getItem', 'getMultiLineText', 'getText'),
     QMessageBox: ('about', 'critical', 'exec', 'information', 'question', 'warning'),
 }
@@ -276,6 +411,7 @@ class Guards:
                 self.problems.append(f'unexpected modal dialog {name}{args[1:]!r}')
                 raise AssertionError(f'unexpected modal dialog {name}')
             return self._answers[name].popleft()
+
         return stub
 
     def finish(self):
@@ -293,8 +429,7 @@ _FRAME = b'\xff\xfb\x90\xc4' + bytes(413)
 
 def _mix(color, other, amount):
     """`color` moved `amount` (0 to 1) of the way to `other`, both QColors."""
-    return QColor(*(round(a + (b - a) * amount) for a, b in
-                    zip(color.getRgb()[:3], other.getRgb()[:3])))
+    return QColor(*(round(a + (b - a) * amount) for a, b in zip(color.getRgb()[:3], other.getRgb()[:3])))
 
 
 def _draw_tree(painter, rng, color, leaf, base, levels=9):
@@ -313,8 +448,14 @@ def _draw_tree(painter, rng, color, leaf, base, levels=9):
         for side in (-1, 1):
             turn = math.radians(20 + 10 * rng.random())
             shrink = 0.72 + 0.08 * rng.random()
-            branch(end.x(), end.y(), angle + side * turn + math.radians(6 * rng.random() - 3),
-                   length * shrink, width * 0.72, level + 1)
+            branch(
+                end.x(),
+                end.y(),
+                angle + side * turn + math.radians(6 * rng.random() - 3),
+                length * shrink,
+                width * 0.72,
+                level + 1,
+            )
 
     # Leaning slightly so the crown isn't symmetrical.
     branch(base.x(), base.y(), math.radians(-4 + 6 * rng.random()), 44, 7, 1)
@@ -324,8 +465,9 @@ def _draw_tree(painter, rng, color, leaf, base, levels=9):
             radius = 2.5 + 2.5 * rng.random()
             leaf.setAlpha(70 + round(60 * rng.random()))
             painter.setBrush(leaf)
-            painter.drawEllipse(QPointF(tip.x() + 12 * rng.random() - 6,
-                                        tip.y() + 12 * rng.random() - 6), radius, radius)
+            painter.drawEllipse(
+                QPointF(tip.x() + 12 * rng.random() - 6, tip.y() + 12 * rng.random() - 6), radius, radius
+            )
 
 
 def draw_cover(album):
@@ -393,6 +535,7 @@ def draw_cover(album):
 
 def write_album(music, album):
     from mutagen.id3 import APIC, ID3, TALB, TCON, TDRC, TIT2, TPE1, TRCK
+
     folder = music / album.folder
     shutil.rmtree(folder, ignore_errors=True)
     folder.mkdir(parents=True)
@@ -403,15 +546,21 @@ def write_album(music, album):
         if not album.tagged:
             continue
         tags = ID3()
-        for frame in (TPE1(encoding=3, text=[album.artist]), TALB(encoding=3, text=[album.title]),
-                      TIT2(encoding=3, text=[title]), TRCK(encoding=3, text=[str(n)]),
-                      TDRC(encoding=3, text=[album.year]), TCON(encoding=3, text=[album.genre]),
-                      APIC(encoding=3, mime='image/png', type=3, desc='', data=cover)):
+        for frame in (
+            TPE1(encoding=3, text=[album.artist]),
+            TALB(encoding=3, text=[album.title]),
+            TIT2(encoding=3, text=[title]),
+            TRCK(encoding=3, text=[str(n)]),
+            TDRC(encoding=3, text=[album.year]),
+            TCON(encoding=3, text=[album.genre]),
+            APIC(encoding=3, mime='image/png', type=3, desc='', data=cover),
+        ):
             tags.add(frame)
         tags.save(path)
 
 
 # The scene helper ------------------------------------------------------------
+
 
 class Studio:
     """What a scene drives: the main window, its docks and dialogs, and the
@@ -420,6 +569,7 @@ class Studio:
     def __init__(self, win, app, music, work, out, wanted, guards, default_state):
         from puddlestuff.puddleobjects import PuddleDock
         from puddlestuff.puddletag import status
+
         self.win, self.app, self.music, self.work = win, app, music, work
         self.tags_txt = work / 'tags.txt'
         self.status = status
@@ -456,8 +606,10 @@ class Studio:
         activation back to the window that should have it, and lets the
         events run."""
         from puddlestuff.puddleobjects import ProgressWin
-        self.wait_until(lambda: not any(w.isVisible() for w in self.win.findChildren(ProgressWin)),
-                        'progress window gone')
+
+        self.wait_until(
+            lambda: not any(w.isVisible() for w in self.win.findChildren(ProgressWin)), 'progress window gone'
+        )
         self.activate(self.active)
         self.wait(200)
         # The Filesystem dock keeps its old scroll position when it is
@@ -494,6 +646,7 @@ class Studio:
         """The command with this name in data/shortcuts, not a menu of the
         same name ('&Actions' is both)."""
         from PyQt6.QtGui import QAction
+
         [action] = [a for a in self.win.findChildren(QAction) if a.text() == name and not a.menu()]
         return action
 
@@ -511,9 +664,10 @@ class Studio:
     def shown(self, cls):
         """The one visible top-level window of this class; it gets the
         activation."""
+
         def found():
-            return [w for w in QApplication.topLevelWidgets()
-                    if isinstance(w, cls) and w.isVisible()]
+            return [w for w in QApplication.topLevelWidgets() if isinstance(w, cls) and w.isVisible()]
+
         self.wait_until(lambda: len(found()) == 1, f'one visible {cls.__name__}')
         [window] = found()
         self.activate(window)
@@ -556,16 +710,14 @@ class Studio:
         selection = QItemSelection()
         for row in rows:
             selection.select(model.index(row, 0), model.index(row, model.columnCount() - 1))
-        self.table.selectionModel().select(selection,
-                                           QItemSelectionModel.SelectionFlag.ClearAndSelect)
+        self.table.selectionModel().select(selection, QItemSelectionModel.SelectionFlag.ClearAndSelect)
         self._set_current(model.index(min(rows), 0))
         self.table.setFocus()
 
     def _set_current(self, index):
         """Sets the current cell (the one with the focus frame) without
         touching the selection; it is otherwise a matter of timing."""
-        self.table.selectionModel().setCurrentIndex(
-            index, QItemSelectionModel.SelectionFlag.NoUpdate)
+        self.table.selectionModel().setCurrentIndex(index, QItemSelectionModel.SelectionFlag.NoUpdate)
 
     # Setting the stage
 
@@ -600,8 +752,7 @@ class Studio:
         for folder in folders[1:]:
             if one_by_one:
                 # A folder added while the last one still loads is dropped.
-                self.wait_until(lambda: self.table.model().rowCount() == loaded,
-                                f'{loaded} rows')
+                self.wait_until(lambda: self.table.model().rowCount() == loaded, f'{loaded} rows')
                 loaded += len(list(Path(folder).glob('*.mp3')))
             self.win.openDir(str(folder), True)
         self.wait_until(lambda: self.table.model().rowCount() == expected, f'{expected} rows')
@@ -609,15 +760,18 @@ class Studio:
 
         def folders_selected():
             return not view._threadRunning and names == {
-                os.path.realpath(view.model().filePath(i)) for i in self._selected_folders()}
+                os.path.realpath(view.model().filePath(i)) for i in self._selected_folders()
+            }
+
         self.wait_until(folders_selected, 'Filesystem selects the folders')
         model = self.table.model()
         if select == 'all':
             self.table.selectAll()
         elif select is not None:
             self.table.selectRow(select)
-        self._set_current(model.index(select if isinstance(select, int) else 0, 0)
-                          if select is not None else QModelIndex())
+        self._set_current(
+            model.index(select if isinstance(select, int) else 0, 0) if select is not None else QModelIndex()
+        )
         self.table.setFocus()
         self.wait(100)
 
@@ -672,6 +826,7 @@ class Studio:
 
 # Scenes: startup, tutorial 1, toolbar, two folders, artwork, layout ----------
 
+
 @scene('screenshots/1.png', 'source/tut1/1full.png')
 def startup(studio):
     studio.reset()
@@ -681,15 +836,19 @@ def startup(studio):
     studio.save('source/tut1/1full.png', image)
 
 
-@scene('source/tut1/2full.png', 'source/tut1/3full.png', 'source/tut1/4full.png',
-       'source/tut1/5full.png', 'source/tut1/6full.png')
+@scene(
+    'source/tut1/2full.png',
+    'source/tut1/3full.png',
+    'source/tut1/4full.png',
+    'source/tut1/5full.png',
+    'source/tut1/6full.png',
+)
 def tutorial_1(studio):
     studio.reset(*TUTORIAL_SIZE)
     write_album(studio.music, NOTHING_TO_HEAR)
     studio.load(studio.music / NOTHING_TO_HEAR.folder, select=0)
     win, table = studio.win, studio.table
-    studio.win.resizeDocks([studio.dock('Tag Panel'), studio.dock('Filesystem')], [290, 160],
-                           Qt.Orientation.Vertical)
+    studio.win.resizeDocks([studio.dock('Tag Panel'), studio.dock('Filesystem')], [290, 160], Qt.Orientation.Vertical)
     studio.set_widths(__filename=330, artist=120, title=130, album=110, track=50)
     combo = studio.control('patterncombo')
 
@@ -702,44 +861,53 @@ def tutorial_1(studio):
 
     image = studio.grab(win)
     marks = []
-    for text, widget in (('1', combo), ('2', studio.button('&File->Tag')),
-                         ('3', studio.button('&Tag->File'))):
+    for text, widget in (('1', combo), ('2', studio.button('&File->Tag')), ('3', studio.button('&Tag->File'))):
         box = studio.rect(widget, win)
         marks.append(number(text, QPoint(box.center().x(), box.bottom() + 3), 'top'))
     studio.save('source/tut1/2full.png', studio.annotate(image, marks))
 
-    write_with('&File->Tag', '%artist% - %track% - %title%',
-               lambda: studio.cell(0, 'title') == 'Opening Hush')
+    write_with('&File->Tag', '%artist% - %track% - %title%', lambda: studio.cell(0, 'title') == 'Opening Hush')
     studio.save('source/tut1/3full.png', studio.grab(win))
 
     table.selectAll()
     count = len(NOTHING_TO_HEAR.tracks)
-    write_with('&File->Tag', '%artist% - %track% - %title%',
-               lambda: all(studio.cell(row, 'title') for row in range(count)))
+    write_with(
+        '&File->Tag', '%artist% - %track% - %title%', lambda: all(studio.cell(row, 'title') for row in range(count))
+    )
     studio.save('source/tut1/4full.png', studio.grab(win))
 
     panel = studio.control('Tag Panel')
     for name, text in (('album', NOTHING_TO_HEAR.title), ('year', '2026'), ('genre', 'Ambient')):
         panel.combos[name].setEditText(text)
     studio.trigger('&Save')
-    studio.wait_until(lambda: all(studio.cell(row, 'album') == NOTHING_TO_HEAR.title
-                                  for row in range(count)), 'files saved')
+    studio.wait_until(
+        lambda: all(studio.cell(row, 'album') == NOTHING_TO_HEAR.title for row in range(count)), 'files saved'
+    )
     studio.settle()
 
-    write_with('&Tag->File', '%track% - %title%',
-               lambda: studio.cell(0, '__filename') == '01 - Opening Hush.mp3')
+    write_with('&Tag->File', '%track% - %title%', lambda: studio.cell(0, '__filename') == '01 - Opening Hush.mp3')
     studio.save('source/tut1/5full.png', studio.grab(win))
 
-    write_with('&Tag->File', '$num(%track%, 1) - %title%',
-               lambda: studio.cell(0, '__filename') == '1 - Opening Hush.mp3')
+    write_with(
+        '&Tag->File', '$num(%track%, 1) - %title%', lambda: studio.cell(0, '__filename') == '1 - Opening Hush.mp3'
+    )
     studio.save('source/tut1/6full.png', studio.grab(win))
 
 
-@scene('source/tut1/actionsbutton.png', 'source/tut1/addfolder.png',
-       'source/tut1/filetotag.png', 'source/tut1/functions.png', 'source/tut1/importfile.png',
-       'source/tut1/parentfolder.png', 'source/tut1/quickactions.png', 'source/tut1/reload.png',
-       'source/tut1/renamedir.png', 'source/tut1/tagtofile.png',
-       'source/tut1/toolbarbuttonscomplete.png', 'source/tut1/track.png')
+@scene(
+    'source/tut1/actionsbutton.png',
+    'source/tut1/addfolder.png',
+    'source/tut1/filetotag.png',
+    'source/tut1/functions.png',
+    'source/tut1/importfile.png',
+    'source/tut1/parentfolder.png',
+    'source/tut1/quickactions.png',
+    'source/tut1/reload.png',
+    'source/tut1/renamedir.png',
+    'source/tut1/tagtofile.png',
+    'source/tut1/toolbarbuttonscomplete.png',
+    'source/tut1/track.png',
+)
 def toolbar(studio):
     studio.reset()
     studio.load(studio.music / LOW_LIGHT.folder, select=0)
@@ -754,31 +922,33 @@ def toolbar(studio):
         'source/tut1/reload.png': '&Refresh',
         'source/tut1/renamedir.png': '&Rename Directories',
         'source/tut1/tagtofile.png': '&Tag->File',
-        'source/tut1/track.png': 'Autonumbering &Wizard...'}
+        'source/tut1/track.png': 'Autonumbering &Wizard...',
+    }
     for picture, name in buttons.items():
         studio.save(picture, studio.grab(studio.button(name)))
     bar = studio.win.toolbar
     # The toolbar is as wide as the window: clip the empty space after the
     # last button.
-    right = max(w.geometry().right() for w in (bar.widgetForAction(a) for a in bar.actions())
-                if w is not None and w.isVisible())
-    studio.save('source/tut1/toolbarbuttonscomplete.png',
-                studio.grab(bar, QRect(0, 0, right + 4, bar.height())))
+    right = max(
+        w.geometry().right() for w in (bar.widgetForAction(a) for a in bar.actions()) if w is not None and w.isVisible()
+    )
+    studio.save('source/tut1/toolbarbuttonscomplete.png', studio.grab(bar, QRect(0, 0, right + 4, bar.height())))
 
 
 @scene('screenshots/2.png')
 def two_folders(studio):
     studio.reset()
-    studio.load(studio.music / LOW_LIGHT.folder, studio.music / WHISPER_SONGS.folder,
-                select=None, one_by_one=True)
-    studio.win.resizeDocks([studio.dock('Tag Panel'), studio.dock('Filesystem')], [290, 250],
-                           Qt.Orientation.Vertical)
+    studio.load(studio.music / LOW_LIGHT.folder, studio.music / WHISPER_SONGS.folder, select=None, one_by_one=True)
+    studio.win.resizeDocks([studio.dock('Tag Panel'), studio.dock('Filesystem')], [290, 250], Qt.Orientation.Vertical)
     studio.set_widths(__filename=200)
     # Both albums have files named "01 - ...": the table sorts them together.
-    studio.select_rows([row for row in range(studio.table.model().rowCount())
-                        if studio.cell(row, 'album') == WHISPER_SONGS.title])
-    studio.wait_until(lambda: studio.control('Tag Panel').combos['album'].currentText()
-                      == WHISPER_SONGS.title, 'Tag Panel shows Whisper Songs')
+    studio.select_rows(
+        [row for row in range(studio.table.model().rowCount()) if studio.cell(row, 'album') == WHISPER_SONGS.title]
+    )
+    studio.wait_until(
+        lambda: studio.control('Tag Panel').combos['album'].currentText() == WHISPER_SONGS.title,
+        'Tag Panel shows Whisper Songs',
+    )
     studio.save('screenshots/2.png', studio.grab(studio.win))
 
 
@@ -791,17 +961,18 @@ def artwork(studio):
     dock.toggleViewAction().trigger()
     studio.wait_until(dock.isVisible, 'Artwork shown')
     win.resizeDocks([dock], [260], Qt.Orientation.Horizontal)
-    win.resizeDocks([studio.dock('Tag Panel'), studio.dock('Filesystem')], [290, 200],
-                    Qt.Orientation.Vertical)
+    win.resizeDocks([studio.dock('Tag Panel'), studio.dock('Filesystem')], [290, 200], Qt.Orientation.Vertical)
     studio.set_widths(__filename=200)
     image = studio.grab(win)
     marks = []
-    for name, widget in (('Tag Panel', studio.dock('Tag Panel')),
-                         ('Filesystem', studio.dock('Filesystem')), ('Artwork', dock)):
+    for name, widget in (
+        ('Tag Panel', studio.dock('Tag Panel')),
+        ('Filesystem', studio.dock('Filesystem')),
+        ('Artwork', dock),
+    ):
         marks.append(label(name, studio.rect(widget, win).center(), 20))
     viewport = studio.rect(studio.table.viewport(), win)
-    marks.append(label('File View', QPoint(viewport.center().x(),
-                                           viewport.top() + viewport.height() * 3 // 4), 20))
+    marks.append(label('File View', QPoint(viewport.center().x(), viewport.top() + viewport.height() * 3 // 4), 20))
     combo = studio.rect(studio.control('patterncombo'), win)
     below = QPoint(combo.center().x(), combo.bottom() + 140)
     marks.append(label('Pattern Combo', below, 20))
@@ -812,12 +983,14 @@ def artwork(studio):
 @scene('screenshots/5.png')
 def layout(studio):
     from puddlestuff import constants
+
     studio.reset(*LAYOUT_SIZE)
     # Only this picture has the Cyrillic album: the others show the Music
     # folder in the Filesystem dock.
     write_album(studio.music, NIGHT_AIR)
-    studio.load(*(studio.music / album.folder for album in (LOW_LIGHT, NIGHT_AIR, WHISPER_SONGS)),
-                select=None, one_by_one=True)
+    studio.load(
+        *(studio.music / album.folder for album in (LOW_LIGHT, NIGHT_AIR, WHISPER_SONGS)), select=None, one_by_one=True
+    )
     win, table = studio.win, studio.table
     model = table.model()
     bottom = Qt.DockWidgetArea.BottomDockWidgetArea
@@ -830,10 +1003,23 @@ def layout(studio):
     try:
         for name, funcs in LAYOUT_ACTIONS:
             path = Path(constants.ACTIONDIR) / f'{name}.action'
-            path.write_text(json.dumps({'info': {'name': name}, **{
-                f'Func{i}': {'func_name': func_name, 'module': 'puddlestuff.functions',
-                             'fields': fields, 'arguments': arguments}
-                for i, (func_name, fields, arguments) in enumerate(funcs)}}, indent=2))
+            path.write_text(
+                json.dumps(
+                    {
+                        'info': {'name': name},
+                        **{
+                            f'Func{i}': {
+                                'func_name': func_name,
+                                'module': 'puddlestuff.functions',
+                                'fields': fields,
+                                'arguments': arguments,
+                            }
+                            for i, (func_name, fields, arguments) in enumerate(funcs)
+                        },
+                    },
+                    indent=2,
+                )
+            )
             action_files.append(path)
         actions.widget().updateOrder()
 
@@ -850,20 +1036,31 @@ def layout(studio):
         # The layout takes sizes in two passes: without the second, the
         # docks' sizes depend on what the scenes before did.
         for _ in range(2):
-            win.resizeDocks([studio.dock(name) for name in ('Tag Panel', 'Functions', 'Artwork',
-                                                            'Filesystem')],
-                            [350, 340, 260, 490], Qt.Orientation.Horizontal)
+            win.resizeDocks(
+                [studio.dock(name) for name in ('Tag Panel', 'Functions', 'Artwork', 'Filesystem')],
+                [350, 340, 260, 490],
+                Qt.Orientation.Horizontal,
+            )
             win.resizeDocks([studio.dock('Tag Panel')], [320], Qt.Orientation.Vertical)
             win.resizeDocks([actions], [300], Qt.Orientation.Horizontal)
             studio.wait()
 
         header = [(title, field) for title, field in old_header]
-        header.insert([field for title, field in header].index('__filename') + 1,
-                      ('Dirname', '__dirname'))
+        header.insert([field for title, field in header].index('__filename') + 1, ('Dirname', '__dirname'))
         table.setHeaderTags(header)
         table.sortByColumn(studio.column('artist'), Qt.SortOrder.AscendingOrder)
-        studio.set_widths(__filename=185, __dirname=220, artist=105, title=130, album=100,
-                          track=45, __length=60, year=45, __bitrate=65, genre=60)
+        studio.set_widths(
+            __filename=185,
+            __dirname=220,
+            artist=105,
+            title=130,
+            album=100,
+            track=45,
+            __length=60,
+            year=45,
+            __bitrate=65,
+            genre=60,
+        )
 
         selection = QItemSelection()
         for row in range(len(LOW_LIGHT.tracks)):
@@ -878,8 +1075,7 @@ def layout(studio):
         studio.pick(function_dock.functions, 'Case conversion')
         function_dock.stack.currentWidget().tagcombo.setEditText('artist, title')
         listbox = actions.widget().listbox
-        listbox.item(_row_of(listbox, 'Number Tracks Two Digits')).setCheckState(
-            Qt.CheckState.Checked)
+        listbox.item(_row_of(listbox, 'Number Tracks Two Digits')).setCheckState(Qt.CheckState.Checked)
         # The example label's height comes from its scroll bar's, which is
         # only known once the dock has been laid out.
         studio.grab(win)
@@ -900,8 +1096,10 @@ def layout(studio):
 
 # Scenes: actions, functions, autonumbering, text file, tag sources, mass tagging
 
+
 def _push_button(widget, text):
     from PyQt6.QtWidgets import QPushButton
+
     [button] = [b for b in widget.findChildren(QPushButton) if b.text() == text]
     return button
 
@@ -915,15 +1113,22 @@ def _row_of(listbox, text):
 def _edit_action(studio, window, name):
     """Selects an action in the Actions window and clicks Edit."""
     from puddlestuff.actiondlg import CreateAction
+
     window.listbox.setCurrentRow(_row_of(window.listbox, name))
     window.buttonlist.editButton.click()
     return studio.shown(CreateAction)
 
 
-@scene('screenshots/3.png', 'screenshots/4.png', 'source/tut1/actions.png',
-       'source/tut1/caseaction.png', 'source/tut1/caseactionedit.png')
+@scene(
+    'screenshots/3.png',
+    'screenshots/4.png',
+    'source/tut1/actions.png',
+    'source/tut1/caseaction.png',
+    'source/tut1/caseactionedit.png',
+)
 def actions(studio):
     from puddlestuff.actiondlg import ActionWindow, CreateFunction
+
     studio.reset()
     studio.load(studio.music / LOW_LIGHT.folder, select=0)
     studio.trigger('&Actions')
@@ -952,6 +1157,7 @@ def actions(studio):
 @scene('source/tut1/formataction.png')
 def functions(studio):
     from puddlestuff.actiondlg import CreateFunction
+
     studio.reset()
     studio.load(studio.music / LOW_LIGHT.folder, select=None)
     studio.table.setCurrentIndex(studio.table.model().index(2, studio.column('title')))
@@ -967,6 +1173,7 @@ def functions(studio):
 @scene('source/tut1/numbering.png')
 def autonumbering(studio):
     from puddlestuff.helperwin import AutonumberDialog
+
     studio.reset()
     studio.load(studio.music / LOW_LIGHT.folder, select='all')
     studio.trigger('Autonumbering &Wizard...')
@@ -978,6 +1185,7 @@ def autonumbering(studio):
 @scene('source/tut1/importfilewindow.png', 'source/tut1/textedit.png')
 def text_file(studio):
     from puddlestuff.helperwin import ImportTextFile
+
     studio.reset()
     studio.load(studio.music / LOW_LIGHT.folder, select='all')
     studio.answer('QFileDialog.getOpenFileName', (str(studio.tags_txt), ''))
@@ -1003,24 +1211,25 @@ def _checkbox_text_end(box):
     """The x of the end of a check box's text, in the box's own pixels."""
     from PyQt6.QtGui import QFontMetrics
     from PyQt6.QtWidgets import QStyle
+
     style = box.style()
     text = box.text().replace('&', '')
-    return (style.pixelMetric(QStyle.PixelMetric.PM_IndicatorWidth)
-            + style.pixelMetric(QStyle.PixelMetric.PM_CheckBoxLabelSpacing)
-            + QFontMetrics(box.font()).horizontalAdvance(text))
+    return (
+        style.pixelMetric(QStyle.PixelMetric.PM_IndicatorWidth)
+        + style.pixelMetric(QStyle.PixelMetric.PM_CheckBoxLabelSpacing)
+        + QFontMetrics(box.font()).horizontalAdvance(text)
+    )
 
 
 def _musicbrainz_answers(source):
     """Albums made up for these pictures, in place of what the web service
     answers."""
     albums = [
-        ({'#id': 'low-light', 'album': LOW_LIGHT.title, 'artist': LOW_LIGHT.artist,
-          'year': LOW_LIGHT.year}, []),
-        ({'#id': 'low-light-deluxe', 'album': 'Low Light (Deluxe Edition)',
-          'artist': LOW_LIGHT.artist}, []),
-        ({'#id': 'live', 'album': 'Live at the Library', 'artist': LOW_LIGHT.artist}, [])]
-    tracks = [{'title': title, 'track': str(n)}
-              for n, (title, seconds) in enumerate(LOW_LIGHT.tracks, 1)]
+        ({'#id': 'low-light', 'album': LOW_LIGHT.title, 'artist': LOW_LIGHT.artist, 'year': LOW_LIGHT.year}, []),
+        ({'#id': 'low-light-deluxe', 'album': 'Low Light (Deluxe Edition)', 'artist': LOW_LIGHT.artist}, []),
+        ({'#id': 'live', 'album': 'Live at the Library', 'artist': LOW_LIGHT.artist}, []),
+    ]
+    tracks = [{'title': title, 'track': str(n)} for n, (title, seconds) in enumerate(LOW_LIGHT.tracks, 1)]
     source.keyword_search = lambda text: albums
     source.retrieve = lambda info: (info, tracks)
 
@@ -1028,6 +1237,7 @@ def _musicbrainz_answers(source):
 @scene('source/images/eg_tagsource.png', 'source/images/tagsource_dialog_tut4.png')
 def tag_sources(studio):
     from PyQt6.QtGui import QFontMetrics
+
     studio.reset()
     studio.load(studio.music / LOW_LIGHT.folder, select='all')
     dock = _show_dock(studio, 'Tag Sources', DOCK_WIDTH)
@@ -1043,25 +1253,31 @@ def tag_sources(studio):
     try:
         # Before a search: the three arrows' picture.
         image = studio.grab(dock)
-        box = {name: studio.rect(widget, dock) for name, widget in (
-            ('combo', panel.sourcelist), ('configure', configure), ('list', results),
-            ('write', write))}
+        box = {
+            name: studio.rect(widget, dock)
+            for name, widget in (
+                ('combo', panel.sourcelist),
+                ('configure', configure),
+                ('list', results),
+                ('write', write),
+            )
+        }
         font = QFontMetrics(QFont(FONT_FAMILY, 12, QFont.Weight.Bold))
         top, bottom = box['list'].top(), box['list'].bottom()
         select_at = QPoint(box['list'].center().x(), top + 40)
-        configure_at = QPoint(box['list'].right() - 12 - font.horizontalAdvance(
-            'Configure Tag Source') // 2, top + 110)
+        configure_at = QPoint(box['list'].right() - 12 - font.horizontalAdvance('Configure Tag Source') // 2, top + 110)
         write_at = QPoint(box['write'].center().x(), bottom - 40)
         marks = [
             label('Select Tag Source', select_at),
-            arrow(QPoint(select_at.x(), select_at.y() - 12),
-                  QPoint(select_at.x(), box['combo'].bottom() + 3)),
+            arrow(QPoint(select_at.x(), select_at.y() - 12), QPoint(select_at.x(), box['combo'].bottom() + 3)),
             label('Configure Tag Source', configure_at),
-            arrow(QPoint(box['configure'].center().x(), configure_at.y() - 12),
-                  QPoint(box['configure'].center().x(), box['configure'].bottom() + 3)),
+            arrow(
+                QPoint(box['configure'].center().x(), configure_at.y() - 12),
+                QPoint(box['configure'].center().x(), box['configure'].bottom() + 3),
+            ),
             label('Write Preview', write_at),
-            arrow(QPoint(write_at.x(), write_at.y() + 12),
-                  QPoint(write_at.x(), box['write'].top() - 3))]
+            arrow(QPoint(write_at.x(), write_at.y() + 12), QPoint(write_at.x(), box['write'].top() - 3)),
+        ]
         studio.save('source/images/tagsource_dialog_tut4.png', studio.annotate(image, marks))
 
         panel.searchEdit.setText('ada rest;low light')
@@ -1072,13 +1288,14 @@ def tag_sources(studio):
         studio.wait_until(panel.searchButton.isEnabled, 'search finished')
         # The view's `clicked` is what starts the retrieval.
         # The list is sorted by album: pick Low Light, the one with its tracks.
-        [first] = [model.index(row, 0, parent) for row in range(3)
-                   if model.index(row, 0, parent).internalPointer().itemData['album']
-                   == LOW_LIGHT.title]
+        [first] = [
+            model.index(row, 0, parent)
+            for row in range(3)
+            if model.index(row, 0, parent).internalPointer().itemData['album'] == LOW_LIGHT.title
+        ]
         results.setCurrentIndex(first)
         results.clicked.emit(first)
-        studio.wait_until(lambda: model.rowCount(first) == len(LOW_LIGHT.tracks),
-                          'tracks retrieved')
+        studio.wait_until(lambda: model.rowCount(first) == len(LOW_LIGHT.tracks), 'tracks retrieved')
         studio.wait_until(results.isEnabled, 'retrieval done')
         results.expand(first)
         image = studio.grab(dock)
@@ -1088,32 +1305,35 @@ def tag_sources(studio):
         listing = studio.rect(results, dock)
         button = studio.rect(write, dock)
         fields_box = studio.rect(fields, dock)
-        marks = [number(1, QPoint(combo.right() - 40, combo.center().y())),
-                 number(2, QPoint(search.right() - 20, search.center().y())),
-                 number(3, QPoint(listing.center().x(), listing.top() + listing.height() * 3 // 4)),
-                 number(4, QPoint(button.left() - 18, button.center().y())),
-                 number(5, QPoint(fields_box.right() - 12, fields_box.center().y()))]
+        marks = [
+            number(1, QPoint(combo.right() - 40, combo.center().y())),
+            number(2, QPoint(search.right() - 20, search.center().y())),
+            number(3, QPoint(listing.center().x(), listing.top() + listing.height() * 3 // 4)),
+            number(4, QPoint(button.left() - 18, button.center().y())),
+            number(5, QPoint(fields_box.right() - 12, fields_box.center().y())),
+        ]
         for text, check in ((6, panel._MainWin__updateEmpty), (7, panel._MainWin__autoRetrieve)):
             rect = studio.rect(check, dock)
-            marks.append(number(text, QPoint(rect.left() + _checkbox_text_end(check) + 12,
-                                             rect.center().y())))
+            marks.append(number(text, QPoint(rect.left() + _checkbox_text_end(check) + 12, rect.center().y())))
         studio.save('source/images/eg_tagsource.png', studio.annotate(image, marks))
     finally:
         del source.keyword_search, source.retrieve
     if any(audio.preview for audio in studio.table.model().taginfo):
         studio.answer('QMessageBox.question', QMessageBox.StandardButton.Yes)
         clear.click()
-        studio.wait_until(lambda: not any(audio.preview
-                                          for audio in studio.table.model().taginfo),
-                          'previews cleared')
+        studio.wait_until(lambda: not any(audio.preview for audio in studio.table.model().taginfo), 'previews cleared')
     studio.settle()
 
 
-@scene('source/masstag_images/choose_profile.png', 'source/masstag_images/configure_profile.png',
-       'source/masstag_images/configure_tagsource.png')
+@scene(
+    'source/masstag_images/choose_profile.png',
+    'source/masstag_images/configure_profile.png',
+    'source/masstag_images/configure_tagsource.png',
+)
 def mass_tagging(studio):
     from puddlestuff.masstag import MassTagProfile, TagSourceProfile
     from puddlestuff.masstag.dialogs import MassTagEdit, MTProfileEdit, TSProfileEdit
+
     studio.reset()
     studio.load(studio.music / LOW_LIGHT.folder, select='all')
     _show_dock(studio, 'Mass Tagging', DOCK_WIDTH)
@@ -1121,13 +1341,16 @@ def mass_tagging(studio):
     sources = {s.name: s for s in panel.tag_sources}
 
     def profile(name, *names):
-        return MassTagProfile(name, profiles=[TagSourceProfile(tag_source=sources[n])
-                                              for n in names])
+        return MassTagProfile(name, profiles=[TagSourceProfile(tag_source=sources[n]) for n in names])
 
-    panel.setProfiles([profile('AcoustID, then MusicBrainz', 'AcoustID', 'MusicBrainz'),
-                       profile('Discogs', 'Discogs.com'),
-                       profile('MusicBrainz', 'MusicBrainz'),
-                       profile('MusicBrainz and Discogs', 'MusicBrainz', 'Discogs.com')])
+    panel.setProfiles(
+        [
+            profile('AcoustID, then MusicBrainz', 'AcoustID', 'MusicBrainz'),
+            profile('Discogs', 'Discogs.com'),
+            profile('MusicBrainz', 'MusicBrainz'),
+            profile('MusicBrainz and Discogs', 'MusicBrainz', 'Discogs.com'),
+        ]
+    )
     _push_button(panel, '&Configure Profiles').click()
     profiles = studio.shown(MassTagEdit)
     studio.save('source/masstag_images/choose_profile.png', studio.grab(profiles))
@@ -1155,6 +1378,7 @@ def messages_window(studio):
     import puddlestuff.tagsources
     from puddlestuff import logger, messages
     from puddlestuff.messageswindow import MessagesWindow
+
     studio.reset()
     started = time.mktime((2026, 12, 1, 15, 30, 0, 0, 0, -1))
     make_record = logging.getLogRecordFactory()
@@ -1172,8 +1396,7 @@ def messages_window(studio):
         return real_import(name)
 
     def opened():
-        return [w for w in QApplication.topLevelWidgets()
-                if isinstance(w, MessagesWindow) and w.isVisible()]
+        return [w for w in QApplication.topLevelWidgets() if isinstance(w, MessagesWindow) and w.isVisible()]
 
     root = logging.getLogger()
     level = root.level
@@ -1183,8 +1406,9 @@ def messages_window(studio):
     messages.session.clear()
     try:
         # The line the launcher logs once it has made the session's file.
-        log = os.path.join('/home/user/.local/state/puddletag',
-                           logger.file_name(datetime.fromtimestamp(started), 12345))
+        log = os.path.join(
+            '/home/user/.local/state/puddletag', logger.file_name(datetime.fromtimestamp(started), 12345)
+        )
         logging.info("This session's log is %s", log)
         puddlestuff.tagsources.builtin_sources()
         studio.wait_until(lambda: len(opened()) == 1, 'Messages opened by itself')
@@ -1201,12 +1425,13 @@ def messages_window(studio):
 
 # The run ---------------------------------------------------------------------
 
+
 def parse(argv):
-    parser = argparse.ArgumentParser(description='Makes the docs\' pictures.')
-    parser.add_argument('pictures', nargs='*', metavar='PICTURE',
-                        help='as the pages name it, relative to docs/ (default: all)')
-    parser.add_argument('--out', type=Path, default=DOCS,
-                        help='where the pictures go (default: docs/)')
+    parser = argparse.ArgumentParser(description="Makes the docs' pictures.")
+    parser.add_argument(
+        'pictures', nargs='*', metavar='PICTURE', help='as the pages name it, relative to docs/ (default: all)'
+    )
+    parser.add_argument('--out', type=Path, default=DOCS, help='where the pictures go (default: docs/)')
     parser.add_argument('--list', action='store_true', help='print every PICTURE and exit')
     args = parser.parse_args(argv)
     unknown = [p for p in args.pictures if p not in PICTURES]
@@ -1236,16 +1461,21 @@ def main(argv=None):
 
 def run(work, out, asked):
     home = work / 'home'
-    os.environ.update({
-        'HOME': str(home), 'XDG_CONFIG_HOME': str(home / '.config'),
-        'XDG_DATA_HOME': str(home / '.local' / 'share'), 'XDG_CACHE_HOME': str(home / '.cache'),
-        'QT_QPA_PLATFORM': 'offscreen'})
-    for name in ('QT_SCALE_FACTOR', 'QT_SCREEN_SCALE_FACTORS', 'QT_FONT_DPI',
-                 'QT_QPA_PLATFORMTHEME'):
+    os.environ.update(
+        {
+            'HOME': str(home),
+            'XDG_CONFIG_HOME': str(home / '.config'),
+            'XDG_DATA_HOME': str(home / '.local' / 'share'),
+            'XDG_CACHE_HOME': str(home / '.cache'),
+            'QT_QPA_PLATFORM': 'offscreen',
+        }
+    )
+    for name in ('QT_SCALE_FACTOR', 'QT_SCREEN_SCALE_FACTORS', 'QT_FONT_DPI', 'QT_QPA_PLATFORMTHEME'):
         os.environ.pop(name, None)
     sys.path.insert(0, str(DOCS.parent))
     import puddlestuff.resource  # noqa: F401  registers the data:/icons: search paths
     from puddlestuff import constants
+
     for path in (constants.CONFIGDIR, constants.SAVEDIR):
         if not path.startswith(str(work) + os.sep):
             print(f'refusing to run: {path} is outside {work}', file=sys.stderr)
@@ -1257,14 +1487,14 @@ def run(work, out, asked):
     app.setPalette(app.style().standardPalette())
     app.setFont(QFont(FONT_FAMILY, FONT_SIZE))
     if QFontInfo(app.font()).family() != FONT_FAMILY:
-        print(f'warning: {FONT_FAMILY} not found: the pictures will differ from the committed ones',
-              file=sys.stderr)
+        print(f'warning: {FONT_FAMILY} not found: the pictures will differ from the committed ones', file=sys.stderr)
     QApplication.setCursorFlashTime(0)
     QIcon.setThemeSearchPaths([])
     QIcon.setThemeName('')
     QLocale.setDefault(QLocale('en_US'))
 
     from puddlestuff import puddleobjects
+
     constants.trans_strings()
     puddleobjects.trans_imagetypes()
 
@@ -1277,6 +1507,7 @@ def run(work, out, asked):
     (work / 'tags.txt').write_text('\n'.join(TEXT_FILE_LINES) + '\n')
 
     from puddlestuff.puddletag import MainWin
+
     win = MainWin()
     win.show()
     win.showNormal()

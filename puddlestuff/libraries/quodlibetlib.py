@@ -14,17 +14,30 @@ from quodlibet.query import Query
 
 from .. import audioinfo
 from ..audioinfo.tag_versions import tags_in_file
-from ..audioinfo.util import (del_deco, fn_hash, getdeco,
-                              isempty, keys_deco, lngfrequency, lnglength, lngtime, set_total, setdeco,
-                              stringtags, strlength, unicode_list, CaselessDict, MockTag)
+from ..audioinfo.util import (
+    del_deco,
+    fn_hash,
+    getdeco,
+    isempty,
+    keys_deco,
+    lngfrequency,
+    lnglength,
+    lngtime,
+    set_total,
+    setdeco,
+    stringtags,
+    strlength,
+    unicode_list,
+    CaselessDict,
+    MockTag,
+)
 from ..constants import HOMEDIR
 from ..musiclib import MusicLibError
 from ..util import to_string, translate
 
 model_tag = audioinfo.model_tag
 
-ATTRIBUTES = ['length', 'accessed', 'size', 'created',
-              'modified', 'filetype']
+ATTRIBUTES = ['length', 'accessed', 'size', 'created', 'modified', 'filetype']
 
 
 def strbitrate(bitrate):
@@ -34,43 +47,52 @@ def strbitrate(bitrate):
 
 def strtime(seconds):
     """Converts UNIX time(in seconds) to more Human Readable format."""
-    return time.strftime("%Y-%m-%d %H:%M:%S", time.gmtime(seconds))
+    return time.strftime('%Y-%m-%d %H:%M:%S', time.gmtime(seconds))
 
 
 time_fields = ['~#added', '~#lastplayed', '~#laststarted']
 timefunc = lambda key: lambda value: {'__%s' % key[2:]: strtime(value)}
 mapping = dict([(key, timefunc(key)) for key in time_fields])
 
-mapping.update({
-    'tracknumber': lambda value: {'track': [value]},
-    '~#bitrate': lambda value: {'__bitrate': strbitrate(value)},
-    '~#length': lambda value: {'__length': strlength(value)},
-    '~#playcount': lambda value: {'playcount': [str(value)]},
-    '~#rating': lambda value: {'rating': [str(value)]},
-    '~#skipcount': lambda value: {'__skipcount': [str(value)]},
-    '~mountpoint': lambda value: {'__mountpoint': value},
-    '~#mtime': lambda value: {'__modified': strtime(value)},
-    '~picture': lambda value: {'__picture': value},
-})
+mapping.update(
+    {
+        'tracknumber': lambda value: {'track': [value]},
+        '~#bitrate': lambda value: {'__bitrate': strbitrate(value)},
+        '~#length': lambda value: {'__length': strlength(value)},
+        '~#playcount': lambda value: {'playcount': [str(value)]},
+        '~#rating': lambda value: {'rating': [str(value)]},
+        '~#skipcount': lambda value: {'__skipcount': [str(value)]},
+        '~mountpoint': lambda value: {'__mountpoint': value},
+        '~#mtime': lambda value: {'__modified': strtime(value)},
+        '~picture': lambda value: {'__picture': value},
+    }
+)
 
-time_fields = ['__added', '__lastplayed', '__laststarted', ]
+time_fields = [
+    '__added',
+    '__lastplayed',
+    '__laststarted',
+]
 timefunc = lambda key: lambda value: {'~#%s' % key[2:]: lngtime(value)}
 revmapping = dict([(key, timefunc(key)) for key in time_fields])
-revmapping.update({
-    'track': lambda value: {'tracknumber': value},
-    '__bitrate': lambda value: {'~#bitrate': lngfrequency(value)},
-    '__length': lambda value: {'~#length': lnglength(value)},
-    'playcount': lambda value: {'~#playcount': int(value)},
-    'rating': lambda value: {'~#rating': float(value)},
-    '__skipcount': lambda value: {'~#skipcount': int(value)},
-    '__mountpoint': lambda value: {'~mountpoint': value},
-    '__modified': lambda value: {'~#mtime': lngtime(value)},
-    '__picture': lambda value: {'~picture': to_string(value)},
-})
+revmapping.update(
+    {
+        'track': lambda value: {'tracknumber': value},
+        '__bitrate': lambda value: {'~#bitrate': lngfrequency(value)},
+        '__length': lambda value: {'~#length': lnglength(value)},
+        'playcount': lambda value: {'~#playcount': int(value)},
+        'rating': lambda value: {'~#rating': float(value)},
+        '__skipcount': lambda value: {'~#skipcount': int(value)},
+        '__mountpoint': lambda value: {'~mountpoint': value},
+        '__modified': lambda value: {'~#mtime': lngtime(value)},
+        '__picture': lambda value: {'~picture': to_string(value)},
+    }
+)
 
 
 class Tag(MockTag):
     """Use as base for all tag classes."""
+
     mapping = audioinfo.mapping.get('puddletag', {})
     revmapping = audioinfo.revmapping.get('puddletag', {})
     IMAGETAGS = ()
@@ -97,14 +119,14 @@ class Tag(MockTag):
                 if not isinstance(value, str):  # Strings
                     try:
                         value = str(value, 'utf8', 'replace')
-                    except (TypeError, ValueError):
+                    except TypeError, ValueError:
                         try:
                             value = str(value)  # Usually numbers
                         except:
                             traceback.print_exc()
                             continue
                 tags[key] = [value]
-        del (tags['~filename'])
+        del tags['~filename']
 
         self.filepath = libtags['~filename']
         self.set_attrs(ATTRIBUTES, self.__tags)
@@ -136,12 +158,12 @@ class Tag(MockTag):
             return
         else:
             if key == 'track':
-                del (self._libtags['tracknumber'])
-                del (self.__tags['track'])
+                del self._libtags['tracknumber']
+                del self.__tags['track']
             else:
                 if key in self._libtags:
-                    del (self._libtags[key])
-                    del (self.__tags[key])
+                    del self._libtags[key]
+                    del self.__tags[key]
 
     @getdeco
     def __getitem__(self, key):
@@ -156,7 +178,7 @@ class Tag(MockTag):
                 setattr(self, fn_hash[key], value)
         elif isempty(value):
             if key in self:
-                del (self[key])
+                del self[key]
             else:
                 return
         else:
@@ -223,8 +245,7 @@ class QuodLibet(object):
         self._filepath = filepath
         cached = defaultdict(lambda: defaultdict(lambda: []))
         for track in self._tracks:
-            cached[track.get('artist', '')][track.get('album', '')
-            ].append(track)
+            cached[track.get('artist', '')][track.get('album', '')].append(track)
         self._cached = cached
 
     def get_tracks(self, maintag, mainval, secondary=None, secvalue=None):
@@ -233,20 +254,18 @@ class QuodLibet(object):
 
         if secondary and secvalue:
             if secondary == 'album' and maintag == 'artist':
-                tracks = (Tag(self, track) for track in
-                          self._cached[mainval][secvalue] if exists(track))
+                tracks = (Tag(self, track) for track in self._cached[mainval][secvalue] if exists(track))
                 return [_f for _f in tracks if _f]
             else:
+
                 def getvalue(track):
-                    if (track.get(maintag) == mainval) and (
-                            track.get(secondary) == secvalue):
+                    if (track.get(maintag) == mainval) and (track.get(secondary) == secvalue):
                         return Tag(self, track)
         else:
             if maintag == 'artist':
                 tracks = []
                 [tracks.extend(z) for z in self._cached[mainval].values()]
-                return [Tag(self, track) for track in tracks if
-                        exists(track)]
+                return [Tag(self, track) for track in tracks if exists(track)]
 
             def getvalue(track):
                 if track.get(maintag) == mainval:
@@ -275,9 +294,9 @@ class QuodLibet(object):
         self._cached[artist][album].remove(track)
         self._tracks.remove(track)
         if not self._cached[artist][album]:
-            del (self._cached[artist][album])
+            del self._cached[artist][album]
             if not self._cached[artist]:
-                del (self._cached[artist])
+                del self._cached[artist]
         self.edited = True
 
     def close(self):
@@ -298,9 +317,9 @@ class QuodLibet(object):
         except ValueError:
             pass
         if not cached[artist][album]:
-            del (cached[artist][album])
+            del cached[artist][album]
         if not cached[artist]:
-            del (cached[artist])
+            del cached[artist]
         trackartist = track.get('artist', '')
         trackalbum = track.get('album', '')
         cached[trackartist][trackalbum].append(track)
@@ -323,8 +342,8 @@ class DirLineEdit(QLineEdit):
 class InitWidget(QWidget):
     def __init__(self, parent=None):
         QWidget.__init__(self, parent)
-        self.dbpath = DirLineEdit(os.path.join(HOMEDIR, ".quodlibet/songs"))
-        self.configpath = DirLineEdit(os.path.join(HOMEDIR, ".quodlibet/config"))
+        self.dbpath = DirLineEdit(os.path.join(HOMEDIR, '.quodlibet/songs'))
+        self.configpath = DirLineEdit(os.path.join(HOMEDIR, '.quodlibet/config'))
 
         vbox = QVBoxLayout()
 
@@ -333,10 +352,10 @@ class InitWidget(QWidget):
             l.setBuddy(control)
             return l
 
-        vbox.addWidget(label(translate("QuodLibet", '&Library Path'), self.dbpath))
+        vbox.addWidget(label(translate('QuodLibet', '&Library Path'), self.dbpath))
 
         hbox = QHBoxLayout()
-        select_db = QPushButton(translate("QuodLibet", "..."))
+        select_db = QPushButton(translate('QuodLibet', '...'))
         select_db.clicked.connect(self.select_db)
         hbox.addWidget(self.dbpath)
         hbox.addWidget(select_db)
@@ -346,9 +365,9 @@ class InitWidget(QWidget):
         self.setLayout(vbox)
 
     def select_db(self):
-        selectedFile = QFileDialog.getOpenFileName(self,
-                                                   translate("QuodLibet", 'Select QuodLibet library file...'),
-                                                   self.dbpath.text())
+        selectedFile = QFileDialog.getOpenFileName(
+            self, translate('QuodLibet', 'Select QuodLibet library file...'), self.dbpath.text()
+        )
         filename = selectedFile[0]
         if filename:
             self.dbpath.setText(filename)
@@ -358,12 +377,11 @@ class InitWidget(QWidget):
         try:
             return QuodLibet(dbpath)
         except (IOError, OSError) as e:
-            raise MusicLibError(0, translate(
-                'QuodLibet', "{} ({})").format(e.strerror, e.filename))
-        except (pickle.UnpicklingError, EOFError):
-            raise MusicLibError(0, translate('QuodLibet',
-                                             "{} is an invalid QuodLibet music library file."
-                                             ).format(dbpath))
+            raise MusicLibError(0, translate('QuodLibet', '{} ({})').format(e.strerror, e.filename))
+        except pickle.UnpicklingError, EOFError:
+            raise MusicLibError(
+                0, translate('QuodLibet', '{} is an invalid QuodLibet music library file.').format(dbpath)
+            )
 
 
 name = 'Quodlibet'

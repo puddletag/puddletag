@@ -3,6 +3,7 @@ selected or the files leave the table (tut3.txt, Tag Panel): puddletag
 asks whether to save it. Each answer is checked in the files, the table
 and the panel. Synthetic files.
 """
+
 import os
 
 import pytest
@@ -14,8 +15,18 @@ from puddlestuff.helperwin import ExTags
 from puddlestuff.mainwin.tagpanel import FrameCombo
 from puddlestuff.puddleobjects import MoveButtons
 from test_filter_panel import enter_filter
-from test_tag_panel import (click_row, fill, focused_field, in_file, page_button, preview, saved, settings_page, shown,
-                            type_into_editor)
+from test_tag_panel import (
+    click_row,
+    fill,
+    focused_field,
+    in_file,
+    page_button,
+    preview,
+    saved,
+    settings_page,
+    shown,
+    type_into_editor,
+)
 from test_tag_panel import loaded as loaded
 
 pytestmark = pytest.mark.ui
@@ -54,9 +65,11 @@ def typed(user, loaded):
     return panel, paths
 
 
-ANSWERS = [pytest.param(Cancel, BEFORE, id='Cancel'),
-           pytest.param(Discard, BEFORE, id='Discard'),
-           pytest.param(Save, [['Typed']] * 3, id='Save')]
+ANSWERS = [
+    pytest.param(Cancel, BEFORE, id='Cancel'),
+    pytest.param(Discard, BEFORE, id='Discard'),
+    pytest.param(Save, [['Typed']] * 3, id='Save'),
+]
 
 
 def down_key(user):
@@ -72,9 +85,14 @@ def click_second(user):
     user.click_cell(user.cell(1, 'title'))
 
 
-@pytest.mark.parametrize('select, album', [pytest.param(click_second, 'A2', id='click'),
-                                           pytest.param(down_key, 'A2', id='Down key'),
-                                           pytest.param(select_all, '<keep>', id='Select All')])
+@pytest.mark.parametrize(
+    'select, album',
+    [
+        pytest.param(click_second, 'A2', id='click'),
+        pytest.param(down_key, 'A2', id='Down key'),
+        pytest.param(select_all, '<keep>', id='Select All'),
+    ],
+)
 def test_save_when_other_files_are_selected(user, typed, qtbot, dialogs, select, album):
     # "What you type is written when you Save (File->Save). It stays in the
     # fields while the same files stay selected. If you select other files
@@ -138,8 +156,15 @@ def test_cancel(user, loaded, qtbot, dialogs):
     user.click_cell(user.cell(1, 'title'))
     qtbot.waitUntil(lambda: len(questions(dialogs)) == 1)
     qtbot.waitUntil(lambda: user.table.selectedRows == [0, 1, 2])
-    assert shown(panel) == {'album': 'Typed', 'artist': 'Same', 'comment': '', 'genre': '', 'title': '<keep>',
-                            'track': '', 'year': ''}
+    assert shown(panel) == {
+        'album': 'Typed',
+        'artist': 'Same',
+        'comment': '',
+        'genre': '',
+        'title': '<keep>',
+        'track': '',
+        'year': '',
+    }
     assert focused_field(panel) == 'album'
     assert albums(paths) == BEFORE
 
@@ -173,13 +198,19 @@ def sorted_by_title(user, mainwin, dialogs, tmp_path):
     user.click(header.viewport(), QPoint(header.sectionViewportPosition(user.cell(0, 'title').column()) + 20, 5))
 
 
-@pytest.mark.parametrize('command', [pytest.param(another_cell, id='another cell of the row'),
-                                     pytest.param(cell_edited, id='cell edited'),
-                                     pytest.param(filter_shows_the_file, id='Filter shows the file'),
-                                     pytest.param(folder_added, id='folder added'),
-                                     pytest.param(sorted_by_title, id='sorted')])
-def test_text_stays_while_the_same_files_are_selected(user, loaded, qtbot, dialogs, mainwin, make_audio, tmp_path,
-                                                      command):
+@pytest.mark.parametrize(
+    'command',
+    [
+        pytest.param(another_cell, id='another cell of the row'),
+        pytest.param(cell_edited, id='cell edited'),
+        pytest.param(filter_shows_the_file, id='Filter shows the file'),
+        pytest.param(folder_added, id='folder added'),
+        pytest.param(sorted_by_title, id='sorted'),
+    ],
+)
+def test_text_stays_while_the_same_files_are_selected(
+    user, loaded, qtbot, dialogs, mainwin, make_audio, tmp_path, command
+):
     # "What you type is written when you Save (File->Save). It stays in the
     # fields while the same files stay selected" (tut3.txt); #878.
     # Docs-silent: which commands keep the files selected.
@@ -203,8 +234,9 @@ def test_text_stays_while_the_same_files_are_selected(user, loaded, qtbot, dialo
 
 @pytest.mark.parametrize('answer, on_disk', ANSWERS)
 @pytest.mark.parametrize('command', ['&Open Folder', '&Refresh', 'Refresh &Selected', '&Unload Everything'])
-def test_commands_that_take_the_files_out_ask(user, loaded, qtbot, dialogs, make_audio, tmp_path, command, answer,
-                                              on_disk):
+def test_commands_that_take_the_files_out_ask(
+    user, loaded, qtbot, dialogs, make_audio, tmp_path, command, answer, on_disk
+):
     # "Open Folder, Refresh, Refresh Selected, Unload Everything [...] ask
     # whether to save it" (tut3.txt); #878.
     panel, paths = loaded
@@ -282,11 +314,15 @@ def test_confirmation_turned_off(user, typed, qtbot, dialogs, monkeypatch):
     # would be lost off, text typed in the Tag Panel [...] thrown away
     # without asking" (preferences.txt, Confirmations); #878.
     panel, paths = typed
-    monkeypatch.setattr(confirmations, '_confirmations',
-                        {name: list(entry) for name, entry in confirmations._confirmations.items()})
+    monkeypatch.setattr(
+        confirmations, '_confirmations', {name: list(entry) for name, entry in confirmations._confirmations.items()}
+    )
     window = user.open_preferences('Confirmations')
-    [box] = [c for c in window.findChildren(QCheckBox)
-             if c.text() == 'Confirm when unsaved changes in the Tag Panel or Extended Tags would be lost.']
+    [box] = [
+        c
+        for c in window.findChildren(QCheckBox)
+        if c.text() == 'Confirm when unsaved changes in the Tag Panel or Extended Tags would be lost.'
+    ]
     assert box.isChecked()
     user.click(box)
     user.close_preferences(window)
@@ -328,8 +364,9 @@ def test_preview_mode_turned_on_makes_a_preview(user, typed, qtbot, dialogs):
     assert albums(paths) == BEFORE
 
 
-@pytest.mark.parametrize('command, question', [('Remove from &List', []),
-                                               ('Move to &Trash', ['Move this file to the trash?\n\n01.mp3'])])
+@pytest.mark.parametrize(
+    'command, question', [('Remove from &List', []), ('Move to &Trash', ['Move this file to the trash?\n\n01.mp3'])]
+)
 def test_files_removed_take_the_text_with_them(user, typed, qtbot, dialogs, command, question):
     # "Text typed for them in the Tag Panel [...], if not saved, [...]
     # dropped too" (menus.txt, Remove from List); Move to Trash asks only
@@ -404,10 +441,13 @@ def covered(mainwin, make_audio, tmp_path, qtbot, user):
     the second a back cover (the images are synthetic), the third none.
     The Artwork window is open."""
     from test_artwork import BACK, FRONT, artwork, put
+
     music = tmp_path / 'music'
-    paths = [make_audio('01.mp3', music, artist='Same', title='T1', album='A1'),
-             make_audio('02.mp3', music, artist='Same', title='T2', album='A2'),
-             make_audio('03.mp3', music, artist='Same', title='T3')]
+    paths = [
+        make_audio('01.mp3', music, artist='Same', title='T1', album='A1'),
+        make_audio('02.mp3', music, artist='Same', title='T2', album='A2'),
+        make_audio('03.mp3', music, artist='Same', title='T3'),
+    ]
     put(paths[0], FRONT)
     put(paths[1], BACK)
     mainwin.openDir(str(music), False)
@@ -420,6 +460,7 @@ def covered(mainwin, make_audio, tmp_path, qtbot, user):
 
 def covers(paths):
     from test_artwork import stored
+
     return {path.name: stored(path) for path in paths}
 
 

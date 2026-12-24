@@ -4,6 +4,7 @@ A synthetic tag source stands in for the web ones, so nothing goes to
 the network; the real sources' parsing is tested on its own. Synthetic
 files, albums and images.
 """
+
 import json
 import logging
 import threading
@@ -12,11 +13,22 @@ from pathlib import Path
 
 import mutagen.id3
 import pytest
-from PyQt6.QtCore import (QBuffer, QIODevice, QModelIndex, QObject, QPoint, Qt, QTimer, QTranslator, QUrl,
-                          pyqtSlot)
+from PyQt6.QtCore import QBuffer, QIODevice, QModelIndex, QObject, QPoint, Qt, QTimer, QTranslator, QUrl, pyqtSlot
 from PyQt6.QtGui import QDesktopServices, QImage
-from PyQt6.QtWidgets import (QApplication, QCheckBox, QComboBox, QLabel, QLineEdit, QMenu, QMessageBox,
-                             QPushButton, QSpinBox, QStyle, QStyleOptionViewItem, QToolButton)
+from PyQt6.QtWidgets import (
+    QApplication,
+    QCheckBox,
+    QComboBox,
+    QLabel,
+    QLineEdit,
+    QMenu,
+    QMessageBox,
+    QPushButton,
+    QSpinBox,
+    QStyle,
+    QStyleOptionViewItem,
+    QToolButton,
+)
 
 from puddlestuff import audioinfo, messages, tagsources
 from puddlestuff.constants import CHECKBOX, COMBO, CONFIGDIR, SPINBOX, TEXT
@@ -36,12 +48,15 @@ class Synthetic:
     search gets the selected files grouped by album, then by artist, and
     returns albums whose tracks retrieve fetches when the user picks one.
     A test changes the instance's albums, tracks and errors."""
+
     group_by = ['album', 'artist']
     name = 'Synthetic'
 
     def __init__(self):
-        self.albums = [({'#id': 'alpha', 'album': 'Alpha', 'artist': 'Band', 'year': '1999'}, []),
-                       ({'#id': 'zeta', 'album': 'Zeta', 'artist': 'Band'}, [])]
+        self.albums = [
+            ({'#id': 'alpha', 'album': 'Alpha', 'artist': 'Band', 'year': '1999'}, []),
+            ({'#id': 'zeta', 'album': 'Zeta', 'artist': 'Band'}, []),
+        ]
         # The error the next search or retrieve raises, once.
         self.errors = {}
         # (position of the file among the selected ones, track) pairs: search
@@ -51,10 +66,9 @@ class Synthetic:
         self.retrieved = []
         self.searches = []
         self.tracks = {
-            'alpha': [{'title': 'One', 'track': '1'}, {'title': 'Two', 'track': '2'},
-                      {'title': 'Three', 'track': '3'}],
-            'zeta': [{'title': 'Z1', 'track': '1'}, {'title': 'Z2', 'track': '2'},
-                     {'title': 'Z3', 'track': '3'}]}
+            'alpha': [{'title': 'One', 'track': '1'}, {'title': 'Two', 'track': '2'}, {'title': 'Three', 'track': '3'}],
+            'zeta': [{'title': 'Z1', 'track': '1'}, {'title': 'Z2', 'track': '2'}, {'title': 'Z3', 'track': '3'}],
+        }
 
     def fail(self, step):
         error = self.errors.pop(step, None)
@@ -123,12 +137,14 @@ def previews(mainwin):
 def the_source():
     """The window's instance of the synthetic source."""
     from puddlestuff.puddletag import status
+
     [source] = [s for s in status['initialized_tagsources'] if isinstance(s, Synthetic)]
     return source
 
 
 def tag_sources_window():
     from puddlestuff.puddletag import status
+
     return status['dialogs']['Tag Sources']
 
 
@@ -230,8 +246,12 @@ def pick_sort(user, qtbot, window, text):
     QTimer.singleShot(0, choose)
     top = header.window()
     qtbot.mouseMove(top.windowHandle(), QPoint(5, 5))
-    qtbot.mouseClick(top.windowHandle(), Qt.MouseButton.RightButton, Qt.KeyboardModifier.NoModifier,
-                     header.mapTo(top, header.rect().center()))
+    qtbot.mouseClick(
+        top.windowHandle(),
+        Qt.MouseButton.RightButton,
+        Qt.KeyboardModifier.NoModifier,
+        header.mapTo(top, header.rect().center()),
+    )
     user.activate()
     assert shown, 'no menu opened'
     return shown[0]
@@ -239,18 +259,22 @@ def pick_sort(user, qtbot, window, text):
 
 def the_status():
     from puddlestuff.puddletag import status
+
     return status
 
 
 # The steps tut4.txt describes.
+
 
 def alpha_preview(title, track):
     return {'album': 'Alpha', 'artist': 'Band', 'title': title, 'track': track, 'year': '1999'}
 
 
 ALPHA_PREVIEWS = [alpha_preview('One', '1'), alpha_preview('Two', '2'), alpha_preview('Three', '3')]
-ALPHA_FILES = [{'album': ['Alpha'], 'artist': ['Band'], 'title': [title], 'track': [track], 'year': ['1999']}
-               for title, track in (('One', '1'), ('Two', '2'), ('Three', '3'))]
+ALPHA_FILES = [
+    {'album': ['Alpha'], 'artist': ['Band'], 'title': [title], 'track': [track], 'year': ['1999']}
+    for title, track in (('One', '1'), ('Two', '2'), ('Three', '3'))
+]
 
 
 def picked_alpha(mainwin, make_audio, tmp_path, qtbot, user, tracks=None):
@@ -262,7 +286,7 @@ def picked_alpha(mainwin, make_audio, tmp_path, qtbot, user, tracks=None):
         source.tracks['alpha'] = tracks
     search(user, qtbot, window)
     click_album(user, window, 'Alpha')
-    expected = ALPHA_PREVIEWS if tracks is None else ALPHA_PREVIEWS[:len(tracks)] + [{}] * (3 - len(tracks))
+    expected = ALPHA_PREVIEWS if tracks is None else ALPHA_PREVIEWS[: len(tracks)] + [{}] * (3 - len(tracks))
     qtbot.waitUntil(lambda: previews(mainwin) == expected)
     return window, paths, source
 
@@ -459,8 +483,7 @@ def test_fields_box_writes_only_the_listed_fields(mainwin, make_audio, tmp_path,
     expected = [{'genre': 'Pop', 'title': title} for title in ('One', 'Two', 'Three')]
     qtbot.waitUntil(lambda: previews(mainwin) == expected)
     write_all(user, qtbot, window, paths, ('One', 'Two', 'Three'))
-    assert in_file(paths[0]) == {'album': ['Alpha'], 'artist': ['Band'], 'genre': ['Pop'],
-                                 'title': ['One']}
+    assert in_file(paths[0]) == {'album': ['Alpha'], 'artist': ['Band'], 'genre': ['Pop'], 'title': ['One']}
 
 
 def test_fields_box_tilde_writes_all_but_the_listed_fields(mainwin, make_audio, tmp_path, qtbot, user):
@@ -474,8 +497,10 @@ def test_fields_box_tilde_writes_all_but_the_listed_fields(mainwin, make_audio, 
     type_fields(user, window, '~genre,album')
     search(user, qtbot, window)
     click_album(user, window, 'Alpha')
-    expected = [{'artist': 'Band', 'title': title, 'track': str(n), 'year': '1999'}
-                for n, title in enumerate(('One', 'Two', 'Three'), 1)]
+    expected = [
+        {'artist': 'Band', 'title': title, 'track': str(n), 'year': '1999'}
+        for n, title in enumerate(('One', 'Two', 'Three'), 1)
+    ]
     qtbot.waitUntil(lambda: previews(mainwin) == expected)
 
 
@@ -484,17 +509,21 @@ def test_update_empty_fields_only_keeps_values_in_the_files(mainwin, make_audio,
     # get updated." (tagsources.txt) and "If you want to prevent existing
     # values from being overwritten ensure Update empty fields only is
     # checked." (tut4.txt). Synthetic files, album and tracks.
-    tags = [{'album': 'Alpha', 'artist': 'Band', 'title': 'Mine'},
-            {'album': 'Alpha', 'artist': 'Band'},
-            {'album': 'Alpha', 'artist': 'Band', 'genre': 'Rock'}]
+    tags = [
+        {'album': 'Alpha', 'artist': 'Band', 'title': 'Mine'},
+        {'album': 'Alpha', 'artist': 'Band'},
+        {'album': 'Alpha', 'artist': 'Band', 'genre': 'Rock'},
+    ]
     window, paths = load(mainwin, make_audio, tmp_path, qtbot, user, tags)
     with_genre(the_source())
     user.click(box(window, UPDATE_EMPTY))
     search(user, qtbot, window)
     click_album(user, window, 'Alpha')
-    expected = [{'genre': 'Pop', 'track': '1', 'year': '1999'},
-                {'genre': 'Pop', 'title': 'Two', 'track': '2', 'year': '1999'},
-                {'title': 'Three', 'track': '3', 'year': '1999'}]
+    expected = [
+        {'genre': 'Pop', 'track': '1', 'year': '1999'},
+        {'genre': 'Pop', 'title': 'Two', 'track': '2', 'year': '1999'},
+        {'title': 'Three', 'track': '3', 'year': '1999'},
+    ]
     qtbot.waitUntil(lambda: previews(mainwin) == expected)
     write_all(user, qtbot, window, paths, ('Mine', 'Two', 'Three'))
     assert in_file(paths[0])['title'] == ['Mine']
@@ -514,20 +543,24 @@ def test_update_empty_fields_only_after_another_album(mainwin, make_audio, tmp_p
     qtbot.waitUntil(lambda: [p.get('title') for p in previews(mainwin)] == ['Z1', 'Z2', 'Z3'])
     click_album(user, window, 'Alpha')
     qtbot.wait(500)
-    assert previews(mainwin) == [{'title': title, 'track': str(n), 'year': '1999'}
-                                 for n, title in enumerate(('One', 'Two', 'Three'), 1)]
+    assert previews(mainwin) == [
+        {'title': title, 'track': str(n), 'year': '1999'} for n, title in enumerate(('One', 'Two', 'Three'), 1)
+    ]
 
 
 def test_update_empty_fields_only_with_exact_matches(mainwin, make_audio, tmp_path, qtbot, user):
     # "Check this box and only fields that aren't already in the file will
     # get updated." (tagsources.txt). Synthetic files and matches, given for
     # the last file first.
-    tags = [{'album': 'Alpha', 'artist': 'Band', 'title': 'T1'},
-            {'album': 'Alpha', 'artist': 'Band'},
-            {'album': 'Alpha', 'artist': 'Band', 'genre': 'Rock'}]
+    tags = [
+        {'album': 'Alpha', 'artist': 'Band', 'title': 'T1'},
+        {'album': 'Alpha', 'artist': 'Band'},
+        {'album': 'Alpha', 'artist': 'Band', 'genre': 'Rock'},
+    ]
     window, paths = load(mainwin, make_audio, tmp_path, qtbot, user, tags)
-    the_source().exact = [(position, {'artist': 'New', 'genre': 'G', 'title': f'E{position}'})
-                          for position in (2, 1, 0)]
+    the_source().exact = [
+        (position, {'artist': 'New', 'genre': 'G', 'title': f'E{position}'}) for position in (2, 1, 0)
+    ]
     type_fields(user, window, 'artist, title')
     user.click(box(window, UPDATE_EMPTY))
     user.click(window.searchButton)
@@ -579,13 +612,15 @@ def test_exact_matches_keep_the_files_cover(mainwin, make_audio, tmp_path, qtbot
     qtbot.waitUntil(lambda: previews(mainwin) == [{'artist': 'New', 'title': f'E{n}'} for n in (0, 1, 2)])
     model = window.listbox.model()
     parent = album_index(window, 'Alpha')
-    assert [model.index(n, 0, parent).data(Qt.ItemDataRole.CheckStateRole) for n in (0, 1, 2)] \
-        == [Qt.CheckState.Checked] * 3
+    assert [model.index(n, 0, parent).data(Qt.ItemDataRole.CheckStateRole) for n in (0, 1, 2)] == [
+        Qt.CheckState.Checked
+    ] * 3
     write_all(user, qtbot, window, paths, ('E0', 'E1', 'E2'))
     assert covers(paths[0]) == [('Old', png(5))]
 
 
 # Errors and the lines a source writes to the log.
+
 
 def logs_text():
     return '\n'.join(message.text() for message in messages.session.messages())
@@ -615,8 +650,9 @@ def test_search_error_is_shown_in_the_window(mainwin, make_audio, tmp_path, qtbo
     # message as its only argument (may be html), which the Tag Sources
     # window shows." Synthetic source and error.
     window, paths = load(mainwin, make_audio, tmp_path, qtbot, user)
-    fail_to_search(user, qtbot, window, RetrievalError('<b>Synthetic failure</b>'),
-                   'An error occurred: <b>Synthetic failure</b>')
+    fail_to_search(
+        user, qtbot, window, RetrievalError('<b>Synthetic failure</b>'), 'An error occurred: <b>Synthetic failure</b>'
+    )
     assert albums(window) == []
     assert window.searchButton.isEnabled()
     assert dialogs.calls == []
@@ -626,8 +662,7 @@ def test_unhandled_search_error_is_shown_in_the_window(mainwin, make_audio, tmp_
     # The docs don't say; this is what puddletag does (the traceback on stderr
     # is expected). Synthetic source and error.
     window, paths = load(mainwin, make_audio, tmp_path, qtbot, user)
-    fail_to_search(user, qtbot, window, RuntimeError('Synthetic crash'),
-                   'An unhandled error occurred: Synthetic crash')
+    fail_to_search(user, qtbot, window, RuntimeError('Synthetic crash'), 'An unhandled error occurred: Synthetic crash')
     assert albums(window) == []
     assert window.searchButton.isEnabled()
     assert dialogs.calls == []
@@ -651,8 +686,7 @@ def test_message_can_be_selected(mainwin, make_audio, tmp_path, qtbot, user):
     # and copied, since Discogs' holds the address where a token is made.
     # Synthetic source and error.
     window, paths = load(mainwin, make_audio, tmp_path, qtbot, user)
-    fail_to_search(user, qtbot, window, RetrievalError('Synthetic failure'),
-                   'An error occurred: Synthetic failure')
+    fail_to_search(user, qtbot, window, RetrievalError('Synthetic failure'), 'An error occurred: Synthetic failure')
     label = window.label
     user.double_click(label, QPoint(label.fontMetrics().horizontalAdvance('A'), label.height() // 2))
     assert label.selectedText() == 'An'
@@ -665,8 +699,7 @@ def test_retrieval_error_is_shown_and_the_album_can_be_retried(mainwin, make_aud
     # source and error.
     window, paths = load(mainwin, make_audio, tmp_path, qtbot, user)
     source = the_source()
-    fail_to_retrieve(user, qtbot, window, RetrievalError('Synthetic failure'),
-                     'An error occurred: Synthetic failure')
+    fail_to_retrieve(user, qtbot, window, RetrievalError('Synthetic failure'), 'An error occurred: Synthetic failure')
     assert previews(mainwin) == [{}, {}, {}]
     assert [in_file(p)['title'] for p in paths] == [['Old 1'], ['Old 2'], ['Old 3']]
 
@@ -674,8 +707,10 @@ def test_retrieval_error_is_shown_and_the_album_can_be_retried(mainwin, make_aud
     # ends, and the album list stays disabled until then.
     qtbot.waitUntil(window.listbox.isEnabled)
     click_album(user, window, 'Alpha')
-    expected = [{'album': 'Alpha', 'artist': 'Band', 'title': title, 'track': track, 'year': '1999'}
-                for title, track in (('One', '1'), ('Two', '2'), ('Three', '3'))]
+    expected = [
+        {'album': 'Alpha', 'artist': 'Band', 'title': title, 'track': track, 'year': '1999'}
+        for title, track in (('One', '1'), ('Two', '2'), ('Three', '3'))
+    ]
     qtbot.waitUntil(lambda: previews(mainwin) == expected)
     assert source.retrieved == ['alpha', 'alpha']
     assert window.label.text() == 'Retrieval complete.'
@@ -685,8 +720,9 @@ def test_unhandled_retrieval_error_is_shown_in_the_window(mainwin, make_audio, t
     # The docs don't say; this is what puddletag does (the traceback on stderr
     # is expected). Synthetic source and error.
     window, paths = load(mainwin, make_audio, tmp_path, qtbot, user)
-    fail_to_retrieve(user, qtbot, window, RuntimeError('Synthetic crash'),
-                     'An unhandled error occurred: Synthetic crash')
+    fail_to_retrieve(
+        user, qtbot, window, RuntimeError('Synthetic crash'), 'An unhandled error occurred: Synthetic crash'
+    )
     assert previews(mainwin) == [{}, {}, {}]
 
 
@@ -695,8 +731,7 @@ def test_failed_retrieval_keeps_the_album_expandable(mainwin, make_audio, tmp_pa
     # before the click, and a failed click shouldn't take it away. Synthetic
     # source and error.
     window, paths = load(mainwin, make_audio, tmp_path, qtbot, user)
-    fail_to_retrieve(user, qtbot, window, RetrievalError('Synthetic failure'),
-                     'An error occurred: Synthetic failure')
+    fail_to_retrieve(user, qtbot, window, RetrievalError('Synthetic failure'), 'An error occurred: Synthetic failure')
     assert window.listbox.model().hasChildren(album_index(window, 'Alpha'))
 
 
@@ -716,8 +751,9 @@ def test_album_with_brackets_is_searched_again_without_them(mainwin, make_audio,
     window, paths = load(mainwin, make_audio, tmp_path, qtbot, user, tags=tags)
     source = the_source()
     real = source.search
-    monkeypatch.setattr(source, 'search',
-                        lambda album, artists: [] if album == 'Alpha (Deluxe)' else real(album, artists))
+    monkeypatch.setattr(
+        source, 'search', lambda album, artists: [] if album == 'Alpha (Deluxe)' else real(album, artists)
+    )
     search(user, qtbot, window)
     assert source.searches == [('Alpha', {'Band': 3})]
     assert len(albums(window)) == 2
@@ -726,9 +762,11 @@ def test_album_with_brackets_is_searched_again_without_them(mainwin, make_audio,
 
 # Sorting the retrieved albums
 
-THREE_ALBUMS = [({'album': 'B', 'artist': 'Zed'}, []),
-                ({'album': 'C', 'artist': 'Abe'}, []),
-                ({'album': 'A', 'artist': 'Moe'}, [])]
+THREE_ALBUMS = [
+    ({'album': 'B', 'artist': 'Zed'}, []),
+    ({'album': 'C', 'artist': 'Abe'}, []),
+    ({'album': 'A', 'artist': 'Moe'}, []),
+]
 
 
 def header_text(window):
@@ -762,8 +800,7 @@ def test_header_right_click_sorts_by_another_option(mainwin, make_audio, tmp_pat
     assert header_text(window) == 'Retrieved Albums (sorted by album / artist)'
 
 
-def test_sort_option_from_preferences_is_kept_after_a_restart(mainwin, make_audio, tmp_path, qtbot, user,
-                                                               restart):
+def test_sort_option_from_preferences_is_kept_after_a_restart(mainwin, make_audio, tmp_path, qtbot, user, restart):
     # preferences.txt: "Sort retrieved albums using order: Will sort the
     # retrieved album by the order listed." #258: "When puddletag is
     # opened, the first retrieved albums are not being sorted according to
@@ -841,8 +878,9 @@ def first_albums_tracks(window):
 
 
 @pytest.mark.parametrize('field, album_rows, track_rows', MISTAKES.values(), ids=MISTAKES.keys())
-def test_script_error_in_a_display_format(mainwin, make_audio, tmp_path, qtbot, user, listed, field, album_rows,
-                                          track_rows):
+def test_script_error_in_a_display_format(
+    mainwin, make_audio, tmp_path, qtbot, user, listed, field, album_rows, track_rows
+):
     # "Enter a pattern to be used to display the metadata for individual
     # tracks in the Tag Sources dialog's album list." and "As above but for
     # the album." (preferences.txt) The docs are silent on a mistake in the
@@ -865,8 +903,9 @@ def test_script_error_in_a_display_format(mainwin, make_audio, tmp_path, qtbot, 
 
 
 @pytest.mark.parametrize('field, album_rows, track_rows', MISTAKES.values(), ids=MISTAKES.keys())
-def test_script_error_in_a_display_format_with_albums_listed(mainwin, make_audio, tmp_path, qtbot, user, field,
-                                                             album_rows, track_rows):
+def test_script_error_in_a_display_format_with_albums_listed(
+    mainwin, make_audio, tmp_path, qtbot, user, field, album_rows, track_rows
+):
     # "Enter a pattern to be used to display the metadata for individual
     # tracks in the Tag Sources dialog's album list." and "As above but for
     # the album." (preferences.txt) The docs are silent on a mistake in the
@@ -882,6 +921,7 @@ def test_script_error_in_a_display_format_with_albums_listed(mainwin, make_audio
 
 # Automatic retrieval, the default source and the album tooltip.
 
+
 def test_automatic_retrieval_previews_the_best_album(mainwin, make_audio, tmp_path, qtbot, user):
     # tagsources.txt: "7. If checked, the album that best matches the retrieved
     # albums will be automatically retrieved." preferences.txt: "If automatic
@@ -891,13 +931,17 @@ def test_automatic_retrieval_previews_the_best_album(mainwin, make_audio, tmp_pa
     tags = [{'album': 'Alpha', 'artist': 'Band', 'title': t} for t in ('One', 'Two', 'Three')]
     window, paths = load(mainwin, make_audio, tmp_path, qtbot, user, tags=tags)
     source = the_source()
-    source.tracks['alpha'] = [{'artist': 'Band', 'genre': 'Pop', 'title': t, 'track': n}
-                              for t, n in (('One', '1'), ('Two', '2'), ('Three', '3'))]
+    source.tracks['alpha'] = [
+        {'artist': 'Band', 'genre': 'Pop', 'title': t, 'track': n}
+        for t, n in (('One', '1'), ('Two', '2'), ('Three', '3'))
+    ]
     user.click(box(window, 'Automatically retrieve matches.'))
     user.click(window.searchButton)
     qtbot.waitUntil(lambda: source.retrieved == ['alpha'] and window.label.text() == 'Retrieval complete.')
-    expected = [{'album': 'Alpha', 'artist': 'Band', 'genre': 'Pop', 'title': t, 'track': n,
-                 'year': '1999'} for t, n in (('One', '1'), ('Two', '2'), ('Three', '3'))]
+    expected = [
+        {'album': 'Alpha', 'artist': 'Band', 'genre': 'Pop', 'title': t, 'track': n, 'year': '1999'}
+        for t, n in (('One', '1'), ('Two', '2'), ('Three', '3'))
+    ]
     qtbot.waitUntil(lambda: previews(mainwin) == expected, timeout=2000)
 
 
@@ -923,6 +967,7 @@ def test_album_tooltip_shows_the_fields_to_write(mainwin, make_audio, tmp_path, 
 
 
 # Built-in tag sources.
+
 
 def test_source_list_offers_the_built_in_sources(user, qtbot):
     # tagsources.txt: "Included with puddletag are tag sources supporting
@@ -961,6 +1006,7 @@ def test_musicbrainz_cover_sizes_keep_their_translation(qtbot, translation):
     # translators', whatever they are today. These are the sizes MusicBrainz's
     # Configure dialog (the button beside the Source combo) offers.
     from puddlestuff.tagsources.musicbrainz import MusicBrainz
+
     translator = QTranslator()
     assert translator.load('translations:puddletag_de.qm')
     QApplication.installTranslator(translator)
@@ -1044,8 +1090,11 @@ def test_mp3tag_script_that_fails_to_load_is_left_out(mp3tag_scripts_one_broken,
     assert mp3tag_listed(window) == ['Synthetic Mp3tag [M]']
     assert 'MusicBrainz' in listed(window)
     # The window is built while the fixtures are set up, not in the test call.
-    [message] = [r.getMessage() for r in caplog.get_records('setup')
-                 if r.levelno == logging.WARNING and 'Mp3tag' in r.getMessage()]
+    [message] = [
+        r.getMessage()
+        for r in caplog.get_records('setup')
+        if r.levelno == logging.WARNING and 'Mp3tag' in r.getMessage()
+    ]
     assert message.startswith(f"Couldn't load Mp3tag Tag Source {mp3tag_folder() / 'Synthetic Include.src'}")
 
 
@@ -1078,8 +1127,9 @@ def test_mp3tag_script_that_fails_to_load_is_named_in_the_window(broken_mp3tag_s
     user.click_menu('Tag Sources')
     window = tag_sources_window()
     qtbot.waitUntil(window.isVisible)
-    assert window.label.text() == ("Couldn't load Mp3tag script Synthetic Include.src: "
-                                   "[Include] is not supported (Synthetic Web.inc)")
+    assert window.label.text() == (
+        "Couldn't load Mp3tag script Synthetic Include.src: [Include] is not supported (Synthetic Web.inc)"
+    )
 
 
 # FreeDB ---------------------------------------------------------------------
@@ -1087,8 +1137,9 @@ def test_mp3tag_script_that_fails_to_load_is_named_in_the_window(broken_mp3tag_s
 # reply is synthetic, in gnudb's shape.
 
 CGI = '/~cddb/cddb.cgi'
-FREEDB_FILES = [{'album': 'Old', 'artist': 'Old', 'title': f'Old {n}', 'track': str(n),
-                 'year': '2001'} for n in (1, 2, 3)]
+FREEDB_FILES = [
+    {'album': 'Old', 'artist': 'Old', 'title': f'Old {n}', 'track': str(n), 'year': '2001'} for n in (1, 2, 3)
+]
 
 
 class StillClock:
@@ -1122,12 +1173,24 @@ def gnudb_reply(*lines):
     return ''.join(line + '\r\n' for line in lines)
 
 
-TWO_HITS = gnudb_reply("211 Found inexact matches, list follows (until terminating `.')",
-                       'data 0a0b0c03 Synth Artist / Synth Album', 'data 0a0b0c99 Other / Second', '.')
-SYNTH_ALBUM = gnudb_reply("210 data 0a0b0c03 CD database entry follows (until terminating `.')",
-                          '# xmcd', 'DISCID=0a0b0c03', 'DTITLE=Synth Artist / Synth Album',
-                          'DYEAR=1999', 'DGENRE=Synthpop', 'TTITLE0=Öne', 'TTITLE1=Two',
-                          'TTITLE2=Guest / Thrée', '.')
+TWO_HITS = gnudb_reply(
+    "211 Found inexact matches, list follows (until terminating `.')",
+    'data 0a0b0c03 Synth Artist / Synth Album',
+    'data 0a0b0c99 Other / Second',
+    '.',
+)
+SYNTH_ALBUM = gnudb_reply(
+    "210 data 0a0b0c03 CD database entry follows (until terminating `.')",
+    '# xmcd',
+    'DISCID=0a0b0c03',
+    'DTITLE=Synth Artist / Synth Album',
+    'DYEAR=1999',
+    'DGENRE=Synthpop',
+    'TTITLE0=Öne',
+    'TTITLE1=Two',
+    'TTITLE2=Guest / Thrée',
+    '.',
+)
 
 
 def answer_freedb(gnudb, query, reads=()):
@@ -1177,12 +1240,18 @@ def test_freedb_search_and_write(gnudb, mainwin, make_audio, tmp_path, qtbot, us
     qtbot.waitUntil(lambda: all(previews(mainwin)))
     user.click(button(window, '&Write'))
     qtbot.waitUntil(lambda: in_file(paths[2])['title'] == ['Thrée'])
-    album = {'album': ['Synth Album'], 'freedb_category': ['data'], 'freedb_disc_id': ['0a0b0c03'],
-             'genre': ['Synthpop'], 'year': ['1999']}
+    album = {
+        'album': ['Synth Album'],
+        'freedb_category': ['data'],
+        'freedb_disc_id': ['0a0b0c03'],
+        'genre': ['Synthpop'],
+        'year': ['1999'],
+    }
     assert [in_file(path) for path in paths] == [
         {**album, 'artist': ['Synth Artist'], 'title': ['Öne'], 'track': ['1']},
         {**album, 'artist': ['Synth Artist'], 'title': ['Two'], 'track': ['2']},
-        {**album, 'artist': ['Guest'], 'title': ['Thrée'], 'track': ['3']}]
+        {**album, 'artist': ['Guest'], 'title': ['Thrée'], 'track': ['3']},
+    ]
     assert [r.query['cmd'][0].split()[:2] for r in gnudb.requests] == [['cddb', 'query'], ['cddb', 'read']]
 
 
@@ -1220,9 +1289,15 @@ def not_found(disc_id):
 def test_freedb_exact_match_is_listed(gnudb, mainwin, make_audio, tmp_path, qtbot, user):
     # tagsources.txt: "The DiscID is then referenced to the FreeDB database
     # and any matching albums are returned."
-    answer_freedb(gnudb, gnudb_reply("210 Found exact matches, list follows (until terminating `.')",
-                                     'data 0a0b0c03 Synth Artist / Synth Album', '.'),
-                  [('0a0b0c03', SYNTH_ALBUM)])
+    answer_freedb(
+        gnudb,
+        gnudb_reply(
+            "210 Found exact matches, list follows (until terminating `.')",
+            'data 0a0b0c03 Synth Artist / Synth Album',
+            '.',
+        ),
+        [('0a0b0c03', SYNTH_ALBUM)],
+    )
     window, _ = load_freedb(mainwin, make_audio, tmp_path, qtbot, user)
 
     search_ended(user, qtbot, window)
@@ -1243,8 +1318,9 @@ def test_freedb_failed_read_during_search_shows_the_servers_answer(gnudb, mainwi
     assert albums(window) == []
 
 
-def test_freedb_failed_read_of_a_picked_album_shows_the_servers_answer(gnudb, mainwin, make_audio, tmp_path, qtbot,
-                                                                       user):
+def test_freedb_failed_read_of_a_picked_album_shows_the_servers_answer(
+    gnudb, mainwin, make_audio, tmp_path, qtbot, user
+):
     answer_freedb(gnudb, TWO_HITS, [('0a0b0c03', SYNTH_ALBUM), ('0a0b0c99', not_found('0a0b0c99'))])
     window, _ = load_freedb(mainwin, make_audio, tmp_path, qtbot, user)
     search_until(user, qtbot, window, 'Searching complete.')
@@ -1275,19 +1351,23 @@ def test_freedb_unreadable_reply(gnudb, mainwin, make_audio, tmp_path, qtbot, us
 
 # Configure, Submit and sources without grouping.
 
+
 class Configurable:
     """A tag source with one control of each kind a source's preferences
     can declare: the example plugin's CHECKBOX, COMBO, SPINBOX and TEXT.
     applyPrefs records each list of values it's given. Synthetic."""
+
     group_by = ['album', 'artist']
     name = 'Configurable'
 
     def __init__(self):
         self.applied = []
-        self.preferences = [['Retrieve Cover', CHECKBOX, True],
-                            ['Cover size to retrieve', COMBO, [['Small', 'Large'], 1]],
-                            ['API Key', TEXT, 'Synthetic key'],
-                            ['Minimum Score', SPINBOX, [0, 100, 80]]]
+        self.preferences = [
+            ['Retrieve Cover', CHECKBOX, True],
+            ['Cover size to retrieve', COMBO, [['Small', 'Large'], 1]],
+            ['API Key', TEXT, 'Synthetic key'],
+            ['Minimum Score', SPINBOX, [0, 100, 80]],
+        ]
 
     def applyPrefs(self, values):
         self.applied.append(values)
@@ -1299,6 +1379,7 @@ class Configurable:
 class Submitter:
     """A tag source that can submit, as AcoustID can, and has no text
     search. errors: what the next submits raise, in order. Synthetic."""
+
     group_by = ['album', 'artist']
     name = 'Submitter'
 
@@ -1318,6 +1399,7 @@ class Submitter:
 class Ungrouped:
     """A tag source that doesn't group the files: search gets the selected
     files themselves. Synthetic."""
+
     group_by = None
     name = 'Ungrouped'
 
@@ -1422,8 +1504,9 @@ def test_configure_shows_each_control_with_its_default(more_sources, mainwin, ma
     user.click(push_button(dialog, 'Cancel'))
 
 
-def test_configure_ok_applies_the_values_and_keeps_them_after_a_restart(more_sources, mainwin, make_audio, tmp_path,
-                                                                        qtbot, user, restart):
+def test_configure_ok_applies_the_values_and_keeps_them_after_a_restart(
+    more_sources, mainwin, make_audio, tmp_path, qtbot, user, restart
+):
     # The example plugin: "Called when puddletag starts, with the saved values
     # (the defaults until the user changes them), and when the user has
     # finished editing and clicks OK. values is a list in the order the
@@ -1444,8 +1527,7 @@ def test_configure_ok_applies_the_values_and_keeps_them_after_a_restart(more_sou
 
     assert source.applied[-1] == [False, 0, 'Typed key', 55]
     saved = PuddleConfig(str(Path(CONFIGDIR) / 'tagsources.conf')).data['Configurable']
-    assert saved == {'API Key': 'Typed key', 'Cover size to retrieve': 0, 'Minimum Score': 55,
-                     'Retrieve Cover': False}
+    assert saved == {'API Key': 'Typed key', 'Cover size to retrieve': 0, 'Minimum Score': 55, 'Retrieve Cover': False}
 
     win = restart()
     user = type(user)(qtbot, win)
@@ -1502,6 +1584,7 @@ def test_configure_is_offered_only_for_a_source_with_preferences(mainwin, make_a
 
 class Unconfigurable:
     """A tag source that declares preferences = None. Synthetic."""
+
     group_by = ['album', 'artist']
     name = 'Unconfigurable'
     preferences = None
@@ -1515,8 +1598,9 @@ def unconfigurable_source(synthetic):
     tagsources.tagsources.append(Unconfigurable)
 
 
-def test_configure_is_hidden_for_a_source_whose_preferences_are_none(unconfigurable_source, mainwin, make_audio,
-                                                                     tmp_path, qtbot, user):
+def test_configure_is_hidden_for_a_source_whose_preferences_are_none(
+    unconfigurable_source, mainwin, make_audio, tmp_path, qtbot, user
+):
     # tut4.txt: "You can configure the Tag Source's behaviour (if not
     # previously configured to your liking). This is done by clicking on the
     # Configuration icon." The docs don't say what a source with
@@ -1530,6 +1614,7 @@ def test_configure_is_hidden_for_a_source_whose_preferences_are_none(unconfigura
 
 
 # Submit and the Search box.
+
 
 def submit_and_wait(user, qtbot, window, label):
     """Clicks Submit Tags and waits for the label to show the outcome."""
@@ -1606,6 +1691,7 @@ def test_source_without_grouping_searches_the_selected_files(more_sources, mainw
 
 
 # The sort options' editor.
+
 
 def sort_editor(user, qtbot, page):
     """Clicks the Tag Sources page's Edit button and returns the editor."""
@@ -1713,6 +1799,7 @@ def test_sort_option_editor_cancel_keeps_the_options(mainwin, make_audio, tmp_pa
 
 
 # The results tree.
+
 
 def check_box_rect(tree, index):
     """Where a tree row's check box is drawn, as test_functions.py's check
@@ -1850,11 +1937,14 @@ def test_album_link_goes_when_an_album_without_one_is_picked(mainwin, make_audio
 
     click_album(user, window, 'Zeta')
 
-    qtbot.waitUntil(lambda: the_source().retrieved == ['alpha', 'zeta'] and window.label.text() == 'Retrieval complete.')
+    qtbot.waitUntil(
+        lambda: the_source().retrieved == ['alpha', 'zeta'] and window.label.text() == 'Retrieval complete.'
+    )
     assert link_label(window).text() == ''
 
 
 # Strings.
+
 
 def test_submit_error_is_shown_in_the_window(more_sources, mainwin, make_audio, tmp_path, qtbot, user):
     # The docs don't say what the window does when a submit fails; this is what
@@ -1958,29 +2048,60 @@ LOOKUP = '/v2/lookup'
 LOOKUP_ERROR = '{"error": {"code": 4, "message": "invalid API key"}, "status": "error"}'
 REFUSAL = 'error 6: invalid user API key ("User with the API key does not exist")'
 SUBMIT = '/v2/submit'
-SUBMIT_ERROR = ('{"error": {"code": 6, "message": "invalid user API key (\\"User with the API key '
-                'does not exist\\")"}, "status": "error"}')
+SUBMIT_ERROR = (
+    '{"error": {"code": 6, "message": "invalid user API key (\\"User with the API key '
+    'does not exist\\")"}, "status": "error"}'
+)
 SUBMITTED = '{"status": "ok", "submissions": [{"id": 123456789, "status": "pending"}]}'
 
 
 def acoustid_reply():
     """A lookup's answer: Come Together, on Abbey Road."""
-    return json.dumps({'results': [{'id': '11111111-2222-4333-8444-555555555555', 'recordings': [{
-        'artists': [{'id': 'b10bbbfc-cf9e-42e0-be17-e2c3e1d2600d', 'name': 'The Beatles'}],
-        'duration': 259.0, 'id': '485bbe7f-d0f7-4ffe-8adb-0f1093dd2dbf',
-        'releases': [{'id': ABBEY_ROAD, 'medium_count': 1, 'title': 'Abbey Road', 'track_count': 17,
-                      'mediums': [{'position': 1, 'track_count': 17,
-                                   'tracks': [{'position': 1, 'title': 'Come Together'}]}]}],
-        'title': 'Come Together'}], 'score': 0.9}], 'status': 'ok'})
+    return json.dumps(
+        {
+            'results': [
+                {
+                    'id': '11111111-2222-4333-8444-555555555555',
+                    'recordings': [
+                        {
+                            'artists': [{'id': 'b10bbbfc-cf9e-42e0-be17-e2c3e1d2600d', 'name': 'The Beatles'}],
+                            'duration': 259.0,
+                            'id': '485bbe7f-d0f7-4ffe-8adb-0f1093dd2dbf',
+                            'releases': [
+                                {
+                                    'id': ABBEY_ROAD,
+                                    'medium_count': 1,
+                                    'title': 'Abbey Road',
+                                    'track_count': 17,
+                                    'mediums': [
+                                        {
+                                            'position': 1,
+                                            'track_count': 17,
+                                            'tracks': [{'position': 1, 'title': 'Come Together'}],
+                                        }
+                                    ],
+                                }
+                            ],
+                            'title': 'Come Together',
+                        }
+                    ],
+                    'score': 0.9,
+                }
+            ],
+            'status': 'ok',
+        }
+    )
 
 
 @pytest.fixture
 def acoustid_listed(acoust_id, acoustid_service):
     """AcoustID on the local server, with the stub fpcalc first on PATH. A
     test lists it before mainwin."""
-    acoustid_service.add(f'/ws/2/release/{ABBEY_ROAD}',
-                         Path(__file__).parent.parent / 'data' / 'musicbrainz' / f'release-{ABBEY_ROAD}.xml',
-                         content_type='application/xml')
+    acoustid_service.add(
+        f'/ws/2/release/{ABBEY_ROAD}',
+        Path(__file__).parent.parent / 'data' / 'musicbrainz' / f'release-{ABBEY_ROAD}.xml',
+        content_type='application/xml',
+    )
     return acoustid_service
 
 
@@ -2060,8 +2181,13 @@ def test_acoustid_fingerprint_is_written_whole(acoustid_listed, fpcalc, mainwin,
 
     user.activate()
     user.click(window.searchButton)
-    qtbot.waitUntil(lambda: len([r for r in acoustid_listed.requests if r.path == LOOKUP]) == 2
-                    and window.searchButton.isEnabled() and window.label.text() != 'Searching...')
+    qtbot.waitUntil(
+        lambda: (
+            len([r for r in acoustid_listed.requests if r.path == LOOKUP]) == 2
+            and window.searchButton.isEnabled()
+            and window.label.text() != 'Searching...'
+        )
+    )
     lookups = [r for r in acoustid_listed.requests if r.path == LOOKUP]
     assert lookups[-1].form['fingerprint'] == ['AQABsynthetic']
     assert fpcalc.files == [str(paths[0])]
@@ -2089,11 +2215,15 @@ def test_acoustid_failed_lookup_is_shown(acoustid_listed, mainwin, make_audio, t
     assert len([r for r in acoustid_listed.requests if r.path == LOOKUP]) == 1
 
 
-def test_acoustid_result_without_recordings_previews_its_id(acoustid_listed, mainwin, make_audio, tmp_path, qtbot,
-                                                            user):
+def test_acoustid_result_without_recordings_previews_its_id(
+    acoustid_listed, mainwin, make_audio, tmp_path, qtbot, user
+):
     # The docs don't say; this is what puddletag does. A synthetic reply.
-    acoustid_listed.add(LOOKUP, '{"results": [{"id": "the-acoustid-id", "score": 0.9}], "status": "ok"}',
-                        content_type='application/json')
+    acoustid_listed.add(
+        LOOKUP,
+        '{"results": [{"id": "the-acoustid-id", "score": 0.9}], "status": "ok"}',
+        content_type='application/json',
+    )
     window, _ = open_acoustid(mainwin, make_audio, tmp_path, qtbot, user)
 
     search(user, qtbot, window, 1)
@@ -2102,8 +2232,9 @@ def test_acoustid_result_without_recordings_previews_its_id(acoustid_listed, mai
     assert previews(mainwin)[0]['acoustid_id'] == 'the-acoustid-id'
 
 
-def test_acoustid_configure_sets_the_score_and_the_key(acoustid_listed, acoust_id, mainwin, make_audio, tmp_path,
-                                                       qtbot, user):
+def test_acoustid_configure_sets_the_score_and_the_key(
+    acoustid_listed, acoust_id, mainwin, make_audio, tmp_path, qtbot, user
+):
     # The docs don't say (#189 was this button).
     window, _ = open_acoustid(mainwin, make_audio, tmp_path, qtbot, user)
     source = instance(acoust_id.AcoustID)
@@ -2152,8 +2283,9 @@ def test_acoustid_refusal_is_shown(acoustid_listed, mainwin, make_audio, tmp_pat
     assert f'Error submitting data: {REFUSAL}' in logs_text()
 
 
-def test_acoustid_submit_that_sends_nothing_says_so(acoustid_listed, fpcalc, mainwin, make_audio, tmp_path, qtbot,
-                                                    user):
+def test_acoustid_submit_that_sends_nothing_says_so(
+    acoustid_listed, fpcalc, mainwin, make_audio, tmp_path, qtbot, user
+):
     # The docs don't say; the maintainer's call.
     fpcalc.fail()
     window, _ = open_acoustid(mainwin, make_audio, tmp_path, qtbot, user)
@@ -2167,8 +2299,9 @@ def errors_listed(listed):
     return [(m.text(), m.details()) for m in listed.messages() if m.levelname == 'ERROR']
 
 
-def test_acoustid_search_without_fpcalc_says_what_to_install(acoustid_listed, mainwin, make_audio, tmp_path, qtbot,
-                                                             user, listed, no_fpcalc):
+def test_acoustid_search_without_fpcalc_says_what_to_install(
+    acoustid_listed, mainwin, make_audio, tmp_path, qtbot, user, listed, no_fpcalc
+):
     # tagsources.txt's note: "Without it, AcoustID is still listed, but
     # searching with it (in the Tag Sources window or a Mass Tagging run) or
     # clicking **Submit Tags** stops with a message saying what to install."
@@ -2185,8 +2318,9 @@ def test_acoustid_search_without_fpcalc_says_what_to_install(acoustid_listed, ma
     qtbot.waitUntil(mainwin._messages.isVisible)
 
 
-def test_acoustid_submit_without_fpcalc_says_what_to_install(acoustid_listed, mainwin, make_audio, tmp_path, qtbot,
-                                                             user, listed, no_fpcalc, capfd):
+def test_acoustid_submit_without_fpcalc_says_what_to_install(
+    acoustid_listed, mainwin, make_audio, tmp_path, qtbot, user, listed, no_fpcalc, capfd
+):
     # tagsources.txt: "The line under the results says when the submission has
     # finished, or what went wrong", and its note: "searching with it (in the
     # Tag Sources window or a Mass Tagging run) or clicking **Submit Tags**
@@ -2280,13 +2414,18 @@ RETRIEVAL_ERROR = (RetrievalError('Synthetic failure'), 'An error occurred: Synt
 UNHANDLED_ERROR = (RuntimeError('Synthetic crash'), 'An unhandled error occurred: Synthetic crash')
 
 
-@pytest.mark.parametrize('expand, error, label', [
-    pytest.param(expand_with_the_arrow, *RETRIEVAL_ERROR, id='arrow, retrieval error'),
-    pytest.param(expand_with_the_arrow, *UNHANDLED_ERROR, id='arrow, unhandled error'),
-    pytest.param(expand_with_the_right_key, *RETRIEVAL_ERROR, id='Right key, retrieval error'),
-    pytest.param(expand_with_the_right_key, *UNHANDLED_ERROR, id='Right key, unhandled error')])
-def test_expand_error_collapses_the_album_and_expands_again(expand, error, label, mainwin, make_audio, tmp_path,
-                                                            qtbot, user):
+@pytest.mark.parametrize(
+    'expand, error, label',
+    [
+        pytest.param(expand_with_the_arrow, *RETRIEVAL_ERROR, id='arrow, retrieval error'),
+        pytest.param(expand_with_the_arrow, *UNHANDLED_ERROR, id='arrow, unhandled error'),
+        pytest.param(expand_with_the_right_key, *RETRIEVAL_ERROR, id='Right key, retrieval error'),
+        pytest.param(expand_with_the_right_key, *UNHANDLED_ERROR, id='Right key, unhandled error'),
+    ],
+)
+def test_expand_error_collapses_the_album_and_expands_again(
+    expand, error, label, mainwin, make_audio, tmp_path, qtbot, user
+):
     # The docs don't say what a failed retrieval does; this is what puddletag
     # should do (the traceback on stderr is expected): one retrieval per
     # expand, the error shown, and the next expand retrieves again.
@@ -2313,8 +2452,14 @@ def test_click_on_the_album_after_a_failed_expand_retrieves_it(mainwin, make_aud
     # retrieve metadata." A click works after a failed expand too, and the
     # arrow then opens the retrieved tracks. Synthetic source and error.
     window, _ = load(mainwin, make_audio, tmp_path, qtbot, user)
-    fail_to_expand(user, qtbot, window, expand_with_the_arrow, RetrievalError('Synthetic failure'),
-                   'An error occurred: Synthetic failure')
+    fail_to_expand(
+        user,
+        qtbot,
+        window,
+        expand_with_the_arrow,
+        RetrievalError('Synthetic failure'),
+        'An error occurred: Synthetic failure',
+    )
 
     click_album(user, window, 'Alpha')
 
@@ -2372,8 +2517,10 @@ def test_automatic_retrieval_with_two_equal_albums(mainwin, make_audio, tmp_path
     # equally; the docs don't give the message. Synthetic files and albums.
     window, _ = load(mainwin, make_audio, tmp_path, qtbot, user)
     source = the_source()
-    source.albums = [({'#id': 'alpha', 'album': 'Alpha', 'artist': 'Band'}, []),
-                     ({'#id': 'zeta', 'album': 'Alpha', 'artist': 'Band'}, [])]
+    source.albums = [
+        ({'#id': 'alpha', 'album': 'Alpha', 'artist': 'Band'}, []),
+        ({'#id': 'zeta', 'album': 'Alpha', 'artist': 'Band'}, []),
+    ]
     user.click(box(window, 'Automatically retrieve matches.'))
 
     user.click(window.searchButton)
@@ -2400,10 +2547,14 @@ def test_mp3tag_script_that_raises_is_left_out(mp3tag_script_and_a_folder, mainw
     qtbot.waitUntil(window.isVisible)
     assert "Couldn't load Mp3tag script Synthetic Folder.src: [Errno 21] Is a directory" in window.label.text()
     assert mp3tag_listed(window) == ['Synthetic Mp3tag [M]']
-    [message] = [r.getMessage() for r in caplog.get_records('setup')
-                 if r.levelno == logging.WARNING and 'Synthetic Folder' in r.getMessage()]
-    assert message.startswith(f"Couldn't load Mp3tag Tag Source {mp3tag_folder() / 'Synthetic Folder.src'}: "
-                              '[Errno 21] Is a directory')
+    [message] = [
+        r.getMessage()
+        for r in caplog.get_records('setup')
+        if r.levelno == logging.WARNING and 'Synthetic Folder' in r.getMessage()
+    ]
+    assert message.startswith(
+        f"Couldn't load Mp3tag Tag Source {mp3tag_folder() / 'Synthetic Folder.src'}: [Errno 21] Is a directory"
+    )
 
 
 def test_built_in_source_that_cant_load_is_a_warning(monkeypatch, listed):
@@ -2411,6 +2562,7 @@ def test_built_in_source_that_cant_load_is_a_warning(monkeypatch, listed):
     # imported (a missing library) is left out, and puddletag says so. The
     # error is synthetic.
     import puddlestuff.tagsources
+
     real = puddlestuff.tagsources.import_module
 
     def import_module(name):
@@ -2436,6 +2588,7 @@ def test_built_in_source_missing_a_module_names_it_without_a_traceback(monkeypat
     # needs it, as the maintainer decided. The error is synthetic, as
     # pyacoustid's absence gives it.
     import puddlestuff.tagsources
+
     real = puddlestuff.tagsources.import_module
 
     def import_module(name):
@@ -2462,13 +2615,16 @@ def test_built_in_sources_are_named_as_the_list_shows():
     import puddlestuff.tagsources
     from importlib import import_module
 
-    names = {module: import_module(f'puddlestuff.tagsources.{module}').info.name
-             for module in puddlestuff.tagsources.BUILTIN_SOURCES}
+    names = {
+        module: import_module(f'puddlestuff.tagsources.{module}').info.name
+        for module in puddlestuff.tagsources.BUILTIN_SOURCES
+    }
 
     assert names == puddlestuff.tagsources.BUILTIN_SOURCES
 
 
 # Corner cases.
+
 
 def test_emptied_fields_box_writes_every_field(mainwin, make_audio, tmp_path, qtbot, user):
     # tagsources.txt: "If left empty all the retrieved fields will be
@@ -2563,8 +2719,9 @@ def unreadable_score(request, clean_profile):
     config.set('Configurable', 'API Key', 'Saved key')
 
 
-def test_saved_score_that_is_not_a_number_shows_the_default(unreadable_score, more_sources, mainwin, make_audio,
-                                                            tmp_path, qtbot, user):
+def test_saved_score_that_is_not_a_number_shows_the_default(
+    unreadable_score, more_sources, mainwin, make_audio, tmp_path, qtbot, user
+):
     # The docs are silent: tut4.txt says only that the Tag Source's
     # behaviour can be configured. The maintainer's choice (not a quote): a
     # saved value that can't be read gives that preference its default and
@@ -2580,6 +2737,7 @@ def test_saved_score_that_is_not_a_number_shows_the_default(unreadable_score, mo
 
 
 # Preferences across languages.
+
 
 def install_translation(code):
     """puddletag's own translation for that language, installed as the
@@ -2626,13 +2784,13 @@ class Named:
     """A tag source whose preferences give the names their values are
     saved under, the example plugin's fourth item. applyPrefs records
     each list of values it's given. Synthetic."""
+
     group_by = ['album', 'artist']
     name = 'Named'
 
     def __init__(self):
         self.applied = []
-        self.preferences = [['Genre to add', TEXT, '', 'genre'],
-                            ['Retrieve the year', CHECKBOX, True, 'year']]
+        self.preferences = [['Genre to add', TEXT, '', 'genre'], ['Retrieve the year', CHECKBOX, True, 'year']]
 
     def applyPrefs(self, values):
         self.applied.append(values)
@@ -2668,8 +2826,9 @@ def musicbrainz_saved_in_english(clean_profile):
     config.set('MusicBrainz', 'Retrieve Cover', False)
 
 
-def test_preferences_saved_in_german_show_after_switching_to_english(german, mainwin, qtbot, user, restart,
-                                                                     translation):
+def test_preferences_saved_in_german_show_after_switching_to_english(
+    german, mainwin, qtbot, user, restart, translation
+):
     # preferences.txt, Language: "Choose the language puddletag is shown in
     # ... The change takes effect the next time you start puddletag."; tut4.txt:
     # "You can configure the Tag Source's behaviour ... by clicking on the
@@ -2701,13 +2860,13 @@ def test_preferences_saved_in_german_show_after_switching_to_english(german, mai
     shown = (check.text(), check.isChecked(), size.currentText(), amount.currentText())
     user.click(push_button(dialog, 'Cancel'))
 
-    assert saved == {'Amount of images to retrieve:': 1, 'Cover size to retrieve:': 0,
-                     'Retrieve Cover': False}
+    assert saved == {'Amount of images to retrieve:': 1, 'Cover size to retrieve:': 0, 'Retrieve Cover': False}
     assert shown == ('Retrieve Cover', False, 'Small', 'All (can take a while)')
 
 
-def test_preferences_saved_in_english_show_in_a_new_translation(musicbrainz_saved_in_english, italian, mainwin,
-                                                                qtbot, user, translation):
+def test_preferences_saved_in_english_show_in_a_new_translation(
+    musicbrainz_saved_in_english, italian, mainwin, qtbot, user, translation
+):
     # preferences.txt, Language: "<Autodetect> uses your system's language";
     # 2.5.0 had no Italian translation. The docs don't say the values stay;
     # the maintainer's decision. Synthetic values.
@@ -2742,8 +2901,9 @@ def test_preference_with_a_name_of_its_own_is_saved_under_it(named_source, mainw
     assert saved_section('Named') == {'genre': 'Jazz', 'year': False}
 
 
-def test_preference_with_a_name_reads_the_value_saved_under_its_label(named_saved_under_labels, named_source,
-                                                                      mainwin, qtbot, user):
+def test_preference_with_a_name_reads_the_value_saved_under_its_label(
+    named_saved_under_labels, named_source, mainwin, qtbot, user
+):
     # The example plugin, item 4: "A value saved under the text of 1. before
     # is still read." Synthetic source and values.
     assert instance(Named).applied == [['Blues', False]]
@@ -2777,6 +2937,9 @@ def test_discogs_api_key_is_saved_as_api_key(mainwin, qtbot, user, monkeypatch):
     qtbot.waitUntil(lambda: not dialog.isVisible())
 
     assert saved_section('Discogs.com') == {
-        'API Key': 'synthetic-token', 'Cover size to retrieve': 1,
-        'Field to use for discogs_id': discogs.R_ID_DEFAULT, 'Retrieve Cover': True}
+        'API Key': 'synthetic-token',
+        'Cover size to retrieve': 1,
+        'Field to use for discogs_id': discogs.R_ID_DEFAULT,
+        'Retrieve Cover': True,
+    }
     assert discogs.API_KEY == 'synthetic-token'

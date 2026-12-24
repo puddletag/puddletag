@@ -10,8 +10,7 @@ from . import puddleobjects as puddleobjects
 from . import puddletag
 from .constants import ACTIONDIR
 from .findfunc import load_macro_info as load_action
-from .puddleobjects import (create_buddy, ListBox,
-                            ListButtons, load_actions, OKCancel, PuddleConfig)
+from .puddleobjects import create_buddy, ListBox, ListButtons, load_actions, OKCancel, PuddleConfig
 from .translations import translate
 
 FILENAME = os.path.join(ACTIONDIR, 'action_shortcuts')
@@ -24,6 +23,7 @@ SHORTCUT_SECTION = 'Shortcut'
 def create_action_shortcut(name, filenames, scut_key=None, method=None, parent=None, add=False):
     if not method:
         from .mainwin.funcs import applyaction
+
         method = applyaction
 
     if not parent:
@@ -33,6 +33,7 @@ def create_action_shortcut(name, filenames, scut_key=None, method=None, parent=N
 
     if add:
         from .puddletag import add_shortcuts
+
         add_shortcuts('&Actions', [shortcut], save=True)
     return shortcut
 
@@ -47,6 +48,7 @@ def create_action_shortcuts(method, parent=None):
 
 def get_shortcuts():
     from .puddletag import status
+
     ret = [_f for _f in (str(k.toString()) for z in status['actions'] for k in z.shortcuts()) if _f]
     return set(ret)
 
@@ -55,14 +57,16 @@ def taken_names():
     """The texts of the commands that aren't action shortcuts: a shortcut named
     like one would share its saved key."""
     from .puddletag import status
+
     return [str(a.text()) for a in status['actions'] if not isinstance(a, Shortcut)]
 
 
 def _sections(cparser):
     """The shortcut sections in numeric order: as text, Shortcut10 would
     come before Shortcut2."""
-    return sorted((s for s in cparser.sections() if s.startswith(SHORTCUT_SECTION)),
-                  key=lambda s: int(s[len(SHORTCUT_SECTION):]))
+    return sorted(
+        (s for s in cparser.sections() if s.startswith(SHORTCUT_SECTION)), key=lambda s: int(s[len(SHORTCUT_SECTION) :])
+    )
 
 
 def load_settings():
@@ -101,8 +105,7 @@ class Shortcut(QAction):
         self.funcs = self.get_funcs()
         self.triggered.connect(self.runAction)
 
-        self._watcher = QFileSystemWatcher(list(filter(os.path.exists, filenames)),
-                                           self)
+        self._watcher = QFileSystemWatcher(list(filter(os.path.exists, filenames)), self)
         self._watcher.fileChanged.connect(self._checkFile)
 
     def _checkFile(self, filename):
@@ -175,16 +178,20 @@ class Editor(QDialog):
         self.enableOk()
         scut_status = QLabel('')
         self._shortcut.validityChanged.connect(
-            lambda v: scut_status.setText('') if v or (not self._shortcut.text()) else
-            scut_status.setText(translate('Shortcuts', "Invalid shortcut sequence.")))
+            lambda v: (
+                scut_status.setText('')
+                if v or (not self._shortcut.text())
+                else scut_status.setText(translate('Shortcuts', 'Invalid shortcut sequence.'))
+            )
+        )
         okcancel.insertWidget(0, scut_status)
 
         hbox = QHBoxLayout()
-        hbox.addLayout(
-            create_buddy(translate('Shortcuts', 'Actions'), self._actionList, QVBoxLayout()), 1)
+        hbox.addLayout(create_buddy(translate('Shortcuts', 'Actions'), self._actionList, QVBoxLayout()), 1)
         hbox.addLayout(listbuttons, 0)
-        hbox.addLayout(create_buddy(translate('Shortcuts', 'Actions to run for shortcut'),
-                                    self._newActionList, QVBoxLayout()), 1)
+        hbox.addLayout(
+            create_buddy(translate('Shortcuts', 'Actions to run for shortcut'), self._newActionList, QVBoxLayout()), 1
+        )
 
         layout = QVBoxLayout()
         layout.addLayout(create_buddy(translate('Shortcuts', 'Shortcut &Name: '), self._name))
@@ -206,8 +213,7 @@ class Editor(QDialog):
         new_item = QListWidgetItem(item)
         new_item._action = item._action
         self._newActionList.addItem(new_item)
-        self._newActionList.setCurrentItem(new_item,
-                                           QItemSelectionModel.SelectionFlag.ClearAndSelect)
+        self._newActionList.setCurrentItem(new_item, QItemSelectionModel.SelectionFlag.ClearAndSelect)
 
     def enableOk(self, *args):
         name = self._name.text()
@@ -218,8 +224,9 @@ class Editor(QDialog):
         alist = self._newActionList
         items = list(map(alist.item, range(alist.count())))
         actions = [item._action[1] for item in items]
-        self.actionChanged.emit(str(self._name.text()), actions,
-                                str(self._shortcut.text()) if self._shortcut.valid else '')
+        self.actionChanged.emit(
+            str(self._name.text()), actions, str(self._shortcut.text()) if self._shortcut.valid else ''
+        )
         self.close()
 
     def setActions(self, actions):
@@ -288,11 +295,13 @@ class ShortcutEditor(QDialog):
             self.loadSettings()
 
     def _addShortcut(self):
-        shortcuts = get_shortcuts().difference(self._hotkeys).union(
-            i.shortcut for i in self._listbox.items() if i.shortcut)
+        shortcuts = (
+            get_shortcuts().difference(self._hotkeys).union(i.shortcut for i in self._listbox.items() if i.shortcut)
+        )
 
-        win = Editor(translate('Shortcuts', 'Add Shortcut'), '', self._actions,
-                     self.names() + taken_names(), shortcuts, self)
+        win = Editor(
+            translate('Shortcuts', 'Add Shortcut'), '', self._actions, self.names() + taken_names(), shortcuts, self
+        )
         win.setModal(True)
         win.actionChanged.connect(self.addShortcut)
         win.show()
@@ -308,6 +317,7 @@ class ShortcutEditor(QDialog):
 
     def applySettings(self, control=None):
         from .puddletag import remove_shortcuts, add_shortcuts
+
         remove_shortcuts('&Actions', self._names)
 
         cparser = PuddleConfig(FILENAME)
@@ -334,10 +344,17 @@ class ShortcutEditor(QDialog):
             item = self._listbox.selectedItems()[0]
         except IndexError:
             return
-        shortcuts = get_shortcuts().difference(self._hotkeys).union(
-            i.shortcut for i in self._listbox.items() if i.shortcut)
-        win = Editor(translate('Shortcuts', 'Duplicate Shortcut'), '', self._actions,
-                     self.names() + taken_names(), shortcuts, self)
+        shortcuts = (
+            get_shortcuts().difference(self._hotkeys).union(i.shortcut for i in self._listbox.items() if i.shortcut)
+        )
+        win = Editor(
+            translate('Shortcuts', 'Duplicate Shortcut'),
+            '',
+            self._actions,
+            self.names() + taken_names(),
+            shortcuts,
+            self,
+        )
         win.setAttrs(item.actionName, self._actions, item.filenames, '')
         win.setModal(True)
         win.actionChanged.connect(self.addShortcut)
@@ -348,17 +365,23 @@ class ShortcutEditor(QDialog):
             item = self._listbox.selectedItems()[0]
         except IndexError:
             return
-        shortcuts = get_shortcuts().difference(self._hotkeys).union(
-            i.shortcut for i in self._listbox.items() if i.shortcut)
+        shortcuts = (
+            get_shortcuts().difference(self._hotkeys).union(i.shortcut for i in self._listbox.items() if i.shortcut)
+        )
 
         names = self.names()
         names.remove(item.actionName)
-        win = Editor(translate('Shortcuts', 'Edit Shortcut'), item.shortcut, self._actions,
-                     names + taken_names(), shortcuts, self)
+        win = Editor(
+            translate('Shortcuts', 'Edit Shortcut'),
+            item.shortcut,
+            self._actions,
+            names + taken_names(),
+            shortcuts,
+            self,
+        )
         win.setAttrs(item.actionName, self._actions, item.filenames, item.shortcut)
         win.setModal(True)
-        win.actionChanged.connect(
-            partial(self.editShortcut, item))
+        win.actionChanged.connect(partial(self.editShortcut, item))
         win.show()
 
     def editShortcut(self, item, name, filenames, shortcut):
@@ -377,8 +400,8 @@ class ShortcutEditor(QDialog):
         self._actions = load_actions()
 
         from .puddletag import status
-        shortcuts = dict((str(a.text()), str(a.shortcut().toString()))
-                         for a in status['actions'])
+
+        shortcuts = dict((str(a.text()), str(a.shortcut().toString())) for a in status['actions'])
 
         for section in _sections(cparser):
             name = cparser.get(section, NAME, 'Default')

@@ -1,5 +1,6 @@
 """Colours puddletag paints itself, taken from the palette so the text on
 them stays readable in a light or a dark desktop theme."""
+
 from PyQt6.QtGui import QColor, QPalette
 
 READABLE = 4.5  # WCAG 2.x's contrast for text
@@ -28,9 +29,11 @@ UNPICKED = {
 
 def luminance(colour):
     """WCAG 2.x relative luminance of an opaque colour."""
+
     def linear(channel):
         value = channel / 255
         return value / 12.92 if value <= 0.04045 else ((value + 0.055) / 1.055) ** 2.4
+
     return 0.2126 * linear(colour.red()) + 0.7152 * linear(colour.green()) + 0.0722 * linear(colour.blue())
 
 
@@ -82,7 +85,7 @@ def saved(cparser, section, key):
     try:
         red, green, blue = value
         value = [int(red), int(green), int(blue)]
-    except (TypeError, ValueError):
+    except TypeError, ValueError:
         return None
     red, green, blue = value
     if (section, key) == ('table', 'selected_color'):

@@ -3,6 +3,7 @@ a field, Save (menus.txt: "Select some files, fill in some text and save
 the changes (File->Save)"). Each save is checked in the files and in the
 panel. Synthetic files.
 """
+
 import os
 
 import pytest
@@ -27,9 +28,11 @@ def loaded(mainwin, make_audio, tmp_path, qtbot, user):
     """Three MP3s, all selected: the same artist, each its own title, and
     an album in the first two only."""
     music = tmp_path / 'music'
-    paths = [make_audio('01.mp3', music, artist='Same', title='T1', album='A1'),
-             make_audio('02.mp3', music, artist='Same', title='T2', album='A2'),
-             make_audio('03.mp3', music, artist='Same', title='T3')]
+    paths = [
+        make_audio('01.mp3', music, artist='Same', title='T1', album='A1'),
+        make_audio('02.mp3', music, artist='Same', title='T2', album='A2'),
+        make_audio('03.mp3', music, artist='Same', title='T3'),
+    ]
     mainwin.openDir(str(music), False)
     table = mainwin._table
     qtbot.waitUntil(lambda: table.model().rowCount() == 3)
@@ -73,8 +76,7 @@ def saved(qtbot, paths, field, value):
 
 def focused_field(panel):
     widget = QApplication.focusWidget()
-    return next((field for field, combo in panel.combos.items()
-                 if widget in (combo, combo.lineEdit())), None)
+    return next((field for field, combo in panel.combos.items() if widget in (combo, combo.lineEdit())), None)
 
 
 # "Notice that the artist combo box contains The Silent Frames.
@@ -82,10 +84,18 @@ def focused_field(panel):
 # value differs between files it would contain <keep>" (tut1.txt): a
 # field one file lacks differs too.
 
+
 def test_shown_values(loaded):
     panel, paths = loaded
-    assert shown(panel) == {'album': '<keep>', 'artist': 'Same', 'comment': '', 'genre': '',
-                            'title': '<keep>', 'track': '', 'year': ''}
+    assert shown(panel) == {
+        'album': '<keep>',
+        'artist': 'Same',
+        'comment': '',
+        'genre': '',
+        'title': '<keep>',
+        'track': '',
+        'year': '',
+    }
 
 
 # Save: "Save's whatever's currently entered in the Tag Panel to the
@@ -108,7 +118,8 @@ def test_save(user, loaded, qtbot, save):
     assert [in_file(p) for p in paths] == [
         {'album': ['New album'], 'artist': ['Same'], 'title': ['T1']},
         {'album': ['New album'], 'artist': ['Same'], 'title': ['T2']},
-        {'album': ['New album'], 'artist': ['Same'], 'title': ['T3']}]
+        {'album': ['New album'], 'artist': ['Same'], 'title': ['T3']},
+    ]
     assert [audio['album'] for audio in user.table.model().taginfo] == [['New album']] * 3
     assert shown(panel)['album'] == 'New album'
 
@@ -133,7 +144,8 @@ def test_keep_leaves_each_files_value(user, loaded, qtbot):
     assert [in_file(p) for p in paths] == [
         {'album': ['A1'], 'artist': ['New artist'], 'title': ['T1']},
         {'album': ['A2'], 'artist': ['New artist'], 'title': ['T2']},
-        {'artist': ['New artist'], 'title': ['T3']}]
+        {'artist': ['New artist'], 'title': ['T3']},
+    ]
 
 
 def test_blank_removes_the_field(user, loaded, qtbot):
@@ -143,9 +155,11 @@ def test_blank_removes_the_field(user, loaded, qtbot):
     fill(user, panel, 'artist', '<blank>')
     user.press(Key.Key_S, Ctrl)
     saved(qtbot, paths, 'artist', None)
-    assert [in_file(p) for p in paths] == [{'album': ['A1'], 'title': ['T1']},
-                                           {'album': ['A2'], 'title': ['T2']},
-                                           {'title': ['T3']}]
+    assert [in_file(p) for p in paths] == [
+        {'album': ['A1'], 'title': ['T1']},
+        {'album': ['A2'], 'title': ['T2']},
+        {'title': ['T3']},
+    ]
     assert 'artist' not in user.table.model().taginfo[0]
 
 
@@ -172,8 +186,7 @@ def test_genre_list(loaded):
 # field" (tut3.txt). A fresh profile's titles: Art&ist, Tit&le, Al&bum,
 # T&rack, &Year, Ge&nre, C&omment.
 
-LETTERS = {'B': 'album', 'I': 'artist', 'L': 'title', 'N': 'genre', 'O': 'comment', 'R': 'track',
-           'Y': 'year'}
+LETTERS = {'B': 'album', 'I': 'artist', 'L': 'title', 'N': 'genre', 'O': 'comment', 'R': 'track', 'Y': 'year'}
 
 
 @pytest.mark.parametrize('letter, field', LETTERS.items())
@@ -235,9 +248,11 @@ def test_cleared_field_removed(user, loaded, qtbot):
     assert shown(panel)['artist'] == ''
     user.press(Key.Key_S, Ctrl)
     saved(qtbot, paths, 'artist', None)
-    assert [in_file(p) for p in paths] == [{'album': ['A1'], 'title': ['T1']},
-                                           {'album': ['A2'], 'title': ['T2']},
-                                           {'title': ['T3']}]
+    assert [in_file(p) for p in paths] == [
+        {'album': ['A1'], 'title': ['T1']},
+        {'album': ['A2'], 'title': ['T2']},
+        {'title': ['T3']},
+    ]
 
 
 def test_pick_from_the_list(user, loaded, qtbot):
@@ -248,8 +263,9 @@ def test_pick_from_the_list(user, loaded, qtbot):
     combo = panel.combos['album']
     option = QStyleOptionComboBox()
     combo.initStyleOption(option)
-    arrow = combo.style().subControlRect(QStyle.ComplexControl.CC_ComboBox, option,
-                                         QStyle.SubControl.SC_ComboBoxArrow, combo)
+    arrow = combo.style().subControlRect(
+        QStyle.ComplexControl.CC_ComboBox, option, QStyle.SubControl.SC_ComboBoxArrow, combo
+    )
     user.click(combo, arrow.center())
     view = combo.view()
     qtbot.waitUntil(view.isVisible)
@@ -316,8 +332,9 @@ def pick(user, qtbot, panel, field, text):
     combo = panel.combos[field]
     option = QStyleOptionComboBox()
     combo.initStyleOption(option)
-    arrow = combo.style().subControlRect(QStyle.ComplexControl.CC_ComboBox, option,
-                                         QStyle.SubControl.SC_ComboBoxArrow, combo)
+    arrow = combo.style().subControlRect(
+        QStyle.ComplexControl.CC_ComboBox, option, QStyle.SubControl.SC_ComboBoxArrow, combo
+    )
     user.click(combo, arrow.center())
     view = combo.view()
     qtbot.waitUntil(view.isVisible)
@@ -382,6 +399,7 @@ def editor_open(page):
 # one row contains the same number, the fields will be listed on one row."
 # (preferences.txt)
 
+
 def test_settings_add_makes_a_field_on_a_new_row(mainwin, user):
     # The docs don't say what Add does; this is what puddletag does.
     window, page = settings_page(user)
@@ -392,8 +410,14 @@ def test_settings_add_makes_a_field_on_a_new_row(mainwin, user):
     edit_cell(user, page, 7, 1, 'discnumber')
     user.close_preferences(window)
     [panel] = mainwin.findChildren(FrameCombo)
-    assert panel_rows(panel) == [['artist'], ['title'], ['album'], ['track', 'year', 'genre'],
-                                 ['comment'], ['discnumber']]
+    assert panel_rows(panel) == [
+        ['artist'],
+        ['title'],
+        ['album'],
+        ['track', 'year', 'genre'],
+        ['comment'],
+        ['discnumber'],
+    ]
     assert panel.labels['discnumber'].text() == 'Disc'
     assert tagpanel.loadsettings()[5] == [('Disc', 'discnumber')]
 
@@ -406,8 +430,7 @@ def test_settings_edit_renames_a_title(mainwin, user):
     user.close_preferences(window)
     [panel] = mainwin.findChildren(FrameCombo)
     assert panel.labels['artist'].text() == 'Band'
-    assert panel_rows(panel) == [['artist'], ['title'], ['album'], ['track', 'year', 'genre'],
-                                 ['comment']]
+    assert panel_rows(panel) == [['artist'], ['title'], ['album'], ['track', 'year', 'genre'], ['comment']]
 
 
 def test_settings_duplicate_puts_two_fields_on_one_row(mainwin, user):
@@ -506,6 +529,7 @@ def test_ok_with_a_new_layout_shows_the_selected_files(mainwin, user, loaded):
 # any changes." (tut4.txt) "To remove a field, change the text to <blank>
 # and the field'll be removed upon saving." (tut1.txt)
 
+
 def test_blank_in_preview_mode_removes_the_field(user, loaded, qtbot):
     panel, paths = loaded
     preview(user)
@@ -570,8 +594,10 @@ def test_clearing_the_selection_in_preview_mode_sends_no_preview(user, loaded):
 def differing_genres(mainwin, make_audio, tmp_path, qtbot, user):
     """Two MP3s with the genres Aa and Bb, both selected."""
     music = tmp_path / 'genres'
-    paths = [make_audio('01.mp3', music, artist='Same', title='T1', genre='Aa'),
-             make_audio('02.mp3', music, artist='Same', title='T2', genre='Bb')]
+    paths = [
+        make_audio('01.mp3', music, artist='Same', title='T1', genre='Aa'),
+        make_audio('02.mp3', music, artist='Same', title='T2', genre='Bb'),
+    ]
     mainwin.openDir(str(music), False)
     qtbot.waitUntil(lambda: mainwin._table.model().rowCount() == 2)
     user.activate()

@@ -16,8 +16,8 @@ status = {}
 _previews = []
 _sort_menu = None
 
-ENABLED = translate("Menus", 'Enabl&e Preview Mode')
-DISABLED = translate("Menus", 'Disabl&e Preview Mode')
+ENABLED = translate('Menus', 'Enabl&e Preview Mode')
+DISABLED = translate('Menus', 'Disabl&e Preview Mode')
 
 
 class PreviewAction(QAction):
@@ -65,8 +65,7 @@ def clear_selected_cells():
 
     ret = []
     for fields, f in zip(selected, files):
-        ret.append(dict([(k, v) for k, v in f.preview.items()
-                         if k not in fields]))
+        ret.append(dict([(k, v) for k, v in f.preview.items() if k not in fields]))
     emit('setpreview', ret)
 
 
@@ -103,9 +102,9 @@ def create_actions(parent):
     clear_cells.triggered.connect(clear_selected_cells)
 
     cparser = PuddleConfig()
-    options = cparser.get('table', 'sortoptions',
-                          ['__filename,track,__dirpath', 'track, album',
-                           '__filename,album,__dirpath'])
+    options = cparser.get(
+        'table', 'sortoptions', ['__filename,track,__dirpath', 'track, album', '__filename,album,__dirpath']
+    )
     sort_actions = set_sort_options(options)
 
     preview_actions = [clear_selection, write, revert, clear_cells]
@@ -116,8 +115,7 @@ def create_actions(parent):
 
     [connect_shortcut(z, FILESSELECTED) for z in preview_actions]
 
-    return [enable_preview, clear_selection, write, revert, _sort_menu.menuAction(),
-            clear_cells] + sort_actions
+    return [enable_preview, clear_selection, write, revert, _sort_menu.menuAction(), clear_cells] + sort_actions
 
 
 def set_sort_options(options):
@@ -140,8 +138,7 @@ def sort_by_fields():
     files = status['selectedfiles']
     model = status['table'].model()
     if files and len(files) > 1:
-        model.sortByFields(options,
-                           status['selectedfiles'], status['selectedrows'])
+        model.sortByFields(options, status['selectedfiles'], status['selectedrows'])
     else:
         model.sortByFields(options)
 
@@ -164,8 +161,7 @@ class _SignalObject(QObject):
 
 
 obj = _SignalObject()
-obj.emits = ['enable_preview_mode', 'disable_preview_mode', 'setpreview',
-             'writepreview']
+obj.emits = ['enable_preview_mode', 'disable_preview_mode', 'setpreview', 'writepreview']
 obj.receives = []
 
 

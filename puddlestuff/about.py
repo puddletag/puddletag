@@ -10,7 +10,9 @@ from . import version_string, changeset
 from .puddleobjects import OKCancel
 from .translations import translate
 
-desc = translate("About", '''puddletag is an audio tag editor for GNU/Linux similar to the Windows program Mp3tag.
+desc = translate(
+    'About',
+    """puddletag is an audio tag editor for GNU/Linux similar to the Windows program Mp3tag.
 
 <br /><br />Features include: Batch editing of tags, renaming files using tags, retrieving tags from filenames, using Actions to automate repetitive tasks, importing your music library and loads of other awesome stuff. <br /><br />
 
@@ -19,9 +21,12 @@ Supported formats: ID3v1, ID3v2 (mp3, and in AIFF, DSF and DSDIFF files), MP4 (m
 Visit the puddletag website (<a href="https://docs.puddletag.net">https://docs.puddletag.net</a>) for help and updates.<br /><br />
 &copy; 2008-2026 concentricpuddle and the puddletag developers <br />
 Licensed under GPLv3 (<a href="http://www.gnu.org/licenses/gpl-3.0.html">http://www.gnu.org/licenses/gpl-3.0.html</a>).
-''')
+""",
+)
 
-thanks = translate("About", """<b>Thank yous</b><br /><br />
+thanks = translate(
+    'About',
+    """<b>Thank yous</b><br /><br />
 
 First off, a big thanks to <b>Evan Devetzis</b> for working tirelessly in helping me make puddletag better by contributing many, many awesome ideas and for being a great bug hunter.<br /><br />
 
@@ -49,23 +54,24 @@ Spanish by <b>José Vidal</b><br />
 Swedish by <b>Åke Engelbrektson</b><br />
 Chinese (Traditional) by <b>SunRock-png</b><br />
 Polish by <b>Tomasz "Ludvick" Niedzielski</b>
-""")
+""",
+)
 
 
 def versions():
     def get_module_version(module_name):
         try:
             from importlib.metadata import version
+
             return version(module_name)
         except ModuleNotFoundError:
             pass
 
         try:
             module = import_module(module_name)
-            return getattr(module, '__version__',
-                translate("About", 'unknown version'))
+            return getattr(module, '__version__', translate('About', 'unknown version'))
         except ModuleNotFoundError:
-            return translate("About", 'not installed')
+            return translate('About', 'not installed')
 
     return {
         'Python': python_version(),
@@ -102,29 +108,21 @@ class ScrollLabel(QWidget):
 class AboutPuddletag(QDialog):
     def __init__(self, parent=None):
         QDialog.__init__(self, parent)
-        self.setWindowTitle(translate("About", 'About puddletag'))
+        self.setWindowTitle(translate('About', 'About puddletag'))
         icon = QLabel()
         icon.setPixmap(QPixmap('icons:appicon.svg').scaled(48, 48))
-        lib_versions = '<br />'.join(
-            ['%s: %s' % (lib, version) for (lib, version) in versions().items()]
-        )
+        lib_versions = '<br />'.join(['%s: %s' % (lib, version) for (lib, version) in versions().items()])
 
         if changeset:
-            version = translate('About',
-                                "<h2>puddletag {}</h2>Changeset {}"
-                                ).format(version_string, changeset)
+            version = translate('About', '<h2>puddletag {}</h2>Changeset {}').format(version_string, changeset)
         else:
-            version = translate('About',
-                                "<h2>puddletag {}</h2>"
-                                ).format(version_string)
+            version = translate('About', '<h2>puddletag {}</h2>').format(version_string)
         label = QLabel(version)
 
         tab = QTabWidget()
         tab.addTab(ScrollLabel(desc), translate('About', '&About'))
-        tab.addTab(ScrollLabel(thanks, Qt.AlignmentFlag.AlignLeft),
-                   translate('About', '&Thanks'))
-        tab.addTab(ScrollLabel(lib_versions, Qt.AlignmentFlag.AlignLeft),
-                   translate('About', '&Libraries'))
+        tab.addTab(ScrollLabel(thanks, Qt.AlignmentFlag.AlignLeft), translate('About', '&Thanks'))
+        tab.addTab(ScrollLabel(lib_versions, Qt.AlignmentFlag.AlignLeft), translate('About', '&Libraries'))
 
         vbox = QVBoxLayout()
         version_layout = QHBoxLayout()

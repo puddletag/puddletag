@@ -12,6 +12,7 @@ built.
 Everything but setup() is plain Python, so the tests can load this file
 without Sphinx.
 """
+
 import json
 import os
 import re
@@ -75,8 +76,16 @@ def page(shortcuts, menus):
     lines = []
     for title, rows in menu_keys(shortcuts, menus):
         title = escape(title)
-        lines += [title, '-' * len(title), '', '.. list-table::', '   :header-rows: 1', '',
-                  '   * - Command', '     - Keys']
+        lines += [
+            title,
+            '-' * len(title),
+            '',
+            '.. list-table::',
+            '   :header-rows: 1',
+            '',
+            '   * - Command',
+            '     - Keys',
+        ]
         for name, held in rows:
             lines += ['   * - ' + escape(name), '     - ' + ' or '.join(f':kbd:`{key}`' for key in held)]
         lines.append('')

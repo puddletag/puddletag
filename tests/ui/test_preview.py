@@ -3,6 +3,7 @@ written"), run as a user runs it: the Preview Mode menu, its shortcuts and
 the switch in the status bar. Each change is checked in the table and in
 the files. Synthetic files.
 """
+
 import threading
 
 import pytest
@@ -27,8 +28,7 @@ No = QMessageBox.StandardButton.No
 @pytest.fixture
 def loaded(mainwin, make_audio, tmp_path, qtbot, user):
     music = tmp_path / 'music'
-    paths = [make_audio(f'0{i}.mp3', music, artist=f'Artist {i}', title=f'Title {i}')
-             for i in (1, 2, 3)]
+    paths = [make_audio(f'0{i}.mp3', music, artist=f'Artist {i}', title=f'Title {i}') for i in (1, 2, 3)]
     mainwin.openDir(str(music), False)
     table = mainwin._table
     qtbot.waitUntil(lambda: table.model().rowCount() == 3)
@@ -192,8 +192,7 @@ def test_clear_selected_cells(mainwin, user, loaded, qtbot):
     edit(user, qtbot, 0, 'artist', 'New artist')
     user.click_cell(user.cell(0, 'title'))
     user.click_menu('Clear Selected &Cells')
-    assert [shown(user, 0, field) for field in ('title', 'artist')] == [('Title 1', 'plain'),
-                                                                        ('New artist', 'bold')]
+    assert [shown(user, 0, field) for field in ('title', 'artist')] == [('Title 1', 'plain'), ('New artist', 'bold')]
 
 
 # "Undo Last Clear (Ctrl+Shift+Z): If you've cleared any previews (but not
@@ -336,8 +335,7 @@ def test_stored_tags_ignore_a_slower_earlier_file(mainwin, user, loaded, qtbot, 
     assert 'Title 1' not in labels()
 
 
-@pytest.mark.parametrize('answer, still_on, title', [(Yes, False, ('Title 1', 'plain')),
-                                                     (No, True, ('New', 'bold'))])
+@pytest.mark.parametrize('answer, still_on, title', [(Yes, False, ('Title 1', 'plain')), (No, True, ('New', 'bold'))])
 def test_disabling_with_previews_asks(mainwin, user, loaded, qtbot, dialogs, answer, still_on, title):
     # menus.txt: "If some files have previews that haven't been written,
     # disabling Preview Mode first asks whether to discard them."
@@ -357,6 +355,7 @@ def test_disabling_with_previews_asks(mainwin, user, loaded, qtbot, dialogs, ans
 # previews, one at a time. Edits written to files before Preview Mode was
 # enabled can be undone once it's disabled again. Disabling Preview Mode
 # forgets the previews' undo history."
+
 
 def test_undo_steps_back_the_previews(mainwin, user, loaded, qtbot):
     # Back to the file's value, which then shows in italics.
@@ -437,12 +436,27 @@ def test_filename_edit_is_shown_not_written(mainwin, user, loaded, qtbot, tmp_pa
 # renames the file with that extension" (tut3.txt)
 
 RENAMES = {
-    'Filename': ('__filename', 'new.mp3', [], [('__filename', 'new.mp3')],
-                 ['music', 'music/02.mp3', 'music/03.mp3', 'music/new.mp3']),
-    'Extension': ('__ext', 'ogg', [('Extension', '__ext')], [('__filename', '01.ogg'), ('__ext', 'ogg')],
-                  ['music', 'music/01.ogg', 'music/02.mp3', 'music/03.mp3']),
-    'Dirname': ('__dirname', 'Other', [('Dirname', '__dirname')], [('__dirname', 'Other'), ('__dirpath', 'Other')],
-                ['Other', 'Other/01.mp3', 'Other/02.mp3', 'Other/03.mp3']),
+    'Filename': (
+        '__filename',
+        'new.mp3',
+        [],
+        [('__filename', 'new.mp3')],
+        ['music', 'music/02.mp3', 'music/03.mp3', 'music/new.mp3'],
+    ),
+    'Extension': (
+        '__ext',
+        'ogg',
+        [('Extension', '__ext')],
+        [('__filename', '01.ogg'), ('__ext', 'ogg')],
+        ['music', 'music/01.ogg', 'music/02.mp3', 'music/03.mp3'],
+    ),
+    'Dirname': (
+        '__dirname',
+        'Other',
+        [('Dirname', '__dirname')],
+        [('__dirname', 'Other'), ('__dirpath', 'Other')],
+        ['Other', 'Other/01.mp3', 'Other/02.mp3', 'Other/03.mp3'],
+    ),
 }
 
 

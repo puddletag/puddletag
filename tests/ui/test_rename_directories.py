@@ -4,6 +4,7 @@ selected files' directories based on the pattern in Pattern Combo. It's also
 a shortcut for Tag->Dir." Synthetic files; their tags are function.txt's
 examples.
 """
+
 import pytest
 from PyQt6.QtCore import Qt
 
@@ -40,9 +41,11 @@ def test_rename_directories(mainwin, make_audio, tmp_path, qtbot, user, rename_d
     # behave the same way as file renaming (except on the directory)". Two
     # of the three files share a folder, which is renamed once.
     music = tmp_path / 'music'
-    for folder, name, artist, album in [('other', '03.mp3', 'Before The Fame', 'The Vinyl LP'),
-                                        ('unsorted', '01.mp3', 'Relatively Unknown', 'Fans like it'),
-                                        ('unsorted', '02.mp3', 'Relatively Unknown', 'Fans like it')]:
+    for folder, name, artist, album in [
+        ('other', '03.mp3', 'Before The Fame', 'The Vinyl LP'),
+        ('unsorted', '01.mp3', 'Relatively Unknown', 'Fans like it'),
+        ('unsorted', '02.mp3', 'Relatively Unknown', 'Fans like it'),
+    ]:
         make_audio(name, music / folder, artist=artist, album=album, title=name)
     mainwin.openDir(str(music), False)
     model = mainwin._table.model()
@@ -54,9 +57,14 @@ def test_rename_directories(mainwin, make_audio, tmp_path, qtbot, user, rename_d
     set_pattern(user, '%artist% - %album%')
     assert mainwin.findChild(PatternCombo).currentText() == '%artist% - %album%'
     rename_directories(user)
-    expected = [str(music / path) for path in ['Before The Fame - The Vinyl LP/03.mp3',
-                                               'Relatively Unknown - Fans like it/01.mp3',
-                                               'Relatively Unknown - Fans like it/02.mp3']]
+    expected = [
+        str(music / path)
+        for path in [
+            'Before The Fame - The Vinyl LP/03.mp3',
+            'Relatively Unknown - Fans like it/01.mp3',
+            'Relatively Unknown - Fans like it/02.mp3',
+        ]
+    ]
     qtbot.waitUntil(lambda: sorted(audio.filepath for audio in model.taginfo) == expected)
     assert sorted(str(path) for path in music.rglob('*.mp3')) == expected
 
@@ -93,8 +101,7 @@ def test_emptied_folders_are_left(mainwin, make_audio, tmp_path, qtbot, user):
     user.click_menu('&Rename Directories')
     moved = tmp_path / 'library' / 'Fans like it' / '01.mp3'
     qtbot.waitUntil(moved.exists)
-    assert tree(tmp_path) == ['library', 'library/Fans like it', 'library/Fans like it/01.mp3',
-                              'music', 'music/Indie']
+    assert tree(tmp_path) == ['library', 'library/Fans like it', 'library/Fans like it/01.mp3', 'music', 'music/Indie']
     assert mainwin._table.model().taginfo[0].filepath == str(moved)
 
 

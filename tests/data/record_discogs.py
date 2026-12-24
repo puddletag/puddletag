@@ -9,6 +9,7 @@ environment variable DISCOGS_TOKEN; the tests never run it.
 
     DISCOGS_TOKEN=<your token> venv/bin/python tests/data/record_discogs.py
 """
+
 import gzip
 import json
 import os
@@ -34,8 +35,16 @@ RELEASES = [
 # Restricted Data under Discogs' API Terms of Use, wherever it appears:
 # images and their addresses, marketplace data, and the community's (user)
 # data.
-NOT_CC0 = ['blocked_from_sale', 'community', 'estimated_weight', 'images',
-           'lowest_price', 'num_for_sale', 'thumb', 'thumbnail_url']
+NOT_CC0 = [
+    'blocked_from_sale',
+    'community',
+    'estimated_weight',
+    'images',
+    'lowest_price',
+    'num_for_sale',
+    'thumb',
+    'thumbnail_url',
+]
 # Not read by puddletag: links to videos on other sites, with their
 # descriptions.
 UNREAD = ['videos']
@@ -48,10 +57,10 @@ def fetch(url, token):
     for requests without a token (its x-discogs-ratelimit header, October
     2026); the limit with one wasn't checked."""
     for attempt in range(3):
-        request = urllib.request.Request(url, headers={
-            'Accept-Encoding': 'gzip',
-            'Authorization': f'Discogs token={token}',
-            'User-Agent': USER_AGENT})
+        request = urllib.request.Request(
+            url,
+            headers={'Accept-Encoding': 'gzip', 'Authorization': f'Discogs token={token}', 'User-Agent': USER_AGENT},
+        )
         try:
             with urllib.request.urlopen(request, timeout=60) as response:
                 data = response.read()
@@ -66,8 +75,7 @@ def fetch(url, token):
 
 def trim(value):
     if isinstance(value, dict):
-        return {key: trim(item) for key, item in value.items()
-                if key not in NOT_CC0 and key not in UNREAD}
+        return {key: trim(item) for key, item in value.items() if key not in NOT_CC0 and key not in UNREAD}
     if isinstance(value, list):
         return [trim(item) for item in value]
     return value
@@ -84,15 +92,14 @@ def save(name, data, token):
 def main():
     token = os.environ.get('DISCOGS_TOKEN', '').strip()
     if not token:
-        sys.exit('Set DISCOGS_TOKEN to a Discogs personal access token, made '
-                 'at https://www.discogs.com/settings/developers.')
+        sys.exit(
+            'Set DISCOGS_TOKEN to a Discogs personal access token, made at https://www.discogs.com/settings/developers.'
+        )
     OUT.mkdir(exist_ok=True)
     for master_id in MASTERS:
-        save(f'master-{master_id}.json',
-             fetch(f'{SERVER}masters/{master_id}', token), token)
+        save(f'master-{master_id}.json', fetch(f'{SERVER}masters/{master_id}', token), token)
     for release_id in RELEASES:
-        save(f'release-{release_id}.json',
-             fetch(f'{SERVER}releases/{release_id}', token), token)
+        save(f'release-{release_id}.json', fetch(f'{SERVER}releases/{release_id}', token), token)
 
 
 if __name__ == '__main__':

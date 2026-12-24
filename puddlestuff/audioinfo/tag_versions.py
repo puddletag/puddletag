@@ -25,13 +25,13 @@ def apev2_values(fn):
 
 def convert_id3_frames(frames):
     mapping = id3.Tag.mapping
-    return dict((mapping.get(k, k), v.get_value())
-                for k, v in id3.handle(frames).items())
+    return dict((mapping.get(k, k), v.get_value()) for k, v in id3.handle(frames).items())
 
 
 def fullread(fileobj, size):
     data = fileobj.read(size)
-    if len(data) != size: raise EOFError
+    if len(data) != size:
+        raise EOFError
     return data
 
 
@@ -82,22 +82,22 @@ def tags_in_file(fn, to_check=(ID3_V1, ID3_V2, APEv2), known_v2=None):
 
     try:
         tags = []
-        tail = b""
+        tail = b''
         check_tail = (ID3_V1 in to_check) or (APEv2 in to_check)
         if check_tail:
             try:
                 fileobj.seek(-160, 2)
                 tail = fileobj.read(160)
-            except (IOError, OSError):
+            except IOError, OSError:
                 try:
                     fileobj.seek(0, 2)
                     size = fileobj.tell()
                     fileobj.seek(0)
                     tail = fileobj.read(size)
-                except (IOError, OSError):
-                    tail = b""
+                except IOError, OSError:
+                    tail = b''
 
-        has_v1_tag = (ID3_V1 in to_check) and len(tail) >= 128 and tail[-128:-125] == b"TAG"
+        has_v1_tag = (ID3_V1 in to_check) and len(tail) >= 128 and tail[-128:-125] == b'TAG'
         if has_v1_tag:
             tags.append('ID3v1.1')
 
@@ -109,7 +109,7 @@ def tags_in_file(fn, to_check=(ID3_V1, ID3_V2, APEv2), known_v2=None):
             if v2:
                 tags.append('ID3v' + '.'.join(map(str, v2)))
 
-        if (APEv2 in to_check) and (b"APETAGEX" in tail):
+        if (APEv2 in to_check) and (b'APETAGEX' in tail):
             tags.append('APEv2')
 
         return tags
@@ -121,7 +121,8 @@ def tags_in_file(fn, to_check=(ID3_V1, ID3_V2, APEv2), known_v2=None):
 _value_types = {
     APEv2: apev2_values,
     ID3_V1: id3v1_values,
-    ID3_V2: id3v2_values, }
+    ID3_V2: id3v2_values,
+}
 
 
 def tag_values(fn, tag):

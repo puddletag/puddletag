@@ -1,8 +1,7 @@
 # -*- coding: utf-8 -*-
 import re
 
-from pyparsing import (CaselessLiteral, OpAssoc, ParserElement,
-                       ParseException, QuotedString, Regex, infix_notation)
+from pyparsing import CaselessLiteral, OpAssoc, ParserElement, ParseException, QuotedString, Regex, infix_notation
 
 
 from . import findfunc, audioinfo
@@ -72,6 +71,7 @@ def wrap_comparison(original):
     """Like wrap_bool, for the operators that compare text: an operand that
     isn't text (a bracketed comparison) can't be compared, so the result is
     False."""
+
     def __bool__(self):
         self.args = [parse_arg(self.audio, z) for z in self.args]
         if not all(isinstance(z, str) for z in self.args):
@@ -174,22 +174,22 @@ class Matches(BoolOperand):
     def __bool__(self):
         try:
             return not re.search(self.args[1].lower(), self.args[0].lower()) is None
-        except (OverflowError, re.error):  # e.g. still being typed
+        except OverflowError, re.error:  # e.g. still being typed
             return False
 
 
 bool_exprs = [
-    (CaselessLiteral("missing"), 1, OpAssoc.RIGHT, Missing),
-    (CaselessLiteral("present"), 1, OpAssoc.RIGHT, Present),
-    (CaselessLiteral("greater"), 2, OpAssoc.LEFT,  Greater),
-    (CaselessLiteral("less"),    2, OpAssoc.LEFT,  Less),
-    (CaselessLiteral("equal"),   2, OpAssoc.LEFT,  Equal),
-    (CaselessLiteral("has"),     2, OpAssoc.LEFT,  Has),
-    (CaselessLiteral("matches"), 2, OpAssoc.LEFT,  Matches),
-    (CaselessLiteral("is"),      2, OpAssoc.LEFT,  BoolIs),
-    (CaselessLiteral("and"),     2, OpAssoc.LEFT,  BoolAnd),
-    (CaselessLiteral("or"),      2, OpAssoc.LEFT,  BoolOr),
-    (CaselessLiteral("not"),     1, OpAssoc.RIGHT, BoolNot),
+    (CaselessLiteral('missing'), 1, OpAssoc.RIGHT, Missing),
+    (CaselessLiteral('present'), 1, OpAssoc.RIGHT, Present),
+    (CaselessLiteral('greater'), 2, OpAssoc.LEFT, Greater),
+    (CaselessLiteral('less'), 2, OpAssoc.LEFT, Less),
+    (CaselessLiteral('equal'), 2, OpAssoc.LEFT, Equal),
+    (CaselessLiteral('has'), 2, OpAssoc.LEFT, Has),
+    (CaselessLiteral('matches'), 2, OpAssoc.LEFT, Matches),
+    (CaselessLiteral('is'), 2, OpAssoc.LEFT, BoolIs),
+    (CaselessLiteral('and'), 2, OpAssoc.LEFT, BoolAnd),
+    (CaselessLiteral('or'), 2, OpAssoc.LEFT, BoolOr),
+    (CaselessLiteral('not'), 1, OpAssoc.RIGHT, BoolNot),
 ]
 
 # \w: the letters and digits of any script, not only ASCII ones (#463).

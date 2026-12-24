@@ -4,6 +4,7 @@ scripting.txt documents the $functions. function.txt has a section for each
 entry of the Functions dialog, which lists every registered function that has
 a docstring (actiondlg.FunctionDialog), under the name its docstring gives.
 """
+
 import re
 from pathlib import Path
 
@@ -11,12 +12,15 @@ from puddlestuff.findfunc import Function
 from puddlestuff.functions import functions
 
 DOCS = Path(__file__).resolve().parents[2] / 'docs' / 'source'
-SCRIPTING = re.findall(r'^\.\. describe:: \$(\w+)\(',
-                       (DOCS / 'scripting.txt').read_text(encoding='utf-8'), re.M)
-SECTIONS = [title.strip() for title in re.findall(
-    r'^(.+)\n-{3,}$', (DOCS / 'function.txt').read_text(encoding='utf-8'), re.M)]
-DIALOG = {name: Function(name).funcname for name, func in functions.items()
-          if func.__doc__ is not None and not func.__name__.startswith('__')}
+SCRIPTING = re.findall(r'^\.\. describe:: \$(\w+)\(', (DOCS / 'scripting.txt').read_text(encoding='utf-8'), re.M)
+SECTIONS = [
+    title.strip() for title in re.findall(r'^(.+)\n-{3,}$', (DOCS / 'function.txt').read_text(encoding='utf-8'), re.M)
+]
+DIALOG = {
+    name: Function(name).funcname
+    for name, func in functions.items()
+    if func.__doc__ is not None and not func.__name__.startswith('__')
+}
 
 
 def test_every_scripting_function_is_documented():

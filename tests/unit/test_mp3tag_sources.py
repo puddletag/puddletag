@@ -5,6 +5,7 @@ defines their header keys and commands. Every script here is synthetic
 except the iTunes script in tests/data/mp3tag/ (Apache-2.0); every
 page is synthetic, in the layout of the service its script was written for.
 """
+
 import json
 import logging
 from pathlib import Path
@@ -84,17 +85,19 @@ def test_script_that_fails_to_load_is_logged_and_left_out(folder, caplog):
 # - IndexFormat: "splits the first search pass output into fields"
 # - IndexUrl: "%s is replaced by the user's search criteria"
 # - SearchBy: "Field(s) which are offered as search criteria"
-@pytest.mark.parametrize('key, value, attribute', [
-    ('AlbumUrl', 'https://example.org/release/', 'album_url'),
-    ('IndexFormat', '%_url%|%album%|%artist%', 'indexformat'),
-    ('IndexUrl', 'https://example.org/find?q=%s', '_search_base'),
-    ('SearchBy', '%artist%', 'searchby'),
-])
+@pytest.mark.parametrize(
+    'key, value, attribute',
+    [
+        ('AlbumUrl', 'https://example.org/release/', 'album_url'),
+        ('IndexFormat', '%_url%|%album%|%artist%', 'indexformat'),
+        ('IndexUrl', 'https://example.org/find?q=%s', '_search_base'),
+        ('SearchBy', '%artist%', 'searchby'),
+    ],
+)
 def test_header_keys_are_read(folder, key, value, attribute):
     # _search_base is private, but it is what the search reads to build
     # its URL.
-    source = load_one(folder, script({**HEADER, **INDEX_HEADER, key: value},
-                                     index=INDEX_PARSER))
+    source = load_one(folder, script({**HEADER, **INDEX_HEADER, key: value}, index=INDEX_PARSER))
 
     assert getattr(source, attribute) == value
 
@@ -143,28 +146,45 @@ def test_missing_folder_loads_nothing(tmp_path, caplog):
     assert errors(caplog) == []
 
 
-INCLUDE_HEADER = {'Include': 'Synthetic Web.inc', 'IndexUrl': 'https://example.org/search?q=%s',
-                  'SearchBy': 'Search for||%album%||%s'}
+INCLUDE_HEADER = {
+    'Include': 'Synthetic Web.inc',
+    'IndexUrl': 'https://example.org/search?q=%s',
+    'SearchBy': 'Search for||%album%||%s',
+}
 
 
-@pytest.mark.parametrize('text, encoding, reason', [
-    pytest.param('', 'utf-8', 'no [Name] line', id='empty'),
-    pytest.param(script(INCLUDE_HEADER, album=None), 'utf-8',
-                 '[Include] is not supported (Synthetic Web.inc)', id='include'),
-    pytest.param(script({**HEADER, 'IndexUrl': INDEX_HEADER['IndexUrl']}, index=INDEX_PARSER), 'utf-8',
-                 'no [IndexFormat] line, which [ParserScriptIndex] needs', id='index-without-format'),
-    pytest.param(script({**HEADER, 'IndexFormat': INDEX_HEADER['IndexFormat']}, index=INDEX_PARSER), 'utf-8',
-                 'no [IndexUrl] line, which [ParserScriptIndex] needs', id='index-without-url'),
-    pytest.param('[Oops\n' + script(), 'utf-8', 'line 1 is not a [Key]=value line: [Oops', id='malformed'),
-    pytest.param(script(album=None), 'utf-8', 'no [ParserScriptAlbum] section', id='no-album-parser'),
-    pytest.param(script({k: v for k, v in HEADER.items() if k != 'Name'}), 'utf-8',
-                 'no [Name] line', id='no-name'),
-    pytest.param(script({**HEADER, 'Name': 'Synthétique'}), 'latin-1', 'not UTF-8 text', id='not-utf-8'),
-    pytest.param('# A comment\n', 'utf-8', 'no [Name] line', id='only-comments'),
-    pytest.param(script({**HEADER, **INDEX_HEADER}, index='sayrest\nSkipChars " "\n'), 'utf-8',
-                 "line 8 uses a command puddletag doesn't have: SkipChars",
-                 id='unknown-command'),
-])
+@pytest.mark.parametrize(
+    'text, encoding, reason',
+    [
+        pytest.param('', 'utf-8', 'no [Name] line', id='empty'),
+        pytest.param(
+            script(INCLUDE_HEADER, album=None), 'utf-8', '[Include] is not supported (Synthetic Web.inc)', id='include'
+        ),
+        pytest.param(
+            script({**HEADER, 'IndexUrl': INDEX_HEADER['IndexUrl']}, index=INDEX_PARSER),
+            'utf-8',
+            'no [IndexFormat] line, which [ParserScriptIndex] needs',
+            id='index-without-format',
+        ),
+        pytest.param(
+            script({**HEADER, 'IndexFormat': INDEX_HEADER['IndexFormat']}, index=INDEX_PARSER),
+            'utf-8',
+            'no [IndexUrl] line, which [ParserScriptIndex] needs',
+            id='index-without-url',
+        ),
+        pytest.param('[Oops\n' + script(), 'utf-8', 'line 1 is not a [Key]=value line: [Oops', id='malformed'),
+        pytest.param(script(album=None), 'utf-8', 'no [ParserScriptAlbum] section', id='no-album-parser'),
+        pytest.param(script({k: v for k, v in HEADER.items() if k != 'Name'}), 'utf-8', 'no [Name] line', id='no-name'),
+        pytest.param(script({**HEADER, 'Name': 'Synthétique'}), 'latin-1', 'not UTF-8 text', id='not-utf-8'),
+        pytest.param('# A comment\n', 'utf-8', 'no [Name] line', id='only-comments'),
+        pytest.param(
+            script({**HEADER, **INDEX_HEADER}, index='sayrest\nSkipChars " "\n'),
+            'utf-8',
+            "line 8 uses a command puddletag doesn't have: SkipChars",
+            id='unknown-command',
+        ),
+    ],
+)
 def test_script_that_cannot_load_logs_why(folder, caplog, text, encoding, reason):
     # Mp3tag's reference lists the header keys; a script without the ones it
     # needs, or with a line it can't read, isn't loaded. Synthetic scripts.
@@ -242,8 +262,13 @@ def server(web_server):
 
 def local_header(server, **keys):
     """HEADER and INDEX_HEADER with their addresses on the local server."""
-    return {**HEADER, **INDEX_HEADER, 'AlbumUrl': f'{server.url}/album?id=',
-            'IndexUrl': f'{server.url}/search?q=%s', **keys}
+    return {
+        **HEADER,
+        **INDEX_HEADER,
+        'AlbumUrl': f'{server.url}/album?id=',
+        'IndexUrl': f'{server.url}/search?q=%s',
+        **keys,
+    }
 
 
 def install_itunes(folder, server):
@@ -265,35 +290,68 @@ def itunes_page(*results):
 # Synthetic iTunes results. The keys keep iTunes' order: the script reads
 # each value up to the next key.
 def itunes_album(server, **changes):
-    return {'wrapperType': 'collection', 'collectionType': 'Album', 'artistId': 11,
-            'collectionId': 101, 'artistName': 'Synthétique Band', 'collectionName': 'First Light',
-            'collectionCensoredName': 'First Light',
-            'collectionViewUrl': 'https://music.example/album/101',
-            'artworkUrl100': f'{server.url}/cover.jpg', 'collectionPrice': 9.99,
-            'collectionExplicitness': 'notExplicit', 'trackCount': 2,
-            'copyright': '℗ 2001 Synthetic Records', 'country': 'ESP', 'currency': 'EUR',
-            'releaseDate': '2001-03-12T08:00:00Z', 'primaryGenreName': 'Electrónica', **changes}
+    return {
+        'wrapperType': 'collection',
+        'collectionType': 'Album',
+        'artistId': 11,
+        'collectionId': 101,
+        'artistName': 'Synthétique Band',
+        'collectionName': 'First Light',
+        'collectionCensoredName': 'First Light',
+        'collectionViewUrl': 'https://music.example/album/101',
+        'artworkUrl100': f'{server.url}/cover.jpg',
+        'collectionPrice': 9.99,
+        'collectionExplicitness': 'notExplicit',
+        'trackCount': 2,
+        'copyright': '℗ 2001 Synthetic Records',
+        'country': 'ESP',
+        'currency': 'EUR',
+        'releaseDate': '2001-03-12T08:00:00Z',
+        'primaryGenreName': 'Electrónica',
+        **changes,
+    }
 
 
 def itunes_track(number, title):
-    return {'wrapperType': 'track', 'kind': 'song', 'artistId': 11, 'collectionId': 101,
-            'trackId': 1000 + number, 'artistName': 'Synthétique Band',
-            'collectionName': 'First Light', 'trackName': title,
-            'collectionCensoredName': 'First Light', 'trackCensoredName': title,
-            'collectionViewUrl': 'https://music.example/album/101',
-            'previewUrl': 'https://music.example/preview.m4a',
-            'artworkUrl100': 'https://music.example/cover.jpg', 'collectionPrice': 9.99,
-            'trackPrice': 0.99, 'releaseDate': '2001-03-12T08:00:00Z',
-            'collectionExplicitness': 'notExplicit', 'trackExplicitness': 'notExplicit',
-            'discCount': 1, 'discNumber': 1, 'trackCount': 2, 'trackNumber': number,
-            'trackTimeMillis': 200000 + number, 'country': 'ESP', 'currency': 'EUR',
-            'primaryGenreName': 'Electrónica', 'isStreamable': True}
+    return {
+        'wrapperType': 'track',
+        'kind': 'song',
+        'artistId': 11,
+        'collectionId': 101,
+        'trackId': 1000 + number,
+        'artistName': 'Synthétique Band',
+        'collectionName': 'First Light',
+        'trackName': title,
+        'collectionCensoredName': 'First Light',
+        'trackCensoredName': title,
+        'collectionViewUrl': 'https://music.example/album/101',
+        'previewUrl': 'https://music.example/preview.m4a',
+        'artworkUrl100': 'https://music.example/cover.jpg',
+        'collectionPrice': 9.99,
+        'trackPrice': 0.99,
+        'releaseDate': '2001-03-12T08:00:00Z',
+        'collectionExplicitness': 'notExplicit',
+        'trackExplicitness': 'notExplicit',
+        'discCount': 1,
+        'discNumber': 1,
+        'trackCount': 2,
+        'trackNumber': number,
+        'trackTimeMillis': 200000 + number,
+        'country': 'ESP',
+        'currency': 'EUR',
+        'primaryGenreName': 'Electrónica',
+        'isStreamable': True,
+    }
 
 
-SECOND_ALBUM = {'artistName': 'Other Band', 'collectionCensoredName': 'Second Light',
-                'collectionId': 202, 'collectionName': 'Second Light',
-                'collectionViewUrl': 'https://music.example/album/202',
-                'releaseDate': '1999-01-01T08:00:00Z'}
+SECOND_ALBUM = {
+    'artistName': 'Other Band',
+    'collectionCensoredName': 'Second Light',
+    'collectionId': 202,
+    'collectionName': 'Second Light',
+    'collectionViewUrl': 'https://music.example/album/202',
+    'releaseDate': '1999-01-01T08:00:00Z',
+}
 
 
 def requested(server):
@@ -310,8 +368,7 @@ def serve_itunes_album(server):
     """One album in the search answer, and it with two tracks in the album
     page's."""
     server.add('/search', itunes_page(itunes_album(server)))
-    server.add('/lookup', itunes_page(itunes_album(server), itunes_track(1, 'Dawn'),
-                                      itunes_track(2, 'Dusk')))
+    server.add('/lookup', itunes_page(itunes_album(server), itunes_track(1, 'Dawn'), itunes_track(2, 'Dusk')))
 
 
 def retrieve_itunes_album(folder, server, covers=False):
@@ -344,14 +401,31 @@ def test_search_lists_each_album_by_index_format(folder, server):
 
     results = install_itunes(folder, server).keyword_search('Light')
 
-    assert [({k: v for k, v in info.items() if k != 'explicitness'}, tracks)
-            for info, tracks in results] == [
-        ({'#url': '101&entity=song&limit=200', '_preview': 'https://music.example/album/101',
-          'album': 'First Light', 'artist': 'Synthétique Band',
-          'copyright': '℗ 2001 Synthetic Records', 'tracks': '2', 'year': '2001'}, []),
-        ({'#url': '202&entity=song&limit=200', '_preview': 'https://music.example/album/202',
-          'album': 'Second Light', 'artist': 'Other Band',
-          'copyright': '℗ 2001 Synthetic Records', 'tracks': '2', 'year': '1999'}, []),
+    assert [({k: v for k, v in info.items() if k != 'explicitness'}, tracks) for info, tracks in results] == [
+        (
+            {
+                '#url': '101&entity=song&limit=200',
+                '_preview': 'https://music.example/album/101',
+                'album': 'First Light',
+                'artist': 'Synthétique Band',
+                'copyright': '℗ 2001 Synthetic Records',
+                'tracks': '2',
+                'year': '2001',
+            },
+            [],
+        ),
+        (
+            {
+                '#url': '202&entity=song&limit=200',
+                '_preview': 'https://music.example/album/202',
+                'album': 'Second Light',
+                'artist': 'Other Band',
+                'copyright': '℗ 2001 Synthetic Records',
+                'tracks': '2',
+                'year': '1999',
+            },
+            [],
+        ),
     ]
 
 
@@ -361,8 +435,7 @@ def test_retrieve_requests_album_url_with_the_result_url_appended(folder, server
     # the script's own: its index parser says it and so does its [AlbumUrl].
     info, tracks = retrieve_itunes_album(folder, server)
 
-    assert requested(server)[1:] == [
-        ('/lookup', 'country=ES&entity=song&limit=200&id=101&entity=song&limit=200')]
+    assert requested(server)[1:] == [('/lookup', 'country=ES&entity=song&limit=200&id=101&entity=song&limit=200')]
     assert info['#url'] == f'{server.url}/lookup?country=ES&entity=song&limit=200&id=101&entity=song&limit=200'
 
 
@@ -373,12 +446,18 @@ def test_retrieve_gives_the_album_page_fields(folder, server):
     # key.
     info, tracks = retrieve_itunes_album(folder, server)
 
-    assert {'#cover-url': f'{server.url}/cover.jpg', 'album': 'First Light',
-            'albumartist': 'Synthétique Band', 'albumsort': 'First Light',
-            'artist': 'Synthétique Band', 'artistsort': 'Synthétique Band',
-            'copyright': '℗ 2001 Synthetic Records', 'label': '℗ 2001 Synthetic Records',
-            'tracks': '2',
-            'year': '2001-03-12T08:00:00Z'}.items() <= info.items()
+    assert {
+        '#cover-url': f'{server.url}/cover.jpg',
+        'album': 'First Light',
+        'albumartist': 'Synthétique Band',
+        'albumsort': 'First Light',
+        'artist': 'Synthétique Band',
+        'artistsort': 'Synthétique Band',
+        'copyright': '℗ 2001 Synthetic Records',
+        'label': '℗ 2001 Synthetic Records',
+        'tracks': '2',
+        'year': '2001-03-12T08:00:00Z',
+    }.items() <= info.items()
 
 
 def test_retrieve_gives_one_entry_per_track(folder, server):
@@ -387,7 +466,9 @@ def test_retrieve_gives_one_entry_per_track(folder, server):
     info, tracks = retrieve_itunes_album(folder, server)
 
     assert [(t['title'], t['__length'], t['itunescatalogid']) for t in tracks] == [
-        ('Dawn', '200001', '1001'), ('Dusk', '200002', '1002')]
+        ('Dawn', '200001', '1001'),
+        ('Dusk', '200002', '1002'),
+    ]
 
 
 def test_retrieve_downloads_the_cover(folder, server):
@@ -448,10 +529,13 @@ def test_itunes_answer_without_results_finds_nothing(folder, server):
     assert install_itunes(folder, server).keyword_search('Nothing') == []
 
 
-@pytest.mark.parametrize('status, message', [
-    (404, 'HTTP Error 404: Not Found'),
-    (500, 'HTTP Error 500: Internal Server Error'),
-])
+@pytest.mark.parametrize(
+    'status, message',
+    [
+        (404, 'HTTP Error 404: Not Found'),
+        (500, 'HTTP Error 500: Internal Server Error'),
+    ],
+)
 def test_search_page_error_is_reported(folder, server, status, message):
     # The window shows it as "An error occurred: <message>". Synthetic error
     # pages.
@@ -541,11 +625,14 @@ def test_retry_without_the_brackets_searches_the_shorter_album(folder, server):
     assert queries[1] == 'q=First+Light'
 
 
-@pytest.mark.parametrize('search_by, expected', [
-    ('%album%', '<b>%album%</b>'),
-    ('%artist% %album%', '<b>%artist% %album%</b>'),
-    ('Search for||%album%||%s', '<b>Search for||%album%||%s</b>'),
-])
+@pytest.mark.parametrize(
+    'search_by, expected',
+    [
+        ('%album%', '<b>%album%</b>'),
+        ('%artist% %album%', '<b>%artist% %album%</b>'),
+        ('Search for||%album%||%s', '<b>Search for||%album%||%s</b>'),
+    ],
+)
 def test_tooltip_names_the_search_by_fields(folder, search_by, expected):
     # tagsources.txt: "See the tooltip for the fields used to search the
     # selected files."
@@ -556,8 +643,7 @@ def test_tooltip_names_the_search_by_fields(folder, search_by, expected):
 
 def test_tooltip_goes_through_translate(folder, monkeypatch):
     # Synthetic: the tooltip is user-visible text.
-    monkeypatch.setattr('puddlestuff.tagsources.mp3tag.translate',
-                        lambda context, text: f'<<{text}>>')
+    monkeypatch.setattr('puddlestuff.tagsources.mp3tag.translate', lambda context, text: f'<<{text}>>')
 
     assert load_one(folder, script()).tooltip.startswith('<<<p>Enter search keywords here.')
 
@@ -566,8 +652,7 @@ def test_search_by_with_mp3tag_functions_says_so(folder, server):
     # tagsources.txt: searching selected files works for a [SearchBy] of
     # plain fields, "not Mp3tag's functions". Synthetic [SearchBy].
     server.add('/search', 'u1|First Light')
-    source = load_one(folder, script(local_header(server, SearchBy=MP3TAG_FUNCTION_SEARCH_BY),
-                                     index=INDEX_PARSER))
+    source = load_one(folder, script(local_header(server, SearchBy=MP3TAG_FUNCTION_SEARCH_BY), index=INDEX_PARSER))
 
     with pytest.raises(RetrievalError, match=r"^\[SearchBy\] uses a function puddletag doesn't have"):
         search_files(source, SELECTED_ALBUMS)
@@ -577,8 +662,7 @@ def test_search_box_works_with_mp3tag_functions_in_search_by(folder, server):
     # tagsources.txt: "You can search as you do using Mp3tag by using the
     # Search box."
     server.add('/search', 'u1|First Light')
-    source = load_one(folder, script(local_header(server, SearchBy=MP3TAG_FUNCTION_SEARCH_BY),
-                                     index=INDEX_PARSER))
+    source = load_one(folder, script(local_header(server, SearchBy=MP3TAG_FUNCTION_SEARCH_BY), index=INDEX_PARSER))
 
     source.keyword_search('First Light')
 
@@ -601,8 +685,11 @@ def test_script_without_search_by_says_so_for_selected_files(folder, server):
     header = {k: v for k, v in local_header(server).items() if k != 'SearchBy'}
     source = load_one(folder, script(header, index=INDEX_PARSER))
 
-    with pytest.raises(RetrievalError, match=r'^This script has no \[SearchBy\] line\. '
-                                             r'Type the search in the Search box\.$'):
+    with pytest.raises(
+        RetrievalError,
+        match=r'^This script has no \[SearchBy\] line\. '
+        r'Type the search in the Search box\.$',
+    ):
         search_files(source, SELECTED_ALBUMS)
 
 
@@ -610,11 +697,13 @@ def test_search_by_with_several_search_fields_says_so(folder, server):
     # Synthetic: the [SearchBy] value of Mp3tag scripts that offer several
     # search fields, written "Name||%field%||%s".
     server.add('/search', 'u1|First Light')
-    source = load_one(folder, script(local_header(server, SearchBy='Search for||%album%||%s'),
-                                     index=INDEX_PARSER))
+    source = load_one(folder, script(local_header(server, SearchBy='Search for||%album%||%s'), index=INDEX_PARSER))
 
-    with pytest.raises(RetrievalError, match=r'^\[SearchBy\] with several search fields \(\|\|\) '
-                                             r"isn't supported\. Type the search in the Search box\.$"):
+    with pytest.raises(
+        RetrievalError,
+        match=r'^\[SearchBy\] with several search fields \(\|\|\) '
+        r"isn't supported\. Type the search in the Search box\.$",
+    ):
         search_files(source, SELECTED_ALBUMS)
 
 
@@ -622,16 +711,18 @@ def test_search_by_with_several_search_fields_says_so(folder, server):
 # - Encoding: "Encoding used for all URLs. Can be utf-8, iso-8859-1, url,
 #   url-utf-8, or ansi"
 # puddletag always uses UTF-8 for the words it puts in the address.
-@pytest.mark.parametrize('words, query', [
-    ('Simon & Garfunkel #1', 'q=Simon+%26+Garfunkel+%231'),
-    ('Sigur Rós', 'q=Sigur+R%C3%B3s'),
-])
+@pytest.mark.parametrize(
+    'words, query',
+    [
+        ('Simon & Garfunkel #1', 'q=Simon+%26+Garfunkel+%231'),
+        ('Sigur Rós', 'q=Sigur+R%C3%B3s'),
+    ],
+)
 def test_search_words_are_percent_encoded(folder, server, words, query):
     # Synthetic: an [Encoding] of url-utf-8 and words with characters
     # that mean something in an address.
     server.add('/search', 'u1|First Light')
-    source = load_one(folder, script(local_header(server, Encoding='url-utf-8'),
-                                     index=INDEX_PARSER))
+    source = load_one(folder, script(local_header(server, Encoding='url-utf-8'), index=INDEX_PARSER))
 
     source.keyword_search(words)
 
@@ -642,8 +733,7 @@ def test_word_separator_is_not_encoded(folder, server):
     # Mp3tag's reference: [WordSeparator] "Character/string used instead
     # of blanks within the search criteria, e.g., `%20` or `+`".
     server.add('/search', 'u1|First Light')
-    source = load_one(folder, script(local_header(server, WordSeparator='%20'),
-                                     index=INDEX_PARSER))
+    source = load_one(folder, script(local_header(server, WordSeparator='%20'), index=INDEX_PARSER))
 
     source.keyword_search('Daft Punk')
 
@@ -732,11 +822,7 @@ def test_cover_that_cannot_be_downloaded_leaves_the_album(folder, server, monkey
 # The parser commands, each against Mp3tag's reference
 # (docs.mp3tag.de/tag-sources/development/). Every page is synthetic.
 
-PAGE = ('line one\n'
-        '<b>Artist:</b> Foo Bar  Year: 1999 end\n'
-        'line three <i>x</i> tail\n'
-        'line four\n'
-        'line five')
+PAGE = 'line one\n<b>Artist:</b> Foo Bar  Year: 1999 end\nline three <i>x</i> tail\nline four\nline five'
 
 
 def parse_album(folder, parser, page=PAGE):
@@ -772,12 +858,16 @@ def test_second_sayrest_says_nothing_more(folder):
     assert album_fields(folder, parser) == {'album': 'line one'}
 
 
-@pytest.mark.parametrize('parser, expected', [
-    ('findline "Artist"\nfindinline "</b>"\nsayuntil "Year"\n',
-     {'album': 'Foo Bar'}),
-    ('findline "Artist"\nsayuntil "Foo"\noutputto "artist"\nsayrest\n',
-     {'album': '<b>Artist:</b>', 'artist': 'Foo Bar  Year: 1999 end'}),
-])
+@pytest.mark.parametrize(
+    'parser, expected',
+    [
+        ('findline "Artist"\nfindinline "</b>"\nsayuntil "Year"\n', {'album': 'Foo Bar'}),
+        (
+            'findline "Artist"\nsayuntil "Foo"\noutputto "artist"\nsayrest\n',
+            {'album': '<b>Artist:</b>', 'artist': 'Foo Bar  Year: 1999 end'},
+        ),
+    ],
+)
 def test_sayuntil_says_up_to_the_text(folder, parser, expected):
     # Mp3tag's reference: "Send everything until S to output". Docs-silent
     # for the pointer, the maintainer's choice (not a quote): it stays on S.
@@ -792,35 +882,44 @@ def test_sayuntil_without_the_text_says_the_rest(folder):
     assert album_fields(folder, parser) == {'album': 'line one'}
 
 
-@pytest.mark.parametrize('parser, expected', [
-    ('findline "three"\nsaynchars 4\noutputto "artist"\nsayrest\n',
-     {'album': 'line', 'artist': 'three <i>x</i> tail'}),
-    ('findline "Artist"\ngotochar 4\nsaynchars 6\n',
-     {'album': 'Artist'}),
-])
+@pytest.mark.parametrize(
+    'parser, expected',
+    [
+        (
+            'findline "three"\nsaynchars 4\noutputto "artist"\nsayrest\n',
+            {'album': 'line', 'artist': 'three <i>x</i> tail'},
+        ),
+        ('findline "Artist"\ngotochar 4\nsaynchars 6\n', {'album': 'Artist'}),
+    ],
+)
 def test_saynchars_says_n_characters(folder, parser, expected):
     # Mp3tag's reference: "Send next N characters to output"
     assert album_fields(folder, 'outputto "album"\n' + parser) == expected
 
 
-@pytest.mark.parametrize('parser, expected', [
-    ('findline "Year:"\nfindinline "Year:"\nsaynextnumber\n',
-     {'album': '1999'}),
-    ('findline "Artist"\nfindinline "</b>"\nsaynextword\n',
-     {'album': 'Foo'}),
-])
+@pytest.mark.parametrize(
+    'parser, expected',
+    [
+        ('findline "Year:"\nfindinline "Year:"\nsaynextnumber\n', {'album': '1999'}),
+        ('findline "Artist"\nfindinline "</b>"\nsaynextword\n', {'album': 'Foo'}),
+    ],
+)
 def test_saynext_says_the_next_number_or_word(folder, parser, expected):
     # Mp3tag's reference: "Outputs the next numeric value from the input."
     # and "Outputs the next word from the input."
     assert album_fields(folder, 'outputto "album"\n' + parser) == expected
 
 
-@pytest.mark.parametrize('parser, expected', [
-    ('findline "Year:"\nsaynextnumber\noutputto "artist"\nsayrest\n',
-     {'album': '1999', 'artist': 'end'}),
-    ('findline "Artist"\nfindinline "</b>"\nsaynextword\noutputto "artist"\nsayrest\n',
-     {'album': 'Foo', 'artist': 'Bar  Year: 1999 end'}),
-])
+@pytest.mark.parametrize(
+    'parser, expected',
+    [
+        ('findline "Year:"\nsaynextnumber\noutputto "artist"\nsayrest\n', {'album': '1999', 'artist': 'end'}),
+        (
+            'findline "Artist"\nfindinline "</b>"\nsaynextword\noutputto "artist"\nsayrest\n',
+            {'album': 'Foo', 'artist': 'Bar  Year: 1999 end'},
+        ),
+    ],
+)
 def test_saynext_moves_past_what_it_says(folder, parser, expected):
     # Docs-silent: the maintainer's choice (not a quote): the pointer is
     # left just past the number or word said.
@@ -830,8 +929,7 @@ def test_saynext_moves_past_what_it_says(folder, parser, expected):
 def test_saynextword_without_a_word_says_nothing(folder):
     # Docs-silent: the maintainer's choice (not a quote): with nothing to
     # say, nothing is said and the script goes on.
-    parser = ('outputto "album"\nfindline "line four"\nfindinline "four"\n'
-              'saynextword\nsay "!"\n')
+    parser = 'outputto "album"\nfindline "line four"\nfindinline "four"\nsaynextword\nsay "!"\n'
 
     assert album_fields(folder, parser) == {'album': '!'}
 
@@ -852,8 +950,7 @@ def test_saynewline_separates_search_results(folder):
 
     results = mp3tag.parse_search_page(source.indexformat, PAGE, source.search_source)
 
-    assert results == [{'#url': 'u1', 'album': 'First'},
-                       {'#url': 'u2', 'album': 'Second'}]
+    assert results == [{'#url': 'u1', 'album': 'First'}, {'#url': 'u2', 'album': 'Second'}]
 
 
 def test_sayregexp_says_every_match_separated_by_a_space(folder):
@@ -865,11 +962,14 @@ def test_sayregexp_says_every_match_separated_by_a_space(folder):
     assert album_fields(folder, parser) == {'album': 'Artist Foo Bar Year'}
 
 
-@pytest.mark.parametrize('arguments, expected', [
-    ('", "', {'album': 'Artist, Foo, Bar, Year'}),
-    ('"," "Year"', {'album': 'Artist,Foo,Bar'}),
-    ('"," "zzz"', {}),
-])
+@pytest.mark.parametrize(
+    'arguments, expected',
+    [
+        ('", "', {'album': 'Artist, Foo, Bar, Year'}),
+        ('"," "Year"', {'album': 'Artist,Foo,Bar'}),
+        ('"," "zzz"', {}),
+    ],
+)
 def test_sayregexp_with_separator_and_end(folder, arguments, expected):
     # Mp3tag's reference: "If the third parameter is provided, the match is
     # only performed till the third parameter content is reached. If the
@@ -899,37 +999,43 @@ def test_sayuntilml_says_across_lines(folder):
 def test_sayuntilml_leaves_the_pointer_on_the_text(folder):
     # Docs-silent: the maintainer's choice (not a quote): as SayUntil, the
     # pointer stays on S.
-    parser = ('outputto "album"\nfindline "three"\nfindinline "three"\n'
-              'sayuntilml "four"\noutputto "artist"\nsayrest\n')
+    parser = 'outputto "album"\nfindline "three"\nfindinline "three"\nsayuntilml "four"\noutputto "artist"\nsayrest\n'
 
     assert album_fields(folder, parser) == {'album': '<i>x</i> tail\nline', 'artist': 'four'}
 
 
-@pytest.mark.parametrize('commands, expected', [
-    # Mp3tag's reference, FindLine: "Find line with first or Nth occurrence
-    # of S (starting from the current position)."
-    ('findline "four"\nsayrest', {'album': 'line four'}),
-    ('findline "line" 3\nsayrest', {'album': 'line four'}),
-    # Docs-silent: the maintainer's choice (not a quote): the current line
-    # counts as the first occurrence (the iTunes script's loop relies on it).
-    ('findline "line four"\nfindline "line"\nsayrest', {'album': 'line four'}),
-    # Docs-silent: the maintainer's choice (not a quote): a negative N
-    # searches upwards from the line above.
-    ('findline "line five"\nfindline "line" -2\nsayrest',
-     {'album': 'line three <i>x</i> tail'}),
-    # Mp3tag's reference, FindLineNoCase: the same "(ignoring case and
-    # starting from the current position)".
-    ('findlinenocase "LINE FOUR"\nsayrest', {'album': 'line four'}),
-], ids=['first', 'nth', 'current-line', 'upwards', 'nocase'])
+@pytest.mark.parametrize(
+    'commands, expected',
+    [
+        # Mp3tag's reference, FindLine: "Find line with first or Nth occurrence
+        # of S (starting from the current position)."
+        ('findline "four"\nsayrest', {'album': 'line four'}),
+        ('findline "line" 3\nsayrest', {'album': 'line four'}),
+        # Docs-silent: the maintainer's choice (not a quote): the current line
+        # counts as the first occurrence (the iTunes script's loop relies on it).
+        ('findline "line four"\nfindline "line"\nsayrest', {'album': 'line four'}),
+        # Docs-silent: the maintainer's choice (not a quote): a negative N
+        # searches upwards from the line above.
+        ('findline "line five"\nfindline "line" -2\nsayrest', {'album': 'line three <i>x</i> tail'}),
+        # Mp3tag's reference, FindLineNoCase: the same "(ignoring case and
+        # starting from the current position)".
+        ('findlinenocase "LINE FOUR"\nsayrest', {'album': 'line four'}),
+    ],
+    ids=['first', 'nth', 'current-line', 'upwards', 'nocase'],
+)
 def test_findline_finds_the_line(folder, commands, expected):
     assert album_fields(folder, 'outputto "album"\n' + commands) == expected
 
 
-@pytest.mark.parametrize('commands', [
-    'say "before"\nfindline "zzz"\noutputto "artist"\nsay "after"',
-    'say "before"\nfindlinenocase "ZZZ"\noutputto "artist"\nsay "after"',
-    'say "before"\nfindline "Artist"\nfindinline "zzz"\noutputto "artist"\nsay "after"',
-], ids=['findline', 'findlinenocase', 'findinline'])
+@pytest.mark.parametrize(
+    'commands',
+    [
+        'say "before"\nfindline "zzz"\noutputto "artist"\nsay "after"',
+        'say "before"\nfindlinenocase "ZZZ"\noutputto "artist"\nsay "after"',
+        'say "before"\nfindline "Artist"\nfindinline "zzz"\noutputto "artist"\nsay "after"',
+    ],
+    ids=['findline', 'findlinenocase', 'findinline'],
+)
 def test_find_that_finds_nothing_stops_the_script(folder, commands):
     # Mp3tag's reference, FindLine: "If the 3rd parameter is set to 1, no
     # error is produced if S is not found", so without it, not finding S is
@@ -952,8 +1058,7 @@ def test_findinline_told_not_to_fail_goes_to_the_line_end(folder):
     # error is produced if S is not found." Docs-silent: the maintainer's
     # choice (not a quote): the pointer goes to the line's end, so SayRest
     # says nothing.
-    commands = ('findline "Artist"\nfindinline "zzz" 1 1\nsayrest\n'
-                'outputto "artist"\nsay "after"')
+    commands = 'findline "Artist"\nfindinline "zzz" 1 1\nsayrest\noutputto "artist"\nsay "after"'
 
     assert album_fields(folder, 'outputto "album"\n' + commands) == {'artist': 'after'}
 
@@ -962,20 +1067,23 @@ def test_findlinenocase_sees_joined_lines(folder):
     # Mp3tag's reference, FindLineNoCase: "(ignoring case and starting from
     # the current position)", and JoinUntil: "Joins the current line to the
     # next occurrence of S." So "line four" is read after the join.
-    commands = ('findline "line one"\njoinuntil "three"\n'
-                'findlinenocase "LINE FOUR"\nsayrest')
+    commands = 'findline "line one"\njoinuntil "three"\nfindlinenocase "LINE FOUR"\nsayrest'
 
     assert album_fields(folder, 'outputto "album"\n' + commands) == {'album': 'line four'}
 
 
-@pytest.mark.parametrize('commands, expected', [
-    # Mp3tag's reference: "FindInLine ... looks within the current line
-    # where the pointer is and positions it after the found text".
-    ('findline "Artist"\nfindinline "</b>"\nsayrest', {'album': 'Foo Bar  Year: 1999 end'}),
-    # Mp3tag's reference, FindInLine: "Find the next/Nth occurrence of S
-    # within the current line."
-    ('findline "Artist"\nfindinline "a" 2\nsayrest', {'album': 'r: 1999 end'}),
-], ids=['first', 'nth'])
+@pytest.mark.parametrize(
+    'commands, expected',
+    [
+        # Mp3tag's reference: "FindInLine ... looks within the current line
+        # where the pointer is and positions it after the found text".
+        ('findline "Artist"\nfindinline "</b>"\nsayrest', {'album': 'Foo Bar  Year: 1999 end'}),
+        # Mp3tag's reference, FindInLine: "Find the next/Nth occurrence of S
+        # within the current line."
+        ('findline "Artist"\nfindinline "a" 2\nsayrest', {'album': 'r: 1999 end'}),
+    ],
+    ids=['first', 'nth'],
+)
 def test_findinline_goes_past_the_text(folder, commands, expected):
     assert album_fields(folder, 'outputto "album"\n' + commands) == expected
 
@@ -987,25 +1095,33 @@ def test_gotoline_goes_to_the_lines_first_character(folder):
     assert album_fields(folder, 'outputto "album"\ngotoline 4\nsayrest') == {'album': 'line four'}
 
 
-@pytest.mark.parametrize('commands, expected', [
-    # Mp3tag's reference, MoveLine: "Move down/up N lines (starting from
-    # current position)."
-    ('moveline 2\nsayrest', {'album': 'line three <i>x</i> tail'}),
-    ('findline "four"\nmoveline -1\nsayrest', {'album': 'line three <i>x</i> tail'}),
-    # Mp3tag's reference, GotoChar: "Skip to the Nth character in the
-    # current line". MoveChar: "Move right/left N characters".
-    ('findline "Artist"\ngotochar 4\nsayrest', {'album': 'Artist:</b> Foo Bar  Year: 1999 end'}),
-    ('findline "Artist"\nmovechar 3\nsayrest', {'album': 'Artist:</b> Foo Bar  Year: 1999 end'}),
-    ('findline "Artist"\nfindinline "Foo"\nmovechar -3\nsayrest', {'album': 'Foo Bar  Year: 1999 end'}),
-], ids=['moveline-down', 'moveline-up', 'gotochar', 'movechar', 'movechar-left'])
+@pytest.mark.parametrize(
+    'commands, expected',
+    [
+        # Mp3tag's reference, MoveLine: "Move down/up N lines (starting from
+        # current position)."
+        ('moveline 2\nsayrest', {'album': 'line three <i>x</i> tail'}),
+        ('findline "four"\nmoveline -1\nsayrest', {'album': 'line three <i>x</i> tail'}),
+        # Mp3tag's reference, GotoChar: "Skip to the Nth character in the
+        # current line". MoveChar: "Move right/left N characters".
+        ('findline "Artist"\ngotochar 4\nsayrest', {'album': 'Artist:</b> Foo Bar  Year: 1999 end'}),
+        ('findline "Artist"\nmovechar 3\nsayrest', {'album': 'Artist:</b> Foo Bar  Year: 1999 end'}),
+        ('findline "Artist"\nfindinline "Foo"\nmovechar -3\nsayrest', {'album': 'Foo Bar  Year: 1999 end'}),
+    ],
+    ids=['moveline-down', 'moveline-up', 'gotochar', 'movechar', 'movechar-left'],
+)
 def test_pointer_moves(folder, commands, expected):
     assert album_fields(folder, 'outputto "album"\n' + commands) == expected
 
 
-@pytest.mark.parametrize('commands', [
-    'say "before"\nmoveline 10\noutputto "artist"\nsay "after"',
-    'say "before"\nmoveline -1\noutputto "artist"\nsay "after"',
-], ids=['past-the-end', 'above-the-first'])
+@pytest.mark.parametrize(
+    'commands',
+    [
+        'say "before"\nmoveline 10\noutputto "artist"\nsay "after"',
+        'say "before"\nmoveline -1\noutputto "artist"\nsay "after"',
+    ],
+    ids=['past-the-end', 'above-the-first'],
+)
 def test_moveline_out_of_the_page_stops_the_script(folder, commands):
     # Docs-silent: the maintainer's choice (not a quote): a MoveLine that
     # leaves the page stops the script and keeps what it output so far.
@@ -1036,19 +1152,29 @@ def test_replace_covers_the_whole_line(folder):
     # parameter by the second parameter." Docs-silent on the reach: the
     # maintainer's choice (not a quote): the whole current line, as
     # RegexpReplace.
-    parser = ('findline "Artist"\nfindinline "Bar"\nreplace "r" "R"\ngotochar 1\n'
-              'outputto "album"\nsayrest')
+    parser = 'findline "Artist"\nfindinline "Bar"\nreplace "r" "R"\ngotochar 1\noutputto "album"\nsayrest'
 
     assert album_fields(folder, parser) == {'album': '<b>ARtist:</b> Foo BaR  YeaR: 1999 end'}
 
 
-@pytest.mark.parametrize('parser, page, expected', [
-    pytest.param('findline "Artist"\nreplace "Foo" "Baz"\nfindline "Artist"\nsayrest', PAGE,
-                 '<b>Artist:</b> Baz Bar  Year: 1999 end', id='replace'),
-    pytest.param('findline "Artist"\nregexpreplace "<[^>]+>" ""\nfindline "Artist"\nsayrest', PAGE,
-                 'Artist: Foo Bar  Year: 1999 end', id='regexpreplace'),
-    pytest.param('killtag "*" ""\nfindline "B"\nsayrest', TAGS, 'A B C', id='killtag'),
-])
+@pytest.mark.parametrize(
+    'parser, page, expected',
+    [
+        pytest.param(
+            'findline "Artist"\nreplace "Foo" "Baz"\nfindline "Artist"\nsayrest',
+            PAGE,
+            '<b>Artist:</b> Baz Bar  Year: 1999 end',
+            id='replace',
+        ),
+        pytest.param(
+            'findline "Artist"\nregexpreplace "<[^>]+>" ""\nfindline "Artist"\nsayrest',
+            PAGE,
+            'Artist: Foo Bar  Year: 1999 end',
+            id='regexpreplace',
+        ),
+        pytest.param('killtag "*" ""\nfindline "B"\nsayrest', TAGS, 'A B C', id='killtag'),
+    ],
+)
 def test_changes_last_past_the_next_findline(folder, parser, page, expected):
     # Mp3tag's reference, Replace: "Replaces all occurrences of the first
     # parameter by the second parameter." RegexpReplace: "Replaces everything
@@ -1059,12 +1185,19 @@ def test_changes_last_past_the_next_findline(folder, parser, page, expected):
     assert album_fields(folder, 'outputto "album"\n' + parser, page) == {'album': expected}
 
 
-@pytest.mark.parametrize('parser, expected', [
-    pytest.param('findline "Artist"\nregexpreplace "<[^>]+>" ""\nsayrest',
-                 'Artist: Foo Bar  Year: 1999 end', id='tags'),
-    pytest.param('findline "Year"\nregexpreplace "(\\d+)" "[$1]"\nsayrest',
-                 '<b>Artist:</b> Foo Bar  Year: [1999] end', id='group'),
-])
+@pytest.mark.parametrize(
+    'parser, expected',
+    [
+        pytest.param(
+            'findline "Artist"\nregexpreplace "<[^>]+>" ""\nsayrest', 'Artist: Foo Bar  Year: 1999 end', id='tags'
+        ),
+        pytest.param(
+            'findline "Year"\nregexpreplace "(\\d+)" "[$1]"\nsayrest',
+            '<b>Artist:</b> Foo Bar  Year: [1999] end',
+            id='group',
+        ),
+    ],
+)
 def test_regexpreplace_replaces_matches(folder, parser, expected):
     # Mp3tag's reference, RegexpReplace: "Replaces everything that is
     # matched by the regular expression in the first parameter by the string
@@ -1073,10 +1206,13 @@ def test_regexpreplace_replaces_matches(folder, parser, expected):
     assert album_fields(folder, 'outputto "album"\n' + parser) == {'album': expected}
 
 
-@pytest.mark.parametrize('parser, expected', [
-    pytest.param('killtag "b" ""\nsayrest', '<p class="c">A</p> B C', id='b'),
-    pytest.param('killtag "p"\nsayrest', 'A  <b>B</b> <B>C</B>', id='p'),
-])
+@pytest.mark.parametrize(
+    'parser, expected',
+    [
+        pytest.param('killtag "b" ""\nsayrest', '<p class="c">A</p> B C', id='b'),
+        pytest.param('killtag "p"\nsayrest', 'A  <b>B</b> <B>C</B>', id='p'),
+    ],
+)
 def test_killtag_replaces_the_tag(folder, parser, expected):
     # Mp3tag's reference, KillTag: "Replaces tag S with s in current line
     # (or blank if omitted)." Docs-silent on the details: the maintainer's
@@ -1092,10 +1228,13 @@ def test_killtag_star_kills_every_tag(folder):
     assert album_fields(folder, 'outputto "album"\nkilltag "*" ""\nsayrest', TAGS) == {'album': 'A B C'}
 
 
-@pytest.mark.parametrize('parser', [
-    pytest.param('findline "padded"\nunspace\nsayrest', id='at-the-start'),
-    pytest.param('findline "padded"\nfindinline "padded"\nunspace\nsayrest', id='after-the-pointer'),
-])
+@pytest.mark.parametrize(
+    'parser',
+    [
+        pytest.param('findline "padded"\nunspace\nsayrest', id='at-the-start'),
+        pytest.param('findline "padded"\nfindinline "padded"\nunspace\nsayrest', id='after-the-pointer'),
+    ],
+)
 def test_unspace_strips_the_line(folder, parser):
     # Mp3tag's reference, Unspace: "Removes leading and trailing spaces
     # from the current line." Docs-silent on the pointer: the maintainer's
@@ -1106,17 +1245,18 @@ def test_unspace_strips_the_line(folder, parser):
 def test_joinlines_joins_the_next_n_lines(folder):
     # Mp3tag's reference, JoinLines: "Joins the current line with the next
     # N lines."
-    parser = ('outputto "album"\nfindline "line three"\njoinlines 1\nsayrest\n'
-              'outputto "artist"\nmoveline 1\nsayrest')
+    parser = 'outputto "album"\nfindline "line three"\njoinlines 1\nsayrest\noutputto "artist"\nmoveline 1\nsayrest'
 
-    assert album_fields(folder, parser) == {'album': 'line three <i>x</i> tailline four',
-                                            'artist': 'line five'}
+    assert album_fields(folder, parser) == {'album': 'line three <i>x</i> tailline four', 'artist': 'line five'}
 
 
-@pytest.mark.parametrize('parser', [
-    pytest.param('findline "line four"\njoinlines -1\nsayrest', id='minus-one'),
-    pytest.param('findline "line four"\njoinlines 10\nsayrest', id='too-many'),
-])
+@pytest.mark.parametrize(
+    'parser',
+    [
+        pytest.param('findline "line four"\njoinlines -1\nsayrest', id='minus-one'),
+        pytest.param('findline "line four"\njoinlines 10\nsayrest', id='too-many'),
+    ],
+)
 def test_joinlines_minus_one_or_too_many_joins_every_line(folder, parser):
     # Mp3tag's reference, JoinLines: "If N is -1 or exceeds input range,
     # all available lines are joined." Docs-silent on the separator: the
@@ -1129,11 +1269,11 @@ def test_joinuntil_joins_up_to_the_text(folder):
     # Mp3tag's reference, JoinUntil: "Joins the current line to the next
     # occurrence of S." Docs-silent on the separator: nothing between the
     # lines.
-    parser = ('outputto "album"\nfindline "line three"\njoinuntil "four"\nsayrest\n'
-              'outputto "artist"\nmoveline 1\nsayrest')
+    parser = (
+        'outputto "album"\nfindline "line three"\njoinuntil "four"\nsayrest\noutputto "artist"\nmoveline 1\nsayrest'
+    )
 
-    assert album_fields(folder, parser) == {'album': 'line three <i>x</i> tailline four',
-                                            'artist': 'line five'}
+    assert album_fields(folder, parser) == {'album': 'line three <i>x</i> tailline four', 'artist': 'line five'}
 
 
 def retrieve_page(folder, server, parser):
@@ -1171,9 +1311,11 @@ def test_several_cover_addresses_give_every_cover(folder, server):
     assert info['__image'] == [{'data': b'cover a'}, {'data': b'cover b'}]
 
 
-@pytest.mark.parametrize('meta', ['<meta charset="iso-8859-1">',
-                                  '<meta http-equiv="Content-Type" content="text/html; charset=iso-8859-1">'],
-                         ids=['charset', 'http-equiv'])
+@pytest.mark.parametrize(
+    'meta',
+    ['<meta charset="iso-8859-1">', '<meta http-equiv="Content-Type" content="text/html; charset=iso-8859-1">'],
+    ids=['charset', 'http-equiv'],
+)
 def test_page_naming_its_charset_in_html_is_read_in_it(folder, server, meta):
     # Docs-silent: the maintainer's choice (not a quote): a page that names
     # its charset in a meta tag is read in it. Synthetic: a Latin-1 page.
@@ -1184,20 +1326,49 @@ def test_page_naming_its_charset_in_html_is_read_in_it(folder, server, meta):
     assert info['album'] == 'Café'
 
 
-@pytest.mark.parametrize('command', sorted([
-    'DebugWriteInput', 'IfGreater', 'IfLess', 'IfNotOutput', 'IfNotVar', 'IfOutput', 'IfVar', 'Insert',
-    'SayDate', 'SayDuration', 'SayFormat', 'SayVar', 'SkipChars', 'Trim', 'Use', 'UseFormat', 'json',
-    'json_foreach', 'json_foreach_counter', 'json_foreach_end', 'json_foreach_reverse', 'json_select',
-    'json_select_array', 'json_select_many', 'json_select_many_count', 'json_select_object',
-    'json_unselect_object']))
+@pytest.mark.parametrize(
+    'command',
+    sorted(
+        [
+            'DebugWriteInput',
+            'IfGreater',
+            'IfLess',
+            'IfNotOutput',
+            'IfNotVar',
+            'IfOutput',
+            'IfVar',
+            'Insert',
+            'SayDate',
+            'SayDuration',
+            'SayFormat',
+            'SayVar',
+            'SkipChars',
+            'Trim',
+            'Use',
+            'UseFormat',
+            'json',
+            'json_foreach',
+            'json_foreach_counter',
+            'json_foreach_end',
+            'json_foreach_reverse',
+            'json_select',
+            'json_select_array',
+            'json_select_many',
+            'json_select_many_count',
+            'json_select_object',
+            'json_unselect_object',
+        ]
+    ),
+)
 def test_script_with_a_command_puddletag_lacks_says_which(folder, caplog, command):
     # tagsources.txt: "A tag source that can't be loaded is left out, and
     # the reason is shown in the Tag Sources window and listed in
     # **Messages**". The command names are Mp3tag's reference's.
     path = write(folder, script(album=f'outputto "album"\n{command} "x"\nsayrest\n'))
     assert loaded(folder) == []
-    assert errors(caplog) == [f"Couldn't load Mp3tag Tag Source {path}: "
-                              f"line 6 uses a command puddletag doesn't have: {command}"]
+    assert errors(caplog) == [
+        f"Couldn't load Mp3tag Tag Source {path}: line 6 uses a command puddletag doesn't have: {command}"
+    ]
 
 
 def test_commands_are_read_in_any_case(folder):
@@ -1206,14 +1377,17 @@ def test_commands_are_read_in_any_case(folder):
     assert album_fields(folder, 'OutputTo "album"\nFindLine "four"\nSayRest') == {'album': 'line four'}
 
 
-@pytest.mark.parametrize('commands, expected', [
-    pytest.param('if "line"\nsay "yes"\nelse\nsay "no"\nendif', 'yes', id='if-found'),
-    pytest.param('if "xx"\nsay "yes"\nelse\nsay "no"\nendif', 'no', id='if-missing'),
-    pytest.param('if "four"\nsay "yes"\nelse\nsay "no"\nendif', 'no', id='if-after-the-pointer'),
-    pytest.param('ifnot "xx"\nsay "yes"\nendif\nsay "!"', 'yes!', id='ifnot-missing'),
-    pytest.param('ifnot "line"\nsay "yes"\nelse\nsay "no"\nendif', 'no', id='ifnot-found'),
-    pytest.param('if "line"\nif "zz"\nsay "a"\nelse\nsay "b"\nendif\nsay "c"\nendif', 'bc', id='nested'),
-])
+@pytest.mark.parametrize(
+    'commands, expected',
+    [
+        pytest.param('if "line"\nsay "yes"\nelse\nsay "no"\nendif', 'yes', id='if-found'),
+        pytest.param('if "xx"\nsay "yes"\nelse\nsay "no"\nendif', 'no', id='if-missing'),
+        pytest.param('if "four"\nsay "yes"\nelse\nsay "no"\nendif', 'no', id='if-after-the-pointer'),
+        pytest.param('ifnot "xx"\nsay "yes"\nendif\nsay "!"', 'yes!', id='ifnot-missing'),
+        pytest.param('ifnot "line"\nsay "yes"\nelse\nsay "no"\nendif', 'no', id='ifnot-found'),
+        pytest.param('if "line"\nif "zz"\nsay "a"\nelse\nsay "b"\nendif\nsay "c"\nendif', 'bc', id='nested'),
+    ],
+)
 def test_if_checks_the_text_at_the_pointer(folder, commands, expected):
     # Mp3tag's reference: If "Check for occurrence of S on current
     # position."; IfNot "Check for absence of S on current position."; Else
@@ -1253,8 +1427,7 @@ def retrieve(folder, server, parser, page=PAGE):
     """Retrieve's result for the album page `page`, served at the script's
     [AlbumUrl] with the result address u1."""
     server.add('/album', page)
-    source = load_one(folder, script({**HEADER, 'AlbumUrl': f'{server.url}/album?id='},
-                                     album=parser))
+    source = load_one(folder, script({**HEADER, 'AlbumUrl': f'{server.url}/album?id='}, album=parser))
     return source.retrieve({'#url': 'u1'})
 
 
@@ -1283,8 +1456,7 @@ def test_album_fields_before_the_tracks_stay_the_albums(folder):
     # character |". An output with one value is the album's.
     parser = 'outputto "album"\nsay "A"\noutputto "tracks"\nsay "Song 1|Song 2|"'
 
-    assert parse_album(folder, parser) == (
-        {'album': 'A'}, [{'title': 'Song 1'}, {'title': 'Song 2'}])
+    assert parse_album(folder, parser) == ({'album': 'A'}, [{'title': 'Song 1'}, {'title': 'Song 2'}])
 
 
 def test_outputs_after_the_titles_are_per_track(folder):
@@ -1292,11 +1464,12 @@ def test_outputs_after_the_titles_are_per_track(folder):
     # tracks, e.g., TITLE, TRACK, or ISRC, Mp3tag expects the output buffer
     # to contain the individual values separated and finalized by the pipe
     # character |, e.g., Title 1|Title 2|Title 3|."
-    parser = ('outputto "tracks"\nsay "Song 1|Song 2|"\n'
-              'outputto "artist"\nsay "Artist 1|Artist 2|"')
+    parser = 'outputto "tracks"\nsay "Song 1|Song 2|"\noutputto "artist"\nsay "Artist 1|Artist 2|"'
 
-    assert parse_album(folder, parser) == ({}, [
-        {'artist': 'Artist 1', 'title': 'Song 1'}, {'artist': 'Artist 2', 'title': 'Song 2'}])
+    assert parse_album(folder, parser) == (
+        {},
+        [{'artist': 'Artist 1', 'title': 'Song 1'}, {'artist': 'Artist 2', 'title': 'Song 2'}],
+    )
 
 
 def test_title_with_pipes_gives_each_tracks_title(folder):
@@ -1306,8 +1479,7 @@ def test_title_with_pipes_gives_each_tracks_title(folder):
     # character |, e.g., Title 1|Title 2|Title 3|."
     parser = 'outputto "title"\nsay "T1|T2|"\noutputto "album"\nsay "Alb"'
 
-    assert parse_album(folder, parser) == (
-        {'album': 'Alb'}, [{'title': 'T1'}, {'title': 'T2'}])
+    assert parse_album(folder, parser) == ({'album': 'Alb'}, [{'title': 'T1'}, {'title': 'T2'}])
 
 
 def test_loop_gives_one_track_per_pass(folder):
@@ -1315,18 +1487,25 @@ def test_loop_gives_one_track_per_pass(folder):
     # the two commands while S occurs on current position."; and the
     # pipe quote: "Mp3tag expects the output buffer to contain the
     # individual values separated and finalized by the pipe character |".
-    parser = ('outputto "album"\nsay "Alb"\ndo\noutputto "tracks"\nsayrest\nsay "|"\n'
-              'outputto "artist"\nsay "Ar|"\nmoveline 1\nwhile "item"')
+    parser = (
+        'outputto "album"\nsay "Alb"\ndo\noutputto "tracks"\nsayrest\nsay "|"\n'
+        'outputto "artist"\nsay "Ar|"\nmoveline 1\nwhile "item"'
+    )
 
     assert parse_album(folder, parser, page=ITEMS) == (
-        {'album': 'Alb'}, [{'artist': 'Ar', 'title': f'item {n}'} for n in range(1, 6)])
+        {'album': 'Alb'},
+        [{'artist': 'Ar', 'title': f'item {n}'} for n in range(1, 6)],
+    )
 
 
-@pytest.mark.parametrize('condition, expected', [
-    ('"item"', 'item 1 item 2 item 3 item 4 item 5'),
-    ('"zzz"', 'item 1'),
-    ('"item" 2', 'item 1 item 2'),
-])
+@pytest.mark.parametrize(
+    'condition, expected',
+    [
+        ('"item"', 'item 1 item 2 item 3 item 4 item 5'),
+        ('"zzz"', 'item 1'),
+        ('"item" 2', 'item 1 item 2'),
+    ],
+)
 def test_while_repeats_while_the_text_is_there(folder, condition, expected):
     # Mp3tag's reference, Do ... While: "Execute the command surrounded by
     # the two commands while S occurs on current position. The optional
@@ -1337,11 +1516,14 @@ def test_while_repeats_while_the_text_is_there(folder, condition, expected):
     assert album_fields(folder, parser, page=ITEMS) == {'album': expected}
 
 
-@pytest.mark.parametrize('parser, expected', [
-    ('set "album" "xx"', {'album': 'xx'}),
-    ('outputto "album"\nsay "abc"\nset "album"', {}),
-    ('outputto "artist"\nsay "B"\noutputto "album"\nsay "A"\nset "artist"', {'album': 'A'}),
-])
+@pytest.mark.parametrize(
+    'parser, expected',
+    [
+        ('set "album" "xx"', {'album': 'xx'}),
+        ('outputto "album"\nsay "abc"\nset "album"', {}),
+        ('outputto "artist"\nsay "B"\noutputto "album"\nsay "A"\nset "artist"', {'album': 'A'}),
+    ],
+)
 def test_set_sets_or_resets_a_field(folder, parser, expected):
     # Mp3tag's reference, Set: "Sets the content of output S to the value
     # s. Resets the content if s is omitted."
@@ -1375,7 +1557,9 @@ def test_currenturl_is_not_a_field(folder, server):
     # Mp3tag's reference, SayOutput: "The output CurrentUrl is always
     # generated at runtime." It isn't something the script outputs.
     assert retrieve(folder, server, 'outputto "album"\nsay "A"') == (
-        {'#url': f'{server.url}/album?id=u1', 'album': 'A'}, None)
+        {'#url': f'{server.url}/album?id=u1', 'album': 'A'},
+        None,
+    )
 
 
 def test_say_before_any_outputto_makes_no_track(folder, server):
@@ -1388,11 +1572,9 @@ def test_index_parser_reads_currenturl_in_any_case(folder, server):
     # Mp3tag's reference, SayOutput: "The output CurrentUrl is always
     # generated at runtime." Output names are read in any case.
     server.add('/search', 'any page')
-    source = load_one(folder, script(local_header(server),
-                                     index='say "u1|"\nsayoutput "currenturl"\n'))
+    source = load_one(folder, script(local_header(server), index='say "u1|"\nsayoutput "currenturl"\n'))
 
-    assert source.keyword_search('First Light') == [
-        ({'#url': 'u1', 'album': f'{server.url}/search?q=First+Light'}, [])]
+    assert source.keyword_search('First Light') == [({'#url': 'u1', 'album': f'{server.url}/search?q=First+Light'}, [])]
 
 
 def test_itunes_album_keeps_its_label(folder, server):
@@ -1418,8 +1600,7 @@ def test_itunes_tracks_read_the_scripts_replacements(folder, server):
     # The iTunes script replaces `notExplicit` with `0`, `song` with `Normal`
     # and `\"` with `&quot;`. The title with quotes is synthetic.
     server.add('/search', itunes_page(itunes_album(server)))
-    server.add('/lookup', itunes_page(itunes_album(server), itunes_track(1, 'Say "Hi"'),
-                                      itunes_track(2, 'Dusk')))
+    server.add('/lookup', itunes_page(itunes_album(server), itunes_track(1, 'Say "Hi"'), itunes_track(2, 'Dusk')))
     source = install_itunes(folder, server)
     source.applyPrefs([False])
     [(result, _)] = source.keyword_search('First Light')
@@ -1427,7 +1608,9 @@ def test_itunes_tracks_read_the_scripts_replacements(folder, server):
     info, tracks = source.retrieve(result)
 
     assert [(t['title'], t['itunesadvisory'], t['itunesmediatype']) for t in tracks] == [
-        ('Say "Hi"', '0', 'Normal'), ('Dusk', '0', 'Normal')]
+        ('Say "Hi"', '0', 'Normal'),
+        ('Dusk', '0', 'Normal'),
+    ]
 
 
 def test_set_takes_a_number(folder):
@@ -1444,19 +1627,24 @@ def test_joinlines_keeps_the_page_end(folder, n):
     # available lines are joined."; FindLine: "If the 3rd parameter is set to 1,
     # no error is produced if S is not found." Docs-silent: the maintainer's
     # choice (not a quote): with the 1, the pointer goes to the page's end.
-    parser = (f'outputto "album"\nfindline "line four"\njoinlines {n}\n'
-              'findline "zz" 1 1\nsayrest\noutputto "artist"\nsay "after"')
+    parser = (
+        f'outputto "album"\nfindline "line four"\njoinlines {n}\n'
+        'findline "zz" 1 1\nsayrest\noutputto "artist"\nsay "after"'
+    )
 
     assert album_fields(folder, parser) == {'artist': 'after'}
 
 
 # Corner cases. Every script and page is synthetic.
 
-@pytest.mark.parametrize('commands, expected', [
-    pytest.param('if "zz"\nif "line"\nsay "a"\nendif\nsay "b"\nendif\nsay "c"', 'c', id='false-if'),
-    pytest.param('if "line"\nsay "a"\nelse\nif "line"\nsay "b"\nendif\nsay "c"\nendif\nsay "!"',
-                 'a!', id='else'),
-])
+
+@pytest.mark.parametrize(
+    'commands, expected',
+    [
+        pytest.param('if "zz"\nif "line"\nsay "a"\nendif\nsay "b"\nendif\nsay "c"', 'c', id='false-if'),
+        pytest.param('if "line"\nsay "a"\nelse\nif "line"\nsay "b"\nendif\nsay "c"\nendif\nsay "!"', 'a!', id='else'),
+    ],
+)
 def test_if_and_else_skip_a_nested_if(folder, commands, expected):
     # Mp3tag's reference: If "Check for occurrence of S on current
     # position."; Else "Alternative branch of an If operation."; Endif "End
@@ -1479,8 +1667,7 @@ def test_joinlines_at_the_page_end_does_nothing(folder):
     # Mp3tag's reference, JoinLines: "Joins the current line with the next
     # N lines." Docs-silent: the maintainer's choice (not a quote): on the
     # page's end there is nothing to join, and the script goes on.
-    parser = ('outputto "album"\nsay "before"\nfindline "zz" 1 1\njoinlines 1\n'
-              'outputto "artist"\nsay "after"')
+    parser = 'outputto "album"\nsay "before"\nfindline "zz" 1 1\njoinlines 1\noutputto "artist"\nsay "after"'
 
     assert album_fields(folder, parser) == {'album': 'before', 'artist': 'after'}
 
@@ -1489,11 +1676,9 @@ def test_joinuntil_without_the_text_joins_nothing(folder):
     # Mp3tag's reference, JoinUntil: "Joins the current line to the next
     # occurrence of S." Docs-silent: the maintainer's choice (not a quote):
     # with no S, nothing is joined and the script goes on.
-    parser = ('outputto "album"\nfindline "line three"\njoinuntil "zz"\nsayrest\n'
-              'outputto "artist"\nmoveline 1\nsayrest')
+    parser = 'outputto "album"\nfindline "line three"\njoinuntil "zz"\nsayrest\noutputto "artist"\nmoveline 1\nsayrest'
 
-    assert album_fields(folder, parser) == {'album': 'line three <i>x</i> tail',
-                                            'artist': 'line four'}
+    assert album_fields(folder, parser) == {'album': 'line three <i>x</i> tail', 'artist': 'line four'}
 
 
 def test_saynextnumber_without_a_number_says_nothing(folder):
@@ -1518,8 +1703,7 @@ def test_sayuntilml_on_the_first_line(folder):
     # searching across multiple lines". Docs-silent: the maintainer's
     # choice (not a quote): S found on the first line is said up to, and
     # the pointer stays on S.
-    parser = ('outputto "album"\nfindline "three"\nsayuntilml "tail"\n'
-              'outputto "artist"\nsayrest')
+    parser = 'outputto "album"\nfindline "three"\nsayuntilml "tail"\noutputto "artist"\nsayrest'
 
     assert album_fields(folder, parser) == {'album': 'line three <i>x</i>', 'artist': 'tail'}
 
@@ -1538,9 +1722,13 @@ def test_page_naming_an_unknown_charset_is_read_as_utf8(folder, server):
 def test_album_parser_before_the_index_parser(folder):
     # Mp3tag's reference doesn't order the sections, so the album parser
     # may come first.
-    text = '\n'.join([f'[{key}]={value}' for key, value in {**HEADER, **INDEX_HEADER}.items()]
-                     + ['[ParserScriptAlbum]=...', ALBUM_PARSER,
-                        '[ParserScriptIndex]=...', INDEX_PARSER]) + '\n'
+    text = (
+        '\n'.join(
+            [f'[{key}]={value}' for key, value in {**HEADER, **INDEX_HEADER}.items()]
+            + ['[ParserScriptAlbum]=...', ALBUM_PARSER, '[ParserScriptIndex]=...', INDEX_PARSER]
+        )
+        + '\n'
+    )
 
     source = load_one(folder, text)
 
@@ -1575,11 +1763,11 @@ def test_nested_loops(folder):
     # allowed." Docs-silent on what happens then: the maintainer's choice
     # (not a quote): puddletag runs them, the inner loop to its end on each
     # pass of the outer one.
-    parser = ('outputto "album"\ndo\nsayrest\nsay "/"\nmoveline 1\ndo\nsayrest\nsay ";"\n'
-              'moveline 1\nwhile "b"\nwhile "a"')
+    parser = (
+        'outputto "album"\ndo\nsayrest\nsay "/"\nmoveline 1\ndo\nsayrest\nsay ";"\nmoveline 1\nwhile "b"\nwhile "a"'
+    )
 
-    assert album_fields(folder, parser, page='a 1\nb 1\nb 2\na 2\nb 3\nend') == {
-        'album': 'a 1/b 1;b 2;a 2/b 3;'}
+    assert album_fields(folder, parser, page='a 1\nb 1\nb 2\na 2\nb 3\nend') == {'album': 'a 1/b 1;b 2;a 2/b 3;'}
 
 
 class Translated(QTranslator):

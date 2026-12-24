@@ -4,6 +4,7 @@ Convert menu and Ctrl+F. Each rename is checked on disk and in the table.
 The pattern rules themselves are in tests/unit/test_filename_patterns.py.
 Synthetic files.
 """
+
 import os
 import shutil
 from pathlib import Path
@@ -35,9 +36,16 @@ def load(mainwin, qtbot, user, paths):
 @pytest.fixture
 def loaded(mainwin, make_audio, tmp_path, qtbot, user):
     music = tmp_path / 'The Silent Frames - Nothing to Hear'
-    paths = [make_audio(f'The Silent Frames - 0{i} - {title}.mp3', music,
-                        artist='The Silent Frames', tracknumber=f'0{i}', title=title)
-             for i, title in enumerate(TITLES, 1)]
+    paths = [
+        make_audio(
+            f'The Silent Frames - 0{i} - {title}.mp3',
+            music,
+            artist='The Silent Frames',
+            tracknumber=f'0{i}',
+            title=title,
+        )
+        for i, title in enumerate(TITLES, 1)
+    ]
     return load(mainwin, qtbot, user, paths), paths
 
 
@@ -198,8 +206,10 @@ def test_tag_to_file_with_an_unknown_encoding(user, mainwin, make_audio, tmp_pat
     # this Function to fix 'em." Silent on an encoding that doesn't exist: the
     # message is the maintainer's choice. Synthetic pattern and titles, the
     # first beyond Latin-1.
-    paths = [make_audio(name, tmp_path / 'music', title=title)
-             for name, title in [('1.mp3', 'Группа крови'), ('2.mp3', 'Song')]]
+    paths = [
+        make_audio(name, tmp_path / 'music', title=title)
+        for name, title in [('1.mp3', 'Группа крови'), ('2.mp3', 'Song')]
+    ]
     table = load(mainwin, qtbot, user, paths)
     select_all_rows(user, 2)
     set_pattern(user, '$enconvert(%title%,cp-1251)')

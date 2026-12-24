@@ -2,6 +2,7 @@
 Tags of the currently selected files as stored on disk"), shown from the
 Windows menu as a user shows it. Synthetic files.
 """
+
 import os
 
 import mutagen.apev2
@@ -65,9 +66,23 @@ def test_every_tag_in_the_file_is_listed(mainwin, make_audio, tmp_path, qtbot, u
     [dock] = mainwin.findChildren(StoredTags)
     qtbot.waitUntil(dock.isVisible)
     user.click_cell(user.cell(0, 'title'))
-    expected = ['ID3v2.3', 'artist:', 'V2 artist', 'title:', 'V2 title',
-                'ID3v1.1', 'artist:', 'V2 artist', 'title:', 'V2 title',
-                'APEv2', 'artist:', 'Ape artist', 'title:', 'Ape title']
+    expected = [
+        'ID3v2.3',
+        'artist:',
+        'V2 artist',
+        'title:',
+        'V2 title',
+        'ID3v1.1',
+        'artist:',
+        'V2 artist',
+        'title:',
+        'V2 title',
+        'APEv2',
+        'artist:',
+        'Ape artist',
+        'title:',
+        'Ape title',
+    ]
     qtbot.waitUntil(lambda: labels(dock) == expected)
     assert bold(dock) == ['ID3v2.3', 'ID3v1.1', 'APEv2']
 
@@ -141,7 +156,17 @@ def test_wheel_scrolls_sideways_without_a_vertical_bar(mainwin, make_audio, tmp_
     before = h.value()
     # qtbot can't make a QWheelEvent, so it goes straight to the viewport.
     pos = QPointF(dock.viewport().rect().center())
-    QApplication.sendEvent(dock.viewport(), QWheelEvent(
-        pos, QPointF(dock.viewport().mapToGlobal(pos.toPoint())), QPoint(0, 0), QPoint(0, -120),
-        Qt.MouseButton.NoButton, Qt.KeyboardModifier.NoModifier, Qt.ScrollPhase.NoScrollPhase, False))
+    QApplication.sendEvent(
+        dock.viewport(),
+        QWheelEvent(
+            pos,
+            QPointF(dock.viewport().mapToGlobal(pos.toPoint())),
+            QPoint(0, 0),
+            QPoint(0, -120),
+            Qt.MouseButton.NoButton,
+            Qt.KeyboardModifier.NoModifier,
+            Qt.ScrollPhase.NoScrollPhase,
+            False,
+        ),
+    )
     assert h.value() == before + 24

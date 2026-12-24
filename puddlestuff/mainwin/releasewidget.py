@@ -8,8 +8,7 @@ from PyQt6.QtGui import QAction
 from PyQt6.QtWidgets import QAbstractItemView, QApplication, QHeaderView, QMenu, QStyle, QTreeView, QWidget
 
 from ..findfunc import ParseError, parsefunc
-from ..puddleobjects import (PuddleThread,
-                            natural_sort_key, wait_for)
+from ..puddleobjects import PuddleThread, natural_sort_key, wait_for
 from ..tagsources import RetrievalError
 from ..translations import translate
 from ..util import pprint_tag, to_string
@@ -17,7 +16,7 @@ from ..util import pprint_tag, to_string
 CHECKEDFLAG = Qt.ItemFlag.ItemIsEnabled | Qt.ItemFlag.ItemIsSelectable | Qt.ItemFlag.ItemIsUserCheckable
 NORMALFLAG = Qt.ItemFlag.ItemIsEnabled | Qt.ItemFlag.ItemIsSelectable
 
-RETRIEVED_ALBUMS = translate("Tag Sources", "Retrieved Albums (sorted by {})")
+RETRIEVED_ALBUMS = translate('Tag Sources', 'Retrieved Albums (sorted by {})')
 
 default_albumpattern = '%artist% - %album%$if(%__numtracks%, " "[%__numtracks%], "")'
 
@@ -37,8 +36,7 @@ def fillItem(item, info, tracks, trackpattern):
     item.itemData = info
     if tracks is not None:
         item.itemData['__numtracks'] = str(len(tracks))
-        [item.appendChild(ChildItem(track, trackpattern, item))
-         for track in tracks]
+        [item.appendChild(ChildItem(track, trackpattern, item)) for track in tracks]
         item.hasTracks = True
     else:
         item.itemData['__numtracks'] = '0'
@@ -49,11 +47,9 @@ def fillItem(item, info, tracks, trackpattern):
 def strip(audio, taglist, reverse=False, mapping=None):
     if not taglist:
         if mapping:
-            return dict([(mapping.get(key, key), audio[key]) for
-                         key in audio if not key.startswith('#')])
+            return dict([(mapping.get(key, key), audio[key]) for key in audio if not key.startswith('#')])
         else:
-            return dict([(key, audio[key]) for key in audio if
-                         not key.startswith('#')])
+            return dict([(key, audio[key]) for key in audio if not key.startswith('#')])
     tags = taglist[::]
     if tags and tags[0].startswith('~'):
         reverse = True
@@ -62,27 +58,26 @@ def strip(audio, taglist, reverse=False, mapping=None):
         reverse = False
     if reverse:
         if mapping:
-            return dict([(mapping.get(key, key), audio[key]) for key in audio if key not in
-                         tags and not key.startswith('#')])
+            return dict(
+                [(mapping.get(key, key), audio[key]) for key in audio if key not in tags and not key.startswith('#')]
+            )
         else:
-            return dict([(key, audio[key]) for key in audio if key not in
-                         tags and not key.startswith('#')])
+            return dict([(key, audio[key]) for key in audio if key not in tags and not key.startswith('#')])
     else:
         if mapping:
-            return dict([(mapping.get(key, key), audio[key]) for
-                         key in taglist if key in audio and not key.startswith('#')])
+            return dict(
+                [(mapping.get(key, key), audio[key]) for key in taglist if key in audio and not key.startswith('#')]
+            )
         else:
-            return dict([(key, audio[key]) for key in taglist if
-                         key in audio and not key.startswith('#')])
+            return dict([(key, audio[key]) for key in taglist if key in audio and not key.startswith('#')])
 
 
 def tooltip(tag, mapping=None):
     """Used to display tags in in a human parseable format."""
     if not tag:
-        return translate("Tag Sources", "<b>Error in pattern</b>")
+        return translate('Tag Sources', '<b>Error in pattern</b>')
     mapping = {} if mapping is None else mapping
-    tag = dict((mapping.get(k, k), v) for k, v in tag.items()
-               if not k.startswith('#') and k not in no_disp_fields)
+    tag = dict((mapping.get(k, k), v) for k, v in tag.items() if not k.startswith('#') and k not in no_disp_fields)
 
     return pprint_tag(tag)
 
@@ -96,8 +91,7 @@ class Header(QHeaderView):
         self.setStretchLastSection(True)
         self.setSortIndicatorShown(True)
         self.setSortIndicator(0, Qt.SortOrder.AscendingOrder)
-        self.sortOptions = [z.split(',') for z in
-                            ['artist,album', 'album,artist', '__numtracks,album']]
+        self.sortOptions = [z.split(',') for z in ['artist,album', 'album,artist', '__numtracks,album']]
 
     def contextMenuEvent(self, event):
         menu = QMenu(self)
@@ -113,7 +107,6 @@ class Header(QHeaderView):
 
 
 class RootItem(object):
-
     def __init__(self, data, parent=None):
         self.parentItem = parent
         self.itemData = data
@@ -141,13 +134,13 @@ class RootItem(object):
         return 0
 
     def sort(self, order=None, reverse=False):
-        sortfunc = lambda item: natural_sort_key(''.join([
-            to_string(item.itemData.get(key, '')) for key in order]).lower())
+        sortfunc = lambda item: natural_sort_key(
+            ''.join([to_string(item.itemData.get(key, '')) for key in order]).lower()
+        )
         self.childItems.sort(key=sortfunc, reverse=reverse)
 
 
 class TreeItem(RootItem):
-
     def __init__(self, data, pattern, parent=None):
         self.parentItem = parent
         self.itemData = data
@@ -184,7 +177,7 @@ class TreeItem(RootItem):
         if self.hasTracks:
             info = self.itemData.copy()
             if '__numtracks' in info:
-                del (info['__numtracks'])
+                del info['__numtracks']
 
             def get_track(item):
                 track = info.copy()
@@ -205,7 +198,6 @@ class TreeItem(RootItem):
 
 
 class ChildItem(RootItem):
-
     def __init__(self, data, pattern, parent=None):
         self.parentItem = parent
         self.itemData = data
@@ -234,7 +226,7 @@ class ChildItem(RootItem):
     def track(self):
         track = self.parentItem.itemData.copy()
         if '__numtracks' in track:
-            del (track['__numtracks'])
+            del track['__numtracks']
         track.update(self.itemData.copy())
         return track
 
@@ -255,12 +247,11 @@ class TreeModel(QtCore.QAbstractItemModel):
     exactChanged = pyqtSignal(object, name='exactChanged')
     exactMatches = pyqtSignal(list, name='exactMatches')
 
-    def __init__(self, data=None, album_pattern=None,
-                 track_pattern='%track% - %title%', tagsource=None, parent=None):
+    def __init__(self, data=None, album_pattern=None, track_pattern='%track% - %title%', tagsource=None, parent=None):
         QtCore.QAbstractItemModel.__init__(self, parent)
 
         self.mapping = {}
-        rootData = [translate("Tag Sources", 'Retrieved Albums')]
+        rootData = [translate('Tag Sources', 'Retrieved Albums')]
         self.rootItem = RootItem(rootData)
 
         self._albumPattern = ''
@@ -315,14 +306,12 @@ class TreeModel(QtCore.QAbstractItemModel):
                     track.dispPattern = value
                 parent_index = self.index(row, 0, QModelIndex())
                 top = self.index(0, 0, parent_index)
-                bottom = self.index(self.rowCount(parent_index)
-                                    -1, 0, parent_index)
+                bottom = self.index(self.rowCount(parent_index) - 1, 0, parent_index)
                 self.dataChanged.emit(top, bottom)
 
     def canFetchMore(self, index):
         item = index.internalPointer()
-        if item in self.rootItem.childItems and not item.childItems \
-                and item.hasTracks and not item.failed:
+        if item in self.rootItem.childItems and not item.childItems and item.hasTracks and not item.failed:
             return True
         return False
 
@@ -369,25 +358,23 @@ class TreeModel(QtCore.QAbstractItemModel):
             try:
                 return self.tagsource.retrieve(item.itemData)
             except RetrievalError as e:
-                self.statusChanged.emit(
-                    translate("Tag Sources", "An error occurred: {}").format(str(e)))
+                self.statusChanged.emit(translate('Tag Sources', 'An error occurred: {}').format(str(e)))
                 return
             except Exception as e:
                 traceback.print_exc()
-                self.statusChanged.emit(
-                    translate("Tag Sources", "An unhandled error occurred: {}").format(str(e)))
+                self.statusChanged.emit(translate('Tag Sources', 'An unhandled error occurred: {}').format(str(e)))
                 return
 
         item.retrieving = True
         thread = PuddleThread(fetch_func, self)
-        self.statusChanged.emit(translate("Tag Sources", "Retrieving album tracks..."))
+        self.statusChanged.emit(translate('Tag Sources', 'Retrieving album tracks...'))
         thread.start()
         wait_for(thread)
         val = thread.retval
         if val:
             info, tracks = val
             fillItem(item, info, tracks, self.trackPattern)
-            self.statusChanged.emit(translate("Tag Sources", "Retrieval complete."))
+            self.statusChanged.emit(translate('Tag Sources', 'Retrieval complete.'))
             item.retrieving = False
         else:
             item.retrieving = False
@@ -400,6 +387,7 @@ class TreeModel(QtCore.QAbstractItemModel):
                 def collapse():
                     item.failed = False
                     self.collapse.emit(QModelIndex(failed))
+
                 QTimer.singleShot(0, collapse)
         self.retrievalDone.emit()
 
@@ -426,8 +414,7 @@ class TreeModel(QtCore.QAbstractItemModel):
         return NORMALFLAG
 
     def headerData(self, section, orientation, role):
-        if orientation == Qt.Orientation.Horizontal and \
-                role == Qt.ItemDataRole.DisplayRole:
+        if orientation == Qt.Orientation.Horizontal and role == Qt.ItemDataRole.DisplayRole:
             ret = RETRIEVED_ALBUMS.format(' / '.join(self.sortOrder))
 
             return ret
@@ -435,8 +422,7 @@ class TreeModel(QtCore.QAbstractItemModel):
         return None
 
     def index(self, row, column, parent):
-        if row < 0 or column < 0 or row >= self.rowCount(parent) or \
-                column >= self.columnCount(parent):
+        if row < 0 or column < 0 or row >= self.rowCount(parent) or column >= self.columnCount(parent):
             return QtCore.QModelIndex()
 
         if not parent.isValid():
@@ -464,8 +450,7 @@ class TreeModel(QtCore.QAbstractItemModel):
 
     def retrieve(self, index, fin_func=None):
         item = index.internalPointer()
-        if (not self.tagsource) or (item not in self.rootItem.childItems) or \
-                (item.childItems) or not item.hasTracks:
+        if (not self.tagsource) or (item not in self.rootItem.childItems) or (item.childItems) or not item.hasTracks:
             return
         self.retrieving.emit()
 
@@ -473,13 +458,11 @@ class TreeModel(QtCore.QAbstractItemModel):
             try:
                 return self.tagsource.retrieve(item.itemData)
             except RetrievalError as e:
-                self.statusChanged.emit(
-                    translate("Tag Sources", "An error occurred: {}").format(str(e)))
+                self.statusChanged.emit(translate('Tag Sources', 'An error occurred: {}').format(str(e)))
                 return None
             except Exception as e:
                 traceback.print_exc()
-                self.statusChanged.emit(
-                    translate("Tag Sources", "An unhandled error occurred: {}").format(str(e)))
+                self.statusChanged.emit(translate('Tag Sources', 'An unhandled error occurred: {}').format(str(e)))
                 return None
 
         def finished(val):
@@ -490,13 +473,13 @@ class TreeModel(QtCore.QAbstractItemModel):
             fillItem(item, val[0], val[1], self.trackPattern)
             item.retrieving = False
             self.dataChanged.emit(index, index)
-            self.statusChanged.emit(translate("Tag Sources", "Retrieval complete."))
+            self.statusChanged.emit(translate('Tag Sources', 'Retrieval complete.'))
             self.retrievalDone.emit()
             if fin_func:
                 fin_func()
 
         item.retrieving = True
-        self.statusChanged.emit(translate("Tag Sources", "Retrieving tracks..."))
+        self.statusChanged.emit(translate('Tag Sources', 'Retrieving tracks...'))
         thread = PuddleThread(retrieval_func, parent=self)
         thread.threadfinished.connect(finished)
         thread.start()
@@ -607,6 +590,7 @@ class ReleaseWidget(QTreeView):
         if not item.hasTracks:
             return
         from ..masstag import match_files
+
         tracks = item.tracks()
         copies = []
         for f in files:
@@ -614,8 +598,7 @@ class ReleaseWidget(QTreeView):
             cp.cls = f
             copies.append(cp)
 
-        exact = match_files(copies, tracks, self.trackBound, self.matchFields,
-                            self.jfdi, False)
+        exact = match_files(copies, tracks, self.trackBound, self.matchFields, self.jfdi, False)
         ret = {}
         for f, t in exact.items():
             t = strip(t, self.tagsToWrite, mapping=self.mapping)
@@ -637,8 +620,7 @@ class ReleaseWidget(QTreeView):
         # import pdb
         # pdb.set_trace()
         if tracks:
-            self.preview.emit(
-                tracks[:len(self._status['selectedrows'])])
+            self.preview.emit(tracks[: len(self._status['selectedrows'])])
         else:
             rows = self._status['selectedrows']
             self.preview.emit([{} for x in rows])
@@ -657,28 +639,23 @@ class ReleaseWidget(QTreeView):
         isTrack = model.isTrack
 
         items = [index.internalPointer() for index in self.selectedIndexes()]
-        if len(items) == 1 and not isTrack(items[0]) \
-                and not items[0].hasTracks:
+        if len(items) == 1 and not isTrack(items[0]) and not items[0].hasTracks:
             copytag = items[0].itemData.copy
             tags = self.tagsToWrite
-            tracks = [strip(copytag(), tags, mapping=self.mapping) for z in
-                      self._status['selectedrows']]
+            tracks = [strip(copytag(), tags, mapping=self.mapping) for z in self._status['selectedrows']]
         else:
             singles = []
             albums = []
-            [singles.append(item) if isTrack(item) else
-             albums.append(item) for item in items]
+            [singles.append(item) if isTrack(item) else albums.append(item) for item in items]
             tracks = []
             for item in singles:
                 if not item.parentItem in albums:
                     tracks.append(item.track())
-            [tracks.extend(item.tracks()) for item in albums
-             if item.hasTracks]
+            [tracks.extend(item.tracks()) for item in albums if item.hasTracks]
             for item in albums:
                 if '#extrainfo' in item.itemData:
                     desc, url = item.itemData['#extrainfo']
-                    self.infoChanged.emit(
-                        '<a href="%s">%s</a>' % (url, desc))
+                    self.infoChanged.emit('<a href="%s">%s</a>' % (url, desc))
                     break
             else:
                 self.infoChanged.emit('')
@@ -699,8 +676,7 @@ class ReleaseWidget(QTreeView):
 
     def setModel(self, model):
         QTreeView.setModel(self, model)
-        connect = lambda signal, slot: getattr(self, signal).connect(
-            slot)
+        connect = lambda signal, slot: getattr(self, signal).connect(slot)
         modelconnect = lambda signal, slot: getattr(model, signal).connect(slot)
         func = partial(model.retrieve, fin_func=self.selectionChanged)
         # connect('activated', func)
@@ -720,6 +696,7 @@ class ReleaseWidget(QTreeView):
 
     def setReleases(self, releases, files=None):
         from ..masstag import find_best
+
         self.model().setupModelData(releases)
         # FIXME: The expander isn't shown if I don't do this. However
         # I can still click on it...Qt bug probably.
@@ -728,21 +705,17 @@ class ReleaseWidget(QTreeView):
         if files:
             matches = find_best(releases, files, self.albumBound)
             if not matches:
-                self.statusChanged.emit(translate(
-                    'WebDB', 'No matching albums were found.'))
+                self.statusChanged.emit(translate('WebDB', 'No matching albums were found.'))
             elif len(matches) > 1:
-                self.statusChanged.emit(translate(
-                    'WebDB', 'More than one album matches. None will be retrieved.'))
+                self.statusChanged.emit(translate('WebDB', 'More than one album matches. None will be retrieved.'))
             else:
-                self.statusChanged.emit(translate(
-                    'WebDB', 'Retrieving album.'))
+                self.statusChanged.emit(translate('WebDB', 'Retrieving album.'))
                 model = self.model()
                 children = [z.itemData for z in model.rootItem.childItems]
                 if children:
                     row = children.index(matches[0][0])
                     index = model.index(row, 0, QModelIndex())
-                    x = lambda: self.emitExactMatches(
-                        model.rootItem.childItems[row], files)
+                    x = lambda: self.emitExactMatches(model.rootItem.childItems[row], files)
                     model.retrieve(index, x)
 
     def setSortOptions(self, options):

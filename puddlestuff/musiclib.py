@@ -9,31 +9,40 @@ LibraryWidget->Shows a tree view of library with search edit.
 LibraryTree->Actual widget used to show library info.
 
 """
+
 import sys
 from collections import defaultdict
 from functools import partial
 
 from PyQt6.QtCore import QObject, QT_TRANSLATE_NOOP, Qt, pyqtRemoveInputHook, pyqtSignal
-from PyQt6.QtWidgets import QAbstractItemView, QApplication, QDialog, QFrame, QHBoxLayout, QLineEdit, \
-    QListWidget, QPushButton, QStackedWidget, QStyle, QTreeWidget, QTreeWidgetItem, QVBoxLayout, \
-    QWidget
+from PyQt6.QtWidgets import (
+    QAbstractItemView,
+    QApplication,
+    QDialog,
+    QFrame,
+    QHBoxLayout,
+    QLineEdit,
+    QListWidget,
+    QPushButton,
+    QStackedWidget,
+    QStyle,
+    QTreeWidget,
+    QTreeWidgetItem,
+    QVBoxLayout,
+    QWidget,
+)
 
 from . import libraries
 
 from .constants import RIGHTDOCK
 from .helperwin import RefusalLabel
-from .puddleobjects import (winsettings, OKCancel,
-                            ProgressWin, PuddleThread, wait_for)
+from .puddleobjects import winsettings, OKCancel, ProgressWin, PuddleThread, wait_for
 from .util import to_string
 from .translations import translate
 
 pyqtRemoveInputHook()
 
-errors = {
-    0: "Library load error",
-    1: "Library save error",
-    2: "Library file load error",
-    3: "Library file save error"}
+errors = {0: 'Library load error', 1: 'Library save error', 2: 'Library file load error', 3: 'Library file save error'}
 
 extralibs = []
 
@@ -92,6 +101,7 @@ class ChildItem(TreeWidgetItem):
 
 class LibChooseDialog(QDialog):
     """Dialog used to choose a library to load."""
+
     adddock = pyqtSignal(str, object, int, name='adddock')
 
     def __init__(self, parent=None):
@@ -103,7 +113,7 @@ class LibChooseDialog(QDialog):
         Then puddlestuff.musiclib.extralibs is checked for an extra libraries.
         They should already be loaded.
 
-        
+
 
         Useful methods:
             loadLib()->Loads the currently selected library.
@@ -121,13 +131,11 @@ class LibChooseDialog(QDialog):
         self.libattrs = []
         for libname in libraries.__all__:
             try:
-                lib = __import__('puddlestuff.libraries.%s' % libname,
-                                 fromlist=['puddlestuff', 'libraries'])
+                lib = __import__('puddlestuff.libraries.%s' % libname, fromlist=['puddlestuff', 'libraries'])
                 if not hasattr(lib, 'InitWidget'):
                     raise Exception(translate('MusicLib', 'Invalid library'))
             except Exception as detail:
-                msg = translate('MusicLib', "Error loading {}: {}\n").format(
-                    libname, str(detail))
+                msg = translate('MusicLib', 'Error loading {}: {}\n').format(libname, str(detail))
                 sys.stderr.write(msg)
                 continue
 
@@ -146,8 +154,7 @@ class LibChooseDialog(QDialog):
             except AttributeError:
                 author = translate('MusicLib', 'Anonymous author.')
 
-            self.libattrs.append(
-                {'name': name, 'desc': desc, 'author': author, 'module': lib})
+            self.libattrs.append({'name': name, 'desc': desc, 'author': author, 'module': lib})
 
         self.libattrs.extend(extralibs)
 
@@ -156,8 +163,7 @@ class LibChooseDialog(QDialog):
 
         self.listbox.addItems([z['name'] for z in self.libattrs])
         self.stackwidgets = [z['module'].InitWidget() for z in self.libattrs]
-        self.listbox.currentRowChanged.connect(
-            self.changeWidget)
+        self.listbox.currentRowChanged.connect(self.changeWidget)
 
         okcancel = OKCancel()
         okcancel.ok.connect(self.loadLib)
@@ -198,8 +204,7 @@ class LibChooseDialog(QDialog):
         widget.
         """
         self.refusal.clear()
-        p = ProgressWin(self, 0,
-                        translate('MusicLib', 'Loading music library...'), False)
+        p = ProgressWin(self, 0, translate('MusicLib', 'Loading music library...'), False)
         p.show()
         t = PuddleThread(self._loadLib, self)
         t.start()
@@ -211,18 +216,21 @@ class LibChooseDialog(QDialog):
             # puddletag is quitting: Qt ended the wait.
             return
         if isinstance(library, str):
-            self.refusal.refuse('MusicLib', QT_TRANSLATE_NOOP(
-                'MusicLib', "An error occurred while loading the {} library: <b>{}</b>"),
-                self.currentlib['name'], library)
+            self.refusal.refuse(
+                'MusicLib',
+                QT_TRANSLATE_NOOP('MusicLib', 'An error occurred while loading the {} library: <b>{}</b>'),
+                self.currentlib['name'],
+                library,
+            )
         else:
             dialog = partial(LibraryDialog, library)
-            self.adddock.emit(
-                translate('MusicLib', 'Music Library'), dialog, RIGHTDOCK)
+            self.adddock.emit(translate('MusicLib', 'Music Library'), dialog, RIGHTDOCK)
             self.close()
 
 
 class LibraryDialog(QWidget):
     """Widget containing a LibraryTree widget and searching options."""
+
     loadtags = pyqtSignal(list, name='loadtags')
 
     def __init__(self, library, parent=None, status=None):
@@ -240,10 +248,8 @@ class LibraryDialog(QWidget):
 
         self.searchtext = QLineEdit()
         searchbutton = QPushButton(translate('MusicLib', '&Search'))
-        self.searchtext.returnPressed.connect(
-            self.searchTree)
-        searchbutton.clicked.connect(
-            self.searchTree)
+        self.searchtext.returnPressed.connect(self.searchTree)
+        searchbutton.clicked.connect(self.searchTree)
 
         self._library = library
         status['library'] = library
@@ -251,8 +257,7 @@ class LibraryDialog(QWidget):
         self.tree = LibraryTree(library)
         self.loadLib = self.tree.loadLib
         self.tree.loadtags.connect(self.loadtags)
-        self.receives = [('deletedfromlib', self.tree.updateDeleted),
-                         ('libfilesedited', self.tree.updateEdited)]
+        self.receives = [('deletedfromlib', self.tree.updateDeleted), ('libfilesedited', self.tree.updateEdited)]
 
         searchbox = QHBoxLayout()
         searchbox.addWidget(self.searchtext)
@@ -268,9 +273,7 @@ class LibraryDialog(QWidget):
         if parent is None:
             self._library.save()
         else:
-            win = ProgressWin(None, 0,
-                              translate('MusicLib', 'Saving music library...'),
-                              False)
+            win = ProgressWin(None, 0, translate('MusicLib', 'Saving music library...'), False)
             win.show()
             QApplication.processEvents()
             thread = PuddleThread(lambda: self._library.save(), parent)
@@ -291,7 +294,7 @@ class LibraryTree(QTreeWidget):
         QTreeWidget.__init__(self, parent)
         self.__searchResults = []
 
-        self.setHeaderLabels([translate('MusicLib', "Library Artists")])
+        self.setHeaderLabels([translate('MusicLib', 'Library Artists')])
         self.setSelectionMode(QAbstractItemView.SelectionMode.ExtendedSelection)
         self.setSortingEnabled(True)
         self.sortItems(0, Qt.SortOrder.AscendingOrder)
@@ -299,10 +302,8 @@ class LibraryTree(QTreeWidget):
         self.CLOSED_ICON = self.style().standardIcon(QStyle.StandardPixmap.SP_DirClosedIcon)
         self.OPEN_ICON = self.style().standardIcon(QStyle.StandardPixmap.SP_DirOpenIcon)
 
-        self.itemCollapsed.connect(
-            lambda item: item.setIcon(0, self.CLOSED_ICON))
-        self.itemExpanded.connect(
-            lambda item: item.setIcon(0, self.OPEN_ICON))
+        self.itemCollapsed.connect(lambda item: item.setIcon(0, self.CLOSED_ICON))
+        self.itemExpanded.connect(lambda item: item.setIcon(0, self.OPEN_ICON))
 
         self.library = library
         self.loadLib(library)
@@ -328,8 +329,7 @@ class LibraryTree(QTreeWidget):
             get_album_tracks = lambda artist, album: st[artist][album]
         else:
             _libget = self.library.get_tracks
-            get_album_tracks = lambda artist, album: _libget('artist',
-                                                             artist, 'album', album)
+            get_album_tracks = lambda artist, album: _libget('artist', artist, 'album', album)
             get_artist_tracks = lambda artist: _libget('artist', artist)
 
         return get_album_tracks, get_artist_tracks
@@ -409,8 +409,7 @@ class LibraryTree(QTreeWidget):
         if self.__searchResults:
             return
         if tracks:
-            data = set([to_string(track.get['artist'], '')
-                        for track in tracks])
+            data = set([to_string(track.get['artist'], '') for track in tracks])
         else:
             data = set(artists)
 
@@ -436,8 +435,7 @@ class LibraryTree(QTreeWidget):
             return
         self.blockSignals(True)
 
-        artists = [to_string(tag.get('artist', artist))
-                   for artist, tag in data]
+        artists = [to_string(tag.get('artist', artist)) for artist, tag in data]
 
         self.updateDeleted(artists=[to_string(z[0]) for z in data])
 
@@ -451,8 +449,7 @@ class LibraryTree(QTreeWidget):
                 albums = get_albums(artist)
 
                 tree_albums = artist_item.albums
-                children = (ChildItem(album, artist, artist_item)
-                            for album in albums if album not in tree_albums)
+                children = (ChildItem(album, artist, artist_item) for album in albums if album not in tree_albums)
 
                 list(map(partial(select_add_child, artist_item), children))
                 self.expandItem(artist_item)
@@ -470,5 +467,4 @@ obj.emits = ['adddock']
 obj.receives = []
 name = translate('MusicLib', 'Music Library')
 
-control = (translate('MusicLib', 'Music Library'),
-           LibraryDialog, RIGHTDOCK, False)
+control = (translate('MusicLib', 'Music Library'), LibraryDialog, RIGHTDOCK, False)

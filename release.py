@@ -20,6 +20,7 @@ follows the CI run that publishes. For CI, on the tag:
 
 RELEASING.md describes the whole process.
 """
+
 import argparse
 import datetime
 import difflib
@@ -55,8 +56,7 @@ VERSION_FILE = 'puddlestuff/__init__.py'
 VERSION_LINE = re.compile(r"^version_string = '([^']*)'$", re.MULTILINE)
 # The man page's title line (man-pages(7): .TH title section date source
 # manual-section), naming the last release.
-TITLE_LINE = re.compile(
-    r'^\.TH PUDDLETAG 1 \d{4}-\d\d-\d\d "puddletag [^"\s]+" "User Commands"$', re.MULTILINE)
+TITLE_LINE = re.compile(r'^\.TH PUDDLETAG 1 \d{4}-\d\d-\d\d "puddletag [^"\s]+" "User Commands"$', re.MULTILINE)
 WORKFLOW = 'publish-to-pypi.yml'
 # tests.yml's "All tests passed" job as publish-to-pypi.yml runs it on a
 # push (a pull request's run shows it without "tests / ").
@@ -71,7 +71,8 @@ PRERELEASE_NOTE = (
     '`pip install --pre puddletag=={version}`. Back up '
     '`~/.config/puddletag` (your settings) and `~/.local/share/puddletag` '
     '(your actions and plugins) before you start it. Report problems '
-    'with Help > Report a problem.')
+    'with Help > Report a problem.'
+)
 
 
 class Refusal(Exception):
@@ -88,7 +89,7 @@ def run(*args, cwd=None):
         raise Refusal(f'{args[0]} not found: install it') from None
     if result.returncode:
         message = (result.stderr or result.stdout).strip()
-        raise Refusal(f"{' '.join(args[:2])} failed: {message}")
+        raise Refusal(f'{" ".join(args[:2])} failed: {message}')
     return result.stdout.rstrip('\n')
 
 
@@ -133,26 +134,27 @@ def main(argv=None):
             print(release_notes(parser.parse_args(argv[1:]).version))
             return 0
         parser = argparse.ArgumentParser(
-            prog='release.py',
-            description='Cuts a puddletag release; RELEASING.md has the details.')
+            prog='release.py', description='Cuts a puddletag release; RELEASING.md has the details.'
+        )
         parser.add_argument(
-            'version', nargs='?',
-            help='such as 3.0.0b1; without it, menus offer the versions that can come next')
+            'version', nargs='?', help='such as 3.0.0b1; without it, menus offer the versions that can come next'
+        )
         parser.add_argument(
-            '--dry-run', action='store_true',
-            help='run every check and show what a release would do, changing nothing')
+            '--dry-run', action='store_true', help='run every check and show what a release would do, changing nothing'
+        )
         parser.add_argument('--yes', action='store_true', help="don't ask before releasing")
         args = parser.parse_args(argv)
         return release_command(args.version, args.yes, args.dry_run)
     except Refusal as refusal:
         print(f'release.py: {refusal}', file=sys.stderr)
         return 1
-    except (EOFError, KeyboardInterrupt):
+    except EOFError, KeyboardInterrupt:
         print('\nNothing changed.', file=sys.stderr)
         return 1
 
 
 # Versions -------------------------------------------------------------------
+
 
 def parse_tag(name):
     """The Version a tag name spells, or None when packaging can't read it."""
@@ -168,13 +170,9 @@ def release_version(text):
     try:
         version = Version(text)
     except InvalidVersion:
-        raise Refusal(
-            f"{text} isn't a version: write one like 3.0.0, 3.0.0b1 or 3.0.0rc1") from None
-    if (version.dev is not None or version.post is not None or version.local
-            or version.epoch):
-        raise Refusal(
-            f"{text} isn't a release: .dev, .post, local (+) and epoch (!) versions "
-            "aren't released")
+        raise Refusal(f"{text} isn't a version: write one like 3.0.0, 3.0.0b1 or 3.0.0rc1") from None
+    if version.dev is not None or version.post is not None or version.local or version.epoch:
+        raise Refusal(f"{text} isn't a release: .dev, .post, local (+) and epoch (!) versions aren't released")
     if len(version.release) != 3:
         raise Refusal(f'{text} needs three numbers, such as 3.0.0')
     if str(version) != text:
@@ -185,9 +183,11 @@ def release_version(text):
 def bumps(current):
     """The releases that can follow a final one: major, minor and patch."""
     major, minor, patch = current.release
-    return [('major', f'{major + 1}.0.0'),
-            ('minor', f'{major}.{minor + 1}.0'),
-            ('patch', f'{major}.{minor}.{patch + 1}')]
+    return [
+        ('major', f'{major + 1}.0.0'),
+        ('minor', f'{major}.{minor + 1}.0'),
+        ('patch', f'{major}.{minor}.{patch + 1}'),
+    ]
 
 
 def stages(base):
@@ -201,8 +201,12 @@ def next_stages(current):
     kind, number = current.pre
     final = ('final', base)
     if kind == 'a':
-        return [('next alpha', f'{base}a{number + 1}'), ('beta', f'{base}b1'),
-                ('release candidate', f'{base}rc1'), final]
+        return [
+            ('next alpha', f'{base}a{number + 1}'),
+            ('beta', f'{base}b1'),
+            ('release candidate', f'{base}rc1'),
+            final,
+        ]
     if kind == 'b':
         return [('next beta', f'{base}b{number + 1}'), ('release candidate', f'{base}rc1'), final]
     return [('next release candidate', f'{base}rc{number + 1}'), final]
@@ -244,9 +248,7 @@ def check_above(version, tags, line):
     parsed = [(found, tag) for found, tag in parsed if found is not None]
     if line is not None:
         if version.release[:2] != line:
-            raise Refusal(
-                f'The {line[0]}.{line[1]}.x branch releases {line[0]}.{line[1]} '
-                f'versions only, not {version}')
+            raise Refusal(f'The {line[0]}.{line[1]}.x branch releases {line[0]}.{line[1]} versions only, not {version}')
         parsed = [(found, tag) for found, tag in parsed if found.release[:2] == line]
     if not parsed:
         return
@@ -315,8 +317,9 @@ def parse_changelog(text):
         if line.startswith('## '):
             match = SECTION_LINE.match(line)
             if not match:
-                raise Refusal(f"{CHANGELOG} line {number} isn't a release heading such as "
-                              f"## [3.0.0] - 2026-12-01: {line}")
+                raise Refusal(
+                    f"{CHANGELOG} line {number} isn't a release heading such as ## [3.0.0] - 2026-12-01: {line}"
+                )
             sections.append((match.group(1), match.group(2), []))
         elif sections:
             sections[-1][2].append(line)
@@ -327,7 +330,8 @@ def parse_changelog(text):
     return Changelog(
         '\n'.join(header_lines) + '\n',
         [Section(name, date, '\n'.join(body).strip('\n')) for name, date, body in sections],
-        links)
+        links,
+    )
 
 
 def format_changelog(changelog):
@@ -395,22 +399,25 @@ def editor_text(changelog, version):
     unreleased = changelog.sections[0].body
     if version.is_prerelease:
         return unreleased
-    earlier = [section.body for section in changelog.sections[1:]
-               if is_pre_release_of(section.name, version)]
+    earlier = [section.body for section in changelog.sections[1:] if is_pre_release_of(section.name, version)]
     return merge([unreleased] + earlier) if earlier else unreleased
 
 
 def stamp(changelog, version, date, notes, previous, branch):
     """The Changelog once version is released with these notes."""
     final = not Version(version).is_prerelease
-    dropped = {section.name for section in changelog.sections[1:]
-               if final and is_pre_release_of(section.name, Version(version))}
+    dropped = {
+        section.name
+        for section in changelog.sections[1:]
+        if final and is_pre_release_of(section.name, Version(version))
+    }
     sections = [Section('Unreleased', None, ''), Section(version, date, notes)]
     sections += [section for section in changelog.sections[1:] if section.name not in dropped]
     head = 'HEAD' if branch == MASTER else branch
-    links = [('Unreleased', f'{REPO_URL}/compare/{version}...{head}'),
-             (version, f'{REPO_URL}/compare/{previous}...{version}' if previous
-              else f'{REPO_URL}/tree/{version}')]
+    links = [
+        ('Unreleased', f'{REPO_URL}/compare/{version}...{head}'),
+        (version, f'{REPO_URL}/compare/{previous}...{version}' if previous else f'{REPO_URL}/tree/{version}'),
+    ]
     gone = dropped | {'Unreleased', version}
     links += [(name, url) for name, url in changelog.links if name not in gone]
     return Changelog(changelog.header, sections, links)
@@ -457,9 +464,11 @@ def listed_releases(changelog):
             pass
     finals = [version for _, version in found if not version.is_prerelease]
     newest = max(finals, default=None)
-    listed = [(section, version) for section, version in found
-              if (version >= FIRST_LISTED if not version.is_prerelease
-                  else newest is None or version > newest)]
+    listed = [
+        (section, version)
+        for section, version in found
+        if (version >= FIRST_LISTED if not version.is_prerelease else newest is None or version > newest)
+    ]
     return sorted(listed, key=lambda pair: pair[1], reverse=True)
 
 
@@ -520,7 +529,7 @@ def unwrap(text):
             out.append(line)
             comment = '-->' not in line
             continue
-        if table or '\t' in line[:indent + 1]:
+        if table or '\t' in line[: indent + 1]:
             out.append(line)
             paragraph = False
             continue
@@ -579,7 +588,8 @@ INLINE = re.compile(
     r'\\.'  # a backslash escape
     r'|(?<!`)(`+)(?!`).*?(?<!`)\1(?!`)'  # a code span
     r'|</?[A-Za-z][A-Za-z0-9-]*(?:\s[^<>]*)?/?>',  # an HTML tag
-    re.DOTALL)
+    re.DOTALL,
+)
 
 
 def html_tags(text):
@@ -599,22 +609,23 @@ def release_command(version_text, yes, dry_run=False):
         raise Refusal("HEAD isn't on a branch: switch to master")
     match = MAINTENANCE.fullmatch(branch)
     if branch != MASTER and not match:
-        raise Refusal(f'Releases are made on master or on a maintenance branch such as 3.0.x, '
-                      f'not on {branch}')
+        raise Refusal(f'Releases are made on master or on a maintenance branch such as 3.0.x, not on {branch}')
     line = (int(match.group(1)), int(match.group(2))) if match else None
     git('fetch', '--quiet', 'origin', *([branch, MASTER] if line else [branch]))
-    ahead, behind = git('rev-list', '--left-right', '--count',
-                        f'HEAD...refs/remotes/origin/{branch}').split()
+    ahead, behind = git('rev-list', '--left-right', '--count', f'HEAD...refs/remotes/origin/{branch}').split()
     if (ahead, behind) != ('0', '0'):
-        raise Refusal(f"HEAD isn't origin/{branch} ({ahead} to push, {behind} to pull): "
-                      "push or pull first")
-    changed = [entry[3:] for entry in git(
-        'status', '--porcelain', '--untracked-files=no', '--', VERSION_FILE, CHANGELOG, METAINFO,
-        MAN_PAGE
-    ).split('\n') if entry]
+        raise Refusal(f"HEAD isn't origin/{branch} ({ahead} to push, {behind} to pull): push or pull first")
+    changed = [
+        entry[3:]
+        for entry in git(
+            'status', '--porcelain', '--untracked-files=no', '--', VERSION_FILE, CHANGELOG, METAINFO, MAN_PAGE
+        ).split('\n')
+        if entry
+    ]
     if changed:
-        raise Refusal(f"{', '.join(changed)} {'has' if len(changed) == 1 else 'have'} "
-                      "local changes: commit or stash them first")
+        raise Refusal(
+            f'{", ".join(changed)} {"has" if len(changed) == 1 else "have"} local changes: commit or stash them first'
+        )
     current = Version(read_version(Path(VERSION_FILE).read_text(encoding='utf-8')))
     changelog = parse_changelog(Path(CHANGELOG).read_text(encoding='utf-8'))
     with_releases(Path(METAINFO).read_text(encoding='utf-8'), changelog)
@@ -643,7 +654,7 @@ def release_command(version_text, yes, dry_run=False):
     notes = edit(text)
     previous = previous_tag(version, local + remote)
     date = today()
-    print(f"Version: {version} ({'a pre-release' if version.is_prerelease else 'final'})")
+    print(f'Version: {version} ({"a pre-release" if version.is_prerelease else "final"})')
     print(f'Branch: {branch}')
     if line:
         print(f'Master: gets the {version} section of {CHANGELOG}')
@@ -661,27 +672,33 @@ def release_command(version_text, yes, dry_run=False):
         Path(VERSION_FILE).write_text(version_text, encoding='utf-8')
         stamped = stamp(changelog, str(version), date, notes, previous, branch)
         Path(CHANGELOG).write_text(format_changelog(stamped), encoding='utf-8')
-        Path(METAINFO).write_text(
-            with_releases(Path(METAINFO).read_text(encoding='utf-8'), stamped),
-            encoding='utf-8')
+        Path(METAINFO).write_text(with_releases(Path(METAINFO).read_text(encoding='utf-8'), stamped), encoding='utf-8')
         Path(MAN_PAGE).write_text(
-            with_title(Path(MAN_PAGE).read_text(encoding='utf-8'), version, date),
-            encoding='utf-8')
-        git('commit', '--quiet', '--only', '-m', f'chore(release): {version}', '--',
-            VERSION_FILE, CHANGELOG, METAINFO, MAN_PAGE)
+            with_title(Path(MAN_PAGE).read_text(encoding='utf-8'), version, date), encoding='utf-8'
+        )
+        git(
+            'commit',
+            '--quiet',
+            '--only',
+            '-m',
+            f'chore(release): {version}',
+            '--',
+            VERSION_FILE,
+            CHANGELOG,
+            METAINFO,
+            MAN_PAGE,
+        )
         git('tag', '-a', str(version), '-m', f'puddletag {version}')
         refs = [branch]
         if line:
-            refs.append(
-                f'{notes_on_master(version, date, notes, previous)}:refs/heads/{MASTER}')
+            refs.append(f'{notes_on_master(version, date, notes, previous)}:refs/heads/{MASTER}')
         refs.append(f'refs/tags/{version}')
         tag_object = git('rev-parse', f'refs/tags/{version}')
         pushing = True
         pushed = subprocess.run(['git', 'push', '--atomic', '--no-follow-tags', 'origin', *refs])
         pushing = False
         if pushed.returncode:
-            raise Refusal('The push was refused: the release commit and tag are gone, '
-                          'and nothing changed')
+            raise Refusal('The push was refused: the release commit and tag are gone, and nothing changed')
     except BaseException as error:
         if pushing:
             # The server may have taken the push before git died: ask it.
@@ -697,13 +714,17 @@ def release_command(version_text, yes, dry_run=False):
                 raise Refusal(
                     "The push was interrupted and GitHub can't be asked whether it has "
                     f'{version}: check {REPO_URL}/tags before running this again. Here, the '
-                    'release commit and tag are gone') from None
-            raise Refusal('The push was interrupted before GitHub took it: the release '
-                          'commit and tag are gone, and nothing changed') from None
+                    'release commit and tag are gone'
+                ) from None
+            raise Refusal(
+                'The push was interrupted before GitHub took it: the release '
+                'commit and tag are gone, and nothing changed'
+            ) from None
         undo(head, version)
         if isinstance(error, KeyboardInterrupt):
-            raise Refusal('Interrupted before the push: the release commit and tag are '
-                          'gone, and nothing changed') from None
+            raise Refusal(
+                'Interrupted before the push: the release commit and tag are gone, and nothing changed'
+            ) from None
         raise
     return follow(version, branch)
 
@@ -718,25 +739,29 @@ def with_version(text, version):
 
 def with_title(text, version, date):
     """The man page's text with its title line naming this release."""
-    text, count = TITLE_LINE.subn(
-        lambda _: f'.TH PUDDLETAG 1 {date} "puddletag {version}" "User Commands"', text)
+    text, count = TITLE_LINE.subn(lambda _: f'.TH PUDDLETAG 1 {date} "puddletag {version}" "User Commands"', text)
     if count != 1:
-        raise Refusal(f'{MAN_PAGE} has no single .TH line as release.py writes it: '
-                      '.TH PUDDLETAG 1 YYYY-MM-DD "puddletag VERSION" "User Commands"')
+        raise Refusal(
+            f'{MAN_PAGE} has no single .TH line as release.py writes it: '
+            '.TH PUDDLETAG 1 YYYY-MM-DD "puddletag VERSION" "User Commands"'
+        )
     return text
 
 
 def show_diff(old, new, name):
     """Prints a file's change as a unified diff."""
-    print(''.join(difflib.unified_diff(
-        old.splitlines(keepends=True), new.splitlines(keepends=True),
-        f'a/{name}', f'b/{name}')), end='')
+    print(
+        ''.join(
+            difflib.unified_diff(old.splitlines(keepends=True), new.splitlines(keepends=True), f'a/{name}', f'b/{name}')
+        ),
+        end='',
+    )
 
 
 def show_release(version, date, notes, previous, branch, changelog, fix):
     """What a release would do, for --dry-run: nothing is written."""
     print('Dry run: nothing changed. A release would:')
-    print(f'\nSet in {VERSION_FILE}:\n  version_string = \'{version}\'')
+    print(f"\nSet in {VERSION_FILE}:\n  version_string = '{version}'")
     stamped = stamp(changelog, str(version), date, notes, previous, branch)
     print(f'\nChange {CHANGELOG}:')
     show_diff(Path(CHANGELOG).read_text(encoding='utf-8'), format_changelog(stamped), CHANGELOG)
@@ -755,22 +780,21 @@ def show_release(version, date, notes, previous, branch, changelog, fix):
         print(f"\nChange {MASTER}'s {METAINFO}:")
         old_metainfo = git('show', f'refs/remotes/origin/{MASTER}:{METAINFO}') + '\n'
         show_diff(old_metainfo, with_releases(old_metainfo, added), METAINFO)
-        refs.append(f"<a commit adding {version} to {MASTER}'s {CHANGELOG} and {METAINFO}>"
-                    f':refs/heads/{MASTER}')
+        refs.append(f"<a commit adding {version} to {MASTER}'s {CHANGELOG} and {METAINFO}>:refs/heads/{MASTER}")
     refs.append(f'refs/tags/{version}')
     print('\nThen run:')
-    print(f'  git commit --only -m "chore(release): {version}" -- {VERSION_FILE} {CHANGELOG} '
-          f'{METAINFO} {MAN_PAGE}')
+    print(f'  git commit --only -m "chore(release): {version}" -- {VERSION_FILE} {CHANGELOG} {METAINFO} {MAN_PAGE}')
     print(f'  git tag -a {version} -m "puddletag {version}"')
-    print(f"  git push --atomic --no-follow-tags origin {' '.join(refs)}")
+    print(f'  git push --atomic --no-follow-tags origin {" ".join(refs)}')
 
 
 def undo(head, version):
     """Puts back what the release changed, as far as it can; never raises."""
-    steps = [('tag', '-d', str(version)),
-             ('reset', '--quiet', '--soft', head),
-             ('restore', f'--source={head}', '--staged', '--worktree', '--', VERSION_FILE,
-              CHANGELOG, METAINFO, MAN_PAGE)]
+    steps = [
+        ('tag', '-d', str(version)),
+        ('reset', '--quiet', '--soft', head),
+        ('restore', f'--source={head}', '--staged', '--worktree', '--', VERSION_FILE, CHANGELOG, METAINFO, MAN_PAGE),
+    ]
     for step in steps:
         try:
             git(*step)
@@ -799,27 +823,42 @@ def wait_for_tests(sha, branch):
     start = time.monotonic()
     said = False
     while True:
-        found = json.loads(gh('api', '-X', 'GET', f'repos/{REPO}/commits/{sha}/check-runs',
-                              '-f', f'check_name={CHECK_NAME}'))['check_runs']
+        found = json.loads(
+            gh('api', '-X', 'GET', f'repos/{REPO}/commits/{sha}/check-runs', '-f', f'check_name={CHECK_NAME}')
+        )['check_runs']
         job = max(found, key=lambda check: check['id']) if found else None
         if job and job['status'] == 'completed':
             if job['conclusion'] == 'success':
                 return
-            raise Refusal(f"All tests passed ended in {job['conclusion']} on {short}: "
-                          f"{job['html_url']}")
+            raise Refusal(f'All tests passed ended in {job["conclusion"]} on {short}: {job["html_url"]}')
         if job:
             state, url = job['status'], job['html_url']
         else:
-            runs = json.loads(gh(
-                'run', 'list', '--repo', REPO, '--workflow', WORKFLOW, '--branch', branch,
-                '--commit', sha, '--event', 'push', '--json', 'databaseId,status,url',
-                '--limit', '5'))
+            runs = json.loads(
+                gh(
+                    'run',
+                    'list',
+                    '--repo',
+                    REPO,
+                    '--workflow',
+                    WORKFLOW,
+                    '--branch',
+                    branch,
+                    '--commit',
+                    sha,
+                    '--event',
+                    'push',
+                    '--json',
+                    'databaseId,status,url',
+                    '--limit',
+                    '5',
+                )
+            )
             running = [run for run in runs if run['status'] != 'completed']
             if running:
                 state, url = running[0]['status'], running[0]['url']
             elif runs:
-                raise Refusal(f"CI's run on {short} ended without All tests passed: "
-                              f"{runs[0]['url']}")
+                raise Refusal(f"CI's run on {short} ended without All tests passed: {runs[0]['url']}")
             elif time.monotonic() - start >= APPEAR_SECONDS:
                 raise Refusal(f'No CI run on {short} after a minute: {REPO_URL}/actions')
             else:
@@ -847,13 +886,14 @@ def edit(text):
     if not notes:
         raise Refusal('The notes are empty: nothing changed')
     if HEADING_IN_NOTES.search(notes):
-        raise Refusal(f"The notes can't hold a # or ## heading: {CHANGELOG}'s sections "
-                      "are ## headings")
+        raise Refusal(f"The notes can't hold a # or ## heading: {CHANGELOG}'s sections are ## headings")
     tags = html_tags(notes)
     if tags:
         escaped = tags[0].replace('<', '\\<').replace('>', '\\>')
-        raise Refusal(f"The notes can't hold {tags[0]}, which GitHub and the News page "
-                      f'take for HTML and leave out: write {escaped}')
+        raise Refusal(
+            f"The notes can't hold {tags[0]}, which GitHub and the News page "
+            f'take for HTML and leave out: write {escaped}'
+        )
     return notes
 
 
@@ -865,15 +905,23 @@ def notes_on_master(version, date, notes, previous):
         git('worktree', 'add', '--quiet', '--detach', tree, f'refs/remotes/origin/{MASTER}')
         try:
             path = Path(tree) / CHANGELOG
-            changelog = add_section(parse_changelog(path.read_text(encoding='utf-8')),
-                                    str(version), date, notes, previous)
+            changelog = add_section(
+                parse_changelog(path.read_text(encoding='utf-8')), str(version), date, notes, previous
+            )
             path.write_text(format_changelog(changelog), encoding='utf-8')
             metainfo = Path(tree) / METAINFO
-            metainfo.write_text(
-                with_releases(metainfo.read_text(encoding='utf-8'), changelog), encoding='utf-8')
-            git('commit', '--quiet', '--only', '-m',
+            metainfo.write_text(with_releases(metainfo.read_text(encoding='utf-8'), changelog), encoding='utf-8')
+            git(
+                'commit',
+                '--quiet',
+                '--only',
+                '-m',
                 f'chore(release): add {version} to {CHANGELOG} and {METAINFO}',
-                '--', CHANGELOG, METAINFO, cwd=tree)
+                '--',
+                CHANGELOG,
+                METAINFO,
+                cwd=tree,
+            )
             return git('rev-parse', 'HEAD', cwd=tree)
         finally:
             git('worktree', 'remove', '--force', tree)
@@ -890,25 +938,37 @@ def follow(version, branch):
     try:
         start = time.monotonic()
         while True:
-            runs = json.loads(gh(
-                'run', 'list', '--repo', REPO, '--workflow', WORKFLOW, '--branch', str(version),
-                '--event', 'push', '--json', 'databaseId,url', '--limit', '1'))
+            runs = json.loads(
+                gh(
+                    'run',
+                    'list',
+                    '--repo',
+                    REPO,
+                    '--workflow',
+                    WORKFLOW,
+                    '--branch',
+                    str(version),
+                    '--event',
+                    'push',
+                    '--json',
+                    'databaseId,url',
+                    '--limit',
+                    '1',
+                )
+            )
             if runs:
                 break
             if time.monotonic() - start >= APPEAR_SECONDS:
-                print(f"CI's run on {version} hasn't shown up after a minute: "
-                      f"follow it on {REPO_URL}/actions")
+                print(f"CI's run on {version} hasn't shown up after a minute: follow it on {REPO_URL}/actions")
                 print('Once CI has published it:')
                 links(version)
                 return 0
             time.sleep(RUN_POLL_SECONDS)
         url = runs[0]['url']
         print(f"Following CI's run on {version}: {url}")
-        watched = subprocess.run(['gh', 'run', 'watch', str(runs[0]['databaseId']),
-                                  '--repo', REPO, '--exit-status'])
+        watched = subprocess.run(['gh', 'run', 'watch', str(runs[0]['databaseId']), '--repo', REPO, '--exit-status'])
         if watched.returncode:
-            print(f"CI's run on {version} failed: re-run its failed jobs from {url}. "
-                  "Nothing has to be undone.")
+            print(f"CI's run on {version} failed: re-run its failed jobs from {url}. Nothing has to be undone.")
             return 1
         print(f'Published {version}:')
         links(version)
@@ -925,6 +985,7 @@ def follow(version, branch):
 
 
 # The commands CI runs -------------------------------------------------------
+
 
 def check_tag(tag):
     """Refuses a tag that release.py didn't make, or that isn't on master or
@@ -944,15 +1005,16 @@ def check_tag(tag):
     line = f'{version.major}.{version.minor}.x'
     for branch in (MASTER, line):
         ref = f'refs/remotes/origin/{branch}'
-        if subprocess.run(['git', 'merge-base', '--is-ancestor', commit, ref],
-                          capture_output=True).returncode == 0:
+        if subprocess.run(['git', 'merge-base', '--is-ancestor', commit, ref], capture_output=True).returncode == 0:
             break
     else:
         raise Refusal(f"{tag}'s commit is on neither origin/{MASTER} nor origin/{line}")
     tags = git('tag', '--list').split()
-    return [f'latest={"true" if is_latest(version, tags) else "false"}',
-            f'notes-start-tag={previous_tag(version, tags) or ""}',
-            f'prerelease={"true" if version.is_prerelease else "false"}']
+    return [
+        f'latest={"true" if is_latest(version, tags) else "false"}',
+        f'notes-start-tag={previous_tag(version, tags) or ""}',
+        f'prerelease={"true" if version.is_prerelease else "false"}',
+    ]
 
 
 def release_notes(version):

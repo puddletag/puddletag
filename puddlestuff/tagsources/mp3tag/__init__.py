@@ -5,14 +5,11 @@ import urllib.parse
 from copy import deepcopy
 
 from PyQt6.QtCore import QT_TRANSLATE_NOOP
-from pyparsing import (nums, printables, Combine, Optional,
-                       QuotedString, Word, ZeroOrMore)
+from pyparsing import nums, printables, Combine, Optional, QuotedString, Word, ZeroOrMore
 
 from .funcs import FUNCTIONS
 
-from puddlestuff.tagsources import (urlopen, get_encoding,
-                                    write_log, retrieve_cover,
-                                    set_status, RetrievalError)
+from puddlestuff.tagsources import urlopen, get_encoding, write_log, retrieve_cover, set_status, RetrievalError
 
 from puddlestuff import findfunc
 from puddlestuff.audioinfo.util import CaselessDict
@@ -22,7 +19,8 @@ from puddlestuff.translations import translate
 from puddlestuff.util import convert_dict as _convert_dict
 
 
-class ParseError(Exception): pass
+class ParseError(Exception):
+    pass
 
 
 def unquote(s, loc, tok):
@@ -43,12 +41,7 @@ COVER = '#cover-url'
 ARGUMENT = STRING | NUMBER
 ARGUMENT.ignore('#' + ZeroOrMore(Word(printables)))
 
-MTAG_KEYS = {
-    '_length': '__length',
-    '_url': '#url',
-    'coverurl': COVER,
-    'publisher': 'label',
-    'track temp': 'track'}
+MTAG_KEYS = {'_length': '__length', '_url': '#url', 'coverurl': COVER, 'publisher': 'label', 'track temp': 'track'}
 
 
 def convert_entities(s):
@@ -64,8 +57,7 @@ def convert_value(value):
 
 
 def convert_dict(d, keys=MTAG_KEYS):
-    d = dict((i, z) for i, z in ((k.lower(), convert_value(v)) for
-                                 k, v in d.items()) if z)
+    d = dict((i, z) for i, z in ((k.lower(), convert_value(v)) for k, v in d.items()) if z)
     return _convert_dict(d, keys)
 
 
@@ -124,34 +116,31 @@ def find_idents(lines):
     for i, (lineno, ident) in enumerate(sorted(ident_lines.items())):
         if ident == 'parserscriptindex':
             if lineno < max_val:
-                search_source = (lineno, lines[lineno + 1: values[i + 1]])
+                search_source = (lineno, lines[lineno + 1 : values[i + 1]])
             else:
-                search_source = (lineno, lines[lineno + 1:])
+                search_source = (lineno, lines[lineno + 1 :])
         elif ident == 'parserscriptalbum':
             if lineno < max_val:
-                album_source = (lineno, lines[lineno + 1: values[i + 1]])
+                album_source = (lineno, lines[lineno + 1 : values[i + 1]])
             else:
-                album_source = (lineno, lines[lineno + 1:])
+                album_source = (lineno, lines[lineno + 1 :])
 
     try:
         offset = search_source[0]
 
         # Adding 2 to offset, because it's needed. I'm to lazy to go search for
         # why it is so.
-        search_source = [(offset + i + 2, s) for i, s in
-                         enumerate(search_source[1])]
+        search_source = [(offset + i + 2, s) for i, s in enumerate(search_source[1])]
     except UnboundLocalError:
         search_source = None
 
     offset = album_source[0]
-    album_source = [(offset + i + 2, s) for i, s
-                    in enumerate(album_source[1])]
+    album_source = [(offset + i + 2, s) for i, s in enumerate(album_source[1])]
 
     parser = lambda arg: parse_func(*arg)
     if search_source is not None:
         search_source = [_f for _f in map(parser, search_source) if _f]
-    return (idents, search_source,
-            [_f for _f in map(parser, album_source) if _f])
+    return (idents, search_source, [_f for _f in map(parser, album_source) if _f])
 
 
 def open_script(filename):
@@ -184,8 +173,10 @@ def parse_album_page(page, album_source, url=None):
             info[field] = text
     info = convert_dict(info)
 
-    tracks = [{field: values[i] for field, values in per_track.items() if i < len(values)}
-              for i in range(max(map(len, per_track.values()), default=0))]
+    tracks = [
+        {field: values[i] for field, values in per_track.items() if i < len(values)}
+        for i in range(max(map(len, per_track.values()), default=0))
+    ]
     return (info, [_f for _f in map(convert_dict, tracks) if _f])
 
 
@@ -195,15 +186,14 @@ def parse_func(lineno, line):
         return
 
     funcname = line.split(None, 1)[0].strip()
-    arg_string = line[len(funcname):]
-    args = (z[0]
-            for z in ARGUMENT.search_string(arg_string).as_list())
-    args = [i.replace('\\\\', '\\') if isinstance(i, str) else i
-            for i in args]
+    arg_string = line[len(funcname) :]
+    args = (z[0] for z in ARGUMENT.search_string(arg_string).as_list())
+    args = [i.replace('\\\\', '\\') if isinstance(i, str) else i for i in args]
     if funcname and not funcname.startswith('#'):
         if funcname.lower() not in FUNCTIONS:
-            raise ParseError(translate(
-                'Mp3tag', "line {} uses a command puddletag doesn't have: {}").format(lineno, funcname))
+            raise ParseError(
+                translate('Mp3tag', "line {} uses a command puddletag doesn't have: {}").format(lineno, funcname)
+            )
         return funcname.lower(), lineno, args
 
 
@@ -228,7 +218,6 @@ def parse_search_page(indexformat, page, search_source, url=None):
 
 
 class Cursor(object):
-
     def __init__(self, text, source_lines):
         self.text = text
         self.all_lines = [z + ' ' for z in text.split('\n')] + [' ']
@@ -289,7 +278,7 @@ class Cursor(object):
 
     @property
     def lines(self):
-        return self.all_lines[self.lineno:]
+        return self.all_lines[self.lineno :]
 
     def log(self, text):
         if self.debug and self.debug_file:
@@ -303,7 +292,6 @@ class Cursor(object):
         self.cmd_index = 0
 
         while (not self.stop) and (self.next_cmd < len(self.source)):
-
             self.log(str(self.album))
             cmd, lineno, args = self.source[self.cmd_index]
 
@@ -328,28 +316,26 @@ class Cursor(object):
 
 
 class Mp3TagSource(object):
-
     def __init__(self, idents, search_source, album_source):
 
         self._get_cover = True
-        self.preferences = [
-            [translate('Mp3tag', 'Retrieve Covers'), CHECKBOX, self._get_cover, 'Retrieve Covers']]
+        self.preferences = [[translate('Mp3tag', 'Retrieve Covers'), CHECKBOX, self._get_cover, 'Retrieve Covers']]
 
         self.search_source = search_source
         self.album_source = album_source
         self._search_base = idents['indexurl'] if search_source else ''
-        self._separator = idents.get('wordseparator',
-                                       idents.get('wordseperator', '+'))
+        self._separator = idents.get('wordseparator', idents.get('wordseperator', '+'))
         self.searchby = idents.get('searchby', '')
         fields = re.findall(r'%(\w+)%', self.searchby)
-        self.group_by = ['album' if '$' in self.searchby or not fields
-                         else fields[0], None]
+        self.group_by = ['album' if '$' in self.searchby or not fields else fields[0], None]
         self.name = idents['name'] + ' [M]'
         self.indexformat = idents['indexformat'] if search_source else ''
         self.album_url = idents.get('albumurl', '')
         self.tooltip = translate(
-            'Mp3tag', '<p>Enter search keywords here. If empty, the selected files are used.<br /><br />'
-                      'Searches are done by <b>{}</b></p>').format(self.searchby)
+            'Mp3tag',
+            '<p>Enter search keywords here. If empty, the selected files are used.<br /><br />'
+            'Searches are done by <b>{}</b></p>',
+        ).format(self.searchby)
 
     def applyPrefs(self, args):
         self._get_cover = args[0]
@@ -362,12 +348,16 @@ class Mp3TagSource(object):
             return self._search(artist)
 
         if not self.searchby:
-            raise RetrievalError(translate(
-                'Mp3tag', 'This script has no [SearchBy] line. Type the search in the Search box.'))
+            raise RetrievalError(
+                translate('Mp3tag', 'This script has no [SearchBy] line. Type the search in the Search box.')
+            )
         if '||' in self.searchby:
-            raise RetrievalError(translate(
-                'Mp3tag', "[SearchBy] with several search fields (||) isn't supported. "
-                          "Type the search in the Search box."))
+            raise RetrievalError(
+                translate(
+                    'Mp3tag',
+                    "[SearchBy] with several search fields (||) isn't supported. Type the search in the Search box.",
+                )
+            )
 
         if re.fullmatch(r'%\w+%', self.searchby):
             # The group's key is the field's value, and is what the caller
@@ -377,9 +367,12 @@ class Mp3TagSource(object):
             try:
                 values = [format_value(f, self.searchby) for f in files]
             except findfunc.ParseError as e:
-                raise RetrievalError(translate(
-                    'Mp3tag', "[SearchBy] uses a function puddletag doesn't have ({}). "
-                              "Type the search in the Search box.").format(e))
+                raise RetrievalError(
+                    translate(
+                        'Mp3tag',
+                        "[SearchBy] uses a function puddletag doesn't have ({}). Type the search in the Search box.",
+                    ).format(e)
+                )
 
         ret = []
         for value in dict.fromkeys(v for v in values if v and v.strip()):
@@ -433,8 +426,7 @@ class Mp3TagSource(object):
             try:
                 if isinstance(cover_url, str):
                     cover_url = [cover_url]
-                info['__image'] = [image for url in cover_url
-                                   for image in retrieve_cover(url)['__image']]
+                info['__image'] = [image for url in cover_url for image in retrieve_cover(url)['__image']]
             except RetrievalError as e:
                 write_log(QT_TRANSLATE_NOOP('Messages', "Couldn't retrieve the cover: %s"), e)
         if not tracks:

@@ -4,6 +4,7 @@ down to their tags (tests/data/README.md has their sources and licenses).
 Expected values are each file's own tags, named as docs/source/tags.txt
 and id3.txt say puddletag shows them.
 """
+
 import shutil
 from pathlib import Path
 
@@ -19,9 +20,13 @@ CHOPIN = 'Musopen: The Complete Works of Frédéric Chopin'
 SHOWN = {
     # X Lossless Decoder: tags.txt's MP4 atoms.
     'musopen-canon.m4a': {
-        'artist': ['Aya Higuchi'], 'album': [CHOPIN], 'composer': ['Frédéric Chopin'],
-        'encodedby': ['X Lossless Decoder 20140504, QuickTime 7.7.3'], 'genre': ['Classical'],
-        'year': ['2015'], 'itunescompilationflag': ['1'],
+        'artist': ['Aya Higuchi'],
+        'album': [CHOPIN],
+        'composer': ['Frédéric Chopin'],
+        'encodedby': ['X Lossless Decoder 20140504, QuickTime 7.7.3'],
+        'genre': ['Classical'],
+        'year': ['2015'],
+        'itunescompilationflag': ['1'],
     },
     # archive.org's copy of the same: ID3v2.3 and ID3v1. id3.txt: "The first
     # COMM frame encountered without a description will be used as the
@@ -30,32 +35,49 @@ SHOWN = {
     # field: id3.txt doesn't say how a second COMM frame without a
     # description shows (this file has one in another language).
     'musopen-canon.mp3': {
-        'title': ['tmp'], 'audiolength': ['42.98'],
+        'title': ['tmp'],
+        'audiolength': ['42.98'],
         'encodingsettings': ['LAME 64bits version 3.99.5 (http://lame.sf.net)'],
         'comment': ['https://archive.org/details/musopen-chopin'],
         'comment:ID3v1 Comment': ['https://archive.org/details/'],
     },
     # archive.org's copy of the same, with its own fields.
     'musopen-canon.ogg': {
-        'artist': ['Aya Higuchi'], 'album': [CHOPIN], 'genre': ['Classical'], 'year': ['2015'],
-        'comment': ['http://archive.org/details/musopen-chopin'], 'encoder': ['Lavc55.68.101 libvorbis'],
-        'crc32': ['a69965a3'], 'format': ['Apple Lossless Audio'],
-        'md5': ['fadb5931ccf05e3bfb24d4cea337f7f9'], 'mtime': ['1422569158'],
-        'sha1': ['f7c36328f629d52e63d3d384531a902d7f8df237'], 'size': ['6807260'],
+        'artist': ['Aya Higuchi'],
+        'album': [CHOPIN],
+        'genre': ['Classical'],
+        'year': ['2015'],
+        'comment': ['http://archive.org/details/musopen-chopin'],
+        'encoder': ['Lavc55.68.101 libvorbis'],
+        'crc32': ['a69965a3'],
+        'format': ['Apple Lossless Audio'],
+        'md5': ['fadb5931ccf05e3bfb24d4cea337f7f9'],
+        'mtime': ['1422569158'],
+        'sha1': ['f7c36328f629d52e63d3d384531a902d7f8df237'],
+        'size': ['6807260'],
         'source': ['original'],
     },
     # Two TITLE values, upper-case names but a lower-case "website".
     'musopen-goldberg-aria.flac': {
-        'title': ['Goldberg Variations, BWV. 988', 'Aria'], 'artist': ['Shelley Katz'],
-        'albumartist': ['Shelley Katz'], 'album': ['Musopen Kickstarter Project'], 'year': ['2012'],
-        'track': ['01'], 'genre': ['Classical'], 'composer': ['Johann Sebastian Bach'],
+        'title': ['Goldberg Variations, BWV. 988', 'Aria'],
+        'artist': ['Shelley Katz'],
+        'albumartist': ['Shelley Katz'],
+        'album': ['Musopen Kickstarter Project'],
+        'year': ['2012'],
+        'track': ['01'],
+        'genre': ['Classical'],
+        'composer': ['Johann Sebastian Bach'],
         'website': ['http://musopen.org/'],
     },
     # Not every field: it also has a comment without "=", which mutagen names
     # unknown0.
     'marine-band-maple-leaf-rag.ogg': {
-        'title': ['Maple Leaf Rag (1906)'], 'artist': ['United States Marine Band'], 'year': ['1906'],
-        'album': ['Victor-4911'], 'comment': ['None'], 'genre': ['Acoustic Era'],
+        'title': ['Maple Leaf Rag (1906)'],
+        'artist': ['United States Marine Band'],
+        'year': ['1906'],
+        'album': ['Victor-4911'],
+        'comment': ['None'],
+        'genre': ['Acoustic Era'],
     },
 }
 EVERY_FIELD = {'musopen-canon.m4a', 'musopen-canon.ogg', 'musopen-goldberg-aria.flac'}
@@ -85,8 +107,7 @@ def stored(path):
     stored = {}
     for key, value in items:
         value = getattr(value, 'text', value)
-        stored[key] = [v if isinstance(v, bytes) else str(v)
-                       for v in (value if isinstance(value, list) else [value])]
+        stored[key] = [v if isinstance(v, bytes) else str(v) for v in (value if isinstance(value, list) else [value])]
     return stored
 
 

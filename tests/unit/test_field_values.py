@@ -11,6 +11,7 @@ found will be written as TXXX frames", MP4 atoms as freeform ones, and
 VorbisComment and APEv2 fields "show with the name they have in the file"
 (tags.txt).
 """
+
 import mutagen
 import mutagen.apev2
 import mutagen.id3
@@ -30,9 +31,20 @@ KEYS = {
     'VorbisComment': ('ARTIST', 'MYFIELD'),
     'WMA': ('Author', 'myfield'),
 }
-FORMATS = [('aiff', 'ID3'), ('ape', 'APEv2'), ('dff', 'ID3'), ('dsf', 'ID3'), ('flac', 'VorbisComment'),
-           ('m4a', 'MP4'), ('mp3', 'ID3'), ('mpc', 'APEv2'), ('ogg', 'VorbisComment'),
-           ('opus', 'VorbisComment'), ('wma', 'WMA'), ('wv', 'APEv2')]
+FORMATS = [
+    ('aiff', 'ID3'),
+    ('ape', 'APEv2'),
+    ('dff', 'ID3'),
+    ('dsf', 'ID3'),
+    ('flac', 'VorbisComment'),
+    ('m4a', 'MP4'),
+    ('mp3', 'ID3'),
+    ('mpc', 'APEv2'),
+    ('ogg', 'VorbisComment'),
+    ('opus', 'VorbisComment'),
+    ('wma', 'WMA'),
+    ('wv', 'APEv2'),
+]
 
 
 def stored(path, kind, key):

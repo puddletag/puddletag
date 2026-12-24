@@ -3,6 +3,7 @@ under the mouse, a key to the widget with the keyboard focus, and a
 command runs from its menu, its toolbar button, its shortcut or a
 right-click menu.
 """
+
 import pytest
 from PyQt6.QtCore import QPoint, Qt, QTimer, QTranslator
 from PyQt6.QtGui import QAction
@@ -26,6 +27,7 @@ class User:
         command ends, its undo step recorded, only when that window
         closes, after the last file is written: wait for that first."""
         from puddlestuff.puddleobjects import ProgressWin
+
         self._qtbot.waitUntil(lambda: not any(w.isVisible() for w in self._mainwin.findChildren(ProgressWin)))
         window = window or self._mainwin
         window.activateWindow()
@@ -49,8 +51,9 @@ class User:
         # With no focused widget, QTest sends the key to the keyboard
         # grabber, an open popup or the active window, as the keyboard
         # does, and aborts the whole run when there's none of them.
-        assert widget or QWidget.keyboardGrabber() or QApplication.activePopupWidget() \
-            or QApplication.activeWindow(), 'no window is active: activate it first'
+        assert widget or QWidget.keyboardGrabber() or QApplication.activePopupWidget() or QApplication.activeWindow(), (
+            'no window is active: activate it first'
+        )
         self._qtbot.keyClick(widget, key, modifier)
 
     def type(self, text):
@@ -60,8 +63,7 @@ class User:
     def action(self, name):
         """The command with this name in data/shortcuts, e.g. '&Save', not
         a menu of the same name (&Actions is both)."""
-        [action] = [a for a in self._mainwin.findChildren(QAction)
-                    if a.text() == name and not a.menu()]
+        [action] = [a for a in self._mainwin.findChildren(QAction) if a.text() == name and not a.menu()]
         return action
 
     def click_menu(self, name):
@@ -69,16 +71,16 @@ class User:
         action = self.action(name)
         bar = self._mainwin.menuBar()
         # The bar's menus, not its children: the main window owns the Help menu.
-        [menu] = [title.menu() for title in bar.actions()
-                  if title.menu() and action in title.menu().actions()]
+        [menu] = [title.menu() for title in bar.actions() if title.menu() and action in title.menu().actions()]
         self.click(bar, bar.actionGeometry(menu.menuAction()).center())
         self._qtbot.waitUntil(menu.isVisible)
         self.click(menu, menu.actionGeometry(action).center())
 
     def click_toolbar(self, name):
         action = self.action(name)
-        [button] = [bar.widgetForAction(action) for bar in self._mainwin.findChildren(QToolBar)
-                    if bar.widgetForAction(action)]
+        [button] = [
+            bar.widgetForAction(action) for bar in self._mainwin.findChildren(QToolBar) if bar.widgetForAction(action)
+        ]
         self.click(button)
 
     def right_click(self, widget, pos, name):
@@ -110,8 +112,9 @@ class User:
         # widget under the pointer yet and sends the context menu event to
         # the main window instead of the File-View.
         self._qtbot.mouseMove(window.windowHandle(), QPoint(5, 5))
-        self._qtbot.mouseClick(window.windowHandle(), Qt.MouseButton.RightButton, NO_MODIFIER,
-                               widget.mapTo(window, pos))
+        self._qtbot.mouseClick(
+            window.windowHandle(), Qt.MouseButton.RightButton, NO_MODIFIER, widget.mapTo(window, pos)
+        )
         assert menus, 'no right-click menu opened'
         assert action in menus[0], f'{name} is not in the right-click menu'
         self.activate(window)
@@ -139,6 +142,7 @@ class User:
         picks a page; returns the window. Only a visible window counts: a
         closed one can stay as the main window's hidden child."""
         from puddlestuff.puddlesettings import SettingsDialog
+
         self.click_menu('&Preferences')
         shown = lambda: [w for w in self._mainwin.findChildren(SettingsDialog) if w.isVisible()]
         self._qtbot.waitUntil(lambda: len(shown()) == 1)
@@ -169,6 +173,7 @@ def translation():
     """translation(code, context, text): the text in puddletag's own
     translation for that language, for a test to expect in the window. The
     test needs it translated: the whole of it must differ from the English."""
+
     def shipped(code, context, text):
         translator = QTranslator()
         assert translator.load(f'translations:puddletag_{code}.qm')

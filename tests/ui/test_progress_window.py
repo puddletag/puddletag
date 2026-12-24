@@ -3,6 +3,7 @@ files, and the warning or question it shows when a file fails, run on
 synthetic commands: a generator that yields None for each file done and
 (message, count) for a file that failed. Synthetic commands and widgets.
 """
+
 import threading
 
 import pytest
@@ -116,8 +117,7 @@ def test_cancel_stops_a_command_that_ignores_it(parent, qtbot):
             yield None  # a command that ignores the close
         steps.append('second file')
 
-    progress(func, 'Working ', 3, lambda: done.append(True),
-             lambda: cancelled.append(True))(parent)
+    progress(func, 'Working ', 3, lambda: done.append(True), lambda: cancelled.append(True))(parent)
     [win] = windows(parent)
     qtbot.waitUntil(started.is_set)
     qtbot.mouseClick(cancel_button(win), LEFT)
@@ -271,6 +271,7 @@ def test_files_after_yes_to_all_are_still_listed(parent, qtbot, dialogs, listed)
     dialogs.answer('QMessageBox.exec', YesToAll)
     progress(func, 'Writing ', 3, lambda: done.append(True))(parent)
     qtbot.waitUntil(lambda: bool(done))
-    assert listed() == [('ERROR', f"Couldn't write {name}: Permission denied")
-                        for name in ('01.mp3', '02.mp3', '03.mp3')]
+    assert listed() == [
+        ('ERROR', f"Couldn't write {name}: Permission denied") for name in ('01.mp3', '02.mp3', '03.mp3')
+    ]
     assert [name for name, args, kwargs in dialogs.calls] == ['QMessageBox.exec']

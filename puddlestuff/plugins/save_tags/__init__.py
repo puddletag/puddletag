@@ -28,7 +28,7 @@ def save_tags(files, fn):
 
 
 def export_tags():
-    selectedFile = QFileDialog.getSaveFileName(None, translate('Export Tags', 'Save tags'), last_fn['fn'], "*.*")
+    selectedFile = QFileDialog.getSaveFileName(None, translate('Export Tags', 'Save tags'), last_fn['fn'], '*.*')
     fn = selectedFile[0]
     if fn:
         save_tags((f.filepath for f in status['selectedfiles']), fn)

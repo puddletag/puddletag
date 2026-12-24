@@ -4,6 +4,7 @@ user, a read-only file system, a full disk. It starts, says once in
 Messages that it can't save its settings and why, and goes on. The
 profiles are synthetic; folders are made read-only with chmod, which
 root ignores."""
+
 import logging
 import os
 import shutil
@@ -14,8 +15,7 @@ from puddlestuff import constants, puddleobjects
 from puddlestuff import loadshortcuts as ls
 from test_launcher import session_log, start
 
-pytestmark = [pytest.mark.skipif(os.geteuid() == 0, reason='root writes to read-only folders'),
-              pytest.mark.ui]
+pytestmark = [pytest.mark.skipif(os.geteuid() == 0, reason='root writes to read-only folders'), pytest.mark.ui]
 
 CANT_SAVE = "Can't save puddletag's settings in {}: {}. Settings you change won't be kept."
 
@@ -67,8 +67,9 @@ def warned(listed):
 
 
 def not_saved(listed):
-    return [text for level, text in listed(logging.DEBUG)
-            if level == 'DEBUG' and text.startswith('Settings not saved: ')]
+    return [
+        text for level, text in listed(logging.DEBUG) if level == 'DEBUG' and text.startswith('Settings not saved: ')
+    ]
 
 
 @pytest.fixture
@@ -108,13 +109,13 @@ def test_first_start_in_a_read_only_config_folder(config_locked, mainwin, user, 
     assert sorted(os.listdir(constants.ACTIONDIR)) == ['caseconversion.action', 'standard.action']
 
 
-def test_settings_changed_in_a_read_only_folder_say_nothing_more(config_locked, mainwin, user,
-                                                                  qtbot, listed):
+def test_settings_changed_in_a_read_only_folder_say_nothing_more(config_locked, mainwin, user, qtbot, listed):
     # menus.txt, "When something goes wrong": "it says so once in
     # **Messages** ... It goes on without saving them, so the settings you
     # change aren't kept after it closes." Synthetic: a General setting
     # changed in a new profile whose config folder is read-only.
     from test_preferences import edit_general
+
     window = user.open_preferences('General')
     edit_general(user, qtbot, window.stack.currentWidget())
     user.close_preferences(window, 'OK')
@@ -138,8 +139,7 @@ def test_a_used_profile_made_read_only_says_so_at_start(mainwin, restart, lock, 
     assert warned(listed) == [CANT_SAVE.format(constants.CONFIGDIR, 'Permission denied')]
     new.close()
     assert warned(listed) == [CANT_SAVE.format(constants.CONFIGDIR, 'Permission denied')]
-    assert [text for text in not_saved(listed)
-            if text.startswith(f'Settings not saved: {constants.CONFIGDIR}')]
+    assert [text for text in not_saved(listed) if text.startswith(f'Settings not saved: {constants.CONFIGDIR}')]
 
 
 def test_a_read_only_settings_file_in_a_writable_folder(read_only_settings_file, mainwin, listed):
@@ -158,8 +158,10 @@ def test_first_start_in_read_only_folders(both_locked, mainwin, listed):
     # menus.txt, "When something goes wrong": "it says so once in
     # **Messages**, naming the folder and the reason". Synthetic: a new
     # profile whose two folders are read-only.
-    assert warned(listed) == [CANT_SAVE.format(constants.CONFIGDIR, 'Permission denied'),
-                              CANT_SAVE.format(constants.SAVEDIR, 'Permission denied')]
+    assert warned(listed) == [
+        CANT_SAVE.format(constants.CONFIGDIR, 'Permission denied'),
+        CANT_SAVE.format(constants.SAVEDIR, 'Permission denied'),
+    ]
     assert puddleobjects.action_files() == []
 
     mainwin.close()
@@ -176,7 +178,8 @@ def test_launcher_starts_on_a_read_only_profile(tmp_path, lock):
     shown, _ = start(tmp_path)
 
     assert [text for level, text in shown['messages'] if level == 'WARNING'] == [
-        CANT_SAVE.format(constants.CONFIGDIR, 'Permission denied')]
+        CANT_SAVE.format(constants.CONFIGDIR, 'Permission denied')
+    ]
     assert 'Settings not saved: ' in session_log()
 
 
@@ -192,7 +195,8 @@ def test_launcher_starts_when_the_config_folder_cant_be_made(tmp_path, lock):
     shown, _ = start(tmp_path)
 
     assert [text for level, text in shown['messages'] if level == 'WARNING'] == [
-        CANT_SAVE.format(constants.CONFIGDIR, 'Permission denied')]
+        CANT_SAVE.format(constants.CONFIGDIR, 'Permission denied')
+    ]
     assert shown['title'] == 'puddletag'
     assert not os.path.exists(constants.CONFIGDIR)
 
@@ -203,6 +207,7 @@ def test_profiles_that_cant_be_saved_say_nothing_more(config_locked, mainwin, us
     # on without saving them". Synthetic: Configure Profiles' OK in a new
     # profile whose config folder is read-only.
     from test_mass_tagging import ok, open_mass_tagging, open_profiles
+
     window = open_mass_tagging(user, mainwin, qtbot)
     profiles = open_profiles(user, qtbot, window)
 

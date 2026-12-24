@@ -51,9 +51,7 @@ def _decode(raw):
     return raw.decode('latin-1')
 
 
-def query(track_info, server_url=None,
-          user=None, host=None, client_name=name,
-          client_version=version):
+def query(track_info, server_url=None, user=None, host=None, client_name=name, client_version=version):
     if server_url is None:
         server_url = default_server
     if user is None:
@@ -64,15 +62,21 @@ def query(track_info, server_url=None,
     disc_id = track_info[0]
     num_tracks = track_info[1]
 
-    query_str = (('%08lx %d ') % (disc_id, num_tracks))
+    query_str = ('%08lx %d ') % (disc_id, num_tracks)
 
     for i in track_info[2:]:
         query_str = query_str + ('%d ' % i)
 
-    url = "%s?%s" % (server_url, urllib.parse.urlencode({
-        'cmd': 'cddb query ' + query_str.rstrip(),
-        'hello': ' '.join(str(word) for word in (user, host, client_name, client_version)),
-        'proto': proto}))
+    url = '%s?%s' % (
+        server_url,
+        urllib.parse.urlencode(
+            {
+                'cmd': 'cddb query ' + query_str.rstrip(),
+                'hello': ' '.join(str(word) for word in (user, host, client_name, client_version)),
+                'proto': proto,
+            }
+        ),
+    )
 
     response = urllib.request.urlopen(url, timeout=tagsources.TIMEOUT)
 
@@ -82,8 +86,7 @@ def query(track_info, server_url=None,
     header[0] = int(header[0])
 
     if header[0] == 200:  # OK
-        result = {'category': header[1], 'disc_id': header[2], 'title':
-            header[3]}
+        result = {'category': header[1], 'disc_id': header[2], 'title': header[3]}
 
         return [header[0], result]
 
@@ -102,8 +105,7 @@ def query(track_info, server_url=None,
             if len(match) < 3:
                 continue
 
-            result.append({'category': match[0], 'disc_id': match[1], 'title':
-                match[2]})
+            result.append({'category': match[0], 'disc_id': match[1], 'title': match[2]})
 
         return [header[0], result]
 
@@ -111,9 +113,7 @@ def query(track_info, server_url=None,
         return [header[0], None]
 
 
-def read(category, disc_id, server_url=None,
-         user=None, host=None, client_name=name,
-         client_version=version):
+def read(category, disc_id, server_url=None, user=None, host=None, client_name=name, client_version=version):
     if server_url is None:
         server_url = default_server
     if user is None:
@@ -121,10 +121,16 @@ def read(category, disc_id, server_url=None,
     if host is None:
         host = hostname
 
-    url = "%s?%s" % (server_url, urllib.parse.urlencode({
-        'cmd': 'cddb read %s %s' % (category, disc_id),
-        'hello': ' '.join(str(word) for word in (user, host, client_name, client_version)),
-        'proto': proto}))
+    url = '%s?%s' % (
+        server_url,
+        urllib.parse.urlencode(
+            {
+                'cmd': 'cddb read %s %s' % (category, disc_id),
+                'hello': ' '.join(str(word) for word in (user, host, client_name, client_version)),
+                'proto': proto,
+            }
+        ),
+    )
 
     response = urllib.request.urlopen(url, timeout=tagsources.TIMEOUT)
 

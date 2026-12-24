@@ -37,8 +37,8 @@ from ..util import translate
 
 FILENAME, PATH = audioinfo.FILENAME, audioinfo.PATH
 
-name = "Rhythmbox"
-description = "Rhythmbox Database"
+name = 'Rhythmbox'
+description = 'Rhythmbox Database'
 author = 'concentricpuddle'
 
 
@@ -46,12 +46,14 @@ def getFilename(filename):
     filename = urllib.request.url2pathname(filename)
 
     if filename.startswith('file://'):
-        filename = filename[len('file://'):]
-        return {'__dirpath': path.dirname(filename),
-                PATH: filename,
-                FILENAME: path.basename(filename),
-                "__ext": path.splitext(filename)[1][1:],
-                "__dirname": path.basename(path.dirname(filename))}
+        filename = filename[len('file://') :]
+        return {
+            '__dirpath': path.dirname(filename),
+            PATH: filename,
+            FILENAME: path.basename(filename),
+            '__ext': path.splitext(filename)[1][1:],
+            '__dirname': path.basename(path.dirname(filename)),
+        }
 
 
 getTime = lambda date: audioinfo.strtime(int(date))
@@ -60,19 +62,21 @@ getModified = lambda modified: {'__modified': getTime(modified)}
 getLength = lambda length: {'__length': audioinfo.strlength(int(length))}
 getBitRate = lambda bitrate: {'__bitrate': bitrate + ' kb/s'}
 
-CONVERSION = {'title': 'title',
-              'genre': 'genre',
-              'artist': 'artist',
-              'album': 'album',
-              'track-number': 'track',
-              'duration': getLength,
-              'file-size': '__size',
-              'location': getFilename,
-              'first-seen': getCreated,
-              'mtime': getModified,
-              'last-seen': '__last_seen',
-              'bitrate': getBitRate,
-              'disc-number': 'discnumber'}
+CONVERSION = {
+    'title': 'title',
+    'genre': 'genre',
+    'artist': 'artist',
+    'album': 'album',
+    'track-number': 'track',
+    'duration': getLength,
+    'file-size': '__size',
+    'location': getFilename,
+    'first-seen': getCreated,
+    'mtime': getModified,
+    'last-seen': '__last_seen',
+    'bitrate': getBitRate,
+    'disc-number': 'discnumber',
+}
 
 setLength = lambda length: {'duration': str(audioinfo.lnglength(length))}
 setCreated = lambda created: {'first-seen': str(audioinfo.lngtime(created))}
@@ -92,13 +96,14 @@ RECONVERSION = {
     '__bitrate': setBitrate,
     '__modified': setModified,
     '__filename': setFilename,
-    '__size': 'file-size'}
+    '__size': 'file-size',
+}
 
 SUPPORTEDTAGS = ['artist', 'genre', 'title', 'track', '__size', 'album']
 
 
 class DBParser(ContentHandler):
-    indent = " " * 4
+    indent = ' ' * 4
 
     def __init__(self):
         # Information is stored as follows:
@@ -107,16 +112,16 @@ class DBParser(ContentHandler):
         # and an integer specifying the index of the album in self.tracks
         # self.tracks being a list of lists, each of which contains the
         # track metadata for an album as dictionaries.
-        self.tagval = ""
-        self.name = ""
+        self.tagval = ''
+        self.name = ''
         self.stargetting = False
         self.values = {}
-        self.current = "#nothing"
+        self.current = '#nothing'
         self.tracks = []
         self.albums = defaultdict(lambda: {})
         self.extravalues = []
         self.extras = False
-        self.extratype = ""
+        self.extratype = ''
 
     def characters(self, ch):
         try:
@@ -125,7 +130,7 @@ class DBParser(ContentHandler):
             self.values[self.current] = ch
 
     def endElement(self, name):
-        if name == "entry" and self.stargetting:
+        if name == 'entry' and self.stargetting:
             self.stargetting = False
 
             if not self.extras:
@@ -154,16 +159,16 @@ class DBParser(ContentHandler):
                 x = ((k, v.strip()) for k, v in self.values.items())
                 x = dict((k, v) for k, v in x if v)
                 x['name'] = self.extratype
-                self.extratype = ""
+                self.extratype = ''
                 self.extravalues.append(x)
                 self.extras = False
             self.values = {}
 
     def _escapedText(self, txt):
         result = txt
-        result = result.replace("&", "&amp;")
-        result = result.replace("<", "&lt;")
-        result = result.replace(">", "&gt;")
+        result = result.replace('&', '&amp;')
+        result = result.replace('<', '&lt;')
+        result = result.replace('>', '&gt;')
         return result
 
     def parse_file(self, filename):
@@ -173,13 +178,13 @@ class DBParser(ContentHandler):
             parser.parse(filename)
         except ValueError:
             if not os.path.exists(filename):
-                msg = "%s does not exist." % filename
+                msg = '%s does not exist.' % filename
             else:
-                msg = "%s is not a valid Rhythmbox XML database." % filename
+                msg = '%s is not a valid Rhythmbox XML database.' % filename
             raise musiclib.MusicLibError(0, msg)
         except (IOError, OSError) as detail:
             if not os.path.exists(filename):
-                msg = "%s does not exist." % filename
+                msg = '%s does not exist.' % filename
             else:
                 msg = detail.strerror()
             raise musiclib.MusicLibError(0, msg)
@@ -197,17 +202,16 @@ class DBParser(ContentHandler):
                     self.stargetting = True
             if self.stargetting and name != 'entry':
                 self.current = name
-                self.values[name] = ""
+                self.values[name] = ''
 
         if name == 'rhythmdb':
             version = attrs.get('version')
-            self.head = '<?xml version="1.0" standalone="yes"?>\n' \
-                        '  <rhythmdb version="%s">' % str(version)
+            self.head = '<?xml version="1.0" standalone="yes"?>\n  <rhythmdb version="%s">' % str(version)
             self.startElement = startelement
 
 
 class RhythmDB(ContentHandler):
-    indent = " " * 4
+    indent = ' ' * 4
 
     def __init__(self, filename):
         # Information is stored as follows:
@@ -216,16 +220,16 @@ class RhythmDB(ContentHandler):
         # and an integer specifying the index of the album in self.tracks
         # self.tracks being a list of lists, each of which contains the
         # track metadata for an album as dictionaries.
-        self.tagval = ""
-        self.name = ""
+        self.tagval = ''
+        self.name = ''
         self.stargetting = False
         self.values = {}
-        self.current = "nothing"
+        self.current = 'nothing'
         self.tracks = []
         self.albums = {}
         self.extravalues = []
         self.extras = False
-        self.extratype = ""
+        self.extratype = ''
         parser = make_parser()
         parser.setContentHandler(self)
         try:
@@ -255,12 +259,11 @@ class RhythmDB(ContentHandler):
                     self.stargetting = True
             if self.stargetting and name != 'entry':
                 self.current = name
-                self.values[name] = ""
+                self.values[name] = ''
 
         if name == 'rhythmdb':
             version = attrs.get('version')
-            self.head = '<?xml version="1.0" standalone="yes"?>\n' \
-                        '  <rhythmdb version="%s">' % str(version)
+            self.head = '<?xml version="1.0" standalone="yes"?>\n  <rhythmdb version="%s">' % str(version)
             self.startElement = startelement
 
     def characters(self, ch):
@@ -270,7 +273,7 @@ class RhythmDB(ContentHandler):
             self.values[self.current] = ch
 
     def endElement(self, name):
-        if name == "entry" and self.stargetting:
+        if name == 'entry' and self.stargetting:
             self.stargetting = False
             if not self.extras:
                 audio = {}
@@ -280,7 +283,7 @@ class RhythmDB(ContentHandler):
                     except TypeError:
                         audio[CONVERSION[tag]] = value.strip()
                     except KeyError:
-                        audio["___" + tag] = value.strip()
+                        audio['___' + tag] = value.strip()
                 audio['__library'] = 'rhythmbox'
 
                 if audio['artist'] not in self.albums:
@@ -295,7 +298,7 @@ class RhythmDB(ContentHandler):
             else:
                 x = dict([(z, v.strip()) for z, v in self.values.items()])
                 x['name'] = self.extratype
-                self.extratype = ""
+                self.extratype = ''
                 self.extravalues.append(x)
                 self.extras = False
             self.values = {}
@@ -364,9 +367,9 @@ class RhythmDB(ContentHandler):
 
     def _escapedText(self, txt):
         result = txt
-        result = result.replace("&", "&amp;")
-        result = result.replace("<", "&lt;")
-        result = result.replace(">", "&gt;")
+        result = result.replace('&', '&amp;')
+        result = result.replace('<', '&lt;')
+        result = result.replace('>', '&gt;')
         return result
 
     def delTracks(self, tracks):
@@ -379,12 +382,12 @@ class RhythmDB(ContentHandler):
             if artist != prevartist or album != prevalbum:
                 dbtracks = self.tracks[self.albums[artist][album]]
                 filenames = [z[FILENAME] for z in dbtracks]
-            del (dbtracks[filenames.index(track[FILENAME])])
+            del dbtracks[filenames.index(track[FILENAME])]
             filenames.remove(track[FILENAME])
             if not dbtracks:
-                del (self.albums[artist][album])
+                del self.albums[artist][album]
             if not self.albums[artist]:
-                del (self.albums[artist])
+                del self.albums[artist]
 
     def saveTracks(self, tracks):
         for old, new in tracks:
@@ -415,14 +418,14 @@ class RhythmDB(ContentHandler):
     def save(self):
         filename = path.join(path.dirname(self.filename), 'rhythmbox.xml')
         f = open(filename, 'w')
-        entry = [self.head + "\n"]
+        entry = [self.head + '\n']
         for album in self.tracks:
             for track in album:
                 entry.append('  <entry type="song">\n')
                 for key, tagvalue in track.items():
                     try:
                         if key.startswith('___'):
-                            tagname = key[len('___'):]
+                            tagname = key[len('___') :]
                         else:
                             temp = RECONVERSION[key](tagvalue)
                             tagname = list(temp.keys())[0]
@@ -431,21 +434,28 @@ class RhythmDB(ContentHandler):
                         tagname = RECONVERSION[key]
                     except KeyError:
                         continue
-                    entry.append('    <%s>%s</%s>\n' % (self._escapedText(tagname), self._escapedText(tagvalue), self._escapedText(tagname)))
+                    entry.append(
+                        '    <%s>%s</%s>\n'
+                        % (self._escapedText(tagname), self._escapedText(tagvalue), self._escapedText(tagname))
+                    )
                 entry.append('  </entry>\n')
-                f.write(("".join(entry)))
+                f.write((''.join(entry)))
                 entry = []
 
         entry = []
         for value in self.extravalues:
             entry.append('  <entry type ="%s">\n' % value['name'])
-            [entry.append('    <%s>%s</%s>\n' %
-                          (self._escapedText(val), self._escapedText(value[val]),
-                           self._escapedText(val))) for val in value]
-            entry.append("  </entry>\n")
-            f.write(("".join(entry)))
+            [
+                entry.append(
+                    '    <%s>%s</%s>\n'
+                    % (self._escapedText(val), self._escapedText(value[val]), self._escapedText(val))
+                )
+                for val in value
+            ]
+            entry.append('  </entry>\n')
+            f.write((''.join(entry)))
             entry = []
-        f.write("</rhythmdb>")
+        f.write('</rhythmdb>')
         f.close()
         backup = path.join(path.dirname(self.filename), 'oldrhythmdb.xml')
         if not path.exists(backup):
@@ -481,7 +491,7 @@ class RhythmDB(ContentHandler):
 class InitWidget(QWidget):
     def __init__(self, parent=None):
         QWidget.__init__(self, parent)
-        self.dbpath = QLineEdit(path.join(str(QDir.homePath()), ".gnome2/rhythmbox/rhythmdb.xml"))
+        self.dbpath = QLineEdit(path.join(str(QDir.homePath()), '.gnome2/rhythmbox/rhythmdb.xml'))
 
         vbox = QVBoxLayout()
         label = QLabel(translate('Rhythmbox', '&Database Path'))
@@ -500,9 +510,9 @@ class InitWidget(QWidget):
         self.dbpath.setFocus()
 
     def getFile(self):
-        selectedFile = QFileDialog.getOpenFileName(self,
-                                                   translate('Rhythmbox', 'Select RhythmBox database file.'),
-                                                   self.dbpath.text())
+        selectedFile = QFileDialog.getOpenFileName(
+            self, translate('Rhythmbox', 'Select RhythmBox database file.'), self.dbpath.text()
+        )
         filename = selectedFile[0]
         if filename:
             self.dbpath.setText(filename)
@@ -514,6 +524,6 @@ class InitWidget(QWidget):
         except musiclib.MusicLibError as e:
             raise e
         except Exception as e:
-            raise musiclib.MusicLibError(0,
-                translate("Rhythmbox", '{} is an invalid Rhythmbox music library file.').format(dbpath)
-                ) from e
+            raise musiclib.MusicLibError(
+                0, translate('Rhythmbox', '{} is an invalid Rhythmbox music library file.').format(dbpath)
+            ) from e

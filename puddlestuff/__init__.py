@@ -7,7 +7,7 @@ version_string = '3.0.0'
 # This is only used by the github workflow
 _buildid = None
 if _buildid:
-    version_string += f".post{_buildid}"
+    version_string += f'.post{_buildid}'
 
 changeset = None
 if '__file__' in globals():
@@ -18,7 +18,7 @@ if '__file__' in globals():
         try:
             with open(hash_file) as f:
                 changeset = f.read().strip()
-            if changeset.startswith("ref: "):
+            if changeset.startswith('ref: '):
                 hash_file = path.join(git_root, '.git', *(changeset[5:].split('/')))
                 ref = changeset[5:]
                 try:
@@ -33,7 +33,7 @@ if '__file__' in globals():
                             if line[:1] not in '#^' and line.strip().endswith(' ' + ref):
                                 changeset = line.split()[0]
                                 break
-        except (EnvironmentError, AttributeError):
+        except EnvironmentError, AttributeError:
             pass
 
 # for PEP-396 compatibility

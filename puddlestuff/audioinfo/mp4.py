@@ -3,14 +3,27 @@ from copy import deepcopy
 from mutagen.mp4 import AtomDataType, MP4, MP4Cover
 
 from . import tag_versions, util
-from .util import (usertags, isempty,
-                   FILENAME, PATH,
-                   getdeco, setdeco, str_filesize, fn_hash, CaselessDict, keys_deco,
-                   del_deco, cover_info, info_to_dict, parse_image, get_mime, FieldNameError,
-                   LYRICS_PREFIX)
+from .util import (
+    usertags,
+    isempty,
+    FILENAME,
+    PATH,
+    getdeco,
+    setdeco,
+    str_filesize,
+    fn_hash,
+    CaselessDict,
+    keys_deco,
+    del_deco,
+    cover_info,
+    info_to_dict,
+    parse_image,
+    get_mime,
+    FieldNameError,
+    LYRICS_PREFIX,
+)
 
-ATTRIBUTES = ('frequency', 'bitrate', 'length', 'accessed', 'size', 'created',
-              'modified', 'bitspersample', 'channels')
+ATTRIBUTES = ('frequency', 'bitrate', 'length', 'accessed', 'size', 'created', 'modified', 'bitspersample', 'channels')
 
 # mp4 tags, like id3 can only have a fixed number of tags. The ones on the left
 # with the corresponding tag as recognized by puddletag on the right...
@@ -113,8 +126,13 @@ TOTALS = {'discnumber': 'totaldiscs', 'track': 'totaltracks'}
 
 # MP4's names for fields before they matched the other formats'; writing
 # them still sets these.
-OLD_NAMES = {'artistsortorder': 'performersortorder', 'composersortorder': 'itunescomposersortorder',
-             'disc': 'discnumber', 'lyrics': 'unsyncedlyrics', 'partofcompilation': 'itunescompilationflag'}
+OLD_NAMES = {
+    'artistsortorder': 'performersortorder',
+    'composersortorder': 'itunescomposersortorder',
+    'disc': 'discnumber',
+    'lyrics': 'unsyncedlyrics',
+    'partofcompilation': 'itunescompilationflag',
+}
 
 
 def getint(value):
@@ -184,8 +202,12 @@ FUNCS = {
 }
 
 
-MIME_FORMATS = {'image/bmp': AtomDataType.BMP, 'image/gif': AtomDataType.GIF,
-                'image/jpeg': MP4Cover.FORMAT_JPEG, 'image/png': MP4Cover.FORMAT_PNG}
+MIME_FORMATS = {
+    'image/bmp': AtomDataType.BMP,
+    'image/gif': AtomDataType.GIF,
+    'image/jpeg': MP4Cover.FORMAT_JPEG,
+    'image/png': MP4Cover.FORMAT_PNG,
+}
 FORMAT_MIMES = {format: mime for mime, format in MIME_FORMATS.items()}
 
 
@@ -243,8 +265,13 @@ class Tag(util.MockTag):
         cls = Tag()
         cls.mapping = self.mapping
         cls.revmapping = self.revmapping
-        cls.set_fundamentals(deepcopy(self.__tags), deepcopy(self.images),
-                             self.mut_obj, deepcopy(self.__freeform), deepcopy(self.__errors))
+        cls.set_fundamentals(
+            deepcopy(self.__tags),
+            deepcopy(self.images),
+            self.mut_obj,
+            deepcopy(self.__freeform),
+            deepcopy(self.__errors),
+        )
         cls.set_attrs(ATTRIBUTES, cls.__tags)
         cls.filetype = self.filetype
         cls.filepath = self.filepath
@@ -257,7 +284,7 @@ class Tag(util.MockTag):
         elif key.startswith('__'):
             return
         else:
-            del (self.__tags[key])
+            del self.__tags[key]
 
     @getdeco
     def __getitem__(self, key):
@@ -292,7 +319,7 @@ class Tag(util.MockTag):
             return
         elif isempty(value):
             if key in self:
-                del (self[key])
+                del self[key]
             return
         elif key in TOTALS and '/' in ''.join([value] if isinstance(value, str) else value):
             # A number with its total, as ID3 keeps them: "3/12" sets both.
@@ -322,7 +349,7 @@ class Tag(util.MockTag):
     def delete(self):
         self.mut_obj.delete()
         for key in self.usertags:
-            del (self.__tags[self.revmapping.get(key, key)])
+            del self.__tags[self.revmapping.get(key, key)]
         self.images = []
 
     @property
@@ -340,16 +367,20 @@ class Tag(util.MockTag):
     @property
     def info(self):
         info = self.mut_obj.info
-        fileinfo = [('Path', self[PATH]),
-                    ('Size', str_filesize(int(self.size))),
-                    ('Filename', self[FILENAME]),
-                    ('Modified', self.modified)]
+        fileinfo = [
+            ('Path', self[PATH]),
+            ('Size', str_filesize(int(self.size))),
+            ('Filename', self[FILENAME]),
+            ('Modified', self.modified),
+        ]
 
-        mp4info = [('Bitrate', self.bitrate),
-                   ('Frequency', self.frequency),
-                   ('Channels', str(info.channels)),
-                   ('Length', self.length),
-                   ('Bits per sample', str(info.bits_per_sample))]
+        mp4info = [
+            ('Bitrate', self.bitrate),
+            ('Frequency', self.frequency),
+            ('Channels', str(info.channels)),
+            ('Length', self.length),
+            ('Bits per sample', str(info.bits_per_sample)),
+        ]
 
         return [('File', fileinfo), ('MP4 Info', mp4info)]
 
@@ -378,24 +409,21 @@ class Tag(util.MockTag):
 
             # I want 'trkn', to split into track and totaltracks, like Mp3tag.
             if 'trkn' in keys:
-                tags['track'] = convert('track',
-                                        [z[0] for z in audio['trkn'] if z[0]])
-                tags['totaltracks'] = convert('totaltracks',
-                                              [z[1] for z in audio['trkn'] if z[1]])
+                tags['track'] = convert('track', [z[0] for z in audio['trkn'] if z[0]])
+                tags['totaltracks'] = convert('totaltracks', [z[1] for z in audio['trkn'] if z[1]])
                 keys.remove('trkn')
 
             # Same as above
             if 'disk' in keys:
                 tags['discnumber'] = convert('discnumber', [z[0] for z in audio['disk'] if z[0]])
-                tags['totaldiscs'] = convert('totaldiscs',
-                                             [z[1] for z in audio['disk'] if z[1]])
+                tags['totaldiscs'] = convert('totaldiscs', [z[1] for z in audio['disk'] if z[1]])
                 keys.remove('disk')
 
             for key in keys:
                 if key in TAGS:
                     tags[TAGS[key]] = convert(TAGS[key], audio[key])
                 else:
-                    field = key[key.find(':', key.find(':') + 1) + 1:]
+                    field = key[key.find(':', key.find(':') + 1) + 1 :]
 
                     if any(getattr(v, 'dataformat', AtomDataType.UTF8) not in TEXT_FORMATS for v in audio[key]):
                         self.__errors.add(key)  # a number or image: kept as it is, not shown
@@ -424,13 +452,13 @@ class Tag(util.MockTag):
                         self.__errors.add(old if winner == key else key)
                         if winner != key:
                             continue
-                        tags.pop(old[old.find(':', old.find(':') + 1) + 1:], None)
+                        tags.pop(old[old.find(':', old.find(':') + 1) + 1 :], None)
                     self.__freeform[field] = key
                     tags[field] = field_value
 
         for k, v in list(tags.items()):
             if not v and v is not False:  # a flag that's off reads No
-                del (tags[k])
+                del tags[k]
 
         self.__tags.update(info_to_dict(audio.info))
         self.__tags.update(tags)
@@ -454,23 +482,20 @@ class Tag(util.MockTag):
         audio = self.mut_obj
 
         newtag = {}
-        tuples = (('track', ['trkn', 'totaltracks']),
-                  ('discnumber', ['disk', 'totaldiscs']))
+        tuples = (('track', ['trkn', 'totaltracks']), ('discnumber', ['disk', 'totaldiscs']))
         tags = self.__tags
         for tag, values in tuples:
             if tag in tags:
                 denom = tags[tag]
                 # zip stops at the shorter list: a number without a total gets 0.
                 total = tags.get(values[1], []) + [0] * len(denom)
-                newtag[values[0]] = [(int(t), int(total)) for t, total in
-                                     zip(denom, total)]
+                newtag[values[0]] = [(int(t), int(total)) for t, total in zip(denom, total)]
             elif values[1] in tags:
                 total = tags[values[1]]
                 newtag[values[0]] = [(0, int(z)) for z in total]
 
         tags = usertags(self.__tags)
-        tags = [(z, tags[z]) for z in tags
-                if z not in ['track', 'totaltracks', 'discnumber', 'totaldiscs']]
+        tags = [(z, tags[z]) for z in tags if z not in ['track', 'totaltracks', 'discnumber', 'totaldiscs']]
 
         for tag, value in tags:
             try:
@@ -496,10 +521,9 @@ class Tag(util.MockTag):
         if self.images:
             newtag['covr'] = [_f for _f in map(pic_to_bin, self.images) if _f]
 
-        toremove = [z for z in audio.keys() if
-                    z not in newtag and z not in self.__errors]
+        toremove = [z for z in audio.keys() if z not in newtag and z not in self.__errors]
         for key in toremove:
-            del (audio[key])
+            del audio[key]
         audio.update(newtag)
         audio.save()
 

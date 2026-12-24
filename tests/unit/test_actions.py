@@ -3,6 +3,7 @@ and the .action files that save chains of them.
 
 Expected results come from docs/source/function.txt unless noted.
 """
+
 import json
 import os
 import shutil
@@ -13,8 +14,15 @@ import pytest
 
 from puddlestuff import audioinfo
 from puddlestuff.constants import ACTIONDIR, COMBO, DATADIR, TEXT
-from puddlestuff.findfunc import (Function, Macro, apply_actions, apply_macros, load_macro_info,
-                                  parse_field_list, save_macro)
+from puddlestuff.findfunc import (
+    Function,
+    Macro,
+    apply_actions,
+    apply_macros,
+    load_macro_info,
+    parse_field_list,
+    save_macro,
+)
 from puddlestuff.puddleobjects import load_actions
 from puddlestuff.util import PluginFunction, write
 from test_covers import NO_FIELDS
@@ -60,8 +68,12 @@ SHIPPED = {'Case Conversion': 'caseconversion.action', 'Standard': 'standard.act
 
 def describe(func):
     """A loaded function as its .action file section writes it."""
-    return {'func_name': func.function.__name__, 'module': func.function.__module__,
-            'fields': func.tag, 'arguments': [str(arg) for arg in func.args]}
+    return {
+        'func_name': func.function.__name__,
+        'module': func.function.__module__,
+        'fields': func.tag,
+        'arguments': [str(arg) for arg in func.args],
+    }
 
 
 @pytest.mark.parametrize('name', sorted(SHIPPED))
@@ -86,8 +98,10 @@ def test_default_case_conversion_action():
 
 def test_saved_action_loads_back(tmp_path):
     # Synthetic action. Replace's last two arguments are checkboxes.
-    funcs = [make_action('titleCase', ['artist', 'title'], 'UPPER CASE', '., !'),
-             make_action('replace', ['__all'], '_', ' ', True, False)]
+    funcs = [
+        make_action('titleCase', ['artist', 'title'], 'UPPER CASE', '., !'),
+        make_action('replace', ['__all'], '_', ' ', True, False),
+    ]
     path = str(tmp_path / 'tidy.action')
     save_macro(path, 'Tidy', funcs)
     loaded, name = load_macro_info(path)
@@ -119,29 +133,37 @@ def test_actions_load_in_name_order(clean_profile, monkeypatch):
 
 # Running actions -------------------------------------------------------------
 
+
 def test_each_step_sees_what_the_steps_before_set(make_audio, tmp_path):
     # #13: an action of "Format COMPILATION using 0", "Format ALBUMARTIST
     # using %artist%" and a file name from %albumartist% gave
     # "%albumartist% - Grasshopper - 01 - City Girls.flac", and set neither
     # COMPILATION=0 nor ALBUMARTIST=J.J. Cale. The report's tags; the last
     # step is Tag to filename, which adds the extension the report shows.
-    path = make_audio('track.flac', tmp_path, artist='J.J. Cale', album='Grasshopper',
-                      tracknumber='01', title='City Girls')
-    action = [make_action('format', ['compilation'], '0'),
-              make_action('format', ['albumartist'], '%artist%'),
-              make_action('move', ['__path'], '%albumartist% - %album% - %track% - %title%')]
+    path = make_audio(
+        'track.flac', tmp_path, artist='J.J. Cale', album='Grasshopper', tracknumber='01', title='City Girls'
+    )
+    action = [
+        make_action('format', ['compilation'], '0'),
+        make_action('format', ['albumartist'], '%artist%'),
+        make_action('move', ['__path'], '%albumartist% - %album% - %track% - %title%'),
+    ]
     assert values(apply_actions(action, audioinfo.Tag(str(path)))) == {
-        'compilation': ['0'], 'albumartist': ['J.J. Cale'],
-        '__path': [str(tmp_path / 'J.J. Cale - Grasshopper - 01 - City Girls.flac')]}
+        'compilation': ['0'],
+        'albumartist': ['J.J. Cale'],
+        '__path': [str(tmp_path / 'J.J. Cale - Grasshopper - 01 - City Girls.flac')],
+    }
 
 
 def test_steps_on_one_field_run_in_order():
     # Synthetic action, after the "Fix spaces" action shared in
     # jprieton/puddletag-actions: underscores to spaces in every field, runs
     # of spaces to one, then trimmed. Synthetic tags.
-    action = [make_action('replace', ['__all'], '_', ' ', False, False),
-              make_action('regex', ['title'], r'\s+', ' ', False),
-              make_action('strip', ['title'])]
+    action = [
+        make_action('replace', ['__all'], '_', ' ', False, False),
+        make_action('regex', ['title'], r'\s+', ' ', False),
+        make_action('strip', ['title']),
+    ]
     audio = {'title': ['  Hello__World_ '], 'artist': ['Some_Band']}
     assert values(apply_actions(action, audio)) == {'title': ['Hello World'], 'artist': ['Some Band']}
 
@@ -151,8 +173,7 @@ def test_saved_function_settings_as_an_action():
     # puddletag/.config/puddletag/function_settings) run as one action:
     # Replace \\ with ; in artist (Match Case), then Split fields using
     # separator ; on __all. Synthetic tags.
-    action = [make_action('replace', ['artist'], '\\\\', ';', True, False),
-              make_action('split_by_sep', ['__all'], ';')]
+    action = [make_action('replace', ['artist'], '\\\\', ';', True, False), make_action('split_by_sep', ['__all'], ';')]
     changes = values(apply_actions(action, {'artist': ['Artist One\\\\Artist Two'], 'title': ['Song']}))
     assert changes['artist'] == ['Artist One', 'Artist Two']
     assert changes.get('title', ['Song']) == ['Song']
@@ -165,7 +186,9 @@ def test_quick_action_uses_the_selected_fields():
     action = as_macro(make_action('titleCase', ['artist', 'album', 'title'], 'Mixed Case', '., !'))
     audio = {'artist': ['the artist'], 'originalartist': ['the original'], 'band': ['the band']}
     assert values(apply_macros([action], audio, {}, ['originalartist', 'band'])) == {
-        'originalartist': ['The Original'], 'band': ['The Band']}
+        'originalartist': ['The Original'],
+        'band': ['The Band'],
+    }
 
 
 def test_action_changes_only_the_fields_it_names(make_audio, tmp_path):
@@ -178,7 +201,9 @@ def test_action_changes_only_the_fields_it_names(make_audio, tmp_path):
     action = as_macro(make_action('replace', ['artist', 'album', 'title'], '.', '', True, False))
     assert values(apply_macros([action], tag, {})) == {'artist': ['AB'], 'album': ['CD'], 'title': ['EF']}
     assert values(apply_macros([action], tag, {}, ['genre', '__filename'])) == {
-        'genre': ['GH'], '__filename': ['musicfilemp3']}
+        'genre': ['GH'],
+        '__filename': ['musicfilemp3'],
+    }
 
 
 def test_checked_actions_run_one_after_another(tmp_path):
@@ -190,7 +215,8 @@ def test_checked_actions_run_one_after_another(tmp_path):
     save_macro(first, 'Underscores', [make_action('replace', ['title'], '_', ' ', False, False)])
     save_macro(second, 'Case', [make_action('titleCase', ['title'], 'Mixed Case', '., !')])
     assert values(apply_macros([Macro(first), Macro(second)], {'title': ['hello_world']}, {})) == {
-        'title': ['Hello World']}
+        'title': ['Hello World']
+    }
 
 
 def test_one_action_applied_by_itself():
@@ -201,28 +227,43 @@ def test_one_action_applied_by_itself():
 
 # tut3.txt, "Functions": the fields a field list writes to, for a file with
 # these fields (synthetic).
-FIELD_LIST_TAGS = {'artist': ['a'], 'title': ['t'], 'year': ['y'], 'genre': ['g'],
-                   'musicip_puid': ['p'], 'fingerprint': ['f'],
-                   '__filename': 'x.mp3', '__dirname': 'd', '__path': '/d/x.mp3'}
+FIELD_LIST_TAGS = {
+    'artist': ['a'],
+    'title': ['t'],
+    'year': ['y'],
+    'genre': ['g'],
+    'musicip_puid': ['p'],
+    'fingerprint': ['f'],
+    '__filename': 'x.mp3',
+    '__dirname': 'd',
+    '__path': '/d/x.mp3',
+}
 
 
-@pytest.mark.parametrize('fields, selected, expected', [
-    # "__all will write to all the fields found in a file except filename
-    # related fields like __dirname, __filename"
-    pytest.param(['__all'], [], {'artist', 'title', 'year', 'genre', 'musicip_puid', 'fingerprint'},
-                 id='all'),
-    # "You can enter your own fields like albumartist"; "albumartist, __selected"
-    pytest.param(['albumartist', '__selected'], ['genre'], {'albumartist', 'genre'}, id='own-and-selected'),
-    # "~artist, title, year will write to all but the artist, title and year fields"
-    pytest.param(['~artist', 'title', 'year'], [], {'genre', 'musicip_puid', 'fingerprint'}, id='all-but'),
-    # "~__selected will write to all, but the selected"
-    pytest.param(['~__selected'], ['genre', 'year'], {'artist', 'title', 'musicip_puid', 'fingerprint'},
-                 id='all-but-selected'),
-    # "__all, ~musicip_puid, fingerprint does as suggested": Case Conversion
-    # to all but musicip_puid and fingerprint, "that should remain unchanged"
-    pytest.param(['__all', '~musicip_puid', 'fingerprint'], [], {'artist', 'title', 'year', 'genre'},
-                 id='all-then-all-but'),
-])
+@pytest.mark.parametrize(
+    'fields, selected, expected',
+    [
+        # "__all will write to all the fields found in a file except filename
+        # related fields like __dirname, __filename"
+        pytest.param(['__all'], [], {'artist', 'title', 'year', 'genre', 'musicip_puid', 'fingerprint'}, id='all'),
+        # "You can enter your own fields like albumartist"; "albumartist, __selected"
+        pytest.param(['albumartist', '__selected'], ['genre'], {'albumartist', 'genre'}, id='own-and-selected'),
+        # "~artist, title, year will write to all but the artist, title and year fields"
+        pytest.param(['~artist', 'title', 'year'], [], {'genre', 'musicip_puid', 'fingerprint'}, id='all-but'),
+        # "~__selected will write to all, but the selected"
+        pytest.param(
+            ['~__selected'],
+            ['genre', 'year'],
+            {'artist', 'title', 'musicip_puid', 'fingerprint'},
+            id='all-but-selected',
+        ),
+        # "__all, ~musicip_puid, fingerprint does as suggested": Case Conversion
+        # to all but musicip_puid and fingerprint, "that should remain unchanged"
+        pytest.param(
+            ['__all', '~musicip_puid', 'fingerprint'], [], {'artist', 'title', 'year', 'genre'}, id='all-then-all-but'
+        ),
+    ],
+)
 def test_field_list(fields, selected, expected):
     assert set(parse_field_list(fields, FIELD_LIST_TAGS, selected)) == expected
 
@@ -231,13 +272,18 @@ def test_field_list(fields, selected, expected):
 GUY = {'artist': ['A Guy'], 'album': ['Screeching'], 'title': ['Excessively Emo'], 'track': ['2']}
 
 
-@pytest.mark.parametrize('pattern, expected', [
-    ('I wanna write my own.', ['I wanna write my own.']),
-    ('%genre%', []),  # "would return nothing, because there ain't no genre field"
-    ("I don't like an %title% %artist%...%album%", ["I don't like an Excessively Emo A Guy...Screeching"]),
-    ("I don't like an $lower(%title% $mid(%artist%,2,10)) $lower(%album%).",
-     ["I don't like an excessively emo guy screeching."]),
-])
+@pytest.mark.parametrize(
+    'pattern, expected',
+    [
+        ('I wanna write my own.', ['I wanna write my own.']),
+        ('%genre%', []),  # "would return nothing, because there ain't no genre field"
+        ("I don't like an %title% %artist%...%album%", ["I don't like an Excessively Emo A Guy...Screeching"]),
+        (
+            "I don't like an $lower(%title% $mid(%artist%,2,10)) $lower(%album%).",
+            ["I don't like an excessively emo guy screeching."],
+        ),
+    ],
+)
 def test_format_value(pattern, expected):
     assert values(apply_actions([make_action('format', ['comment'], pattern)], GUY)).get('comment', []) == expected
 
@@ -250,62 +296,80 @@ def test_format_value_builds_the_title():
     assert values(apply_actions(action, GUY)) == {'title': ['2 - Screeching - A Guy']}
 
 
-@pytest.mark.parametrize('characters, text, expected', [
-    # Case Conversion: Mixed Case with "." and a space, then "." alone
-    ('. ', 'this is my name. and my surname. with a dot.here and there.',
-     'This Is My Name. And My Surname. With A Dot.Here And There.'),
-    ('.', 'this is my name. and my surname. with a dot.here and there.',
-     'This is my name. and my surname. with a dot.Here and there.'),
-    # The default characters, then with "(" added: #323 ("Fails to convert
-    # "(word" to "(Word""), whose reporter found the list. Synthetic title.
-    ('., !', 'live (acoustic version)', 'Live (acoustic Version)'),
-    ('., !(', 'live (acoustic version)', 'Live (Acoustic Version)'),
-])
+@pytest.mark.parametrize(
+    'characters, text, expected',
+    [
+        # Case Conversion: Mixed Case with "." and a space, then "." alone
+        (
+            '. ',
+            'this is my name. and my surname. with a dot.here and there.',
+            'This Is My Name. And My Surname. With A Dot.Here And There.',
+        ),
+        (
+            '.',
+            'this is my name. and my surname. with a dot.here and there.',
+            'This is my name. and my surname. with a dot.Here and there.',
+        ),
+        # The default characters, then with "(" added: #323 ("Fails to convert
+        # "(word" to "(Word""), whose reporter found the list. Synthetic title.
+        ('., !', 'live (acoustic version)', 'Live (acoustic Version)'),
+        ('., !(', 'live (acoustic version)', 'Live (Acoustic Version)'),
+    ],
+)
 def test_mixed_case(characters, text, expected):
     action = [make_action('titleCase', ['title'], 'Mixed Case', characters)]
     assert values(apply_actions(action, {'title': [text]})) == {'title': [expected]}
 
 
-@pytest.mark.parametrize('before, after', [
-    ('WHOLE ALBUM', 'Whole album'),
-    ('(a LIVE version)', '(A live version)'),
-    ('!!!', '!!!'),
-    # The docs: a number before the first letter means nothing is capitalised.
-    ('99 RED BALLOONS', '99 red balloons'),
-])
+@pytest.mark.parametrize(
+    'before, after',
+    [
+        ('WHOLE ALBUM', 'Whole album'),
+        ('(a LIVE version)', '(A live version)'),
+        ('!!!', '!!!'),
+        # The docs: a number before the first letter means nothing is capitalised.
+        ('99 RED BALLOONS', '99 red balloons'),
+    ],
+)
 def test_sentence_case(before, after):
     # Synthetic titles exercise the one-initial-capital request in #1120.
     action = [make_action('titleCase', ['title'], 'Sentence case', '., !')]
     assert values(apply_actions(action, {'title': [before]})) == {'title': [after]}
 
 
-@pytest.mark.parametrize('name, args, before, after', [
-    # Merge Field: "Rock, Rap and Reggae ... the single value Rock;Rap;Reggae"
-    ('merge_values', [';'], ['Rock', 'Rap', 'Reggae'], ['Rock;Rap;Reggae']),
-    # Remove duplicate values: "Rap, Rock and rap ... (without
-    # case-sensitivity) will leave Rap and Rock"
-    ('remove_dupes', [False], ['Rap', 'Rock', 'rap'], ['Rap', 'Rock']),
-    # Sort values: "Sorts the values in a multiple-valued field using
-    # either Ascending or Descending order". Match Case is on: off, the
-    # order follows the system locale's collation. Synthetic values.
-    ('sort', ['Ascending', True], ['Jazz', 'Rock', 'Blues'], ['Blues', 'Jazz', 'Rock']),
-    ('sort', ['Descending', True], ['Jazz', 'Rock', 'Blues'], ['Rock', 'Jazz', 'Blues']),
-    # Split fields using separator, both examples
-    ('split_by_sep', [';'], ['Rap;Rock;Dubstep'], ['Rap', 'Rock', 'Dubstep']),
-    ('split_by_sep', [';'], ['Rock;Rap', 'Classical;Guitar Solo'], ['Rock', 'Rap', 'Classical', 'Guitar Solo']),
-    # Trim Whitespace
-    ('strip', [], [" there's a space before and one after "], ["there's a space before and one after"]),
-])
+@pytest.mark.parametrize(
+    'name, args, before, after',
+    [
+        # Merge Field: "Rock, Rap and Reggae ... the single value Rock;Rap;Reggae"
+        ('merge_values', [';'], ['Rock', 'Rap', 'Reggae'], ['Rock;Rap;Reggae']),
+        # Remove duplicate values: "Rap, Rock and rap ... (without
+        # case-sensitivity) will leave Rap and Rock"
+        ('remove_dupes', [False], ['Rap', 'Rock', 'rap'], ['Rap', 'Rock']),
+        # Sort values: "Sorts the values in a multiple-valued field using
+        # either Ascending or Descending order". Match Case is on: off, the
+        # order follows the system locale's collation. Synthetic values.
+        ('sort', ['Ascending', True], ['Jazz', 'Rock', 'Blues'], ['Blues', 'Jazz', 'Rock']),
+        ('sort', ['Descending', True], ['Jazz', 'Rock', 'Blues'], ['Rock', 'Jazz', 'Blues']),
+        # Split fields using separator, both examples
+        ('split_by_sep', [';'], ['Rap;Rock;Dubstep'], ['Rap', 'Rock', 'Dubstep']),
+        ('split_by_sep', [';'], ['Rock;Rap', 'Classical;Guitar Solo'], ['Rock', 'Rap', 'Classical', 'Guitar Solo']),
+        # Trim Whitespace
+        ('strip', [], [" there's a space before and one after "], ["there's a space before and one after"]),
+    ],
+)
 def test_function_on_a_field(name, args, before, after):
     assert values(apply_actions([make_action(name, ['genre'], *args)], {'genre': before})) == {'genre': after}
 
 
-@pytest.mark.parametrize('tags, text, pattern, output, expected', [
-    ({}, 'First Second', '%1 %2', '%2 %1', 'Second First'),
-    ({'artist': ['Eminem/Recovery']}, '%artist%', '%1/%2', '%2', 'Recovery'),
-    ({'artist': ['Eminem/Recovery']}, '%artist%', '%1/%2', '%1', 'Eminem'),
-    ({}, 'Jimmy-01/Rebellious Angel', '%1-%2/%3', '$num(%2, 1)', '1'),
-])
+@pytest.mark.parametrize(
+    'tags, text, pattern, output, expected',
+    [
+        ({}, 'First Second', '%1 %2', '%2 %1', 'Second First'),
+        ({'artist': ['Eminem/Recovery']}, '%artist%', '%1/%2', '%2', 'Recovery'),
+        ({'artist': ['Eminem/Recovery']}, '%artist%', '%1/%2', '%1', 'Eminem'),
+        ({}, 'Jimmy-01/Rebellious Angel', '%1-%2/%3', '$num(%2, 1)', '1'),
+    ],
+)
 def test_text_to_tag(tags, text, pattern, output, expected):
     action = [make_action('texttotag', ['comment'], text, pattern, output)]
     assert values(apply_actions(action, tags)) == {'comment': [expected]}
@@ -319,10 +383,13 @@ def test_remove_fields(make_audio, tmp_path):
     assert audioinfo.usertags(saved) == {'artist': ['Artist']}
 
 
-@pytest.mark.parametrize('keep', [
-    'artist;title',
-    ' artist; title ',
-])
+@pytest.mark.parametrize(
+    'keep',
+    [
+        'artist;title',
+        ' artist; title ',
+    ],
+)
 def test_remove_all_fields_except(make_audio, tmp_path, keep):
     # "artist;title and  artist; title  are equivalent". Synthetic tags.
     path = make_audio('song.flac', tmp_path, artist='Artist', title='Title', album='Album', genre='Genre')
@@ -331,22 +398,27 @@ def test_remove_all_fields_except(make_audio, tmp_path, keep):
     assert audioinfo.usertags(saved) == {'artist': ['Artist'], 'title': ['Title']}
 
 
-@pytest.mark.parametrize('start, restart, padding, expected', [
-    # "Numbers tracks sequentially beginning with Start"
-    (1, False, 1, ['1', '2', '3']),
-    # "Restart Numbering at each directory will restart the numbering from
-    # Start for each directory encountered"
-    (1, True, 1, ['1', '2', '1']),
-    # "if a file has track number '12', having a padding of 3 will return the
-    # number '012', while a padding of 1 will leave the number unchanged"
-    (12, False, 3, ['012', '013', '014']),
-    (12, False, 1, ['12', '13', '14']),
-])
+@pytest.mark.parametrize(
+    'start, restart, padding, expected',
+    [
+        # "Numbers tracks sequentially beginning with Start"
+        (1, False, 1, ['1', '2', '3']),
+        # "Restart Numbering at each directory will restart the numbering from
+        # Start for each directory encountered"
+        (1, True, 1, ['1', '2', '1']),
+        # "if a file has track number '12', having a padding of 3 will return the
+        # number '012', while a padding of 1 will leave the number unchanged"
+        (12, False, 3, ['012', '013', '014']),
+        (12, False, 1, ['12', '13', '14']),
+    ],
+)
 def test_autonumbering(make_audio, tmp_path, start, restart, padding, expected):
     # Three synthetic files, two in one folder, run as one Action: the files
     # share one state, as in mainwin/funcs.py applyaction.
-    files = [audioinfo.Tag(str(make_audio(name, tmp_path / folder)))
-             for folder, name in (('one', 'a.mp3'), ('one', 'b.mp3'), ('two', 'c.mp3'))]
+    files = [
+        audioinfo.Tag(str(make_audio(name, tmp_path / folder)))
+        for folder, name in (('one', 'a.mp3'), ('one', 'b.mp3'), ('two', 'c.mp3'))
+    ]
     action = [make_action('autonumbering', ['track'], start, restart, padding)]
     state = {'__total_files': str(len(files)), '__files': files}
     assert [values(apply_actions(action, f, state))['track'] for f in files] == [[n] for n in expected]
@@ -356,10 +428,25 @@ def test_autonumbering(make_audio, tmp_path, start, restart, padding, expected):
 # encoding, each with a synthetic text in a script it holds. cp1258 holds
 # Vietnamese tones as combining marks.
 ENCODED = {
-    'big5': '藏經', 'big5hkscs': '藏經', 'cp1250': 'Příliš žluťoučký kůň', 'cp1251': 'Группа крови',
-    'cp1252': '“Café” – €5', 'cp1253': 'Καλημέρα', 'cp1254': 'Gönül Dağı', 'cp1255': 'שלום', 'cp1256': 'مرحبا',
-    'cp1257': 'Žalgiris ąčęėįšųū', 'cp1258': 'Việt Nam', 'cp932': '日本語', 'euc_jis_2004': '日本語',
-    'euc_jp': '日本語', 'gb18030': '中文', 'gb2312': '中文', 'gbk': '中文', 'hz': '中文', 'johab': '한국어',
+    'big5': '藏經',
+    'big5hkscs': '藏經',
+    'cp1250': 'Příliš žluťoučký kůň',
+    'cp1251': 'Группа крови',
+    'cp1252': '“Café” – €5',
+    'cp1253': 'Καλημέρα',
+    'cp1254': 'Gönül Dağı',
+    'cp1255': 'שלום',
+    'cp1256': 'مرحبا',
+    'cp1257': 'Žalgiris ąčęėįšųū',
+    'cp1258': 'Việt Nam',
+    'cp932': '日本語',
+    'euc_jis_2004': '日本語',
+    'euc_jp': '日本語',
+    'gb18030': '中文',
+    'gb2312': '中文',
+    'gbk': '中文',
+    'hz': '中文',
+    'johab': '한국어',
     'shift_jis': '日本語',
 }
 
@@ -410,12 +497,15 @@ def test_convert_keeps_correct_text(make_audio, tmp_path):
     assert [converted(path, 'cp1251') for path in (broken, correct)] == [[ENCODED['cp1251']]] * 2
 
 
-@pytest.mark.parametrize('pattern, source', [
-    ('lyrics.txt', 'Music/artist/album/lyrics.txt'),
-    ('../lyrics.txt', 'Music/artist/lyrics.txt'),
-    ('%album%', 'Music/artist/album/END'),
-    ('{root}/textfiles/lyrics.txt', 'textfiles/lyrics.txt'),
-])
+@pytest.mark.parametrize(
+    'pattern, source',
+    [
+        ('lyrics.txt', 'Music/artist/album/lyrics.txt'),
+        ('../lyrics.txt', 'Music/artist/lyrics.txt'),
+        ('%album%', 'Music/artist/album/END'),
+        ('{root}/textfiles/lyrics.txt', 'textfiles/lyrics.txt'),
+    ],
+)
 def test_import_text_file(make_audio, tmp_path, pattern, source):
     # The four examples, "For the file with path
     # /mnt/Music/artist/album/filename.mp3 and with the tag, artist=Black
@@ -424,8 +514,12 @@ def test_import_text_file(make_audio, tmp_path, pattern, source):
     # different one in each place.
     path = make_audio('filename.mp3', tmp_path / 'Music/artist/album', artist='Black Eyed Peas', album='END')
     texts = {}
-    for name in ['Music/artist/album/END', 'Music/artist/album/lyrics.txt', 'Music/artist/lyrics.txt',
-                 'textfiles/lyrics.txt']:
+    for name in [
+        'Music/artist/album/END',
+        'Music/artist/album/lyrics.txt',
+        'Music/artist/lyrics.txt',
+        'textfiles/lyrics.txt',
+    ]:
         texts[name] = f'Lyrics from {name}\n\nLast line\n'
         (tmp_path / name).parent.mkdir(exist_ok=True)
         (tmp_path / name).write_text(texts[name])
@@ -456,33 +550,42 @@ UNKNOWN = {'artist': 'Relatively Unknown', 'title': 'Horrible for everyone else'
 DISC_FOLDER = '{root}/mnt/music/%album%/$if(%discnumber%,Disc %discnumber%,)'
 
 
-@pytest.mark.parametrize('pattern, tags, expected', [
-    # tut2.txt, Rename Dir: "if the Pattern Combo contained, %artist% -
-    # %album%, it would behave the same way as file renaming (except on the
-    # directory)". It's the dialog's default pattern too.
-    ('%artist% - %album%', UNKNOWN, INDIE + '/Relatively Unknown - Fans like it'),
-    # The rules of Tag to filename: "For every slash, the file is moved up
-    # one directory";
-    ('%artist%/%album%', UNKNOWN, 'home/concentricpuddle/multimedia/music/Relatively Unknown/Fans like it'),
-    # "an absolute path, by starting the pattern with a slash", and
-    # "Intermediate directories will be created if they don't exist";
-    ('{root}/mnt/library/%album%', UNKNOWN, 'mnt/library/Fans like it'),
-    # "if the artist is AC/DC, it will not create an AC directory";
-    ('%artist%', dict(UNKNOWN, artist='AC/DC'), INDIE + '/ACDC'),
-    # the characters it removes (synthetic artist);
-    ('%artist%', dict(UNKNOWN, artist='a\\b*c?d"e|f:g/h;i'), INDIE + '/abcdefgh;i'),
-    # "a directory that comes out empty doesn't count" (synthetic pattern);
-    ('%artist%/$if(%year%,%year%,)/%album%', UNKNOWN,
-     'home/concentricpuddle/multimedia/music/Relatively Unknown/Fans like it'),
-    # and "only adds a Disc directory when the file has a disc number",
-    (DISC_FOLDER, dict(UNKNOWN, discnumber='1'), 'mnt/music/Fans like it/Disc 1'),
-    (DISC_FOLDER, UNKNOWN, 'mnt/music/Fans like it'),
-    # also as a relative pattern, where the Disc directory left out doesn't
-    # count.
-    ('%album%/$if(%discnumber%,Disc %discnumber%,)', dict(UNKNOWN, discnumber='1'),
-     'home/concentricpuddle/multimedia/music/Fans like it/Disc 1'),
-    ('%album%/$if(%discnumber%,Disc %discnumber%,)', UNKNOWN, INDIE + '/Fans like it'),
-])
+@pytest.mark.parametrize(
+    'pattern, tags, expected',
+    [
+        # tut2.txt, Rename Dir: "if the Pattern Combo contained, %artist% -
+        # %album%, it would behave the same way as file renaming (except on the
+        # directory)". It's the dialog's default pattern too.
+        ('%artist% - %album%', UNKNOWN, INDIE + '/Relatively Unknown - Fans like it'),
+        # The rules of Tag to filename: "For every slash, the file is moved up
+        # one directory";
+        ('%artist%/%album%', UNKNOWN, 'home/concentricpuddle/multimedia/music/Relatively Unknown/Fans like it'),
+        # "an absolute path, by starting the pattern with a slash", and
+        # "Intermediate directories will be created if they don't exist";
+        ('{root}/mnt/library/%album%', UNKNOWN, 'mnt/library/Fans like it'),
+        # "if the artist is AC/DC, it will not create an AC directory";
+        ('%artist%', dict(UNKNOWN, artist='AC/DC'), INDIE + '/ACDC'),
+        # the characters it removes (synthetic artist);
+        ('%artist%', dict(UNKNOWN, artist='a\\b*c?d"e|f:g/h;i'), INDIE + '/abcdefgh;i'),
+        # "a directory that comes out empty doesn't count" (synthetic pattern);
+        (
+            '%artist%/$if(%year%,%year%,)/%album%',
+            UNKNOWN,
+            'home/concentricpuddle/multimedia/music/Relatively Unknown/Fans like it',
+        ),
+        # and "only adds a Disc directory when the file has a disc number",
+        (DISC_FOLDER, dict(UNKNOWN, discnumber='1'), 'mnt/music/Fans like it/Disc 1'),
+        (DISC_FOLDER, UNKNOWN, 'mnt/music/Fans like it'),
+        # also as a relative pattern, where the Disc directory left out doesn't
+        # count.
+        (
+            '%album%/$if(%discnumber%,Disc %discnumber%,)',
+            dict(UNKNOWN, discnumber='1'),
+            'home/concentricpuddle/multimedia/music/Fans like it/Disc 1',
+        ),
+        ('%album%/$if(%discnumber%,Disc %discnumber%,)', UNKNOWN, INDIE + '/Fans like it'),
+    ],
+)
 def test_tag_to_dir(make_audio, tmp_path, pattern, tags, expected):
     # "Works as Tag To Filename (below), but renames/moves directories
     # instead."
@@ -512,10 +615,13 @@ def test_tag_to_dir_on_another_filesystem(make_audio, tmp_path, other_filesystem
     assert (path.exists(), os.listdir(other_filesystem)) == (True, [])
 
 
-@pytest.mark.parametrize('name, expected', [
-    ('Indie Artist - No Autotune.mp3', {'artist': ['Indie Artist'], 'title': ['No Autotune']}),
-    ('Untitled.mp3', {}),
-])
+@pytest.mark.parametrize(
+    'name, expected',
+    [
+        ('Indie Artist - No Autotune.mp3', {'artist': ['Indie Artist'], 'title': ['No Autotune']}),
+        ('Untitled.mp3', {}),
+    ],
+)
 def test_filename_to_tag_function(make_audio, tmp_path, name, expected):
     # menus.txt (File->Tag): "Invoking File->Tag on a file with filename
     # 'Indie Artist - No Autotune.mp3' with %artist% - %title% ... will
@@ -533,16 +639,14 @@ def test_filename_to_tag_function(make_audio, tmp_path, name, expected):
 def test_remove_duplicate_values_case_sensitively():
     # "Removes all duplicate values in a multiple-valued field. Case
     # sensitively or not." Synthetic values.
-    changes = apply_actions([make_action('remove_dupes', ['genre'], True)],
-                            {'genre': ['Rap', 'Rock', 'rap', 'Rap']})
+    changes = apply_actions([make_action('remove_dupes', ['genre'], True)], {'genre': ['Rap', 'Rock', 'rap', 'Rap']})
     assert values(changes) == {'genre': ['Rap', 'Rock', 'rap']}
 
 
 def test_case_conversion_lower_case():
     # "There are three types of case conversion: UPPER CASE, lower case and
     # Mixed Case. Upper and lower are self-explanatory." Synthetic value.
-    changes = apply_actions([make_action('titleCase', ['title'], 'lower case', '')],
-                            {'title': ['HeLLo World']})
+    changes = apply_actions([make_action('titleCase', ['title'], 'lower case', '')], {'title': ['HeLLo World']})
     assert values(changes) == {'title': ['hello world']}
 
 
@@ -590,11 +694,19 @@ def test_split_with_an_empty_separator():
 # Conversion with its arguments changed by hand to a number; Case
 # Conversion to UPPER CASE on the title.
 NEWER_STEP = {'arguments': ['x'], 'fields': ['genre'], 'func_name': 'nosuch', 'module': 'puddlestuff.functions'}
-PLUGIN_STEP = {'arguments': ['x'], 'fields': ['genre'], 'func_name': 'tidy_up',
-               'module': 'puddlestuff.plugins.synthetic_plugin'}
+PLUGIN_STEP = {
+    'arguments': ['x'],
+    'fields': ['genre'],
+    'func_name': 'tidy_up',
+    'module': 'puddlestuff.plugins.synthetic_plugin',
+}
 UNREADABLE_STEP = {'arguments': 5, 'fields': ['title'], 'func_name': 'titleCase', 'module': 'puddlestuff.functions'}
-UPPER_TITLE = {'arguments': ['UPPER CASE', '., !'], 'fields': ['title'], 'func_name': 'titleCase',
-               'module': 'puddlestuff.functions'}
+UPPER_TITLE = {
+    'arguments': ['UPPER CASE', '., !'],
+    'fields': ['title'],
+    'func_name': 'titleCase',
+    'module': 'puddlestuff.functions',
+}
 
 
 def action_file(path, name, *sections):
@@ -606,10 +718,13 @@ def action_file(path, name, *sections):
     return data
 
 
-@pytest.mark.parametrize('module, expected', [
-    ('nosuch.module', ['Unknown function: nosuch', 'Unknown function: titleCase']),
-    ('puddlestuff.functions', ['Unknown function: nosuch', 'Convert Case: title: UPPER CASE']),
-])
+@pytest.mark.parametrize(
+    'module, expected',
+    [
+        ('nosuch.module', ['Unknown function: nosuch', 'Unknown function: titleCase']),
+        ('puddlestuff.functions', ['Unknown function: nosuch', 'Convert Case: title: UPPER CASE']),
+    ],
+)
 def test_action_file_with_an_unknown_function(tmp_path, module, expected):
     # menus.txt, Actions: "Edit Action lists such a step as **Unknown
     # function:** and the function's name". Synthetic action.
@@ -620,8 +735,9 @@ def test_action_file_with_an_unknown_function(tmp_path, module, expected):
     assert [func.description() for func in funcs] == expected
 
 
-@pytest.mark.parametrize('sections', [(UPPER_TITLE, PLUGIN_STEP, NEWER_STEP), (UPPER_TITLE, None)],
-                         ids=['unknown', 'not a step'])
+@pytest.mark.parametrize(
+    'sections', [(UPPER_TITLE, PLUGIN_STEP, NEWER_STEP), (UPPER_TITLE, None)], ids=['unknown', 'not a step']
+)
 def test_saving_keeps_the_steps_puddletag_doesnt_know(tmp_path, sections):
     # menus.txt, Actions: "puddletag keeps both as the action's file holds
     # them when you edit, rename or duplicate the action". Synthetic action.
@@ -646,8 +762,10 @@ def test_step_puddletag_cant_read_is_kept(tmp_path):
     path = tmp_path / 'tidy.action'
     written = action_file(path, 'Tidy', UNREADABLE_STEP, UPPER_TITLE)
     macro = Macro(str(path))
-    assert [func.description() for func in macro.actions] == ['Unreadable step: titleCase',
-                                                             'Convert Case: title: UPPER CASE']
+    assert [func.description() for func in macro.actions] == [
+        'Unreadable step: titleCase',
+        'Convert Case: title: UPPER CASE',
+    ]
     assert values(macro.apply_action({'title': ['a b']})) == {'title': ['A B']}
     macro.save()
     assert json.loads(path.read_text()) == written
@@ -666,22 +784,33 @@ def test_saving_keeps_what_puddletag_doesnt_write(tmp_path):
     assert json.loads(path.read_text()) == written
 
 
-@pytest.mark.parametrize('saved, expected', [
-    ([5, True, 3], [5, True, 3]),
-    (['5', 'False', '3'], [5, False, 3]),
-    (['abc', False, 3], [1, False, 3]),
-    ([None, False, 3], [1, False, 3]),
-])
+@pytest.mark.parametrize(
+    'saved, expected',
+    [
+        ([5, True, 3], [5, True, 3]),
+        (['5', 'False', '3'], [5, False, 3]),
+        (['abc', False, 3], [1, False, 3]),
+        ([None, False, 3], [1, False, 3]),
+    ],
+)
 def test_saved_numbers_in_an_action(tmp_path, saved, expected):
     # function.txt:22 "Numbers tracks sequentially beginning with Start.": the
     # saved Start comes back as a number. A saved value that isn't a number is
     # docs-silent; the decision: the control's default, 1. Synthetic values.
     path = tmp_path / 'count.action'
-    path.write_text(json.dumps({
-        'info': {'name': 'Count'},
-        'Func0': {'func_name': 'autonumbering', 'module': 'puddlestuff.functions',
-                  'fields': ['track'], 'arguments': saved},
-    }))
+    path.write_text(
+        json.dumps(
+            {
+                'info': {'name': 'Count'},
+                'Func0': {
+                    'func_name': 'autonumbering',
+                    'module': 'puddlestuff.functions',
+                    'fields': ['track'],
+                    'arguments': saved,
+                },
+            }
+        )
+    )
     [func], name = load_macro_info(str(path))
     assert func.args == expected
 
@@ -696,33 +825,48 @@ def plugin_step(print_string, controls, *args):
     return step
 
 
-@pytest.mark.parametrize('step, expected', [
-    # tut2.txt:52-58 "Select Case Conversion and click on Edit"; the
-    # screenshot (tut1/caseaction.png) shows this line.
-    (make_action('titleCase', ['artist', 'album', 'title'], 'Mixed Case', '., !'),
-     'Convert Case: artist, album, title: Mixed Case'),
-    # "$# shows the value of argument number #. $0 will always be the fields
-    # that'll get written to." (docs/source/functionplugin/__init__.py); a
-    # check box shown as Yes/No is docs-silent.
-    (make_action('autonumbering', ['track'], 5, True, 3),
-     'Autonumbering: track, Start: 5, Restart for dir: Yes, Padding: 3'),
-    (make_action('replace', ['__all'], 'Dj', 'DJ', False, True),
-     "Replace __all: 'Dj' -> 'DJ', Match Case: No, Words Only: Yes"),
-    # Synthetic: docs-silent on a step saved one argument short, and on a
-    # missing check box value.
-    (make_action('replace', ['title'], 'a', 'b', False),
-     "Replace title: 'a' -> 'b', Match Case: No, Words Only: "),
-    (make_action('replace', ['title'], 'a', 'b', None, False),
-     "Replace title: 'a' -> 'b', Match Case: No, Words Only: No"),
-    # The plugin docs' example: "The print_string u'Activities: $0 -> Where:
-    # $1, What: $2' would become 'Activities: artist -> Where: underwater,
-    # What: swimming'".
-    (plugin_step('Activities: $0 -> Where: $1, What: $2',
-                 [('Where', TEXT, ''), ('What', COMBO, 'swimming', 'running')],
-                 'underwater', 'swimming'),
-     'Activities: artist -> Where: underwater, What: swimming'),
-    # Synthetic: docs-silent on an escaped dollar sign.
-    (plugin_step(r'Costs \$1: $1', [('X', TEXT, '')], 'x'), 'Costs $1: x'),
-])
+@pytest.mark.parametrize(
+    'step, expected',
+    [
+        # tut2.txt:52-58 "Select Case Conversion and click on Edit"; the
+        # screenshot (tut1/caseaction.png) shows this line.
+        (
+            make_action('titleCase', ['artist', 'album', 'title'], 'Mixed Case', '., !'),
+            'Convert Case: artist, album, title: Mixed Case',
+        ),
+        # "$# shows the value of argument number #. $0 will always be the fields
+        # that'll get written to." (docs/source/functionplugin/__init__.py); a
+        # check box shown as Yes/No is docs-silent.
+        (
+            make_action('autonumbering', ['track'], 5, True, 3),
+            'Autonumbering: track, Start: 5, Restart for dir: Yes, Padding: 3',
+        ),
+        (
+            make_action('replace', ['__all'], 'Dj', 'DJ', False, True),
+            "Replace __all: 'Dj' -> 'DJ', Match Case: No, Words Only: Yes",
+        ),
+        # Synthetic: docs-silent on a step saved one argument short, and on a
+        # missing check box value.
+        (make_action('replace', ['title'], 'a', 'b', False), "Replace title: 'a' -> 'b', Match Case: No, Words Only: "),
+        (
+            make_action('replace', ['title'], 'a', 'b', None, False),
+            "Replace title: 'a' -> 'b', Match Case: No, Words Only: No",
+        ),
+        # The plugin docs' example: "The print_string u'Activities: $0 -> Where:
+        # $1, What: $2' would become 'Activities: artist -> Where: underwater,
+        # What: swimming'".
+        (
+            plugin_step(
+                'Activities: $0 -> Where: $1, What: $2',
+                [('Where', TEXT, ''), ('What', COMBO, 'swimming', 'running')],
+                'underwater',
+                'swimming',
+            ),
+            'Activities: artist -> Where: underwater, What: swimming',
+        ),
+        # Synthetic: docs-silent on an escaped dollar sign.
+        (plugin_step(r'Costs \$1: $1', [('X', TEXT, '')], 'x'), 'Costs $1: x'),
+    ],
+)
 def test_step_text(step, expected):
     assert step.description() == expected

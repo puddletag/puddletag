@@ -15,12 +15,27 @@ from PyQt6.QtCore import QT_TRANSLATE_NOOP
 from PyQt6.QtGui import QAction
 
 from . import messages, translations, constants
-from .audioinfo import (FILETAGS, setmodtime, PATH, FILENAME,
-                        EXTENSION, FILENAME_NO_EXT, MockTag, DIRPATH, DIRNAME, READONLY, fn_hash, isempty, encode_fn, decode_fn,
-                        str_filesize, usertags)
+from .audioinfo import (
+    FILETAGS,
+    setmodtime,
+    PATH,
+    FILENAME,
+    EXTENSION,
+    FILENAME_NO_EXT,
+    MockTag,
+    DIRPATH,
+    DIRNAME,
+    READONLY,
+    fn_hash,
+    isempty,
+    encode_fn,
+    decode_fn,
+    str_filesize,
+    usertags,
+)
 from .constants import BLANK, SEPARATOR
 from .logger import _running
-from .puddleobjects import (issubfolder, safe_name)
+from .puddleobjects import issubfolder, safe_name
 
 translate = translations.translate
 
@@ -32,23 +47,49 @@ def rename_error_msg(e, filename):
     """The messages.Text for a failed rename or write, None for any other
     error."""
     if isinstance(e, DirRenameError):
-        return messages.Text(QT_TRANSLATE_NOOP('Messages', "Couldn't rename the folder %s to %s: %s"),
-                             e.oldpath, e.newpath, e.strerror, exc_info=e)
+        return messages.Text(
+            QT_TRANSLATE_NOOP('Messages', "Couldn't rename the folder %s to %s: %s"),
+            e.oldpath,
+            e.newpath,
+            e.strerror,
+            exc_info=e,
+        )
     elif isinstance(e, RenameError):
-        return messages.Text(QT_TRANSLATE_NOOP('Messages', "Couldn't rename %s to %s: %s"),
-                             e.oldpath, e.newpath, e.strerror, exc_info=e)
+        return messages.Text(
+            QT_TRANSLATE_NOOP('Messages', "Couldn't rename %s to %s: %s"), e.oldpath, e.newpath, e.strerror, exc_info=e
+        )
     elif isinstance(e, NoRoomError) and e.folder:
-        return messages.Text(QT_TRANSLATE_NOOP('Messages', 'Not enough free space in %s for a copy of %s: %s needed, %s free'),
-                             e.folder, filename, str_filesize(e.needed), str_filesize(e.free), level=logging.WARNING)
+        return messages.Text(
+            QT_TRANSLATE_NOOP('Messages', 'Not enough free space in %s for a copy of %s: %s needed, %s free'),
+            e.folder,
+            filename,
+            str_filesize(e.needed),
+            str_filesize(e.free),
+            level=logging.WARNING,
+        )
     elif isinstance(e, CopyError):
-        return messages.Text(QT_TRANSLATE_NOOP('Messages', "Couldn't keep a copy of %s in %s, so it isn't written: %s"),
-                             filename, e.folder, e.strerror, exc_info=e)
+        return messages.Text(
+            QT_TRANSLATE_NOOP('Messages', "Couldn't keep a copy of %s in %s, so it isn't written: %s"),
+            filename,
+            e.folder,
+            e.strerror,
+            exc_info=e,
+        )
     elif isinstance(e, NoRoomError):
-        return messages.Text(QT_TRANSLATE_NOOP('Messages', 'Not enough free space to write %s: %s needed, %s free'),
-                             filename, str_filesize(e.needed), str_filesize(e.free), level=logging.WARNING)
+        return messages.Text(
+            QT_TRANSLATE_NOOP('Messages', 'Not enough free space to write %s: %s needed, %s free'),
+            filename,
+            str_filesize(e.needed),
+            str_filesize(e.free),
+            level=logging.WARNING,
+        )
     elif isinstance(e, EnvironmentError):
-        return messages.Text(QT_TRANSLATE_NOOP('Messages', "Couldn't write %s: %s"),
-                             filename, str(e) if e.strerror is None else e.strerror, exc_info=e)
+        return messages.Text(
+            QT_TRANSLATE_NOOP('Messages', "Couldn't write %s: %s"),
+            filename,
+            str(e) if e.strerror is None else e.strerror,
+            exc_info=e,
+        )
 
 
 def rename(oldpath, newpath):
@@ -56,17 +97,16 @@ def rename(oldpath, newpath):
         return False
     if os.path.exists(newpath):
         if not os.path.samefile(oldpath, newpath):
-            raise RenameError(IOError(EEXIST, os.strerror(EEXIST),
-                                      newpath), oldpath, newpath)
+            raise RenameError(IOError(EEXIST, os.strerror(EEXIST), newpath), oldpath, newpath)
         return _rename_same_file(oldpath, newpath)
 
     if not os.path.exists(os.path.dirname(newpath)):
         try:
             os.makedirs(os.path.dirname(newpath))
         except EnvironmentError as e:
-            e.strerror = translate('Errors',
-                                   "Couldn't create intermediate directory: {}"
-                                   ).format(decode_fn(os.path.dirname(newpath)))
+            e.strerror = translate('Errors', "Couldn't create intermediate directory: {}").format(
+                decode_fn(os.path.dirname(newpath))
+            )
             raise RenameError(e, oldpath, newpath)
     try:
         os.rename(oldpath, newpath)
@@ -94,8 +134,7 @@ def _rename_same_file(oldpath, newpath):
     if os.path.exists(newpath):
         # A hard link: a different name, not a case change.
         os.rename(temp, oldpath)
-        raise RenameError(IOError(EEXIST, os.strerror(EEXIST),
-                                  newpath), oldpath, newpath)
+        raise RenameError(IOError(EEXIST, os.strerror(EEXIST), newpath), oldpath, newpath)
     try:
         os.rename(temp, newpath)
     except EnvironmentError as e:
@@ -115,8 +154,7 @@ def rename_dir(filename, olddir, newdir):
         return True
     except EnvironmentError as e:
         if issubfolder(olddir, newdir, None):
-            e.strerror = translate('Errors',
-                                   "Cannot move directory to a subdirectory within itself.")
+            e.strerror = translate('Errors', 'Cannot move directory to a subdirectory within itself.')
         raise DirRenameError(e, olddir, newdir)
 
 
@@ -127,7 +165,8 @@ class RenameError(EnvironmentError):
         self.newpath = newpath
 
 
-class DirRenameError(RenameError): pass
+class DirRenameError(RenameError):
+    pass
 
 
 class WriteError(EnvironmentError):
@@ -181,8 +220,10 @@ def _size_of_values(name, values):
 
 
 def _size_of_covers(images):
-    return sum(64 + len(image.get('data') or b'') + len(str(image.get('description') or '').encode('utf-8', 'surrogatepass'))
-               for image in images or [])
+    return sum(
+        64 + len(image.get('data') or b'') + len(str(image.get('description') or '').encode('utf-8', 'surrogatepass'))
+        for image in images or []
+    )
 
 
 def room_needed(audio, changes):
@@ -270,9 +311,13 @@ def unfinished_saves():
                 original = os.fsdecode(f.read())
             copy = os.path.join(folder, os.path.basename(original))
             if os.path.isfile(copy):
-                logging.warning(QT_TRANSLATE_NOOP(
-                    'Messages', 'puddletag stopped while it was writing %s: '
-                    'the file as it was before is kept as %s'), original, copy)
+                logging.warning(
+                    QT_TRANSLATE_NOOP(
+                        'Messages', 'puddletag stopped while it was writing %s: the file as it was before is kept as %s'
+                    ),
+                    original,
+                    copy,
+                )
                 continue
         except OSError:
             pass
@@ -288,9 +333,15 @@ def _put_back(path, folder, copy, stat):
                 shutil.copyfileobj(source, target)
         os.utime(path, ns=(stat.st_atime_ns, stat.st_mtime_ns))
     except OSError as e:
-        logging.error(QT_TRANSLATE_NOOP('Messages', "Couldn't put %s back as it was before the write: %s. "
-                                        "The file as it was is kept as %s"),
-                      path, e.strerror or e, copy, exc_info=True)
+        logging.error(
+            QT_TRANSLATE_NOOP(
+                'Messages', "Couldn't put %s back as it was before the write: %s. The file as it was is kept as %s"
+            ),
+            path,
+            e.strerror or e,
+            copy,
+            exc_info=True,
+        )
         return
     _forget_copy(folder)
 
@@ -318,7 +369,7 @@ def convert_dict(d, keys):
     for key in keys:
         if key in d:
             d[keys[key]] = d[key]
-            del (d[key])
+            del d[key]
     return d
 
 
@@ -333,7 +384,7 @@ def m_to_string(v):
         return escape_html(SEPARATOR.join(v))
 
 
-def pprint_tag(tags, fmt="<b>%s</b>: %s<br />", show_read_only=False):
+def pprint_tag(tags, fmt='<b>%s</b>: %s<br />', show_read_only=False):
     if tags:
         if isinstance(tags, str):
             return tags
@@ -343,8 +394,7 @@ def pprint_tag(tags, fmt="<b>%s</b>: %s<br />", show_read_only=False):
         if show_read_only:
             items = ((k, v) for k, v in tags.items() if k != '__image')
         else:
-            items = ((k, v) for k, v in tags.items() if
-                     k not in READONLY and k != '__image')
+            items = ((k, v) for k, v in tags.items() if k not in READONLY and k != '__image')
 
         map_func = lambda v: fmt % (v[0], m_to_string(v[1]))
 
@@ -358,7 +408,7 @@ def pprint_tag(tags, fmt="<b>%s</b>: %s<br />", show_read_only=False):
                 images = translate('Defaults', '%n images', None, count)
             items.insert(0, ('__image', images))
 
-        return "".join(map(map_func, items))
+        return ''.join(map(map_func, items))
 
 
 def rename_file(audio, tags, moves):
@@ -385,8 +435,7 @@ def rename_file(audio, tags, moves):
 
     if DIRNAME in tags:
         newdir = safe_name(encode_fn(tags[DIRNAME]))
-        newdir = os.path.join(os.path.dirname(audio.dirpath),
-                              newdir)
+        newdir = os.path.join(os.path.dirname(audio.dirpath), newdir)
         olddir = audio.dirpath
         if rename_dir(audio.filepath, olddir, newdir):
             moves.append((olddir, newdir, True))
@@ -424,8 +473,13 @@ def _move_back(audio, moves):
                 rename(new, old)
                 audio.filepath = old
         except EnvironmentError as e:
-            logging.error(QT_TRANSLATE_NOOP('Messages', "Couldn't rename %s back to %s: %s"),
-                          new, old, e.strerror or str(e), exc_info=e)
+            logging.error(
+                QT_TRANSLATE_NOOP('Messages', "Couldn't rename %s back to %s: %s"),
+                new,
+                old,
+                e.strerror or str(e),
+                exc_info=e,
+            )
             return
 
 
@@ -435,8 +489,7 @@ def split_by_tag(tracks, main='artist', secondary='album'):
 
     if secondary:
         ret = defaultdict(lambda: defaultdict(lambda: []))
-        [ret[get(track, main)]
-         [get(track, secondary)].append(track) for track in tracks]
+        [ret[get(track, main)][get(track, secondary)].append(track) for track in tracks]
     else:
         ret = defaultdict(lambda: [])
         [ret[to_string(track.get(main))].append(track) for track in tracks]
@@ -508,12 +561,11 @@ def write(audio, tags, save_mtime=True, justrename=False):
         # Not the names in tags: writing one can set another field (disc
         # sets discnumber, track 5/9 sets totaltracks in MP4).
         now = usertags(audio)
-        return {field: before.get(field, []) for field in {**before, **now}
-                if before.get(field) != now.get(field)}
+        return {field: before.get(field, []) for field in {**before, **now} if before.get(field) != now.get(field)}
 
     if '__image' in tags:
         if not audio.IMAGETAGS:
-            del (tags['__image'])
+            del tags['__image']
         else:
             undo['__image'] = audio.images
 
@@ -579,18 +631,17 @@ def _time_not_set(audio, error, kept):
     reason = error.strerror or str(error)
     if kept:
         if folder in mtime_folders:
-            logging.debug(QT_TRANSLATE_NOOP('Messages', "Couldn't keep the modification time of %s"),
-                          audio.filepath)
+            logging.debug(QT_TRANSLATE_NOOP('Messages', "Couldn't keep the modification time of %s"), audio.filepath)
         else:
-            logging.info(QT_TRANSLATE_NOOP('Messages',
-                                           "Couldn't keep the modification time of the files in %s: %s"),
-                         folder, reason)
+            logging.info(
+                QT_TRANSLATE_NOOP('Messages', "Couldn't keep the modification time of the files in %s: %s"),
+                folder,
+                reason,
+            )
     elif folder in mtime_folders:
-        logging.debug(QT_TRANSLATE_NOOP('Messages', "Couldn't update the modification time of %s: %s"),
-                      folder, reason)
+        logging.debug(QT_TRANSLATE_NOOP('Messages', "Couldn't update the modification time of %s: %s"), folder, reason)
     else:
-        logging.info(QT_TRANSLATE_NOOP('Messages', "Couldn't update the modification time of %s: %s"),
-                     folder, reason)
+        logging.info(QT_TRANSLATE_NOOP('Messages', "Couldn't update the modification time of %s: %s"), folder, reason)
     mtime_folders.add(folder)
 
 
@@ -609,7 +660,7 @@ def dict_diff(d1, d2):
             else:
                 if to_list(d2[key]) != to_list(d1[key]):
                     ret[key] = d2[key]
-        except (TypeError, ValueError):
+        except TypeError, ValueError:
             ret[key] = d2[key]
     return ret
 

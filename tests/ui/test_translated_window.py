@@ -5,6 +5,7 @@ translate.txt: "A translation file will be created in
 puddlestuff/translations/puddletag_your_locale.ts. Open this file in Qt
 Linguist and translate to your heart's content." Synthetic files.
 """
+
 import json
 import os
 from contextlib import contextmanager
@@ -50,8 +51,13 @@ def menu_titles(window):
 
 def commands(window):
     """The texts of the commands in every menu of the menu bar."""
-    return {action.text() for menu in window.menuBar().actions() if menu.menu()
-            for action in menu.menu().actions() if not action.isSeparator()}
+    return {
+        action.text()
+        for menu in window.menuBar().actions()
+        if menu.menu()
+        for action in menu.menu().actions()
+        if not action.isSeparator()
+    }
 
 
 @pytest.fixture
@@ -94,8 +100,7 @@ def plugins_in_another_language(clean_profile, monkeypatch):
     """Every bundled plugin ticked, and a translation of the Plugins menu
     and of their commands installed before the window is built. Name it
     before mainwin in a test's arguments."""
-    tick(monkeypatch, 'dupe_fields', 'extended_tags', 'id3_tools', 'modified_time', 'save_tags',
-         'view_all_fields')
+    tick(monkeypatch, 'dupe_fields', 'extended_tags', 'id3_tools', 'modified_time', 'save_tags', 'view_all_fields')
     texts = {('Menus', source): text for source, text in PLUGIN_COMMANDS.items()}
     texts['Menus', '&Plugins'] = 'Synthetic plugins'
     translator = SyntheticTranslation(texts)
@@ -124,8 +129,7 @@ def test_tag_removal_progress_is_translated(mainwin, user, qtbot, make_audio, tm
     # menus.txt, Tag Tools: "Deleting 'official' tags can be undone"; the
     # progress window of a removal is shown in the chosen language
     # (synthetic translation).
-    paths = [make_audio(f'0{n}.mp3', tmp_path / 'music', title='Title', artist='Artist')
-             for n in range(1, 4)]
+    paths = [make_audio(f'0{n}.mp3', tmp_path / 'music', title='Title', artist='Artist') for n in range(1, 4)]
     load(mainwin, user, qtbot, tmp_path / 'music', 3)
     translator = SyntheticTranslation({('Tag Tools', 'Removing %s tag: '): 'Synthetic removing %s: '})
     QApplication.installTranslator(translator)
@@ -158,8 +162,9 @@ def windows_menu_in_another_language(clean_profile):
     menus['menu']['&Windows'].append('&Lock Layout')
     with open(os.path.join(constants.CONFIGDIR, 'menus'), 'w', encoding='utf-8') as f:
         json.dump(menus, f)
-    translator = SyntheticTranslation({('Dialogs', 'Filter'): 'Synthetic filter',
-                                       ('Menus', '&Lock Layout'): 'Synthetic lock layout'})
+    translator = SyntheticTranslation(
+        {('Dialogs', 'Filter'): 'Synthetic filter', ('Menus', '&Lock Layout'): 'Synthetic lock layout'}
+    )
     QApplication.installTranslator(translator)
     yield
     QApplication.removeTranslator(translator)
@@ -212,8 +217,9 @@ def shown_in(name, ours=True, qts=True):
         assert translators[-1].load(f'translations:puddletag_{name}.qm')
     if qts:
         translators.append(QTranslator())
-        assert translators[-1].load(language_locale(name), 'qt', '_',
-                                    QLibraryInfo.path(QLibraryInfo.LibraryPath.TranslationsPath))
+        assert translators[-1].load(
+            language_locale(name), 'qt', '_', QLibraryInfo.path(QLibraryInfo.LibraryPath.TranslationsPath)
+        )
     for translator in translators:
         QApplication.installTranslator(translator)
     # Installing queues a language change that also reaches a window opened
@@ -241,8 +247,7 @@ def ok_and_cancel(user):
     return texts
 
 
-@pytest.mark.parametrize('name', ['cs', 'de', 'es_ES', 'fr', 'it', 'nl-nl', 'pl_PL', 'pt_BR', 'ru_RU', 'sv',
-                                  'zh_TW'])
+@pytest.mark.parametrize('name', ['cs', 'de', 'es_ES', 'fr', 'it', 'nl-nl', 'pl_PL', 'pt_BR', 'ru_RU', 'sv', 'zh_TW'])
 def test_ok_and_cancel_read_as_qts_own(mainwin, user, name):
     # preferences.txt, Language: "The buttons and dialogs that come from
     # Qt, such as the file dialog's, follow the language puddletag is shown
@@ -295,8 +300,7 @@ def test_report_a_problem_cancel_reads_as_qts_own(mainwin, user, qtbot):
     # preferences.txt, Language: "The buttons and dialogs that come from
     # Qt, such as the file dialog's, follow the language puddletag is shown
     # in, where Qt has it."
-    shown = lambda: [w for w in QApplication.topLevelWidgets()
-                     if isinstance(w, ReviewWindow) and w.isVisible()]
+    shown = lambda: [w for w in QApplication.topLevelWidgets() if isinstance(w, ReviewWindow) and w.isVisible()]
     with shown_in('it'):
         user.click_menu('&Report a problem')
         qtbot.waitUntil(lambda: len(shown()) == 1)
@@ -332,8 +336,7 @@ class GnomeButtons(QDialogButtonBox):
         return button
 
 
-def test_ok_and_cancel_take_no_alt_letter_from_the_window(mainwin, user, qtbot, make_audio, tmp_path,
-                                                          monkeypatch):
+def test_ok_and_cancel_take_no_alt_letter_from_the_window(mainwin, user, qtbot, make_audio, tmp_path, monkeypatch):
     # On GNOME Qt names its buttons &OK and &Cancel; the Functions window's
     # Match &Case keeps Alt+C, so Alt+C ticks it. Synthetic: a button box
     # that names them so.
@@ -344,8 +347,7 @@ def test_ok_and_cancel_take_no_alt_letter_from_the_window(mainwin, user, qtbot, 
     window = opened(qtbot, CreateFunction)
     pick(user, qtbot, window.functions, 'Replace with RegExp')
     user.activate(window)
-    [case] = [box for box in window.stack.currentWidget().findChildren(QCheckBox)
-              if box.text() == 'Match &Case']
+    [case] = [box for box in window.stack.currentWidget().findChildren(QCheckBox) if box.text() == 'Match &Case']
     assert not case.isChecked()
     user.press(Qt.Key.Key_C, Qt.KeyboardModifier.AltModifier)
     qtbot.waitUntil(case.isChecked)

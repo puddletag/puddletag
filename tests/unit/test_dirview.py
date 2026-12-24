@@ -55,14 +55,14 @@ def mounts(tmp_path, monkeypatch):
         monkeypatch.setattr(dirview, 'MOUNTS', str(path))
         monkeypatch.setattr(dirview, '_network_mounts_cache', None)
         return path
+
     return write
 
 
 def test_network_mounts(mounts):
     # Synthetic: SMB shares mounted on folders named with a space, which
     # the table escapes, and with a non-ASCII letter.
-    mounts(REAL_MOUNTS + '//nas/a /mnt/My\\040Music cifs rw 0 0\n'
-                         '//nas/b /mnt/Música cifs rw 0 0\n')
+    mounts(REAL_MOUNTS + '//nas/a /mnt/My\\040Music cifs rw 0 0\n//nas/b /mnt/Música cifs rw 0 0\n')
     assert sorted(get_network_mounts()) == ['/mnt/My Music', '/mnt/Música', '/nas/music', '/run/user/1000/gvfs']
 
 

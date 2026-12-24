@@ -7,6 +7,7 @@ and the tests show what puddletag does, as the maintainer decided.
 Synthetic files; the older version's files are 2.5.0's own
 (tests/data/v33) with synthetic hand edits.
 """
+
 import json
 import os
 import re
@@ -122,9 +123,12 @@ def test_action_whose_command_is_unknown_does_nothing(unknown_command, mainwin, 
 def test_ascii_filesystem_warns_at_startup(ascii_filesystem, mainwin, listed):
     # The docs are silent: when the filesystem's encoding is ASCII, puddletag
     # warns at startup that non-ASCII names can't be handled.
-    assert ('WARNING', "Your filesystem encoding was detected as ASCII. You won't be able to "
-                       "rename files using accented, Cyrillic or any characters outside the "
-                       "ASCII alphabet.") in listed()
+    assert (
+        'WARNING',
+        "Your filesystem encoding was detected as ASCII. You won't be able to "
+        'rename files using accented, Cyrillic or any characters outside the '
+        'ASCII alphabet.',
+    ) in listed()
 
 
 @pytest.fixture
@@ -186,12 +190,14 @@ def test_menus_merged_at_start_are_a_notice(menus_edited_in_2_5_0, mainwin, list
     # list the changes of yours that couldn't be kept."
     [message] = [m for m in listed.messages() if m.english.startswith(f'Merged your changes to {ls.menu_path} ')]
     base = ls.without_info(ls.shipped('data:./menus', 33))
-    _, notes = ls.merge_defaults(base, ls.without_info(menus_edited_in_2_5_0),
-                                 ls.without_info(ls.shipped('data:./menus')))
+    _, notes = ls.merge_defaults(
+        base, ls.without_info(menus_edited_in_2_5_0), ls.without_info(ls.shipped('data:./menus'))
+    )
 
     assert (message.levelname, message.text()) == (
-        'NOTICE', f'Merged your changes to {ls.menu_path} into version {ls.__version__}; '
-                  f'the old file is {ls.menu_path}.bak')
+        'NOTICE',
+        f'Merged your changes to {ls.menu_path} into version {ls.__version__}; the old file is {ls.menu_path}.bak',
+    )
     assert message.details() == '\n'.join(notes)
 
 
@@ -216,13 +222,13 @@ def test_menus_file_puddletag_cant_start_with_is_replaced(menus_puddletag_cannot
     # maintainer decided.
     [warning] = [text for level, text in listed() if level == 'WARNING']
 
-    assert warning.startswith(f"Replaced {ls.menu_path} with version {ls.__version__}: "
-                              "puddletag can't start with it (")
+    assert warning.startswith(f"Replaced {ls.menu_path} with version {ls.__version__}: puddletag can't start with it (")
     assert warning.endswith(f'); the old file is {ls.menu_path}.bak')
     with open(ls.menu_path + '.bak', encoding='utf-8') as f:
         assert json.load(f) == menus_puddletag_cannot_start_with
     assert json.loads(Path(ls.menu_path).read_text(encoding='utf-8')) == json.loads(
-        (SHIPPED.parent / 'menus').read_text(encoding='utf-8'))
+        (SHIPPED.parent / 'menus').read_text(encoding='utf-8')
+    )
 
 
 @pytest.fixture
@@ -266,6 +272,7 @@ def test_shipped_menus_name_only_commands_the_window_has(mainwin):
     # menus.txt: "puddletag reads its menus, its toolbar and the File-View's
     # right-click menu from ``~/.config/puddletag/menus``, ..."
     from puddlestuff.puddletag import status
+
     texts = {action.text() for action in status['actions']}
     menus = json.loads((SHIPPED.parent / 'menus').read_text(encoding='utf-8'))
     names = {name for section in ('menu', 'toolbar') for items in menus[section].values() for name in items}
@@ -280,8 +287,11 @@ SETTINGS_CUT_SHORT = '{"main": {"lastfolder": "/x", "maximized": false}, "tags":
 def kept_copy(name):
     """The copy of the config folder's file called name that puddletag
     kept, renamed, when it couldn't read it."""
-    [kept] = [entry for entry in os.listdir(constants.CONFIGDIR)
-              if re.fullmatch(re.escape(name) + r'\.bad-\d{8}-\d{6}', entry)]
+    [kept] = [
+        entry
+        for entry in os.listdir(constants.CONFIGDIR)
+        if re.fullmatch(re.escape(name) + r'\.bad-\d{8}-\d{6}', entry)
+    ]
     return os.path.join(constants.CONFIGDIR, kept)
 
 

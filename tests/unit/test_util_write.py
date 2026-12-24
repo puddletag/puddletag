@@ -2,6 +2,7 @@
 preview, which no window passes to it, and what it returns for Undo, for
 every field name that sets another field. Synthetic files.
 """
+
 import errno
 import os
 
@@ -116,6 +117,7 @@ def test_failed_write_keeps_a_field_set_under_another_name(make_audio):
 # rename or at the save, moves the folder back. Called directly: in the
 # window, the Filesystem dock reacts to the folder that vanished, after the
 # command, so a strict xfail there ends in an error, not a failure.
+
 
 # tut3.txt: "Editing a **Dirname** cell renames the file's folder, and every
 # file in it moves along." When the file's own new name is taken there,

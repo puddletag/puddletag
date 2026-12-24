@@ -3,6 +3,7 @@ and Opus files, saved with the two calls an edit in the main table ends in
 (update, then save) and read back with mutagen. Vorbis keys don't depend on
 case, so only the key-case tests compare it. Synthetic files and values.
 """
+
 import base64
 import copy
 import json
@@ -20,8 +21,15 @@ from test_covers import FRONT, write
 VORBIS_FORMATS = ['flac', 'ogg', 'opus']
 
 # Synthetic values, after the comments #1072's reporter showed.
-CHAPTERS = [('TITLE', 'Before'), ('CHAPTER001', '00:00:00.000'), ('CHAPTER001NAME', 'One'),
-            ('CHAPTER002', '00:00:00.500'), ('CHAPTER002NAME', 'Two'), ('ARTIST', 'A1'), ('ARTIST', 'A2')]
+CHAPTERS = [
+    ('TITLE', 'Before'),
+    ('CHAPTER001', '00:00:00.000'),
+    ('CHAPTER001NAME', 'One'),
+    ('CHAPTER002', '00:00:00.500'),
+    ('CHAPTER002NAME', 'Two'),
+    ('ARTIST', 'A1'),
+    ('ARTIST', 'A2'),
+]
 
 
 @pytest.fixture(params=VORBIS_FORMATS)
@@ -58,13 +66,16 @@ def test_names(vorbis_file):
     # as track, and date as year".
     write_comments(vorbis_file, [('DATE', '2001'), ('MyField', 'x'), ('TITLE', 'Song'), ('TRACKNUMBER', '3')])
     assert audioinfo.usertags(audioinfo.Tag(str(vorbis_file))) == {
-        'myfield': ['x'], 'title': ['Song'], 'track': ['3'], 'year': ['2001']}
+        'myfield': ['x'],
+        'title': ['Song'],
+        'track': ['3'],
+        'year': ['2001'],
+    }
 
 
 def test_names_saved(vorbis_file):
     save(vorbis_file, {'myfield': ['x'], 'title': ['Song'], 'track': ['3'], 'year': ['2001']})
-    assert upper(comments(vorbis_file)) == [
-        ('DATE', '2001'), ('MYFIELD', 'x'), ('TITLE', 'Song'), ('TRACKNUMBER', '3')]
+    assert upper(comments(vorbis_file)) == [('DATE', '2001'), ('MYFIELD', 'x'), ('TITLE', 'Song'), ('TRACKNUMBER', '3')]
 
 
 def test_several_values_and_non_ascii_text(vorbis_file):
@@ -149,8 +160,15 @@ def test_cover_keeps_its_place(make_audio, ext):
     write_comments(path, CHAPTERS[:3] + [picture_comment()] + CHAPTERS[3:])
     save(path, {'title': ['After']})
     assert [key for key, value in comments(path)] == [
-        'TITLE', 'CHAPTER001', 'CHAPTER001NAME', 'METADATA_BLOCK_PICTURE', 'CHAPTER002', 'CHAPTER002NAME',
-        'ARTIST', 'ARTIST']
+        'TITLE',
+        'CHAPTER001',
+        'CHAPTER001NAME',
+        'METADATA_BLOCK_PICTURE',
+        'CHAPTER002',
+        'CHAPTER002NAME',
+        'ARTIST',
+        'ARTIST',
+    ]
     assert audioinfo.Tag(str(path))['__image'][0]['data'] == b'\xff\xd8\xff\xd9'
 
 
@@ -193,8 +211,9 @@ def test_chapter_titles_still_read_by_ffprobe(make_audio):
     path = make_audio('song.opus', seconds=3)
     write_comments(path, [('CHAPTER002', '00:00:01.000') if pair[0] == 'CHAPTER002' else pair for pair in CHAPTERS])
     save(path, {'title': ['After']})
-    out = subprocess.run([ffprobe, '-v', 'error', '-show_chapters', '-of', 'json', str(path)],
-                         capture_output=True, text=True, check=True).stdout
+    out = subprocess.run(
+        [ffprobe, '-v', 'error', '-show_chapters', '-of', 'json', str(path)], capture_output=True, text=True, check=True
+    ).stdout
     assert [c.get('tags', {}).get('title') for c in json.loads(out)['chapters']] == ['One', 'Two']
 
 

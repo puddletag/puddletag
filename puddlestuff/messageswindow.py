@@ -6,6 +6,7 @@ later for a warning or an error; it doesn't take the keyboard from the window
 the user is typing in. The button counts every message at information level
 or above that came while the window was closed.
 """
+
 import html
 import logging
 import time
@@ -13,9 +14,22 @@ import time
 from PyQt6 import sip
 from PyQt6.QtCore import QEvent, QRectF, QSize, Qt, QTimer, pyqtSignal
 from PyQt6.QtGui import QAction, QColor, QFont, QGuiApplication, QIcon, QKeySequence, QPainter
-from PyQt6.QtWidgets import (QApplication, QCheckBox, QDialog, QHBoxLayout, QHeaderView, QMenu,
-                             QPlainTextEdit, QPushButton, QStyle, QToolButton, QToolTip, QTreeWidget,
-                             QTreeWidgetItem, QVBoxLayout)
+from PyQt6.QtWidgets import (
+    QApplication,
+    QCheckBox,
+    QDialog,
+    QHBoxLayout,
+    QHeaderView,
+    QMenu,
+    QPlainTextEdit,
+    QPushButton,
+    QStyle,
+    QToolButton,
+    QToolTip,
+    QTreeWidget,
+    QTreeWidgetItem,
+    QVBoxLayout,
+)
 
 from . import messages
 from .puddleobjects import winsettings
@@ -58,8 +72,7 @@ class MessagesWindow(QDialog):
         self.tree = QTreeWidget()
         self.tree.setRootIsDecorated(False)
         self.tree.setUniformRowHeights(True)
-        self.tree.setHeaderLabels([translate('Messages Window', 'Time'),
-                                   translate('Messages Window', 'Message'), ''])
+        self.tree.setHeaderLabels([translate('Messages Window', 'Time'), translate('Messages Window', 'Message'), ''])
         header = self.tree.header()
         header.setStretchLastSection(False)
         header.setSectionResizeMode(1, QHeaderView.ResizeMode.Stretch)

@@ -48,8 +48,7 @@ def init(parent=None):
     action = QAction(translate('Menus', 'Dupe highlight'), parent)
     action.setObjectName('Dupe highlight')
     action.setCheckable(True)
-    action.toggled.connect(
-        lambda v: highlight_dupe_field(action) if v else remove_highlight())
+    action.toggled.connect(lambda v: highlight_dupe_field(action) if v else remove_highlight())
     puddletag.add_shortcuts(QT_TRANSLATE_NOOP('Menus', '&Plugins'), [sep(), action, sep()])
 
     obj.receives = []

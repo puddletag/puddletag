@@ -7,17 +7,32 @@ from mutagen.flac import Picture, FLAC
 import base64
 
 from . import util
-from .util import (usertags, PATH,
-                   FILENAME, isempty, getdeco, setdeco, str_filesize, unicode_list,
-                   CaselessDict, del_deco, keys_deco, fn_hash, cover_info,
-                   get_total, set_total, parse_image, info_to_dict,
-                   get_mime, FieldNameError)
+from .util import (
+    usertags,
+    PATH,
+    FILENAME,
+    isempty,
+    getdeco,
+    setdeco,
+    str_filesize,
+    unicode_list,
+    CaselessDict,
+    del_deco,
+    keys_deco,
+    fn_hash,
+    cover_info,
+    get_total,
+    set_total,
+    parse_image,
+    info_to_dict,
+    get_mime,
+    FieldNameError,
+)
 from .tag_versions import tags_in_file
 
 PICARGS = ('type', 'mime', 'desc', 'width', 'height', 'depth', 'data')
 
-ATTRIBUTES = ('frequency', 'length', 'bitrate', 'accessed', 'size', 'created',
-              'modified', 'bitspersample')
+ATTRIBUTES = ('frequency', 'length', 'bitrate', 'accessed', 'size', 'created', 'modified', 'bitspersample')
 
 COVER_KEY = 'metadata_block_picture'
 
@@ -33,8 +48,7 @@ def base64_to_image(value):
 
 
 def bin_to_image(pic):
-    return {'data': pic.data, 'description': pic.desc, 'mime': pic.mime,
-            'imagetype': pic.type}
+    return {'data': pic.data, 'description': pic.desc, 'mime': pic.mime, 'imagetype': pic.type}
 
 
 def image_to_base64(image):
@@ -45,10 +59,12 @@ def image_to_bin(image):
     props = {}
     data = image[util.DATA]
     description = image.get(util.DESCRIPTION)
-    if not description: description = ''
+    if not description:
+        description = ''
 
     mime = image.get(util.MIMETYPE)
-    if mime is None: mime = get_mime(data)
+    if mime is None:
+        mime = get_mime(data)
     imagetype = image.get(util.IMAGETYPE, 3)
 
     props['type'] = imagetype
@@ -106,7 +122,7 @@ def vorbis_tag(base, name):
             elif key == '__total':
                 try:
                     return bool(get_total(self))
-                except (KeyError, ValueError):
+                except KeyError, ValueError:
                     return False
 
             if self.revmapping:
@@ -117,8 +133,7 @@ def vorbis_tag(base, name):
             cls = type(self)()
             cls.mapping = self.mapping
             cls.revmapping = self.revmapping
-            cls.set_fundamentals(deepcopy(self.__tags),
-                                 self.mut_obj, self.images)
+            cls.set_fundamentals(deepcopy(self.__tags), self.mut_obj, self.images)
             cls.set_attrs(ATTRIBUTES)
             cls.filepath = self.filepath
             return cls
@@ -130,7 +145,7 @@ def vorbis_tag(base, name):
             elif key.startswith('__'):
                 return
             else:
-                del (self.__tags[key])
+                del self.__tags[key]
 
         @getdeco
         def __getitem__(self, key):
@@ -151,7 +166,7 @@ def vorbis_tag(base, name):
                     setattr(self, fn_hash[key], value)
             elif isempty(value):
                 if key in self:
-                    del (self[key])
+                    del self[key]
                 else:
                     return
             else:
@@ -166,7 +181,7 @@ def vorbis_tag(base, name):
                 self.mut_obj.clear_pictures()
             self.mut_obj.delete()
             for key in self.usertags:
-                del (self.__tags[self.revmapping.get(key, key)])
+                del self.__tags[self.revmapping.get(key, key)]
             self.images = []
 
         @keys_deco
@@ -224,11 +239,11 @@ def vorbis_tag(base, name):
             if self.__images:
                 if base == FLAC:
                     audio.clear_pictures()
-                    list(map(lambda p: audio.add_picture(image_to_bin(p)),
-                             self.__images))
+                    list(map(lambda p: audio.add_picture(image_to_bin(p)), self.__images))
                 else:
                     newtag[case.get(COVER_KEY, COVER_KEY.upper())] = [
-                        _f for _f in map(image_to_base64, self.__images) if _f]
+                        _f for _f in map(image_to_base64, self.__images) if _f
+                    ]
             else:
                 if base == FLAC:
                     audio.clear_pictures()
@@ -245,7 +260,7 @@ def vorbis_tag(base, name):
             saved = set(key.lower() for key in newtag)
             toremove = [z for z in audio if z.lower() not in saved]
             for z in toremove:
-                del (audio[z])
+                del audio[z]
             for key in sorted(newtag, key=lambda key: position.get(key.lower(), len(position))):
                 audio[key] = newtag[key]
             audio.save()
@@ -277,12 +292,15 @@ class Ogg_Tag(vorbis_tag(OggVorbis, 'Ogg Vorbis')):
             ('Path', self[PATH]),
             ('Size', str_filesize(int(self.size))),
             ('Filename', self[FILENAME]),
-            ('Modified', self.modified)]
+            ('Modified', self.modified),
+        ]
 
-        ogginfo = [('Bitrate', self.bitrate),
-                   ('Frequency', self.frequency),
-                   ('Channels', str(info.channels)),
-                   ('Length', self.length)]
+        ogginfo = [
+            ('Bitrate', self.bitrate),
+            ('Frequency', self.frequency),
+            ('Channels', str(info.channels)),
+            ('Length', self.length),
+        ]
         return [('File', fileinfo), ('Ogg Info', ogginfo)]
 
 
@@ -294,12 +312,15 @@ class Opus_Tag(vorbis_tag(OggOpus, 'Ogg Opus')):
             ('Path', self[PATH]),
             ('Size', str_filesize(int(self.size))),
             ('Filename', self[FILENAME]),
-            ('Modified', self.modified)]
+            ('Modified', self.modified),
+        ]
 
-        ogginfo = [('Bitrate', self.bitrate),
-                   ('Frequency', self.frequency),
-                   ('Channels', str(info.channels)),
-                   ('Length', self.length)]
+        ogginfo = [
+            ('Bitrate', self.bitrate),
+            ('Frequency', self.frequency),
+            ('Channels', str(info.channels)),
+            ('Length', self.length),
+        ]
         return [('File', fileinfo), ('Opus Info', ogginfo)]
 
 
@@ -307,16 +328,20 @@ class FLAC_Tag(vorbis_tag(FLAC, 'FLAC')):
     @property
     def info(self):
         info = self.mut_obj.info
-        fileinfo = [('Path', self[PATH]),
-                    ('Size', str_filesize(int(self.size))),
-                    ('Filename', self[FILENAME]),
-                    ('Modified', self.modified)]
+        fileinfo = [
+            ('Path', self[PATH]),
+            ('Size', str_filesize(int(self.size))),
+            ('Filename', self[FILENAME]),
+            ('Modified', self.modified),
+        ]
 
-        ogginfo = [('Bitrate', 'Lossless'),
-                   ('Frequency', self.frequency),
-                   ('Bits per sample', self.bitspersample),
-                   ('Channels', str(info.channels)),
-                   ('Length', self.length)]
+        ogginfo = [
+            ('Bitrate', 'Lossless'),
+            ('Frequency', self.frequency),
+            ('Bits per sample', self.bitspersample),
+            ('Channels', str(info.channels)),
+            ('Length', self.length),
+        ]
         return [('File', fileinfo), ('FLAC Info', ogginfo)]
 
 

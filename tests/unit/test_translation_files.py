@@ -3,6 +3,7 @@ translators make them: update_translation.py collects puddletag's texts
 into puddlestuff/translations/*.ts, Qt Linguist fills in the
 translations, and each .ts is released to the .qm file puddletag loads.
 """
+
 import ast
 import re
 import xml.etree.ElementTree as ET
@@ -51,25 +52,30 @@ def forms(ts):
 
 def edges(text):
     """The whitespace text starts and ends with."""
-    return text[:len(text) - len(text.lstrip())], text[len(text.rstrip()):]
+    return text[: len(text) - len(text.lstrip())], text[len(text.rstrip()) :]
 
 
 def every_file(failing=(), reason=''):
     """Every .ts file, those of the languages in failing marked as
     failing for this reason."""
-    return [pytest.param(ts, id=language(ts),
-                         marks=pytest.mark.xfail(strict=True, reason=reason) if language(ts) in failing else ())
-            for ts in TS_FILES]
+    return [
+        pytest.param(
+            ts, id=language(ts), marks=pytest.mark.xfail(strict=True, reason=reason) if language(ts) in failing else ()
+        )
+        for ts in TS_FILES
+    ]
 
 
-REFRESH = ('Run `venv/bin/python update_translation.py de` and commit what it changes: '
-           'CONTRIBUTING.md, Translations.')
+REFRESH = 'Run `venv/bin/python update_translation.py de` and commit what it changes: CONTRIBUTING.md, Translations.'
 
 
 def listed_texts(code):
     """(context, text) of every translate() call in the code."""
-    return {tuple(ast.literal_eval(arg) for arg in node.args) for node in ast.walk(ast.parse(code))
-            if isinstance(node, ast.Call) and getattr(node.func, 'id', '') == 'translate'}
+    return {
+        tuple(ast.literal_eval(arg) for arg in node.args)
+        for node in ast.walk(ast.parse(code))
+        if isinstance(node, ast.Call) and getattr(node.func, 'id', '') == 'translate'
+    }
 
 
 ALL = ('af', 'cs', 'de', 'es_ES', 'fr', 'it', 'nl-nl', 'pl_PL', 'pt_BR', 'ru_RU', 'sv')
@@ -83,23 +89,39 @@ ZH = ('zh_TW',)
 CORRECTED = [
     pytest.param('Defaults', '%n images', TEN + ZH, id='images'),
     pytest.param('Defaults', '1 image', TEN + ZH, id='one-image'),
-    pytest.param('Errors', '%n more errors happened while this message was open; they are in the log.',
-                 ('pl_PL', 'sv', 'zh_TW'), id='more-errors'),
-    pytest.param('Errors', 'Another error happened while this message was open; it is in the log.',
-                 ('pl_PL', 'sv', 'zh_TW'), id='one-more-error'),
+    pytest.param(
+        'Errors',
+        '%n more errors happened while this message was open; they are in the log.',
+        ('pl_PL', 'sv', 'zh_TW'),
+        id='more-errors',
+    ),
+    pytest.param(
+        'Errors',
+        'Another error happened while this message was open; it is in the log.',
+        ('pl_PL', 'sv', 'zh_TW'),
+        id='one-more-error',
+    ),
     pytest.param('Extended Tags', 'Extended Tags: %n files', ('pl_PL',), id='extended-tags-files'),
     pytest.param('Functions', 'At least %n arguments expected. {} given.', ALL + ZH, id='arguments'),
     pytest.param('Functions', 'At least 1 argument expected. 0 given.', ALL + ZH, id='one-argument'),
     pytest.param('Masstagging', '<b>%n</b> possibly matching albums found.', TEN + ZH, id='matching-albums'),
     pytest.param('Masstagging', '<b>%n</b> results found.', TEN + ZH, id='results'),
     pytest.param('Messages Window', 'Messages (%n unread)', ('pl_PL',), id='unread'),
-    pytest.param('MusicLib', 'An error occurred while loading the {} library: <b>{}</b>', ALL,
-                 id='load-library'),
-    pytest.param('Previews', 'Some files have uncommitted previews. Changes will be lost once you load a directory. '
-                             '<br />Do you still want to load a new directory?<br />', TEN, id='previews-load'),
-    pytest.param('Previews', 'Some files have uncommitted previews. These changes will be lost once you exit '
-                             'puddletag. <br />Do you want to exit without writing those changes?<br />', TEN,
-                 id='previews-exit'),
+    pytest.param('MusicLib', 'An error occurred while loading the {} library: <b>{}</b>', ALL, id='load-library'),
+    pytest.param(
+        'Previews',
+        'Some files have uncommitted previews. Changes will be lost once you load a directory. '
+        '<br />Do you still want to load a new directory?<br />',
+        TEN,
+        id='previews-load',
+    ),
+    pytest.param(
+        'Previews',
+        'Some files have uncommitted previews. These changes will be lost once you exit '
+        'puddletag. <br />Do you want to exit without writing those changes?<br />',
+        TEN,
+        id='previews-exit',
+    ),
 ]
 
 
@@ -122,8 +144,9 @@ def program_texts(tmp_path_factory):
     """(context, source) of every text the code passes to translate(), as
     update_translation.py collects them with lupdate."""
     fresh = tmp_path_factory.mktemp('lupdate') / 'fresh.ts'
-    update_translation.lupdate(sorted(str(path) for path in TRANSLATIONS.parent.rglob('*.py')), [str(fresh)],
-                               quiet=True)
+    update_translation.lupdate(
+        sorted(str(path) for path in TRANSLATIONS.parent.rglob('*.py')), [str(fresh)], quiet=True
+    )
     return {(context, source) for context, source, _ in messages(fresh)}
 
 
@@ -133,8 +156,9 @@ def test_ts_file_holds_exactly_the_programs_texts(ts, program_texts):
     # locale": a text corrected in the code but not in a .ts file loses
     # its translation at the next refresh.
     sources = {(context, source) for context, source, _ in messages(ts)}
-    assert (sorted(program_texts - sources), sorted(sources - program_texts)) == ([], []), \
+    assert (sorted(program_texts - sources), sorted(sources - program_texts)) == ([], []), (
         f'{ts.name}: (missing, no longer in the program). {REFRESH}'
+    )
 
 
 def called_texts():
@@ -143,9 +167,12 @@ def called_texts():
     texts = set()
     for path in sorted(TRANSLATIONS.parent.rglob('*.py')):
         for node in ast.walk(ast.parse(path.read_text(encoding='utf-8'))):
-            if (isinstance(node, ast.Call) and getattr(node.func, 'id', '') == 'translate'
-                    and len(node.args) >= 2
-                    and all(isinstance(arg, ast.Constant) and isinstance(arg.value, str) for arg in node.args[:2])):
+            if (
+                isinstance(node, ast.Call)
+                and getattr(node.func, 'id', '') == 'translate'
+                and len(node.args) >= 2
+                and all(isinstance(arg, ast.Constant) and isinstance(arg.value, str) for arg in node.args[:2])
+            ):
                 texts.add((node.args[0].value, node.args[1].value))
     return texts
 
@@ -170,7 +197,7 @@ def test_ts_file_records_no_source_locations(ts):
     assert ET.parse(ts).getroot().find('.//location') is None, REFRESH
 
 
-SYNTHETIC_TS = '''<?xml version="1.0" encoding="utf-8"?>
+SYNTHETIC_TS = """<?xml version="1.0" encoding="utf-8"?>
 <!DOCTYPE TS>
 <TS version="2.1" language="fr_FR">
 <context>
@@ -181,7 +208,7 @@ SYNTHETIC_TS = '''<?xml version="1.0" encoding="utf-8"?>
     </message>
 </context>
 </TS>
-'''
+"""
 
 
 def test_refresh_leaves_a_ts_file_alone_when_code_moves(tmp_path):
@@ -214,16 +241,16 @@ def test_translations_py_is_up_to_date():
     part = Path(translations.__file__).read_text(encoding='utf-8').partition(update_translation.MARKER)[2]
     listed = listed_texts('def generated():' + part)
     made = set(update_translation.generated_texts())
-    assert (sorted(made - listed), sorted(listed - made)) == ([], []), \
+    assert (sorted(made - listed), sorted(listed - made)) == ([], []), (
         f'translations.py: (missing, no longer in the program). {REFRESH}'
+    )
 
 
 @pytest.mark.parametrize('ts', every_file())
 def test_translations_keep_their_sources_leading_and_trailing_space(ts):
     # #588 "There must be a space after translated word" (Russian
     # 'Loading ' -> 'Загрузка'); the docs are silent on the other texts.
-    assert [(context, source, text) for context, source, text in forms(ts)
-            if edges(text) != edges(source)] == []
+    assert [(context, source, text) for context, source, text in forms(ts) if edges(text) != edges(source)] == []
 
 
 PLACEHOLDERS = re.compile(r'\$\d+|\{[^}]*\}')
@@ -233,8 +260,11 @@ PLACEHOLDERS = re.compile(r'\$\d+|\{[^}]*\}')
 def test_translations_keep_their_sources_placeholders(ts):
     # Synthetic: the docs are silent. A translation without its source's {}
     # or $1 never shows the value; one with a {} of its own shows it as text.
-    assert [(context, source, text) for context, source, text in forms(ts)
-            if sorted(PLACEHOLDERS.findall(text)) != sorted(PLACEHOLDERS.findall(source))] == []
+    assert [
+        (context, source, text)
+        for context, source, text in forms(ts)
+        if sorted(PLACEHOLDERS.findall(text)) != sorted(PLACEHOLDERS.findall(source))
+    ] == []
 
 
 @pytest.mark.parametrize('ts', every_file())
@@ -284,8 +314,9 @@ def test_corrected_messages_keep_their_translations(context, source, languages):
     # The languages that translate a message today keep their translation
     # when its spelling is corrected (synthetic: the list is read from the
     # .ts files).
-    translated = {language(ts) for ts in TS_FILES
-                  if any(c == context and s == source and t for c, s, t in messages(ts))}
+    translated = {
+        language(ts) for ts in TS_FILES if any(c == context and s == source and t for c, s, t in messages(ts))
+    }
     assert set(languages) <= translated
 
 
@@ -297,8 +328,10 @@ def test_launchers_messages_are_in_every_ts_file(ts):
     # menus.txt, Help, Messages: "Lists what puddletag told you since it
     # started": the launcher's messages are listed there too, in the
     # language puddletag is shown in.
-    marked = {tuple(ast.literal_eval(arg) for arg in node.args)
-              for node in ast.walk(ast.parse(LAUNCHER.read_text(encoding='utf-8')))
-              if isinstance(node, ast.Call) and getattr(node.func, 'id', '') == 'QT_TRANSLATE_NOOP'}
+    marked = {
+        tuple(ast.literal_eval(arg) for arg in node.args)
+        for node in ast.walk(ast.parse(LAUNCHER.read_text(encoding='utf-8')))
+        if isinstance(node, ast.Call) and getattr(node.func, 'id', '') == 'QT_TRANSLATE_NOOP'
+    }
     assert marked
     assert marked - {(context, source) for context, source, _ in messages(ts)} == set()

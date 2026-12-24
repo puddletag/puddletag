@@ -1,5 +1,6 @@
 """The problem report: what puddletag fills in, shown for review before it
 goes to the issue form on GitHub (.github/ISSUE_TEMPLATE/bug_report.yaml)."""
+
 import getpass
 import logging
 import os
@@ -11,8 +12,18 @@ import urllib.parse
 
 from PyQt6.QtCore import QT_TRANSLATE_NOOP, Qt, QUrl
 from PyQt6.QtGui import QDesktopServices
-from PyQt6.QtWidgets import (QApplication, QCheckBox, QDialog, QFileDialog, QHBoxLayout, QLabel, QLineEdit,
-                             QPlainTextEdit, QPushButton, QVBoxLayout)
+from PyQt6.QtWidgets import (
+    QApplication,
+    QCheckBox,
+    QDialog,
+    QFileDialog,
+    QHBoxLayout,
+    QLabel,
+    QLineEdit,
+    QPlainTextEdit,
+    QPushButton,
+    QVBoxLayout,
+)
 
 from . import changeset, messages, steps, version_string
 from .about import versions
@@ -28,10 +39,12 @@ TITLE_LENGTH = 100
 
 # The form's field ids, in the order the window shows them, with the labels
 # the form gives them.
-FIELDS = (('title', QT_TRANSLATE_NOOP('Bug Report', 'Title')),
-          ('current', QT_TRANSLATE_NOOP('Bug Report', 'Current Behavior')),
-          ('reproduce', QT_TRANSLATE_NOOP('Bug Report', 'Steps To Reproduce')),
-          ('system', QT_TRANSLATE_NOOP('Bug Report', 'Information about your system')))
+FIELDS = (
+    ('title', QT_TRANSLATE_NOOP('Bug Report', 'Title')),
+    ('current', QT_TRANSLATE_NOOP('Bug Report', 'Current Behavior')),
+    ('reproduce', QT_TRANSLATE_NOOP('Bug Report', 'Steps To Reproduce')),
+    ('system', QT_TRANSLATE_NOOP('Bug Report', 'Information about your system')),
+)
 
 STEPS_HEADER = 'puddletag recorded these steps, oldest first:'
 
@@ -128,19 +141,36 @@ def system_info():
     return '\n'.join(f'{name}: {value}' for name, value in system_list)
 
 
-QUERY_SECRETS = ('access_token', 'api_key', 'apikey', 'client', 'client_id', 'key', 'password', 'secret', 'sig',
-                 'signature', 'token', 'user', 'username')
+QUERY_SECRETS = (
+    'access_token',
+    'api_key',
+    'apikey',
+    'client',
+    'client_id',
+    'key',
+    'password',
+    'secret',
+    'sig',
+    'signature',
+    'token',
+    'user',
+    'username',
+)
 
 
 def tagsource_keys():
     """The tag sources' settings that look like keys: strings of 8 or more
     characters without whitespace, in any section and language."""
     from .mainwin.tagsources import TAGSOURCE_CONFIG
+
     keys = set()
     for section in PuddleConfig(TAGSOURCE_CONFIG).data.values():
         if isinstance(section, dict):
-            keys.update(value for value in section.values()
-                        if isinstance(value, str) and len(value) >= 8 and not re.search(r'\s', value))
+            keys.update(
+                value
+                for value in section.values()
+                if isinstance(value, str) and len(value) >= 8 and not re.search(r'\s', value)
+            )
     return sorted(keys, key=len, reverse=True)
 
 
@@ -175,8 +205,11 @@ def sanitize(text):
 def address(fields):
     """The issue form's address with these fields (by id), leaving out the
     empty ones."""
-    params = {'labels': 'bug', 'template': 'bug_report.yaml',
-              **{name: text for name, text in fields.items() if text.strip()}}
+    params = {
+        'labels': 'bug',
+        'template': 'bug_report.yaml',
+        **{name: text for name, text in fields.items() if text.strip()},
+    }
     return f'{FORM}?{urllib.parse.urlencode(params)}'
 
 
@@ -204,8 +237,9 @@ def full_text(fields, log=None):
     last section, its oldest lines left out when the text is over GitHub's
     limit."""
     parts = [f'# {fields["title"]}'] if fields.get('title', '').strip() else []
-    parts += [f'### {label}\n\n{fields[name]}' for name, label in FIELDS
-              if name != 'title' and fields.get(name, '').strip()]
+    parts += [
+        f'### {label}\n\n{fields[name]}' for name, label in FIELDS if name != 'title' and fields.get(name, '').strip()
+    ]
     if log is not None and log.strip():
         room = MAX_BODY_LENGTH - len('\n\n'.join(parts + [log_section('')]))
         parts.append(log_section(fit_log(log, room)))
@@ -238,9 +272,8 @@ def trim_traceback(details, left_out):
     if left_out < 1 or len(frames) - left_out < 4:
         return details
     first = 1 + (len(frames) - 4 - left_out) // 2
-    kept = (frames[:first] + [[FRAMES_LEFT_OUT.format(left_out)]]
-            + frames[first + left_out:])
-    out = lines[:header + 1] + [line for frame in kept for line in frame] + lines[end:]
+    kept = frames[:first] + [[FRAMES_LEFT_OUT.format(left_out)]] + frames[first + left_out :]
+    out = lines[: header + 1] + [line for frame in kept for line in frame] + lines[end:]
     return '\n'.join(out) + ('\n' if details.endswith('\n') else '')
 
 
@@ -289,12 +322,19 @@ class ReviewWindow(QDialog):
         self._attach = QCheckBox(translate('Bug Report', "Attach this session's &log"))
         self._attach.toggled.connect(self._toggle_log)
         layout.addWidget(self._attach)
-        self._log_widgets = [QLabel(translate('Bug Report', 'The log may hold the names of your files and '
-                                                            'folders and some of their tags: read it, and '
-                                                            'remove what you don\'t want to share, before you '
-                                                            'send it.')),
-                             QLabel(translate('Bug Report', 'Log')),
-                             QPlainTextEdit()]
+        self._log_widgets = [
+            QLabel(
+                translate(
+                    'Bug Report',
+                    'The log may hold the names of your files and '
+                    'folders and some of their tags: read it, and '
+                    "remove what you don't want to share, before you "
+                    'send it.',
+                )
+            ),
+            QLabel(translate('Bug Report', 'Log')),
+            QPlainTextEdit(),
+        ]
         self._log_widgets[0].setWordWrap(True)
         self._log = self._boxes['Log'] = self._log_widgets[2]
         self._log_filled = False
@@ -326,8 +366,10 @@ class ReviewWindow(QDialog):
         return self._boxes[label]
 
     def _fields(self):
-        return {name: self._boxes[label].text() if name == 'title' else self._boxes[label].toPlainText()
-                for name, label in FIELDS}
+        return {
+            name: self._boxes[label].text() if name == 'title' else self._boxes[label].toPlainText()
+            for name, label in FIELDS
+        }
 
     def _attached_log(self):
         """The log box's text; None while the log isn't attached."""
@@ -360,12 +402,19 @@ class ReviewWindow(QDialog):
         url = address(fields)
         if log is not None or len(url) > MAX_URL_LENGTH:
             QApplication.clipboard().setText(full_text(fields, log))
-            note = translate('Bug Report', 'The report was too long for the address, so puddletag put it on '
-                                           'the clipboard: paste it here.')
+            note = translate(
+                'Bug Report',
+                'The report was too long for the address, so puddletag put it on the clipboard: paste it here.',
+            )
             url = address({'title': fields['title'], 'current': note, 'system': fields['system']})
-            messages.notice(QT_TRANSLATE_NOOP('Messages', 'The report is too long to send in the address, so '
-                                                          'puddletag put it on the clipboard: paste it into '
-                                                          'the issue.'))
+            messages.notice(
+                QT_TRANSLATE_NOOP(
+                    'Messages',
+                    'The report is too long to send in the address, so '
+                    'puddletag put it on the clipboard: paste it into '
+                    'the issue.',
+                )
+            )
         QDesktopServices.openUrl(QUrl(url))
         self.close()
 
@@ -398,8 +447,10 @@ def report_problem(parent=None):
 def report_error(parent, summary, details):
     """The error report: the review window with the error and the system
     filled in."""
-    fields = {'title': sanitize(summary)[:TITLE_LENGTH],
-              'current': error_current(sanitize(details.rstrip('\n'))),
-              'reproduce': sanitize(steps_text()),
-              'system': sanitize(system_info())}
+    fields = {
+        'title': sanitize(summary)[:TITLE_LENGTH],
+        'current': error_current(sanitize(details.rstrip('\n'))),
+        'reproduce': sanitize(steps_text()),
+        'system': sanitize(system_info()),
+    }
     _show(parent, fit(fields, details))

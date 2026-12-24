@@ -6,6 +6,7 @@ Edit->Preferences, then restart puddletag." No page of the docs describes
 the bundled plugins: each test quotes the plugin's own description (its
 info file) and says where the docs are silent. Synthetic files.
 """
+
 import os
 import pickle
 import sys
@@ -73,8 +74,10 @@ def headers(mainwin):
 def highlighted(mainwin):
     """Per row, whether the File-View shows it highlighted."""
     model = mainwin._table.model()
-    return [model.data(model.index(row, 0), Qt.ItemDataRole.BackgroundRole) == model.permaColor
-            for row in range(model.rowCount())]
+    return [
+        model.data(model.index(row, 0), Qt.ItemDataRole.BackgroundRole) == model.permaColor
+        for row in range(model.rowCount())
+    ]
 
 
 def in_file(path):
@@ -102,8 +105,13 @@ def test_plugins_page_lists_the_bundled_plugins(user):
     # names: they are the plugins' own info names.
     dialog = user.open_preferences('Plugins')
     assert listed_plugins(dialog.stack.currentWidget()) == [
-        ('Extended Tags', False), (DUPE_NAME, False), ('ID3 Tools', False),
-        ('Modtime + 2sec', False), ('Save tags', False), ('View All Fields', False)]
+        ('Extended Tags', False),
+        (DUPE_NAME, False),
+        ('ID3 Tools', False),
+        ('Modtime + 2sec', False),
+        ('Save tags', False),
+        ('View All Fields', False),
+    ]
     user.close_preferences(dialog, 'Cancel')
 
 
@@ -122,14 +130,20 @@ def test_bundled_plugin_ticked_on_the_plugins_page_starts_after_a_restart(monkey
     assert menu(new, '&Plugins') == ['Dupe highlight']
 
 
-def test_every_bundled_plugin_ticked_starts_without_errors(every_plugin, mainwin, user, qtbot, make_audio, tmp_path,
-                                                           caplog):
+def test_every_bundled_plugin_ticked_starts_without_errors(
+    every_plugin, mainwin, user, qtbot, make_audio, tmp_path, caplog
+):
     # plugins.txt: "A plugin that can't be loaded is left out, and the
     # reason is listed in **Messages** (Help menu)". The docs are silent on the
     # commands.
     assert startup_errors(caplog, 'setup') == []
     assert sorted(menu(mainwin, '&Plugins')) == [
-        'Add 2 seconds to modified time', 'Dupe highlight', 'Export tags', 'Save Extended', 'Show all fields']
+        'Add 2 seconds to modified time',
+        'Dupe highlight',
+        'Export tags',
+        'Save Extended',
+        'Show all fields',
+    ]
     assert menu(mainwin, 'Ta&g Tools')[-2:] == ['&Update to ID3v2.4', '&Convert to UTF-8']
     assert 'Extended Tags' in menu(mainwin, '&Windows')
 
@@ -151,6 +165,7 @@ def test_bundled_plugins_commands_are_in_the_window_started_again(five_plugins, 
 
 # Highlight duplicate fields.
 
+
 @pytest.fixture
 def dupe_highlight(clean_profile, monkeypatch):
     tick(monkeypatch, 'dupe_fields')
@@ -158,12 +173,15 @@ def dupe_highlight(clean_profile, monkeypatch):
 
 @pytest.fixture
 def three_files(make_audio, tmp_path):
-    return [make_audio(name, tmp_path / 'music', artist=artist, title=title)
-            for name, artist, title in (('01.mp3', 'X', 'T1'), ('02.mp3', 'X', 'T2'), ('03.mp3', 'Y', 'T3'))]
+    return [
+        make_audio(name, tmp_path / 'music', artist=artist, title=title)
+        for name, artist, title in (('01.mp3', 'X', 'T1'), ('02.mp3', 'X', 'T2'), ('03.mp3', 'Y', 'T3'))
+    ]
 
 
-def test_dupe_highlight_colours_files_with_the_same_value(dupe_highlight, mainwin, user, qtbot, dialogs,
-                                                          three_files, tmp_path):
+def test_dupe_highlight_colours_files_with_the_same_value(
+    dupe_highlight, mainwin, user, qtbot, dialogs, three_files, tmp_path
+):
     # The plugin's info: "Adds shortcut to Plugins to highlight files which
     # have the same value for a field." Files 01 and 02 share an artist.
     before = [in_file(p) for p in three_files]
@@ -178,8 +196,9 @@ def test_dupe_highlight_colours_files_with_the_same_value(dupe_highlight, mainwi
     assert [in_file(p) for p in three_files] == before
 
 
-def test_dupe_highlight_clicked_again_clears_the_colour(dupe_highlight, mainwin, user, qtbot, dialogs,
-                                                        three_files, tmp_path):
+def test_dupe_highlight_clicked_again_clears_the_colour(
+    dupe_highlight, mainwin, user, qtbot, dialogs, three_files, tmp_path
+):
     # The plugin's info: "Adds shortcut to Plugins to highlight files which
     # have the same value for a field." Docs silent on clearing: clicking
     # the ticked command again is the only way a user has.
@@ -195,8 +214,7 @@ def test_dupe_highlight_clicked_again_clears_the_colour(dupe_highlight, mainwin,
     assert [in_file(p) for p in three_files] == before
 
 
-def test_dupe_highlight_cancelled_stays_unticked(dupe_highlight, mainwin, user, qtbot, dialogs,
-                                                 three_files, tmp_path):
+def test_dupe_highlight_cancelled_stays_unticked(dupe_highlight, mainwin, user, qtbot, dialogs, three_files, tmp_path):
     # The plugin's info: "Adds shortcut to Plugins to highlight files which
     # have the same value for a field." Docs silent on Cancel: a command
     # that did nothing shouldn't show as on.
@@ -211,8 +229,9 @@ def test_dupe_highlight_cancelled_stays_unticked(dupe_highlight, mainwin, user, 
     assert [in_file(p) for p in three_files] == before
 
 
-def test_dupe_highlight_with_one_file_selected_stays_unticked(dupe_highlight, mainwin, user, qtbot, dialogs,
-                                                              three_files, tmp_path):
+def test_dupe_highlight_with_one_file_selected_stays_unticked(
+    dupe_highlight, mainwin, user, qtbot, dialogs, three_files, tmp_path
+):
     # The plugin's info: "Adds shortcut to Plugins to highlight files which
     # have the same value for a field." Docs silent: with one file there is
     # nothing to compare, so the command shouldn't show as on.
@@ -228,13 +247,14 @@ def test_dupe_highlight_with_one_file_selected_stays_unticked(dupe_highlight, ma
     assert [in_file(p) for p in three_files] == before
 
 
-def test_dupe_highlight_colours_same_values_apart(dupe_highlight, mainwin, user, qtbot, dialogs,
-                                                  make_audio, tmp_path):
+def test_dupe_highlight_colours_same_values_apart(dupe_highlight, mainwin, user, qtbot, dialogs, make_audio, tmp_path):
     # The plugin's info: "Adds shortcut to Plugins to highlight files which
     # have the same value for a field." Files 01 and 03 share an artist with
     # 02 between them (synthetic).
-    paths = [make_audio(name, tmp_path / 'music', artist=artist, title=title)
-             for name, artist, title in (('01.mp3', 'X', 'T1'), ('02.mp3', 'Y', 'T2'), ('03.mp3', 'X', 'T3'))]
+    paths = [
+        make_audio(name, tmp_path / 'music', artist=artist, title=title)
+        for name, artist, title in (('01.mp3', 'X', 'T1'), ('02.mp3', 'Y', 'T2'), ('03.mp3', 'X', 'T3'))
+    ]
     before = [in_file(p) for p in paths]
     load(mainwin, user, qtbot, tmp_path / 'music', 3)
 
@@ -246,6 +266,7 @@ def test_dupe_highlight_colours_same_values_apart(dupe_highlight, mainwin, user,
 
 
 # Modtime + 2sec.
+
 
 @pytest.fixture
 def modtime(clean_profile, monkeypatch):
@@ -269,8 +290,7 @@ def test_add_two_seconds_keeps_the_fraction(modtime, mainwin, user, qtbot, make_
     assert [in_file(p)['title'] for p in paths] == [['T1'], ['T2']]
 
 
-def test_add_two_seconds_refused_in_preview_mode(modtime, mainwin, user, qtbot, make_audio, tmp_path, dialogs,
-                                                 listed):
+def test_add_two_seconds_refused_in_preview_mode(modtime, mainwin, user, qtbot, make_audio, tmp_path, dialogs, listed):
     # The plugin's info: "Add a shortcut to the plugins menu that increases
     # the selected files' modified time by two seconds." The docs are silent
     # on Preview Mode; the plugin asks to leave it first. The file is
@@ -287,8 +307,7 @@ def test_add_two_seconds_refused_in_preview_mode(modtime, mainwin, user, qtbot, 
     assert os.stat(path).st_mtime == 1_000_000_000
 
 
-def test_add_two_seconds_to_a_file_gone_from_disk(modtime, mainwin, user, qtbot, make_audio, tmp_path, dialogs,
-                                                  listed):
+def test_add_two_seconds_to_a_file_gone_from_disk(modtime, mainwin, user, qtbot, make_audio, tmp_path, dialogs, listed):
     # The plugin's info: "Add a shortcut to the plugins menu that increases
     # the selected files' modified time by two seconds." The docs are silent
     # on a file that is gone; the plugin reports the error. The file is
@@ -299,12 +318,14 @@ def test_add_two_seconds_to_a_file_gone_from_disk(modtime, mainwin, user, qtbot,
 
     user.click_menu('Add 2 seconds to modified time')
 
-    qtbot.waitUntil(lambda: listed() == [
-        ('ERROR', f"Couldn't change the modification time of {path}: No such file or directory")])
+    qtbot.waitUntil(
+        lambda: listed() == [('ERROR', f"Couldn't change the modification time of {path}: No such file or directory")]
+    )
     assert dialogs.calls == []
 
 
 # Save tags.
+
 
 @pytest.fixture
 def save_tags_plugin(clean_profile, monkeypatch):
@@ -376,6 +397,7 @@ def test_export_tags_cancelled_writes_nothing(exported_files, dialogs, user, tmp
 
 
 # View All Fields.
+
 
 @pytest.fixture
 def all_fields(clean_profile, monkeypatch):
@@ -470,7 +492,9 @@ def test_quitting_while_all_fields_are_shown_keeps_the_columns(song, mainwin, us
     new = restart()
 
     assert headers(new) == before
-    assert [i for i in range(len(before)) if new._table.horizontalHeader().isSectionHidden(i)] == [before.index('track')]
+    assert [i for i in range(len(before)) if new._table.horizontalHeader().isSectionHidden(i)] == [
+        before.index('track')
+    ]
 
 
 # ID3 Tools.
@@ -508,8 +532,9 @@ def test_update_to_id3v24(id3_tools, mainwin, user, make_audio, qtbot, tmp_path)
     # ID3 Tools (info): "Extra functions for handling ID3 tags added to the
     # Tag Tools menu." The docs are silent: Update to ID3v2.4 rewrites the
     # ID3v2.3 tags of the selected files as ID3v2.4. Synthetic files.
-    paths = [v23(make_audio(name, tmp_path / 'music', title=title))
-             for name, title in (('01.mp3', 'T1'), ('02.mp3', 'T2'))]
+    paths = [
+        v23(make_audio(name, tmp_path / 'music', title=title)) for name, title in (('01.mp3', 'T1'), ('02.mp3', 'T2'))
+    ]
     before = [in_file(path) for path in paths]
     assert [version(path) for path in paths] == [(2, 3, 0)] * 2
     load(mainwin, user, qtbot, tmp_path / 'music', 2)
@@ -520,8 +545,9 @@ def test_update_to_id3v24(id3_tools, mainwin, user, make_audio, qtbot, tmp_path)
     assert [a['__tag'] for a in mainwin._table.model().taginfo] == ['ID3v2.4'] * 2
 
 
-def test_update_to_id3v24_with_the_id3v23_preference(id3_tools, id3v23_preference, mainwin, user, make_audio,
-                                                     qtbot, tmp_path):
+def test_update_to_id3v24_with_the_id3v23_preference(
+    id3_tools, id3v23_preference, mainwin, user, make_audio, qtbot, tmp_path
+):
     # ID3 Tools (info): "Extra functions for handling ID3 tags added to the
     # Tag Tools menu." The command's name says what it does, whatever
     # version the preferences write by default. Synthetic file.
@@ -566,8 +592,9 @@ def test_id3_tools_need_a_selection(id3_tools, mainwin, user, make_audio, qtbot,
 
 
 @pytest.mark.parametrize('command', [UPDATE, CONVERT])
-def test_id3_tools_refused_in_preview_mode(id3_tools, mainwin, user, make_audio, qtbot, dialogs, listed, tmp_path,
-                                           command):
+def test_id3_tools_refused_in_preview_mode(
+    id3_tools, mainwin, user, make_audio, qtbot, dialogs, listed, tmp_path, command
+):
     # menus.txt, Enable Preview Mode: "When enabled any changes you make will
     # not get written." ID3 Tools write at once, so they refuse, as
     # Modtime + 2sec does. Synthetic file.
@@ -597,8 +624,7 @@ def test_id3_tools_leave_other_formats_alone(id3_tools, mainwin, user, make_audi
 
 @pytest.mark.skipif(os.geteuid() == 0, reason='root can write a read-only file')
 @pytest.mark.parametrize('command', [UPDATE, CONVERT])
-def test_id3_tools_on_a_read_only_file(id3_tools, mainwin, user, make_audio, qtbot, dialogs, listed, tmp_path,
-                                       command):
+def test_id3_tools_on_a_read_only_file(id3_tools, mainwin, user, make_audio, qtbot, dialogs, listed, tmp_path, command):
     # ID3 Tools (info): "Extra functions for handling ID3 tags added to the
     # Tag Tools menu." The docs are silent about a file that can't be
     # written: as the other Tag Tools do, it is listed and the file

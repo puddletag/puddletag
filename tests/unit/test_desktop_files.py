@@ -8,6 +8,7 @@ Flathub's MetaInfo and quality guidelines (docs.flathub.org), the docs
 RELEASING.md and CHANGELOG.md. Every .ts file, desktop file and metainfo
 written here is synthetic; the real ones are read from the tree.
 """
+
 import os
 import re
 import shutil
@@ -86,8 +87,11 @@ def test_metainfo_passes_appstream_validation():
     # Flathub's MetaInfo guidelines: "All MetaInfo files included in build must pass
     # validation ... Both errors and warnings are considered to be fatal by appstreamcli and
     # needs to be resolved." Pedantic hints are shown but never fail.
-    result = subprocess.run([tool('appstreamcli'), 'validate', '--no-net', '--pedantic', '--strict',
-                             '--format=yaml', str(METAINFO)], capture_output=True, text=True)
+    result = subprocess.run(
+        [tool('appstreamcli'), 'validate', '--no-net', '--pedantic', '--strict', '--format=yaml', str(METAINFO)],
+        capture_output=True,
+        text=True,
+    )
     assert result.returncode == 0, result.stdout
 
 
@@ -99,8 +103,11 @@ def test_installed_files_pass_appstream_tree_validation(tmp_path):
         target = tmp_path / name
         target.parent.mkdir(parents=True, exist_ok=True)
         shutil.copy(source, target)
-    result = subprocess.run([tool('appstreamcli'), 'validate-tree', '--no-net', '--pedantic', '--strict',
-                             '--format=yaml', str(tmp_path)], capture_output=True, text=True)
+    result = subprocess.run(
+        [tool('appstreamcli'), 'validate-tree', '--no-net', '--pedantic', '--strict', '--format=yaml', str(tmp_path)],
+        capture_output=True,
+        text=True,
+    )
     assert result.returncode == 0, result.stdout
 
 
@@ -156,10 +163,11 @@ def test_releases_are_the_changelogs():
     versions = {name: Version(name) for name in sections}
     finals = {name: v for name, v in versions.items() if not v.is_prerelease and v >= FIRST_LISTED}
     newest_final = max(finals.values())
-    listed = {name: v for name, v in versions.items()
-              if name in finals or (v.is_prerelease and v > newest_final)}
-    expected = [(name, sections[name], 'development' if v.is_prerelease else None)
-                for name, v in sorted(listed.items(), key=lambda item: item[1], reverse=True)]
+    listed = {name: v for name, v in versions.items() if name in finals or (v.is_prerelease and v > newest_final)}
+    expected = [
+        (name, sections[name], 'development' if v.is_prerelease else None)
+        for name, v in sorted(listed.items(), key=lambda item: item[1], reverse=True)
+    ]
     actual = [(r.get('version'), r.get('date'), r.get('type')) for r in component().iter('release')]
     assert actual == expected
 
@@ -221,7 +229,8 @@ def test_links_are_the_ones_the_docs_give():
         'help': 'https://docs.puddletag.net/docs.html',
         'homepage': 'https://docs.puddletag.net/',
         'translate': 'https://docs.puddletag.net/source/translate.html',
-        'vcs-browser': 'https://github.com/puddletag/puddletag'}
+        'vcs-browser': 'https://github.com/puddletag/puddletag',
+    }
 
 
 # Each .ts file's locale in the desktop entry and the metainfo. Desktop
@@ -229,9 +238,21 @@ def test_links_are_the_ones_the_docs_give():
 # LC_MESSAGES lang_COUNTRY matches a key for lang_COUNTRY, then for lang,
 # so de reaches every German locale and de_DE only Germany's. The
 # country stays where the writing differs by it.
-LOCALES = {'af': 'af', 'cs': 'cs', 'de': 'de', 'es_ES': 'es', 'fr': 'fr', 'it': 'it', 'nl-nl': 'nl',
-           'pl_PL': 'pl', 'pt_BR': 'pt_BR', 'ru_RU': 'ru', 'sv': 'sv', 'zh_TW': 'zh_TW'}
-REFRESH = ('Run `venv/bin/python update_translation.py de`: CONTRIBUTING.md, Translations.')
+LOCALES = {
+    'af': 'af',
+    'cs': 'cs',
+    'de': 'de',
+    'es_ES': 'es',
+    'fr': 'fr',
+    'it': 'it',
+    'nl-nl': 'nl',
+    'pl_PL': 'pl',
+    'pt_BR': 'pt_BR',
+    'ru_RU': 'ru',
+    'sv': 'sv',
+    'zh_TW': 'zh_TW',
+}
+REFRESH = 'Run `venv/bin/python update_translation.py de`: CONTRIBUTING.md, Translations.'
 
 
 def language(ts):
@@ -241,9 +262,13 @@ def language(ts):
 def desktop_messages(ts):
     """(source, translation) of the .ts file's Desktop messages whose
     translation has text: lrelease ships those, finished or not."""
-    return [(m.findtext('source'), m.find('translation').text)
-            for context in ET.parse(ts).getroot().iter('context') if context.findtext('name') == 'Desktop'
-            for m in context.iter('message') if m.find('translation').text]
+    return [
+        (m.findtext('source'), m.find('translation').text)
+        for context in ET.parse(ts).getroot().iter('context')
+        if context.findtext('name') == 'Desktop'
+        for m in context.iter('message')
+        if m.find('translation').text
+    ]
 
 
 def synthetic_ts(path, language, translations):
@@ -252,9 +277,13 @@ def synthetic_ts(path, language, translations):
     messages = ''.join(
         f'    <message>\n        <source>{escape(source)}</source>\n'
         f'        <translation{"" if finished else unfinished}>{escape(text)}</translation>\n    </message>\n'
-        for source, (text, finished) in translations.items())
-    path.write_text(f'<?xml version="1.0" encoding="utf-8"?>\n<!DOCTYPE TS>\n<TS version="2.1" language="{language}">\n'
-                    f'<context>\n    <name>Desktop</name>\n{messages}</context>\n</TS>\n', encoding='utf-8')
+        for source, (text, finished) in translations.items()
+    )
+    path.write_text(
+        f'<?xml version="1.0" encoding="utf-8"?>\n<!DOCTYPE TS>\n<TS version="2.1" language="{language}">\n'
+        f'<context>\n    <name>Desktop</name>\n{messages}</context>\n</TS>\n',
+        encoding='utf-8',
+    )
 
 
 @pytest.mark.parametrize('ts', [pytest.param(ts, id=language(ts)) for ts in TS_FILES])
@@ -265,10 +294,14 @@ def test_desktop_texts_are_in_every_ts_file(ts):
     # texts too.
     desktop = entry(DESKTOP.read_text(encoding='utf-8'))
     root = component()
-    expected = ({('Desktop', desktop[key]) for key in TRANSLATED_KEYS}
-                | {('Desktop', text) for tag in TRANSLATED_TAGS for text in untranslated(root, tag)})
-    actual = {(context.findtext('name'), message.findtext('source'))
-              for context in ET.parse(ts).getroot().iter('context') for message in context.iter('message')}
+    expected = {('Desktop', desktop[key]) for key in TRANSLATED_KEYS} | {
+        ('Desktop', text) for tag in TRANSLATED_TAGS for text in untranslated(root, tag)
+    }
+    actual = {
+        (context.findtext('name'), message.findtext('source'))
+        for context in ET.parse(ts).getroot().iter('context')
+        for message in context.iter('message')
+    }
     assert sorted(expected - actual) == [], REFRESH
 
 
@@ -283,9 +316,13 @@ def test_desktop_file_holds_the_ts_files_translations():
     # present without the postfix."
     text = DESKTOP.read_text(encoding='utf-8')
     plain = entry(text)
-    expected = {f'{key}[{LOCALES[language(ts)]}]': translation
-                for ts in TS_FILES for source, translation in desktop_messages(ts)
-                for key in TRANSLATED_KEYS if plain[key] == source}
+    expected = {
+        f'{key}[{LOCALES[language(ts)]}]': translation
+        for ts in TS_FILES
+        for source, translation in desktop_messages(ts)
+        for key in TRANSLATED_KEYS
+        if plain[key] == source
+    }
     actual = {key: value for key, value in plain.items() if '[' in key}
     assert actual == expected, REFRESH
 
@@ -296,9 +333,14 @@ def test_metainfo_holds_the_ts_files_translations():
     # "<p/> and <li/> elements may carry an xml:lang property".
     root = component()
     sources = {text for tag in TRANSLATED_TAGS for text in untranslated(root, tag)}
-    expected = {(tag, LOCALES[language(ts)], source): translation
-                for ts in TS_FILES for source, translation in desktop_messages(ts) if source in sources
-                for tag in TRANSLATED_TAGS if source in untranslated(root, tag)}
+    expected = {
+        (tag, LOCALES[language(ts)], source): translation
+        for ts in TS_FILES
+        for source, translation in desktop_messages(ts)
+        if source in sources
+        for tag in TRANSLATED_TAGS
+        if source in untranslated(root, tag)
+    }
     actual, last = {}, {}
     for element in root.iter():
         if element.tag not in TRANSLATED_TAGS:
@@ -313,16 +355,25 @@ def test_metainfo_holds_the_ts_files_translations():
 def test_refresh_writes_the_translations_into_the_desktop_file(tmp_path):
     # Desktop Entry spec, as for the real file: a localized key sits next
     # to its plain key. Synthetic .ts files and desktop file.
-    synthetic_ts(tmp_path / 'puddletag_de.ts', 'de_DE', {
-        'Synthetic Editor': ('Synthetischer Editor', True),
-        'Edit synthetic tags': ('Synthetische Tags bearbeiten', False)})
-    synthetic_ts(tmp_path / 'puddletag_nl-nl.ts', 'nl_NL', {
-        'Synthetic Editor': ('', False),
-        'Edit synthetic tags': ('Synthetische tags bewerken', True)})
+    synthetic_ts(
+        tmp_path / 'puddletag_de.ts',
+        'de_DE',
+        {
+            'Synthetic Editor': ('Synthetischer Editor', True),
+            'Edit synthetic tags': ('Synthetische Tags bearbeiten', False),
+        },
+    )
+    synthetic_ts(
+        tmp_path / 'puddletag_nl-nl.ts',
+        'nl_NL',
+        {'Synthetic Editor': ('', False), 'Edit synthetic tags': ('Synthetische tags bewerken', True)},
+    )
     synthetic_ts(tmp_path / 'puddletag_pt_BR.ts', 'pt_BR', {'Synthetic Editor': ('Editor sintético', True)})
     synthetic_ts(tmp_path / 'puddletag_zh_TW.ts', 'zh_TW', {'Edit synthetic tags': ('編輯\\合成', True)})
-    text = ('[Desktop Entry]\nName=synthetic\nGenericName=Synthetic Editor\nComment=Edit synthetic tags\n'
-            'Comment[fr]=Ancien\nExec=synthetic\n')
+    text = (
+        '[Desktop Entry]\nName=synthetic\nGenericName=Synthetic Editor\nComment=Edit synthetic tags\n'
+        'Comment[fr]=Ancien\nExec=synthetic\n'
+    )
     translations = update_translation.desktop_translations(sorted(tmp_path.glob('*.ts')))
     # fr's stale line is gone, nl's empty translation is left out, de's
     # unfinished one is in, as lrelease ships it.
@@ -330,17 +381,23 @@ def test_refresh_writes_the_translations_into_the_desktop_file(tmp_path):
         '[Desktop Entry]\nName=synthetic\nGenericName=Synthetic Editor\n'
         'GenericName[de]=Synthetischer Editor\nGenericName[pt_BR]=Editor sintético\n'
         'Comment=Edit synthetic tags\nComment[de]=Synthetische Tags bearbeiten\n'
-        'Comment[nl]=Synthetische tags bewerken\nComment[zh_TW]=編輯\\\\合成\nExec=synthetic\n')
+        'Comment[nl]=Synthetische tags bewerken\nComment[zh_TW]=編輯\\\\合成\nExec=synthetic\n'
+    )
 
 
 def test_refresh_writes_the_translations_into_the_metainfo(tmp_path):
     # Flathub's MetaInfo guidelines, as for the real file: its example is
     # `<summary xml:lang="de">`. Synthetic .ts files and metainfo.
-    synthetic_ts(tmp_path / 'puddletag_de.ts', 'de_DE', {
-        'Edit synthetic tags': ('Synthetische Tags bearbeiten', True),
-        'A synthetic paragraph & more.': ('Ein synthetischer Absatz & mehr.', True)})
+    synthetic_ts(
+        tmp_path / 'puddletag_de.ts',
+        'de_DE',
+        {
+            'Edit synthetic tags': ('Synthetische Tags bearbeiten', True),
+            'A synthetic paragraph & more.': ('Ein synthetischer Absatz & mehr.', True),
+        },
+    )
     synthetic_ts(tmp_path / 'puddletag_pt_BR.ts', 'pt_BR', {'A synthetic caption': ('Uma legenda sintética', True)})
-    text = '''<?xml version="1.0" encoding="UTF-8"?>
+    text = """<?xml version="1.0" encoding="UTF-8"?>
 <component type="desktop-application">
   <id>org.example.synthetic</id>
   <summary>Edit synthetic tags</summary>
@@ -355,9 +412,11 @@ def test_refresh_writes_the_translations_into_the_metainfo(tmp_path):
     </screenshot>
   </screenshots>
 </component>
-'''
+"""
     translations = update_translation.desktop_translations(sorted(tmp_path.glob('*.ts')))
-    assert update_translation.translated_metainfo(text, translations) == '''<?xml version="1.0" encoding="UTF-8"?>
+    assert (
+        update_translation.translated_metainfo(text, translations)
+        == """<?xml version="1.0" encoding="UTF-8"?>
 <component type="desktop-application">
   <id>org.example.synthetic</id>
   <summary>Edit synthetic tags</summary>
@@ -374,7 +433,8 @@ def test_refresh_writes_the_translations_into_the_metainfo(tmp_path):
     </screenshot>
   </screenshots>
 </component>
-'''
+"""
+    )
 
 
 def test_refresh_leaves_the_desktop_file_and_metainfo_as_they_are():
@@ -382,8 +442,10 @@ def test_refresh_leaves_the_desktop_file_and_metainfo_as_they_are():
     # into the two files, and "tests/unit/test_desktop_files.py fails until
     # you do".
     translations = update_translation.desktop_translations(TS_FILES)
-    for path, rewrite in ((DESKTOP, update_translation.translated_desktop),
-                          (METAINFO, update_translation.translated_metainfo)):
+    for path, rewrite in (
+        (DESKTOP, update_translation.translated_desktop),
+        (METAINFO, update_translation.translated_metainfo),
+    ):
         text = path.read_text(encoding='utf-8')
         assert rewrite(text, translations) == text, REFRESH
 
@@ -406,8 +468,10 @@ def test_each_translated_metainfo_text_is_one_line():
     apostrophe = {'&apos;': "'", '&quot;': '"'}
     root = component()
     for tag in TRANSLATED_TAGS:
-        lines = [unescape(match.group(1), apostrophe)
-                 for line in METAINFO.read_text(encoding='utf-8').splitlines()
-                 if (match := re.fullmatch(rf' *<{tag}>(.*)</{tag}>', line))]
+        lines = [
+            unescape(match.group(1), apostrophe)
+            for line in METAINFO.read_text(encoding='utf-8').splitlines()
+            if (match := re.fullmatch(rf' *<{tag}>(.*)</{tag}>', line))
+        ]
         assert untranslated(root, tag) == lines
         assert [len(element) for element in root.iter(tag) if XML_LANG not in element.attrib] == [0] * len(lines)

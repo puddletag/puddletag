@@ -10,8 +10,17 @@ from decimal import MAX_EMAX, MIN_ETINY, Decimal, InvalidOperation, Overflow
 from functools import partial
 
 from PyQt6.QtCore import QT_TRANSLATE_NOOP
-from pyparsing import (CharsNotIn, Combine, DelimitedList, Literal, OneOrMore, ParserElement,
-                       QuotedString, Word, alphanums)
+from pyparsing import (
+    CharsNotIn,
+    Combine,
+    DelimitedList,
+    Literal,
+    OneOrMore,
+    ParserElement,
+    QuotedString,
+    Word,
+    alphanums,
+)
 
 from . import audioinfo
 from .constants import CHECKBOX, PLUGINDIR, SEPARATOR, SPINBOX, SYNTAX_ERROR, SYNTAX_ARG_ERROR
@@ -37,7 +46,7 @@ _PATH_SEP_MARK = '\0'
 # Characters that stand for a regex's groups in a script until its fields are
 # filled in, so that nothing in a group's text is read as script. They are
 # UTF-16's high surrogates, which no text has.
-GROUP_MARKS = [chr(c) for c in range(0xd800, 0xdc00)]
+GROUP_MARKS = [chr(c) for c in range(0xD800, 0xDC00)]
 _GROUP_MARK = re.compile('[\ud800-\udbff]')
 
 
@@ -50,7 +59,8 @@ class ParseError(Exception):
         self.message = message
 
 
-class FuncError(ParseError): pass
+class FuncError(ParseError):
+    pass
 
 
 from .functions import functions, no_fields
@@ -58,9 +68,9 @@ from .functions import functions, no_fields
 
 def arglen_error(e, passed, function, to_raise=True):
     # Only the parameters a user types count, not the ones the program fills.
-    allnames = function.__code__.co_varnames[:function.__code__.co_argcount]
+    allnames = function.__code__.co_varnames[: function.__code__.co_argcount]
     default_len = len(function.__defaults__) if function.__defaults__ else 0
-    optional = allnames[len(allnames) - default_len:]
+    optional = allnames[len(allnames) - default_len :]
     minimum = len([v for v in allnames if v not in KEYWORD_ARGS and v not in optional])
     args_len = len([k for k in passed if k not in KEYWORD_ARGS])
     if args_len >= minimum:
@@ -69,8 +79,7 @@ def arglen_error(e, passed, function, to_raise=True):
         # One argument expected means none was given.
         message = translate('Functions', 'At least 1 argument expected. 0 given.')
     else:
-        message = translate('Functions', 'At least %n arguments expected. {} given.',
-                            None, minimum).format(args_len)
+        message = translate('Functions', 'At least %n arguments expected. {} given.', None, minimum).format(args_len)
     if to_raise:
         raise ParseError(message)
     else:
@@ -120,45 +129,45 @@ def _calls_as_fields(pattern):
         if end is None:
             continue
         fields = set(_PATTERN_FIELD.findall(pattern, call.end(), end))
-        parts += [pattern[i:call.start()], '%{}%'.format(fields.pop() if len(fields) == 1 else 'dummy')]
+        parts += [pattern[i : call.start()], '%{}%'.format(fields.pop() if len(fields) == 1 else 'dummy')]
         i = end
     return ''.join(parts) + pattern[i:]
 
 
 def filenametotag(pattern, filename, checkext=False, split_dirs=True):
     """Retrieves tag values from your filename
-        pattern is the rule with which to extract
-        the tags from filename. Which does not have to
-        be an existing file. Returns a dictionary with
-        elements {tag:value} on success.
-        If checkext=True, then the extension of the filename
-        is included during the extraction process.
+    pattern is the rule with which to extract
+    the tags from filename. Which does not have to
+    be an existing file. Returns a dictionary with
+    elements {tag:value} on success.
+    If checkext=True, then the extension of the filename
+    is included during the extraction process.
 
-        E.g. if you want to retrieve a tags according to
-        >>>pattern = "%artist% - %track% - %title%"
-        You set a dictionary like so...
-        >>>filename = "Mr. Jones - 123 - Title of a song"
-        >>>filenametotag(pattern,filename)
-        {"artist":"Mr. Jones", "track":"123","title":"Title of a song"}
-        If checkext = True then filenametotag just operates on the
-        filename and not the extension of the filename.
+    E.g. if you want to retrieve a tags according to
+    >>>pattern = "%artist% - %track% - %title%"
+    You set a dictionary like so...
+    >>>filename = "Mr. Jones - 123 - Title of a song"
+    >>>filenametotag(pattern,filename)
+    {"artist":"Mr. Jones", "track":"123","title":"Title of a song"}
+    If checkext = True then filenametotag just operates on the
+    filename and not the extension of the filename.
 
-        E.g.
-        >>>filename = "Mr. Jones - 123 - Title of a song.mp3"
-        >>>filenametotag(pattern,filename)
-        {"artist":"Mr. Jones", "track":"123","title":"Title of a song.mp3"}
-        >>>filenametotag(pattern,filename, True)
-        {"artist":"Mr. Jones", "track":"123","title":"Title of a song"}
+    E.g.
+    >>>filename = "Mr. Jones - 123 - Title of a song.mp3"
+    >>>filenametotag(pattern,filename)
+    {"artist":"Mr. Jones", "track":"123","title":"Title of a song.mp3"}
+    >>>filenametotag(pattern,filename, True)
+    {"artist":"Mr. Jones", "track":"123","title":"Title of a song"}
 
-        None is the returned if the pattern does not match the filename."""
+    None is the returned if the pattern does not match the filename."""
 
     if checkext:
         filename = os.path.splitext(filename)[0]
 
-    e = Combine(Literal("%").suppress() + OneOrMore(Word(alphanums + '_')) + Literal("%").suppress())
+    e = Combine(Literal('%').suppress() + OneOrMore(Word(alphanums + '_')) + Literal('%').suppress())
     patterns = [_f for _f in _calls_as_fields(pattern).split('/') if _f]
     if split_dirs:
-        filenames = filename.split('/')[-len(patterns):]
+        filenames = filename.split('/')[-len(patterns) :]
     else:
         filenames = [filename]
     mydict = {}
@@ -178,8 +187,8 @@ def filenametotag(pattern, filename, checkext=False, split_dirs=True):
             else:
                 mydict[key] = new_fields[key]
     if mydict:
-        if "dummy" in mydict:
-            del (mydict["dummy"])
+        if 'dummy' in mydict:
+            del mydict['dummy']
         return mydict
     return {}
 
@@ -194,7 +203,7 @@ def load_macro_info(filename):
     name = cparser.get('info', 'name', '')
 
     key_type = lambda text: int(text) if text.isdigit() else text.lower()
-    get_func_index = lambda key: [ key_type(c) for c in re.split('([0-9]+)', key) ]
+    get_func_index = lambda key: [key_type(c) for c in re.split('([0-9]+)', key)]
 
     position = 0
     for section in sorted(cparser.sections(), key=get_func_index):
@@ -205,8 +214,11 @@ def load_macro_info(filename):
             fields = get(FIELDS, [])
             func_module = get(FUNC_MODULE, '')
             arguments = get(ARGS, [])
-            if (not isinstance(func_module, str) or not isinstance(func_name, str)
-                    or (func_module, func_name) not in known):
+            if (
+                not isinstance(func_module, str)
+                or not isinstance(func_name, str)
+                or (func_module, func_name) not in known
+            ):
                 func = UnknownFunction(cparser.data[section])
             else:
                 try:
@@ -221,7 +233,7 @@ def load_macro_info(filename):
                         elif control == SPINBOX:
                             try:
                                 newargs.append(int(arg))
-                            except (TypeError, ValueError):
+                            except TypeError, ValueError:
                                 newargs.append(int(func._getControls(index=0)[i][2]))
                         else:
                             newargs.append(arg)
@@ -231,9 +243,9 @@ def load_macro_info(filename):
                         func.args = arguments
                     func.section = deepcopy(cparser.data[section])
                 except Exception as e:
-                    func = UnknownFunction(cparser.data[section],
-                                           (traceback.format_exception_only(e)[-1].strip(),
-                                            traceback.format_exc()))
+                    func = UnknownFunction(
+                        cparser.data[section], (traceback.format_exception_only(e)[-1].strip(), traceback.format_exc())
+                    )
             if isinstance(func, UnknownFunction):
                 func.action = name
                 func.filename = filename
@@ -244,7 +256,7 @@ def load_macro_info(filename):
 
 
 def get_function_arguments(funcname, func, arguments, reserved, fmt=True, *dicts):
-    varnames = func.__code__.co_varnames[:func.__code__.co_argcount]
+    varnames = func.__code__.co_varnames[: func.__code__.co_argcount]
 
     # arguments will contain only a list of user supplied arguments
     # Eg. for the function $format(%artist%) the user will specify
@@ -278,7 +290,7 @@ def get_function_arguments(funcname, func, arguments, reserved, fmt=True, *dicts
                 if number.as_tuple().exponent < MIN_ETINY or number.adjusted() > MAX_EMAX:
                     raise ValueError(arg)
                 topass[param] = number
-            except (InvalidOperation, ValueError):
+            except InvalidOperation, ValueError:
                 raise ParseError(SYNTAX_ARG_ERROR.format(funcname, no + 1))
         else:
             if isinstance(arg, str) and fmt:
@@ -289,9 +301,8 @@ def get_function_arguments(funcname, func, arguments, reserved, fmt=True, *dicts
     return topass
 
 
-def run_format_func(funcname, arguments, m_audio, s_audio=None, extra=None,
-                    state=None):
-    '''Runs the function function using the arguments specified from puddlestuff.functions.
+def run_format_func(funcname, arguments, m_audio, s_audio=None, extra=None, state=None):
+    """Runs the function function using the arguments specified from puddlestuff.functions.
 
     Arguments:
     funcname  -- String with the function name. Looked up using the
@@ -308,21 +319,20 @@ def run_format_func(funcname, arguments, m_audio, s_audio=None, extra=None,
              when matching fields.
     state -- Dictionary that hold state. Like {'__count': 15}.
              Used by some functions in puddlestuff.functions
-    
-    '''
+
+    """
 
     # Get function
     try:
         func = functions[funcname]
     except KeyError:
-        raise ParseError(SYNTAX_ERROR.format(funcname,
-                                             translate('Defaults', "function does not exist.")))
+        raise ParseError(SYNTAX_ERROR.format(funcname, translate('Defaults', 'function does not exist.')))
 
     # A script has no file to hand these, so it can't call them.
-    if (func in no_fields or (hasattr(func, '__code__') and
-                              'r_tags' in func.__code__.co_varnames[:func.__code__.co_argcount])):
-        raise ParseError(SYNTAX_ERROR.format(funcname,
-                                             translate('Defaults', "function does not exist.")))
+    if func in no_fields or (
+        hasattr(func, '__code__') and 'r_tags' in func.__code__.co_varnames[: func.__code__.co_argcount]
+    ):
+        raise ParseError(SYNTAX_ERROR.format(funcname, translate('Defaults', 'function does not exist.')))
 
     extra = {} if extra is None else extra
     s_audio = stringtags(m_audio) if s_audio is None else s_audio
@@ -337,13 +347,12 @@ def run_format_func(funcname, arguments, m_audio, s_audio=None, extra=None,
             return ''
         return ret
     except TypeError as e:
-        message = SYNTAX_ERROR.format(funcname,
-                                      arglen_error(e, topass, func, False))
+        message = SYNTAX_ERROR.format(funcname, arglen_error(e, topass, func, False))
         raise ParseError(message)
     except FuncError as e:
         message = SYNTAX_ERROR.format(funcname, e.message.replace(_PATH_SEP_MARK, '/'))
         raise ParseError(message)
-    except (InvalidOperation, Overflow, OverflowError):
+    except InvalidOperation, Overflow, OverflowError:
         raise ParseError(SYNTAX_ERROR.format(funcname, translate('Functions', 'Number too large.')))
 
 
@@ -416,8 +425,14 @@ def parsefunc(s, m_audio, s_audio=None, state=None, extra=None, ret_i=False, pat
                 tokens.append(replacevars(''.join(token), tags))
             break
 
-        if (in_quote and in_func and c == '\\' and s[i + 1:i + 2] == '"'
-                and not _ARG_END.match(s, i + 2) and '"' in s[i + 2:]):
+        if (
+            in_quote
+            and in_func
+            and c == '\\'
+            and s[i + 1 : i + 2] == '"'
+            and not _ARG_END.match(s, i + 2)
+            and '"' in s[i + 2 :]
+        ):
             # \" in quotes is a quote, unless it ends the argument (as
             # replacevars reads it) or no quote is left to close this one.
             token.append('\\"')
@@ -518,8 +533,7 @@ def parse_field_list(fields, audio, selected=None):
         # The ~ part adds every field it doesn't name, so an __all before
         # it would only add the named ones back.
         fields = [field for field in fields[:index] if field != '__all']
-        fields.extend([key for key in audio if key not in
-                       not_fields and key not in NOT_ALL])
+        fields.extend([key for key in audio if key not in not_fields and key not in NOT_ALL])
 
     if '__all' in fields:
         while '__all' in fields:
@@ -537,7 +551,7 @@ def parse_field_list(fields, audio, selected=None):
 # This function is from name2id3 by  Kristian Kvilekval
 def re_escape(rex):
     """Escape regular expression special characters"""
-    escaped = ""
+    escaped = ''
     for ch in rex:
         if ch in r'^$[]\+*?.(){},|':
             escaped = escaped + '\\' + ch
@@ -591,7 +605,7 @@ def replacevars(pattern, *dicts):
         except IndexError:
             next_char = None
         if c == '\\' and next_char == '"' and not escape:
-            if in_quote and not pattern[i + 2:].strip():
+            if in_quote and not pattern[i + 2 :].strip():
                 # A \" that ends the argument closes the quote, and like
                 # every backslash in quotes, this one is kept.
                 ret.append(c)
@@ -604,14 +618,13 @@ def replacevars(pattern, *dicts):
             in_quote = not in_quote
             continue
         elif c == '%' and not in_quote:
-
             if not in_field:
                 field_start = len(ret)
                 in_field = True
             elif in_field:
                 in_field = False
                 field = ''.join(ret[field_start:])
-                del (ret[field_start:])
+                del ret[field_start:]
                 ret.append(r_vars.get(field, ''))
             continue
         elif '\ud800' <= c <= '\udbff':  # one of GROUP_MARKS
@@ -711,8 +724,14 @@ def save_macro(filename, name, funcs):
             func.section_name = section_name
             continue
         section = deepcopy(func.section) if isinstance(func.section, dict) else {}
-        section.update({FIELDS: func.tag, FUNC_NAME: func.function.__name__,
-                        FUNC_MODULE: func.function.__module__, ARGS: func.args})
+        section.update(
+            {
+                FIELDS: func.tag,
+                FUNC_NAME: func.function.__name__,
+                FUNC_MODULE: func.function.__module__,
+                ARGS: func.args,
+            }
+        )
         cparser.data[section_name] = section
     cparser.save(report=False)
 
@@ -775,7 +794,7 @@ def tagtofilename(pattern, filename, addext=False, extension=None, state=None):
     elif addext and (extension is not None):
         return parsefunc(pattern, tags, state=state) + os.path.extsep + extension
     else:
-        return parsefunc(pattern, tags, state=state) + os.path.extsep + tags["__ext"]
+        return parsefunc(pattern, tags, state=state) + os.path.extsep + tags['__ext']
 
 
 def tagtotag(pattern, text, expression):
@@ -796,8 +815,8 @@ def tagtotag(pattern, text, expression):
         taglist.append(tok[0])
         numtimes -= 1
         if numtimes == 0:
-            return "(.*)"
-        return "(.*?)"
+            return '(.*)'
+        return '(.*?)'
 
     expression.set_parse_action(what)
     global numtimes
@@ -839,8 +858,7 @@ class Function:
             self.function = functions[funcname]
         elif isinstance(funcname, PluginFunction):
             self.function = funcname.function
-            self.doc = [','.join([funcname.name, funcname.print_string])] + \
-                       [','.join(z) for z in funcname.args]
+            self.doc = [','.join([funcname.name, funcname.print_string])] + [','.join(z) for z in funcname.args]
             self.info = [funcname.name, funcname.print_string]
         else:
             self.function = funcname
@@ -862,7 +880,7 @@ class Function:
     def reInit(self):
         if not self.function.__doc__:
             return
-        self.doc = self.function.__doc__.split("\n")
+        self.doc = self.function.__doc__.split('\n')
 
         identifier = QuotedString('"') | Combine(Word(alphanums + ' !"#$%&\'()*+-./:;<=>?@[\\]^_`{|}~'))
         tags = DelimitedList(identifier)
@@ -872,12 +890,11 @@ class Function:
     def setArgs(self, args):
         self.args = args
 
-    def runFunction(self, text=None, m_tags=None, state=None,
-                    tags=None, r_tags=None):
+    def runFunction(self, text=None, m_tags=None, state=None, tags=None, r_tags=None):
 
         func = self.function
 
-        varnames = func.__code__.co_varnames[:func.__code__.co_argcount]
+        varnames = func.__code__.co_varnames[: func.__code__.co_argcount]
 
         if not varnames:
             return func()
@@ -889,21 +906,22 @@ class Function:
         m_text = to_list(text)
         text = to_string(text)
 
-        reserved = {'tags': s_audio, 'm_tags': m_audio, 'state': state,
-                    'r_tags': r_tags, 'm_text': m_text}
+        reserved = {'tags': s_audio, 'm_tags': m_audio, 'state': state, 'r_tags': r_tags, 'm_text': m_text}
 
         if varnames[0] in reserved:
-            reserved = {'tags': s_audio, 'm_tags': m_audio, 'state': state,
-                        'r_tags': r_tags, 'text': to_string(text),
-                        'm_text': m_text}
-            topass = get_function_arguments("", func, self.args, reserved,
-                                            False, *[s_audio, state])
+            reserved = {
+                'tags': s_audio,
+                'm_tags': m_audio,
+                'state': state,
+                'r_tags': r_tags,
+                'text': to_string(text),
+                'm_text': m_text,
+            }
+            topass = get_function_arguments('', func, self.args, reserved, False, *[s_audio, state])
             return func(**topass)
         else:
-            reserved = {'tags': s_audio, 'm_tags': m_audio, 'state': state,
-                        'r_tags': r_tags}
-            topass = get_function_arguments("", func,
-                                            [text] + self.args, reserved, False, *[s_audio, state])
+            reserved = {'tags': s_audio, 'm_tags': m_audio, 'state': state, 'r_tags': r_tags}
+            topass = get_function_arguments('', func, [text] + self.args, reserved, False, *[s_audio, state])
 
         first_arg = [z for z in varnames if z not in reserved][0]
 
@@ -923,7 +941,7 @@ class Function:
             return func(**topass)
 
     def description(self):
-        d = [", ".join(self.tag)] + self.args
+        d = [', '.join(self.tag)] + self.args
         return pprint(translate('Functions', self.info[1]), d)
 
     def _getControls(self, index=1):
@@ -931,8 +949,7 @@ class Function:
         arglist = DelimitedList(identifier)
         docstr = self.doc[1:]
         if index:
-            return [(arglist.parse_string(line)[index]).strip()
-                    for line in docstr]
+            return [(arglist.parse_string(line)[index]).strip() for line in docstr]
         else:
             ret = []
             for line in docstr:
@@ -991,39 +1008,68 @@ def report_skipped(funcs):
         details = f'{step.filename}, {step.section_name}:\n' + json.dumps(step.section, indent=2, ensure_ascii=False)
         if step.error:
             details += '\n' + step.error[1]
-            logging.warning(QT_TRANSLATE_NOOP(
-                'Messages', "Action %s skipped step %d, %s: puddletag couldn't read the step (%s)."),
-                *args, step.error[0], extra={'details': details})
+            logging.warning(
+                QT_TRANSLATE_NOOP('Messages', "Action %s skipped step %d, %s: puddletag couldn't read the step (%s)."),
+                *args,
+                step.error[0],
+                extra={'details': details},
+            )
             continue
         if not step.module.startswith('puddlestuff.plugins.'):
-            logging.warning(QT_TRANSLATE_NOOP(
-                'Messages', 'Action %s skipped step %d, %s: puddletag has no such function. '
-                            'The action may come from a newer version of puddletag.'),
-                *args, extra={'details': details})
+            logging.warning(
+                QT_TRANSLATE_NOOP(
+                    'Messages',
+                    'Action %s skipped step %d, %s: puddletag has no such function. '
+                    'The action may come from a newer version of puddletag.',
+                ),
+                *args,
+                extra={'details': details},
+            )
             continue
         folder = step.module.split('.')[2]
         state = pluginloader.plugin_state(folder)
         if state is None:
-            logging.warning(QT_TRANSLATE_NOOP(
-                'Messages', "Action %s skipped step %d, %s: it needs the plugin in the folder %s, which isn't "
-                            "installed. Put that folder in %s, tick the plugin on the Plugins page of "
-                            "Edit->Preferences, then restart puddletag."),
-                *args, folder, PLUGINDIR, extra={'details': details})
+            logging.warning(
+                QT_TRANSLATE_NOOP(
+                    'Messages',
+                    "Action %s skipped step %d, %s: it needs the plugin in the folder %s, which isn't "
+                    'installed. Put that folder in %s, tick the plugin on the Plugins page of '
+                    'Edit->Preferences, then restart puddletag.',
+                ),
+                *args,
+                folder,
+                PLUGINDIR,
+                extra={'details': details},
+            )
         elif state[1] == pluginloader.OFF:
-            logging.warning(QT_TRANSLATE_NOOP(
-                'Messages', 'Action %s skipped step %d, %s: its plugin, %s, is off. Tick it on the Plugins '
-                            'page of Edit->Preferences, then restart puddletag.'),
-                *args, state[0], extra={'details': details})
+            logging.warning(
+                QT_TRANSLATE_NOOP(
+                    'Messages',
+                    'Action %s skipped step %d, %s: its plugin, %s, is off. Tick it on the Plugins '
+                    'page of Edit->Preferences, then restart puddletag.',
+                ),
+                *args,
+                state[0],
+                extra={'details': details},
+            )
         elif state[1] == pluginloader.FAILED:
             if state[2]:
                 details += '\n' + state[2]
-            logging.warning(QT_TRANSLATE_NOOP(
-                'Messages', "Action %s skipped step %d, %s: its plugin, %s, didn't load when puddletag started."),
-                *args, state[0], extra={'details': details})
+            logging.warning(
+                QT_TRANSLATE_NOOP(
+                    'Messages', "Action %s skipped step %d, %s: its plugin, %s, didn't load when puddletag started."
+                ),
+                *args,
+                state[0],
+                extra={'details': details},
+            )
         else:
-            logging.warning(QT_TRANSLATE_NOOP(
-                'Messages', 'Action %s skipped step %d, %s: its plugin, %s, has no such function.'),
-                *args, state[0], extra={'details': details})
+            logging.warning(
+                QT_TRANSLATE_NOOP('Messages', 'Action %s skipped step %d, %s: its plugin, %s, has no such function.'),
+                *args,
+                state[0],
+                extra={'details': details},
+            )
 
 
 class Macro(object):

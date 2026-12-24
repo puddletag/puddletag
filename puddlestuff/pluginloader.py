@@ -12,8 +12,7 @@ from PyQt6.QtCore import QT_TRANSLATE_NOOP, Qt
 from PyQt6.QtWidgets import QDialog, QHBoxLayout, QLabel, QListWidget, QListWidgetItem, QVBoxLayout
 
 from . import plugins as plugins_package
-from .constants import (FUNCTIONS, TAGSOURCE, PLUGINDIR,
-                        DIALOGS, MUSICLIBS, MODULES, FUNCTIONS_NO_PREVIEW)
+from .constants import FUNCTIONS, TAGSOURCE, PLUGINDIR, DIALOGS, MUSICLIBS, MODULES, FUNCTIONS_NO_PREVIEW
 from .puddleobjects import PuddleConfig, settings_not_saved, winsettings
 from .translations import translate
 
@@ -25,8 +24,7 @@ VERSION = 'version'
 INFO_SECTION = 'info'
 MODULE_NAME = 'module'
 
-PLUGIN_DIRS = [PLUGINDIR,
-               os.path.join(os.path.dirname(__file__), 'plugins')]
+PLUGIN_DIRS = [PLUGINDIR, os.path.join(os.path.dirname(__file__), 'plugins')]
 
 PROPERTIES = [NAME, AUTHOR, DESC, PT_VERSION, VERSION]
 
@@ -86,9 +84,12 @@ def get_plugins(plugindir):
     bundled = os.listdir(os.path.dirname(plugins_package.__file__))
     for module in os.listdir(plugindir):
         if plugindir == PLUGINDIR and module in bundled:
-            logging.warning(QT_TRANSLATE_NOOP(
-                'Messages', "Plugin %s not loaded: a plugin that comes with puddletag has its folder's name"),
-                module)
+            logging.warning(
+                QT_TRANSLATE_NOOP(
+                    'Messages', "Plugin %s not loaded: a plugin that comes with puddletag has its folder's name"
+                ),
+                module,
+            )
             continue
         info_path = os.path.join(plugindir, module, 'info')
         if not exists(info_path):
@@ -96,15 +97,19 @@ def get_plugins(plugindir):
         try:
             info = read_info(info_path)
         except (configparser.Error, OSError, UnicodeDecodeError) as error:
-            logging.warning(QT_TRANSLATE_NOOP(
-                'Messages', "Plugin %s not loaded: its info file can't be read (%s)"), module, error)
+            logging.warning(
+                QT_TRANSLATE_NOOP('Messages', "Plugin %s not loaded: its info file can't be read (%s)"), module, error
+            )
             continue
         values = [info.get(prop, '') for prop in PROPERTIES]
 
         missing = sorted(prop for prop, value in zip(PROPERTIES, values) if not value)
         if missing:
-            logging.warning(QT_TRANSLATE_NOOP('Messages', 'Plugin %s not loaded: its info file lacks %s'),
-                            module, ', '.join(missing))
+            logging.warning(
+                QT_TRANSLATE_NOOP('Messages', 'Plugin %s not loaded: its info file lacks %s'),
+                module,
+                ', '.join(missing),
+            )
             continue
         d = dict(list(zip(PROPERTIES, values)))
         d[MODULE_NAME] = module
@@ -135,11 +140,11 @@ def load_plugins(plugins=None, parent=None):
 
     plugin_actions = {
         'functions': functions.update,
-        'functions_no_preview':  functions_no_preview.extend,
-        'tagsources':  tagsources.extend,
-        'dialogs':  dialogs.extend,
-        'musiclibs':  musiclibs.extend
-        }
+        'functions_no_preview': functions_no_preview.extend,
+        'tagsources': tagsources.extend,
+        'dialogs': dialogs.extend,
+        'musiclibs': musiclibs.extend,
+    }
 
     states.clear()
     for plugin in plugins:
@@ -154,16 +159,23 @@ def load_plugins(plugins=None, parent=None):
                 states[folder] = (plugin[NAME], LOADED, '')
             except Exception as e:
                 states[folder] = (plugin[NAME], FAILED, traceback.format_exc())
-                logging.warning(QT_TRANSLATE_NOOP('Messages', 'Plugin %s not loaded: %s'), plugin[NAME], e,
-                                exc_info=True)
+                logging.warning(
+                    QT_TRANSLATE_NOOP('Messages', 'Plugin %s not loaded: %s'), plugin[NAME], e, exc_info=True
+                )
         else:
             states[folder] = (plugin[NAME], OFF, '')
 
     for d in PLUGIN_DIRS:
-        del (sys.path[0])
+        del sys.path[0]
 
-    return {FUNCTIONS: functions, TAGSOURCE: tagsources, DIALOGS: dialogs,
-            MUSICLIBS: musiclibs, MODULES: modules, FUNCTIONS_NO_PREVIEW: functions_no_preview}
+    return {
+        FUNCTIONS: functions,
+        TAGSOURCE: tagsources,
+        DIALOGS: dialogs,
+        MUSICLIBS: musiclibs,
+        MODULES: modules,
+        FUNCTIONS_NO_PREVIEW: functions_no_preview,
+    }
 
 
 class InfoWidget(QLabel):
@@ -173,14 +185,17 @@ class InfoWidget(QLabel):
         self.setWordWrap(True)
 
     def changeInfo(self, info):
-        labels = [translate('Plugin Settings', 'Name'),
-                  translate('Plugin Settings', 'Author'),
-                  translate('Plugin Settings', 'Description'),
-                  translate('Plugin Settings', 'Version')]
+        labels = [
+            translate('Plugin Settings', 'Name'),
+            translate('Plugin Settings', 'Author'),
+            translate('Plugin Settings', 'Description'),
+            translate('Plugin Settings', 'Version'),
+        ]
         properties = [NAME, AUTHOR, DESC, VERSION]
 
-        text = '<br />'.join(['<b>%s:</b> %s' % (disp, html.escape(info[prop])) for
-                              disp, prop in zip(labels, properties)])
+        text = '<br />'.join(
+            ['<b>%s:</b> %s' % (disp, html.escape(info[prop])) for disp, prop in zip(labels, properties)]
+        )
         self.setText(text)
 
 
@@ -197,9 +212,7 @@ class PluginConfig(QDialog):
 
         vbox = QVBoxLayout()
         vbox.addLayout(hbox)
-        vbox.addWidget(
-            QLabel(translate("Plugin Settings",
-                             '<b>Loading/unloading plugins requires a restart.</b>')))
+        vbox.addWidget(QLabel(translate('Plugin Settings', '<b>Loading/unloading plugins requires a restart.</b>')))
         self.setLayout(vbox)
 
         plugins = []
@@ -218,8 +231,7 @@ class PluginConfig(QDialog):
             item.plugin = plugin
             self._listbox.addItem(item)
 
-        self._listbox.currentItemChanged.connect(
-            lambda item, previous: info_display.changeInfo(item.plugin))
+        self._listbox.currentItemChanged.connect(lambda item, previous: info_display.changeInfo(item.plugin))
 
     def get_to_load(self):
         to_load = []

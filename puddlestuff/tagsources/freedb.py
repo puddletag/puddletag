@@ -9,11 +9,11 @@ from puddlestuff.tagsources import RetrievalError
 from puddlestuff.util import translate
 import time
 
-CLIENTINFO = {'client_name': "puddletag",
-              'client_version': version_string}
+CLIENTINFO = {'client_name': 'puddletag', 'client_version': version_string}
 
 
-def sumdigits(n): return sum(map(int, str(n)))
+def sumdigits(n):
+    return sum(map(int, str(n)))
 
 
 def sort_func(key, default):
@@ -49,26 +49,23 @@ def calculate_discid(album):
         leadout += frame_count(song)
     checksum = sum(sumdigits(o // 75) for o in offsets)
     total_time = leadout // 75 - offsets[0] // 75
-    discid = ((checksum % 0xff) << 24) | (total_time << 8) | len(album)
+    discid = ((checksum % 0xFF) << 24) | (total_time << 8) | len(album)
     return [discid, len(album)] + offsets + [leadout // 75]
 
 
 def convert_info(info):
-    keys = {'category': '#category',
-            'disc_id': '#discid',
-            'title': 'album'}
+    keys = {'category': '#category', 'disc_id': '#discid', 'title': 'album'}
 
     for key in list(info.keys()):
         if key not in ['disc_id', 'category'] and isinstance(info[key], str):
             info[key] = decode_str(info[key])
         if key in keys:
             info[keys[key]] = info[key]
-            del (info[key])
+            del info[key]
     if 'artist' not in info and 'album' in info:
         try:
-            info['artist'], info['album'] = [z.strip() for z in
-                                             info['album'].split(' / ', 1)]
-        except (TypeError, ValueError):
+            info['artist'], info['album'] = [z.strip() for z in info['album'].split(' / ', 1)]
+        except TypeError, ValueError:
             pass
     if '#discid' in info:
         info['freedb_disc_id'] = decode_str(info['#discid'])
@@ -83,8 +80,7 @@ def convert_tracks(disc):
     for tracknum, title in sorted(disc.items()):
         track = {'track': str(tracknum + 1)}
         if ' / ' in title:
-            track['artist'], track['title'] = [z.strip() for z in
-                                               decode_str(title).split(' / ', 1)]
+            track['artist'], track['title'] = [z.strip() for z in decode_str(title).split(' / ', 1)]
         else:
             track['title'] = title
         tracks.append(track)
@@ -102,9 +98,7 @@ def query(category, discid):
 
     read, info = CDDB.read(category, discid, **CLIENTINFO)
     if read != 210:
-        message = translate(
-            "FreeDB", "Couldn't read {} {}: the server answered {}.").format(
-            category, discid, read)
+        message = translate('FreeDB', "Couldn't read {} {}: the server answered {}.").format(category, discid, read)
         if isinstance(info, list):
             message = ' '.join([message] + info)
         raise RetrievalError(message, read)
@@ -141,8 +135,7 @@ def retrieve(category, discid):
     except EnvironmentError as e:
         raise RetrievalError(str(e))
     except ValueError:
-        raise RetrievalError(translate(
-            "FreeDB", "The server's reply isn't a CDDB reply."))
+        raise RetrievalError(translate('FreeDB', "The server's reply isn't a CDDB reply."))
     if 'disc_id' not in info:
         info['disc_id'] = discid
     if 'category' not in info:
@@ -171,8 +164,7 @@ def search_by_id(discid):
     except EnvironmentError as e:
         raise RetrievalError(str(e))
     except ValueError:
-        raise RetrievalError(translate(
-            "FreeDB", "The server's reply isn't a CDDB reply."))
+        raise RetrievalError(translate('FreeDB', "The server's reply isn't a CDDB reply."))
     if stat not in [200, 210, 211]:
         return []
     if discs:
@@ -198,8 +190,7 @@ def _wait():
 
 class FreeDB(object):
     name = 'FreeDB'
-    tooltip = translate("FreeDB",
-                        '<b>FreeDB does not support text-based searches.</b>')
+    tooltip = translate('FreeDB', '<b>FreeDB does not support text-based searches.</b>')
     group_by = ['album', None]
 
     def __init__(self):

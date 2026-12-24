@@ -10,6 +10,7 @@ web.archive.org/web/2019/http://ftp.freedb.org/pub/freedb/latest/), and, for
 the disc id, from libdiscid's test data (github.com/metabrainz/libdiscid,
 test/test_put.c).
 """
+
 import socket
 import struct
 
@@ -22,7 +23,7 @@ CGI = '/~cddb/cddb.cgi'
 DISC_ID = '0c025603'
 # Synthetic: three tracks starting 2, 202 and 402 seconds in, 600 seconds in
 # all, under the id the CDDB algorithm gives them.
-TRACK_INFO = [0x0c025603, 3, 150, 15150, 30150, 600]
+TRACK_INFO = [0x0C025603, 3, 150, 15150, 30150, 600]
 
 
 class FakeClock:
@@ -85,8 +86,14 @@ def entry(*data, disc_id=DISC_ID):
     """A read reply for ``disc_id`` in gnudb's one category: the status line,
     an xmcd file's first comments, ``data`` (its KEYWORD=data lines) and the
     terminating marker."""
-    return reply(f"210 data {disc_id} CD database entry follows (until terminating `.')",
-                 '# xmcd', '#', f'DISCID={disc_id}', *data, '.')
+    return reply(
+        f"210 data {disc_id} CD database entry follows (until terminating `.')",
+        '# xmcd',
+        '#',
+        f'DISCID={disc_id}',
+        *data,
+        '.',
+    )
 
 
 def answer_queries(gnudb, body):
@@ -97,8 +104,7 @@ def answer_queries(gnudb, body):
 
 
 def answer_read(gnudb, body, disc_id=DISC_ID):
-    gnudb.add(CGI, body, content_type='text/plain',
-              query={'cmd': f'cddb read data {disc_id}'})
+    gnudb.add(CGI, body, content_type='text/plain', query={'cmd': f'cddb read data {disc_id}'})
 
 
 def flac(path, frames):
@@ -117,17 +123,39 @@ def flac(path, frames):
 def one_second_files(make_audio, tmp_path, count=3):
     """Synthetic one-second FLAC files of one album, as the window passes
     them to the source: audioinfo tags."""
-    return [audioinfo.Tag(str(make_audio(f'0{n}.flac', tmp_path, album='Old', track=str(n))))
-            for n in range(1, count + 1)]
+    return [
+        audioinfo.Tag(str(make_audio(f'0{n}.flac', tmp_path, album='Old', track=str(n)))) for n in range(1, count + 1)
+    ]
 
 
 # The disc id -------------------------------------------------------------------
 
 LEADOUT = 303602
 # libdiscid's test disc (test/test_put.c): 22 tracks, freedb id 370fce16.
-OFFSETS = [150, 9700, 25887, 39297, 53795, 63735, 77517, 94877, 107270, 123552,
-           135522, 148422, 161197, 174790, 192022, 205545, 218010, 228700,
-           239590, 255470, 266932, 288750]
+OFFSETS = [
+    150,
+    9700,
+    25887,
+    39297,
+    53795,
+    63735,
+    77517,
+    94877,
+    107270,
+    123552,
+    135522,
+    148422,
+    161197,
+    174790,
+    192022,
+    205545,
+    218010,
+    228700,
+    239590,
+    255470,
+    266932,
+    288750,
+]
 
 
 def known_disc(tmp_path, names=None, tracks=None):
@@ -156,7 +184,7 @@ def test_disc_id_of_a_known_disc(tmp_path):
     # tagsources.txt:102: "FreeDB creates a (semi-)unique DiscID by using the
     # number of tracks, their order and lengths of a particular CD."
     # libdiscid's test disc gives freedb id 370fce16.
-    assert freedb.calculate_discid(known_disc(tmp_path)) == [0x370fce16, 22, *OFFSETS, 4048]
+    assert freedb.calculate_discid(known_disc(tmp_path)) == [0x370FCE16, 22, *OFFSETS, 4048]
 
 
 def test_disc_id_follows_the_track_numbers(tmp_path):
@@ -165,14 +193,16 @@ def test_disc_id_follows_the_track_numbers(tmp_path):
     # order is the reverse of the track order; the files are passed reversed.
     names = [f'{23 - n:02d}.flac' for n in range(1, 23)]
     files = known_disc(tmp_path / 'reversed', names=names)
-    assert (freedb.calculate_discid(files[::-1])
-            == freedb.calculate_discid(known_disc(tmp_path / 'ordered')))
+    assert freedb.calculate_discid(files[::-1]) == freedb.calculate_discid(known_disc(tmp_path / 'ordered'))
 
 
-@pytest.mark.parametrize('tracks', [
-    pytest.param([f'{n}/22' for n in range(1, 23)], id='n-of-m'),
-    pytest.param([str(n) if n % 2 else f'{n}/22' for n in range(1, 23)], id='mixed'),
-])
+@pytest.mark.parametrize(
+    'tracks',
+    [
+        pytest.param([f'{n}/22' for n in range(1, 23)], id='n-of-m'),
+        pytest.param([str(n) if n % 2 else f'{n}/22' for n in range(1, 23)], id='mixed'),
+    ],
+)
 def test_disc_id_reads_track_numbers_with_a_total(tmp_path, tracks):
     # tagsources.txt:102: "...by using the number of tracks, their order and
     # lengths of a particular CD." Synthetic: a track number may carry the
@@ -197,33 +227,65 @@ ALBUM = 'Some Artist / Some Album'
 
 def hit(category, disc_id, artist='Some Artist', album='Some Album'):
     """What search_by_id returns for one album of a query's reply."""
-    return ({'#category': category, '#discid': disc_id, 'album': album, 'artist': artist,
-             'freedb_category': category, 'freedb_disc_id': disc_id}, [])
+    return (
+        {
+            '#category': category,
+            '#discid': disc_id,
+            'album': album,
+            'artist': artist,
+            'freedb_category': category,
+            'freedb_disc_id': disc_id,
+        },
+        [],
+    )
 
 
 def album_info(**fields):
     """What retrieve returns as the album's fields: those the tests share and
     ``fields``."""
-    return {'#category': 'data', '#discid': DISC_ID, 'album': 'Some Album', 'artist': 'Some Artist',
-            'freedb_category': 'data', 'freedb_disc_id': DISC_ID, **fields}
+    return {
+        '#category': 'data',
+        '#discid': DISC_ID,
+        'album': 'Some Album',
+        'artist': 'Some Artist',
+        'freedb_category': 'data',
+        'freedb_disc_id': DISC_ID,
+        **fields,
+    }
 
 
-@pytest.mark.parametrize(('body', 'expected'), [
-    pytest.param(reply(f'200 rock {DISC_ID} {ALBUM}'), [hit('rock', DISC_ID)], id='exact'),
-    pytest.param(reply("210 Found exact matches, list follows (until terminating `.')",
-                       f'data {DISC_ID} {ALBUM}', '.'),
-                 [hit('data', DISC_ID)], id='exact-list-one'),
-    pytest.param(reply("210 Found exact matches, list follows (until terminating `.')",
-                       f'data {DISC_ID} {ALBUM}', f'data 0c025604 {ALBUM} (Remastered)', '.'),
-                 [hit('data', DISC_ID), hit('data', '0c025604', album='Some Album (Remastered)')],
-                 id='exact-list'),
-    pytest.param(reply("211 Found inexact matches, list follows (until terminating `.')",
-                       'misc 0c0256ff Other Artist / Other Album', f'rock {DISC_ID} {ALBUM}', '.'),
-                 [hit('misc', '0c0256ff', artist='Other Artist', album='Other Album'),
-                  hit('rock', DISC_ID)],
-                 id='inexact'),
-    pytest.param(reply(f'202 No match for disc ID {DISC_ID}.'), [], id='none'),
-])
+@pytest.mark.parametrize(
+    ('body', 'expected'),
+    [
+        pytest.param(reply(f'200 rock {DISC_ID} {ALBUM}'), [hit('rock', DISC_ID)], id='exact'),
+        pytest.param(
+            reply("210 Found exact matches, list follows (until terminating `.')", f'data {DISC_ID} {ALBUM}', '.'),
+            [hit('data', DISC_ID)],
+            id='exact-list-one',
+        ),
+        pytest.param(
+            reply(
+                "210 Found exact matches, list follows (until terminating `.')",
+                f'data {DISC_ID} {ALBUM}',
+                f'data 0c025604 {ALBUM} (Remastered)',
+                '.',
+            ),
+            [hit('data', DISC_ID), hit('data', '0c025604', album='Some Album (Remastered)')],
+            id='exact-list',
+        ),
+        pytest.param(
+            reply(
+                "211 Found inexact matches, list follows (until terminating `.')",
+                'misc 0c0256ff Other Artist / Other Album',
+                f'rock {DISC_ID} {ALBUM}',
+                '.',
+            ),
+            [hit('misc', '0c0256ff', artist='Other Artist', album='Other Album'), hit('rock', DISC_ID)],
+            id='inexact',
+        ),
+        pytest.param(reply(f'202 No match for disc ID {DISC_ID}.'), [], id='none'),
+    ],
+)
 def test_query_statuses(gnudb, body, expected):
     # tagsources.txt: "The DiscID is then referenced to the FreeDB database
     # and any matching albums are returned." CDDBPROTO's status lines: "200
@@ -239,13 +301,24 @@ def test_retrieve_returns_the_docs_fields(gnudb):
     # tagsources.txt lists album, artist, freedb_disc_id, freedb_category,
     # genre, title, track and year. The # keys are the window's own and are
     # never written.
-    answer_read(gnudb, entry(f'DTITLE={ALBUM}', 'DYEAR=1999', 'DGENRE=Synthpop', 'TTITLE0=One',
-                             'TTITLE1=Two', 'TTITLE2=Three', 'EXTD=', 'PLAYORDER='))
+    answer_read(
+        gnudb,
+        entry(
+            f'DTITLE={ALBUM}',
+            'DYEAR=1999',
+            'DGENRE=Synthpop',
+            'TTITLE0=One',
+            'TTITLE1=Two',
+            'TTITLE2=Three',
+            'EXTD=',
+            'PLAYORDER=',
+        ),
+    )
 
     assert freedb.retrieve('data', DISC_ID) == (
         album_info(genre='Synthpop', year='1999'),
-        [{'title': 'One', 'track': '1'}, {'title': 'Two', 'track': '2'},
-         {'title': 'Three', 'track': '3'}])
+        [{'title': 'One', 'track': '1'}, {'title': 'Two', 'track': '2'}, {'title': 'Three', 'track': '3'}],
+    )
 
 
 def test_track_with_its_own_artist(gnudb):
@@ -255,16 +328,22 @@ def test_track_with_its_own_artist(gnudb):
 
     _, tracks = freedb.retrieve('data', DISC_ID)
 
-    assert tracks == [{'title': 'One', 'track': '1'},
-                      {'artist': 'Guest', 'title': 'Two', 'track': '2'},
-                      {'title': 'Three', 'track': '3'}]
+    assert tracks == [
+        {'title': 'One', 'track': '1'},
+        {'artist': 'Guest', 'title': 'Two', 'track': '2'},
+        {'title': 'Three', 'track': '3'},
+    ]
 
 
-@pytest.mark.parametrize(('dtitle', 'fields'), [
-    pytest.param('Some Album', {'album': 'Some Album'}, id='album-only'),
-    pytest.param(f'{ALBUM} / Part One', {'album': 'Some Album / Part One', 'artist': 'Some Artist'},
-                 id='split-on-the-first'),
-])
+@pytest.mark.parametrize(
+    ('dtitle', 'fields'),
+    [
+        pytest.param('Some Album', {'album': 'Some Album'}, id='album-only'),
+        pytest.param(
+            f'{ALBUM} / Part One', {'album': 'Some Album / Part One', 'artist': 'Some Artist'}, id='split-on-the-first'
+        ),
+    ],
+)
 def test_title_without_an_artist(gnudb, dtitle, fields):
     # DBFORMAT: DTITLE is "artist / title" and says no more about a title
     # without the separator.
@@ -292,8 +371,7 @@ def test_tracks_in_number_order(gnudb):
 
     _, tracks = freedb.retrieve('data', DISC_ID)
 
-    assert tracks == [{'title': 'One', 'track': '1'}, {'title': 'Two', 'track': '2'},
-                      {'title': 'Three', 'track': '3'}]
+    assert tracks == [{'title': 'One', 'track': '1'}, {'title': 'Two', 'track': '2'}, {'title': 'Three', 'track': '3'}]
 
 
 def test_album_without_year_or_genre(gnudb):
@@ -313,18 +391,29 @@ def test_values_are_stripped(gnudb):
     assert tracks == [{'title': 'One', 'track': '1'}]
 
 
-@pytest.mark.parametrize(('body', 'message'), [
-    # CDDBPROTO: "401 Specified CDDB entry not found."
-    pytest.param(reply(f'401 data {DISC_ID} No such CD entry in database.'),
-                 f"Couldn't read data {DISC_ID}: the server answered 401.", id='not-found'),
-    # 417 isn't one of read's codes: its explanation runs up to the ".".
-    pytest.param(reply("417 Access limit exceeded, explanation follows (until terminating `.')",
-                       'Too many requests from this address today.',
-                       'Please try again tomorrow.', '.'),
-                 f"Couldn't read data {DISC_ID}: the server answered 417. Too many requests "
-                 'from this address today. Please try again tomorrow.',
-                 id='refused'),
-])
+@pytest.mark.parametrize(
+    ('body', 'message'),
+    [
+        # CDDBPROTO: "401 Specified CDDB entry not found."
+        pytest.param(
+            reply(f'401 data {DISC_ID} No such CD entry in database.'),
+            f"Couldn't read data {DISC_ID}: the server answered 401.",
+            id='not-found',
+        ),
+        # 417 isn't one of read's codes: its explanation runs up to the ".".
+        pytest.param(
+            reply(
+                "417 Access limit exceeded, explanation follows (until terminating `.')",
+                'Too many requests from this address today.',
+                'Please try again tomorrow.',
+                '.',
+            ),
+            f"Couldn't read data {DISC_ID}: the server answered 417. Too many requests "
+            'from this address today. Please try again tomorrow.',
+            id='refused',
+        ),
+    ],
+)
 def test_failed_read(gnudb, body, message):
     # A read the server refuses ends in an error that says why, not in a
     # crash.
@@ -359,10 +448,13 @@ def test_silent_gnudb_times_out(silent_server, monkeypatch, clock):
     assert str(excinfo.value).endswith('timed out')
 
 
-@pytest.mark.parametrize('call', [
-    pytest.param(lambda: freedb.search_by_id(TRACK_INFO), id='search'),
-    pytest.param(lambda: freedb.retrieve('data', DISC_ID), id='retrieve'),
-])
+@pytest.mark.parametrize(
+    'call',
+    [
+        pytest.param(lambda: freedb.search_by_id(TRACK_INFO), id='search'),
+        pytest.param(lambda: freedb.retrieve('data', DISC_ID), id='retrieve'),
+    ],
+)
 @pytest.mark.parametrize('body', ['', 'garbage\r\n'])
 def test_unreadable_reply(gnudb, call, body):
     # A reply that isn't CDDB's (no status line) is reported, not a crash.
@@ -375,14 +467,23 @@ def test_unreadable_reply(gnudb, call, body):
 
 
 def test_search_reads_the_first_album_only(gnudb, make_audio, tmp_path):
-    answer_queries(gnudb, reply("211 Found inexact matches, list follows (until terminating `.')",
-                                f'data {DISC_ID} {ALBUM}', 'data 0c025699 Other / Second', '.'))
+    answer_queries(
+        gnudb,
+        reply(
+            "211 Found inexact matches, list follows (until terminating `.')",
+            f'data {DISC_ID} {ALBUM}',
+            'data 0c025699 Other / Second',
+            '.',
+        ),
+    )
     answer_read(gnudb, entry(f'DTITLE={ALBUM}', 'DYEAR=1999', 'DGENRE=Synthpop', 'TTITLE0=One'))
 
     result = freedb.FreeDB().search('Old', one_second_files(make_audio, tmp_path))
 
-    assert result == [(album_info(genre='Synthpop', year='1999'), [{'title': 'One', 'track': '1'}]),
-                      hit('data', '0c025699', artist='Other', album='Second')]
+    assert result == [
+        (album_info(genre='Synthpop', year='1999'), [{'title': 'One', 'track': '1'}]),
+        hit('data', '0c025699', artist='Other', album='Second'),
+    ]
     commands = [request.query['cmd'][0] for request in gnudb.requests]
     assert len(commands) == 2
     assert commands[0].startswith('cddb query ')
@@ -399,8 +500,12 @@ def test_search_without_files(gnudb):
 # limiting for FreeDB as too many requests at once causes errors." The gap is
 # one second between requests to gnudb.
 
-TWO_HITS = reply("211 Found inexact matches, list follows (until terminating `.')",
-                 f'data {DISC_ID} Some Artist / Some Album', 'data 0c025699 Other / Second', '.')
+TWO_HITS = reply(
+    "211 Found inexact matches, list follows (until terminating `.')",
+    f'data {DISC_ID} Some Artist / Some Album',
+    'data 0c025699 Other / Second',
+    '.',
+)
 NO_MATCH = reply(f'202 No match for disc ID {DISC_ID}.')
 
 
@@ -409,8 +514,7 @@ def searched_two_hits(gnudb, make_audio, tmp_path):
     second hit's read answered: the source and the second hit's info."""
     answer_queries(gnudb, TWO_HITS)
     answer_read(gnudb, entry('DTITLE=Some Artist / Some Album', 'TTITLE0=One'))
-    answer_read(gnudb, entry('DTITLE=Other / Second', 'TTITLE0=Two', disc_id='0c025699'),
-                '0c025699')
+    answer_read(gnudb, entry('DTITLE=Other / Second', 'TTITLE0=Two', disc_id='0c025699'), '0c025699')
     source = freedb.FreeDB()
     results = source.search('Old', one_second_files(make_audio, tmp_path))
     return source, results
@@ -459,6 +563,7 @@ def test_sources_share_the_gap(gnudb, clock, make_audio, tmp_path):
 
 # Corner cases ----------------------------------------------------------------
 
+
 def test_ttitle_without_a_number_is_ignored(gnudb):
     # DBFORMAT: "TTITLEN=" is a track's title, "N" its number. The docs are
     # silent on a key without one; this is what puddletag does. Synthetic
@@ -482,7 +587,6 @@ def test_http_error_on_read(gnudb):
 def test_list_without_hits_finds_nothing(gnudb):
     # CDDBPROTO: "211 Found inexact matches, list follows (until terminating
     # marker)". Synthetic: no hit before the marker.
-    answer_queries(gnudb, reply("211 Found inexact matches, list follows (until terminating `.')",
-                                '.'))
+    answer_queries(gnudb, reply("211 Found inexact matches, list follows (until terminating `.')", '.'))
 
     assert freedb.search_by_id(TRACK_INFO) == []

@@ -5,6 +5,7 @@ offscreen). The man page (puddletag.1) documents the options. A start that
 opens the window goes through a wrapper that ends the event loop once the
 window is up and prints what it shows. Synthetic files and settings.
 """
+
 import json
 import os
 import re
@@ -41,7 +42,7 @@ SETTINGS_2_5_0 = {
 # code runs once the window holds the rows, before the window closes: a
 # user's steps, written with command, click, click_row, button and
 # folder_selected.
-WRAPPER = '''import json, os, runpy, sys, time
+WRAPPER = """import json, os, runpy, sys, time
 sys.path.insert(0, {root!r})
 from PyQt6.QtCore import Qt
 from PyQt6.QtWidgets import QApplication
@@ -146,14 +147,14 @@ if os.environ.get('WARNINGS'):
 QApplication.exec = shown
 sys.argv = [{launcher!r}] + sys.argv[1:]
 runpy.run_path({launcher!r}, run_name='__main__')
-'''
+"""
 
 # Runs the launcher with the start broken: once the error hook is in,
 # puddletag.load_plugins raises, so building the window fails. The
 # message's text and buttons are printed as one JSON line and CLICK's
 # button clicked; after "&Report a problem" the report window, if still
 # open 300 ms later, is printed and cancelled.
-START_ERROR_WRAPPER = '''import json, os, runpy, sys
+START_ERROR_WRAPPER = """import json, os, runpy, sys
 sys.path.insert(0, {root!r})
 from PyQt6.QtCore import QTimer
 from PyQt6.QtWidgets import QApplication, QMessageBox
@@ -212,13 +213,13 @@ def install_and_break(app):
 errorhook.install = install_and_break
 sys.argv = [{launcher!r}] + sys.argv[1:]
 runpy.run_path({launcher!r}, run_name='__main__')
-'''
+"""
 
 
 # A tag source as tagsources.txt's example plugin writes one, that finds
 # nothing: it prints each search, after waiting SYNTHETIC_SOURCE_WAIT
 # seconds, as a server slow to reply. Synthetic.
-SOURCE_PLUGIN = '''import os
+SOURCE_PLUGIN = """import os
 import time
 
 
@@ -236,7 +237,7 @@ class Synthetic:
 
 
 tagsources = [Synthetic]
-'''
+"""
 
 # The steps each test runs in the launched puddletag (WRAPPER's THEN). The
 # Filesystem dock's own lookup ends first, so the thread the steps start is
@@ -308,21 +309,23 @@ def synthetic_source():
     profile Synthetic. Synthetic."""
     folder = Path(constants.PLUGINDIR) / 'synthetic_source'
     folder.mkdir(parents=True)
-    (folder / 'info').write_text('[info]\nauthor = Synthetic Author\ndescription = A synthetic tag source\n'
-                                 'name = Synthetic Source\npuddletag_version = 2.5.0\nversion = 1.0\n')
+    (folder / 'info').write_text(
+        '[info]\nauthor = Synthetic Author\ndescription = A synthetic tag source\n'
+        'name = Synthetic Source\npuddletag_version = 2.5.0\nversion = 1.0\n'
+    )
     (folder / '__init__.py').write_text(SOURCE_PLUGIN)
     PuddleConfig().set('plugins', 'to_load', ['synthetic_source'])
     PuddleConfig(os.path.join(constants.CONFIGDIR, 'tagsources.conf')).set('tagsources', 'lastsource', 'Synthetic')
     profiles = Path(constants.CONFIGDIR) / 'masstagging'
     profiles.mkdir()
-    (profiles / 'Synthetic.mtp').write_text(json.dumps(
-        {'config0': {'source': 'Synthetic'}, 'info': {'name': 'Synthetic', 'numsources': 1}}))
+    (profiles / 'Synthetic.mtp').write_text(
+        json.dumps({'config0': {'source': 'Synthetic'}, 'info': {'name': 'Synthetic', 'numsources': 1}})
+    )
 
 
 def run(*args, env=None):
     """The launcher with these arguments, run to its end."""
-    return subprocess.run([sys.executable, LAUNCHER, *args], capture_output=True, text=True,
-                          timeout=60, env=env)
+    return subprocess.run([sys.executable, LAUNCHER, *args], capture_output=True, text=True, timeout=60, env=env)
 
 
 def start_full(tmp_path, *args, rows=0, env=None):
@@ -331,11 +334,10 @@ def start_full(tmp_path, *args, rows=0, env=None):
     wrapper = tmp_path / 'wrapper.py'
     wrapper.write_text(WRAPPER.format(root=str(ROOT), launcher=LAUNCHER))
     env = dict(os.environ if env is None else env, ROWS=str(rows))
-    result = subprocess.run([sys.executable, str(wrapper), *args], capture_output=True, text=True,
-                            timeout=60, env=env)
+    result = subprocess.run([sys.executable, str(wrapper), *args], capture_output=True, text=True, timeout=60, env=env)
     assert result.returncode == 0, result.stderr
     [line] = [line for line in result.stdout.splitlines() if line.startswith('SHOWN ')]
-    return json.loads(line[len('SHOWN '):]), result
+    return json.loads(line[len('SHOWN ') :]), result
 
 
 def start(tmp_path, *args, rows=0, env=None):
@@ -351,10 +353,14 @@ def start_with_an_error(tmp_path, click):
     window or None)."""
     wrapper = tmp_path / 'start_error.py'
     wrapper.write_text(START_ERROR_WRAPPER.format(root=str(ROOT), launcher=LAUNCHER))
-    result = subprocess.run([sys.executable, str(wrapper)], capture_output=True, text=True,
-                            timeout=60, env=dict(os.environ, CLICK=click))
-    lines = {line.split(' ', 1)[0]: json.loads(line.split(' ', 1)[1])
-             for line in result.stdout.splitlines() if line.startswith(('MESSAGE ', 'REVIEW '))}
+    result = subprocess.run(
+        [sys.executable, str(wrapper)], capture_output=True, text=True, timeout=60, env=dict(os.environ, CLICK=click)
+    )
+    lines = {
+        line.split(' ', 1)[0]: json.loads(line.split(' ', 1)[1])
+        for line in result.stdout.splitlines()
+        if line.startswith(('MESSAGE ', 'REVIEW '))
+    }
     return result.returncode, lines.get('MESSAGE'), lines.get('REVIEW')
 
 
@@ -406,8 +412,11 @@ def test_paths_given_are_loaded(make_audio, tmp_path):
     # be loaded on startup."
     music = tmp_path / 'music'
     other = tmp_path / 'other'
-    paths = [make_audio('01.mp3', music, title='One'), make_audio('02.mp3', music, title='Two'),
-             make_audio('03.mp3', other, title='Three')]
+    paths = [
+        make_audio('01.mp3', music, title='One'),
+        make_audio('02.mp3', music, title='Two'),
+        make_audio('03.mp3', other, title='Three'),
+    ]
     shown, _ = start(tmp_path, str(music), str(other / '03.mp3'), rows=3)
     assert sorted(shown['files']) == sorted(str(path) for path in paths)
 
@@ -469,8 +478,7 @@ def test_quitting_during_mass_tagging_skips_the_rest_and_exits_cleanly(make_audi
     synthetic_source()
     music = tmp_path / 'music'
     make_audio('01.mp3', music, album='Alpha', artist='Band', title='One')
-    _, stdout = start(tmp_path, str(music), rows=1,
-                      env=dict(os.environ, THEN=MASS_TAGGING_STEPS))
+    _, stdout = start(tmp_path, str(music), rows=1, env=dict(os.environ, THEN=MASS_TAGGING_STEPS))
     assert 'SEARCHED' not in stdout
 
 
@@ -552,9 +560,10 @@ def test_fontsize_of_zero_or_less_keeps_the_font(make_audio, tmp_path, size):
     normal, _ = start(tmp_path, str(tmp_path / 'music'), rows=1)
     shown, _ = start(tmp_path, '--fontsize', size, str(tmp_path / 'music'), rows=1)
     assert shown['app_font'] == normal['app_font']
-    assert any(level == 'WARNING'
-               and re.fullmatch(r"The font size \S+ can't be used; puddletag keeps its usual font", text)
-               for level, text in shown['messages'])
+    assert any(
+        level == 'WARNING' and re.fullmatch(r"The font size \S+ can't be used; puddletag keeps its usual font", text)
+        for level, text in shown['messages']
+    )
 
 
 def test_region_only_hebrew_keeps_left_to_right(tmp_path):
@@ -562,9 +571,14 @@ def test_region_only_hebrew_keeps_left_to_right(tmp_path):
     # A language of English with the region set to he_IL laid the window out
     # right to left (#199). Synthetic locale variables, as a desktop's
     # region setting sets them.
-    env = locale_env(LANG='en_US.UTF-8', LC_MEASUREMENT='he_IL.UTF-8',
-                     LC_MONETARY='he_IL.UTF-8', LC_NUMERIC='he_IL.UTF-8',
-                     LC_PAPER='he_IL.UTF-8', LC_TIME='he_IL.UTF-8')
+    env = locale_env(
+        LANG='en_US.UTF-8',
+        LC_MEASUREMENT='he_IL.UTF-8',
+        LC_MONETARY='he_IL.UTF-8',
+        LC_NUMERIC='he_IL.UTF-8',
+        LC_PAPER='he_IL.UTF-8',
+        LC_TIME='he_IL.UTF-8',
+    )
     shown, _ = start(tmp_path, env=env)
     assert shown['direction'] == 'LeftToRight'
     assert shown['file_menu'] == '&File'
@@ -669,8 +683,9 @@ def test_settings_file_it_cannot_read_is_named_and_logged(tmp_path):
     conf.write_text(SETTINGS_CUT_SHORT)
     shown, stdout = start(tmp_path)
     [warning] = [text for level, text in shown['messages'] if level == 'WARNING']
-    [kept] = [name for name in os.listdir(constants.CONFIGDIR)
-              if re.fullmatch(r'puddletag\.conf\.bad-\d{8}-\d{6}', name)]
+    [kept] = [
+        name for name in os.listdir(constants.CONFIGDIR) if re.fullmatch(r'puddletag\.conf\.bad-\d{8}-\d{6}', name)
+    ]
     kept = str(Path(constants.CONFIGDIR) / kept)
 
     assert str(conf) in warning
@@ -695,9 +710,11 @@ def test_settings_an_older_version_saved_are_converted_at_start(tmp_path):
     settings = json.loads(conf.read_text())
     assert settings['info'] == {'version': 1}
     assert json.dumps(settings['autonumbering'], sort_keys=True) == (
-        '{"count_by_group": false, "restart": true, "separator": true, "start": 3}')
+        '{"count_by_group": false, "restart": true, "separator": true, "start": 3}'
+    )
     assert json.dumps(settings['playlist'], sort_keys=True) == (
-        '{"extinfo": true, "filepattern": "x.m3u", "reldir": false, "windows_separator": true}')
+        '{"extinfo": true, "filepattern": "x.m3u", "reldir": false, "windows_separator": true}'
+    )
     assert (Path(constants.CONFIGDIR) / 'puddletag.conf.bak').read_text() == before
     assert any(str(conf) in line and 'version 0' in line for line in session_log().splitlines())
 
@@ -759,10 +776,18 @@ def test_tag_source_preferences_are_converted_in_the_language_puddletag_starts_i
     # session.
     PuddleConfig().set('main', 'lang', 'de')
     conf = Path(constants.CONFIGDIR) / 'tagsources.conf'
-    before = json.dumps({'MusicBrainz': {
-        'Anzahl der zu holenden Bilder:': 1, 'Cover size to retrieve:': 2,
-        'Größe des zu holenden Covers:': 0, 'Hole das Cover': False,
-        'Retrieve Cover': True}}, indent=2)
+    before = json.dumps(
+        {
+            'MusicBrainz': {
+                'Anzahl der zu holenden Bilder:': 1,
+                'Cover size to retrieve:': 2,
+                'Größe des zu holenden Covers:': 0,
+                'Hole das Cover': False,
+                'Retrieve Cover': True,
+            }
+        },
+        indent=2,
+    )
     conf.write_text(before)
 
     start(tmp_path)
@@ -770,9 +795,13 @@ def test_tag_source_preferences_are_converted_in_the_language_puddletag_starts_i
     settings = json.loads(conf.read_text())
     assert settings['info'] == {'version': 1}
     assert settings['MusicBrainz'] == {
-        'Amount of images to retrieve:': 1, 'Anzahl der zu holenden Bilder:': 1,
-        'Cover size to retrieve:': 0, 'Größe des zu holenden Covers:': 0,
-        'Hole das Cover': False, 'Retrieve Cover': False}
+        'Amount of images to retrieve:': 1,
+        'Anzahl der zu holenden Bilder:': 1,
+        'Cover size to retrieve:': 0,
+        'Größe des zu holenden Covers:': 0,
+        'Hole das Cover': False,
+        'Retrieve Cover': False,
+    }
     assert (Path(constants.CONFIGDIR) / 'tagsources.conf.bak').read_text() == before
     # The log is English; the window's messages are German.
     assert any(str(conf) in line and 'version 0' in line for line in session_log().splitlines())
@@ -845,28 +874,31 @@ def system_row(system, files, line):
     return pytest.param(system, files, line, id=system)
 
 
-@pytest.mark.parametrize('system, files, line', [
-    system_row('af_ZA', ['puddletag_af.qm'], uses('af')),
-    system_row('cs_CZ', ['puddletag_cs.qm', 'qt_cs.qm'], uses('cs')),
-    system_row('de_AT', ['puddletag_de.qm', 'qt_de.qm'], uses('de')),
-    system_row('de_DE', ['puddletag_de.qm', 'qt_de.qm'], uses('de')),
-    system_row('en_GB', ['qt_en.qm'], english('en_GB')),
-    system_row('en_US', ['qt_en.qm'], english('en_US')),
-    system_row('es_ES', ['puddletag_es_ES.qm', 'qt_es.qm'], uses('es_ES')),
-    system_row('es_MX', ['puddletag_es_ES.qm', 'qt_es.qm'], uses('es_ES')),
-    system_row('fr_FR', ['puddletag_fr.qm', 'qt_fr.qm'], uses('fr')),
-    system_row('it_IT', ['puddletag_it.qm', 'qt_it.qm'], uses('it')),
-    system_row('nl_BE', ['puddletag_nl-nl.qm', 'qt_nl.qm'], uses('nl-nl')),
-    system_row('nl_NL', ['puddletag_nl-nl.qm', 'qt_nl.qm'], uses('nl-nl')),
-    system_row('pl_PL', ['puddletag_pl_PL.qm', 'qt_pl.qm'], uses('pl_PL')),
-    system_row('pt_BR', ['puddletag_pt_BR.qm', 'qt_pt_BR.qm'], uses('pt_BR')),
-    system_row('pt_PT', ['puddletag_pt_BR.qm', 'qt_pt_BR.qm'], uses('pt_BR')),
-    system_row('ru_RU', ['puddletag_ru_RU.qm', 'qt_ru.qm'], uses('ru_RU')),
-    system_row('sv_SE', ['puddletag_sv.qm', 'qt_sv.qm'], uses('sv')),
-    system_row('zh_CN', ['qt_zh_CN.qm'], english('zh_CN')),
-    system_row('zh_HK', ['puddletag_zh_TW.qm', 'qt_zh_TW.qm'], uses('zh_TW')),
-    system_row('zh_TW', ['puddletag_zh_TW.qm', 'qt_zh_TW.qm'], uses('zh_TW')),
-])
+@pytest.mark.parametrize(
+    'system, files, line',
+    [
+        system_row('af_ZA', ['puddletag_af.qm'], uses('af')),
+        system_row('cs_CZ', ['puddletag_cs.qm', 'qt_cs.qm'], uses('cs')),
+        system_row('de_AT', ['puddletag_de.qm', 'qt_de.qm'], uses('de')),
+        system_row('de_DE', ['puddletag_de.qm', 'qt_de.qm'], uses('de')),
+        system_row('en_GB', ['qt_en.qm'], english('en_GB')),
+        system_row('en_US', ['qt_en.qm'], english('en_US')),
+        system_row('es_ES', ['puddletag_es_ES.qm', 'qt_es.qm'], uses('es_ES')),
+        system_row('es_MX', ['puddletag_es_ES.qm', 'qt_es.qm'], uses('es_ES')),
+        system_row('fr_FR', ['puddletag_fr.qm', 'qt_fr.qm'], uses('fr')),
+        system_row('it_IT', ['puddletag_it.qm', 'qt_it.qm'], uses('it')),
+        system_row('nl_BE', ['puddletag_nl-nl.qm', 'qt_nl.qm'], uses('nl-nl')),
+        system_row('nl_NL', ['puddletag_nl-nl.qm', 'qt_nl.qm'], uses('nl-nl')),
+        system_row('pl_PL', ['puddletag_pl_PL.qm', 'qt_pl.qm'], uses('pl_PL')),
+        system_row('pt_BR', ['puddletag_pt_BR.qm', 'qt_pt_BR.qm'], uses('pt_BR')),
+        system_row('pt_PT', ['puddletag_pt_BR.qm', 'qt_pt_BR.qm'], uses('pt_BR')),
+        system_row('ru_RU', ['puddletag_ru_RU.qm', 'qt_ru.qm'], uses('ru_RU')),
+        system_row('sv_SE', ['puddletag_sv.qm', 'qt_sv.qm'], uses('sv')),
+        system_row('zh_CN', ['qt_zh_CN.qm'], english('zh_CN')),
+        system_row('zh_HK', ['puddletag_zh_TW.qm', 'qt_zh_TW.qm'], uses('zh_TW')),
+        system_row('zh_TW', ['puddletag_zh_TW.qm', 'qt_zh_TW.qm'], uses('zh_TW')),
+    ],
+)
 def test_autodetect_uses_the_systems_language(tmp_path, system, files, line):
     # preferences.txt, Language: "<Autodetect> uses your system's language";
     # "puddletag takes the first language in your system's list that it has
@@ -878,15 +910,26 @@ def test_autodetect_uses_the_systems_language(tmp_path, system, files, line):
     assert language_line(shown) == message_in(files, *line)
 
 
-@pytest.mark.parametrize('env, files, line, direction', [
-    ({'LANG': 'de_DE.UTF-8', 'LANGUAGE': 'es_MX:fr'},
-     ['puddletag_es_ES.qm', 'qt_es.qm'], uses('es_ES'), 'LeftToRight'),
-    ({'LANG': 'de_DE.UTF-8', 'LANGUAGE': 'en:de'}, ['qt_en.qm'], english('en_US'), 'LeftToRight'),
-    ({'LANG': 'he_IL.UTF-8', 'LANGUAGE': 'he:fr'},
-     ['puddletag_fr.qm', 'qt_fr.qm'], uses('fr'), 'LeftToRight'),
-    ({'LANG': 'en_US.UTF-8', 'LC_MESSAGES': 'es_MX.UTF-8'},
-     ['puddletag_es_ES.qm', 'qt_es.qm'], uses('es_ES'), 'LeftToRight'),
-], ids=['LANGUAGE-es_MX-fr', 'LANGUAGE-en-de', 'LANGUAGE-he-fr', 'LC_MESSAGES-es_MX'])
+@pytest.mark.parametrize(
+    'env, files, line, direction',
+    [
+        (
+            {'LANG': 'de_DE.UTF-8', 'LANGUAGE': 'es_MX:fr'},
+            ['puddletag_es_ES.qm', 'qt_es.qm'],
+            uses('es_ES'),
+            'LeftToRight',
+        ),
+        ({'LANG': 'de_DE.UTF-8', 'LANGUAGE': 'en:de'}, ['qt_en.qm'], english('en_US'), 'LeftToRight'),
+        ({'LANG': 'he_IL.UTF-8', 'LANGUAGE': 'he:fr'}, ['puddletag_fr.qm', 'qt_fr.qm'], uses('fr'), 'LeftToRight'),
+        (
+            {'LANG': 'en_US.UTF-8', 'LC_MESSAGES': 'es_MX.UTF-8'},
+            ['puddletag_es_ES.qm', 'qt_es.qm'],
+            uses('es_ES'),
+            'LeftToRight',
+        ),
+    ],
+    ids=['LANGUAGE-es_MX-fr', 'LANGUAGE-en-de', 'LANGUAGE-he-fr', 'LC_MESSAGES-es_MX'],
+)
 def test_autodetect_takes_the_first_system_language_it_has(tmp_path, env, files, line, direction):
     # preferences.txt, Language: "<Autodetect> uses your system's language":
     # "puddletag takes the first language in your system's list that it has
@@ -898,12 +941,15 @@ def test_autodetect_takes_the_first_system_language_it_has(tmp_path, env, files,
     assert shown['direction'] == direction
 
 
-@pytest.mark.parametrize('lang, env, files', [
-    pytest.param('af', {'LANG': 'de_DE.UTF-8'}, ['puddletag_af.qm'], id='af'),
-    pytest.param('es_ES', {'LANG': 'de_DE.UTF-8'}, ['puddletag_es_ES.qm', 'qt_es.qm'], id='es_ES'),
-    pytest.param('fr', {'LC_ALL': 'he_IL.UTF-8'}, ['puddletag_fr.qm', 'qt_fr.qm'], id='fr'),
-    pytest.param('nl-nl', {'LANG': 'de_DE.UTF-8'}, ['puddletag_nl-nl.qm', 'qt_nl.qm'], id='nl-nl'),
-])
+@pytest.mark.parametrize(
+    'lang, env, files',
+    [
+        pytest.param('af', {'LANG': 'de_DE.UTF-8'}, ['puddletag_af.qm'], id='af'),
+        pytest.param('es_ES', {'LANG': 'de_DE.UTF-8'}, ['puddletag_es_ES.qm', 'qt_es.qm'], id='es_ES'),
+        pytest.param('fr', {'LC_ALL': 'he_IL.UTF-8'}, ['puddletag_fr.qm', 'qt_fr.qm'], id='fr'),
+        pytest.param('nl-nl', {'LANG': 'de_DE.UTF-8'}, ['puddletag_nl-nl.qm', 'qt_nl.qm'], id='nl-nl'),
+    ],
+)
 def test_language_picked_in_preferences_shows_qts_texts_in_it(tmp_path, lang, env, files):
     # preferences.txt, Language: "Choose the language puddletag is shown
     # in": "The buttons and dialogs that come from Qt, such as the file
@@ -928,10 +974,14 @@ def test_saved_old_afrikaans_name_loads_the_af_translation(tmp_path):
     assert language_line(shown) == message_in(['puddletag_af.qm'], *uses('af'))
 
 
-@pytest.mark.parametrize('name, shipped, files, line', [
-    ('de.qm', 'puddletag_de.qm', ['de.qm', 'qt_de.qm'], uses('de')),
-    ('puddletag_nl-nl.qm', 'puddletag_nl-nl.qm', ['puddletag_nl-nl.qm', 'qt_nl.qm'], uses('nl-nl')),
-], ids=['named-de', 'named-nl-nl'])
+@pytest.mark.parametrize(
+    'name, shipped, files, line',
+    [
+        ('de.qm', 'puddletag_de.qm', ['de.qm', 'qt_de.qm'], uses('de')),
+        ('puddletag_nl-nl.qm', 'puddletag_nl-nl.qm', ['puddletag_nl-nl.qm', 'qt_nl.qm'], uses('nl-nl')),
+    ],
+    ids=['named-de', 'named-nl-nl'],
+)
 def test_langfile_shows_qts_texts_in_its_language(tmp_path, name, shipped, files, line):
     # puddletag.1: "--langfile=LANGFILE Path to a translation (.qm) file. If
     # valid, this file'll be used to translate puddletag."; translate.txt:
@@ -992,13 +1042,16 @@ def test_copy_left_by_a_write_cut_short_is_named_at_start(tmp_path):
     # "The window opens by itself at the end of start-up when there's a
     # notice, a warning or an error among its messages". Synthetic copy and
     # process number.
-    folder = Path(constants.BACKUPDIR) / f'{2 ** 22 + 1}-0123abcd'
+    folder = Path(constants.BACKUPDIR) / f'{2**22 + 1}-0123abcd'
     folder.mkdir(parents=True)
     (folder / 'path').write_bytes(os.fsencode('/music/01.mp3'))
     (folder / '01.mp3').write_bytes(b'audio')
     shown, _ = start(tmp_path)
-    assert ['WARNING', 'puddletag stopped while it was writing /music/01.mp3: '
-                       f'the file as it was before is kept as {folder / "01.mp3"}'] in shown['messages']
+    assert [
+        'WARNING',
+        'puddletag stopped while it was writing /music/01.mp3: '
+        f'the file as it was before is kept as {folder / "01.mp3"}',
+    ] in shown['messages']
     assert shown['messages_open']
 
 

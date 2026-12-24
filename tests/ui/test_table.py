@@ -4,6 +4,7 @@ and folders on it, the tooltip over a cell, Page Down and Page Up, the
 status bar, and adding a folder over loaded ones (preferences.txt,
 menus.txt). Synthetic files.
 """
+
 import os
 import shutil
 from pathlib import Path
@@ -11,11 +12,28 @@ from types import SimpleNamespace
 
 import pytest
 from PyQt6.QtCore import QEvent, QMimeData, QPoint, QPointF, Qt, QTimer, QUrl
-from PyQt6.QtGui import (QDrag, QDragEnterEvent, QDragMoveEvent, QDropEvent, QFontMetrics,
-                         QHelpEvent, QMouseEvent, QWheelEvent)
-from PyQt6.QtWidgets import (QApplication, QCheckBox, QLabel, QMenu, QMessageBox,
-                             QStyle, QStyleOptionButton, QStyleOptionViewItem, QToolButton,
-                             QToolTip)
+from PyQt6.QtGui import (
+    QDrag,
+    QDragEnterEvent,
+    QDragMoveEvent,
+    QDropEvent,
+    QFontMetrics,
+    QHelpEvent,
+    QMouseEvent,
+    QWheelEvent,
+)
+from PyQt6.QtWidgets import (
+    QApplication,
+    QCheckBox,
+    QLabel,
+    QMenu,
+    QMessageBox,
+    QStyle,
+    QStyleOptionButton,
+    QStyleOptionViewItem,
+    QToolButton,
+    QToolTip,
+)
 
 from puddlestuff import audioinfo, tagmodel
 from puddlestuff.puddleobjects import PuddleDock
@@ -32,8 +50,19 @@ NO_MODIFIER = Qt.KeyboardModifier.NoModifier
 Shift = Qt.KeyboardModifier.ShiftModifier
 
 # A fresh profile's columns, left to right.
-COLUMNS = ['__filename', 'artist', 'title', 'album', 'track', '__length', 'year',
-           '__bitrate', 'genre', 'comment', '__dirpath']
+COLUMNS = [
+    '__filename',
+    'artist',
+    'title',
+    'album',
+    'track',
+    '__length',
+    'year',
+    '__bitrate',
+    'genre',
+    'comment',
+    '__dirpath',
+]
 
 
 def load(mainwin, qtbot, user, folder):
@@ -53,8 +82,7 @@ def names(table):
 
 def stamps(paths):
     """Each file's tags and modification time, to show nothing wrote it."""
-    return {path: (audioinfo.usertags(audioinfo.Tag(str(path))), path.stat().st_mtime_ns)
-            for path in paths}
+    return {path: (audioinfo.usertags(audioinfo.Tag(str(path))), path.stat().st_mtime_ns) for path in paths}
 
 
 def untouched(before):
@@ -67,8 +95,7 @@ def fields(table):
 
 def visual_columns(table):
     header = table.horizontalHeader()
-    return [c for c in sorted(range(header.count()), key=header.visualIndex)
-            if not header.isSectionHidden(c)]
+    return [c for c in sorted(range(header.count()), key=header.visualIndex) if not header.isSectionHidden(c)]
 
 
 def shown(table):
@@ -85,14 +112,12 @@ def titles(table):
 def section_center(table, field):
     header = table.horizontalHeader()
     column = fields(table).index(field)
-    return QPoint(header.sectionViewportPosition(column) + header.sectionSize(column) // 2,
-                  header.height() // 2)
+    return QPoint(header.sectionViewportPosition(column) + header.sectionSize(column) // 2, header.height() // 2)
 
 
 def column_windows():
     """The visible Select Columns windows."""
-    return [w for w in QApplication.topLevelWidgets()
-            if isinstance(w, ColumnSettings) and w.isVisible()]
+    return [w for w in QApplication.topLevelWidgets() if isinstance(w, ColumnSettings) and w.isVisible()]
 
 
 def select_columns(mainwin, qtbot, user, field='title'):
@@ -119,8 +144,12 @@ def select_columns(mainwin, qtbot, user, field='title'):
     QTimer.singleShot(0, pick)
     # The pointer stays where the last test left it (see user.right_click).
     qtbot.mouseMove(mainwin.windowHandle(), QPoint(5, 5))
-    qtbot.mouseClick(mainwin.windowHandle(), Qt.MouseButton.RightButton, NO_MODIFIER,
-                     header.viewport().mapTo(mainwin, section_center(mainwin._table, field)))
+    qtbot.mouseClick(
+        mainwin.windowHandle(),
+        Qt.MouseButton.RightButton,
+        NO_MODIFIER,
+        header.viewport().mapTo(mainwin, section_center(mainwin._table, field)),
+    )
     assert menus == [['&Select Columns']]
     qtbot.waitUntil(lambda: bool(column_windows()))
     [window] = column_windows()
@@ -242,10 +271,11 @@ def counter(paths):
 def music(mainwin, make_audio, tmp_path, qtbot, user):
     """Three synthetic MP3s in one folder, loaded."""
     folder = tmp_path / 'music'
-    paths = [make_audio('01.mp3', folder, album='Album A', artist='Artist A', composer='Composer A',
-                        title='one'),
-             make_audio('02.mp3', folder, album='Album B', artist='Artist B', title='two'),
-             make_audio('03.mp3', folder, album='Album C', artist='Artist C', title='three')]
+    paths = [
+        make_audio('01.mp3', folder, album='Album A', artist='Artist A', composer='Composer A', title='one'),
+        make_audio('02.mp3', folder, album='Album B', artist='Artist B', title='two'),
+        make_audio('03.mp3', folder, album='Album C', artist='Artist C', title='three'),
+    ]
     table = load(mainwin, qtbot, user, folder)
     assert names(table) == ['01.mp3', '02.mp3', '03.mp3']
     return table, paths
@@ -327,11 +357,24 @@ def test_select_columns_hides_an_unchecked_column(mainwin, qtbot, user, music):
     assert shown(table) == COLUMNS
     window = select_columns(mainwin, qtbot, user, 'album')
     # In column order, not sorted.
-    assert [(window.listbox.item(i).text(), window.listbox.item(i).checkState())
-            for i in range(window.listbox.count())] == [
+    assert [
+        (window.listbox.item(i).text(), window.listbox.item(i).checkState()) for i in range(window.listbox.count())
+    ] == [
         (title, Qt.CheckState.Checked)
-        for title in ['Filename', 'Artist', 'Title', 'Album', 'Track', 'Length', 'Year',
-                      'Bitrate', 'Genre', 'Comment', 'Dirpath']]
+        for title in [
+            'Filename',
+            'Artist',
+            'Title',
+            'Album',
+            'Track',
+            'Length',
+            'Year',
+            'Bitrate',
+            'Genre',
+            'Comment',
+            'Dirpath',
+        ]
+    ]
     click_check_box(user, window, 'Album')
     assert column_item(window, 'Album').checkState() == Qt.CheckState.Unchecked
     click_ok(qtbot, user, window)
@@ -350,8 +393,19 @@ def test_select_columns_renames_a_column(mainwin, qtbot, user, music):
     # The list follows the typing.
     assert column_item(window, 'Record')
     click_ok(qtbot, user, window)
-    assert titles(table) == ['Filename', 'Artist', 'Title', 'Record', 'Track', 'Length', 'Year',
-                             'Bitrate', 'Genre', 'Comment', 'Dirpath']
+    assert titles(table) == [
+        'Filename',
+        'Artist',
+        'Title',
+        'Record',
+        'Track',
+        'Length',
+        'Year',
+        'Bitrate',
+        'Genre',
+        'Comment',
+        'Dirpath',
+    ]
     # Same field, so the same data.
     assert table.model().data(user.cell(0, 'album')) == 'Album A'
     untouched(before)
@@ -367,12 +421,22 @@ def test_select_columns_changes_a_columns_field(mainwin, qtbot, user, music):
     replace_text(user, window.tag.lineEdit(), 'composer')
     assert window.tag.currentText() == 'composer'
     click_ok(qtbot, user, window)
-    assert shown(table) == ['__filename', 'artist', 'title', 'album', 'track', '__length',
-                            'year', '__bitrate', 'genre', 'composer', '__dirpath']
+    assert shown(table) == [
+        '__filename',
+        'artist',
+        'title',
+        'album',
+        'track',
+        '__length',
+        'year',
+        '__bitrate',
+        'genre',
+        'composer',
+        '__dirpath',
+    ]
     assert titles(table)[9] == 'Comment'
     # data() returns None for a field the file lacks.
-    assert [table.model().data(user.cell(row, 'composer')) for row in range(3)] == [
-        'Composer A', None, None]
+    assert [table.model().data(user.cell(row, 'composer')) for row in range(3)] == ['Composer A', None, None]
     untouched(before)
 
 
@@ -432,8 +496,7 @@ def test_preferences_columns_field_keeps_what_is_typed(mainwin, qtbot, user, mus
 # specify." The maintainer's call: a pattern isn't a field, so nothing is
 # saved under its name, and Messages says so once for each command.
 PATTERN = '$num(%track%,2)'
-NOT_SAVED = (f"Nothing was saved in the field {PATTERN}: it's a pattern, "
-             "not the name of a field such as track")
+NOT_SAVED = f"Nothing was saved in the field {PATTERN}: it's a pattern, not the name of a field such as track"
 
 
 def add_pattern_column(table):
@@ -473,11 +536,13 @@ def pattern_typed_in_two_rows(user):
     user.press(Key.Key_Return)
 
 
-PATTERN_WAYS = {'Format': pattern_format,
-                'Tag Panel': pattern_tag_panel,
-                'typed': pattern_typed,
-                'typed in Preview Mode': pattern_typed_in_preview_mode,
-                'typed in two rows': pattern_typed_in_two_rows}
+PATTERN_WAYS = {
+    'Format': pattern_format,
+    'Tag Panel': pattern_tag_panel,
+    'typed': pattern_typed,
+    'typed in Preview Mode': pattern_typed_in_preview_mode,
+    'typed in two rows': pattern_typed_in_two_rows,
+}
 
 
 @pytest.mark.parametrize('how', PATTERN_WAYS.values(), ids=PATTERN_WAYS.keys())
@@ -514,9 +579,11 @@ def test_a_new_column_refuses_a_pattern(mainwin, qtbot, user, music, opener):
     user.click(window.okbuttons.okButton)
     assert window.isVisible()
     assert window.refusal.isVisible()
-    assert window.refusal.text() == ("An error occurred while saving the settings of <b>Columns</b>: "
-                                     "A column's Field must be the name of a field, such as track, "
-                                     f"not a pattern: {PATTERN}")
+    assert window.refusal.text() == (
+        'An error occurred while saving the settings of <b>Columns</b>: '
+        "A column's Field must be the name of a field, such as track, "
+        f'not a pattern: {PATTERN}'
+    )
     assert shown(table) == COLUMNS
     replace_text(user, page.tag.lineEdit(), 'composer')
     click_ok(qtbot, user, window)
@@ -565,9 +632,11 @@ def test_select_columns_add_a_total_column(mainwin, qtbot, user, make_audio, tmp
     # (Preferences, Columns)." preferences.txt, Columns: "Add appends an empty
     # column." Synthetic files: a total, none, and an MP4's.
     folder = tmp_path / 'music'
-    paths = [make_audio('01.mp3', folder, title='one', tracknumber='3/12'),
-             make_audio('02.mp3', folder, title='two', tracknumber='4'),
-             make_audio('03.m4a', folder, title='three', tracknumber='5/9')]
+    paths = [
+        make_audio('01.mp3', folder, title='one', tracknumber='3/12'),
+        make_audio('02.mp3', folder, title='two', tracknumber='4'),
+        make_audio('03.m4a', folder, title='three', tracknumber='5/9'),
+    ]
     table = load(mainwin, qtbot, user, folder)
     assert names(table) == ['01.mp3', '02.mp3', '03.m4a']
     before = stamps(paths)
@@ -639,8 +708,18 @@ def test_select_columns_remove(mainwin, qtbot, user, music):
     window = select_columns(mainwin, qtbot, user)
     click_column_title(user, window, 'Album')
     user.click(tool_button(window, 'Remove'))
-    assert column_titles(window) == ['Filename', 'Artist', 'Title', 'Track', 'Length', 'Year',
-                                     'Bitrate', 'Genre', 'Comment', 'Dirpath']
+    assert column_titles(window) == [
+        'Filename',
+        'Artist',
+        'Title',
+        'Track',
+        'Length',
+        'Year',
+        'Bitrate',
+        'Genre',
+        'Comment',
+        'Dirpath',
+    ]
     assert (window.listbox.currentRow(), window.textname.text()) == (3, 'Track')
     click_ok(qtbot, user, window)
     assert shown(table) == [f for f in COLUMNS if f != 'album']
@@ -673,11 +752,33 @@ def test_select_columns_move_up(mainwin, qtbot, user, music):
     window = select_columns(mainwin, qtbot, user)
     click_column_title(user, window, 'Album')
     user.click(tool_button(window, 'Move Up'))
-    assert column_titles(window) == ['Filename', 'Artist', 'Album', 'Title', 'Track', 'Length',
-                                     'Year', 'Bitrate', 'Genre', 'Comment', 'Dirpath']
+    assert column_titles(window) == [
+        'Filename',
+        'Artist',
+        'Album',
+        'Title',
+        'Track',
+        'Length',
+        'Year',
+        'Bitrate',
+        'Genre',
+        'Comment',
+        'Dirpath',
+    ]
     click_ok(qtbot, user, window)
-    assert shown(table) == ['__filename', 'artist', 'album', 'title', 'track', '__length',
-                            'year', '__bitrate', 'genre', 'comment', '__dirpath']
+    assert shown(table) == [
+        '__filename',
+        'artist',
+        'album',
+        'title',
+        'track',
+        '__length',
+        'year',
+        '__bitrate',
+        'genre',
+        'comment',
+        '__dirpath',
+    ]
     untouched(before)
 
 
@@ -695,11 +796,33 @@ def test_select_columns_move_down_two_apart(mainwin, qtbot, user, music):
     assert not window.textname.isEnabled()
     assert not window.tag.isEnabled()
     user.click(tool_button(window, 'Move Down'))
-    assert column_titles(window) == ['Filename', 'Title', 'Artist', 'Track', 'Album', 'Length',
-                                     'Year', 'Bitrate', 'Genre', 'Comment', 'Dirpath']
+    assert column_titles(window) == [
+        'Filename',
+        'Title',
+        'Artist',
+        'Track',
+        'Album',
+        'Length',
+        'Year',
+        'Bitrate',
+        'Genre',
+        'Comment',
+        'Dirpath',
+    ]
     click_ok(qtbot, user, window)
-    assert shown(table) == ['__filename', 'title', 'artist', 'track', 'album', '__length',
-                            'year', '__bitrate', 'genre', 'comment', '__dirpath']
+    assert shown(table) == [
+        '__filename',
+        'title',
+        'artist',
+        'track',
+        'album',
+        '__length',
+        'year',
+        '__bitrate',
+        'genre',
+        'comment',
+        '__dirpath',
+    ]
     untouched(before)
 
 
@@ -743,8 +866,19 @@ def test_drag_a_header_to_move_its_column(mainwin, qtbot, user, music):
 
     drag_header(qtbot, table, 'title', before='artist')
 
-    assert shown(table) == ['__filename', 'title', 'artist', 'album', 'track', '__length', 'year',
-                            '__bitrate', 'genre', 'comment', '__dirpath']
+    assert shown(table) == [
+        '__filename',
+        'title',
+        'artist',
+        'album',
+        'track',
+        '__length',
+        'year',
+        '__bitrate',
+        'genre',
+        'comment',
+        '__dirpath',
+    ]
     # By title the rows would be one, three, two: the drag didn't sort.
     assert names(table) == ['01.mp3', '02.mp3', '03.mp3']
     untouched(before)
@@ -858,12 +992,14 @@ def test_row_height_after_a_restart(qtbot, five, restart):
 @pytest.fixture
 def folders(mainwin, make_audio, tmp_path, qtbot, user):
     """Folder b loaded; a (with a subfolder), c and loose not. Synthetic."""
-    paths = [make_audio('a1.mp3', tmp_path / 'a', title='a1'),
-             make_audio('a2.mp3', tmp_path / 'a' / 'sub', title='a2'),
-             make_audio('b1.mp3', tmp_path / 'b', title='b1'),
-             make_audio('c1.mp3', tmp_path / 'c', title='c1'),
-             make_audio('100% #1.mp3', tmp_path / 'loose', title='odd name'),
-             make_audio('plain.mp3', tmp_path / 'loose', title='plain')]
+    paths = [
+        make_audio('a1.mp3', tmp_path / 'a', title='a1'),
+        make_audio('a2.mp3', tmp_path / 'a' / 'sub', title='a2'),
+        make_audio('b1.mp3', tmp_path / 'b', title='b1'),
+        make_audio('c1.mp3', tmp_path / 'c', title='c1'),
+        make_audio('100% #1.mp3', tmp_path / 'loose', title='odd name'),
+        make_audio('plain.mp3', tmp_path / 'loose', title='plain'),
+    ]
     table = load(mainwin, qtbot, user, tmp_path / 'b')
     return table, tmp_path, paths
 
@@ -1068,9 +1204,19 @@ def test_wheel_scrolls_sideways_when_every_row_fits(user, music):
     # qtbot can't make a QWheelEvent, so it goes straight to the viewport,
     # as drop's events do.
     pos = QPointF(table.viewport().rect().center())
-    QApplication.sendEvent(table.viewport(), QWheelEvent(
-        pos, QPointF(table.viewport().mapToGlobal(pos.toPoint())), QPoint(0, 0), QPoint(0, -120),
-        Qt.MouseButton.NoButton, NO_MODIFIER, Qt.ScrollPhase.NoScrollPhase, False))
+    QApplication.sendEvent(
+        table.viewport(),
+        QWheelEvent(
+            pos,
+            QPointF(table.viewport().mapToGlobal(pos.toPoint())),
+            QPoint(0, 0),
+            QPoint(0, -120),
+            Qt.MouseButton.NoButton,
+            NO_MODIFIER,
+            Qt.ScrollPhase.NoScrollPhase,
+            False,
+        ),
+    )
     assert h.value() == 24
 
 
@@ -1159,9 +1305,17 @@ def drag(qtbot, table, user, start, end, modifier=NO_MODIFIER):
     if modifier == NO_MODIFIER:
         qtbot.mouseMove(viewport, finish)
     else:
-        QApplication.sendEvent(viewport, QMouseEvent(
-            QEvent.Type.MouseMove, QPointF(finish), viewport.mapToGlobal(QPointF(finish)),
-            Qt.MouseButton.NoButton, LEFT, modifier))
+        QApplication.sendEvent(
+            viewport,
+            QMouseEvent(
+                QEvent.Type.MouseMove,
+                QPointF(finish),
+                viewport.mapToGlobal(QPointF(finish)),
+                Qt.MouseButton.NoButton,
+                LEFT,
+                modifier,
+            ),
+        )
     qtbot.mouseRelease(viewport, LEFT, modifier, finish)
 
 
@@ -1187,6 +1341,7 @@ def drop_target(monkeypatch):
 
 class FromTable:
     """Mixed into Qt's drag events: the drag started in this table."""
+
     table = None
 
     def source(self):
@@ -1302,10 +1457,13 @@ def test_moved_files_edits_leave_undo(mainwin, qtbot, user, music, drop_target, 
 # row while holding Meta (the Windows key; Control on macOS) moves them
 # there: dragged onto a row below them they land after it, onto a row above
 # them they land before it."
-@pytest.mark.parametrize('start, end, expected', [
-    (0, 2, ['02.mp3', '03.mp3', '01.mp3']),
-    (2, 0, ['03.mp3', '01.mp3', '02.mp3']),
-])
+@pytest.mark.parametrize(
+    'start, end, expected',
+    [
+        (0, 2, ['02.mp3', '03.mp3', '01.mp3']),
+        (2, 0, ['03.mp3', '01.mp3', '02.mp3']),
+    ],
+)
 def test_meta_drag_reorders_rows(mainwin, qtbot, user, music, monkeypatch, start, end, expected):
     table, paths = music
     before = stamps(paths)
@@ -1316,8 +1474,11 @@ def test_meta_drag_reorders_rows(mainwin, qtbot, user, music, monkeypatch, start
             pos = table.visualRect(user.cell(end, 'title')).center()
             mime = self.mimeData()
             actions = Qt.DropAction.MoveAction
-            for event in (Enter(pos, actions, mime, LEFT, Meta), Move(pos, actions, mime, LEFT, Meta),
-                          Drop(QPointF(pos), actions, mime, LEFT, Meta)):
+            for event in (
+                Enter(pos, actions, mime, LEFT, Meta),
+                Move(pos, actions, mime, LEFT, Meta),
+                Drop(QPointF(pos), actions, mime, LEFT, Meta),
+            ):
                 event.table = table
                 QApplication.sendEvent(viewport, event)
             return Qt.DropAction.MoveAction
@@ -1337,7 +1498,10 @@ def test_select_columns_window_has_a_title_over_the_main_window(mainwin, qtbot, 
     # titled after the command and opens over the main window, as
     # Preferences and Actions do.
     window = select_columns(mainwin, qtbot, user)
-    assert {'parent': window.parent() is mainwin, 'title': window.windowTitle(),
-            'window': window.isWindow()} == {'parent': True, 'title': 'Select Columns', 'window': True}
+    assert {'parent': window.parent() is mainwin, 'title': window.windowTitle(), 'window': window.isWindow()} == {
+        'parent': True,
+        'title': 'Select Columns',
+        'window': True,
+    }
     user.click(window.okbuttons.cancelButton)
     qtbot.waitUntil(lambda: not window.isVisible())

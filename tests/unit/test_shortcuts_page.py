@@ -4,6 +4,7 @@ docs are built, from the files puddletag makes its commands and menus
 from: puddlestuff/data/shortcuts and puddlestuff/data/menus. Inputs other
 than those two files are synthetic.
 """
+
 import importlib.util
 import re
 from pathlib import Path
@@ -17,8 +18,7 @@ SPEC.loader.exec_module(default_keys)
 SHORTCUTS = default_keys.load('shortcuts')
 MENUS = default_keys.load('menus')
 # The Menus page's commands: the headings underlined with ^.
-HEADINGS = re.findall(r'^(.+)\n\^{3,}$', (ROOT / 'docs' / 'source' / 'menus.txt').read_text(encoding='utf-8'),
-                      re.M)
+HEADINGS = re.findall(r'^(.+)\n\^{3,}$', (ROOT / 'docs' / 'source' / 'menus.txt').read_text(encoding='utf-8'), re.M)
 
 
 def command(name, key=None):
@@ -55,19 +55,49 @@ def menu_entries():
 # the menus' keys, as decided. Names are the menus' (the page's): "Select
 # Next Directory" where menus.txt's heading says "Select Next Dir".
 EXPECTED = [
-    ('File', [('Open Folder', ['Ctrl+O']), ('Save', ['Ctrl+S']), ('Play', ['Ctrl+P']),
-              ('Move to Trash', ['Del']), ('Refresh', ['F5']), ('Exit', ['Ctrl+Q'])]),
-    ('Edit', [('Undo', ['Ctrl+Z']), ('Extended Tags', ['Ctrl+E']), ('Cut', ['Ctrl+X']),
-              ('Copy Selection', ['Ctrl+C']), ('Copy All Fields', ['Ctrl+Shift+C']),
-              ('Paste', ['Ctrl+V', 'Shift+Ins']), ('Remove Tag', ['Ctrl+R']),
-              ('Select Next Directory', ['Ctrl+N']), ('Select Previous Directory', ['Ctrl+Shift+N']),
-              ('Invert Selection', ['Ctrl+Shift+A']), ('Select Column', ['Alt+Shift+C', 'Meta+Alt+C']),
-              ('Select All', ['Ctrl+A']), ('Move Selected Up', ['Ctrl++']), ('Move Selected Down', ['Ctrl+-']),
-              ('Increase Font', ['Ctrl+=', 'Ctrl+Shift++']), ('Decrease Font', ['Ctrl+Shift+-'])]),
+    (
+        'File',
+        [
+            ('Open Folder', ['Ctrl+O']),
+            ('Save', ['Ctrl+S']),
+            ('Play', ['Ctrl+P']),
+            ('Move to Trash', ['Del']),
+            ('Refresh', ['F5']),
+            ('Exit', ['Ctrl+Q']),
+        ],
+    ),
+    (
+        'Edit',
+        [
+            ('Undo', ['Ctrl+Z']),
+            ('Extended Tags', ['Ctrl+E']),
+            ('Cut', ['Ctrl+X']),
+            ('Copy Selection', ['Ctrl+C']),
+            ('Copy All Fields', ['Ctrl+Shift+C']),
+            ('Paste', ['Ctrl+V', 'Shift+Ins']),
+            ('Remove Tag', ['Ctrl+R']),
+            ('Select Next Directory', ['Ctrl+N']),
+            ('Select Previous Directory', ['Ctrl+Shift+N']),
+            ('Invert Selection', ['Ctrl+Shift+A']),
+            ('Select Column', ['Alt+Shift+C', 'Meta+Alt+C']),
+            ('Select All', ['Ctrl+A']),
+            ('Move Selected Up', ['Ctrl++']),
+            ('Move Selected Down', ['Ctrl+-']),
+            ('Increase Font', ['Ctrl+=', 'Ctrl+Shift++']),
+            ('Decrease Font', ['Ctrl+Shift+-']),
+        ],
+    ),
     ('Convert', [('File->Tag', ['Ctrl+T']), ('Tag->File', ['Ctrl+F'])]),
     ('Tools', [('Autonumbering Wizard...', ['Ctrl+K']), ('Replace...', ['Ctrl+H'])]),
-    ('Preview Mode', [('Enable Preview Mode', ['Ctrl+Shift+P']), ('Undo Last Clear', ['Ctrl+Shift+Z']),
-                      ('Write Previews', ['Ctrl+W']), ('Clear Selected Files', ['Ctrl+Shift+F'])]),
+    (
+        'Preview Mode',
+        [
+            ('Enable Preview Mode', ['Ctrl+Shift+P']),
+            ('Undo Last Clear', ['Ctrl+Shift+Z']),
+            ('Write Previews', ['Ctrl+W']),
+            ('Clear Selected Files', ['Ctrl+Shift+F']),
+        ],
+    ),
     ('Windows', [('Filter', ['F3'])]),
 ]
 
@@ -93,16 +123,20 @@ def test_every_command_with_a_key_is_on_a_menu():
 
 def test_a_command_with_two_keys_lists_both():
     # menus.txt: "Select Column (Alt+Shift+C) ... Meta+Alt+C does it too."
-    found = default_keys.menu_keys(shortcuts(command('&Paste', ['Ctrl+V', 'Shift+Ins']), command('&Undo', 'Ctrl+Z')),
-                                   menus({'&Edit': ['&Undo', '&Paste']}))
+    found = default_keys.menu_keys(
+        shortcuts(command('&Paste', ['Ctrl+V', 'Shift+Ins']), command('&Undo', 'Ctrl+Z')),
+        menus({'&Edit': ['&Undo', '&Paste']}),
+    )
     assert found == [('Edit', [('Undo', ['Ctrl+Z']), ('Paste', ['Ctrl+V', 'Shift+Ins'])])]
 
 
 def test_names_lose_the_access_key_mark():
     # The docs are silent. A menu shows "Sa&ve playlist" as "Save playlist"
     # with the v underlined, and "&&" as one "&".
-    found = default_keys.menu_keys(shortcuts(command('Sa&ve playlist', 'Ctrl+1'), command('Tom && &Jerry', 'Ctrl+2')),
-                                   menus({'Ta&g Tools': ['Sa&ve playlist', 'Tom && &Jerry']}))
+    found = default_keys.menu_keys(
+        shortcuts(command('Sa&ve playlist', 'Ctrl+1'), command('Tom && &Jerry', 'Ctrl+2')),
+        menus({'Ta&g Tools': ['Sa&ve playlist', 'Tom && &Jerry']}),
+    )
     assert found == [('Tag Tools', [('Save playlist', ['Ctrl+1']), ('Tom & Jerry', ['Ctrl+2'])])]
 
 
@@ -113,14 +147,17 @@ def test_separators_and_commands_without_a_key_are_left_out():
     # key: test_every_command_with_a_key_is_on_a_menu).
     found = default_keys.menu_keys(
         shortcuts(command('&Add Folder'), command('&Lock Layout', 'Ctrl+L'), command('&Open', 'Ctrl+O')),
-        menus({'&File': ['&Open', 'separator', '&Add Folder', 'Sort &By']}))
+        menus({'&File': ['&Open', 'separator', '&Add Folder', 'Sort &By']}),
+    )
     assert found == [('File', [('Open', ['Ctrl+O'])])]
 
 
 def test_a_menu_without_a_key_is_left_out():
     # The docs are silent. A menu with no key would be an empty table.
-    found = default_keys.menu_keys(shortcuts(command('&Open', 'Ctrl+O'), command('Remove &APEv2 Tag')),
-                                   menus({'&File': ['&Open'], 'Ta&g Tools': ['Remove &APEv2 Tag']}))
+    found = default_keys.menu_keys(
+        shortcuts(command('&Open', 'Ctrl+O'), command('Remove &APEv2 Tag')),
+        menus({'&File': ['&Open'], 'Ta&g Tools': ['Remove &APEv2 Tag']}),
+    )
     assert found == [('File', [('Open', ['Ctrl+O'])])]
 
 
@@ -129,15 +166,18 @@ def test_menus_come_in_the_menuattrs_order():
     # of the toolbar's groups". A menu menuattrs doesn't name isn't shown.
     found = default_keys.menu_keys(
         shortcuts(command('&Hidden', 'Ctrl+J'), command('&Open', 'Ctrl+O'), command('&Undo', 'Ctrl+Z')),
-        menus({'&Edit': ['&Undo'], '&File': ['&Open'], '&Hidden menu': ['&Hidden']}, order=['&File', '&Edit']))
+        menus({'&Edit': ['&Undo'], '&File': ['&Open'], '&Hidden menu': ['&Hidden']}, order=['&File', '&Edit']),
+    )
     assert found == [('File', [('Open', ['Ctrl+O'])]), ('Edit', [('Undo', ['Ctrl+Z'])])]
 
 
 def test_a_window_takes_its_key_from_winshortcuts():
     # menus.txt: "Filter (F3)": a tool window's key is in the menus file's
     # winshortcuts, by the window's name.
-    found = default_keys.menu_keys(shortcuts(command('&Open', 'Ctrl+O')),
-                                   menus({'&Windows': ['Filter', 'Tag Panel']}, winshortcuts={'Filter': 'F3'}))
+    found = default_keys.menu_keys(
+        shortcuts(command('&Open', 'Ctrl+O')),
+        menus({'&Windows': ['Filter', 'Tag Panel']}, winshortcuts={'Filter': 'F3'}),
+    )
     assert found == [('Windows', [('Filter', ['F3'])])]
 
 
@@ -146,8 +186,10 @@ def test_the_menus_shortcuts_section_gives_a_command_its_key():
     # command's name, the same in every language." The docs are silent on a
     # command that has a key already: the section's key replaces it, as
     # decided.
-    found = default_keys.menu_keys(shortcuts(command('&Open', 'Ctrl+O'), command('&Play')),
-                                   menus({'&File': ['&Open', '&Play']}, shortcuts={'&Open': 'Ctrl+Alt+O', '&Play': 'Ctrl+P'}))
+    found = default_keys.menu_keys(
+        shortcuts(command('&Open', 'Ctrl+O'), command('&Play')),
+        menus({'&File': ['&Open', '&Play']}, shortcuts={'&Open': 'Ctrl+Alt+O', '&Play': 'Ctrl+P'}),
+    )
     assert found == [('File', [('Open', ['Ctrl+Alt+O']), ('Play', ['Ctrl+P'])])]
 
 
@@ -155,9 +197,13 @@ def test_page_writes_a_table_per_menu():
     # The docs are silent: the page's layout, as decided. A table per menu,
     # each key as :kbd:, markup characters in a name escaped.
     lines = default_keys.page(
-        shortcuts(command('&Open', 'Ctrl+O'), command('Copy *&All*', 'Ctrl+Shift+C'),
-                  command('Fi&le->Tag', ['Ctrl+T', 'Shift+Ins'])),
-        menus({'&File': ['&Open', 'separator', 'Fi&le->Tag', 'Copy *&All*']}))
+        shortcuts(
+            command('&Open', 'Ctrl+O'),
+            command('Copy *&All*', 'Ctrl+Shift+C'),
+            command('Fi&le->Tag', ['Ctrl+T', 'Shift+Ins']),
+        ),
+        menus({'&File': ['&Open', 'separator', 'Fi&le->Tag', 'Copy *&All*']}),
+    )
     assert lines == [
         'File',
         '----',

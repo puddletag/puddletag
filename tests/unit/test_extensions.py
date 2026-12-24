@@ -7,6 +7,7 @@ replacement the table installs over it (tagmodel._Tag), which wraps each
 tag class for preview mode. Synthetic files from make_audio, copied under
 each extension.
 """
+
 import shutil
 from types import SimpleNamespace
 
@@ -16,9 +17,25 @@ from puddlestuff import audioinfo, tagmodel
 from puddlestuff.audioinfo import apev2
 
 # Each registered extension and the kind of file make_audio makes for it.
-REGISTERED = {'aiff': 'aiff', 'ape': 'ape', 'apl': 'apl', 'dff': 'dff', 'dsf': 'dsf', 'flac': 'flac',
-              'm4a': 'm4a', 'm4v': 'm4a', 'mp3': 'mp3', 'mp4': 'm4a', 'mpc': 'mpc', 'ogg': 'ogg',
-              'opus': 'opus', 'opus.ogg': 'opus', 'wma': 'wma', 'wmv': 'wma', 'wv': 'wv'}
+REGISTERED = {
+    'aiff': 'aiff',
+    'ape': 'ape',
+    'apl': 'apl',
+    'dff': 'dff',
+    'dsf': 'dsf',
+    'flac': 'flac',
+    'm4a': 'm4a',
+    'm4v': 'm4a',
+    'mp3': 'mp3',
+    'mp4': 'm4a',
+    'mpc': 'mpc',
+    'ogg': 'ogg',
+    'opus': 'opus',
+    'opus.ogg': 'opus',
+    'wma': 'wma',
+    'wmv': 'wma',
+    'wv': 'wv',
+}
 # Common extensions puddletag doesn't register, and their kind.
 UNREGISTERED = {'aif': 'aiff', 'aifc': 'aiff', 'm4b': 'm4a', 'm4p': 'm4a', 'mp2': 'mp3', 'oga': 'ogg'}
 CASES = sorted({**REGISTERED, **UNREGISTERED}.items()) + [('ogg', 'opus')]  # Opus encoders write .ogg too

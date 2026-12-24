@@ -6,6 +6,7 @@ file may grow stands in for the disk filling up during a write (a write
 past it fails with "File too large"), and the free space puddletag reads
 is set by the test. Synthetic files and covers.
 """
+
 import errno
 import os
 
@@ -20,8 +21,7 @@ VORBIS = ['flac', 'ogg', 'opus']
 FORMATS = sorted(APEV2 + ID3 + VORBIS + ['m4a', 'wma'])
 
 # A JPEG's first bytes, then 64 KiB: no format checks the picture itself.
-COVER = {'data': b'\xff\xd8\xff\xe0' + bytes(65536), 'description': 'Front', 'imagetype': 3,
-         'mime': 'image/jpeg'}
+COVER = {'data': b'\xff\xd8\xff\xe0' + bytes(65536), 'description': 'Front', 'imagetype': 3, 'mime': 'image/jpeg'}
 
 
 def loaded(make_audio, ext, name='song'):
@@ -43,7 +43,7 @@ def copies():
     [] when there is no such folder."""
     try:
         return sorted(os.listdir(constants.BACKUPDIR))
-    except (AttributeError, FileNotFoundError):
+    except AttributeError, FileNotFoundError:
         return []
 
 
@@ -248,7 +248,7 @@ def test_copy_that_doesnt_fit_refuses_the_write(clean_profile, make_audio, monke
     # "A write is refused when the disk of the copies hasn't room for the
     # file." The free space is synthetic.
     monkeypatch.setattr(util, 'keep_copies', True)
-    monkeypatch.setattr(util, 'free_space', lambda p: 0 if str(p).startswith(constants.BACKUPDIR) else 10 ** 12)
+    monkeypatch.setattr(util, 'free_space', lambda p: 0 if str(p).startswith(constants.BACKUPDIR) else 10**12)
     path, tag = loaded(make_audio, 'flac')
     before = path.read_bytes()
     with pytest.raises(util.NoRoomError) as raised:
@@ -276,7 +276,8 @@ def test_copy_that_cant_be_made_refuses_the_write(clean_profile, make_audio, mon
         os.chmod(constants.BACKUPDIR, 0o755)
     assert path.read_bytes() == before
     assert str(util.rename_error_msg(raised.value, str(path))) == (
-        f"Couldn't keep a copy of {path} in {constants.BACKUPDIR}, so it isn't written: Permission denied")
+        f"Couldn't keep a copy of {path} in {constants.BACKUPDIR}, so it isn't written: Permission denied"
+    )
 
 
 @pytest.mark.skipif(os.geteuid() == 0, reason='root can write a read-only file')
@@ -304,5 +305,7 @@ def test_file_that_cant_be_put_back_keeps_its_copy(clean_profile, make_audio, mo
     copy = os.path.join(constants.BACKUPDIR, folder, 'song.flac')
     with open(copy, 'rb') as f:
         assert f.read() == before
-    assert ('ERROR', f"Couldn't put {path} back as it was before the write: Permission denied. "
-                     f"The file as it was is kept as {copy}") in listed()
+    assert (
+        'ERROR',
+        f"Couldn't put {path} back as it was before the write: Permission denied. The file as it was is kept as {copy}",
+    ) in listed()

@@ -4,6 +4,7 @@ Only what the user did is recorded, as text: the command run, the window
 opened, how many files were loaded. Never tag values, typed text, or file
 and folder names.
 """
+
 import atexit
 import logging
 from collections import Counter, deque
@@ -44,8 +45,10 @@ def record_loaded(files):
         kinds = next(iter(extensions))
     else:
         kinds = ', '.join(f'{extension} {count}' for extension, count in sorted(extensions.items()))
-    record(f'Loaded {len(files)} file{"" if len(files) == 1 else "s"} ({kinds}) '
-           f'from {folders} folder{"" if folders == 1 else "s"}')
+    record(
+        f'Loaded {len(files)} file{"" if len(files) == 1 else "s"} ({kinds}) '
+        f'from {folders} folder{"" if folders == 1 else "s"}'
+    )
 
 
 class _WindowWatcher(QObject):
@@ -59,6 +62,7 @@ class _WindowWatcher(QObject):
             from .bugreport import ReviewWindow
             from .messageswindow import MessagesWindow
             from .puddleobjects import ProgressWin
+
             if not isinstance(obj, (MessagesWindow, ProgressWin, QMessageBox, ReviewWindow)):
                 record(f'Opened window: {type(obj).__name__}')
         return False

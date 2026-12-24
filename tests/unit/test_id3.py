@@ -1,6 +1,7 @@
 """ID3 tags (puddlestuff/audioinfo/id3.py), saved with the two calls an edit
 in the main table ends in (update, then save: puddlestuff/util.py write)
 and read back with mutagen."""
+
 import mutagen
 import mutagen.id3
 import mutagen.mp4
@@ -28,8 +29,9 @@ def test_cover_description_is_latin1_when_it_can_be(make_audio, description):
     # ID3v2.3; Mp3tag's, readable there, use Latin-1 (encoding 0) for empty
     # and non-empty descriptions alike. Synthetic descriptions.
     path = make_audio('song.mp3', title='Song')
-    [apic] = save_images(path, [{'data': JPEG, 'mime': 'image/jpeg', 'description': description,
-                                 'imagetype': PictureType.COVER_FRONT}])
+    [apic] = save_images(
+        path, [{'data': JPEG, 'mime': 'image/jpeg', 'description': description, 'imagetype': PictureType.COVER_FRONT}]
+    )
     assert (apic.encoding, apic.desc) == (Encoding.LATIN1, description)
 
 
@@ -37,8 +39,9 @@ def test_cover_description_is_latin1_in_id3v24_too(make_audio):
     # id3.txt: "a cover's description is Latin-1 when it fits". Synthetic
     # description.
     path = make_audio('song.mp3', title='Song')
-    [apic] = save_images(path, [{'data': JPEG, 'mime': 'image/jpeg', 'description': 'Café',
-                                 'imagetype': PictureType.COVER_FRONT}], v2=4)
+    [apic] = save_images(
+        path, [{'data': JPEG, 'mime': 'image/jpeg', 'description': 'Café', 'imagetype': PictureType.COVER_FRONT}], v2=4
+    )
     assert (apic.encoding, apic.desc) == (Encoding.LATIN1, 'Café')
 
 
@@ -46,8 +49,9 @@ def test_cover_description_beyond_latin1_is_unicode(make_audio):
     # ID3v2.3 allows only Latin-1 or Unicode (UTF-16), as quoted in #1057.
     # Synthetic description.
     path = make_audio('song.mp3', title='Song')
-    [apic] = save_images(path, [{'data': JPEG, 'mime': 'image/jpeg', 'description': '封面',
-                                 'imagetype': PictureType.COVER_FRONT}])
+    [apic] = save_images(
+        path, [{'data': JPEG, 'mime': 'image/jpeg', 'description': '封面', 'imagetype': PictureType.COVER_FRONT}]
+    )
     assert (apic.encoding, apic.desc) == (Encoding.UTF16, '封面')
 
 
@@ -74,9 +78,13 @@ def test_covers_keep_their_order(make_audio):
     # image in the file". mutagen before 1.48 sorted covers by size when
     # saving (its bug 436). Synthetic images, the first one the larger.
     path = make_audio('song.mp3', title='Song')
-    save_images(path, [
-        {'data': jpeg(100), 'mime': 'image/jpeg', 'description': 'Front', 'imagetype': PictureType.COVER_FRONT},
-        {'data': jpeg(10), 'mime': 'image/jpeg', 'description': 'Back', 'imagetype': PictureType.COVER_BACK}])
+    save_images(
+        path,
+        [
+            {'data': jpeg(100), 'mime': 'image/jpeg', 'description': 'Front', 'imagetype': PictureType.COVER_FRONT},
+            {'data': jpeg(10), 'mime': 'image/jpeg', 'description': 'Back', 'imagetype': PictureType.COVER_BACK},
+        ],
+    )
     assert [image['description'] for image in audioinfo.Tag(str(path)).images] == ['Front', 'Back']
 
 
@@ -85,8 +93,9 @@ def test_covers_with_the_same_description_are_all_saved(make_audio):
     # without one must still both be saved. Synthetic images.
     path = make_audio('song.mp3', title='Song')
     data = [jpeg(10), jpeg(20)]
-    save_images(path, [{'data': d, 'mime': 'image/jpeg', 'description': '',
-                        'imagetype': PictureType.COVER_FRONT} for d in data])
+    save_images(
+        path, [{'data': d, 'mime': 'image/jpeg', 'description': '', 'imagetype': PictureType.COVER_FRONT} for d in data]
+    )
     assert [image['data'] for image in audioinfo.Tag(str(path)).images] == data
 
 
@@ -150,18 +159,21 @@ def test_id3v1_title_holds_30_characters(make_audio):
     assert (id3v1(path)[3:33], mutagen.id3.ID3(path)['TIT2'].text) == (title[:30].encode(), [title])
 
 
-@pytest.mark.parametrize('option, had_id3v1, title', [
-    # The Preferences dialog's choices for the ID3v1 tag on saving: "Remove
-    # ID3v1 tag.", "Update the ID3v1 tag's values only if an ID3v1 tag is
-    # present." and "Create an ID3v1 tag if it's not present. Otherwise
-    # update it." (the default). Synthetic tags.
-    (0, False, None),
-    (0, True, None),
-    (1, False, None),
-    (1, True, b'Song 2'),
-    (2, False, b'Song 2'),
-    (2, True, b'Song 2'),
-])
+@pytest.mark.parametrize(
+    'option, had_id3v1, title',
+    [
+        # The Preferences dialog's choices for the ID3v1 tag on saving: "Remove
+        # ID3v1 tag.", "Update the ID3v1 tag's values only if an ID3v1 tag is
+        # present." and "Create an ID3v1 tag if it's not present. Otherwise
+        # update it." (the default). Synthetic tags.
+        (0, False, None),
+        (0, True, None),
+        (1, False, None),
+        (1, True, b'Song 2'),
+        (2, False, b'Song 2'),
+        (2, True, b'Song 2'),
+    ],
+)
 def test_id3v1_on_saving(make_audio, monkeypatch, option, had_id3v1, title):
     path = make_audio('song.mp3', title='Song')
     if had_id3v1:
@@ -200,21 +212,59 @@ def save(path, fields, v2=4):
 
 # The text frames that ID3v2.4 has; the ID3v2.3 ones are further down.
 TEXT_FRAMES = {
-    'album': 'TALB', 'albumartist': 'TPE2', 'albumartistsortorder': 'TSO2', 'albumsortorder': 'TSOA',
-    'arranger': 'TPE4', 'artist': 'TPE1', 'audiodelay': 'TDLY', 'audiolength': 'TLEN', 'author': 'TOLY',
-    'bpm': 'TBPM', 'composer': 'TCOM', 'conductor': 'TPE3', 'copyright': 'TCOP', 'discnumber': 'TPOS',
-    'encodedby': 'TENC', 'encodingsettings': 'TSSE', 'filename': 'TOFN', 'fileowner': 'TOWN',
-    'filetype': 'TFLT', 'genre': 'TCON', 'grouping': 'TIT1', 'initialkey': 'TKEY', 'isrc': 'TSRC',
-    'itunescompilationflag': 'TCMP', 'itunescomposersortorder': 'TSOC', 'itunesgrouping': 'GRP1',
-    'language': 'TLAN', 'lyricist': 'TEXT', 'mediatype': 'TMED', 'mood': 'TMOO', 'organization': 'TPUB',
-    'originalalbum': 'TOAL', 'originalartist': 'TOPE', 'performersortorder': 'TSOP',
-    'producednotice': 'TPRO', 'radioowner': 'TRSO', 'radiostationname': 'TRSN', 'setsubtitle': 'TSST',
-    'title': 'TIT2', 'titlesortorder': 'TSOT', 'track': 'TRCK', 'version': 'TIT3',
+    'album': 'TALB',
+    'albumartist': 'TPE2',
+    'albumartistsortorder': 'TSO2',
+    'albumsortorder': 'TSOA',
+    'arranger': 'TPE4',
+    'artist': 'TPE1',
+    'audiodelay': 'TDLY',
+    'audiolength': 'TLEN',
+    'author': 'TOLY',
+    'bpm': 'TBPM',
+    'composer': 'TCOM',
+    'conductor': 'TPE3',
+    'copyright': 'TCOP',
+    'discnumber': 'TPOS',
+    'encodedby': 'TENC',
+    'encodingsettings': 'TSSE',
+    'filename': 'TOFN',
+    'fileowner': 'TOWN',
+    'filetype': 'TFLT',
+    'genre': 'TCON',
+    'grouping': 'TIT1',
+    'initialkey': 'TKEY',
+    'isrc': 'TSRC',
+    'itunescompilationflag': 'TCMP',
+    'itunescomposersortorder': 'TSOC',
+    'itunesgrouping': 'GRP1',
+    'language': 'TLAN',
+    'lyricist': 'TEXT',
+    'mediatype': 'TMED',
+    'mood': 'TMOO',
+    'organization': 'TPUB',
+    'originalalbum': 'TOAL',
+    'originalartist': 'TOPE',
+    'performersortorder': 'TSOP',
+    'producednotice': 'TPRO',
+    'radioowner': 'TRSO',
+    'radiostationname': 'TRSN',
+    'setsubtitle': 'TSST',
+    'title': 'TIT2',
+    'titlesortorder': 'TSOT',
+    'track': 'TRCK',
+    'version': 'TIT3',
 }
 # Frames that hold numbers; the others get two values, as "Multiple values
 # per field are allowed".
-NUMBERS = {'audiodelay': ['5'], 'audiolength': ['205000'], 'bpm': ['120'], 'discnumber': ['1/2'],
-           'itunescompilationflag': ['1'], 'track': ['3/12']}
+NUMBERS = {
+    'audiodelay': ['5'],
+    'audiolength': ['205000'],
+    'bpm': ['120'],
+    'discnumber': ['1/2'],
+    'itunescompilationflag': ['1'],
+    'track': ['3/12'],
+}
 
 
 def test_text_frames(id3_file):
@@ -234,17 +284,33 @@ def test_compilation_flag(id3_file, value, stored):
 
 def test_time_frames(id3_file):
     # "YYYY-MM-DD HH:MM:SS Or some partial form".
-    fields = {'encodingtime': ['2001-02-03 04:05:06'], 'originalreleasetime': ['1999'],
-              'releasetime': ['2001-02'], 'taggingtime': ['2001-02-03 04'], 'year': ['2001']}
+    fields = {
+        'encodingtime': ['2001-02-03 04:05:06'],
+        'originalreleasetime': ['1999'],
+        'releasetime': ['2001-02'],
+        'taggingtime': ['2001-02-03 04'],
+        'year': ['2001'],
+    }
     frames, tag = save(id3_file, fields)
-    time_frames = {'encodingtime': 'TDEN', 'originalreleasetime': 'TDOR', 'releasetime': 'TDRL',
-                   'taggingtime': 'TDTG', 'year': 'TDRC'}
+    time_frames = {
+        'encodingtime': 'TDEN',
+        'originalreleasetime': 'TDOR',
+        'releasetime': 'TDRL',
+        'taggingtime': 'TDTG',
+        'year': 'TDRC',
+    }
     assert {field: [str(t) for t in frames[frame].text] for field, frame in time_frames.items()} == fields
     assert {field: tag[field] for field in time_frames} == fields
 
 
-ID3V23_ONLY = {'audiosize': ['1000'], 'date': ['0512'], 'originalyear': ['1999'],
-               'recordingdates': ['December 5'], 'time': ['1230'], 'year': ['2001']}
+ID3V23_ONLY = {
+    'audiosize': ['1000'],
+    'date': ['0512'],
+    'originalyear': ['1999'],
+    'recordingdates': ['December 5'],
+    'time': ['1230'],
+    'year': ['2001'],
+}
 
 
 def test_id3v23_frames_saved_as_id3v23(id3_file):
@@ -255,8 +321,13 @@ def test_id3v23_frames_saved_as_id3v23(id3_file):
     frames, tag = save(path, ID3V23_ONLY, v2=3)
     v23 = id3_frames(path, translate=False)
     assert {f: v23[f].text for f in ('TDAT', 'TIME', 'TORY', 'TRDA', 'TSIZ', 'TYER')} == {
-        'TDAT': ['0512'], 'TIME': ['1230'], 'TORY': ['1999'], 'TRDA': ['December 5'], 'TSIZ': ['1000'],
-        'TYER': ['2001']}
+        'TDAT': ['0512'],
+        'TIME': ['1230'],
+        'TORY': ['1999'],
+        'TRDA': ['December 5'],
+        'TSIZ': ['1000'],
+        'TYER': ['2001'],
+    }
     assert audioinfo.usertags(tag) == {'year': ['2001-12-05 12:30:00'], 'originalreleasetime': ['1999']}
 
 
@@ -273,8 +344,7 @@ def test_text_encoding(id3_file, v2, encoding):
     path = id3_file
     save(path, {'title': ['Ünïcode'], 'comment': ['Ünïcode'], 'mytag': ['Ünïcode']}, v2=v2)
     frames = id3_frames(path, translate=False)
-    assert {frame.encoding for frame in (frames['TIT2'], frames.getall('COMM')[0], frames['TXXX:mytag'])} == {
-        encoding}
+    assert {frame.encoding for frame in (frames['TIT2'], frames.getall('COMM')[0], frames['TXXX:mytag'])} == {encoding}
 
 
 def test_user_defined_text(id3_file):
@@ -303,8 +373,16 @@ def test_user_defined_year_next_to_the_year_frame(make_audio, year, v2):
     assert tag['year'] == ['1998', '1998']
 
 
-URL_FRAMES = {'wwwartist': 'WOAR', 'wwwcommercialinfo': 'WCOM', 'wwwcopyright': 'WCOP', 'wwwfileinfo': 'WOAF',
-              'wwwpayment': 'WPAY', 'wwwpublisher': 'WPUB', 'wwwradio': 'WORS', 'wwwsource': 'WOAS'}
+URL_FRAMES = {
+    'wwwartist': 'WOAR',
+    'wwwcommercialinfo': 'WCOM',
+    'wwwcopyright': 'WCOP',
+    'wwwfileinfo': 'WOAF',
+    'wwwpayment': 'WPAY',
+    'wwwpublisher': 'WPUB',
+    'wwwradio': 'WORS',
+    'wwwsource': 'WOAS',
+}
 
 
 def test_url_frames(id3_file):
@@ -314,8 +392,9 @@ def test_url_frames(id3_file):
     # frame".
     fields = {field: [f'http://example.com/{field}/1', f'http://example.com/{field}/2'] for field in URL_FRAMES}
     frames, tag = save(id3_file, fields)
-    expected = {field: urls if field in ('wwwartist', 'wwwcommercialinfo') else urls[:1]
-                for field, urls in fields.items()}
+    expected = {
+        field: urls if field in ('wwwartist', 'wwwcommercialinfo') else urls[:1] for field, urls in fields.items()
+    }
     assert {field: [f.url for f in frames.getall(frame)] for field, frame in URL_FRAMES.items()} == expected
     assert {field: tag[field] for field in URL_FRAMES} == expected
 
@@ -342,12 +421,15 @@ def test_playcount(id3_file):
     assert (frames['PCNT'].count, tag['playcount']) == (7, ['7'])
 
 
-@pytest.mark.parametrize('value, count', [
-    # id3.txt's example: "an email, rating and playcount separated by a colon"
-    ('cpuddle@unregistered.com:12:3', 3),
-    # "If playcount isn't found in an existing field it'll be added."
-    ('cpuddle@unregistered.com:12', 0),
-])
+@pytest.mark.parametrize(
+    'value, count',
+    [
+        # id3.txt's example: "an email, rating and playcount separated by a colon"
+        ('cpuddle@unregistered.com:12:3', 3),
+        # "If playcount isn't found in an existing field it'll be added."
+        ('cpuddle@unregistered.com:12', 0),
+    ],
+)
 def test_popularimeter(id3_file, value, count):
     frames, tag = save(id3_file, {'popularimeter': [value]})
     [popm] = frames.getall('POPM')
@@ -372,15 +454,18 @@ def test_replaygain(id3_file):
     assert rva2.peak == float(peak) == pytest.approx(0.5)
 
 
-@pytest.mark.parametrize('value, lang, desc, text', [
-    ('eng|Description|Some lyrics', 'eng', 'Description', 'Some lyrics'),
-    # "If only one '|' is found ... the Language and Lyrics were entered."
-    ('eng|Some lyrics', 'eng', '', 'Some lyrics'),
-    # "If only text is entered, or the language isn't three letters, the
-    # language und (undetermined) will be used."
-    ('Some lyrics', 'und', '', 'Some lyrics'),
-    ('english|Description|Some lyrics', 'und', 'Description', 'Some lyrics'),
-])
+@pytest.mark.parametrize(
+    'value, lang, desc, text',
+    [
+        ('eng|Description|Some lyrics', 'eng', 'Description', 'Some lyrics'),
+        # "If only one '|' is found ... the Language and Lyrics were entered."
+        ('eng|Some lyrics', 'eng', '', 'Some lyrics'),
+        # "If only text is entered, or the language isn't three letters, the
+        # language und (undetermined) will be used."
+        ('Some lyrics', 'und', '', 'Some lyrics'),
+        ('english|Description|Some lyrics', 'und', 'Description', 'Some lyrics'),
+    ],
+)
 def test_unsynced_lyrics(id3_file, value, lang, desc, text):
     frames, tag = save(id3_file, {'unsyncedlyrics': [value]})
     [uslt] = frames.getall('USLT')
@@ -397,13 +482,24 @@ def test_saving_again_keeps_one_tag(make_audio, v2):
     path = make_audio('song.mp3', title='Song')
     for count in range(4):
         tag = audioinfo.Tag(str(path))
-        tag.update({'title': [f'Song {count}'], '__image': [{'data': JPEG, 'mime': 'image/jpeg', 'description': 'Front',
-                                                              'imagetype': PictureType.COVER_FRONT}]})
+        tag.update(
+            {
+                'title': [f'Song {count}'],
+                '__image': [
+                    {'data': JPEG, 'mime': 'image/jpeg', 'description': 'Front', 'imagetype': PictureType.COVER_FRONT}
+                ],
+            }
+        )
         tag.save(v1=2, v2=v2)
     data = path.read_bytes()
     size = sum(b << shift for b, shift in zip(data[6:10], (21, 14, 7, 0)))  # synchsafe
-    assert (data[:4], data.count(b'ID3'), data[10 + size:10 + size + 1], data.count(b'TAG'), data[-128:-125]) == (
-        b'ID3' + bytes([v2]), 1, b'\xff', 1, b'TAG')
+    assert (data[:4], data.count(b'ID3'), data[10 + size : 10 + size + 1], data.count(b'TAG'), data[-128:-125]) == (
+        b'ID3' + bytes([v2]),
+        1,
+        b'\xff',
+        1,
+        b'TAG',
+    )
 
 
 # Frames id3.txt doesn't list, as other programs write them: a chapter and
@@ -414,16 +510,18 @@ UNLISTED = ['CHAP:c1', 'CTOC:toc', 'GEOB:d', 'MCDI', 'PRIV:example.org:private',
 
 def add_unlisted_frames(path):
     audio = mutagen.File(path)
-    audio.tags.add(CHAP(element_id='c1', start_time=0, end_time=500,
-                        sub_frames=[TIT2(encoding=Encoding.UTF8, text=['Intro'])]))
-    audio.tags.add(CTOC(element_id='toc', flags=CTOCFlags.TOP_LEVEL | CTOCFlags.ORDERED,
-                        child_element_ids=['c1'], sub_frames=[]))
-    audio.tags.add(GEOB(encoding=Encoding.UTF8, mime='application/octet-stream', filename='a.bin',
-                        desc='d', data=b'xyz'))
+    audio.tags.add(
+        CHAP(element_id='c1', start_time=0, end_time=500, sub_frames=[TIT2(encoding=Encoding.UTF8, text=['Intro'])])
+    )
+    audio.tags.add(
+        CTOC(element_id='toc', flags=CTOCFlags.TOP_LEVEL | CTOCFlags.ORDERED, child_element_ids=['c1'], sub_frames=[])
+    )
+    audio.tags.add(
+        GEOB(encoding=Encoding.UTF8, mime='application/octet-stream', filename='a.bin', desc='d', data=b'xyz')
+    )
     audio.tags.add(MCDI(data=b'\x00\x01'))
     audio.tags.add(PRIV(owner='example.org', data=b'private'))
-    audio.tags.add(SYLT(encoding=Encoding.UTF8, lang='eng', format=2, type=1, desc='',
-                        text=[('la', 0), ('la', 500)]))
+    audio.tags.add(SYLT(encoding=Encoding.UTF8, lang='eng', format=2, type=1, desc='', text=[('la', 0), ('la', 500)]))
     audio.save()
 
 
@@ -438,8 +536,12 @@ def test_save_keeps_frames_puddletag_does_not_list(make_audio, ext, v2):
     add_unlisted_frames(path)
     save(path, {'title': ['After']}, v2=v2)
     frames = id3_frames(path, translate=False)
-    assert (sorted(frames.keys()), frames['TIT2'].text, frames['CHAP:c1'].sub_frames['TIT2'].text,
-            frames.version[:2]) == (sorted(UNLISTED + ['TIT2']), ['After'], ['Intro'], (2, v2))
+    assert (
+        sorted(frames.keys()),
+        frames['TIT2'].text,
+        frames['CHAP:c1'].sub_frames['TIT2'].text,
+        frames.version[:2],
+    ) == (sorted(UNLISTED + ['TIT2']), ['After'], ['Intro'], (2, v2))
 
 
 @pytest.mark.parametrize('ext', ID3_FORMATS)
@@ -492,14 +594,17 @@ def test_paired_frame_keeps_only_the_first_value(id3_file):
 
 
 @pytest.mark.parametrize('ext', ID3_FORMATS)
-@pytest.mark.parametrize('field, value', [
-    # id3.txt: PCNT "stores the number of times the file has been played".
-    ('playcount', 'abc'),
-    # POPM: "an email, rating and playcount separated by a colon".
-    ('popularimeter', 'a@b:x:1'),
-    # RVA2: "Values are of the form channel:gain:peak". Synthetic values.
-    ('rgain:track', 'x'),
-])
+@pytest.mark.parametrize(
+    'field, value',
+    [
+        # id3.txt: PCNT "stores the number of times the file has been played".
+        ('playcount', 'abc'),
+        # POPM: "an email, rating and playcount separated by a colon".
+        ('popularimeter', 'a@b:x:1'),
+        # RVA2: "Values are of the form channel:gain:peak". Synthetic values.
+        ('rgain:track', 'x'),
+    ],
+)
 def test_values_that_are_not_saved(make_audio, ext, field, value):
     path = make_audio('song.' + ext, title='Song')
     frames, tag = save(path, {field: [value]})
@@ -513,8 +618,11 @@ def test_bad_value_keeps_the_frame(make_audio, ext):
     # RVA2 "Values are of the form channel:gain:peak". A value that isn't
     # in that form changes nothing. Synthetic frames and values.
     path = make_audio('song.' + ext, title='Song')
-    add_frames(path, mutagen.id3.POPM(email='a@b', rating=5, count=2),
-               mutagen.id3.RVA2(desc='track', channel=1, gain=-1.0, peak=0.5))
+    add_frames(
+        path,
+        mutagen.id3.POPM(email='a@b', rating=5, count=2),
+        mutagen.id3.RVA2(desc='track', channel=1, gain=-1.0, peak=0.5),
+    )
     frames, tag = save(path, {'popularimeter': ['zzz'], 'rgain:track': ['y']})
     assert [(p.email, p.rating, p.count) for p in frames.getall('POPM')] == [('a@b', 5, 2)]
     assert (frames['RVA2:track'].channel, frames['RVA2:track'].gain) == (1, -1.0)
@@ -528,12 +636,22 @@ def test_editing_existing_frames(make_audio, ext):
     # "Language|Description|Lyrics". Frames written by another program, then
     # edited. Synthetic values.
     path = make_audio('song.' + ext, title='Song')
-    add_frames(path, mutagen.id3.POPM(email='a@b', rating=5, count=2),
-               mutagen.id3.UFID(owner='x.org', data=b'old'),
-               mutagen.id3.RVA2(desc='track', channel=1, gain=-1.0, peak=0.5),
-               mutagen.id3.USLT(encoding=3, lang='eng', desc='d', text='old'))
-    frames, tag = save(path, {'popularimeter': ['c@d:6:3', 'e@f:7:4'], 'rgain:track': ['2:-3:0.25'],
-                              'ufid:x.org': ['new'], 'unsyncedlyrics': ['fra|x|neu']})
+    add_frames(
+        path,
+        mutagen.id3.POPM(email='a@b', rating=5, count=2),
+        mutagen.id3.UFID(owner='x.org', data=b'old'),
+        mutagen.id3.RVA2(desc='track', channel=1, gain=-1.0, peak=0.5),
+        mutagen.id3.USLT(encoding=3, lang='eng', desc='d', text='old'),
+    )
+    frames, tag = save(
+        path,
+        {
+            'popularimeter': ['c@d:6:3', 'e@f:7:4'],
+            'rgain:track': ['2:-3:0.25'],
+            'ufid:x.org': ['new'],
+            'unsyncedlyrics': ['fra|x|neu'],
+        },
+    )
     assert sorted((p.email, p.rating, p.count) for p in frames.getall('POPM')) == [('c@d', 6, 3), ('e@f', 7, 4)]
     assert frames['UFID:x.org'].data == b'new'
     rva2 = frames['RVA2:track']
@@ -558,8 +676,7 @@ def test_cover_without_a_mime_type(id3_file):
     # field". Synthetic image data: a PNG's signature.
     png = b'\x89PNG\r\n\x1a\n' + b'\0' * 8
     frames, tag = save(id3_file, {'__image': [{'data': png}]})
-    assert [(a.mime, a.type, a.desc) for a in frames.getall('APIC')] == [
-        ('image/png', PictureType.COVER_FRONT, '')]
+    assert [(a.mime, a.type, a.desc) for a in frames.getall('APIC')] == [('image/png', PictureType.COVER_FRONT, '')]
 
 
 @pytest.mark.parametrize('ext', ID3_FORMATS)
@@ -578,7 +695,10 @@ def test_lyrics_field_named_with_a_language(id3_file):
     # Synthetic value.
     frames, tag = save(id3_file, {'unsyncedlyrics:eng': ['eng|d|t']})
     assert (frames['TXXX:unsyncedlyrics:eng'].text, frames.getall('USLT'), tag['unsyncedlyrics:eng']) == (
-        ['eng|d|t'], [], ['eng|d|t'])
+        ['eng|d|t'],
+        [],
+        ['eng|d|t'],
+    )
 
 
 @pytest.mark.parametrize('value, text', [('eng|d|a|b', 'a|b'), ('eng|d|a|b|c', 'a|b|c')])
@@ -587,7 +707,9 @@ def test_lyrics_keep_their_bars(id3_file, value, text):
     # follows the second bar is the lyrics. Synthetic values.
     frames, tag = save(id3_file, {'unsyncedlyrics': [value]})
     assert ([(u.lang, u.desc, u.text) for u in frames.getall('USLT')], tag['unsyncedlyrics']) == (
-        [('eng', 'd', text)], [f'eng|d|{text}'])
+        [('eng', 'd', text)],
+        [f'eng|d|{text}'],
+    )
 
 
 @pytest.mark.parametrize('ext', ID3_FORMATS)
@@ -607,8 +729,11 @@ def test_comments_in_two_languages_are_kept(make_audio, ext):
     # each frame". The maintainer decided (2026-11-10) that a save keeps the
     # frames puddletag doesn't show. Synthetic frames.
     path = make_audio('song.' + ext, title='Song')
-    add_frames(path, mutagen.id3.COMM(encoding=3, lang='eng', desc='x', text='English'),
-               mutagen.id3.COMM(encoding=3, lang='fra', desc='x', text='French'))
+    add_frames(
+        path,
+        mutagen.id3.COMM(encoding=3, lang='eng', desc='x', text='English'),
+        mutagen.id3.COMM(encoding=3, lang='fra', desc='x', text='French'),
+    )
     frames, tag = save(path, {'title': ['After']})
     assert sorted((c.lang, c.text) for c in frames.getall('COMM:x')) == [('eng', ['English']), ('fra', ['French'])]
 
@@ -628,11 +753,16 @@ def test_id3v23_keeps_the_sort_frames(make_audio, ext):
     # them also in ID3v2.3", so the other formats do the same. Synthetic
     # values.
     path = make_audio('song.' + ext)
-    save(path, {'albumsortorder': ['a'], 'performersortorder': ['p'], 'setsubtitle': ['s'],
-                'titlesortorder': ['t']}, v2=3)
+    save(
+        path,
+        {'albumsortorder': ['a'], 'performersortorder': ['p'], 'setsubtitle': ['s'], 'titlesortorder': ['t']},
+        v2=3,
+    )
     frames = id3_frames(path, translate=False)
     assert ({name: frames[name].text for name in ('TSOA', 'TSOP', 'TSOT', 'TSST')}, frames.version[:2]) == (
-        {'TSOA': ['a'], 'TSOP': ['p'], 'TSOT': ['t'], 'TSST': ['s']}, (2, 3))
+        {'TSOA': ['a'], 'TSOP': ['p'], 'TSOT': ['t'], 'TSST': ['s']},
+        (2, 3),
+    )
 
 
 def test_id3v23_leaves_out_frames_only_id3v24_has(id3_file):
@@ -640,8 +770,19 @@ def test_id3v23_leaves_out_frames_only_id3v24_has(id3_file):
     # (TPRO), encodingtime (TDEN), releasetime (TDRL) and taggingtime (TDTG),
     # which only ID3v2.4 has, and writes involvedpeople and musiciancredits
     # together as involvedpeople (IPLS). Synthetic values.
-    save(id3_file, {'encodingtime': ['2001'], 'involvedpeople': ['Bob:Piano'], 'mood': ['m'], 'producednotice': ['n'],
-                    'releasetime': ['2002'], 'taggingtime': ['2003'], 'title': ['T']}, v2=3)
+    save(
+        id3_file,
+        {
+            'encodingtime': ['2001'],
+            'involvedpeople': ['Bob:Piano'],
+            'mood': ['m'],
+            'producednotice': ['n'],
+            'releasetime': ['2002'],
+            'taggingtime': ['2003'],
+            'title': ['T'],
+        },
+        v2=3,
+    )
     frames = id3_frames(id3_file, translate=False)
     assert (sorted(frames.keys()), frames['IPLS'].people) == (['IPLS', 'TIT2'], [['Bob', 'Piano']])
 
@@ -654,7 +795,10 @@ def test_id3v23_writes_the_credits_together(make_audio, ext):
     save(path, {'involvedpeople': ['Bob:Piano'], 'musiciancredits': ['Ann:Drums'], 'title': ['T']}, v2=3)
     frames = id3_frames(path, translate=False)
     assert (sorted(frames.keys()), frames['IPLS'].people, audioinfo.Tag(str(path))['involvedpeople']) == (
-        ['IPLS', 'TIT2'], [['Bob', 'Piano'], ['Ann', 'Drums']], ['Bob:Piano;Ann:Drums'])
+        ['IPLS', 'TIT2'],
+        [['Bob', 'Piano'], ['Ann', 'Drums']],
+        ['Bob:Piano;Ann:Drums'],
+    )
 
 
 @pytest.mark.parametrize('ext', ID3_FORMATS)
@@ -668,7 +812,9 @@ def test_id3v23_saved_twice_writes_the_credits_once(make_audio, ext):
     tag.save(v2=3)
     tag.save(v2=3)
     assert (id3_frames(path, translate=False)['IPLS'].people, tag['involvedpeople']) == (
-        [['Bob', 'Piano'], ['Ann', 'Drums']], ['Bob:Piano'])
+        [['Bob', 'Piano'], ['Ann', 'Drums']],
+        ['Bob:Piano'],
+    )
 
 
 @pytest.mark.parametrize('ext', ID3_FORMATS)
@@ -680,10 +826,15 @@ def test_convert_to_utf8(make_audio, ext):
     save(path, {'artist': ['Ünï'], 'comment': ['Ç'], 'mine': ['ü'], 'unsyncedlyrics': ['eng|d|ä', 'fra|e|ö']}, v2=3)
     audioinfo.Tag(str(path)).to_encoding(3)
     frames = id3_frames(path, translate=False)
-    assert ({key: frame.encoding for key, frame in frames.items()}, frames.version[:2],
-            audioinfo.Tag(str(path))['__tag_read']) == (
+    assert (
+        {key: frame.encoding for key, frame in frames.items()},
+        frames.version[:2],
+        audioinfo.Tag(str(path))['__tag_read'],
+    ) == (
         {key: Encoding.UTF8 for key in ('COMM::XXX', 'TPE1', 'TXXX:mine', 'USLT:d:eng', 'USLT:e:fra')},
-        (2, 4), 'ID3v2.4')
+        (2, 4),
+        'ID3v2.4',
+    )
 
 
 def test_failed_conversion_keeps_the_encodings(make_audio, monkeypatch):

@@ -6,6 +6,7 @@ its text marked ``QT_TRANSLATE_NOOP('Messages', ...)`` and %-style
 placeholders filled by logging's own arguments. The log file keeps the
 English text; the window and the terminal show the translation.
 """
+
 import logging
 import threading
 from collections import deque
@@ -39,10 +40,10 @@ def _fill(text, english, args):
         return text
     try:
         return text % args
-    except (KeyError, TypeError, ValueError):
+    except KeyError, TypeError, ValueError:
         try:
             return english % args
-        except (KeyError, TypeError, ValueError):
+        except KeyError, TypeError, ValueError:
             return english
 
 

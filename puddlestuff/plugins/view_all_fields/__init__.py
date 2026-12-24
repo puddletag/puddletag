@@ -2,28 +2,34 @@ import os
 
 from PyQt6.QtCore import QT_TRANSLATE_NOOP, Qt
 from PyQt6.QtGui import QAction
-from PyQt6.QtWidgets import QAbstractItemView, QApplication, QFrame, QHBoxLayout, QInputDialog, QLabel, \
-    QPushButton, QVBoxLayout
+from PyQt6.QtWidgets import (
+    QAbstractItemView,
+    QApplication,
+    QFrame,
+    QHBoxLayout,
+    QInputDialog,
+    QLabel,
+    QPushButton,
+    QVBoxLayout,
+)
 
 from ...puddlesettings import add_config_widget
 from ... import puddletag
 from ...puddletag import status
 from ...constants import SAVEDIR
-from ...puddleobjects import (natural_sort_key, ListButtons,
-                              ListBox, PuddleConfig)
+from ...puddleobjects import natural_sort_key, ListButtons, ListBox, PuddleConfig
 from ...tagmodel import TableHeader
 from ...translations import translate
 
 CONFIGPATH = os.path.join(SAVEDIR, 'view_all_fields')
-ADD_TEXT = translate('Defaults', "Add item?")
+ADD_TEXT = translate('Defaults', 'Add item?')
 
 state = {}
 
 
 def load_fields():
     cparser = PuddleConfig(CONFIGPATH)
-    return cparser.get('view_all_fields', 'fields',
-                       ['__filename', '__dirpath'])
+    return cparser.get('view_all_fields', 'fields', ['__filename', '__dirpath'])
 
 
 def restore_view():
@@ -84,8 +90,7 @@ def init(parent=None):
 
 
 class ButtonsAndList(QFrame):
-    def __init__(self, parent=None, title='', add_text=ADD_TEXT,
-                 help_text=''):
+    def __init__(self, parent=None, title='', add_text=ADD_TEXT, help_text=''):
 
         QFrame.__init__(self, parent)
         self.title = title
@@ -99,7 +104,7 @@ class ButtonsAndList(QFrame):
         hbox.addWidget(self.listbox)
 
         vbox = QVBoxLayout()
-        sortlistbox = QPushButton(translate("Defaults", '&Sort'))
+        sortlistbox = QPushButton(translate('Defaults', '&Sort'))
         self._sortOrder = Qt.SortOrder.AscendingOrder
         connect(sortlistbox, 'clicked', self._sortListBox)
         vbox.addWidget(sortlistbox)
@@ -117,13 +122,12 @@ class ButtonsAndList(QFrame):
         else:
             self.setLayout(hbox)
 
-        connect(buttons, "add", self.addItem)
-        connect(buttons, "edit", self.editItem)
+        connect(buttons, 'add', self.addItem)
+        connect(buttons, 'edit', self.editItem)
         buttons.duplicateButton.setVisible(False)
         self.listbox.connectToListButtons(buttons)
         self.listbox.editButton = buttons.editButton
-        connect(self.listbox, 'itemDoubleClicked',
-                self._doubleClicked)
+        connect(self.listbox, 'itemDoubleClicked', self._doubleClicked)
         self.addText = add_text
 
     def _doubleClicked(self, item):
@@ -143,8 +147,7 @@ class ButtonsAndList(QFrame):
         row = self.listbox.currentRow()
         if row < 0:
             row = 0
-        (text, ok) = QInputDialog().getItem(self, 'puddletag',
-                                            self.addText, patterns, row)
+        (text, ok) = QInputDialog().getItem(self, 'puddletag', self.addText, patterns, row)
         if ok:
             self.listbox.clearSelection()
             self.listbox.addItem(text)
@@ -158,8 +161,7 @@ class ButtonsAndList(QFrame):
             row = self.listbox.currentRow()
         l = self.listbox.item
         patterns = [str(l(z).text()) for z in range(self.listbox.count())]
-        (text, ok) = QInputDialog().getItem(self, 'puddletag',
-                                            self.addText, patterns, row)
+        (text, ok) = QInputDialog().getItem(self, 'puddletag', self.addText, patterns, row)
         if ok:
             item = l(row)
             item.setText(text)
@@ -173,11 +175,13 @@ class Settings(ButtonsAndList):
     title = translate('ViewAllFields', 'View All Fields')
 
     def __init__(self, parent=None, status=None):
-        ButtonsAndList.__init__(self, parent,
-                                translate('ViewAllFields', 'View All Fields'),
-                                translate("ViewAllFields", 'Add Field'),
-                                translate("ViewAllFields", 'Edit fields for "View All Fields"'),
-                                )
+        ButtonsAndList.__init__(
+            self,
+            parent,
+            translate('ViewAllFields', 'View All Fields'),
+            translate('ViewAllFields', 'Add Field'),
+            translate('ViewAllFields', 'Edit fields for "View All Fields"'),
+        )
         self.addItems(load_fields())
         self.status = status
 

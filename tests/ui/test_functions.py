@@ -4,13 +4,13 @@ as a user runs them: the Actions menu, the toolbar and the Tools menu, with
 clicks in the dialogs. Each result is checked in the files and in the table.
 Synthetic files, tags and function settings.
 """
+
 import os
 
 import mutagen.id3
 import pytest
 from PyQt6.QtCore import Qt
-from PyQt6.QtWidgets import (
-    QApplication, QPushButton, QStyle, QStyleOptionButton, QStyleOptionViewItem)
+from PyQt6.QtWidgets import QApplication, QPushButton, QStyle, QStyleOptionButton, QStyleOptionViewItem
 
 from puddlestuff import audioinfo
 from puddlestuff.actiondlg import ActionWindow, CreateFunction
@@ -48,8 +48,9 @@ def loaded(mainwin, make_audio, tmp_path, qtbot, user):
     music = tmp_path / 'music'
     paths = []
     for i in (1, 2, 3):
-        path = make_audio(f'0{i}.mp3', music, album=f'album {i}', artist=f'artist {i}',
-                          genre=f'genre {i}', title=f'title {i}')
+        path = make_audio(
+            f'0{i}.mp3', music, album=f'album {i}', artist=f'artist {i}', genre=f'genre {i}', title=f'title {i}'
+        )
         id3 = mutagen.id3.ID3(str(path))
         id3.add(mutagen.id3.COMM(encoding=3, lang='eng', desc='', text=[f'comment {i}']))
         id3.save()
@@ -216,8 +217,11 @@ def test_functions_all_but_selected(user, loaded, qtbot):
     upper_case(user, qtbot, window, '~__selected')
     user.click(window.okcancel.okButton)
     written(qtbot, user, paths[1], 'title', ['TITLE 2'])
-    expected = [changed(1, upper, [f for f in FIELDS if f != 'album']),
-                changed(2, upper, [f for f in FIELDS if f != 'artist']), tags(3)]
+    expected = [
+        changed(1, upper, [f for f in FIELDS if f != 'album']),
+        changed(2, upper, [f for f in FIELDS if f != 'artist']),
+        tags(3),
+    ]
     assert in_files(paths) == expected
     assert in_table(table) == expected
 
@@ -338,8 +342,7 @@ def open_functions_dock(user, qtbot, mainwin):
     return dock
 
 
-@pytest.mark.parametrize('open_dialog', [open_functions_window, open_functions_dock],
-                         ids=['window', 'dock'])
+@pytest.mark.parametrize('open_dialog', [open_functions_window, open_functions_dock], ids=['window', 'dock'])
 def test_autonumbering_function(user, loaded, qtbot, mainwin, open_dialog):
     # "Numbers tracks sequentially beginning with Start." (function.txt:21)
     # #429 and #482 report that running Autonumbering on a field from the
@@ -410,6 +413,7 @@ def test_case_conversion_in_a_translated_window(user, loaded, qtbot, mainwin):
     # program's own.
     from PyQt6.QtCore import QTranslator
     from puddlestuff.translations import translate
+
     translator = QTranslator()
     assert translator.load('translations:puddletag_fr.qm')
     QApplication.installTranslator(translator)
@@ -453,10 +457,12 @@ def regexp_replace(user, qtbot, regexp, fields, match_case=False):
     # the keyboard does, to the focused widget.
     from PyQt6.QtCore import QEvent
     from PyQt6.QtGui import QKeyEvent
+
     for char in regexp:
         for kind in (QEvent.Type.KeyPress, QEvent.Type.KeyRelease):
-            QApplication.sendEvent(QApplication.focusWidget(),
-                                   QKeyEvent(kind, ord(char), Qt.KeyboardModifier.NoModifier, char))
+            QApplication.sendEvent(
+                QApplication.focusWidget(), QKeyEvent(kind, ord(char), Qt.KeyboardModifier.NoModifier, char)
+            )
     if match_case:
         user.click(function.controls[2])
     return window, function
@@ -534,8 +540,7 @@ def test_functions_window_remembers_autonumbering(user, loaded, qtbot, mainwin):
     box = numbering._restart_numbering
     option = QStyleOptionButton()
     box.initStyleOption(option)
-    user.click(box, box.style().subElementRect(
-        QStyle.SubElement.SE_CheckBoxIndicator, option, box).center())
+    user.click(box, box.style().subElementRect(QStyle.SubElement.SE_CheckBoxIndicator, option, box).center())
     assert box.isChecked()
     user.click(window.okcancel.okButton)
     written(qtbot, user, paths[2], 'discnumber', ['7'])
@@ -545,7 +550,10 @@ def test_functions_window_remembers_autonumbering(user, loaded, qtbot, mainwin):
     window = open_functions_window(user, qtbot, mainwin)
     pick(user, qtbot, window.functions, 'Autonumbering')
     numbering = window.stack.currentWidget().widget
-    assert (numbering._start.value(), numbering._restart_numbering.isChecked(),
-            numbering._padlength.value()) == (5, True, 1)
+    assert (numbering._start.value(), numbering._restart_numbering.isChecked(), numbering._padlength.value()) == (
+        5,
+        True,
+        1,
+    )
     user.click(window.okcancel.cancelButton)
     qtbot.waitUntil(lambda: not window.isVisible())

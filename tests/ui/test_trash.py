@@ -3,6 +3,7 @@ your file manager can restore them"), run as a user runs it: File→Move to
 Trash, the right-click menu and Del. Each move is checked in the table, in
 the folder and in the trash. Synthetic files.
 """
+
 import json
 import logging
 import os
@@ -40,17 +41,18 @@ def trashed(path):
     """The copies of path in the trash, found by the .trashinfo that names
     it (make_audio's names need no percent-encoding). A failed move can
     leave its .trashinfo behind without a copy."""
-    copies = [TRASH / 'files' / info.name.removesuffix('.trashinfo')
-              for info in (TRASH / 'info').glob('*.trashinfo')
-              if f'Path={path}\n' in info.read_text()]
+    copies = [
+        TRASH / 'files' / info.name.removesuffix('.trashinfo')
+        for info in (TRASH / 'info').glob('*.trashinfo')
+        if f'Path={path}\n' in info.read_text()
+    ]
     return [copy for copy in copies if copy.exists()]
 
 
 @pytest.fixture
 def loaded(mainwin, make_audio, tmp_path, qtbot, user):
     music = tmp_path / 'music'
-    paths = [make_audio(f'0{i}.mp3', music, artist=f'Artist {i}', title=f'Title {i}')
-             for i in (1, 2, 3)]
+    paths = [make_audio(f'0{i}.mp3', music, artist=f'Artist {i}', title=f'Title {i}') for i in (1, 2, 3)]
     mainwin.openDir(str(music), False)
     table = mainwin._table
     qtbot.waitUntil(lambda: table.model().rowCount() == 3)
@@ -159,8 +161,7 @@ def test_trash_files_selected_apart(mainwin, user, loaded, qtbot, dialogs):
     user.click_cell(user.cell(2, 'title'), Ctrl)
     dialogs.answer('QMessageBox.question', Yes)
     user.press(Key.Key_Delete)
-    qtbot.waitUntil(lambda: not paths[0].exists() and not paths[2].exists()
-                    and table.model().rowCount() == 1)
+    qtbot.waitUntil(lambda: not paths[0].exists() and not paths[2].exists() and table.model().rowCount() == 1)
     assert questions(dialogs) == [('puddletag', 'Move 2 files to the trash?\n\n01.mp3\n03.mp3')]
     user.activate()
     assert loaded_paths(table) == [str(paths[1])]
@@ -190,8 +191,7 @@ def test_shift_del_asks_too(loaded, user, dialogs):
 def restore_confirmations(monkeypatch):
     """The choice is kept in a module-level dict that outlives the window
     and this test's empty profile."""
-    monkeypatch.setitem(confirmations._confirmations, 'trash_files',
-                        list(confirmations._confirmations['trash_files']))
+    monkeypatch.setitem(confirmations._confirmations, 'trash_files', list(confirmations._confirmations['trash_files']))
 
 
 def test_confirmation_turned_off(mainwin, user, loaded, qtbot, dialogs, restore_confirmations):
@@ -225,8 +225,7 @@ def old_confirmation_choice(clean_profile, monkeypatch):
     Delete became Move to Trash. The file is synthetic: it holds the entry
     as that release wrote it."""
     monkeypatch.setattr(confirmations, '_confirmations', dict(confirmations._confirmations))
-    confirmations.save(confirmations._filename,
-                       {'delete_files': [False, 'Confirm when deleting files.']})
+    confirmations.save(confirmations._filename, {'delete_files': [False, 'Confirm when deleting files.']})
 
 
 def test_old_confirmation_choice(old_confirmation_choice, mainwin, user, loaded, qtbot, dialogs):
@@ -386,11 +385,15 @@ def test_read_only_file_cannot_be_trashed(user, loaded, dialogs, qtbot, listed):
 
 
 @pytest.mark.skipif(os.geteuid() == 0, reason='root can trash from a read-only folder')
-@pytest.mark.parametrize('answers, asked_about, trashed_files, rows', [
-    ((No,), ['a1'], [], ['a1', 'a2', 'b1', 'b2']),
-    ((Yes, Yes), ['a1', 'a2'], ['b1', 'b2'], ['a1', 'a2']),
-    ((YesToAll,), ['a1'], ['b1', 'b2'], ['a1', 'a2']),
-], ids=['No', 'Yes', 'Yes to All'])
+@pytest.mark.parametrize(
+    'answers, asked_about, trashed_files, rows',
+    [
+        ((No,), ['a1'], [], ['a1', 'a2', 'b1', 'b2']),
+        ((Yes, Yes), ['a1', 'a2'], ['b1', 'b2'], ['a1', 'a2']),
+        ((YesToAll,), ['a1'], ['b1', 'b2'], ['a1', 'a2']),
+    ],
+    ids=['No', 'Yes', 'Yes to All'],
+)
 def test_error_with_several_files(user, two_folders, dialogs, qtbot, answers, asked_about, trashed_files, rows):
     # Move to Trash: "A file that can't be moved to the trash stays where it
     # is, and puddletag says why." With several files selected and one that
@@ -407,8 +410,9 @@ def test_error_with_several_files(user, two_folders, dialogs, qtbot, answers, as
     if trashed_files:
         qtbot.waitUntil(lambda: not b[1].exists() and table.model().rowCount() == 2)
     user.activate()
-    assert [args[0].text() for name, args, kwargs in dialogs.calls if name == 'QMessageBox.exec'] \
-        == [couldnt_trash(named[name]) + '<br /> Do you want to continue?' for name in asked_about]
+    assert [args[0].text() for name, args, kwargs in dialogs.calls if name == 'QMessageBox.exec'] == [
+        couldnt_trash(named[name]) + '<br /> Do you want to continue?' for name in asked_about
+    ]
     assert [name for name, path in named.items() if not path.exists()] == trashed_files
     assert [name for name, path in named.items() if trashed(path)] == trashed_files
     assert loaded_paths(table) == [str(named[name]) for name in rows]
@@ -438,8 +442,7 @@ def version_33_profile(clean_profile):
     """An existing user's config dir: the shortcuts and menus files that
     puddletag 2.3.0 to 2.5.0 installed."""
     for name in ('menus', 'shortcuts'):
-        shutil.copyfile(Path(__file__).parent.parent / 'data' / 'v33' / name,
-                        Path(constants.CONFIGDIR, name))
+        shutil.copyfile(Path(__file__).parent.parent / 'data' / 'v33' / name, Path(constants.CONFIGDIR, name))
 
 
 def test_version_33_profile(version_33_profile, mainwin, user, loaded, qtbot, dialogs):
@@ -475,11 +478,15 @@ def many(mainwin, make_audio, tmp_path, qtbot, user):
     return table, paths
 
 
-@pytest.mark.parametrize('count, text', [
-    (5, 'Move 5 files to the trash?\n\n01.mp3\n02.mp3\n03.mp3\n04.mp3\n05.mp3'),
-    (6, 'Move 6 files to the trash?\n\n01.mp3\n02.mp3\n03.mp3\n04.mp3\n05.mp3\nand 1 more'),
-    (7, 'Move 7 files to the trash?\n\n01.mp3\n02.mp3\n03.mp3\n04.mp3\n05.mp3\nand 2 more'),
-], ids=['five', 'six', 'seven'])
+@pytest.mark.parametrize(
+    'count, text',
+    [
+        (5, 'Move 5 files to the trash?\n\n01.mp3\n02.mp3\n03.mp3\n04.mp3\n05.mp3'),
+        (6, 'Move 6 files to the trash?\n\n01.mp3\n02.mp3\n03.mp3\n04.mp3\n05.mp3\nand 1 more'),
+        (7, 'Move 7 files to the trash?\n\n01.mp3\n02.mp3\n03.mp3\n04.mp3\n05.mp3\nand 2 more'),
+    ],
+    ids=['five', 'six', 'seven'],
+)
 def test_question_names_the_first_five_files(many, user, dialogs, count, text):
     # menus.txt: "puddletag asks first, saying how many files and naming the
     # first five." Answered No, nothing moves.
@@ -530,13 +537,19 @@ def test_question_count_reaches_the_translation(many, user, dialogs, counting_tr
     user.click_cell(user.cell(6, 'title'), Shift)
     dialogs.answer('QMessageBox.question', No)
     user.press(Key.Key_Delete)
-    assert questions(dialogs) == [('puddletag', '7 Dateien in den Papierkorb verschieben?'
-                                   '\n\n01.mp3\n02.mp3\n03.mp3\n04.mp3\n05.mp3\nund 2 weitere')]
+    assert questions(dialogs) == [
+        (
+            'puddletag',
+            '7 Dateien in den Papierkorb verschieben?\n\n01.mp3\n02.mp3\n03.mp3\n04.mp3\n05.mp3\nund 2 weitere',
+        )
+    ]
     assert counting_translation.counts == {'Move %n files to the trash?': 7, 'and %n more': 2}
 
 
-NO_TRASH = ("Couldn't move the selected files on %s to the trash: that disk has no trash "
-            "puddletag can use, so they stay where they are.")
+NO_TRASH = (
+    "Couldn't move the selected files on %s to the trash: that disk has no trash "
+    'puddletag can use, so they stay where they are.'
+)
 
 
 def mount_point(path):
@@ -654,8 +667,7 @@ def test_files_on_two_disks(user, two_disks, qtbot, dialogs, listed):
     assert table.selectedRows == [0, 1]
 
 
-def test_undo_after_editing_a_file_on_a_disk_without_a_trash(user, loaded, qtbot, dialogs, listed,
-                                                              home_elsewhere):
+def test_undo_after_editing_a_file_on_a_disk_without_a_trash(user, loaded, qtbot, dialogs, listed, home_elsewhere):
     # "some things like moving files to the trash cannot be undone (restore
     # them from the trash with your file manager). When there's nothing left
     # to undo, Undo is greyed out." (menus.txt) A file that stays on a disk
@@ -675,8 +687,7 @@ def test_undo_after_editing_a_file_on_a_disk_without_a_trash(user, loaded, qtbot
     assert paths[1].exists()
 
 
-def test_preview_of_a_file_on_a_disk_without_a_trash_stays(user, loaded, qtbot, dialogs, listed,
-                                                            home_elsewhere):
+def test_preview_of_a_file_on_a_disk_without_a_trash_stays(user, loaded, qtbot, dialogs, listed, home_elsewhere):
     # menus.txt: the file that can't be moved stays where it is, so its
     # unwritten preview stays too: shown in bold, the file unchanged.
     table, paths = loaded

@@ -4,21 +4,46 @@ from mutagen.asf import ASF, ASFBoolAttribute, ASFByteArrayAttribute, ASFUnicode
 
 from . import tag_versions
 from . import util
-from .util import (usertags, PATH,
-                   FILENAME, isempty, getdeco, setdeco, str_filesize, fn_hash, cover_info,
-                   get_mime, unicode_list, CaselessDict, keys_deco,
-                   del_deco, get_total, set_total, info_to_dict, parse_image, FieldNameError,
-                   LYRICS_PREFIX)
+from .util import (
+    usertags,
+    PATH,
+    FILENAME,
+    isempty,
+    getdeco,
+    setdeco,
+    str_filesize,
+    fn_hash,
+    cover_info,
+    get_mime,
+    unicode_list,
+    CaselessDict,
+    keys_deco,
+    del_deco,
+    get_total,
+    set_total,
+    info_to_dict,
+    parse_image,
+    FieldNameError,
+    LYRICS_PREFIX,
+)
 
-ATTRIBUTES = ('frequency', 'length', 'bitrate', 'accessed', 'size', 'created',
-              'modified', 'filetype')
+ATTRIBUTES = ('frequency', 'length', 'bitrate', 'accessed', 'size', 'created', 'modified', 'filetype')
 
 # WMA's names for fields before they matched the other formats'; writing
 # them still sets these.
-OLD_NAMES = {'album_subtitle': 'setsubtitle', 'comment:': 'comment', 'encodersettings': 'encodingsettings',
-             'engineer': 'producer', 'label': 'organization', 'lyrics': 'unsyncedlyrics',
-             'originalfilename': 'filename', 'originallyricist': 'author', 'remixer': 'arranger',
-             'subtitle': 'version', 'wwwaudiosource': 'wwwsource'}
+OLD_NAMES = {
+    'album_subtitle': 'setsubtitle',
+    'comment:': 'comment',
+    'encodersettings': 'encodingsettings',
+    'engineer': 'producer',
+    'label': 'organization',
+    'lyrics': 'unsyncedlyrics',
+    'originalfilename': 'filename',
+    'originallyricist': 'author',
+    'remixer': 'arranger',
+    'subtitle': 'version',
+    'wwwaudiosource': 'wwwsource',
+}
 
 # Attributes that are true or false: they read 1 or 0, as the other formats'
 # flags do, and 1 or Yes turns one on.
@@ -36,24 +61,24 @@ def set_flag(value):
 # From picard
 def bin_to_pic(image):
     data = image.value
-    (type, size) = struct.unpack_from("<bi", data)
+    (type, size) = struct.unpack_from('<bi', data)
     pos = 5
-    mime = b""
-    while data[pos:pos + 2] != b"\x00\x00":
-        mime += data[pos:pos + 2]
+    mime = b''
+    while data[pos : pos + 2] != b'\x00\x00':
+        mime += data[pos : pos + 2]
         pos += 2
     pos += 2
-    description = b""
-    while data[pos:pos + 2] != b"\x00\x00":
-        description += data[pos:pos + 2]
+    description = b''
+    while data[pos : pos + 2] != b'\x00\x00':
+        description += data[pos : pos + 2]
         pos += 2
     pos += 2
-    image_data = data[pos:pos + size]
+    image_data = data[pos : pos + size]
     return {
-        util.MIMETYPE: mime.decode("utf-16-le"),
+        util.MIMETYPE: mime.decode('utf-16-le'),
         util.DATA: image_data,
         util.IMAGETYPE: type,
-        util.DESCRIPTION: description.decode("utf-16-le"),
+        util.DESCRIPTION: description.decode('utf-16-le'),
     }
 
 
@@ -66,9 +91,9 @@ def pic_to_bin(image):
             return
     type = image.get(util.IMAGETYPE, 3)
     description = image.get(util.DESCRIPTION, '')
-    tag_data = struct.pack("<bi", type, len(data))
-    tag_data += mime.encode("utf-16-le") + b"\x00\x00"
-    tag_data += description.encode("utf-16-le") + b"\x00\x00"
+    tag_data = struct.pack('<bi', type, len(data))
+    tag_data += mime.encode('utf-16-le') + b'\x00\x00'
+    tag_data += description.encode('utf-16-le') + b'\x00\x00'
     tag_data += data
     return ASFByteArrayAttribute(tag_data)
 
@@ -146,8 +171,7 @@ class Tag(util.MockTag):
         may remove it. The others, attributes with a / in their name it
         doesn't map (WM/Provider) and those not text, are kept as they are,
         except WM/Picture, the covers."""
-        return name in self.__translate or (
-            '/' not in name and isinstance(values[0], ASFUnicodeAttribute))
+        return name in self.__translate or ('/' not in name and isinstance(values[0], ASFUnicodeAttribute))
 
     @property
     def filepath(self):
@@ -176,7 +200,7 @@ class Tag(util.MockTag):
         elif key == '__total':
             try:
                 return bool(get_total(self))
-            except (KeyError, ValueError):
+            except KeyError, ValueError:
                 return False
 
         if self.revmapping:
@@ -195,7 +219,6 @@ class Tag(util.MockTag):
     def __setitem__(self, key, value):
         key = OLD_NAMES.get(key, key)
         if key.startswith('__'):
-
             if key == '__image':
                 self.images = value
             elif key in fn_hash:
@@ -205,7 +228,7 @@ class Tag(util.MockTag):
             return
         elif isempty(value):
             if key in self:
-                del (self[key])
+                del self[key]
         elif key == 'unsyncedlyrics':
             self.__tags[key] = [LYRICS_PREFIX.sub('', text) for text in unicode_list(value)]
         else:
@@ -218,27 +241,31 @@ class Tag(util.MockTag):
         elif key.startswith('__'):
             return
         else:
-            del (self.__tags[key])
+            del self.__tags[key]
 
     def delete(self):
         self.mut_obj.clear()
         for key in self.usertags:
-            del (self.__tags[self.revmapping.get(key, key)])
+            del self.__tags[self.revmapping.get(key, key)]
         self.images = []
         self.save()
 
     @property
     def info(self):
         info = self.mut_obj.info
-        fileinfo = [('Path', self[PATH]),
-                    ('Size', str_filesize(int(self.size))),
-                    ('Filename', self[FILENAME]),
-                    ('Modified', self.modified)]
+        fileinfo = [
+            ('Path', self[PATH]),
+            ('Size', str_filesize(int(self.size))),
+            ('Filename', self[FILENAME]),
+            ('Modified', self.modified),
+        ]
 
-        wmainfo = [('Bitrate', self.bitrate),
-                   ('Frequency', self.frequency),
-                   ('Channels', str(info.channels)),
-                   ('Length', self.length)]
+        wmainfo = [
+            ('Bitrate', self.bitrate),
+            ('Frequency', self.frequency),
+            ('Channels', str(info.channels)),
+            ('Length', self.length),
+        ]
         return [('File', fileinfo), ('ASF Info', wmainfo)]
 
     @keys_deco
@@ -296,10 +323,9 @@ class Tag(util.MockTag):
         if pics:
             newtag['WM/Picture'] = pics
 
-        toremove = [z for z in audio if z not in newtag
-                    and (z == 'WM/Picture' or self.__shown(z, audio[z]))]
+        toremove = [z for z in audio if z not in newtag and (z == 'WM/Picture' or self.__shown(z, audio[z]))]
         for z in toremove:
-            del (audio[z])
+            del audio[z]
         audio.update(newtag)
         audio.save()
 

@@ -3,6 +3,7 @@ files using the pattern in the Pattern Combo"), run as a user runs it: the
 toolbar button and the Convert menu. Each result is checked in the files
 and in the table. Synthetic files.
 """
+
 import os
 
 import pytest
@@ -21,8 +22,9 @@ Shift = Qt.KeyboardModifier.ShiftModifier
 @pytest.fixture
 def loaded(mainwin, make_audio, tmp_path, qtbot, user):
     music = tmp_path / 'music'
-    paths = [make_audio(f'0{i}.mp3', music, artist=f'Artist {i}', title=f'Title {i}', tracknumber=str(i))
-             for i in (1, 2, 3)]
+    paths = [
+        make_audio(f'0{i}.mp3', music, artist=f'Artist {i}', title=f'Title {i}', tracknumber=str(i)) for i in (1, 2, 3)
+    ]
     mainwin.openDir(str(music), False)
     table = mainwin._table
     qtbot.waitUntil(lambda: table.model().rowCount() == 3)
@@ -63,8 +65,7 @@ def test_format(user, loaded, qtbot, format_):
     user.activate()
     assert [in_file(p, 'title') for p in paths] == [[f'Artist {i} - Title {i}'] for i in (1, 2, 3)]
     assert [in_file(p, 'artist') for p in paths] == [[f'Artist {i}'] for i in (1, 2, 3)]
-    assert [audio['title'] for audio in table.model().taginfo] == [
-        [f'Artist {i} - Title {i}'] for i in (1, 2, 3)]
+    assert [audio['title'] for audio in table.model().taginfo] == [[f'Artist {i} - Title {i}'] for i in (1, 2, 3)]
 
 
 def test_filename_cell_loses_its_extension(user, mainwin, make_audio, tmp_path, qtbot):
@@ -73,8 +74,9 @@ def test_filename_cell_loses_its_extension(user, mainwin, make_audio, tmp_path, 
     # extensions. So using the %artist% - %title% pattern as before will
     # result in the file being renamed to 'Before The Fame - Sounds Better
     # Than Anything After' (<- note the absence of an extension)."
-    path = make_audio('song.mp3', tmp_path / 'music', artist='Before The Fame',
-                      title='Sounds Better Than Anything After')
+    path = make_audio(
+        'song.mp3', tmp_path / 'music', artist='Before The Fame', title='Sounds Better Than Anything After'
+    )
     mainwin.openDir(str(path.parent), False)
     table = mainwin._table
     qtbot.waitUntil(lambda: table.model().rowCount() == 1)
@@ -105,7 +107,8 @@ def test_folder_cells_left_alone(user, loaded, qtbot, tmp_path, monkeypatch):
     assert os.listdir(tmp_path) == ['music']
     assert sorted(os.listdir(music)) == ['1 - Title 1', '2 - Title 2', '3 - Title 3']
     assert [in_file(music / f'{i} - Title {i}', 'title') for i in (1, 2, 3)] == [
-        [f'{i} - Title {i}'] for i in (1, 2, 3)]
+        [f'{i} - Title {i}'] for i in (1, 2, 3)
+    ]
     assert [audio.dirpath for audio in table.model().taginfo] == [str(music)] * 3
 
 
@@ -195,10 +198,13 @@ def test_format_with_a_syntax_error(user, loaded, mainwin, dialogs, qtbot, liste
     assert [audio['title'] for audio in table.model().taginfo] == [[f'Title {i}'] for i in (1, 2, 3)]
 
 
-@pytest.mark.parametrize('pattern, message', [
-    pytest.param('$upper()', 'SYNTAX ERROR in $upper: At least 1 argument expected. 0 given.', id='one'),
-    pytest.param('$replace(abc)', 'SYNTAX ERROR in $replace: At least 3 arguments expected. 1 given.', id='three'),
-])
+@pytest.mark.parametrize(
+    'pattern, message',
+    [
+        pytest.param('$upper()', 'SYNTAX ERROR in $upper: At least 1 argument expected. 0 given.', id='one'),
+        pytest.param('$replace(abc)', 'SYNTAX ERROR in $replace: At least 3 arguments expected. 1 given.', id='three'),
+    ],
+)
 def test_format_with_too_few_arguments(user, loaded, dialogs, qtbot, listed, pattern, message):
     # menus.txt: Format "Applies the Format Value function to the selected
     # files using the pattern in the Pattern Combo"; scripting.txt:
@@ -215,10 +221,13 @@ def test_format_with_too_few_arguments(user, loaded, dialogs, qtbot, listed, pat
     assert [audio['title'] for audio in table.model().taginfo] == [[f'Title {i}'] for i in (1, 2, 3)]
 
 
-@pytest.mark.parametrize('pattern, message', [
-    pytest.param('$upper()', 'SYNTAX ERROR in $upper: Synthetic: 1 argument, none given', id='one'),
-    pytest.param('$replace(abc)', 'SYNTAX ERROR in $replace: Synthetic: 3 arguments, 1 given', id='three'),
-])
+@pytest.mark.parametrize(
+    'pattern, message',
+    [
+        pytest.param('$upper()', 'SYNTAX ERROR in $upper: Synthetic: 1 argument, none given', id='one'),
+        pytest.param('$replace(abc)', 'SYNTAX ERROR in $replace: Synthetic: 3 arguments, 1 given', id='three'),
+    ],
+)
 def test_too_few_arguments_count_reaches_the_translation(user, loaded, dialogs, qtbot, listed, pattern, message):
     # translate.txt: "Open this file in Qt Linguist and translate to your
     # heart's content."; the Format steps of the test above. Synthetic
@@ -228,9 +237,12 @@ def test_too_few_arguments_count_reaches_the_translation(user, loaded, dialogs, 
     table, paths = loaded
     user.click_cell(user.cell(0, 'title'))
     set_pattern(user, pattern)
-    translator = SyntheticTranslation({
-        ('Functions', 'At least 1 argument expected. 0 given.'): 'Synthetic: 1 argument, none given',
-        ('Functions', 'At least %n arguments expected. {} given.'): 'Synthetic: %n arguments, {} given'})
+    translator = SyntheticTranslation(
+        {
+            ('Functions', 'At least 1 argument expected. 0 given.'): 'Synthetic: 1 argument, none given',
+            ('Functions', 'At least %n arguments expected. {} given.'): 'Synthetic: %n arguments, {} given',
+        }
+    )
     QApplication.installTranslator(translator)
     try:
         user.click_toolbar('&Format')

@@ -1,6 +1,7 @@
 """What a pip install gets: the sdist and the wheel built from this tree,
 as the publishing workflow builds them (python -m build --sdist --wheel);
 and what the README tells a distribution's packager."""
+
 import email.parser
 import re
 import shutil
@@ -16,16 +17,36 @@ import pytest
 ROOT = Path(__file__).parents[2]
 # What setup.py reads, or installs besides the package, and what setuptools takes by its
 # name: LICENSE and NOTICE as license files, MANIFEST.in for the sdist.
-SETUP_FILES = ['LICENSE', 'MANIFEST.in', 'NOTICE', 'README.md', 'net.puddletag.puddletag.metainfo.xml',
-               'puddletag', 'puddletag.1', 'puddletag.desktop', 'puddletag.png', 'pyproject.toml',
-               'requirements.txt', 'setup.py']
+SETUP_FILES = [
+    'LICENSE',
+    'MANIFEST.in',
+    'NOTICE',
+    'README.md',
+    'net.puddletag.puddletag.metainfo.xml',
+    'puddletag',
+    'puddletag.1',
+    'puddletag.desktop',
+    'puddletag.png',
+    'pyproject.toml',
+    'requirements.txt',
+    'setup.py',
+]
 # What MANIFEST.in adds to the sdist. README's For packagers: "The source distribution on
 # PyPI also holds the tests and what they read, the docs' sources (docs/) and the
 # translations' sources (the .ts files, with update_translation.py)".
 SDIST_DIRS = ['.github', 'docs', 'tests']
-SDIST_FILES = ['CHANGELOG.md', 'CONTRIBUTING.md', 'THANKS', 'release.py', 'requirements-dev.in',
-               'requirements-dev.txt', 'requirements-docs.in', 'requirements-docs.txt', 'requirements.in',
-               'update_translation.py']
+SDIST_FILES = [
+    'CHANGELOG.md',
+    'CONTRIBUTING.md',
+    'THANKS',
+    'release.py',
+    'requirements-dev.in',
+    'requirements-dev.txt',
+    'requirements-docs.in',
+    'requirements-docs.txt',
+    'requirements.in',
+    'update_translation.py',
+]
 # What git ignores and a local build would find in the tree: synthetic files.
 JUNK = ['docs/_build/html/index.html', 'tests/__pycache__/conftest.cpython-315.pyc']
 # What the sdist leaves out of the folders it takes whole.
@@ -49,8 +70,11 @@ def copy_tree(dest):
 def build(src, out, *kinds):
     """Build kinds ('--sdist', '--wheel') from src into out, as the publishing
     workflow does, and return out."""
-    result = subprocess.run([sys.executable, '-m', 'build', *kinds, '--no-isolation',
-                             '--outdir', str(out), str(src)], capture_output=True, text=True)
+    result = subprocess.run(
+        [sys.executable, '-m', 'build', *kinds, '--no-isolation', '--outdir', str(out), str(src)],
+        capture_output=True,
+        text=True,
+    )
     assert result.returncode == 0, result.stderr[-3000:]
     return out
 
@@ -104,8 +128,12 @@ def test_wheel_holds_the_defaults_of_older_versions(dist):
     # A new version merges a user's menus and shortcuts against the defaults
     # their version shipped, which the package carries.
     from puddlestuff import loadshortcuts
-    expected = {f'puddlestuff/data/{name}-{version}' for name in ('menus', 'shortcuts')
-                for version in range(33, loadshortcuts.__version__)}
+
+    expected = {
+        f'puddlestuff/data/{name}-{version}'
+        for name in ('menus', 'shortcuts')
+        for version in range(33, loadshortcuts.__version__)
+    }
     assert sorted(expected - wheel_files(dist.wheel)) == []
 
 
@@ -115,11 +143,13 @@ def test_wheel_installs_the_desktop_entry_metainfo_icon_and_man_page(dist):
     # packagers: "Besides the package, `setup.py` installs the desktop file ..., the AppStream
     # metadata ..., the icon (... and `share/pixmaps/puddletag.png`) and the man page
     # (`share/man/man1/puddletag.1`)".
-    expected = {'share/applications/puddletag.desktop',
-                'share/icons/hicolor/256x256/apps/puddletag.png',
-                'share/man/man1/puddletag.1',
-                'share/metainfo/net.puddletag.puddletag.metainfo.xml',
-                'share/pixmaps/puddletag.png'}
+    expected = {
+        'share/applications/puddletag.desktop',
+        'share/icons/hicolor/256x256/apps/puddletag.png',
+        'share/man/man1/puddletag.1',
+        'share/metainfo/net.puddletag.puddletag.metainfo.xml',
+        'share/pixmaps/puddletag.png',
+    }
     installed = {name.split('.data/data/', 1)[1] for name in wheel_files(dist.wheel) if '.data/data/' in name}
     assert installed == expected
 
@@ -127,7 +157,7 @@ def test_wheel_installs_the_desktop_entry_metainfo_icon_and_man_page(dist):
 def ci_pythons():
     """The Python versions tests.yml runs the tests on."""
     text = (ROOT / '.github' / 'workflows' / 'tests.yml').read_text()
-    return re.findall(r"'([^']+)'", re.search(r"python-version: \[([^\]]*)\]", text).group(1))
+    return re.findall(r"'([^']+)'", re.search(r'python-version: \[([^\]]*)\]', text).group(1))
 
 
 def test_wheel_names_every_python_ci_tests(dist):
@@ -139,8 +169,9 @@ def test_wheel_names_every_python_ci_tests(dist):
     oldest = min(versions, key=lambda v: tuple(map(int, v.split('.'))))
     assert meta['Requires-Python'] == f'>={oldest}'
     prefix = 'Programming Language :: Python :: '
-    assert sorted(c for c in meta.get_all('Classifier') if c.startswith(prefix + '3.')) == \
-        sorted(prefix + v for v in versions)
+    assert sorted(c for c in meta.get_all('Classifier') if c.startswith(prefix + '3.')) == sorted(
+        prefix + v for v in versions
+    )
 
 
 def test_wheel_requires_exactly_the_lock(dist):
@@ -156,11 +187,14 @@ def test_wheel_holds_the_package_and_nothing_else(dist):
     # the launcher script, not a module."; CHANGELOG.md: "A pip install now includes the
     # plugins that come with puddletag; until now they were only in the source tree."
     files = wheel_files(dist.wheel)
-    modules = {p.relative_to(ROOT).as_posix() for p in (ROOT / 'puddlestuff').rglob('*.py')
-               if '__pycache__' not in p.parts}
+    modules = {
+        p.relative_to(ROOT).as_posix() for p in (ROOT / 'puddlestuff').rglob('*.py') if '__pycache__' not in p.parts
+    }
     assert sorted(modules - files) == []
-    assert sorted(n for n in files if not n.startswith('puddlestuff/') and '.dist-info/' not in n
-                  and '.data/' not in n) == []
+    assert (
+        sorted(n for n in files if not n.startswith('puddlestuff/') and '.dist-info/' not in n and '.data/' not in n)
+        == []
+    )
 
 
 def test_wheel_holds_every_translation_but_not_its_source(dist):
@@ -190,6 +224,7 @@ def test_wheel_version_is_the_version_string(dist):
     # RELEASING.md: "`version_string` in `puddlestuff/__init__.py` is the one place the
     # version lives".
     from puddlestuff import version_string
+
     assert metadata(dist.wheel)['Version'] == version_string
 
 
@@ -217,10 +252,17 @@ def test_sdist_holds_what_packagers_need(dist):
     # `puddlestuff/translations.py` and every `.ts` file in `puddlestuff/translations/`";
     # Docs: "built from `docs/` with Sphinx".
     expected = set(SDIST_FILES)
-    expected |= {p.relative_to(ROOT).as_posix() for name in SDIST_DIRS for p in (ROOT / name).rglob('*')
-                 if p.is_file() and not LEFT_OUT & set(p.parts) and p.suffix not in ('.pyc', '.pyd', '.pyo')}
-    expected |= {f'puddlestuff/translations/{p.name}' for p in (ROOT / 'puddlestuff' / 'translations').iterdir()
-                 if p.suffix in ('.qm', '.ts')}
+    expected |= {
+        p.relative_to(ROOT).as_posix()
+        for name in SDIST_DIRS
+        for p in (ROOT / name).rglob('*')
+        if p.is_file() and not LEFT_OUT & set(p.parts) and p.suffix not in ('.pyc', '.pyd', '.pyo')
+    }
+    expected |= {
+        f'puddlestuff/translations/{p.name}'
+        for p in (ROOT / 'puddlestuff' / 'translations').iterdir()
+        if p.suffix in ('.qm', '.ts')
+    }
     assert sorted(expected - sdist_files(dist.sdist)) == []
 
 
@@ -248,8 +290,11 @@ def normalized(name):
 def requirements():
     """The projects requirements.in names."""
     lines = (ROOT / 'requirements.in').read_text(encoding='utf-8').splitlines()
-    return {normalized(re.match(r'[\w.-]+', line.strip()).group()) for line in lines
-            if line.strip() and not line.strip().startswith('#')}
+    return {
+        normalized(re.match(r'[\w.-]+', line.strip()).group())
+        for line in lines
+        if line.strip() and not line.strip().startswith('#')
+    }
 
 
 def packagers_section():
@@ -260,8 +305,7 @@ def packagers_section():
 
 def packagers_links():
     """The PyPI projects the For packagers section links to."""
-    return {normalized(name) for name in
-            re.findall(r'\(https://pypi\.org/project/([^/)]+)/?\)', packagers_section())}
+    return {normalized(name) for name in re.findall(r'\(https://pypi\.org/project/([^/)]+)/?\)', packagers_section())}
 
 
 def test_packagers_section_links_every_requirement():

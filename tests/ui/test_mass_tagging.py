@@ -3,6 +3,7 @@ Mass Tagging, a profile made in Configure Profiles, the files selected,
 Search, then Write Previews. Two synthetic tag sources stand in for the
 web ones, so nothing goes to the network. Synthetic files and albums.
 """
+
 import json
 import os
 import re
@@ -30,6 +31,7 @@ class SyntheticSource:
     """A tag source written as tagsources.txt's example plugin writes one:
     a name, group_by, search() and retrieve(). It answers from the albums a
     test gives it, never from the web. Synthetic albums."""
+
     name = 'Synthetic Source'
     group_by = ['album', 'artist']
 
@@ -38,8 +40,7 @@ class SyntheticSource:
         cls.searches.append((album, sorted(artists)))
         if album in cls.search_errors:
             raise cls.search_errors[album]
-        return [(dict(info), [dict(t) for t in tracks] if cls.tracks_in_search else [])
-                for info, tracks in cls.albums]
+        return [(dict(info), [dict(t) for t in tracks] if cls.tracks_in_search else []) for info, tracks in cls.albums]
 
     def retrieve(self, info):
         cls = type(self)
@@ -60,6 +61,7 @@ def sources(clean_profile):
     sources from, as a plugin's are added. Autouse, so it runs before
     mainwin builds the window."""
     from puddlestuff import tagsources
+
     for cls in (SecondSource, SyntheticSource):
         cls.albums = []  # (album info, tracks) pairs, as search() returns them
         cls.retrieve_errors = {}  # album name: the exception retrieve() raises
@@ -82,8 +84,7 @@ def tracks(count=3, **fields):
 def album_files(make_audio, folder, count=3, **tags):
     """Synthetic MP3s 01.mp3, 02.mp3, ... in folder, titled 'Song 1', ...
     and numbered 1, 2, ..., each with these tags."""
-    return [make_audio(f'0{n}.mp3', folder, title=f'Song {n}', tracknumber=str(n), **tags)
-            for n in range(1, count + 1)]
+    return [make_audio(f'0{n}.mp3', folder, title=f'Song {n}', tracknumber=str(n), **tags) for n in range(1, count + 1)]
 
 
 def load(mainwin, qtbot, folder, count):
@@ -113,8 +114,7 @@ def shown(user, path, field):
 def button(widget, text):
     """The button with this text in widget's own window, not in a dialog
     it opened earlier (closed dialogs stay its children)."""
-    [found] = [b for b in widget.findChildren(QPushButton)
-               if b.text() == text and b.window() is widget.window()]
+    [found] = [b for b in widget.findChildren(QPushButton) if b.text() == text and b.window() is widget.window()]
     return found
 
 
@@ -154,8 +154,19 @@ def open_mass_tagging(user, mainwin, qtbot):
     return window
 
 
-def create_profile(user, qtbot, window, name, sources, album=None, brute_force=False,
-                   match=None, pattern=None, track=None, update_empty=False):
+def create_profile(
+    user,
+    qtbot,
+    window,
+    name,
+    sources,
+    album=None,
+    brute_force=False,
+    match=None,
+    pattern=None,
+    track=None,
+    update_empty=False,
+):
     """tut5.txt's steps: Configure Profiles, Add Profile ("+"), the
     profile's name, Add Tag Source ("+") for each source with its options,
     the profile's options, then OK in each dialog. sources: one dict per
@@ -183,8 +194,12 @@ def create_profile(user, qtbot, window, name, sources, album=None, brute_force=F
         user.click(button(config, 'OK'))
         qtbot.waitUntil(lambda: QApplication.activeModalWidget() is editor)
         user.activate(editor)
-    for box, text in ((editor.albumBound, album), (editor.matchFields, match),
-                      (editor.pattern, pattern), (editor.trackBound, track)):
+    for box, text in (
+        (editor.albumBound, album),
+        (editor.matchFields, match),
+        (editor.pattern, pattern),
+        (editor.trackBound, track),
+    ):
         if text is not None:
             replace_text(user, box, str(text))
     for box, ticked in ((editor.jfdi, brute_force), (editor.existing, update_empty)):
@@ -246,8 +261,9 @@ def album(mainwin, make_audio, tmp_path, qtbot, user):
 def run_two_sources(user, qtbot, mainwin, window, second):
     """A profile polling Synthetic Source, then Second Source with these
     options, selected and searched."""
-    create_profile(user, qtbot, window, 'Synthetic',
-                   [{'source': 'Synthetic Source'}, dict(second, source='Second Source')])
+    create_profile(
+        user, qtbot, window, 'Synthetic', [{'source': 'Synthetic Source'}, dict(second, source='Second Source')]
+    )
     pick(user, qtbot, window.profileCombo, 'Synthetic')
     search(user, qtbot, mainwin, window)
 
@@ -270,6 +286,7 @@ def click_item(user, listbox, row):
 # "Masstagging: See the Masstagging Tutorial" (menus.txt:347-349) and
 # "Click Configure Profiles on the Masstagging window" (tut5:38).
 
+
 def test_windows_menu_opens_mass_tagging(mainwin, user, qtbot):
     window = open_mass_tagging(user, mainwin, qtbot)
     assert window.isVisible()
@@ -281,6 +298,7 @@ def test_windows_menu_opens_mass_tagging(mainwin, user, qtbot):
 # Profile ("+") button" (tut5:38-44), "Name: The name of the profile."
 # (tut5:50-58), "Clicking on the Add Tag Source ("+") button" (tut5:112),
 # "Source: The tag source to use." (tut5:152-154).
+
 
 def test_configure_profiles_adds_a_profile(mainwin, user, qtbot):
     window = open_mass_tagging(user, mainwin, qtbot)
@@ -296,6 +314,7 @@ def test_configure_profiles_adds_a_profile(mainwin, user, qtbot):
 # (tut5:25-28), "When done and if matches were found, the metadata will be
 # applied to the files and puddletag will be in Preview Mode" (tut5:20).
 # Synthetic files and album.
+
 
 def test_search_previews_the_matching_album(mainwin, make_audio, user, qtbot, tmp_path):
     files = synthetic_album(make_audio, mainwin, qtbot, tmp_path)
@@ -313,6 +332,7 @@ def test_search_previews_the_matching_album(mainwin, make_audio, user, qtbot, tm
 # "Make modifications. Write changes." (tut5:29-30); the window's button
 # for it is Write Previews. Synthetic files and album.
 
+
 def test_write_previews_writes_the_retrieved_tags(mainwin, make_audio, user, qtbot, tmp_path):
     files = synthetic_album(make_audio, mainwin, qtbot, tmp_path)
     titles = [in_file(f)['title'] for f in files]
@@ -328,8 +348,7 @@ def test_write_previews_writes_the_retrieved_tags(mainwin, make_audio, user, qtb
     user.press(Key.Key_Return)
     qtbot.waitUntil(lambda: shown(user, files[0], 'genre')[0] == 'Edited')
     write_previews(user, window)
-    qtbot.waitUntil(lambda: [in_file(f).get('genre') for f in files]
-                    == [['Edited'], ['Synth'], ['Synth']])
+    qtbot.waitUntil(lambda: [in_file(f).get('genre') for f in files] == [['Edited'], ['Synth'], ['Synth']])
     assert not model.previewMode
     assert [in_file(f)['title'] for f in files] == titles
 
@@ -339,14 +358,22 @@ def test_write_previews_writes_the_retrieved_tags(mainwin, make_audio, user, qtb
 # album field differs between each files in a directory, they'll be split
 # again" (tut5:14). Synthetic files and albums.
 
+
 def test_files_are_split_by_folder_and_album(mainwin, make_audio, user, qtbot, tmp_path):
     music = tmp_path / 'music'
-    one = [make_audio(f'0{n}.mp3', music / 'One', artist='Artist A', album='Album A',
-                      title=f'Song {n}', tracknumber=str(n)) for n in (1, 2)]
-    third = make_audio('03.mp3', music / 'One', artist='Artist C', album='Album C',
-                       title='Song 1', tracknumber='1')
-    two = [make_audio(f'0{n}.mp3', music / 'Two', artist='Artist B', album='Album B',
-                      title=f'Song {n}', tracknumber=str(n)) for n in (1, 2)]
+    one = [
+        make_audio(
+            f'0{n}.mp3', music / 'One', artist='Artist A', album='Album A', title=f'Song {n}', tracknumber=str(n)
+        )
+        for n in (1, 2)
+    ]
+    third = make_audio('03.mp3', music / 'One', artist='Artist C', album='Album C', title='Song 1', tracknumber='1')
+    two = [
+        make_audio(
+            f'0{n}.mp3', music / 'Two', artist='Artist B', album='Album B', title=f'Song {n}', tracknumber=str(n)
+        )
+        for n in (1, 2)
+    ]
     files = one + [third] + two
     before = [in_file(f) for f in files]
     load(mainwin, qtbot, music, 5)
@@ -359,7 +386,10 @@ def test_files_are_split_by_folder_and_album(mainwin, make_audio, user, qtbot, t
     create_profile(user, qtbot, window, 'Synthetic', [{'source': 'Synthetic Source'}])
     search(user, qtbot, mainwin, window)
     assert sorted(SyntheticSource.searches) == [
-        ('Album A', ['Artist A']), ('Album B', ['Artist B']), ('Album C', ['Artist C'])]
+        ('Album A', ['Artist A']),
+        ('Album B', ['Artist B']),
+        ('Album C', ['Artist C']),
+    ]
     genres = {str(f): [genre] for f, genre in zip(files, ('GA', 'GA', 'GC', 'GB', 'GB'))}
     assert {path: p['genre'] for path, p in previews(mainwin).items()} == genres
     assert [in_file(f) for f in files] == before
@@ -370,8 +400,8 @@ def test_files_are_split_by_folder_and_album(mainwin, make_audio, user, qtbot, t
 # "All these changes are kept in memory and nothing is written to the file."
 # (tut5:76). Synthetic files and album.
 
-def test_filename_pattern_fills_fields_missing_from_the_files(mainwin, make_audio, user, qtbot,
-                                                              tmp_path):
+
+def test_filename_pattern_fills_fields_missing_from_the_files(mainwin, make_audio, user, qtbot, tmp_path):
     folder = tmp_path / 'music' / 'Artist A - Album A'
     files = [make_audio(f'0{n} - Song {n}.mp3', folder) for n in (1, 2, 3)]
     load(mainwin, qtbot, tmp_path / 'music', 3)
@@ -387,8 +417,7 @@ def test_filename_pattern_fills_fields_missing_from_the_files(mainwin, make_audi
         assert in_file(f) == {}
 
 
-def test_album_below_the_album_percentage_is_not_matched(
-        mainwin, make_audio, tmp_path, qtbot, user):
+def test_album_below_the_album_percentage_is_not_matched(mainwin, make_audio, tmp_path, qtbot, user):
     # tut5:80-82: "Minimum percentage required for album matches. An album
     # will be considered a match if the percentage by which the album name
     # and artist differ for the album is less than what's specified here."
@@ -408,23 +437,32 @@ def test_tracks_are_matched_by_the_match_fields(mainwin, make_audio, tmp_path, q
     # a track has a Match Percentage higher or equal to this... that track
     # will be considered a match." Synthetic files and albums, the tracks
     # listed in reverse.
-    SyntheticSource.albums = [({'album': 'Album A', 'artist': 'Artist A'}, [
-        {'genre': 'G3', 'title': 'Song 3', 'track': '3'},
-        {'genre': 'G2', 'title': 'Song 2', 'track': '2'},
-        {'genre': 'G1', 'title': 'Song 1', 'track': '1'}])]
+    SyntheticSource.albums = [
+        (
+            {'album': 'Album A', 'artist': 'Artist A'},
+            [
+                {'genre': 'G3', 'title': 'Song 3', 'track': '3'},
+                {'genre': 'G2', 'title': 'Song 2', 'track': '2'},
+                {'genre': 'G1', 'title': 'Song 1', 'track': '1'},
+            ],
+        )
+    ]
     window, files = run_album(user, qtbot, mainwin, make_audio, tmp_path)
     search(user, qtbot, mainwin, window)
     shown_previews = previews(mainwin)
     assert [shown_previews[str(p)]['genre'] for p in files] == [['G1'], ['G2'], ['G3']]
 
 
-def test_track_below_the_track_percentage_is_left_alone(
-        mainwin, make_audio, tmp_path, qtbot, user):
+def test_track_below_the_track_percentage_is_left_alone(mainwin, make_audio, tmp_path, qtbot, user):
     # tut5:93-95: "If a track has a Match Percentage higher or equal to
     # this... that track will be considered a match." Synthetic files and
     # albums; the retrieved titles differ from the files'.
-    SyntheticSource.albums = [({'album': 'Album A', 'artist': 'Artist A'},
-                               [dict(t, title=f'Other {t["track"]}') for t in tracks(genre='Synth')])]
+    SyntheticSource.albums = [
+        (
+            {'album': 'Album A', 'artist': 'Artist A'},
+            [dict(t, title=f'Other {t["track"]}') for t in tracks(genre='Synth')],
+        )
+    ]
     window, files = run_album(user, qtbot, mainwin, make_audio, tmp_path)
     search(user, qtbot, mainwin, window)
     no_previews(mainwin)
@@ -435,9 +473,12 @@ def test_brute_force_pairs_unmatched_files_by_track(mainwin, make_audio, tmp_pat
     # matching. If no matches were found for some files, then the files
     # will be sorted by track... Each retrieved track will then be paired
     # with a file (in order)". Synthetic files and albums.
-    SyntheticSource.albums = [({'album': 'Album A', 'artist': 'Artist A'},
-                               [dict(t, title=f'Other {4 - int(t["track"])}')
-                                for t in tracks(genre='Synth')])]
+    SyntheticSource.albums = [
+        (
+            {'album': 'Album A', 'artist': 'Artist A'},
+            [dict(t, title=f'Other {4 - int(t["track"])}') for t in tracks(genre='Synth')],
+        )
+    ]
     window, files = run_album(user, qtbot, mainwin, make_audio, tmp_path, brute_force=True)
     search(user, qtbot, mainwin, window)
     shown_previews = previews(mainwin)
@@ -448,10 +489,13 @@ def test_update_empty_fields_only(mainwin, make_audio, tmp_path, qtbot, user):
     # tut5:103-105, under "Brute force unmatched files.": "If checked, only
     # fields that don't already have values will be updated with retrieved
     # data." Synthetic files and albums; the files have no genre.
-    SyntheticSource.albums = [({'album': 'Album A', 'artist': 'Artist A'},
-                               [dict(t, title=f'New {t["track"]}') for t in tracks(genre='Synth')])]
-    window, files = run_album(user, qtbot, mainwin, make_audio, tmp_path,
-                              brute_force=True, update_empty=True)
+    SyntheticSource.albums = [
+        (
+            {'album': 'Album A', 'artist': 'Artist A'},
+            [dict(t, title=f'New {t["track"]}') for t in tracks(genre='Synth')],
+        )
+    ]
+    window, files = run_album(user, qtbot, mainwin, make_audio, tmp_path, brute_force=True, update_empty=True)
     search(user, qtbot, mainwin, window)
     for preview in previews(mainwin).values():
         assert preview['genre'] == ['Synth']
@@ -466,7 +510,8 @@ def test_best_matching_album_is_retrieved(mainwin, make_audio, tmp_path, qtbot, 
     # Synthetic files and albums; both names pass the album percentage.
     SyntheticSource.albums = [
         ({'album': 'Album A (Deluxe)', 'artist': 'Artist A'}, tracks(genre='Deluxe')),
-        ({'album': 'Album A', 'artist': 'Artist A'}, tracks(genre='Plain'))]
+        ({'album': 'Album A', 'artist': 'Artist A'}, tracks(genre='Plain')),
+    ]
     window, files = run_album(user, qtbot, mainwin, make_audio, tmp_path)
     search(user, qtbot, mainwin, window)
     assert SyntheticSource.retrieved == ['Album A']
@@ -474,8 +519,7 @@ def test_best_matching_album_is_retrieved(mainwin, make_audio, tmp_path, qtbot, 
     assert [shown_previews[str(p)]['genre'] for p in files] == [['Plain']] * 3
 
 
-def test_track_at_exactly_the_track_percentage_matches(
-        mainwin, make_audio, tmp_path, qtbot, user):
+def test_track_at_exactly_the_track_percentage_matches(mainwin, make_audio, tmp_path, qtbot, user):
     # tut5:95: "If a track has a Match Percentage higher or equal to
     # this... that track will be considered a match." Synthetic files and
     # albums; the titles are identical, so the score is exactly 100.
@@ -486,8 +530,7 @@ def test_track_at_exactly_the_track_percentage_matches(
     assert [shown_previews[str(p)].get('genre') for p in files] == [['Synth']] * 3
 
 
-def test_album_with_as_many_tracks_as_files_matches_whatever_its_name(
-        mainwin, make_audio, tmp_path, qtbot, user):
+def test_album_with_as_many_tracks_as_files_matches_whatever_its_name(mainwin, make_audio, tmp_path, qtbot, user):
     # tut5:84: "A search result that already has as many tracks as the files
     # you selected is also considered a match, whatever its album name and
     # artist." Synthetic files and albums. Brute force is ticked so the
@@ -507,8 +550,8 @@ def test_album_with_as_many_tracks_as_files_matches_whatever_its_name(
 # precedence… Since Discogs was polled last it's values will be listed
 # first". Synthetic files and albums.
 
-def test_values_from_both_sources_are_combined_last_polled_first(
-        mainwin, user, album, qtbot):
+
+def test_values_from_both_sources_are_combined_last_polled_first(mainwin, user, album, qtbot):
     files, window = album
     SyntheticSource.albums = [(ALBUM_A, tracks(genre='Dance'))]
     SecondSource.albums = [(ALBUM_A, tracks(genre='Kwaito'))]
@@ -523,6 +566,7 @@ def test_values_from_both_sources_are_combined_last_polled_first(
 # "A comma-separated list of fields that takes precedence. Any listed here
 # will replace any previous results retrieved." (tut5.txt) Synthetic files
 # and albums.
+
 
 def test_fields_to_replace_take_precedence(mainwin, user, album, qtbot):
     files, window = album
@@ -539,11 +583,13 @@ def test_fields_to_replace_take_precedence(mainwin, user, album, qtbot):
 # Brute force pairs the tracks, which cut to genre can't match on artist
 # and title. Synthetic files and albums.
 
+
 def test_fields_limit_what_is_retrieved(mainwin, user, album, qtbot):
     files, window = album
     SyntheticSource.albums = [(ALBUM_A, tracks(genre='Synth'))]
-    create_profile(user, qtbot, window, 'Synthetic',
-                   [{'source': 'Synthetic Source', 'fields': 'genre'}], brute_force=True)
+    create_profile(
+        user, qtbot, window, 'Synthetic', [{'source': 'Synthetic Source', 'fields': 'genre'}], brute_force=True
+    )
     pick(user, qtbot, window.profileCombo, 'Synthetic')
     search(user, qtbot, mainwin, window)
     for f in files:
@@ -557,12 +603,17 @@ def test_fields_limit_what_is_retrieved(mainwin, user, album, qtbot):
 # and use any previously retrieved results." (tut5.txt) Synthetic files and
 # albums.
 
+
 def test_stop_ends_the_lookup_when_a_source_finds_nothing(mainwin, user, album, qtbot):
     files, window = album
     SecondSource.albums = [(ALBUM_A, tracks(genre='Two'))]
-    create_profile(user, qtbot, window, 'Synthetic',
-                   [{'source': 'Synthetic Source', 'if_no_results': 'Stop'},
-                    {'source': 'Second Source'}])
+    create_profile(
+        user,
+        qtbot,
+        window,
+        'Synthetic',
+        [{'source': 'Synthetic Source', 'if_no_results': 'Stop'}, {'source': 'Second Source'}],
+    )
     pick(user, qtbot, window.profileCombo, 'Synthetic')
     search(user, qtbot, mainwin, window)
     assert SecondSource.searches == []
@@ -574,18 +625,16 @@ def test_stop_ends_the_lookup_when_a_source_finds_nothing(mainwin, user, album, 
 # source." (tut5.txt) Synthetic files and albums; 'AA' is a synthetic
 # abbreviation.
 
-def test_source_without_a_match_is_polled_again_with_the_found_data(
-        mainwin, user, make_audio, tmp_path, qtbot):
-    files = album_files(make_audio, tmp_path / 'music' / 'AA - Album A',
-                        artist='AA', album='Album A')
+
+def test_source_without_a_match_is_polled_again_with_the_found_data(mainwin, user, make_audio, tmp_path, qtbot):
+    files = album_files(make_audio, tmp_path / 'music' / 'AA - Album A', artist='AA', album='Album A')
     load(mainwin, qtbot, tmp_path / 'music', 3)
-    SyntheticSource.albums = [({'album': 'Album A', 'artist': 'Artist Alpha'},
-                               tracks(genre='One'))]
-    SecondSource.albums = [({'album': 'Album A', 'artist': 'AA'},
-                            tracks(artist='Artist Alpha'))]
+    SyntheticSource.albums = [({'album': 'Album A', 'artist': 'Artist Alpha'}, tracks(genre='One'))]
+    SecondSource.albums = [({'album': 'Album A', 'artist': 'AA'}, tracks(artist='Artist Alpha'))]
     window = open_mass_tagging(user, mainwin, qtbot)
-    create_profile(user, qtbot, window, 'Synthetic',
-                   [{'source': 'Synthetic Source'}, {'source': 'Second Source'}], match='title')
+    create_profile(
+        user, qtbot, window, 'Synthetic', [{'source': 'Synthetic Source'}, {'source': 'Second Source'}], match='title'
+    )
     pick(user, qtbot, window.profileCombo, 'Synthetic')
     search(user, qtbot, mainwin, window)
     assert SyntheticSource.searches == [('Album A', ['AA']), ('Album A', ['Artist Alpha'])]
@@ -597,8 +646,7 @@ def test_source_without_a_match_is_polled_again_with_the_found_data(
 def test_retrieval_error_while_searching_is_logged(mainwin, make_audio, tmp_path, qtbot, user):
     # tagsources.txt's example plugin: "Raise puddlestuff.tagsources.RetrievalError
     # if an error occurs." Synthetic files and album.
-    album_files(make_audio, tmp_path / 'music' / 'Artist A - Album A',
-                artist='Artist A', album='Album A')
+    album_files(make_audio, tmp_path / 'music' / 'Artist A - Album A', artist='Artist A', album='Album A')
     load(mainwin, qtbot, tmp_path / 'music', 3)
     SyntheticSource.albums = [({'album': 'Album A', 'artist': 'Artist A'}, tracks(genre='Synth'))]
     SyntheticSource.search_errors = {'Album A': RetrievalError('synthetic search failure')}
@@ -612,14 +660,14 @@ def test_retrieval_error_while_searching_is_logged(mainwin, make_audio, tmp_path
     no_previews(mainwin)
 
 
-def test_source_lines_are_listed_and_reach_the_window_log(mainwin, make_audio, tmp_path, qtbot, user,
-                                                          listed, monkeypatch):
+def test_source_lines_are_listed_and_reach_the_window_log(
+    mainwin, make_audio, tmp_path, qtbot, user, listed, monkeypatch
+):
     # The docs don't say; this is what puddletag does. tagsources.txt's
     # example plugin: "Write to Help > Messages with write_log(text)."
     # A plugin passes one str; puddletag's own sources pass a text and its
     # values. Synthetic files, album and lines.
-    album_files(make_audio, tmp_path / 'music' / 'Artist A - Album A',
-                artist='Artist A', album='Album A')
+    album_files(make_audio, tmp_path / 'music' / 'Artist A - Album A', artist='Artist A', album='Album A')
     load(mainwin, qtbot, tmp_path / 'music', 3)
     SyntheticSource.albums = [({'album': 'Album A', 'artist': 'Artist A'}, tracks(genre='Synth'))]
     real_search = SyntheticSource.search
@@ -637,16 +685,15 @@ def test_source_lines_are_listed_and_reach_the_window_log(mainwin, make_audio, t
 
     assert 'Plain text' in log
     assert 'Retrieving cover: http://example.invalid/cover.jpg' in log
-    assert [('INFO', 'Plain text'),
-            ('INFO', 'Retrieving cover: http://example.invalid/cover.jpg')] == [
-        line for line in listed() if line[1] in ('Plain text', 'Retrieving cover: http://example.invalid/cover.jpg')]
+    assert [('INFO', 'Plain text'), ('INFO', 'Retrieving cover: http://example.invalid/cover.jpg')] == [
+        line for line in listed() if line[1] in ('Plain text', 'Retrieving cover: http://example.invalid/cover.jpg')
+    ]
 
 
 def test_retrieval_error_while_retrieving_is_logged(mainwin, make_audio, tmp_path, qtbot, user):
     # tagsources.txt's example plugin: "Raise puddlestuff.tagsources.RetrievalError
     # if an error occurs." Synthetic files and album.
-    album_files(make_audio, tmp_path / 'music' / 'Artist A - Album A',
-                artist='Artist A', album='Album A')
+    album_files(make_audio, tmp_path / 'music' / 'Artist A - Album A', artist='Artist A', album='Album A')
     load(mainwin, qtbot, tmp_path / 'music', 3)
     SyntheticSource.albums = [({'album': 'Album A', 'artist': 'Artist A'}, tracks(genre='Synth'))]
     SyntheticSource.retrieve_errors = {'Album A': RetrievalError('synthetic retrieval failure')}
@@ -660,8 +707,7 @@ def test_retrieval_error_while_retrieving_is_logged(mainwin, make_audio, tmp_pat
     no_previews(mainwin)
 
 
-def test_other_source_error_is_logged_and_the_run_goes_on(mainwin, make_audio, tmp_path, qtbot,
-                                                          user):
+def test_other_source_error_is_logged_and_the_run_goes_on(mainwin, make_audio, tmp_path, qtbot, user):
     # tut5:9: "sequentially process each directory." The Introduction calls it
     # "unattended batch mode": one album's failure mustn't stop the rest.
     # Synthetic files and albums.
@@ -689,11 +735,13 @@ def test_fields_the_source_lacks_are_left_alone(mainwin, make_audio, tmp_path, q
     # tut5:118: "Fields: The list of fields to retrieve from the tag source."
     # tut5:20: "the metadata will be applied to the files". Synthetic files and
     # album, whose tracks carry no track or disc number.
-    files = album_files(make_audio, tmp_path / 'music' / 'Artist A - Album A',
-                        artist='Artist A', album='Album A', discnumber='1')
+    files = album_files(
+        make_audio, tmp_path / 'music' / 'Artist A - Album A', artist='Artist A', album='Album A', discnumber='1'
+    )
     load(mainwin, qtbot, tmp_path / 'music', 3)
-    SyntheticSource.albums = [({'album': 'Album A', 'artist': 'Artist A'},
-                               [{'genre': 'Synth', 'title': f'Song {n}'} for n in (1, 2, 3)])]
+    SyntheticSource.albums = [
+        ({'album': 'Album A', 'artist': 'Artist A'}, [{'genre': 'Synth', 'title': f'Song {n}'} for n in (1, 2, 3)])
+    ]
     window = open_mass_tagging(user, mainwin, qtbot)
     create_profile(user, qtbot, window, 'Synthetic', [{'source': 'Synthetic Source'}])
 
@@ -715,11 +763,19 @@ def test_profile_is_kept_after_a_restart(mainwin, user, qtbot, restart):
     # profile comes back as it was saved. tut5:36: "The best way to explain
     # this I think is by creating a new Profile."
     window = open_mass_tagging(user, mainwin, qtbot)
-    create_profile(user, qtbot, window, 'Kept',
-                   [{'source': 'Synthetic Source', 'fields': 'genre', 'if_no_results': 'Stop',
-                     'replace': 'genre'}],
-                   album=60, brute_force=True, match='title', pattern='%album%/%track% - %title%',
-                   track=90, update_empty=True)
+    create_profile(
+        user,
+        qtbot,
+        window,
+        'Kept',
+        [{'source': 'Synthetic Source', 'fields': 'genre', 'if_no_results': 'Stop', 'replace': 'genre'}],
+        album=60,
+        brute_force=True,
+        match='title',
+        pattern='%album%/%track% - %title%',
+        track=90,
+        update_empty=True,
+    )
     assert os.path.exists(os.path.join(CONFIGDIR, 'masstagging', 'Kept.mtp'))
 
     new = restart()
@@ -821,6 +877,7 @@ def test_clear_preview_discards_the_previews(mainwin, make_audio, user, qtbot, t
 
 # The tag sources a profile can poll.
 
+
 def test_profile_editor_offers_the_built_in_sources(mainwin, user, qtbot):
     # tut5.txt: "Clicking on the Add Tag Source ("+") button should bring
     # up this dialog", whose Source box lists tagsources.txt's sources:
@@ -843,17 +900,16 @@ def test_profile_editor_offers_the_built_in_sources(mainwin, user, qtbot):
     assert listed == {'AcoustID', 'Discogs.com', 'FreeDB', 'MusicBrainz', 'Second Source', 'Synthetic Source'}
 
 
-def test_profile_skips_a_tag_source_that_is_gone(mainwin, make_audio, user, qtbot, tmp_path,
-                                                 restart, dialogs):
+def test_profile_skips_a_tag_source_that_is_gone(mainwin, make_audio, user, qtbot, tmp_path, restart, dialogs):
     # Synthetic expectation (tut5.txt is silent on a profile whose tag source
     # is gone; it only says "Source: The tag source to use." (tut5:152-154)):
     # puddletag was updated to a version without one of the profile's sources,
     # so the lookup skips that source, says so in the log and still polls the
     # others. Synthetic files and album.
     from puddlestuff import tagsources
+
     window = open_mass_tagging(user, mainwin, qtbot)
-    create_profile(user, qtbot, window, 'Old',
-                   [{'source': 'Second Source'}, {'source': 'Synthetic Source'}])
+    create_profile(user, qtbot, window, 'Old', [{'source': 'Second Source'}, {'source': 'Synthetic Source'}])
     tagsources.tagsources.remove(SecondSource)
     try:
         new = restart()
@@ -882,10 +938,9 @@ def test_profile_skips_a_tag_source_that_is_gone(mainwin, make_audio, user, qtbo
 
 # The docs don't describe the log's closing line. Synthetic files and albums.
 
-def test_no_valid_match_is_logged_when_no_file_gets_a_track(
-        mainwin, make_audio, tmp_path, qtbot, user):
-    SyntheticSource.albums = [(ALBUM_A, [dict(t, title=f'Other {t["track"]}')
-                                         for t in tracks(genre='Synth')])]
+
+def test_no_valid_match_is_logged_when_no_file_gets_a_track(mainwin, make_audio, tmp_path, qtbot, user):
+    SyntheticSource.albums = [(ALBUM_A, [dict(t, title=f'Other {t["track"]}') for t in tracks(genre='Synth')])]
     window, files = run_album(user, qtbot, mainwin, make_audio, tmp_path)
     log = search(user, qtbot, mainwin, window)
     no_previews(mainwin)
@@ -893,18 +948,15 @@ def test_no_valid_match_is_logged_when_no_file_gets_a_track(
     assert 'No valid matches were found for the album.' in log
 
 
-def test_valid_matches_are_logged_when_the_recheck_found_the_album(
-        mainwin, user, make_audio, tmp_path, qtbot):
-    album_files(make_audio, tmp_path / 'music' / 'AA - Album A',
-                artist='AA', album='Album A')
+def test_valid_matches_are_logged_when_the_recheck_found_the_album(mainwin, user, make_audio, tmp_path, qtbot):
+    album_files(make_audio, tmp_path / 'music' / 'AA - Album A', artist='AA', album='Album A')
     load(mainwin, qtbot, tmp_path / 'music', 3)
-    SyntheticSource.albums = [({'album': 'Album A', 'artist': 'Artist Alpha'},
-                               tracks(genre='One'))]
-    SecondSource.albums = [({'album': 'Album A', 'artist': 'AA'},
-                            tracks(artist='Artist Alpha'))]
+    SyntheticSource.albums = [({'album': 'Album A', 'artist': 'Artist Alpha'}, tracks(genre='One'))]
+    SecondSource.albums = [({'album': 'Album A', 'artist': 'AA'}, tracks(artist='Artist Alpha'))]
     window = open_mass_tagging(user, mainwin, qtbot)
-    create_profile(user, qtbot, window, 'Synthetic',
-                   [{'source': 'Synthetic Source'}, {'source': 'Second Source'}], match='title')
+    create_profile(
+        user, qtbot, window, 'Synthetic', [{'source': 'Synthetic Source'}, {'source': 'Second Source'}], match='title'
+    )
     pick(user, qtbot, window.profileCombo, 'Synthetic')
     log = search(user, qtbot, mainwin, window)
     assert 'Valid matches were found for the album.' in log
@@ -982,9 +1034,9 @@ def test_ok_keeps_a_tag_source_puddletag_lacks(mainwin, user, qtbot, restart):
     # Profiles saves every profile again, and the source keeps its name, so
     # it's polled again once puddletag has it.
     from puddlestuff import tagsources
+
     window = open_mass_tagging(user, mainwin, qtbot)
-    create_profile(user, qtbot, window, 'Old',
-                   [{'source': 'Second Source'}, {'source': 'Synthetic Source'}])
+    create_profile(user, qtbot, window, 'Old', [{'source': 'Second Source'}, {'source': 'Synthetic Source'}])
     tagsources.tagsources.remove(SecondSource)
     try:
         new = restart()
@@ -1026,9 +1078,9 @@ def test_editing_a_profile_keeps_a_tag_source_puddletag_lacks(mainwin, user, qtb
     # kept when the profile is saved, and searches skip it." Edit then OK in
     # the profile editor keeps it too.
     from puddlestuff import tagsources
+
     window = open_mass_tagging(user, mainwin, qtbot)
-    create_profile(user, qtbot, window, 'Old',
-                   [{'source': 'Second Source'}, {'source': 'Synthetic Source'}])
+    create_profile(user, qtbot, window, 'Old', [{'source': 'Second Source'}, {'source': 'Synthetic Source'}])
     tagsources.tagsources.remove(SecondSource)
     try:
         new = restart()
@@ -1120,6 +1172,7 @@ def stop_during(user, qtbot, mainwin, window, gate):
 # Synthetic expectation (tut5.txt never mentions Stop; it says "Click on
 # Search. Wait until it's done.").
 
+
 def test_stop_ends_the_lookup(mainwin, make_audio, user, qtbot, tmp_path, hold):
     files = synthetic_album(make_audio, mainwin, qtbot, tmp_path)
     window = open_mass_tagging(user, mainwin, qtbot)
@@ -1141,15 +1194,16 @@ def test_stop_ends_the_lookup(mainwin, make_audio, user, qtbot, tmp_path, hold):
 # tut5.txt: "sequentially process each directory". It says nothing on Stop;
 # synthetic expectation: the albums Stop leaves unreached log nothing.
 
+
 def test_stop_leaves_the_albums_not_reached(mainwin, make_audio, user, qtbot, tmp_path, hold):
     music = tmp_path / 'music'
     for name in ('One', 'Three', 'Two'):
         album_files(make_audio, music / name, artist=f'Artist {name}', album=f'Album {name}')
     load(mainwin, qtbot, music, 9)
     SyntheticSource.albums = [
-        ({'album': f'Album {name}', 'artist': f'Artist {name}'},
-         tracks(artist=f'Artist {name}', genre=name))
-        for name in ('One', 'Three', 'Two')]
+        ({'album': f'Album {name}', 'artist': f'Artist {name}'}, tracks(artist=f'Artist {name}', genre=name))
+        for name in ('One', 'Three', 'Two')
+    ]
     window = open_mass_tagging(user, mainwin, qtbot)
     create_profile(user, qtbot, window, 'Synthetic', [{'source': 'Synthetic Source'}])
     gate = hold('search', 'Synthetic Source', 'Album One')
@@ -1160,6 +1214,7 @@ def test_stop_leaves_the_albums_not_reached(mainwin, make_audio, user, qtbot, tm
 
 # Synthetic expectation (tut5.txt never mentions Stop): Search works again
 # once a stopped run is over.
+
 
 def test_search_works_again_after_stop(mainwin, make_audio, user, qtbot, tmp_path, hold):
     files = synthetic_album(make_audio, mainwin, qtbot, tmp_path)
@@ -1179,6 +1234,7 @@ def test_search_works_again_after_stop(mainwin, make_audio, user, qtbot, tmp_pat
 # to the files and puddletag will be in Preview Mode". Stop itself is a
 # synthetic expectation: the albums found before it stay.
 
+
 def test_stop_keeps_the_albums_already_found(mainwin, make_audio, user, qtbot, tmp_path, hold):
     music = tmp_path / 'music'
     one = album_files(make_audio, music / 'One', artist='Artist A', album='Album A')
@@ -1186,7 +1242,8 @@ def test_stop_keeps_the_albums_already_found(mainwin, make_audio, user, qtbot, t
     load(mainwin, qtbot, music, 6)
     SyntheticSource.albums = [
         ({'album': 'Album A', 'artist': 'Artist A'}, tracks(artist='Artist A', genre='GA')),
-        ({'album': 'Album B', 'artist': 'Artist B'}, tracks(artist='Artist B', genre='GB'))]
+        ({'album': 'Album B', 'artist': 'Artist B'}, tracks(artist='Artist B', genre='GB')),
+    ]
     window = open_mass_tagging(user, mainwin, qtbot)
     create_profile(user, qtbot, window, 'Synthetic', [{'source': 'Synthetic Source'}])
     gate = hold('search', 'Synthetic Source', 'Album B')
@@ -1206,13 +1263,12 @@ def test_stop_keeps_the_albums_already_found(mainwin, make_audio, user, qtbot, t
 # tut5.txt, of the other Stop: "Stop the lookup and use any previously
 # retrieved results." Synthetic expectation for this Stop.
 
-def test_stop_uses_the_source_that_already_answered(
-        mainwin, make_audio, user, qtbot, tmp_path, hold):
+
+def test_stop_uses_the_source_that_already_answered(mainwin, make_audio, user, qtbot, tmp_path, hold):
     files = synthetic_album(make_audio, mainwin, qtbot, tmp_path)
     SecondSource.albums = [(ALBUM_A, tracks(genre='Two'))]
     window = open_mass_tagging(user, mainwin, qtbot)
-    create_profile(user, qtbot, window, 'Synthetic',
-                   [{'source': 'Synthetic Source'}, {'source': 'Second Source'}])
+    create_profile(user, qtbot, window, 'Synthetic', [{'source': 'Synthetic Source'}, {'source': 'Second Source'}])
     gate = hold('search', 'Second Source', 'Album A')
     log = stop_during(user, qtbot, mainwin, window, gate)
     assert SyntheticSource.retrieved == ['Album A']
@@ -1226,8 +1282,8 @@ def test_stop_uses_the_source_that_already_answered(
 # "use any previously retrieved results"): the album being retrieved when
 # Stop is clicked is used.
 
-def test_stop_during_a_retrieval_keeps_the_album(
-        mainwin, make_audio, user, qtbot, tmp_path, hold):
+
+def test_stop_during_a_retrieval_keeps_the_album(mainwin, make_audio, user, qtbot, tmp_path, hold):
     files = synthetic_album(make_audio, mainwin, qtbot, tmp_path)
     window = open_mass_tagging(user, mainwin, qtbot)
     create_profile(user, qtbot, window, 'Synthetic', [{'source': 'Synthetic Source'}])
@@ -1342,7 +1398,10 @@ def test_same_named_profiles_keep_their_order_after_a_restart(mainwin, user, qtb
     new = restart()
     [window2] = new.findChildren(MassTagWindow)
     assert [(p.name, p.profiles[0].tag_source.name) for p in window2.profiles] == [
-        ('Same', 'Synthetic Source'), ('Same', 'Second Source'), ('Other', 'Second Source')]
+        ('Same', 'Synthetic Source'),
+        ('Same', 'Second Source'),
+        ('Other', 'Second Source'),
+    ]
 
 
 def test_remove_takes_a_profile_off_the_list(mainwin, user, qtbot):
@@ -1434,8 +1493,13 @@ def test_list_buttons_wait_for_a_row(mainwin, user, qtbot):
     create_profile(user, qtbot, window, 'Alpha', one)
     profiles = open_profiles(user, qtbot, window)
     buttons = profiles.buttonlist
-    on_a_row = [buttons.duplicateButton, buttons.editButton, buttons.movedownButton,
-                buttons.moveupButton, buttons.removeButton]
+    on_a_row = [
+        buttons.duplicateButton,
+        buttons.editButton,
+        buttons.movedownButton,
+        buttons.moveupButton,
+        buttons.removeButton,
+    ]
     assert buttons.addButton.isEnabled()
     assert not any(b.isEnabled() for b in on_a_row)
     click_item(user, profiles.listbox, 0)
@@ -1491,7 +1555,7 @@ def test_ok_goes_on_past_a_file_it_cannot_remove(mainwin, user, qtbot, restart, 
 
 # A modification time long past, 2001-09-09, set on a file to tell whether
 # it is written again.
-EARLIER = 1_000_000_000 * 10 ** 9
+EARLIER = 1_000_000_000 * 10**9
 
 
 def test_ok_leaves_the_file_of_a_profile_it_did_not_change(mainwin, user, qtbot):
@@ -1514,8 +1578,9 @@ def test_ok_leaves_the_file_of_a_profile_it_did_not_change(mainwin, user, qtbot)
 def two_sources_editor(user, qtbot, window):
     """A profile 'A' of two tag sources, open in its editor from Configure
     Profiles. Returns the editor and the dialog below it."""
-    create_profile(user, qtbot, window, 'A',
-                   [{'source': 'Synthetic Source', 'fields': 'genre'}, {'source': 'Second Source'}])
+    create_profile(
+        user, qtbot, window, 'A', [{'source': 'Synthetic Source', 'fields': 'genre'}, {'source': 'Second Source'}]
+    )
     profiles = open_profiles(user, qtbot, window)
     return open_row(user, qtbot, profiles, 0, 'editButton', MTProfileEdit), profiles
 
@@ -1634,8 +1699,7 @@ def install_mp3tag_script(web_server, search_by):
     builds the window, answered by the local web server."""
     folder = Path(CONFIGDIR) / 'mp3tag_sources'
     folder.mkdir(exist_ok=True)
-    (folder / 'Synthetic.src').write_text(
-        MP3TAG_SCRIPT.format(url=web_server.url, search_by=search_by))
+    (folder / 'Synthetic.src').write_text(MP3TAG_SCRIPT.format(url=web_server.url, search_by=search_by))
     web_server.add('/search', 'u1|Album A|Artist A')
     web_server.add('/album', 'Any page: the script says its own text.')
 
@@ -1652,8 +1716,9 @@ def mp3tag_script_several_fields(clean_profile, web_server):
     return web_server
 
 
-def test_a_profile_can_poll_an_mp3tag_script(mp3tag_script, mainwin, make_audio, user, qtbot,
-                                             tmp_path, restart, dialogs):
+def test_a_profile_can_poll_an_mp3tag_script(
+    mp3tag_script, mainwin, make_audio, user, qtbot, tmp_path, restart, dialogs
+):
     # tut5.txt: "The tag source to use. See tagsources"; tagsources.txt:
     # "Selecting files and searching works too, for a tag source whose
     # [SearchBy] line names plain fields". Synthetic script and album.
@@ -1664,7 +1729,9 @@ def test_a_profile_can_poll_an_mp3tag_script(mp3tag_script, mainwin, make_audio,
     assert saved_sources('Web') == ['Synthetic Mp3tag [M]']
     assert 'Polling: Synthetic Mp3tag [M]' in log
     assert [(r.path, r.query) for r in mp3tag_script.requests] == [
-        ('/search', {'q': ['Album A']}), ('/album', {'id': ['u1']})]
+        ('/search', {'q': ['Album A']}),
+        ('/album', {'id': ['u1']}),
+    ]
     for n, f in enumerate(files, 1):
         assert previews(mainwin)[str(f)]['genre'] == ['Web']
         assert previews(mainwin)[str(f)]['title'] == [f'Song {n}']
@@ -1678,8 +1745,9 @@ def test_a_profile_can_poll_an_mp3tag_script(mp3tag_script, mainwin, make_audio,
     assert window2.profile.profiles[0].tag_source.name == 'Synthetic Mp3tag [M]'
 
 
-def test_an_mp3tag_script_it_cannot_search_says_why(mp3tag_script_several_fields, mainwin,
-                                                    make_audio, user, qtbot, tmp_path):
+def test_an_mp3tag_script_it_cannot_search_says_why(
+    mp3tag_script_several_fields, mainwin, make_audio, user, qtbot, tmp_path
+):
     # tagsources.txt: "You can search as you do using Mp3tag by using the
     # Search box. Selecting files and searching works too, for a tag source
     # whose [SearchBy] line names plain fields". Synthetic script and album.
@@ -1687,8 +1755,7 @@ def test_an_mp3tag_script_it_cannot_search_says_why(mp3tag_script_several_fields
     window = open_mass_tagging(user, mainwin, qtbot)
     create_profile(user, qtbot, window, 'Web', [{'source': 'Synthetic Mp3tag [M]'}])
     log = search(user, qtbot, mainwin, window)
-    assert ("An error occurred during the search: [SearchBy] with several search fields (||) "
-            "isn't supported.") in log
+    assert ("An error occurred during the search: [SearchBy] with several search fields (||) isn't supported.") in log
     assert mp3tag_script_several_fields.requests == []
     no_previews(mainwin)
 
@@ -1696,8 +1763,8 @@ def test_an_mp3tag_script_it_cannot_search_says_why(mp3tag_script_several_fields
 # Synthetic expectation (tut5.txt never mentions Stop): Search stays off,
 # still reading Stop, until the stopped run has ended.
 
-def test_search_stays_off_until_the_stopped_run_ends(
-        mainwin, make_audio, user, qtbot, tmp_path, hold):
+
+def test_search_stays_off_until_the_stopped_run_ends(mainwin, make_audio, user, qtbot, tmp_path, hold):
     synthetic_album(make_audio, mainwin, qtbot, tmp_path)
     window = open_mass_tagging(user, mainwin, qtbot)
     create_profile(user, qtbot, window, 'Synthetic', [{'source': 'Synthetic Source'}])
@@ -1719,10 +1786,9 @@ def test_search_stays_off_until_the_stopped_run_ends(
 # tut5.txt: "each Tag Source is searched a second time with the album name
 # without it". Stop is a synthetic expectation: it ends the retry as well.
 
-def test_stop_skips_the_retry_without_brackets(
-        mainwin, make_audio, user, qtbot, tmp_path, hold):
-    album_files(make_audio, tmp_path / 'music' / 'One', artist='Artist A',
-                album='Album A (Deluxe)')
+
+def test_stop_skips_the_retry_without_brackets(mainwin, make_audio, user, qtbot, tmp_path, hold):
+    album_files(make_audio, tmp_path / 'music' / 'One', artist='Artist A', album='Album A (Deluxe)')
     load(mainwin, qtbot, tmp_path / 'music', 3)
     window = open_mass_tagging(user, mainwin, qtbot)
     create_profile(user, qtbot, window, 'Synthetic', [{'source': 'Synthetic Source'}])
@@ -1735,11 +1801,13 @@ def test_stop_skips_the_retry_without_brackets(
 # tut5.txt: "Otherwise the next matching album is retrieved". Stop is a
 # synthetic expectation: it ends that as well.
 
+
 def test_stop_retrieves_no_further_album(mainwin, make_audio, user, qtbot, tmp_path, hold):
     load_album_a(make_audio, mainwin, qtbot, tmp_path)
     SyntheticSource.albums = [
         (ALBUM_A, tracks(5, genre='Five')),
-        ({'album': 'Album A (2)', 'artist': 'Artist A'}, tracks(5, genre='Two'))]
+        ({'album': 'Album A (2)', 'artist': 'Artist A'}, tracks(5, genre='Two')),
+    ]
     window = open_mass_tagging(user, mainwin, qtbot)
     create_profile(user, qtbot, window, 'Synthetic', [{'source': 'Synthetic Source'}])
     gate = hold('retrieve', 'Synthetic Source', 'Album A')
@@ -1822,8 +1890,10 @@ def test_removing_every_profile_leaves_none_chosen(mainwin, make_audio, user, qt
     press_search(user, mainwin, window)
     [log] = window.findChildren(QTextEdit)
     # Either line ends the run, so no thread outlives the test.
-    qtbot.waitUntil(lambda: 'Please choose a tagging profile.' in log.toPlainText()
-                    or 'Lookups completed.' in log.toPlainText(), timeout=10000)
+    qtbot.waitUntil(
+        lambda: 'Please choose a tagging profile.' in log.toPlainText() or 'Lookups completed.' in log.toPlainText(),
+        timeout=10000,
+    )
     assert 'Please choose a tagging profile.' in log.toPlainText()
     assert SyntheticSource.searches == []
     no_previews(mainwin)
@@ -1849,19 +1919,24 @@ def test_the_chosen_profile_stays_chosen_after_a_move_and_a_restart(mainwin, use
     assert window2.profileCombo.currentText() == 'B'
 
 
-def test_files_of_several_artists_are_searched_as_various_artists(
-        mainwin, make_audio, user, qtbot, tmp_path):
+def test_files_of_several_artists_are_searched_as_various_artists(mainwin, make_audio, user, qtbot, tmp_path):
     # tut5:91: "An album will be considered a match if its album name and its
     # artist both match the files' by at least the percentage specified here."
     # The docs don't describe which artist a compilation's files have; it
     # pins what the program does: Various Artists. Synthetic files and album.
     artists = ('Artist A', 'Artist B', 'Artist A')
     folder = tmp_path / 'music' / 'Album C'
-    files = [make_audio(f'0{n}.mp3', folder, album='Album C', artist=a, title=f'Song {n}',
-                        tracknumber=str(n)) for n, a in enumerate(artists, 1)]
+    files = [
+        make_audio(f'0{n}.mp3', folder, album='Album C', artist=a, title=f'Song {n}', tracknumber=str(n))
+        for n, a in enumerate(artists, 1)
+    ]
     load(mainwin, qtbot, tmp_path / 'music', 3)
-    SyntheticSource.albums = [({'album': 'Album C', 'artist': 'Various Artists'},
-                               [dict(t, artist=a) for t, a in zip(tracks(genre='Comp'), artists)])]
+    SyntheticSource.albums = [
+        (
+            {'album': 'Album C', 'artist': 'Various Artists'},
+            [dict(t, artist=a) for t, a in zip(tracks(genre='Comp'), artists)],
+        )
+    ]
     window = open_mass_tagging(user, mainwin, qtbot)
     create_profile(user, qtbot, window, 'Synthetic', [{'source': 'Synthetic Source'}])
 
@@ -1877,14 +1952,16 @@ def test_files_of_several_artists_are_searched_as_various_artists(
     assert [in_file(f)['artist'] for f in files] == [[a] for a in artists]
 
 
-@pytest.mark.parametrize('tags, lines, searched', [
-    ({'artist': 'Artist A'}, ['artist=Artist A', 'album=No album name found.'],
-     ('', ['Artist A'])),
-    ({'album': 'Album A'}, ['album=Album A', 'artist=No artist found.'], ('Album A', [''])),
-    ({}, ['No artist or album info found in files. Starting search.'], ('', [''])),
-], ids=['artist only', 'album only', 'neither'])
-def test_the_log_says_what_the_files_lack(
-        mainwin, make_audio, user, qtbot, tmp_path, tags, lines, searched):
+@pytest.mark.parametrize(
+    'tags, lines, searched',
+    [
+        ({'artist': 'Artist A'}, ['artist=Artist A', 'album=No album name found.'], ('', ['Artist A'])),
+        ({'album': 'Album A'}, ['album=Album A', 'artist=No artist found.'], ('Album A', [''])),
+        ({}, ['No artist or album info found in files. Starting search.'], ('', [''])),
+    ],
+    ids=['artist only', 'album only', 'neither'],
+)
+def test_the_log_says_what_the_files_lack(mainwin, make_audio, user, qtbot, tmp_path, tags, lines, searched):
     # The docs don't describe this; it pins what the program does: a file
     # with only one of artist and album is searched with the other empty, and
     # the log says which is missing. Synthetic files, in a folder and with
@@ -1904,8 +1981,7 @@ def test_the_log_says_what_the_files_lack(
     no_previews(mainwin)
 
 
-def test_a_profile_without_tag_sources_finds_nothing(
-        mainwin, make_audio, user, qtbot, tmp_path):
+def test_a_profile_without_tag_sources_finds_nothing(mainwin, make_audio, user, qtbot, tmp_path):
     # The docs don't describe this; it pins what the program does: a profile
     # with no tag source polls nothing and previews nothing. Synthetic files.
     load_album_a(make_audio, mainwin, qtbot, tmp_path)
@@ -1919,8 +1995,7 @@ def test_a_profile_without_tag_sources_finds_nothing(
     no_previews(mainwin)
 
 
-def test_an_album_retrieved_without_tracks_is_not_used(
-        mainwin, make_audio, user, qtbot, tmp_path):
+def test_an_album_retrieved_without_tracks_is_not_used(mainwin, make_audio, user, qtbot, tmp_path):
     # tut5:95: "A matching album, once retrieved, is used only if it has as
     # many tracks as the files you selected or as their highest track number.
     # Otherwise the next matching album is retrieved, and when none is left
@@ -1939,7 +2014,8 @@ def test_an_album_retrieved_without_tracks_is_not_used(
 
 
 def test_a_source_that_identifies_each_file_tags_files_without_metadata(
-        mainwin, make_audio, user, qtbot, tmp_path, monkeypatch):
+    mainwin, make_audio, user, qtbot, tmp_path, monkeypatch
+):
     # tagsources.txt:46 (AcoustID): "It works by calculating a unique
     # fingerprint for your audio files and trying to match it to data in the
     # AcoustID database. This allows you to find information for tracks that
@@ -1951,10 +2027,13 @@ def test_a_source_that_identifies_each_file_tags_files_without_metadata(
     load(mainwin, qtbot, tmp_path / 'music', 3)
 
     def identifying_search(self, album, artists):
-        copies = sorted((f for group in artists.values() for f in group),
-                        key=lambda f: f['__filename'])
-        return [({'album': 'Album X', 'artist': 'Artist X'},
-                 [{'title': f'Found {n}', '#exact': f} for n, f in zip((3, 2, 1), copies)])]
+        copies = sorted((f for group in artists.values() for f in group), key=lambda f: f['__filename'])
+        return [
+            (
+                {'album': 'Album X', 'artist': 'Artist X'},
+                [{'title': f'Found {n}', '#exact': f} for n, f in zip((3, 2, 1), copies)],
+            )
+        ]
 
     monkeypatch.setattr(SyntheticSource, 'search', identifying_search)
     monkeypatch.setattr(SyntheticSource, 'retrieve', lambda self, info: None)
@@ -1964,8 +2043,7 @@ def test_a_source_that_identifies_each_file_tags_files_without_metadata(
     search(user, qtbot, mainwin, window)
 
     for f, n in zip(files, (3, 2, 1)):
-        assert previews(mainwin)[str(f)] == {
-            'album': ['Album X'], 'artist': ['Artist X'], 'title': [f'Found {n}']}
+        assert previews(mainwin)[str(f)] == {'album': ['Album X'], 'artist': ['Artist X'], 'title': [f'Found {n}']}
     write_previews(user, window)
     qtbot.waitUntil(lambda: all(in_file(f).get('title') for f in files))
     for f, n in zip(files, (3, 2, 1)):
@@ -1973,8 +2051,7 @@ def test_a_source_that_identifies_each_file_tags_files_without_metadata(
         assert '#exact' not in in_file(f)
 
 
-def test_fields_of_a_source_that_identifies_each_file(
-        mainwin, make_audio, user, qtbot, tmp_path, monkeypatch):
+def test_fields_of_a_source_that_identifies_each_file(mainwin, make_audio, user, qtbot, tmp_path, monkeypatch):
     # tut5 (Fields): "The list of fields to retrieve from the tag source."
     # Synthetic files, and a source that works as AcoustID's does: its search
     # gives the tracks and its retrieve gives nothing.
@@ -1982,10 +2059,13 @@ def test_fields_of_a_source_that_identifies_each_file(
     load(mainwin, qtbot, tmp_path / 'music', 3)
 
     def identifying_search(self, album, artists):
-        copies = sorted((f for group in artists.values() for f in group),
-                        key=lambda f: f['__filename'])
-        return [({'album': 'Album X', 'artist': 'Artist X'},
-                 [{'title': f'Found {n}', '#exact': f} for n, f in zip((3, 2, 1), copies)])]
+        copies = sorted((f for group in artists.values() for f in group), key=lambda f: f['__filename'])
+        return [
+            (
+                {'album': 'Album X', 'artist': 'Artist X'},
+                [{'title': f'Found {n}', '#exact': f} for n, f in zip((3, 2, 1), copies)],
+            )
+        ]
 
     monkeypatch.setattr(SyntheticSource, 'search', identifying_search)
     monkeypatch.setattr(SyntheticSource, 'retrieve', lambda self, info: None)
@@ -1999,7 +2079,8 @@ def test_fields_of_a_source_that_identifies_each_file(
 
 
 def test_a_web_source_that_fails_is_logged_and_the_next_source_polled(
-        mp3tag_script, mainwin, make_audio, user, qtbot, tmp_path):
+    mp3tag_script, mainwin, make_audio, user, qtbot, tmp_path
+):
     # tut5 "If no results found:": "you can choose to either Continue with the
     # other tag sources in the list or Stop the lookup"; Continue is the
     # default. The docs don't describe a web error; it pins what the program
@@ -2009,8 +2090,7 @@ def test_a_web_source_that_fails_is_logged_and_the_next_source_polled(
     mp3tag_script.add('/search', status=503)
     files = synthetic_album(make_audio, mainwin, qtbot, tmp_path)
     window = open_mass_tagging(user, mainwin, qtbot)
-    create_profile(user, qtbot, window, 'Web',
-                   [{'source': 'Synthetic Mp3tag [M]'}, {'source': 'Synthetic Source'}])
+    create_profile(user, qtbot, window, 'Web', [{'source': 'Synthetic Mp3tag [M]'}, {'source': 'Synthetic Source'}])
 
     log = search(user, qtbot, mainwin, window)
 
@@ -2031,9 +2111,13 @@ def test_a_failing_source_set_to_stop_ends_the_lookup(mainwin, user, album, qtbo
     files, window = album
     SyntheticSource.search_errors = {'Album A': RetrievalError('synthetic search failure')}
     SecondSource.albums = [(ALBUM_A, tracks(genre='Second'))]
-    create_profile(user, qtbot, window, 'Synthetic',
-                   [{'source': 'Synthetic Source', 'if_no_results': 'Stop'},
-                    {'source': 'Second Source'}])
+    create_profile(
+        user,
+        qtbot,
+        window,
+        'Synthetic',
+        [{'source': 'Synthetic Source', 'if_no_results': 'Stop'}, {'source': 'Second Source'}],
+    )
     pick(user, qtbot, window.profileCombo, 'Synthetic')
 
     log = search(user, qtbot, mainwin, window)
@@ -2043,15 +2127,13 @@ def test_a_failing_source_set_to_stop_ends_the_lookup(mainwin, user, album, qtbo
     no_previews(mainwin)
 
 
-def test_an_mp3_numbered_n_of_total_fits_an_album_by_its_highest_number(
-        mainwin, make_audio, user, qtbot, tmp_path):
+def test_an_mp3_numbered_n_of_total_fits_an_album_by_its_highest_number(mainwin, make_audio, user, qtbot, tmp_path):
     # tut5:95: "A matching album, once retrieved, is used only if it has as
     # many tracks as the files you selected or as their highest track number."
     # An MP3 whose track number is stored with its total reads as n/total.
     # Synthetic files and album.
     folder = tmp_path / 'music' / 'Artist A - Album A'
-    files = [make_audio(f'0{n}.mp3', folder, title=f'Song {n}', tracknumber=f'{n}/3', **ALBUM_A)
-             for n in (1, 3)]
+    files = [make_audio(f'0{n}.mp3', folder, title=f'Song {n}', tracknumber=f'{n}/3', **ALBUM_A) for n in (1, 3)]
     load(mainwin, qtbot, tmp_path / 'music', 2)
     SyntheticSource.albums = [(ALBUM_A, tracks(genre='Synth'))]
     window = open_mass_tagging(user, mainwin, qtbot)
@@ -2069,13 +2151,11 @@ def test_mp3s_numbered_n_of_total_match_by_track(mainwin, make_audio, user, qtbo
     # n/total. Synthetic files and album; the files' titles differ from the
     # retrieved ones.
     folder = tmp_path / 'music' / 'Artist A - Album A'
-    files = [make_audio(f'0{n}.mp3', folder, title=f'File {n}', tracknumber=f'{n}/3', **ALBUM_A)
-             for n in (1, 2, 3)]
+    files = [make_audio(f'0{n}.mp3', folder, title=f'File {n}', tracknumber=f'{n}/3', **ALBUM_A) for n in (1, 2, 3)]
     load(mainwin, qtbot, tmp_path / 'music', 3)
     SyntheticSource.albums = [(ALBUM_A, tracks(genre='Synth'))]
     window = open_mass_tagging(user, mainwin, qtbot)
-    create_profile(user, qtbot, window, 'Synthetic', [{'source': 'Synthetic Source'}],
-                   match='track')
+    create_profile(user, qtbot, window, 'Synthetic', [{'source': 'Synthetic Source'}], match='track')
     search(user, qtbot, mainwin, window)
     shown_previews = previews(mainwin)
     assert [shown_previews[str(p)]['title'] for p in files] == [[f'Song {n}'] for n in (1, 2, 3)]
@@ -2088,11 +2168,14 @@ def test_a_compilation_matches_an_album_by_various(mainwin, make_audio, user, qt
     # names it "Various". Synthetic files and album.
     folder = tmp_path / 'music' / 'Album C'
     artists = ('Artist A', 'Artist B', 'Artist A')
-    files = [make_audio(f'0{n}.mp3', folder, album='Album C', artist=a, title=f'Song {n}', tracknumber=str(n))
-             for n, a in enumerate(artists, 1)]
+    files = [
+        make_audio(f'0{n}.mp3', folder, album='Album C', artist=a, title=f'Song {n}', tracknumber=str(n))
+        for n, a in enumerate(artists, 1)
+    ]
     load(mainwin, qtbot, tmp_path / 'music', 3)
-    SyntheticSource.albums = [({'album': 'Album C', 'artist': 'Various'},
-                               [dict(t, artist=a) for t, a in zip(tracks(genre='Comp'), artists)])]
+    SyntheticSource.albums = [
+        ({'album': 'Album C', 'artist': 'Various'}, [dict(t, artist=a) for t, a in zip(tracks(genre='Comp'), artists)])
+    ]
     window = open_mass_tagging(user, mainwin, qtbot)
     create_profile(user, qtbot, window, 'Synthetic', [{'source': 'Synthetic Source'}])
     search(user, qtbot, mainwin, window)
@@ -2101,7 +2184,8 @@ def test_a_compilation_matches_an_album_by_various(mainwin, make_audio, user, qt
 
 
 def test_a_source_polled_again_after_one_that_identifies_each_file_gets_its_data(
-        mainwin, make_audio, user, qtbot, tmp_path, monkeypatch):
+    mainwin, make_audio, user, qtbot, tmp_path, monkeypatch
+):
     # tut5 "How it works": "If a match wasn't found for one Tag Source, but for
     # another the Tag Source will be polled again using the data retrieved from
     # the matching source." The docs don't describe a source that identifies
@@ -2112,16 +2196,18 @@ def test_a_source_polled_again_after_one_that_identifies_each_file_gets_its_data
     load(mainwin, qtbot, tmp_path / 'music', 3)
 
     def identifying_search(self, album, artists):
-        copies = sorted((f for group in artists.values() for f in group),
-                        key=lambda f: f['__filename'])
-        return [({'album': 'Album X', 'artist': 'Artist X'},
-                 [{'title': f'Found {n}', '#exact': f} for n, f in zip((3, 2, 1), copies)])]
+        copies = sorted((f for group in artists.values() for f in group), key=lambda f: f['__filename'])
+        return [
+            (
+                {'album': 'Album X', 'artist': 'Artist X'},
+                [{'title': f'Found {n}', '#exact': f} for n, f in zip((3, 2, 1), copies)],
+            )
+        ]
 
     monkeypatch.setattr(SecondSource, 'search', identifying_search)
     monkeypatch.setattr(SecondSource, 'retrieve', lambda self, info: None)
     window = open_mass_tagging(user, mainwin, qtbot)
-    create_profile(user, qtbot, window, 'Synthetic',
-                   [{'source': 'Synthetic Source'}, {'source': 'Second Source'}])
+    create_profile(user, qtbot, window, 'Synthetic', [{'source': 'Synthetic Source'}, {'source': 'Second Source'}])
 
     search(user, qtbot, mainwin, window)
 
@@ -2131,8 +2217,9 @@ def test_a_source_polled_again_after_one_that_identifies_each_file_gets_its_data
         assert previews(mainwin)[str(f)]['title'] == [f'Found {n}']
 
 
-def test_acoustid_without_fpcalc_stops_the_run_and_says_what_to_install(mainwin, make_audio, user, qtbot, tmp_path,
-                                                                        listed, no_fpcalc):
+def test_acoustid_without_fpcalc_stops_the_run_and_says_what_to_install(
+    mainwin, make_audio, user, qtbot, tmp_path, listed, no_fpcalc
+):
     # tagsources.txt's note: "Without it, AcoustID is still listed, but
     # searching with it (in the Tag Sources window or a Mass Tagging run) or
     # clicking **Submit Tags** stops with a message saying what to install."
@@ -2159,8 +2246,9 @@ def test_acoustid_without_fpcalc_stops_the_run_and_says_what_to_install(mainwin,
     qtbot.waitUntil(mainwin._messages.isVisible)
 
 
-def test_acoustid_polled_again_keeps_the_other_sources_match(acoust_id, acoustid_service, mainwin, make_audio, user,
-                                                             qtbot, tmp_path, listed):
+def test_acoustid_polled_again_keeps_the_other_sources_match(
+    acoust_id, acoustid_service, mainwin, make_audio, user, qtbot, tmp_path, listed
+):
     # tut5 "How it works": "If a match wasn't found for one Tag Source, but for
     # another the Tag Source will be polled again using the data retrieved from
     # the matching source." and "When done and if matches were found, the
@@ -2190,17 +2278,21 @@ def test_result_counts_reach_the_translation(mainwin, make_audio, tmp_path, qtbo
     # when the code passes the count.
     SyntheticSource.albums = [
         ({'album': 'Album A (Deluxe)', 'artist': 'Artist A'}, tracks(genre='Deluxe')),
-        ({'album': 'Album A', 'artist': 'Artist A'}, tracks(genre='Plain'))]
+        ({'album': 'Album A', 'artist': 'Artist A'}, tracks(genre='Plain')),
+    ]
     window, files = run_album(user, qtbot, mainwin, make_audio, tmp_path)
-    translator = SyntheticTranslation({
-        ('Masstagging', '<b>%n</b> possibly matching albums found.'): '<b>%n</b> synthetic albums',
-        ('Masstagging', '<b>%n</b> results found.'): '<b>%n</b> synthetic results'})
+    translator = SyntheticTranslation(
+        {
+            ('Masstagging', '<b>%n</b> possibly matching albums found.'): '<b>%n</b> synthetic albums',
+            ('Masstagging', '<b>%n</b> results found.'): '<b>%n</b> synthetic results',
+        }
+    )
     QApplication.installTranslator(translator)
     try:
         log = search(user, qtbot, mainwin, window)
     finally:
         QApplication.removeTranslator(translator)
     lines = log.splitlines()
-    assert lines[lines.index('Polling: Synthetic Source') + 1:][:2] == ['2 synthetic results', '2 synthetic albums']
+    assert lines[lines.index('Polling: Synthetic Source') + 1 :][:2] == ['2 synthetic results', '2 synthetic albums']
     assert [previews(mainwin)[str(f)]['genre'] for f in files] == [['Plain']] * 3
     assert all('genre' not in in_file(f) for f in files)

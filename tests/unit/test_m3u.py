@@ -2,6 +2,7 @@
 run in a fresh interpreter whose default encoding is ASCII, as open() is
 on a system whose locale isn't UTF-8. Synthetic playlists.
 """
+
 import json
 import os
 import subprocess
@@ -19,9 +20,13 @@ def run_m3u(code, *args):
     locale; returns what it prints, read as JSON. The code and the
     arguments must be ASCII (\\u escapes for the rest)."""
     prelude = 'import json, sys; import puddlestuff.resource; from puddlestuff import m3u; '
-    done = subprocess.run([sys.executable, '-c', prelude + code, *map(str, args)],
-                          env={**os.environ, **ASCII_LOCALE}, cwd=ROOT,
-                          capture_output=True, text=True)
+    done = subprocess.run(
+        [sys.executable, '-c', prelude + code, *map(str, args)],
+        env={**os.environ, **ASCII_LOCALE},
+        cwd=ROOT,
+        capture_output=True,
+        text=True,
+    )
     assert done.returncode == 0, done.stderr
     return json.loads(done.stdout)
 
@@ -31,8 +36,7 @@ def test_reads_a_utf8_playlist_whatever_the_locale(tmp_path):
     # it reads UTF-8.
     path = tmp_path / 'list.m3u'
     path.write_bytes('#EXTM3U\nmúsica/01.mp3\n'.encode('utf-8'))
-    assert run_m3u('print(json.dumps(m3u.readm3u(sys.argv[1])))', path) == [
-        str(tmp_path / 'música' / '01.mp3')]
+    assert run_m3u('print(json.dumps(m3u.readm3u(sys.argv[1])))', path) == [str(tmp_path / 'música' / '01.mp3')]
 
 
 def test_writes_a_utf8_playlist_whatever_the_locale(tmp_path):
@@ -40,7 +44,10 @@ def test_writes_a_utf8_playlist_whatever_the_locale(tmp_path):
     # A SimpleNamespace stands in for a tag: without a pattern exportm3u reads
     # only its filepath.
     out = tmp_path / 'out.m3u'
-    run_m3u("from types import SimpleNamespace; "
-            "m3u.exportm3u([SimpleNamespace(filepath='/m\\u00fasica/01.mp3')], sys.argv[1]); "
-            "print('null')", out)
+    run_m3u(
+        'from types import SimpleNamespace; '
+        "m3u.exportm3u([SimpleNamespace(filepath='/m\\u00fasica/01.mp3')], sys.argv[1]); "
+        "print('null')",
+        out,
+    )
     assert out.read_bytes() == '#EXTM3U\n/música/01.mp3'.encode('utf-8')

@@ -6,6 +6,7 @@ Tags shows (menus.txt: "With it you can edit/see all the supported
 fields in a file"). Each change is checked in the window and in the
 file. Synthetic files and images.
 """
+
 import mutagen.apev2
 import mutagen.flac
 import mutagen.id3
@@ -49,8 +50,7 @@ def drag_onto(label, mime):
     picture took the drag."""
     viewport = label.viewport()
     pos = QPointF(viewport.rect().center())
-    action, button, none = (Qt.DropAction.CopyAction, Qt.MouseButton.LeftButton,
-                            Qt.KeyboardModifier.NoModifier)
+    action, button, none = (Qt.DropAction.CopyAction, Qt.MouseButton.LeftButton, Qt.KeyboardModifier.NoModifier)
     enter = QDragEnterEvent(pos.toPoint(), action, mime, button, none)
     QApplication.sendEvent(viewport, enter)
     if not enter.isAccepted():
@@ -73,14 +73,25 @@ def put(path, *covers):
         for cover in covers:
             picture = mutagen.flac.Picture()
             picture.data, picture.desc, picture.mime, picture.type = (
-                cover['data'], cover['description'], cover['mime'], cover['imagetype'])
+                cover['data'],
+                cover['description'],
+                cover['mime'],
+                cover['imagetype'],
+            )
             audio.add_picture(picture)
         audio.save()
     else:
         tags = mutagen.id3.ID3(str(path))
         for cover in covers:
-            tags.add(mutagen.id3.APIC(encoding=3, mime=cover['mime'], type=cover['imagetype'],
-                                      desc=cover['description'], data=cover['data']))
+            tags.add(
+                mutagen.id3.APIC(
+                    encoding=3,
+                    mime=cover['mime'],
+                    type=cover['imagetype'],
+                    desc=cover['description'],
+                    data=cover['data'],
+                )
+            )
         tags.save()
 
 
@@ -90,8 +101,7 @@ def stored(path):
         pictures = mutagen.flac.FLAC(str(path)).pictures
     else:
         pictures = mutagen.id3.ID3(str(path)).getall('APIC')
-    return [{'data': p.data, 'description': p.desc, 'imagetype': p.type, 'mime': p.mime}
-            for p in pictures]
+    return [{'data': p.data, 'description': p.desc, 'imagetype': p.type, 'mime': p.mime} for p in pictures]
 
 
 def in_file(path):
@@ -102,18 +112,19 @@ def in_file(path):
 def load(mainwin, make_audio, tmp_path, qtbot, user):
     """load('mp3', [FRONT], []) makes one file per list of covers, each
     with album 'Album' and its own title, and loads them."""
+
     def load(ext, *covers_per_file, **tags):
         music = tmp_path / 'music'
         paths = []
         for number, covers in enumerate(covers_per_file, 1):
-            path = make_audio(f'0{number}.{ext}', music,
-                              **{'album': 'Album', 'title': f'Title {number}', **tags})
+            path = make_audio(f'0{number}.{ext}', music, **{'album': 'Album', 'title': f'Title {number}', **tags})
             put(path, *covers)
             paths.append(path)
         mainwin.openDir(str(music), False)
         qtbot.waitUntil(lambda: mainwin._table.model().rowCount() == len(paths))
         user.activate()
         return paths
+
     return load
 
 
@@ -156,15 +167,13 @@ def shown_cover(pic):
 
 
 def extended_tags(qtbot):
-    qtbot.waitUntil(lambda: any(isinstance(w, ExTags) and w.isVisible()
-                                for w in QApplication.topLevelWidgets()))
+    qtbot.waitUntil(lambda: any(isinstance(w, ExTags) and w.isVisible() for w in QApplication.topLevelWidgets()))
     [window] = [w for w in QApplication.topLevelWidgets() if isinstance(w, ExTags) and w.isVisible()]
     return window
 
 
 def rows(window):
-    return [(window.table.item(row, 0).text(), window.get_field(row)[1])
-            for row in range(window.table.rowCount())]
+    return [(window.table.item(row, 0).text(), window.get_field(row)[1]) for row in range(window.table.rowCount())]
 
 
 def edit_value(user, qtbot, window, field, text, column=1):
@@ -173,8 +182,7 @@ def edit_value(user, qtbot, window, field, text, column=1):
     [row] = [r for r in range(window.table.rowCount()) if window.table.item(r, 0).text() == field]
     item = window.table.item(row, column)
     user.double_click(window.table.viewport(), window.table.visualItemRect(item).center())
-    qtbot.waitUntil(lambda: any(isinstance(w, EditField) and w.isVisible()
-                                for w in QApplication.topLevelWidgets()))
+    qtbot.waitUntil(lambda: any(isinstance(w, EditField) and w.isVisible() for w in QApplication.topLevelWidgets()))
     [dialog] = [w for w in QApplication.topLevelWidgets() if isinstance(w, EditField) and w.isVisible()]
     user.activate(dialog)
     user.press(Key.Key_A, Ctrl)
@@ -273,6 +281,7 @@ def test_remove_last_cover(mainwin, user, load, qtbot):
 
 def test_keep_leaves_each_cover(mainwin, user, load, qtbot):
     from puddlestuff.mainwin.tagpanel import FrameCombo
+
     # tut3.txt: "<keep> will leave artwork unmodified for each file."
     paths = load('mp3', [FRONT], [BACK])
     pic = artwork(user, mainwin, qtbot)
@@ -336,8 +345,7 @@ def test_two_covers_without_descriptions(mainwin, user, load, qtbot, dialogs, tm
 
     user.click_menu('&Save')
     qtbot.waitUntil(lambda: len(stored(path)) == 2)
-    assert {c['description']: c['data'] for c in stored(path)} == {
-        '': image('PNG', 10), ' ': image('PNG', 20)}
+    assert {c['description']: c['data'] for c in stored(path)} == {'': image('PNG', 10), ' ': image('PNG', 20)}
 
 
 def test_change_description_and_type_of_existing_cover(mainwin, load, qtbot, user):
@@ -438,7 +446,7 @@ def test_oversized_flac_cover_is_reported(load, mainwin, user, qtbot, dialogs, l
     # followed by zero bytes, over the 16 MiB a FLAC metadata block holds.
     [path] = load('flac', [])
     big = tmp_path / 'big.png'
-    big.write_bytes(image('PNG', 10) + bytes(2 ** 24))
+    big.write_bytes(image('PNG', 10) + bytes(2**24))
     pic = artwork(user, mainwin, qtbot)
     select(user, 1)
     dialogs.answer('QFileDialog.getOpenFileName', (str(big), ''))
@@ -462,8 +470,7 @@ def rename_field(user, qtbot, window, field, name):
     [row] = [r for r in range(window.table.rowCount()) if window.table.item(r, 0).text() == field]
     item = window.table.item(row, 0)
     user.double_click(window.table.viewport(), window.table.visualItemRect(item).center())
-    qtbot.waitUntil(lambda: any(isinstance(w, EditField) and w.isVisible()
-                                for w in QApplication.topLevelWidgets()))
+    qtbot.waitUntil(lambda: any(isinstance(w, EditField) and w.isVisible() for w in QApplication.topLevelWidgets()))
     [dialog] = [w for w in QApplication.topLevelWidgets() if isinstance(w, EditField) and w.isVisible()]
     user.activate(dialog)
     user.press(Key.Key_F, Alt)
@@ -541,8 +548,7 @@ def test_add_cover_in_extended_tags(load, user, qtbot, dialogs, tmp_path, ext):
     user.press(Key.Key_Down)
     user.click(win.okcancel.okButton)
     qtbot.waitUntil(lambda: bool(stored(path)))
-    assert stored(path) == [{'data': image('PNG', 10), 'description': 'Front',
-                             'imagetype': 4, 'mime': 'image/png'}]
+    assert stored(path) == [{'data': image('PNG', 10), 'description': 'Front', 'imagetype': 4, 'mime': 'image/png'}]
 
 
 def test_edit_keeps_covers_that_differ(load, user, qtbot):
@@ -614,6 +620,7 @@ def test_edit_keeps_covers_that_differ_in_a_translated_window(load, mainwin, qtb
     # file." (#656: editing a field must not delete the covers.) Synthetic
     # files; the German translation is one of the program's own.
     from PyQt6.QtCore import QTranslator
+
     translator = QTranslator()
     assert translator.load('translations:puddletag_de.qm')
     QApplication.installTranslator(translator)
@@ -629,10 +636,8 @@ def test_edit_keeps_covers_that_differ_in_a_translated_window(load, mainwin, qtb
         [row] = [r for r in range(win.table.rowCount()) if win.table.item(r, 0).text() == 'album']
         item = win.table.item(row, 1)
         user.double_click(win.table.viewport(), win.table.visualItemRect(item).center())
-        qtbot.waitUntil(lambda: any(isinstance(w, EditField) and w.isVisible()
-                                    for w in QApplication.topLevelWidgets()))
-        [dialog] = [w for w in QApplication.topLevelWidgets()
-                    if isinstance(w, EditField) and w.isVisible()]
+        qtbot.waitUntil(lambda: any(isinstance(w, EditField) and w.isVisible() for w in QApplication.topLevelWidgets()))
+        [dialog] = [w for w in QApplication.topLevelWidgets() if isinstance(w, EditField) and w.isVisible()]
         user.activate(dialog)
         user.press(Key.Key_A, Ctrl)
         user.type('New')
@@ -652,9 +657,10 @@ def load_values(mainwin, make_audio, tmp_path, qtbot, user, values, covers=()):
     """One FLAC per value, with that value in 'bailable' and the cover of
     its number if any; all selected."""
     music = tmp_path / 'music'
-    paths = [make_audio(f'0{number}.flac', music, album='Album', title=f'Title {number}',
-                        bailable=value)
-             for number, value in enumerate(values, 1)]
+    paths = [
+        make_audio(f'0{number}.flac', music, album='Album', title=f'Title {number}', bailable=value)
+        for number, value in enumerate(values, 1)
+    ]
     for path, cover in zip(paths, covers):
         put(path, cover)
     mainwin.openDir(str(music), False)
@@ -726,8 +732,7 @@ def test_drop_an_image_file_adds_a_cover(mainwin, user, load, qtbot, tmp_path):
     user.activate()
     user.click_menu('&Save')
     qtbot.waitUntil(lambda: bool(stored(path)))
-    assert stored(path) == [{'data': image('PNG', 10), 'description': '', 'imagetype': 3,
-                             'mime': 'image/png'}]
+    assert stored(path) == [{'data': image('PNG', 10), 'description': '', 'imagetype': 3, 'mime': 'image/png'}]
 
 
 def test_dragged_text_is_refused(mainwin, user, load, qtbot):
@@ -922,8 +927,7 @@ def test_mp4_cover_has_no_description_or_type(mainwin, make_audio, tmp_path, qtb
     # setting descriptions." The docs are silent on the type.
     path = make_audio('01.m4a', tmp_path / 'music', album='Album', title='Title 1')
     audio = mutagen.mp4.MP4(str(path))
-    audio['covr'] = [mutagen.mp4.MP4Cover(image('PNG', 10),
-                                          imageformat=mutagen.mp4.MP4Cover.FORMAT_PNG)]
+    audio['covr'] = [mutagen.mp4.MP4Cover(image('PNG', 10), imageformat=mutagen.mp4.MP4Cover.FORMAT_PNG)]
     audio.save()
     mainwin.openDir(str(path.parent), False)
     qtbot.waitUntil(lambda: mainwin._table.model().rowCount() == 1)
@@ -972,12 +976,12 @@ def test_drop_a_cover_in_extended_tags(load, user, qtbot, tmp_path):
     assert win.piclabel.context == '1/1'
     user.click(win.okcancel.okButton)
     qtbot.waitUntil(lambda: bool(stored(path)))
-    assert stored(path) == [{'data': image('PNG', 10), 'description': '',
-                             'imagetype': 3, 'mime': 'image/png'}]
+    assert stored(path) == [{'data': image('PNG', 10), 'description': '', 'imagetype': 3, 'mime': 'image/png'}]
 
 
 def test_save_keeps_a_broken_cover_shown_after_a_good_one(mainwin, user, load, qtbot):
     from puddlestuff.mainwin.tagpanel import FrameCombo
+
     # tut3.txt: "covers you modify aren't saved automatically. You still
     # need to use Save from the File menu." and "<keep> will leave artwork
     # unmodified for each file." Synthetic: the second file's cover is not
@@ -1016,9 +1020,9 @@ def test_picture_built_with_covers(qtbot):
     assert pic.context == '1/1'
 
 
-@pytest.mark.parametrize('width, height, edge', [
-    pytest.param(500, 400, 40, id='froze'),
-    pytest.param(640, 480, 100, id='cut off')])
+@pytest.mark.parametrize(
+    'width, height, edge', [pytest.param(500, 400, 40, id='froze'), pytest.param(640, 480, 100, id='cut off')]
+)
 def test_cover_with_transparent_edges(load, mainwin, qtbot, user, width, height, edge):
     # #1126: selecting a file whose cover has transparent edges froze
     # puddletag, or showed the cover cut off, with scroll bars.
@@ -1047,8 +1051,9 @@ def transparent_edges(width, height, opaque_width, opaque_height):
     picture = QImage(width, height, QImage.Format.Format_ARGB32)
     picture.fill(Qt.GlobalColor.transparent)
     painter = QPainter(picture)
-    painter.fillRect((width - opaque_width) // 2, (height - opaque_height) // 2,
-                     opaque_width, opaque_height, Qt.GlobalColor.darkBlue)
+    painter.fillRect(
+        (width - opaque_width) // 2, (height - opaque_height) // 2, opaque_width, opaque_height, Qt.GlobalColor.darkBlue
+    )
     painter.end()
     buffer = QBuffer()
     buffer.open(QIODevice.OpenModeFlag.WriteOnly)
@@ -1099,18 +1104,21 @@ def test_cover_with_transparent_edges_added_in_extended_tags_shown_whole(load, u
     assert not pic.label.verticalScrollBar().isVisible()
     user.click(win.okcancel.okButton)
     qtbot.waitUntil(lambda: bool(stored(path)))
-    assert stored(path) == [{'data': png.read_bytes(), 'description': '',
-                             'imagetype': 3, 'mime': 'image/png'}]
+    assert stored(path) == [{'data': png.read_bytes(), 'description': '', 'imagetype': 3, 'mime': 'image/png'}]
 
 
 def ape_pictures(path):
     """The binary items of an APEv2 file, as mutagen reads them."""
-    return {key: bytes(value.value) for key, value in mutagen.apev2.APEv2(str(path)).items()
-            if value.kind == mutagen.apev2.BINARY}
+    return {
+        key: bytes(value.value)
+        for key, value in mutagen.apev2.APEv2(str(path)).items()
+        if value.kind == mutagen.apev2.BINARY
+    }
 
 
 def test_artist_picture_added_to_a_wavpack_file_keeps_its_front_cover(
-        mainwin, make_audio, user, qtbot, dialogs, tmp_path):
+    mainwin, make_audio, user, qtbot, dialogs, tmp_path
+):
     # tut3.txt: "right click on the shown picture container to get a menu.
     # With it you can add/remove/edit artwork" and "Choose a cover type by
     # clicking the button next to the description box." Mp3tag saves each
@@ -1135,7 +1143,11 @@ def test_artist_picture_added_to_a_wavpack_file_keeps_its_front_cover(
     before = ape_pictures(path)
     user.click_menu('&Save')
     qtbot.waitUntil(lambda: ape_pictures(path) != before)
-    assert ape_pictures(path) == {'Cover Art (Artist)': b'Artist\0' + image('PNG', 30),
-                                  'Cover Art (Front)': b'Front\0' + FRONT['data']}
-    assert sorted((cover['description'], cover['imagetype'])
-                  for cover in mainwin._table.model().taginfo[0].images) == [('Artist', 8), ('Front', 3)]
+    assert ape_pictures(path) == {
+        'Cover Art (Artist)': b'Artist\0' + image('PNG', 30),
+        'Cover Art (Front)': b'Front\0' + FRONT['data'],
+    }
+    assert sorted((cover['description'], cover['imagetype']) for cover in mainwin._table.model().taginfo[0].images) == [
+        ('Artist', 8),
+        ('Front', 3),
+    ]

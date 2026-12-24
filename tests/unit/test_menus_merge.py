@@ -4,6 +4,7 @@ changed by hand and adds what the new version changed. The short lists are
 synthetic; the other inputs are the files puddletag 2.3.0 to 2.5.0
 installed (tests/data/v33) and this version's, with synthetic hand edits.
 """
+
 import copy
 import hashlib
 import json
@@ -63,24 +64,42 @@ def notices(caplog):
 # Copies of the defaults merge only when the version goes up: a change to
 # the shipped files without a new version never reaches those who have them.
 RELEASED = {
-    33: {'menus': '2e91902d5f805dc2181feb87821010a2be6d9a72e6eafc706858ebc2cedf4e15',
-         'shortcuts': 'f3a1e4898c2dd687f239fed3f497f3d80884cf742de6641fd1179594e5541e3e'},
-    34: {'menus': '3b0b390544d8ec3e879ea1d4bf4c3bbbde4a15fb9aab3c7f8668b1d5568b52b3',
-         'shortcuts': '64d8fa5b2af95fd0344e845e90160925d56d95270bd96afd95a664d17f952cc2'},
-    35: {'menus': '38eb5327fcd94125c0a15b7508bafe010f1d1e68ae9c0bcb379f28fe6c03ae55',
-         'shortcuts': '21131eb81e3cca5d7c44225580cb95ce99770064b5a6cbe9781fac0e212ea9ac'},
-    36: {'menus': '29e01ac6df07b79dd5f30acd315ecd7fc684ce0981085d1e4f4440efb4b9e535',
-         'shortcuts': '232436dcc9bca96298dc2e9ee2d6479797ea8824caccff7f5f078106cb86aa72'},
-    37: {'menus': 'e223a65c325c92c180e8c3d0fee7223419d4cd75a52d517cc8cd0b62f512da58',
-         'shortcuts': '89610f5a4ab55991be1025a81c1d05e9179423a113d099e1a097fbe9009b5dd7'},
-    38: {'menus': '54fd038c65b0d0332299ab6c8db3bb23bd399ac415de6387c9bcac1fd28951f6',
-         'shortcuts': '07a86dd26214269172fe04d65f11dcfc7f3d09416fb6952af265a23efe8600ff'},
-    39: {'menus': '67176a480f27513da3cd6a97311f64e5b72549d34b3e4ec13a5ba9af305fec19',
-         'shortcuts': '5f07f36dbda20afa417440e9db4867d1ad552a7e609ac2f71ac642f2d5470b2c'},
-    40: {'menus': '55a900782d24056b043b50a6f53ed4bf03c06145682b8d026b76354c70a0515b',
-         'shortcuts': '42ca40944f9d85b91533b6b9ac46e725ddfd9b7acc7790e1c69d376c2b23c833'},
-    41: {'menus': '57565c8597b958c184fe05dfeac46922169b3c772c39b21e4b3b1b3de138c0f5',
-         'shortcuts': '88120bd8314e91646222a72cdf8a5883608cae268afb87ac3ddde319568122a1'},
+    33: {
+        'menus': '2e91902d5f805dc2181feb87821010a2be6d9a72e6eafc706858ebc2cedf4e15',
+        'shortcuts': 'f3a1e4898c2dd687f239fed3f497f3d80884cf742de6641fd1179594e5541e3e',
+    },
+    34: {
+        'menus': '3b0b390544d8ec3e879ea1d4bf4c3bbbde4a15fb9aab3c7f8668b1d5568b52b3',
+        'shortcuts': '64d8fa5b2af95fd0344e845e90160925d56d95270bd96afd95a664d17f952cc2',
+    },
+    35: {
+        'menus': '38eb5327fcd94125c0a15b7508bafe010f1d1e68ae9c0bcb379f28fe6c03ae55',
+        'shortcuts': '21131eb81e3cca5d7c44225580cb95ce99770064b5a6cbe9781fac0e212ea9ac',
+    },
+    36: {
+        'menus': '29e01ac6df07b79dd5f30acd315ecd7fc684ce0981085d1e4f4440efb4b9e535',
+        'shortcuts': '232436dcc9bca96298dc2e9ee2d6479797ea8824caccff7f5f078106cb86aa72',
+    },
+    37: {
+        'menus': 'e223a65c325c92c180e8c3d0fee7223419d4cd75a52d517cc8cd0b62f512da58',
+        'shortcuts': '89610f5a4ab55991be1025a81c1d05e9179423a113d099e1a097fbe9009b5dd7',
+    },
+    38: {
+        'menus': '54fd038c65b0d0332299ab6c8db3bb23bd399ac415de6387c9bcac1fd28951f6',
+        'shortcuts': '07a86dd26214269172fe04d65f11dcfc7f3d09416fb6952af265a23efe8600ff',
+    },
+    39: {
+        'menus': '67176a480f27513da3cd6a97311f64e5b72549d34b3e4ec13a5ba9af305fec19',
+        'shortcuts': '5f07f36dbda20afa417440e9db4867d1ad552a7e609ac2f71ac642f2d5470b2c',
+    },
+    40: {
+        'menus': '55a900782d24056b043b50a6f53ed4bf03c06145682b8d026b76354c70a0515b',
+        'shortcuts': '42ca40944f9d85b91533b6b9ac46e725ddfd9b7acc7790e1c69d376c2b23c833',
+    },
+    41: {
+        'menus': '57565c8597b958c184fe05dfeac46922169b3c772c39b21e4b3b1b3de138c0f5',
+        'shortcuts': '88120bd8314e91646222a72cdf8a5883608cae268afb87ac3ddde319568122a1',
+    },
 }
 
 # Synthetic hand edits, applied to a menus file of either version.
@@ -130,36 +149,43 @@ def test_list_changed_on_each_side():
     # menus.txt: "When a new version of puddletag changes these files, it keeps your changes:
     # what you added, removed, moved or changed stays as you left it, and the new version's
     # new commands go in next to the entries they followed." Synthetic lists.
-    merged, notes = ls.merge_defaults({'a': ['x', 'y'], 'b': ['p']},
-                                      {'a': ['x', 'y'], 'b': ['p', 'q']},
-                                      {'a': ['x', 'z'], 'b': ['p']})
+    merged, notes = ls.merge_defaults(
+        {'a': ['x', 'y'], 'b': ['p']}, {'a': ['x', 'y'], 'b': ['p', 'q']}, {'a': ['x', 'z'], 'b': ['p']}
+    )
 
     assert merged == {'a': ['x', 'z'], 'b': ['p', 'q']}
     assert notes == []
 
 
-@pytest.mark.parametrize('base, mine, new, expected', [
-    pytest.param(['a', 'b', 'c'], ['a', 'u', 'b', 'c'], ['a', 'b', 'c', 'n'], ['a', 'u', 'b', 'c', 'n'],
-                 id='yours-added'),
-    pytest.param(['a', 'b', 'c'], ['a', 'c'], ['a', 'b', 'c', 'n'], ['a', 'c', 'n'],
-                 id='yours-removed'),
-    pytest.param(['a', 'b', 'c'], ['c', 'a', 'b'], ['a', 'b'], ['a', 'b'],
-                 id='removed-where-you-moved-it'),
-    pytest.param(['a', 'b', 'c'], ['u', 'a', 'b', 'c'], ['a', 'n1', 'n2', 'c'], ['u', 'a', 'n1', 'n2', 'c'],
-                 id='replaced-in-place'),
-    pytest.param(['a', 'b', 'c'], ['a', 'c'], ['a', 'b', 'n', 'c'], ['a', 'n', 'c'],
-                 id='neighbour-removed'),
-    pytest.param(['a', 'b'], ['u'], ['n', 'a', 'b'], ['u', 'n'],
-                 id='no-neighbour-left'),
-    pytest.param(['a', S, 'b'], ['a', S, 'b', 'u'], ['a', S, 'b', S, 'n'], ['a', S, 'b', S, 'n', 'u'],
-                 id='separator-added'),
-    pytest.param(['a', S, 'b', 'c'], ['a', S, 'b', 'c', 'u'], ['a', 'b', 'c'], ['a', 'b', 'c', 'u'],
-                 id='separator-removed'),
-    pytest.param(['a', S, 'b'], ['a', 'b', 'u'], ['a', S, 'b', 'n'], ['a', 'b', 'n', 'u'],
-                 id='your-separator-removed'),
-    pytest.param(['a', 'b'], ['a', 'b', 'n'], ['a', 'n'], ['a', 'n'],
-                 id='not-added-twice'),
-])
+@pytest.mark.parametrize(
+    'base, mine, new, expected',
+    [
+        pytest.param(
+            ['a', 'b', 'c'], ['a', 'u', 'b', 'c'], ['a', 'b', 'c', 'n'], ['a', 'u', 'b', 'c', 'n'], id='yours-added'
+        ),
+        pytest.param(['a', 'b', 'c'], ['a', 'c'], ['a', 'b', 'c', 'n'], ['a', 'c', 'n'], id='yours-removed'),
+        pytest.param(['a', 'b', 'c'], ['c', 'a', 'b'], ['a', 'b'], ['a', 'b'], id='removed-where-you-moved-it'),
+        pytest.param(
+            ['a', 'b', 'c'],
+            ['u', 'a', 'b', 'c'],
+            ['a', 'n1', 'n2', 'c'],
+            ['u', 'a', 'n1', 'n2', 'c'],
+            id='replaced-in-place',
+        ),
+        pytest.param(['a', 'b', 'c'], ['a', 'c'], ['a', 'b', 'n', 'c'], ['a', 'n', 'c'], id='neighbour-removed'),
+        pytest.param(['a', 'b'], ['u'], ['n', 'a', 'b'], ['u', 'n'], id='no-neighbour-left'),
+        pytest.param(
+            ['a', S, 'b'], ['a', S, 'b', 'u'], ['a', S, 'b', S, 'n'], ['a', S, 'b', S, 'n', 'u'], id='separator-added'
+        ),
+        pytest.param(
+            ['a', S, 'b', 'c'], ['a', S, 'b', 'c', 'u'], ['a', 'b', 'c'], ['a', 'b', 'c', 'u'], id='separator-removed'
+        ),
+        pytest.param(
+            ['a', S, 'b'], ['a', 'b', 'u'], ['a', S, 'b', 'n'], ['a', 'b', 'n', 'u'], id='your-separator-removed'
+        ),
+        pytest.param(['a', 'b'], ['a', 'b', 'n'], ['a', 'n'], ['a', 'n'], id='not-added-twice'),
+    ],
+)
 def test_list_merge(base, mine, new, expected):
     # menus.txt: "When a new version of puddletag changes these files, it keeps your changes:
     # what you added, removed, moved or changed stays as you left it, and the new version's
@@ -200,10 +226,13 @@ def test_entry_the_new_version_removed_goes():
     assert notes == ['k: the new version removed it; your changes to it are only in the backup']
 
 
-@pytest.mark.parametrize('mine, new, expected, notes', [
-    pytest.param('U', 'N', 'U', ["k: kept your 'U'; the new version has 'N'"], id='value'),
-    pytest.param(['a', 'u'], ['a', 'n'], ['a', 'u', 'n'], [], id='list'),
-])
+@pytest.mark.parametrize(
+    'mine, new, expected, notes',
+    [
+        pytest.param('U', 'N', 'U', ["k: kept your 'U'; the new version has 'N'"], id='value'),
+        pytest.param(['a', 'u'], ['a', 'n'], ['a', 'u', 'n'], [], id='list'),
+    ],
+)
 def test_entries_both_added(mine, new, expected, notes):
     # menus.txt: "Where you and the new version changed the same thing, yours stays, except
     # that a command the new version removed goes." Synthetic entries.
@@ -230,9 +259,9 @@ def test_command_both_added_under_one_name_keeps_both():
 def test_entries_follow_the_new_order_then_yours():
     # The docs are silent: the merged file lists the new version's entries in its order, then
     # the ones you added, as the maintainer decided. Synthetic entries.
-    merged, notes = ls.merge_defaults({'a': 1, 'b': 1, 'c': 1},
-                                      {'c': 1, 'u': 1, 'a': 2, 'b': 1},
-                                      {'a': 1, 'n': 1, 'b': 1, 'c': 1})
+    merged, notes = ls.merge_defaults(
+        {'a': 1, 'b': 1, 'c': 1}, {'c': 1, 'u': 1, 'a': 2, 'b': 1}, {'a': 1, 'n': 1, 'b': 1, 'c': 1}
+    )
 
     assert merged == {'a': 2, 'n': 1, 'b': 1, 'c': 1, 'u': 1}
     assert list(merged) == ['a', 'n', 'b', 'c', 'u']
@@ -243,9 +272,9 @@ def test_key_turned_into_a_list_of_keys():
     # menus.txt: "When a new version of puddletag changes these files, it keeps your changes:
     # what you added, removed, moved or changed stays as you left it, and the new version's
     # new commands go in next to the entries they followed." Synthetic keys.
-    merged, notes = ls.merge_defaults({'k': 'Ctrl+V', 'o': 1},
-                                      {'k': ['Ctrl+V', 'Ctrl+B'], 'o': 1},
-                                      {'k': 'Ctrl+V', 'o': 2})
+    merged, notes = ls.merge_defaults(
+        {'k': 'Ctrl+V', 'o': 1}, {'k': ['Ctrl+V', 'Ctrl+B'], 'o': 1}, {'k': 'Ctrl+V', 'o': 2}
+    )
 
     assert merged == {'k': ['Ctrl+V', 'Ctrl+B'], 'o': 2}
     assert notes == []
@@ -711,9 +740,11 @@ def test_shipped_defaults_are_the_ones_released():
             data = json.loads(path.read_text(encoding='utf-8'))
             assert data['info']['version'] == str(version)
             digest = hashlib.sha256(json.dumps(data, sort_keys=True).encode()).hexdigest()
-            assert digest == pin, (f'{path.name} changed: save the released file as '
-                                   f'data/{name}-{ls.__version__}, bump the version in data/menus, '
-                                   f'data/shortcuts and loadshortcuts.py, and add its hashes here')
+            assert digest == pin, (
+                f'{path.name} changed: save the released file as '
+                f'data/{name}-{ls.__version__}, bump the version in data/menus, '
+                f'data/shortcuts and loadshortcuts.py, and add its hashes here'
+            )
 
 
 def test_versions_agree():

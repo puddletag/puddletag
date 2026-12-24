@@ -2,6 +2,7 @@
 information like filetype, version, etc."), run as a user runs it: the Edit
 menu and the File-View's right-click menu. Synthetic files.
 """
+
 import re
 
 import pytest
@@ -58,8 +59,9 @@ def panel(window):
     groups = {}
     for box in window.findChildren(QGroupBox):
         grid = box.layout()
-        rows = [[shown(grid.itemAtPosition(row, column).widget()) for column in (0, 1)]
-                for row in range(grid.rowCount())]
+        rows = [
+            [shown(grid.itemAtPosition(row, column).widget()) for column in (0, 1)] for row in range(grid.rowCount())
+        ]
         groups[box.title()] = {name.removesuffix(':'): value for name, value in rows}
     return groups
 
@@ -102,8 +104,13 @@ def test_format_information(mainwin, qtbot, user, loaded):
     assert re.fullmatch(DATETIME, groups['File']['Modified'])
     assert re.fullmatch(r'\d+(\.\d+)? (B|KB|MB|GB)', groups['File']['Size'])
     # MPEG 1 Layer 3 is what a 44.1 kHz MP3 is (synthetic file).
-    assert groups['Version'] == {'Bitrate': on_disk['__bitrate'], 'Frequency': '44.1 kHz',
-                                 'Length': '00:01', 'Mode': 'Mono', 'Version': 'MPEG 1 Layer 3'}
+    assert groups['Version'] == {
+        'Bitrate': on_disk['__bitrate'],
+        'Frequency': '44.1 kHz',
+        'Length': '00:01',
+        'Mode': 'Mono',
+        'Version': 'MPEG 1 Layer 3',
+    }
     assert re.fullmatch(r'\d+ kb/s', groups['Version']['Bitrate'])
 
 

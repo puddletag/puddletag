@@ -6,6 +6,7 @@ tag_versions.tag_values), and the Update From Tag function (function.txt).
 
 Synthetic files and tags.
 """
+
 import mutagen.apev2
 import mutagen.id3
 import pytest
@@ -40,8 +41,11 @@ def flac_with_id3(make_audio):
 FILES = {'mp3': mp3_with_apev2, 'flac': flac_with_id3}
 
 
-@pytest.mark.parametrize('kind, tags', [('mp3', ['ID3v2.4', 'ID3v1.1', 'APEv2']),
-                                        ('flac', ['VorbisComment', 'ID3v2.4'])], ids=['mp3', 'flac'])
+@pytest.mark.parametrize(
+    'kind, tags',
+    [('mp3', ['ID3v2.4', 'ID3v1.1', 'APEv2']), ('flac', ['VorbisComment', 'ID3v2.4'])],
+    ids=['mp3', 'flac'],
+)
 def test_tag_lists_every_tag(make_audio, kind, tags):
     # tags.txt: "Comma-Separated list of tags found in file. Eg.
     # VorbisComment, ID3v2.4, ID3v1.1": the tag puddletag reads first.
@@ -49,12 +53,16 @@ def test_tag_lists_every_tag(make_audio, kind, tags):
     assert (listed[0], sorted(listed)) == (tags[0], sorted(tags))
 
 
-@pytest.mark.parametrize('kind, tag, values', [
-    ('mp3', 'APEv2', {'title': ['APE title'], 'artist': ['APE artist'], 'album': ['APE album']}),
-    ('mp3', 'ID3v1.1', {'title': ['ID3 title'], 'artist': ['ID3 artist']}),
-    ('mp3', 'ID3v2.4', {'title': ['ID3 title'], 'artist': ['ID3 artist']}),
-    ('flac', 'ID3v2.4', {'title': ['ID3 title'], 'artist': ['ID3 artist', 'ID3 other'], 'album': ['ID3 album']}),
-], ids=['mp3-APEv2', 'mp3-ID3v1.1', 'mp3-ID3v2.4', 'flac-ID3v2.4'])
+@pytest.mark.parametrize(
+    'kind, tag, values',
+    [
+        ('mp3', 'APEv2', {'title': ['APE title'], 'artist': ['APE artist'], 'album': ['APE album']}),
+        ('mp3', 'ID3v1.1', {'title': ['ID3 title'], 'artist': ['ID3 artist']}),
+        ('mp3', 'ID3v2.4', {'title': ['ID3 title'], 'artist': ['ID3 artist']}),
+        ('flac', 'ID3v2.4', {'title': ['ID3 title'], 'artist': ['ID3 artist', 'ID3 other'], 'album': ['ID3 album']}),
+    ],
+    ids=['mp3-APEv2', 'mp3-ID3v1.1', 'mp3-ID3v2.4', 'flac-ID3v2.4'],
+)
 def test_stored_tags(make_audio, kind, tag, values):
     # tags.txt and id3.txt name the fields: TIT2 is title, and so on.
     assert dict(tag_versions.tag_values(str(FILES[kind](make_audio)), tag)) == values
@@ -67,7 +75,10 @@ def test_remove_tag_leaves_the_apev2_tag(make_audio):
     audioinfo.Tag(str(path)).delete()
     assert tag_versions.tags_in_file(str(path)) == ['APEv2']
     assert dict(tag_versions.tag_values(str(path), 'APEv2')) == {
-        'album': ['APE album'], 'artist': ['APE artist'], 'title': ['APE title']}
+        'album': ['APE album'],
+        'artist': ['APE artist'],
+        'title': ['APE title'],
+    }
     assert audioinfo.Tag(str(path))['__tag'] == 'APEv2'
 
 
@@ -88,16 +99,20 @@ def update_from_tag(path, fields, tag_type):
     return apply_actions([action], audioinfo.Tag(str(path)))
 
 
-@pytest.mark.parametrize('kind, tag_type, fields, expected', [
-    # "Updates the fields specified with the values found in Tag type."
-    ('mp3', 'APEv2', 'title;artist', {'title': ['APE title'], 'artist': ['APE artist']}),
-    # function.txt's own case: "If your FLAC file has an ID3 tag ... update
-    # the FLAC tag with the ID3 tag's contents".
-    ('flac', 'ID3', 'title;artist', {'title': ['ID3 title'], 'artist': ['ID3 artist', 'ID3 other']}),
-    # "Start the list with the tilde (~) character to update all the fields
-    # except the ones in the list."
-    ('mp3', 'APEv2', '~title;artist', {'album': ['APE album']}),
-], ids=['mp3-APEv2-title;artist', 'flac-ID3-title;artist', 'mp3-APEv2-~title;artist'])
+@pytest.mark.parametrize(
+    'kind, tag_type, fields, expected',
+    [
+        # "Updates the fields specified with the values found in Tag type."
+        ('mp3', 'APEv2', 'title;artist', {'title': ['APE title'], 'artist': ['APE artist']}),
+        # function.txt's own case: "If your FLAC file has an ID3 tag ... update
+        # the FLAC tag with the ID3 tag's contents".
+        ('flac', 'ID3', 'title;artist', {'title': ['ID3 title'], 'artist': ['ID3 artist', 'ID3 other']}),
+        # "Start the list with the tilde (~) character to update all the fields
+        # except the ones in the list."
+        ('mp3', 'APEv2', '~title;artist', {'album': ['APE album']}),
+    ],
+    ids=['mp3-APEv2-title;artist', 'flac-ID3-title;artist', 'mp3-APEv2-~title;artist'],
+)
 def test_update_from_tag(make_audio, kind, tag_type, fields, expected):
     assert update_from_tag(FILES[kind](make_audio), fields, tag_type) == expected
 
@@ -121,8 +136,11 @@ def test_musicbrainz_ids_in_an_id3_tag(make_audio):
     assert (tags['MUSICBRAINZ_ALBUMID'], tags['MUSICBRAINZ_TRACKID']) == (['album-id'], ['track-id'])
 
 
-@pytest.mark.parametrize('kind, tag_type, read', [('mp3', 'APEv2', mutagen.apev2.APEv2),
-                                                  ('flac', 'ID3', mutagen.id3.ID3)], ids=['mp3', 'flac'])
+@pytest.mark.parametrize(
+    'kind, tag_type, read',
+    [('mp3', 'APEv2', mutagen.apev2.APEv2), ('flac', 'ID3', mutagen.id3.ID3)],
+    ids=['mp3', 'flac'],
+)
 def test_update_from_tag_keeps_that_tag(make_audio, kind, tag_type, read):
     # "The tag will be not be changed in any manner": the APEv2 or ID3 tag
     # is as it was after the update is saved.
@@ -134,8 +152,7 @@ def test_update_from_tag_keeps_that_tag(make_audio, kind, tag_type, read):
     assert {k: str(v) for k, v in read(str(path)).items()} == {k: str(v) for k, v in before.items()}
 
 
-@pytest.mark.parametrize('name, tag_type', [('song.mp3', 'APEv2'), ('song.flac', 'ID3')],
-                         ids=['mp3-APEv2', 'flac-ID3'])
+@pytest.mark.parametrize('name, tag_type', [('song.mp3', 'APEv2'), ('song.flac', 'ID3')], ids=['mp3-APEv2', 'flac-ID3'])
 def test_update_from_tag_without_that_tag(make_audio, name, tag_type):
     # "Updates the fields specified with the values found in Tag type.": the
     # file has no such tag, so nothing is found. Synthetic files.

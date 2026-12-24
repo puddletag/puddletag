@@ -5,6 +5,7 @@ and every file in it moves along") or Convert > Rename Directories
 in Pattern Combo"). Each rename is checked in the table and on disk.
 Synthetic files.
 """
+
 import os
 
 import pytest
@@ -90,8 +91,7 @@ def test_refresh_rereads_a_folder_named_like_the_renamed_one(mainwin, make_audio
     table.setFocus()
     user.press(Key.Key_F5)
     qtbot.waitUntil(lambda: table.model().rowCount() == 3)
-    assert in_table(table) == [str(m / 'Album 2' / '02.mp3'), str(m / 'Album 2' / '03.mp3'),
-                               str(m / 'New' / '01.mp3')]
+    assert in_table(table) == [str(m / 'Album 2' / '02.mp3'), str(m / 'Album 2' / '03.mp3'), str(m / 'New' / '01.mp3')]
     assert sorted(os.listdir(m)) == ['Album 2', 'New']
 
 
@@ -106,8 +106,11 @@ def test_files_deeper_down_move_along(mainwin, make_audio, tmp_path, qtbot, user
     show_dirname(table)
     type_dirname(user, row_of(table, m / 'Album' / '01.mp3'), 'New')
     qtbot.waitUntil((m / 'New' / '01.mp3').exists)
-    expected = [str(m / 'New' / '01.mp3'), str(m / 'New' / 'CD1' / '02.mp3'),
-                str(m / 'New' / 'CD1' / 'Disc' / '03.mp3')]
+    expected = [
+        str(m / 'New' / '01.mp3'),
+        str(m / 'New' / 'CD1' / '02.mp3'),
+        str(m / 'New' / 'CD1' / 'Disc' / '03.mp3'),
+    ]
     assert in_table(table) == expected
     assert all(os.path.exists(path) for path in expected)
 

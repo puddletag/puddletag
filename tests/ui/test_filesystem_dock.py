@@ -2,14 +2,23 @@
 folders clicked in its tree, its right-click menu and Go to parent
 folder. Each load is checked in the table and on disk. Synthetic files.
 """
+
 import shutil
 import threading
 
 import pytest
 from PyQt6.QtCore import QPoint, QRect, Qt, QTimer
 from PyQt6.QtGui import QFileSystemModel
-from PyQt6.QtWidgets import (QAbstractItemView, QApplication, QCheckBox, QMenu, QMessageBox, QProxyStyle, QStyle,
-                             QStyleOptionButton)
+from PyQt6.QtWidgets import (
+    QAbstractItemView,
+    QApplication,
+    QCheckBox,
+    QMenu,
+    QMessageBox,
+    QProxyStyle,
+    QStyle,
+    QStyleOptionButton,
+)
 
 from puddlestuff import audioinfo
 from puddlestuff.mainwin import dirview
@@ -35,8 +44,10 @@ Yes = QMessageBox.StandardButton.Yes
 def music(make_audio, tmp_path):
     """a/01.mp3, a/sub/02.mp3, b/03.mp3 and c/04.mp3, each titled after
     its folder, keyed by folder."""
-    return {name: make_audio(f'0{i}.mp3', tmp_path / name, artist='Artist', title=f'Title {name}')
-            for i, name in enumerate(['a', 'a/sub', 'b', 'c'], 1)}
+    return {
+        name: make_audio(f'0{i}.mp3', tmp_path / name, artist='Artist', title=f'Title {name}')
+        for i, name in enumerate(['a', 'a/sub', 'b', 'c'], 1)
+    }
 
 
 def in_file(path):
@@ -74,9 +85,13 @@ def folder_pos(qtbot, view, path):
     index = view.model().index(str(path))
     view.scrollTo(index, QAbstractItemView.ScrollHint.PositionAtCenter)
     pos = []
-    qtbot.waitUntil(lambda: view.indexAt(view.visualRect(index).center()) == index
-                    and view.viewport().rect().contains(view.visualRect(index).center())
-                    and not pos.append(view.visualRect(index).center()))
+    qtbot.waitUntil(
+        lambda: (
+            view.indexAt(view.visualRect(index).center()) == index
+            and view.viewport().rect().contains(view.visualRect(index).center())
+            and not pos.append(view.visualRect(index).center())
+        )
+    )
     return pos[-1]
 
 
@@ -108,8 +123,7 @@ def right_click(user, qtbot, widget, pos, text):
     # As in user.right_click: a move to where the pointer already is sends
     # no mouse event.
     qtbot.mouseMove(window.windowHandle(), QPoint(5, 5))
-    qtbot.mouseClick(window.windowHandle(), Qt.MouseButton.RightButton, NoModifier,
-                     widget.mapTo(window, pos))
+    qtbot.mouseClick(window.windowHandle(), Qt.MouseButton.RightButton, NoModifier, widget.mapTo(window, pos))
     assert menus, 'no right-click menu opened'
     assert text in menus[0], f'{text} is not in the right-click menu'
     user.activate(window)
@@ -144,8 +158,11 @@ class Branches(QProxyStyle):
         name = self.view.visualRect(index)
         self.drawn.clear()
         self.view.viewport().grab()
-        row = [(rect, arrow) for rect, arrow in self.drawn
-               if rect.top() <= name.center().y() <= rect.bottom() and rect.right() <= name.left()]
+        row = [
+            (rect, arrow)
+            for rect, arrow in self.drawn
+            if rect.top() <= name.center().y() <= rect.bottom() and rect.right() <= name.left()
+        ]
         assert row, f'{path} is not drawn'
         return max(row, key=lambda branch: branch[0].x())
 
@@ -244,7 +261,7 @@ def test_click_opens_folder(mainwin, music, tmp_path, qtbot, user, subfolders):
     expected = [music['a']] + ([music['a/sub']] if subfolders else [])
     wait_for_rows(qtbot, mainwin._table, expected)
     user.activate()
-    assert titles(mainwin._table) == sorted(f'Title {name}' for name in ['a', 'a/sub'][:len(expected)])
+    assert titles(mainwin._table) == sorted(f'Title {name}' for name in ['a', 'a/sub'][: len(expected)])
     assert in_file(music['a'])['title'] == ['Title a']
     assert in_file(music['a/sub'])['title'] == ['Title a/sub']
 
@@ -266,8 +283,7 @@ def test_click_another_folder_replaces_the_files(mainwin, music, tmp_path, qtbot
     assert in_file(music['b'])['title'] == ['Title b']
 
 
-@pytest.mark.parametrize('modifier, folders', [(Ctrl, ['a', 'c']), (Shift, ['a', 'b', 'c'])],
-                         ids=['Ctrl', 'Shift'])
+@pytest.mark.parametrize('modifier, folders', [(Ctrl, ['a', 'c']), (Shift, ['a', 'b', 'c'])], ids=['Ctrl', 'Shift'])
 def test_select_several_folders(mainwin, music, tmp_path, qtbot, user, modifier, folders):
     # tut3.txt: "You can select more than one folder at a time."
     set_subfolders(mainwin, qtbot, user, False)
@@ -338,8 +354,7 @@ def test_open_folder_selects_it_after_a_ctrl_click_unloaded_one(mainwin, music, 
     qtbot.waitUntil(lambda: selected_folders(view) == [str(tmp_path / 'b')])
 
 
-def test_open_folder_selects_it_after_a_ctrl_click_on_a_loaded_subfolder(mainwin, music, tmp_path, qtbot,
-                                                                         user):
+def test_open_folder_selects_it_after_a_ctrl_click_on_a_loaded_subfolder(mainwin, music, tmp_path, qtbot, user):
     # Synthetic (docs-silent): as above, after a Ctrl-click on a folder
     # whose files Subfolders had already loaded with its parent's.
     set_subfolders(mainwin, qtbot, user, True)
@@ -406,6 +421,7 @@ def test_ctrl_click_unloads_subfolders(mainwin, music, tmp_path, qtbot, user):
 
 # Unsaved previews and clicks in the tree
 
+
 def with_preview(mainwin, qtbot, tmp_path, user, music):
     """Subfolders off, folder a loaded by a click and its title edited in
     Preview Mode; returns the table and the tree."""
@@ -456,8 +472,9 @@ def test_ctrl_click_keeps_previews(mainwin, qtbot, tmp_path, user, dialogs, musi
     assert in_file(music['a'])['title'] == ['Title a']
 
 
-@pytest.mark.parametrize('answer', [pytest.param(Cancel, id='Cancel'), pytest.param(Discard, id='Discard'),
-                                    pytest.param(Save, id='Save')])
+@pytest.mark.parametrize(
+    'answer', [pytest.param(Cancel, id='Cancel'), pytest.param(Discard, id='Discard'), pytest.param(Save, id='Save')]
+)
 def test_click_with_typed_text_asks(mainwin, qtbot, tmp_path, user, dialogs, music, answer):
     # "If you select other files first, puddletag asks whether to save it;
     # so do [...] a click in the Filesystem dock that replaces the files"
@@ -543,8 +560,9 @@ def test_show_header(mainwin, music, tmp_path, qtbot, user):
     right_click_folder(user, qtbot, view, tmp_path / 'a', 'Show Header')
     assert not view.isHeaderHidden()
     header = view.header()
-    items = right_click(user, qtbot, header.viewport(),
-                        QPoint(header.sectionViewportPosition(0) + 5, header.height() // 2), 'Size')
+    items = right_click(
+        user, qtbot, header.viewport(), QPoint(header.sectionViewportPosition(0) + 5, header.height() // 2), 'Size'
+    )
     assert items == ['Name', 'Size', 'Type', 'Date Modified']
     assert not header.isSectionHidden(1)
 
@@ -564,8 +582,9 @@ def test_open_in_file_manager(mainwin, music, tmp_path, qtbot, user, monkeypatch
     # "**Open in File Manager** will open the directory in the desktop's
     # file manager." (menus.txt)
     opened = []
-    monkeypatch.setattr('puddlestuff.mainwin.dirview.QDesktopServices.openUrl',
-                        lambda url: opened.append(url.toLocalFile()))
+    monkeypatch.setattr(
+        'puddlestuff.mainwin.dirview.QDesktopServices.openUrl', lambda url: opened.append(url.toLocalFile())
+    )
     view = tree(mainwin)
     right_click_folder(user, qtbot, view, tmp_path / 'b', 'Open in File Manager')
     assert opened == [str(tmp_path / 'b')]
@@ -682,13 +701,11 @@ def test_go_to_parent_folder_after_unloading_a_folder(mainwin, qtbot, user, musi
     row = [audio.filepath for audio in user.table.model().taginfo].index(str(music['a/sub']))
     user.click_cell(user.cell(row, 'title'))
     user.click_menu('&Go to parent folder')
-    qtbot.waitUntil(lambda: selected_folders(view) == [str(tmp_path / 'a' / 'sub')] and view.isEnabled(),
-                    timeout=2000)
+    qtbot.waitUntil(lambda: selected_folders(view) == [str(tmp_path / 'a' / 'sub')] and view.isEnabled(), timeout=2000)
     assert in_file(music['a'])['title'] == ['Title a']
 
 
-def test_a_write_during_a_load_doesnt_load_the_folder_again(mainwin, make_audio, tmp_path, qtbot, user,
-                                                            monkeypatch):
+def test_a_write_during_a_load_doesnt_load_the_folder_again(mainwin, make_audio, tmp_path, qtbot, user, monkeypatch):
     # The docs don't say; a write that ends just after a load shouldn't
     # load the folder again. It would replace the table with what was read
     # before the write, and lose Undo. The dock's folder search is held

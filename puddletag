@@ -10,6 +10,7 @@ from optparse import OptionParser, SUPPRESS_HELP
 def migrate_settings() -> None:
     """Apply any required setting/configuration migrations"""
     from puddlestuff.constants import CONFIGDIR, SAVEDIR
+
     for dirpath in [CONFIGDIR, SAVEDIR]:
         if not os.path.exists(dirpath):
             try:
@@ -24,18 +25,23 @@ def check_libs():
 
     If some not found, show/print a message.
     Exit if requirements aren't met."""
-    _libs = [('mutagen', '(usually python3-mutagen or just mutagen)',
-              'http://code.google.com/p/mutagen/'),
-             ('pyparsing', '(python3-pyparsing or python3-parsing in most distros)',
-              'https://github.com/pyparsing/pyparsing/'),
-             ('PyQt6', '(python3-pyqt6 usually)',
-              'http://www.riverbankcomputing.co.uk/software/pyqt/intro')]
+    _libs = [
+        ('mutagen', '(usually python3-mutagen or just mutagen)', 'http://code.google.com/p/mutagen/'),
+        (
+            'pyparsing',
+            '(python3-pyparsing or python3-parsing in most distros)',
+            'https://github.com/pyparsing/pyparsing/',
+        ),
+        ('PyQt6', '(python3-pyqt6 usually)', 'http://www.riverbankcomputing.co.uk/software/pyqt/intro'),
+    ]
 
     found = True
     errors = []
-    msg = "Error: The %s module wasn't found. Please check that it's installed " \
-          "properly. Download it from your distro's repository" \
-          " %s or directly from %s \n"
+    msg = (
+        "Error: The %s module wasn't found. Please check that it's installed "
+        "properly. Download it from your distro's repository"
+        ' %s or directly from %s \n'
+    )
     for lib in _libs:
         try:
             __import__(lib[0])
@@ -47,6 +53,7 @@ def check_libs():
     try:
         if not found:
             from PyQt6.QtWidgets import QApplication, QMessageBox
+
             app = QApplication([])  # noqa: F841  kept alive while the message box shows
             QMessageBox.critical(None, 'puddletag', '\n'.join(errors))
     except:
@@ -95,10 +102,11 @@ def init(options, qapp):
             font = qapp.font()
             font.setPointSize(size)
             qapp.setFont(font)
-        except (OverflowError, ValueError):
-            logging.warning(QT_TRANSLATE_NOOP(
-                'Messages', "The font size %s can't be used; puddletag keeps its usual font"),
-                options.fontsize)
+        except OverflowError, ValueError:
+            logging.warning(
+                QT_TRANSLATE_NOOP('Messages', "The font size %s can't be used; puddletag keeps its usual font"),
+                options.fontsize,
+            )
 
 
 def system_translation(langs):
@@ -106,15 +114,17 @@ def system_translation(langs):
     system's languages that has one: for the same language, script and
     country, else, unless that language is English, for the same language
     and script. None when an English comes first or none has one."""
-    known = [(name, locale) for name in sorted(langs)
-             if (locale := language_locale(name)) is not None]
+    known = [(name, locale) for name in sorted(langs) if (locale := language_locale(name)) is not None]
     for tag in QLocale.system().uiLanguages():
         wanted = language_locale(tag)
         if wanted is None:
             continue
         for name, locale in known:
-            if ((locale.language(), locale.script(), locale.territory())
-                    == (wanted.language(), wanted.script(), wanted.territory())):
+            if (locale.language(), locale.script(), locale.territory()) == (
+                wanted.language(),
+                wanted.script(),
+                wanted.territory(),
+            ):
                 return name
         if wanted.language() == QLocale.Language.English:
             return None
@@ -129,7 +139,8 @@ def qt_translators(locale):
     locale's language, where Qt has them: none for a locale of None."""
     translator = QTranslator()
     if locale is not None and translator.load(
-            locale, 'qt', '_', QLibraryInfo.path(QLibraryInfo.LibraryPath.TranslationsPath)):
+        locale, 'qt', '_', QLibraryInfo.path(QLibraryInfo.LibraryPath.TranslationsPath)
+    ):
         return [translator]
     return []
 
@@ -148,17 +159,20 @@ def load_language(qapp, langfile=None):
     path = None
     name = None
     if langfile:
-        if (not langfile.endswith('.qm')
-                or not QTranslator().load(os.path.basename(langfile), os.path.dirname(langfile))):
-            logging.warning(QT_TRANSLATE_NOOP(
-                'Messages',
-                "Can't use the translation file %s; puddletag uses the language set in Preferences"),
-                langfile)
+        if not langfile.endswith('.qm') or not QTranslator().load(
+            os.path.basename(langfile), os.path.dirname(langfile)
+        ):
+            logging.warning(
+                QT_TRANSLATE_NOOP(
+                    'Messages', "Can't use the translation file %s; puddletag uses the language set in Preferences"
+                ),
+                langfile,
+            )
         else:
             path = langfile
             name = os.path.splitext(os.path.basename(langfile))[0]
             if name.startswith('puddletag_'):
-                name = name[len('puddletag_'):]
+                name = name[len('puddletag_') :]
 
     lang = None
     if not path:
@@ -180,8 +194,10 @@ def load_language(qapp, langfile=None):
 
     elif lang != 'default':
         translators.extend(qt_translators(QLocale.system()))
-        logging.info(QT_TRANSLATE_NOOP('Messages', 'Language: English (no puddletag translation for %s)'),
-                     QLocale.system().name())
+        logging.info(
+            QT_TRANSLATE_NOOP('Messages', 'Language: English (no puddletag translation for %s)'),
+            QLocale.system().name(),
+        )
 
     else:
         logging.info(QT_TRANSLATE_NOOP('Messages', 'Language: English, as set in Preferences'))
@@ -193,18 +209,17 @@ def load_language(qapp, langfile=None):
 
 
 def parse_cmd_options():
-    usage = "Usage: %prog [options] [path ...]"
+    usage = 'Usage: %prog [options] [path ...]'
     parser = OptionParser(usage=usage)
 
-    parser.add_option("--langfile", dest="langfile",
-                      default='',
-                      help="Path to a translation (.qm) file.", metavar="LANGFILE")
-    parser.add_option("--fontsize", type='float',
-                      dest="fontsize", help="Default font size to use (in points).")
-    parser.add_option("-d", "--debug", action="store_true",
-                      dest="debug", default=False, help=SUPPRESS_HELP)
-    parser.add_option("-v", "--version", action="store_true",
-                      dest="version", default=False, help="Show version info and exit.")
+    parser.add_option(
+        '--langfile', dest='langfile', default='', help='Path to a translation (.qm) file.', metavar='LANGFILE'
+    )
+    parser.add_option('--fontsize', type='float', dest='fontsize', help='Default font size to use (in points).')
+    parser.add_option('-d', '--debug', action='store_true', dest='debug', default=False, help=SUPPRESS_HELP)
+    parser.add_option(
+        '-v', '--version', action='store_true', dest='version', default=False, help='Show version info and exit.'
+    )
 
     return parser.parse_args()
 
@@ -212,8 +227,9 @@ def parse_cmd_options():
 def print_version():
     """Print the version, as -v asks."""
     from puddlestuff import version_string, changeset
+
     if changeset:
-        print("puddletag Version: {}, Changeset: {}".format(version_string, changeset))
+        print('puddletag Version: {}, Changeset: {}'.format(version_string, changeset))
     else:
         print('puddletag Version: {}'.format(version_string))
 
@@ -244,8 +260,7 @@ if __name__ == '__main__':
         sys.exit(0)
     check_libs()
     from PyQt6.QtWidgets import QApplication
-    from PyQt6.QtCore import (pyqtRemoveInputHook, QTranslator,
-                              QLibraryInfo, QLocale, QT_TRANSLATE_NOOP)
+    from PyQt6.QtCore import pyqtRemoveInputHook, QTranslator, QLibraryInfo, QLocale, QT_TRANSLATE_NOOP
     import logging
 
     pyqtRemoveInputHook()
@@ -256,8 +271,14 @@ if __name__ == '__main__':
     from puddlestuff import errorhook
 
     migrate_settings()
-    from puddlestuff.puddleobjects import (get_icon, get_languages, language_locale, PuddleConfig,
-                                           saved_language, stop_threads)
+    from puddlestuff.puddleobjects import (
+        get_icon,
+        get_languages,
+        language_locale,
+        PuddleConfig,
+        saved_language,
+        stop_threads,
+    )
 
     # Init.
     app = QApplication(sys.argv)
@@ -273,12 +294,12 @@ if __name__ == '__main__':
     from puddlestuff.puddletag import MainWin
     from puddlestuff.puddlesettings import load_gen_settings
 
-    app.setWindowIcon(get_icon(None, "appicon.svg"))
+    app.setWindowIcon(get_icon(None, 'appicon.svg'))
     # A Flatpak names the desktop file after its app id (flatpak-builder's
     # rename-desktop-file): give the window that name inside one.
     app.setDesktopFileName(os.environ.get('FLATPAK_ID') or 'puddletag')
-    app.setOrganizationName("Puddle Inc.")
-    app.setApplicationName("puddletag")
+    app.setOrganizationName('Puddle Inc.')
+    app.setApplicationName('puddletag')
 
     splash = splashscreen()
     splash.show()

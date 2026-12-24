@@ -8,6 +8,7 @@ considered the 'official' tag (eg. When you delete APEv2 from and mp3 file)
 there'll be no way to undo that action." Each undo is checked in the table
 and on disk. Synthetic files.
 """
+
 import os
 
 import mutagen.apev2
@@ -220,7 +221,9 @@ def test_official_tag_undone(mainwin, make_audio, qtbot, user, tmp_path, kind, t
         original = {'artist': [f'Artist {i}'], 'title': [f'Title {i}']}
         if kind == 'mp3':
             original['composer'] = ['Composer']
-            paths.append(mp3(make_audio, f'0{i}.mp3', music, artist=f'Artist {i}', composer='Composer', title=f'Title {i}'))
+            paths.append(
+                mp3(make_audio, f'0{i}.mp3', music, artist=f'Artist {i}', composer='Composer', title=f'Title {i}')
+            )
         else:
             paths.append(make_audio(f'0{i}.{kind}', music, artist=f'Artist {i}', title=f'Title {i}'))
         fields.append(original)
@@ -278,10 +281,13 @@ def test_unofficial_tag_stays_removed(kind, tool, fields, listed, count, mainwin
     # delete APEv2 from and mp3 file) there'll be no way to undo that action."
     music = tmp_path / 'music'
     if kind is mp3:
-        paths = [mp3(make_audio, f'0{i}.mp3', music, artist=f'Artist {i}', composer='Composer', title=f'Title {i}')
-                 for i in range(1, count + 1)]
-        expected = [{'artist': [f'Artist {i}'], 'composer': ['Composer'], 'title': [f'Title {i}']}
-                    for i in range(1, count + 1)]
+        paths = [
+            mp3(make_audio, f'0{i}.mp3', music, artist=f'Artist {i}', composer='Composer', title=f'Title {i}')
+            for i in range(1, count + 1)
+        ]
+        expected = [
+            {'artist': [f'Artist {i}'], 'composer': ['Composer'], 'title': [f'Title {i}']} for i in range(1, count + 1)
+        ]
     else:
         paths = [flac(make_audio, f'0{i}.flac', music, title='Vorbis title') for i in range(1, count + 1)]
         expected = [fields] * count
@@ -350,8 +356,10 @@ def test_one_file_tag_tool_undone_before_the_edit_before_it(mainwin, make_audio,
     # the tag first, with "the fields puddletag remembers" ("Deleting
     # 'official' tags can be undone though"), and only then the edit.
     music = tmp_path / 'music'
-    paths = [mp3(make_audio, f'0{i}.mp3', music, artist=f'Artist {i}', composer='Composer', title=f'Title {i}')
-             for i in (1, 2)]
+    paths = [
+        mp3(make_audio, f'0{i}.mp3', music, artist=f'Artist {i}', composer='Composer', title=f'Title {i}')
+        for i in (1, 2)
+    ]
     table = load(mainwin, qtbot, user, paths)
 
     edit(user, qtbot, 0, 'Edited', paths[0])
@@ -374,8 +382,10 @@ def test_tag_tool_with_nothing_to_undo(mainwin, make_audio, tmp_path, qtbot, use
     # that isn't the 'official' one, "there'll be no way to undo that action."
     music = tmp_path / 'music'
     if kind == 'mp3':
-        paths = [mp3(make_audio, f'0{i}.mp3', music, artist=f'Artist {i}', composer='Composer', title=f'Title {i}')
-                 for i in (1, 2)]
+        paths = [
+            mp3(make_audio, f'0{i}.mp3', music, artist=f'Artist {i}', composer='Composer', title=f'Title {i}')
+            for i in (1, 2)
+        ]
     else:
         paths = [make_audio(f'0{i}.{kind}', music, artist=f'Artist {i}', title=f'Title {i}') for i in (1, 2)]
     load(mainwin, qtbot, user, paths)
@@ -391,8 +401,10 @@ def test_edit_undone_after_a_tag_tool_with_no_undo(mainwin, make_audio, tmp_path
     # "Undoes the last edit": a removal that "there'll be no way to undo"
     # isn't an edit, so Undo still reaches the edit before it.
     music = tmp_path / 'music'
-    paths = [mp3(make_audio, f'0{i}.mp3', music, artist=f'Artist {i}', composer='Composer', title=f'Title {i}')
-             for i in (1, 2)]
+    paths = [
+        mp3(make_audio, f'0{i}.mp3', music, artist=f'Artist {i}', composer='Composer', title=f'Title {i}')
+        for i in (1, 2)
+    ]
     table = load(mainwin, qtbot, user, paths)
 
     edit(user, qtbot, 0, 'Edited', paths[0])
@@ -454,8 +466,10 @@ def test_official_tag_undone_with_cover(mainwin, make_audio, tmp_path, qtbot, us
     music = tmp_path / 'music'
     if kind == 'mp3':
         fields = [{'artist': [f'Artist {i}'], 'composer': ['Composer'], 'title': [f'Title {i}']} for i in (1, 2)]
-        paths = [mp3(make_audio, f'0{i}.mp3', music, artist=f'Artist {i}', composer='Composer', title=f'Title {i}')
-                 for i in (1, 2)]
+        paths = [
+            mp3(make_audio, f'0{i}.mp3', music, artist=f'Artist {i}', composer='Composer', title=f'Title {i}')
+            for i in (1, 2)
+        ]
     else:
         fields = [{'artist': [f'Artist {i}'], 'title': [f'Title {i}']} for i in (1, 2)]
         paths = [make_audio(f'0{i}.{kind}', music, artist=f'Artist {i}', title=f'Title {i}') for i in (1, 2)]
@@ -525,8 +539,9 @@ def test_remove_tag_on_read_only_files(mainwin, make_audio, tmp_path, qtbot, use
     user.activate()
 
     qtbot.waitUntil(lambda: listed() == [('ERROR', removal_error(paths[0])), ('ERROR', removal_error(paths[1]))])
-    assert [(name, args[0].text()) for name, args, kwargs in dialogs.calls] \
-        == [('QMessageBox.exec', removal_error(paths[0]) + '<br /> Do you want to continue?')]
+    assert [(name, args[0].text()) for name, args, kwargs in dialogs.calls] == [
+        ('QMessageBox.exec', removal_error(paths[0]) + '<br /> Do you want to continue?')
+    ]
     original = [{'artist': [f'Artist {i}'], 'title': [f'Title {i}']} for i in (1, 2)]
     assert [in_file(p) for p in paths] == original
     assert in_table(table) == original

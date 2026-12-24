@@ -3,6 +3,7 @@ in the desktop's file manager"), run as a user runs it: the File menu and
 the right-click menu. The file manager itself isn't started: the URL handed
 to it is recorded. Synthetic files in two folders.
 """
+
 from pathlib import Path
 
 import pytest
@@ -20,8 +21,7 @@ NAME = 'Open Folder in File &Manager'
 def opened(monkeypatch):
     """The folders handed to the desktop's file manager."""
     urls = []
-    monkeypatch.setattr(QDesktopServices, 'openUrl',
-                        lambda url: urls.append(Path(url.toLocalFile())))
+    monkeypatch.setattr(QDesktopServices, 'openUrl', lambda url: urls.append(Path(url.toLocalFile())))
     return urls
 
 
@@ -29,9 +29,11 @@ def opened(monkeypatch):
 def loaded(mainwin, make_audio, tmp_path, qtbot, user):
     """Two files in folder a, then one in folder b, added after them."""
     a, b = tmp_path / 'a', tmp_path / 'b'
-    paths = [make_audio('01.mp3', a, title='Title 1'),
-             make_audio('02.mp3', a, title='Title 2'),
-             make_audio('03.mp3', b, title='Title 3')]
+    paths = [
+        make_audio('01.mp3', a, title='Title 1'),
+        make_audio('02.mp3', a, title='Title 2'),
+        make_audio('03.mp3', b, title='Title 3'),
+    ]
     table = mainwin._table
     mainwin.openDir(str(a), False)
     qtbot.waitUntil(lambda: table.model().rowCount() == 2)

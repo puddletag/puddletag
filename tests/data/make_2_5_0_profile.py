@@ -14,6 +14,7 @@ library: it sends itself into the container, which runs it as
 `python3 /work/make.py first|edit|session|check` (PyQt5 is imported only
 there), and unpacks the profiles the container prints as a tar.
 """
+
 import base64
 import io
 import os
@@ -32,7 +33,7 @@ OUT = Path(__file__).parent / 'profile-2.5.0'
 
 # What the container runs. The script comes on stdin, so nothing here may
 # turn on `set -x`: the base64 line is long.
-INSIDE = r'''set -euo pipefail
+INSIDE = r"""set -euo pipefail
 exec 3>&1 1>&2
 apt-get update -qq
 DEBIAN_FRONTEND=noninteractive apt-get install -y -qq --no-install-recommends {package} > /dev/null
@@ -58,7 +59,7 @@ run session
 run check
 keep customized
 tar -c -C /out . >&3
-'''
+"""
 
 STEP = sys.argv[1] if len(sys.argv) > 1 else None
 HOME = os.environ.get('HOME', '')
@@ -69,10 +70,19 @@ MUSIC = os.path.join(HOME, 'Music', 'Synthetic Album')
 def main():
     script = base64.b64encode(Path(__file__).read_bytes()).decode()
     command = shlex.split(os.environ.get('DOCKER', 'docker')) + [
-        'run', '-i', '--rm', '--label', 'wud.watch=false',
-        *shlex.split(os.environ.get('DOCKER_OPTS', '')), IMAGE, 'bash', '-s']
-    out = subprocess.run(command, input=INSIDE.format(package=PACKAGE, script=script).encode(),
-                         stdout=subprocess.PIPE, check=True).stdout
+        'run',
+        '-i',
+        '--rm',
+        '--label',
+        'wud.watch=false',
+        *shlex.split(os.environ.get('DOCKER_OPTS', '')),
+        IMAGE,
+        'bash',
+        '-s',
+    ]
+    out = subprocess.run(
+        command, input=INSIDE.format(package=PACKAGE, script=script).encode(), stdout=subprocess.PIPE, check=True
+    ).stdout
     shutil.rmtree(OUT, ignore_errors=True)
     with tarfile.open(fileobj=io.BytesIO(out)) as tar:
         tar.extractall(OUT, filter='data')
@@ -85,6 +95,7 @@ def log(*args):
 
 def silent_mp3(path, **tags):
     from mutagen.easyid3 import EasyID3
+
     # MPEG-1 Layer III frames, 128 kb/s, 44.1 kHz: one second of silence.
     frame = bytes([0xFF, 0xFB, 0x90, 0x64]) + bytes(413)
     with open(path, 'wb') as f:
@@ -132,13 +143,13 @@ def one_shown(cls):
 
 
 def click_ok(dialog):
-    [button] = [b for b in dialog.findChildren(QPushButton)
-                if b.text().replace('&', '') == 'OK' and b.isVisible()]
+    [button] = [b for b in dialog.findChildren(QPushButton) if b.text().replace('&', '') == 'OK' and b.isVisible()]
     QTest.mouseClick(button, Qt.LeftButton)
 
 
 def on_modal(cls, act, tries=2000):
     """Runs act on the cls window once an exec_() shows it."""
+
     def poll(left=tries):
         found = shown(cls)
         if not found:
@@ -148,17 +159,20 @@ def on_modal(cls, act, tries=2000):
                 log('never shown', cls.__name__)
             return
         act(found[0])
+
     QTimer.singleShot(0, poll)
 
 
 def action(text):
     from puddlestuff.puddletag import status
+
     [found] = [a for a in status['actions'] if a.text() == text]
     return found
 
 
 def preferences(win):
     from puddlestuff.puddlesettings import SettingsDialog
+
     win.openPrefs()
     prefs = one_shown(SettingsDialog)
     rows = {title: (row, widget) for row, (title, widget, control) in prefs._widgets.items()}
@@ -247,6 +261,7 @@ def preferences(win):
 def autonumbering(win):
     from puddlestuff.helperwin import AutonumberDialog
     from puddlestuff.puddletag import status
+
     status['table'].selectAll()
     QApplication.processEvents()
     action('Autonumbering &Wizard...').trigger()
@@ -265,6 +280,7 @@ def autonumbering(win):
 
 def actions_and_shortcut(win):
     from puddlestuff.actiondlg import ActionWindow, CreateAction, CreateFunction, ShortcutDialog, ShortcutName
+
     action('&Actions').trigger()
     window = one_shown(ActionWindow)
     on_modal(QInputDialog, lambda d: (d.setTextValue('Synthetic Upper Title'), d.accept()))
@@ -306,6 +322,7 @@ def actions_and_shortcut(win):
 def mass_tagging(win):
     from puddlestuff.masstag.dialogs import MassTagEdit, MTProfileEdit, TSProfileEdit
     from puddlestuff.puddleobjects import PuddleDock
+
     masstag = PuddleDock._controls['Mass Tagging']
     masstag.configure()
     edit = one_shown(MassTagEdit)
@@ -337,6 +354,7 @@ def mass_tagging(win):
 def tag_sources(win):
     from puddlestuff.mainwin.tagsources import SimpleDialog
     from puddlestuff.puddleobjects import PuddleDock
+
     ts = PuddleDock._controls['Tag Sources']
     log('sources', [ts.sourcelist.itemText(i) for i in range(ts.sourcelist.count())])
 
@@ -384,10 +402,13 @@ def report(win):
     """Logs what 2.5.0 shows; at the last start, fails when the profile
     doesn't carry everything the session set."""
     from puddlestuff.puddletag import status
+
     docks = {d.objectName(): d for d in win.findChildren(QDockWidget)}
-    keys = {a.text(): a.shortcut().toString() for a in status['actions']
-            if a.text() in ('&Play', '&Unload Everything', 'E&xtended Tags', 'Refresh &Selected',
-                            'Synthetic Upper Title')}
+    keys = {
+        a.text(): a.shortcut().toString()
+        for a in status['actions']
+        if a.text() in ('&Play', '&Unload Everything', 'E&xtended Tags', 'Refresh &Selected', 'Synthetic Upper Title')
+    }
     menu = [a.text() for a in status['table'].contextMenu.actions()]
     log('docks', {n: (int(win.dockWidgetArea(d)), d.isVisible()) for n, d in sorted(docks.items())})
     log('geometry', win.geometry(), win.isMaximized())
@@ -398,14 +419,18 @@ def report(win):
         assert win.dockWidgetArea(docks['Filesystem']) == Qt.BottomDockWidgetArea, 'Filesystem not at the bottom'
         assert docks['Filesystem'].isVisible(), 'Filesystem not shown'
         assert docks['Mass Tagging'].isVisible(), 'Mass Tagging not shown'
-        for name, key in {'E&xtended Tags': 'Ctrl+Alt+E', 'Refresh &Selected': 'Ctrl+Shift+R',
-                          'Synthetic Upper Title': 'Ctrl+Shift+U'}.items():
+        for name, key in {
+            'E&xtended Tags': 'Ctrl+Alt+E',
+            'Refresh &Selected': 'Ctrl+Shift+R',
+            'Synthetic Upper Title': 'Ctrl+Shift+U',
+        }.items():
             assert keys[name] == key, (name, keys[name])
         assert '&Play' not in menu, menu
 
 
 def drive(*args):
     from puddlestuff.puddletag import status
+
     win = status['mainwin']
     QApplication.processEvents()
     if STEP == 'session':
@@ -426,15 +451,19 @@ def inside():
         # one key changed. Synthetic edits, on the text 2.5.0 copied (most
         # lines end in a space).
         hand_edit('menus', '"&Play", \n      "E&xtended Tags",', '"E&xtended Tags",')
-        hand_edit('menus', '"&Refresh"\n    ], \n    "&Edit": [\n      "&Save"',
-                  '"&Refresh",\n      "Refresh &Selected"\n    ], \n    "&Edit": [\n      "&Save"')
+        hand_edit(
+            'menus',
+            '"&Refresh"\n    ], \n    "&Edit": [\n      "&Save"',
+            '"&Refresh",\n      "Refresh &Selected"\n    ], \n    "&Edit": [\n      "&Save"',
+        )
         hand_edit('shortcuts', '"shortcut": "Ctrl+E"', '"shortcut": "Ctrl+Alt+E"')
         return
     if STEP == 'session':
         os.makedirs(MUSIC, exist_ok=True)
         for n, title in enumerate(['First Song', 'Second Song', 'Third Song'], 1):
-            silent_mp3(os.path.join(MUSIC, f'0{n}.mp3'), artist='Synthetic Artist', album='Synthetic Album',
-                       title=title)
+            silent_mp3(
+                os.path.join(MUSIC, f'0{n}.mp3'), artist='Synthetic Artist', album='Synthetic Album', title=title
+            )
     load_qt()
     # 2.5.0's own launcher, with the event loop replaced by the driver.
     QApplication.exec_ = drive

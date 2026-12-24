@@ -4,6 +4,7 @@ the Convert menu and Ctrl+T. Each result is checked in the files and in
 the table. The matching rules themselves are in
 tests/unit/test_filename_patterns.py. Synthetic files, without tags.
 """
+
 import mutagen.id3
 import pytest
 from PyQt6.QtCore import Qt
@@ -75,7 +76,8 @@ def test_tutorial(user, loaded, qtbot, file_to_tag):
     qtbot.waitUntil(lambda: in_file(paths[2], 'title') == [['Room Tone']])
     user.activate()
     assert [in_file(p, 'artist', 'track', 'title') for p in paths] == [
-        [['The Silent Frames'], [f'0{i}'], [title]] for i, title in enumerate(TITLES, 1)]
+        [['The Silent Frames'], [f'0{i}'], [title]] for i, title in enumerate(TITLES, 1)
+    ]
     assert [audio['title'] for audio in table.model().taginfo] == [[title] for title in TITLES]
 
 
@@ -115,8 +117,10 @@ def test_mpg_video(user, mainwin, make_audio, tmp_path, qtbot):
 def test_name_the_pattern_does_not_match(user, mainwin, make_audio, tmp_path, qtbot):
     # menus.txt: "A file whose name the pattern doesn't match is left as it
     # is"; the other selected files are written.
-    paths = [make_audio('Artist - Title.mp3', tmp_path / 'music'),
-             make_audio('track01.mp3', tmp_path / 'music', title='Kept')]
+    paths = [
+        make_audio('Artist - Title.mp3', tmp_path / 'music'),
+        make_audio('track01.mp3', tmp_path / 'music', title='Kept'),
+    ]
     table = load(mainwin, qtbot, user, paths)
     user.press(Key.Key_A, Ctrl)
     set_pattern(user, '%artist% - %title%')

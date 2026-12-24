@@ -1,6 +1,7 @@
 """FLAC tags (puddlestuff/audioinfo/vorbis.py), saved with the two calls an
 edit in the main table ends in (update, then save: puddlestuff/util.py
 write) and read back with mutagen."""
+
 import mutagen.flac
 from PyQt6.QtCore import QBuffer, QIODevice
 from PyQt6.QtGui import QImage

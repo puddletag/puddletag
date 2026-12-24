@@ -6,7 +6,7 @@ from PyQt6.QtWidgets import QHBoxLayout, QListWidgetItem, QWidget
 
 from . import audioinfo
 from .constants import CONFIGDIR
-from .puddleobjects import (ListButtons, ListBox, settings_not_saved, write_atomic)
+from .puddleobjects import ListButtons, ListBox, settings_not_saved, write_atomic
 
 
 def load_genres(filepath=None):
@@ -14,7 +14,7 @@ def load_genres(filepath=None):
         filepath = os.path.join(CONFIGDIR, 'genres')
     try:
         return [x.strip() for x in open(filepath, 'r').readlines() if x.strip()]
-    except (IOError, OSError):
+    except IOError, OSError:
         return audioinfo.GENRES[::]
 
 
@@ -70,6 +70,5 @@ class Genres(QWidget):
 
     def applySettings(self, control=None):
         item = self.listbox.item
-        genres = [str(item(row).text()) for row in
-                  range(self.listbox.count())]
+        genres = [str(item(row).text()) for row in range(self.listbox.count())]
         self._status['genres'] = genres

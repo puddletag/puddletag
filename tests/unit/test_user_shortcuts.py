@@ -4,6 +4,7 @@ under its name, the same in every language, and only the keys that
 differ from the command's own (preferences.txt, menus.txt). Commands and
 entries are synthetic unless a test says otherwise; the keys each
 version came with are the package's data files."""
+
 import json
 import os
 from pathlib import Path
@@ -17,8 +18,7 @@ from puddlestuff import constants, messages, settings_upgrade
 def command(name, keys=(), shown=None, former=(), context='Menus'):
     """The command called name, with these keys before the user's, showing
     shown (its name by default)."""
-    return settings_upgrade.Command(name, settings_upgrade.COMMANDS, context, shown or name,
-                                    list(former), list(keys))
+    return settings_upgrade.Command(name, settings_upgrade.COMMANDS, context, shown or name, list(former), list(keys))
 
 
 def action_shortcut(name):
@@ -67,10 +67,8 @@ def test_keys_each_version_came_with(qapp):
     # the Delete command of version 33 on Del.
     shipped = settings_upgrade.shipped_keys()
 
-    assert {tuple(k) for k in shipped['&Increase Font']} == {('Ctrl+Shift++',),
-                                                              ('Ctrl+=', 'Ctrl+Shift++')}
-    assert {tuple(k) for k in shipped['&Select Column']} == {('Meta+Alt+C',),
-                                                              ('Alt+Shift+C', 'Meta+Alt+C')}
+    assert {tuple(k) for k in shipped['&Increase Font']} == {('Ctrl+Shift++',), ('Ctrl+=', 'Ctrl+Shift++')}
+    assert {tuple(k) for k in shipped['&Select Column']} == {('Meta+Alt+C',), ('Alt+Shift+C', 'Meta+Alt+C')}
     assert ('Del',) in {tuple(k) for k in shipped['&Delete']}
 
 
@@ -83,8 +81,7 @@ def test_entry_equal_to_the_commands_keys_is_dropped(qapp):
 def test_entry_a_user_changed_is_kept_under_the_name(qapp):
     # preferences.txt: "Just double-click on the desired shortcut in the shortcut column and
     # enter the desired shortcut." The change is kept, under the command's name.
-    assert converted({'&Save': 'Ctrl+L'}, [command('&Save', ['Ctrl+S'])]) == {
-        'commands': {'&Save': 'Ctrl+L'}}
+    assert converted({'&Save': 'Ctrl+L'}, [command('&Save', ['Ctrl+S'])]) == {'commands': {'&Save': 'Ctrl+L'}}
 
 
 def test_first_key_alone_counts_as_unchanged(qapp):
@@ -96,26 +93,43 @@ def test_first_key_alone_counts_as_unchanged(qapp):
 def test_key_an_earlier_version_came_with_counts_as_unchanged(qapp):
     # menus.txt: "Increase Font Size (Ctrl+=) ... Ctrl+Shift++ does it too"; earlier versions
     # came with Ctrl+Shift++ alone (the package's data/shortcuts-33 to 37).
-    assert converted({'&Increase Font': 'Ctrl+Shift++'},
-                     [command('&Increase Font', ['Ctrl+=', 'Ctrl+Shift++'])],
-                     {'&Increase Font': [['Ctrl+Shift++'], ['Ctrl+=', 'Ctrl+Shift++']]}) == {}
+    assert (
+        converted(
+            {'&Increase Font': 'Ctrl+Shift++'},
+            [command('&Increase Font', ['Ctrl+=', 'Ctrl+Shift++'])],
+            {'&Increase Font': [['Ctrl+Shift++'], ['Ctrl+=', 'Ctrl+Shift++']]},
+        )
+        == {}
+    )
 
 
 def test_modifiers_in_another_order_are_the_same_key(qapp):
     # menus.txt: "Select Column (Meta+Alt+C)". The data files write it Alt+Meta+C, as the
     # shipped value is given here.
-    assert converted({'&Select Column': 'Meta+Alt+C'}, [command('&Select Column', ['Meta+Alt+C'])],
-                     {'&Select Column': [['Alt+Meta+C']]}) == {}
-    assert converted({'&Select Column': 'Alt+Meta+C'}, [command('&Select Column', ['Meta+Alt+C'])],
-                     {'&Select Column': [['Alt+Meta+C']]}) == {}
+    assert (
+        converted(
+            {'&Select Column': 'Meta+Alt+C'},
+            [command('&Select Column', ['Meta+Alt+C'])],
+            {'&Select Column': [['Alt+Meta+C']]},
+        )
+        == {}
+    )
+    assert (
+        converted(
+            {'&Select Column': 'Alt+Meta+C'},
+            [command('&Select Column', ['Meta+Alt+C'])],
+            {'&Select Column': [['Alt+Meta+C']]},
+        )
+        == {}
+    )
 
 
 def test_cleared_key_is_kept_only_where_there_was_one(qapp):
     # A key the user cleared is saved as "" (#255). It matters for Play, which has Ctrl+P
     # (menus.txt: "Play (Ctrl+P)"), not for a command that never had a key.
-    assert converted({'&Play': '', '&Properties': ''},
-                     [command('&Play', ['Ctrl+P']), command('&Properties')]) == {
-        'commands': {'&Play': ''}}
+    assert converted({'&Play': '', '&Properties': ''}, [command('&Play', ['Ctrl+P']), command('&Properties')]) == {
+        'commands': {'&Play': ''}
+    }
 
 
 def test_entry_saved_in_another_language_is_found(qapp):
@@ -123,8 +137,7 @@ def test_entry_saved_in_another_language_is_found(qapp):
     # language: here puddletag's own ru_RU translation of Properties.
     ru = shipped_translation('ru_RU', 'Menus', '&Properties')
 
-    assert converted({ru: 'Ctrl+7'}, [command('&Properties')]) == {
-        'commands': {'&Properties': 'Ctrl+7'}}
+    assert converted({ru: 'Ctrl+7'}, [command('&Properties')]) == {'commands': {'&Properties': 'Ctrl+7'}}
 
 
 def test_tool_window_saved_in_another_language_is_found(qapp):
@@ -133,57 +146,64 @@ def test_tool_window_saved_in_another_language_is_found(qapp):
     ru = shipped_translation('ru_RU', 'Dialogs', 'Filter')
 
     assert converted({ru: 'Ctrl+7'}, [command('Filter', ['F3'], context='Dialogs')]) == {
-        'commands': {'Filter': 'Ctrl+7'}}
+        'commands': {'Filter': 'Ctrl+7'}
+    }
 
 
 def test_entry_in_the_language_puddletag_starts_in_wins(qapp):
     # A file can hold the same command under its English name and under the text it shows in
     # the language puddletag starts in (synthetic): the shown text is the one the user last saw.
-    assert converted({'&Properties': 'Ctrl+8', 'Synthetic properties': 'Ctrl+7'},
-                     [command('&Properties', shown='Synthetic properties')]) == {
-        'commands': {'&Properties': 'Ctrl+7'}}
+    assert converted(
+        {'&Properties': 'Ctrl+8', 'Synthetic properties': 'Ctrl+7'},
+        [command('&Properties', shown='Synthetic properties')],
+    ) == {'commands': {'&Properties': 'Ctrl+7'}}
 
 
 def test_unchanged_entry_doesnt_hide_a_changed_one(qapp):
     # Synthetic: the entry under the shown text holds no change, so the one under the name,
     # which does, is used.
-    assert converted({'&Properties': 'Ctrl+7', 'Synthetic properties': ''},
-                     [command('&Properties', shown='Synthetic properties')]) == {
-        'commands': {'&Properties': 'Ctrl+7'}}
+    assert converted(
+        {'&Properties': 'Ctrl+7', 'Synthetic properties': ''}, [command('&Properties', shown='Synthetic properties')]
+    ) == {'commands': {'&Properties': 'Ctrl+7'}}
 
 
 def test_key_saved_while_preview_mode_was_on_is_found(qapp):
     # menus.txt: "Enable Preview Mode: Enables/Disables preview mode." In Preview Mode the
     # command shows Disabl&e Preview Mode, and an older puddletag saved a key typed then under
     # that text. Synthetic key.
-    assert converted({'Disabl&e Preview Mode': 'Ctrl+L', 'Enabl&e Preview Mode': 'Ctrl+Shift+P'},
-                     [command('Enabl&e Preview Mode', ['Ctrl+Shift+P'],
-                              former=['Disabl&e Preview Mode'])]) == {
-        'commands': {'Enabl&e Preview Mode': 'Ctrl+L'}}
+    assert converted(
+        {'Disabl&e Preview Mode': 'Ctrl+L', 'Enabl&e Preview Mode': 'Ctrl+Shift+P'},
+        [command('Enabl&e Preview Mode', ['Ctrl+Shift+P'], former=['Disabl&e Preview Mode'])],
+    ) == {'commands': {'Enabl&e Preview Mode': 'Ctrl+L'}}
 
 
 def test_action_shortcut_keeps_its_key(qapp):
     # An action shortcut's key lives only in user_shortcuts, under its name. One without a key
     # is saved as "" and holds nothing. Synthetic names.
-    assert converted({'Synthetic Upper Title': 'Ctrl+Shift+U', 'Synthetic Lower': ''},
-                     [action_shortcut('Synthetic Upper Title'),
-                      action_shortcut('Synthetic Lower')]) == {
-        'action_shortcuts': {'Synthetic Upper Title': 'Ctrl+Shift+U'}}
+    assert converted(
+        {'Synthetic Upper Title': 'Ctrl+Shift+U', 'Synthetic Lower': ''},
+        [action_shortcut('Synthetic Upper Title'), action_shortcut('Synthetic Lower')],
+    ) == {'action_shortcuts': {'Synthetic Upper Title': 'Ctrl+Shift+U'}}
 
 
 def test_entries_no_command_has_now(qapp):
     # Entries of commands the window no longer has: Delete (Del, version 33's default) and
     # Logs hold nothing a user set; a key on a command that isn't loaded, here a plugin turned
     # off (synthetic), is kept for when it's back.
-    assert converted({'&Delete': 'Del', 'Logs': '', 'Synthetic plugin command': 'Ctrl+L'}, [],
-                     {'&Delete': [['Del']]}) == {
-        'commands': {'Synthetic plugin command': 'Ctrl+L'}}
+    assert converted(
+        {'&Delete': 'Del', 'Logs': '', 'Synthetic plugin command': 'Ctrl+L'}, [], {'&Delete': [['Del']]}
+    ) == {'commands': {'Synthetic plugin command': 'Ctrl+L'}}
 
 
 def test_entries_that_arent_text_are_left_out(qapp):
     # Synthetic: a hand-edited file with a list and a null in place of keys.
-    assert converted({'&Save': ['Ctrl+L'], '&Open Folder': None},
-                     [command('&Save', ['Ctrl+S']), command('&Open Folder', ['Ctrl+O'])]) == {}
+    assert (
+        converted(
+            {'&Save': ['Ctrl+L'], '&Open Folder': None},
+            [command('&Save', ['Ctrl+S']), command('&Open Folder', ['Ctrl+O'])],
+        )
+        == {}
+    )
 
 
 def test_keys_saved_in_this_versions_format_win(qapp):
@@ -235,8 +255,7 @@ def test_read_only_file_is_converted_in_memory(qapp, clean_profile):
     before = write(path, {'shortcuts': {'&Save': 'Ctrl+L'}})
     os.chmod(path, 0o444)
     try:
-        assert settings_upgrade.user_shortcuts([command('&Save', ['Ctrl+S'])]) == {
-            'commands': {'&Save': 'Ctrl+L'}}
+        assert settings_upgrade.user_shortcuts([command('&Save', ['Ctrl+S'])]) == {'commands': {'&Save': 'Ctrl+L'}}
 
         assert Path(path).read_bytes() == before
     finally:

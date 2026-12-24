@@ -1,6 +1,7 @@
 """MP4 tags (puddlestuff/audioinfo/mp4.py), saved with the two calls an edit
 in the main table ends in (update, then save: puddlestuff/util.py write)
 and read back with mutagen."""
+
 import copy
 import struct
 
@@ -116,6 +117,7 @@ def test_save_keeps_itunes_composer_id(make_audio):
 # tags.txt's field table: each field and its MP4 atom (the table leaves out
 # the © some atom names start with). Synthetic values.
 
+
 def save(path, fields):
     tag = audioinfo.Tag(str(path))
     tag.update(fields)
@@ -124,20 +126,49 @@ def save(path, fields):
 
 
 TEXT_ATOMS = {
-    'album': '©alb', 'albumartist': 'aART', 'albumartistsortorder': 'soaa', 'albumsortorder': 'soal',
-    'artist': '©ART', 'comment': '©cmt', 'composer': '©wrt', 'copyright': 'cprt', 'description': 'desc',
-    'encodedby': '©too', 'genre': '©gen', 'grouping': '©grp', 'itunesaccount': 'apID',
-    'itunescomposersortorder': 'soco', 'itunesproductid': 'prID', 'itunespublisher': '©pub',
-    'itunesxid': 'xid ', 'performersortorder': 'soar', 'podcastcategory': 'catg', 'podcastdesc': 'ldes',
-    'podcastepisodeguid': 'egid', 'podcastkeywords': 'keyw', 'podcasturl': 'purl', 'purchasedate': 'purd',
-    'showname': 'tvsh', 'showsortorder': 'sosn', 'title': '©nam', 'titlesortorder': 'sonm',
-    'unsyncedlyrics': '©lyr', 'year': '©day',
+    'album': '©alb',
+    'albumartist': 'aART',
+    'albumartistsortorder': 'soaa',
+    'albumsortorder': 'soal',
+    'artist': '©ART',
+    'comment': '©cmt',
+    'composer': '©wrt',
+    'copyright': 'cprt',
+    'description': 'desc',
+    'encodedby': '©too',
+    'genre': '©gen',
+    'grouping': '©grp',
+    'itunesaccount': 'apID',
+    'itunescomposersortorder': 'soco',
+    'itunesproductid': 'prID',
+    'itunespublisher': '©pub',
+    'itunesxid': 'xid ',
+    'performersortorder': 'soar',
+    'podcastcategory': 'catg',
+    'podcastdesc': 'ldes',
+    'podcastepisodeguid': 'egid',
+    'podcastkeywords': 'keyw',
+    'podcasturl': 'purl',
+    'purchasedate': 'purd',
+    'showname': 'tvsh',
+    'showsortorder': 'sosn',
+    'title': '©nam',
+    'titlesortorder': 'sonm',
+    'unsyncedlyrics': '©lyr',
+    'year': '©day',
 }
 # "tmpo and the iTunes IDs ... take whole numbers."
 NUMBER_ATOMS = {
-    'bpm': 'tmpo', 'itunesaccounttype': 'akID', 'itunesadvisory': 'rtng', 'itunesalbumid': 'plID',
-    'itunesartistid': 'atID', 'itunescatalogid': 'cnID', 'itunescomposerid': 'cmID', 'itunesgenreid': 'geID',
-    'itunesmediatype': 'stik', 'itunesstorecountry': 'sfID',
+    'bpm': 'tmpo',
+    'itunesaccounttype': 'akID',
+    'itunesadvisory': 'rtng',
+    'itunesalbumid': 'plID',
+    'itunesartistid': 'atID',
+    'itunescatalogid': 'cnID',
+    'itunescomposerid': 'cmID',
+    'itunesgenreid': 'geID',
+    'itunesmediatype': 'stik',
+    'itunesstorecountry': 'sfID',
 }
 FLAG_ATOMS = {'itunescompilationflag': 'cpil', 'partofgaplessalbum': 'pgap', 'podcast': 'pcst'}
 
@@ -156,14 +187,17 @@ def test_number_atoms(make_audio):
     assert {field: tag[field] for field in NUMBER_ATOMS} == {field: ['7'] for field in NUMBER_ATOMS}
 
 
-@pytest.mark.parametrize('value, stored, shown', [
-    # "The flags (cpil, pgap, pcst) read 1 or 0 ...; 1 or Yes turns one on,
-    # anything else off."
-    ('1', True, '1'),
-    ('0', False, '0'),
-    ('Yes', True, '1'),
-    ('No', False, '0'),
-])
+@pytest.mark.parametrize(
+    'value, stored, shown',
+    [
+        # "The flags (cpil, pgap, pcst) read 1 or 0 ...; 1 or Yes turns one on,
+        # anything else off."
+        ('1', True, '1'),
+        ('0', False, '0'),
+        ('Yes', True, '1'),
+        ('No', False, '0'),
+    ],
+)
 def test_flag_atoms(make_audio, value, stored, shown):
     atoms, tag = save(make_audio('song.m4a'), {field: [value] for field in FLAG_ATOMS})
     assert {field: atoms[atom] for field, atom in FLAG_ATOMS.items()} == {field: stored for field in FLAG_ATOMS}
@@ -181,15 +215,18 @@ def test_flag_off_in_the_file(make_audio):
     assert (atoms['cpil'], tag['itunescompilationflag']) == (False, ['0'])
 
 
-@pytest.mark.parametrize('value, stored', [
-    # "MP4 keeps lyrics as plain text, so a language and description in
-    # front, as ID3 takes them (eng||Lyrics, eng|Description|Lyrics), aren't
-    # saved." id3.txt: one '|' is the language and the lyrics.
-    ('eng||Some lyrics', 'Some lyrics'),
-    ('eng|Description|Some lyrics', 'Some lyrics'),
-    ('eng|Some lyrics', 'Some lyrics'),
-    ('Verse 1 | Chorus', 'Verse 1 | Chorus'),
-])
+@pytest.mark.parametrize(
+    'value, stored',
+    [
+        # "MP4 keeps lyrics as plain text, so a language and description in
+        # front, as ID3 takes them (eng||Lyrics, eng|Description|Lyrics), aren't
+        # saved." id3.txt: one '|' is the language and the lyrics.
+        ('eng||Some lyrics', 'Some lyrics'),
+        ('eng|Description|Some lyrics', 'Some lyrics'),
+        ('eng|Some lyrics', 'Some lyrics'),
+        ('Verse 1 | Chorus', 'Verse 1 | Chorus'),
+    ],
+)
 def test_lyrics_as_plain_text(make_audio, value, stored):
     atoms, tag = save(make_audio('song.m4a'), {'unsyncedlyrics': [value]})
     assert (atoms['\xa9lyr'], tag['unsyncedlyrics']) == ([stored], [stored])
@@ -207,19 +244,23 @@ def test_track_and_its_total(make_audio):
 # The disc number is discnumber in ID3, APEv2 and WMA, in the tag sources,
 # and in the docs' Tag->File and Autonumbering examples.
 
+
 def test_disc_and_its_total(make_audio):
     atoms, tag = save(make_audio('song.m4a'), {'discnumber': ['1'], 'totaldiscs': ['2']})
     assert atoms['disk'] == [(1, 2)]
     assert (tag['discnumber'], tag['totaldiscs']) == (['1'], ['2'])
 
 
-@pytest.mark.parametrize('old, new, value, atom, stored', [
-    ('artistsortorder', 'performersortorder', 'Sort', 'soar', ['Sort']),
-    ('composersortorder', 'itunescomposersortorder', 'Sort', 'soco', ['Sort']),
-    ('disc', 'discnumber', '1', 'disk', [(1, 0)]),
-    ('lyrics', 'unsyncedlyrics', 'Words', '\xa9lyr', ['Words']),
-    ('partofcompilation', 'itunescompilationflag', '1', 'cpil', True),
-])
+@pytest.mark.parametrize(
+    'old, new, value, atom, stored',
+    [
+        ('artistsortorder', 'performersortorder', 'Sort', 'soar', ['Sort']),
+        ('composersortorder', 'itunescomposersortorder', 'Sort', 'soco', ['Sort']),
+        ('disc', 'discnumber', '1', 'disk', [(1, 0)]),
+        ('lyrics', 'unsyncedlyrics', 'Words', '\xa9lyr', ['Words']),
+        ('partofcompilation', 'itunescompilationflag', '1', 'cpil', True),
+    ],
+)
 def test_old_names_still_write(make_audio, old, new, value, atom, stored):
     # tags.txt: "Some MP4 fields used to have names of their own, and writing
     # those still sets them", as actions saved for MP4 files may.
@@ -227,11 +268,14 @@ def test_old_names_still_write(make_audio, old, new, value, atom, stored):
     assert (atoms[atom], tag[new]) == (stored, [value])
 
 
-@pytest.mark.parametrize('field, value, atom, stored, total_field', [
-    # "writing track as 3/12, or disc as 1/2, sets both"
-    ('track', '3/12', 'trkn', (3, 12), 'totaltracks'),
-    ('discnumber', '1/2', 'disk', (1, 2), 'totaldiscs'),
-])
+@pytest.mark.parametrize(
+    'field, value, atom, stored, total_field',
+    [
+        # "writing track as 3/12, or disc as 1/2, sets both"
+        ('track', '3/12', 'trkn', (3, 12), 'totaltracks'),
+        ('discnumber', '1/2', 'disk', (1, 2), 'totaldiscs'),
+    ],
+)
 def test_number_with_its_total(make_audio, field, value, atom, stored, total_field):
     atoms, tag = save(make_audio('song.m4a'), {field: [value]})
     assert atoms[atom] == [stored]
@@ -284,8 +328,10 @@ def test_save_keeps_a_freeform_atom_that_is_not_text(make_audio):
     tag.save()
 
     saved = mutagen.mp4.MP4(path).tags
-    assert ([(bytes(v), v.dataformat) for v in saved['----:com.apple.iTunes:BIN']],
-            saved['\xa9nam']) == ([(b'\xff\xfe\x00', AtomDataType.IMPLICIT)], ['After'])
+    assert ([(bytes(v), v.dataformat) for v in saved['----:com.apple.iTunes:BIN']], saved['\xa9nam']) == (
+        [(b'\xff\xfe\x00', AtomDataType.IMPLICIT)],
+        ['After'],
+    )
 
 
 SAME_NAME = {'----:com.apple.iTunes:FOO': [b'apple'], '----:org.example:FOO': [b'other']}
@@ -373,6 +419,7 @@ def test_remove_tag_removes_atoms_puddletag_does_not_show(make_audio):
 
 # Atoms and tag objects no other test reaches.
 
+
 @pytest.mark.parametrize('value', ['0', '1', '2'])
 def test_advisory_values(make_audio, value):
     # "tmpo and the iTunes IDs (akID, atID, cmID, cnID, geID, plID, rtng,
@@ -422,11 +469,15 @@ def test_delete_cover_and_file_info(make_audio):
 
 # What a value that isn't a number does to a number field.
 
-@pytest.mark.parametrize('field, first, bad, atom, stored, shown', [
-    ('bpm', ['120'], ['x'], 'tmpo', [120], ['120']),
-    ('bpm', ['120'], 'x', 'tmpo', [120], ['120']),
-    ('track', ['3/12'], ['a/b'], 'trkn', [(3, 12)], ['3']),
-])
+
+@pytest.mark.parametrize(
+    'field, first, bad, atom, stored, shown',
+    [
+        ('bpm', ['120'], ['x'], 'tmpo', [120], ['120']),
+        ('bpm', ['120'], 'x', 'tmpo', [120], ['120']),
+        ('track', ['3/12'], ['a/b'], 'trkn', [(3, 12)], ['3']),
+    ],
+)
 def test_number_field_given_text_keeps_its_value(make_audio, field, first, bad, atom, stored, shown):
     # "tmpo and the iTunes IDs ... take whole numbers"; "each a whole number".
     # Synthetic values.
@@ -450,15 +501,23 @@ def test_number_freeform_atom(make_audio):
     assert [(bytes(v), v.dataformat) for v in saved[atom]] == [(b'\x00\x07', AtomDataType.INTEGER)]
 
 
-@pytest.mark.parametrize('atoms, shown, kept', [
-    pytest.param({'----:com.apple.iTunes:FOO': [b'upper'], '----:com.apple.iTunes:foo': [b'lower']},
-                 {'FOO': ['upper']},
-                 {'----:com.apple.iTunes:FOO': [b'upper'], '----:com.apple.iTunes:foo': [b'lower']},
-                 id='case'),
-    pytest.param({'----:com.apple.iTunes:title': [b'Freeform']}, {'title': ['Real']},
-                 {'----:com.apple.iTunes:title': [b'Freeform'], '\xa9nam': ['Real']},
-                 id='mapped'),
-])
+@pytest.mark.parametrize(
+    'atoms, shown, kept',
+    [
+        pytest.param(
+            {'----:com.apple.iTunes:FOO': [b'upper'], '----:com.apple.iTunes:foo': [b'lower']},
+            {'FOO': ['upper']},
+            {'----:com.apple.iTunes:FOO': [b'upper'], '----:com.apple.iTunes:foo': [b'lower']},
+            id='case',
+        ),
+        pytest.param(
+            {'----:com.apple.iTunes:title': [b'Freeform']},
+            {'title': ['Real']},
+            {'----:com.apple.iTunes:title': [b'Freeform'], '\xa9nam': ['Real']},
+            id='mapped',
+        ),
+    ],
+)
 def test_freeform_atoms_named_alike(make_audio, atoms, shown, kept):
     # news.txt: "There was a pretty nasty bug where puddletag would remove any
     # unsupported tags." The maintainer decided on 2026-11-10 that of atoms of
@@ -504,10 +563,13 @@ def test_total_is_there_with_a_track(make_audio):
     assert ('__total' in tag, tag.get('__total')) == (True, '12')
 
 
-@pytest.mark.parametrize('field, total, atom', [
-    pytest.param('totaltracks', '12', 'trkn', id='tracks'),
-    pytest.param('totaldiscs', '2', 'disk', id='discs'),
-])
+@pytest.mark.parametrize(
+    'field, total, atom',
+    [
+        pytest.param('totaltracks', '12', 'trkn', id='tracks'),
+        pytest.param('totaldiscs', '2', 'disk', id='discs'),
+    ],
+)
 def test_total_alone_shows_no_track(make_audio, field, total, atom):
     # "track and totaltracks share the trkn atom ... each a whole number":
     # MP4 stores a missing number as 0. Synthetic values.
@@ -530,11 +592,14 @@ def test_number_without_a_total_shows_no_total(make_audio):
     assert (atoms['trkn'], atoms['disk']) == ([(3, 0)], [(1, 0)])
 
 
-@pytest.mark.parametrize('field, value, atom, first, stored', [
-    pytest.param('discnumber', ['2/'], 'disk', (1, 3), (2, 3), id='disc'),
-    pytest.param('track', ['5/'], 'trkn', (3, 12), (5, 12), id='track'),
-    pytest.param('track', ['5/'], 'trkn', (3, 0), (5, 0), id='track without a total'),
-])
+@pytest.mark.parametrize(
+    'field, value, atom, first, stored',
+    [
+        pytest.param('discnumber', ['2/'], 'disk', (1, 3), (2, 3), id='disc'),
+        pytest.param('track', ['5/'], 'trkn', (3, 12), (5, 12), id='track'),
+        pytest.param('track', ['5/'], 'trkn', (3, 0), (5, 0), id='track without a total'),
+    ],
+)
 def test_number_with_nothing_after_the_slash(make_audio, field, value, atom, first, stored):
     # "writing track as 3/12, or discnumber as 1/2, sets both." The docs don't
     # say what 5/ does; the maintainer's call is that the number is written and
@@ -545,10 +610,13 @@ def test_number_with_nothing_after_the_slash(make_audio, field, value, atom, fir
     assert atoms[atom] == [stored]
 
 
-@pytest.mark.parametrize('field, total_field, atom', [
-    pytest.param('discnumber', 'totaldiscs', 'disk', id='discs'),
-    pytest.param('track', 'totaltracks', 'trkn', id='tracks'),
-])
+@pytest.mark.parametrize(
+    'field, total_field, atom',
+    [
+        pytest.param('discnumber', 'totaldiscs', 'disk', id='discs'),
+        pytest.param('track', 'totaltracks', 'trkn', id='tracks'),
+    ],
+)
 def test_every_number_kept_with_one_total(make_audio, field, total_field, atom):
     # "Multiple-valued fields are shown like value1\value2. Enter a value
     # like that and puddletag will assume you want some multiple values."
@@ -559,16 +627,25 @@ def test_every_number_kept_with_one_total(make_audio, field, total_field, atom):
 
 
 # Minimal 1x1 images, as bytes: Qt can't write GIF.
-GIF = (b'GIF89a\x01\x00\x01\x00\x80\x00\x00\xff\xff\xff\x00\x00\x00!\xf9\x04\x01\x00\x00\x00\x00,'
-       b'\x00\x00\x00\x00\x01\x00\x01\x00\x00\x02\x02D\x01\x00;')
-BMP = (b'BM' + struct.pack('<IHHI', 58, 0, 0, 54)
-       + struct.pack('<IiiHHIIiiII', 40, 1, 1, 1, 24, 0, 4, 2835, 2835, 0, 0) + b'\x00\x00\x00\x00')
+GIF = (
+    b'GIF89a\x01\x00\x01\x00\x80\x00\x00\xff\xff\xff\x00\x00\x00!\xf9\x04\x01\x00\x00\x00\x00,'
+    b'\x00\x00\x00\x00\x01\x00\x01\x00\x00\x02\x02D\x01\x00;'
+)
+BMP = (
+    b'BM'
+    + struct.pack('<IHHI', 58, 0, 0, 54)
+    + struct.pack('<IiiHHIIiiII', 40, 1, 1, 1, 24, 0, 4, 2835, 2835, 0, 0)
+    + b'\x00\x00\x00\x00'
+)
 
 
-@pytest.mark.parametrize('data, mime, format', [
-    pytest.param(GIF, 'image/gif', AtomDataType.GIF, id='gif'),
-    pytest.param(BMP, 'image/bmp', AtomDataType.BMP, id='bmp'),
-])
+@pytest.mark.parametrize(
+    'data, mime, format',
+    [
+        pytest.param(GIF, 'image/gif', AtomDataType.GIF, id='gif'),
+        pytest.param(BMP, 'image/bmp', AtomDataType.BMP, id='bmp'),
+    ],
+)
 def test_cover_of_another_image_type(make_audio, data, mime, format):
     # "MP4 tags also support multiple pictures per file, but not setting
     # descriptions." Synthetic images.

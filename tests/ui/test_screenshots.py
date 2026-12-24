@@ -1,5 +1,6 @@
 """docs/make_screenshots.py, run as the docs say, makes every picture
 the pages show."""
+
 import importlib.util
 import os
 import subprocess
@@ -26,17 +27,18 @@ def test_script_makes_every_picture(tmp_path):
     # Synthetic: the docs are silent on how their pictures are made. The
     # script runs without coverage: it asserts nothing about the lines it
     # runs.
-    env = {name: value for name, value in os.environ.items()
-           if name not in ('COVERAGE_PROCESS_CONFIG',
-                           'COVERAGE_PROCESS_START')}
+    env = {
+        name: value
+        for name, value in os.environ.items()
+        if name not in ('COVERAGE_PROCESS_CONFIG', 'COVERAGE_PROCESS_START')
+    }
     env['TMPDIR'] = str(tmp_path)
     out = tmp_path / 'out'
-    done = subprocess.run([sys.executable, str(SCRIPT), '--out', str(out)],
-                          env=env, capture_output=True, text=True,
-                          timeout=240)
+    done = subprocess.run(
+        [sys.executable, str(SCRIPT), '--out', str(out)], env=env, capture_output=True, text=True, timeout=240
+    )
     assert done.returncode == 0, done.stdout + done.stderr
-    made = sorted(path.relative_to(out).as_posix()
-                  for path in out.rglob('*.png'))
+    made = sorted(path.relative_to(out).as_posix() for path in out.rglob('*.png'))
     assert made == made_pictures()
     for name in made:
         data = (out / name).read_bytes()

@@ -5,6 +5,7 @@ Expected results come from docs/source/tags.txt. The files are synthetic:
 one second of mono silence at 44.1 kHz (DSD at 2822.4 kHz), in
 Music/Artist/Album (the .ape file only says so in its header).
 """
+
 import os
 import re
 import subprocess
@@ -16,9 +17,20 @@ from puddlestuff import audioinfo, findfunc
 from puddlestuff.audioinfo.util import strlength
 
 # Each format and the tag puddletag reads and writes in it.
-FORMATS = {'aiff': 'ID3v2.4', 'ape': 'APEv2', 'dff': 'ID3v2.4', 'dsf': 'ID3v2.4',
-           'flac': 'VorbisComment', 'm4a': 'MP4', 'mp3': 'ID3v2.4', 'mpc': 'APEv2',
-           'ogg': 'VorbisComment', 'opus': 'VorbisComment', 'wma': 'ASF', 'wv': 'APEv2'}
+FORMATS = {
+    'aiff': 'ID3v2.4',
+    'ape': 'APEv2',
+    'dff': 'ID3v2.4',
+    'dsf': 'ID3v2.4',
+    'flac': 'VorbisComment',
+    'm4a': 'MP4',
+    'mp3': 'ID3v2.4',
+    'mpc': 'APEv2',
+    'ogg': 'VorbisComment',
+    'opus': 'VorbisComment',
+    'wma': 'ASF',
+    'wv': 'APEv2',
+}
 # __frequency and __frequency_num, where not 44.1 kHz. Opus streams are
 # timed at 48 kHz whatever the input's rate (RFC 7845), and libopus
 # resamples ffmpeg's 44.1 kHz input to it.
@@ -69,18 +81,27 @@ def test_sizes(song):
     size = os.path.getsize(song['__path'])
     assert song['__size'] == song['__file_size_bytes'] == str(size)
     assert re.fullmatch(r'\d+ KB', song['__file_size_kb'])
-    assert song['__file_size_mb'] == '{:.2f} MB'.format(size / 1024 ** 2)  # "to two decimal places"
+    assert song['__file_size_mb'] == '{:.2f} MB'.format(size / 1024**2)  # "to two decimal places"
     assert re.fullmatch(r'\d+(\.\d+)? (B|KB|MB|GB)', song['__file_size'])  # "human-readable"
 
 
-@pytest.mark.parametrize('field, form', [
-    ('__accessed', DATETIME), ('__created', DATETIME), ('__modified', DATETIME),
-    ('__file_access_date', DATE), ('__file_access_datetime', DATETIME),
-    ('__file_create_date', DATE), ('__file_create_datetime', DATETIME),
-    ('__file_mod_date', DATE), ('__file_mod_datetime', DATETIME),
-    ('__file_access_datetime_raw', r'\d+'), ('__file_create_datetime_raw', r'\d+'),
-    ('__file_mod_datetime_raw', r'\d+'),
-])
+@pytest.mark.parametrize(
+    'field, form',
+    [
+        ('__accessed', DATETIME),
+        ('__created', DATETIME),
+        ('__modified', DATETIME),
+        ('__file_access_date', DATE),
+        ('__file_access_datetime', DATETIME),
+        ('__file_create_date', DATE),
+        ('__file_create_datetime', DATETIME),
+        ('__file_mod_date', DATE),
+        ('__file_mod_datetime', DATETIME),
+        ('__file_access_datetime_raw', r'\d+'),
+        ('__file_create_datetime_raw', r'\d+'),
+        ('__file_mod_datetime_raw', r'\d+'),
+    ],
+)
 def test_dates(song, field, form):
     assert re.fullmatch(form, song[field])
 
@@ -93,22 +114,42 @@ def test_tags(song):
 
 # The fields only some formats have (tags.txt, "Fields of some formats"),
 # and the ones each synthetic file has.
-FORMAT_ONLY = ['__albumgain', '__bitspersample', '__layer', '__md5sig', '__titlegain', '__vendorstring',
-               '__version']
+FORMAT_ONLY = ['__albumgain', '__bitspersample', '__layer', '__md5sig', '__titlegain', '__vendorstring', '__version']
 FORMAT_FIELDS = {
-    'aiff': {'__bitspersample'}, 'ape': {'__bitspersample', '__version'}, 'dff': {'__bitspersample'},
-    'dsf': {'__bitspersample'}, 'flac': {'__bitspersample', '__md5sig', '__vendorstring'},
-    'm4a': {'__bitspersample'}, 'mp3': {'__layer', '__version'}, 'mpc': {'__version'},
-    'ogg': {'__vendorstring'}, 'opus': {'__vendorstring'}, 'wma': set(),
+    'aiff': {'__bitspersample'},
+    'ape': {'__bitspersample', '__version'},
+    'dff': {'__bitspersample'},
+    'dsf': {'__bitspersample'},
+    'flac': {'__bitspersample', '__md5sig', '__vendorstring'},
+    'm4a': {'__bitspersample'},
+    'mp3': {'__layer', '__version'},
+    'mpc': {'__version'},
+    'ogg': {'__vendorstring'},
+    'opus': {'__vendorstring'},
+    'wma': set(),
     'wv': {'__bitspersample', '__version'},
 }
 
 
 def ffprobe_bits(path):
     """The bits per sample ffprobe reads in the file's audio stream."""
-    return subprocess.run(['ffprobe', '-v', 'error', '-select_streams', 'a:0', '-show_entries',
-                           'stream=bits_per_raw_sample', '-of', 'default=noprint_wrappers=1:nokey=1', str(path)],
-                          capture_output=True, text=True, check=True).stdout.strip()
+    return subprocess.run(
+        [
+            'ffprobe',
+            '-v',
+            'error',
+            '-select_streams',
+            'a:0',
+            '-show_entries',
+            'stream=bits_per_raw_sample',
+            '-of',
+            'default=noprint_wrappers=1:nokey=1',
+            str(path),
+        ],
+        capture_output=True,
+        text=True,
+        check=True,
+    ).stdout.strip()
 
 
 @pytest.mark.parametrize('ext', sorted(FORMATS))
@@ -135,8 +176,9 @@ def test_bits_per_sample(make_audio, tmp_path, ext):
     assert audioinfo.Tag(str(path))['__bitspersample'] == expected
 
 
-@pytest.mark.parametrize('ext, expected', [
-    ('ape', ('', '3.99')), ('mp3', ('3', '1')), ('mpc', ('', '8')), ('wv', ('', '1040'))])
+@pytest.mark.parametrize(
+    'ext, expected', [('ape', ('', '3.99')), ('mp3', ('3', '1')), ('mpc', ('', '8')), ('wv', ('', '1040'))]
+)
 def test_layer_and_version(make_audio, tmp_path, ext, expected):
     # tags.txt: "The MPEG layer of an MP3 file: 3." and "The version of the
     # file's format: the MPEG version of an MP3 file (1, 2 or 2.5), the stream
@@ -288,23 +330,29 @@ def test_save_with_no_tags(make_audio, tmp_path, ext):
     assert audioinfo.Tag(str(path))['title'] == ['New']
 
 
-@pytest.mark.parametrize('size, text', [
-    (2, '2 B'),
-    (1023, '1023 B'),
-    (1025, '1 KB'),
-    (5 * 1024 ** 2, '5.00 MB'),
-    (3 * 1024 ** 3, '3.00 GB'),
-])
+@pytest.mark.parametrize(
+    'size, text',
+    [
+        (2, '2 B'),
+        (1023, '1023 B'),
+        (1025, '1 KB'),
+        (5 * 1024**2, '5.00 MB'),
+        (3 * 1024**3, '3.00 GB'),
+    ],
+)
 def test_file_size_units(size, text):
     # __file_size: "The file's size in human-readable format." Synthetic sizes.
     assert audioinfo.str_filesize(size) == text
 
 
-@pytest.mark.parametrize('size, text', [
-    (1024, '1 KB'),
-    (1024 ** 2, '1.00 MB'),
-    (1024 ** 3, '1.00 GB'),
-])
+@pytest.mark.parametrize(
+    'size, text',
+    [
+        (1024, '1 KB'),
+        (1024**2, '1.00 MB'),
+        (1024**3, '1.00 GB'),
+    ],
+)
 def test_file_size_at_each_unit(size, text):
     # __file_size: "The file's size in human-readable format." Synthetic sizes.
     assert audioinfo.str_filesize(size) == text

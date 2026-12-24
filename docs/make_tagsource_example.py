@@ -5,6 +5,7 @@ date and owner.
 
     venv/bin/python docs/make_tagsource_example.py
 """
+
 import gzip
 import io
 import tarfile

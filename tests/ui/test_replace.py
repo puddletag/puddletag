@@ -5,6 +5,7 @@ from any text editor. The only caveat is that words are designated by these
 ,.() ![] characters." Each result is checked in the files and in the table.
 Synthetic files.
 """
+
 import pytest
 from PyQt6.QtCore import Qt
 from PyQt6.QtWidgets import QApplication, QStyle, QStyleOptionButton
@@ -41,8 +42,10 @@ def load(mainwin, qtbot, user, paths):
 @pytest.fixture
 def loaded(mainwin, make_audio, tmp_path, qtbot, user):
     """Three MP3s, each with an album, an artist and a title."""
-    paths = [make_audio(f'0{i}.mp3', tmp_path / 'music', **{field: value[0] for field, value in tags(i).items()})
-             for i in (1, 2, 3)]
+    paths = [
+        make_audio(f'0{i}.mp3', tmp_path / 'music', **{field: value[0] for field, value in tags(i).items()})
+        for i in (1, 2, 3)
+    ]
     return load(mainwin, qtbot, user, paths), paths
 
 

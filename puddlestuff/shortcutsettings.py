@@ -2,8 +2,19 @@ import os
 
 from PyQt6.QtCore import QEvent, Qt, pyqtRemoveInputHook
 from PyQt6.QtGui import QAction, QKeySequence, QPalette, QPen
-from PyQt6.QtWidgets import QAbstractItemDelegate, QAbstractItemView, QDockWidget, QItemDelegate, QKeySequenceEdit, \
-    QLabel, QLineEdit, QTableWidget, QTableWidgetItem, QVBoxLayout, QWidget
+from PyQt6.QtWidgets import (
+    QAbstractItemDelegate,
+    QAbstractItemView,
+    QDockWidget,
+    QItemDelegate,
+    QKeySequenceEdit,
+    QLabel,
+    QLineEdit,
+    QTableWidget,
+    QTableWidgetItem,
+    QVBoxLayout,
+    QWidget,
+)
 
 from . import constants, settings_upgrade
 from . import loadshortcuts as ls
@@ -26,6 +37,7 @@ def saved_as(action):
     saved under. The name is empty for a separator."""
     # Imported here: action_shortcuts imports puddletag, which imports this module.
     from .action_shortcuts import Shortcut
+
     if isinstance(action, Shortcut):
         return settings_upgrade.ACTION_SHORTCUTS, action.text()
     return settings_upgrade.COMMANDS, ls.command_name(action)
@@ -43,14 +55,22 @@ def _commands(actions):
             commands.append(settings_upgrade.Command(name, section, None, action.text(), [], []))
             continue
         context = 'Dialogs' if isinstance(action.parent(), QDockWidget) else 'Menus'
-        commands.append(settings_upgrade.Command(
-            name, section, context, action.text(), list(getattr(action, 'former_names', [])),
-            list(action.default_keys)))
+        commands.append(
+            settings_upgrade.Command(
+                name,
+                section,
+                context,
+                action.text(),
+                list(getattr(action, 'former_names', [])),
+                list(action.default_keys),
+            )
+        )
     return commands
 
 
 class KeyCell(HeldModifiers, QKeySequenceEdit):
     """The Shortcut column's editor: one key, the modifiers held shown in the order pressed."""
+
     press_order = True
 
     def __init__(self, parent):
@@ -63,7 +83,6 @@ class KeyCell(HeldModifiers, QKeySequenceEdit):
 
 
 class ActionEditorDelegate(QItemDelegate):
-
     def __init__(self, parent=None):
 
         QItemDelegate.__init__(self, parent)
@@ -119,9 +138,11 @@ class ActionEditorDelegate(QItemDelegate):
 
         painter.fillRect(option.rect, option.palette.brush(QPalette.ColorRole.Base))
         painter.setPen(QPen(option.palette.color(QPalette.ColorRole.Text)))
-        painter.drawText(option.rect.adjusted(4, 4, -4, -4),
-                         Qt.TextFlag.TextShowMnemonic | Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter,
-                         str(index.data()))
+        painter.drawText(
+            option.rect.adjusted(4, 4, -4, -4),
+            Qt.TextFlag.TextShowMnemonic | Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter,
+            str(index.data()),
+        )
 
     def setEditorData(self, editor, index):
 
@@ -141,7 +162,6 @@ class ActionEditorDelegate(QItemDelegate):
 
 
 class ActionEditorDialog(QWidget):
-
     def __init__(self, actions, parent=None):
 
         super(ActionEditorDialog, self).__init__(parent)
@@ -149,16 +169,19 @@ class ActionEditorDialog(QWidget):
         self._rows = [action for action in actions if action.text()]
         self._keys = [[key.toString() for key in action.shortcuts()] for action in self._rows]
 
-        help = QLabel(translate("Shortcut Settings", '<b>Double click a cell in the Shortcut Column'
-                                                     ' to <br />modify the key sequence.</b>'))
+        help = QLabel(
+            translate(
+                'Shortcut Settings',
+                '<b>Double click a cell in the Shortcut Column to <br />modify the key sequence.</b>',
+            )
+        )
 
         self.actionTable = QTableWidget(self)
         self.actionTable.setSelectionBehavior(QAbstractItemView.SelectionBehavior.SelectRows)
         self.actionTable.setEditTriggers(QAbstractItemView.EditTrigger.DoubleClicked)
         self.actionTable.setColumnCount(2)
         self.actionTable.setHorizontalHeaderLabels(
-            [translate("Shortcut Settings", "Description"),
-             translate("Shortcut Settings", "Shortcut")]
+            [translate('Shortcut Settings', 'Description'), translate('Shortcut Settings', 'Shortcut')]
         )
         self.actionTable.horizontalHeader().setStretchLastSection(True)
         self.actionTable.verticalHeader().hide()
@@ -247,8 +270,7 @@ class ActionEditorDialog(QWidget):
         # so the next start converts it.
         if settings_upgrade.INFO not in data and settings_upgrade.OLD_SHORTCUTS not in data:
             data[settings_upgrade.INFO] = {settings_upgrade.VERSION: 1}
-        for section, entries in ((settings_upgrade.COMMANDS, commands),
-                                 (settings_upgrade.ACTION_SHORTCUTS, shortcuts)):
+        for section, entries in ((settings_upgrade.COMMANDS, commands), (settings_upgrade.ACTION_SHORTCUTS, shortcuts)):
             if entries:
                 data[section] = entries
             else:
@@ -269,9 +291,13 @@ class ActionEditorDialog(QWidget):
                     continue
                 keys.remove(key)
                 self._setCell(other)
-                self._notice.setText(translate("Shortcut Settings", "{key} moved from {old} to {new}.").format(
-                    key=key, old=self._rows[other].text().replace('&', ''),
-                    new=self._rows[row].text().replace('&', '')))
+                self._notice.setText(
+                    translate('Shortcut Settings', '{key} moved from {old} to {new}.').format(
+                        key=key,
+                        old=self._rows[other].text().replace('&', ''),
+                        new=self._rows[row].text().replace('&', ''),
+                    )
+                )
 
         self._setCell(row)
         self.actionTable.resizeColumnToContents(1)

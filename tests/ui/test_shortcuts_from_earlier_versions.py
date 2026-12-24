@@ -4,6 +4,7 @@ language they were saved in, and those that were the commands' own keys
 then follow this version's. The saved files are synthetic, in the format
 each version wrote: 2.5.0 saved every command's first key under the name
 it showed, "" for none; 3.0.0b1 all of its keys."""
+
 import json
 import os
 from pathlib import Path
@@ -36,14 +37,27 @@ def saved_by_an_earlier_version(entries, version=None):
 @pytest.fixture
 def saved_by_3_0_0b1(clean_profile):
     """Part of what 3.0.0b1 saves after Ctrl+P moved to Preferences (synthetic)."""
-    saved_by_an_earlier_version({'&Increase Font': 'Ctrl+Shift++', '&Paste': 'Ctrl+V; Shift+Ins',
-                                 '&Play': '', '&Preferences': 'Ctrl+P', '&Save': 'Ctrl+S'}, 36)
+    saved_by_an_earlier_version(
+        {
+            '&Increase Font': 'Ctrl+Shift++',
+            '&Paste': 'Ctrl+V; Shift+Ins',
+            '&Play': '',
+            '&Preferences': 'Ctrl+P',
+            '&Save': 'Ctrl+S',
+        },
+        36,
+    )
 
 
 @pytest.fixture
 def saved_in_russian(clean_profile, translation):
-    saved_by_an_earlier_version({translation('ru_RU', 'Menus', '&Properties'): 'Ctrl+7',
-                                 translation('ru_RU', 'Menus', 'Select &All'): 'Ctrl+A'}, 33)
+    saved_by_an_earlier_version(
+        {
+            translation('ru_RU', 'Menus', '&Properties'): 'Ctrl+7',
+            translation('ru_RU', 'Menus', 'Select &All'): 'Ctrl+A',
+        },
+        33,
+    )
 
 
 @pytest.fixture
@@ -87,8 +101,12 @@ def test_keys_3_0_0b1_saved_unchanged_follow_this_versions(saved_by_3_0_0b1, mai
     # keeps only Ctrl+Shift++.
     names = ('&Increase Font', '&Paste', '&Play', '&Preferences', '&Save')
     assert {name: keys(user, name) for name in names} == {
-        '&Increase Font': ['Ctrl+=', 'Ctrl+Shift++'], '&Paste': ['Ctrl+V', 'Shift+Ins'],
-        '&Play': [], '&Preferences': ['Ctrl+P'], '&Save': ['Ctrl+S']}
+        '&Increase Font': ['Ctrl+=', 'Ctrl+Shift++'],
+        '&Paste': ['Ctrl+V', 'Shift+Ins'],
+        '&Play': [],
+        '&Preferences': ['Ctrl+P'],
+        '&Save': ['Ctrl+S'],
+    }
 
 
 def test_keys_saved_in_russian_are_found_in_english(saved_in_russian, mainwin, user):

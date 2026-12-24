@@ -5,6 +5,7 @@ free space puddletag reads is set by the test, and a limit on how big a
 file may grow (a write past it fails with "File too large") stands in for
 the disk filling up during a write. Synthetic files, texts and covers.
 """
+
 import contextlib
 import errno
 import os
@@ -87,6 +88,7 @@ def title_on_disk(path):
 def mp3s(mainwin, make_audio, tmp_path, qtbot, user):
     """mp3s('One', 'Two') makes 01.mp3, 02.mp3 with those titles in
     music/, loads them and gives (model, paths)."""
+
     def make(*titles):
         music = tmp_path / 'music'
         paths = [make_audio(f'{n:02d}.mp3', music, title=title) for n, title in enumerate(titles, 1)]
@@ -96,6 +98,7 @@ def mp3s(mainwin, make_audio, tmp_path, qtbot, user):
         user.activate()
         mainwin._table.setFocus()
         return model, paths
+
     return make
 
 
@@ -103,7 +106,9 @@ def not_enough(path):
     return f'Not enough free space to write {path}: '
 
 
-def test_cover_saved_without_room_leaves_the_file_as_it_was(mp3s, mainwin, user, qtbot, dialogs, listed, monkeypatch, tmp_path):
+def test_cover_saved_without_room_leaves_the_file_as_it_was(
+    mp3s, mainwin, user, qtbot, dialogs, listed, monkeypatch, tmp_path
+):
     # menus.txt, Write Previews: "A file that can't be written is left as
     # it was"; Messages: "The window opens by itself […] whenever a warning
     # or an error comes"; "puddletag says so in **Messages**, with the
@@ -177,7 +182,7 @@ def test_write_previews_without_room_keeps_the_previews(mp3s, user, qtbot, dialo
     assert str(paths[0]) in question and 'Do you want to continue?' in question
     assert [path.read_bytes() for path in paths] == before
     assert [audio.preview.get('title') for audio in model.taginfo] == [[LONG], [LONG]]
-    free_space_is(monkeypatch, 10 ** 12)
+    free_space_is(monkeypatch, 10**12)
     user.press(Key.Key_W, Ctrl)
     qtbot.waitUntil(lambda: [title_on_disk(path) for path in paths] == [[LONG], [LONG]])
     qtbot.waitUntil(lambda: not model.previewMode)
@@ -207,7 +212,7 @@ def test_undo_without_room_stays_available(mp3s, user, qtbot, listed, monkeypatc
     assert path.read_bytes() == before
     assert model.taginfo[0]['title'] == ['Short']
     assert user.action('&Undo').isEnabled()
-    free_space_is(monkeypatch, 10 ** 12)
+    free_space_is(monkeypatch, 10**12)
     user.press(Key.Key_Z, Ctrl)
     qtbot.waitUntil(lambda: title_on_disk(path) == [LONG])
     assert not user.action('&Undo').isEnabled()
@@ -237,8 +242,7 @@ def keep_copies(user):
     """Preferences > General: Keep a copy of each file while its tags are
     written (off on a new profile), ticked and OK."""
     window = user.open_preferences('General')
-    [box] = [b for b in window.findChildren(QCheckBox)
-             if b.text().replace('&', '').startswith('Keep a copy')]
+    [box] = [b for b in window.findChildren(QCheckBox) if b.text().replace('&', '').startswith('Keep a copy')]
     option = QStyleOptionButton()
     box.initStyleOption(option)
     user.click(box, box.style().subElementRect(QStyle.SubElement.SE_CheckBoxIndicator, option, box).center())
@@ -253,6 +257,7 @@ def kept_copies():
 def fail_after_damage(monkeypatch, cls, name):
     """Makes cls.name damage the file and fail as a full disk does
     (synthetic)."""
+
     def fail(self, *args, **kwargs):
         with open(self.filepath, 'r+b') as f:
             f.write(b'\0' * 64)
@@ -261,7 +266,9 @@ def fail_after_damage(monkeypatch, cls, name):
     monkeypatch.setattr(cls, name, fail)
 
 
-def test_kept_copy_puts_the_file_back_after_a_failed_save(mp3s, mainwin, user, qtbot, dialogs, tmp_path, listed, monkeypatch):
+def test_kept_copy_puts_the_file_back_after_a_failed_save(
+    mp3s, mainwin, user, qtbot, dialogs, tmp_path, listed, monkeypatch
+):
     # preferences.txt (new): "When the write fails, because the disk filled
     # up say, the file gets back what it held and its modification time."
     # The time is a whole second in September 2001 (synthetic).
@@ -280,15 +287,14 @@ def test_kept_copy_puts_the_file_back_after_a_failed_save(mp3s, mainwin, user, q
         qtbot.waitUntil(lambda: len(listed()) == 1)
     assert listed() == [('ERROR', f"Couldn't write {path}: File too large")]
     assert path.read_bytes() == before
-    assert path.stat().st_mtime_ns == 1_000_000_000 * 10 ** 9
+    assert path.stat().st_mtime_ns == 1_000_000_000 * 10**9
     assert kept_copies() == []
 
 
 def test_keep_a_copy_is_off_at_first(mainwin, user):
     # preferences.txt (new): "Off by default".
     window = user.open_preferences('General')
-    [box] = [b for b in window.findChildren(QCheckBox)
-             if b.text().replace('&', '').startswith('Keep a copy')]
+    [box] = [b for b in window.findChildren(QCheckBox) if b.text().replace('&', '').startswith('Keep a copy')]
     assert not box.isChecked()
     user.close_preferences(window, 'Cancel')
 

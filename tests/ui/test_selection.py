@@ -5,6 +5,7 @@ Sort By and the right-click menu's (preferences.txt), and a click on a
 column header. Each is checked in the table and on disk, where none of
 them writes. Synthetic files.
 """
+
 import pytest
 from PyQt6.QtCore import QPoint, Qt, QTimer
 from PyQt6.QtWidgets import QApplication, QMenu
@@ -44,8 +45,7 @@ def names(table):
 
 def selected_cells(table):
     fields = [field for title, field in table.model().headerdata]
-    return sorted((index.row(), fields[index.column()])
-                  for index in table.selectionModel().selectedIndexes())
+    return sorted((index.row(), fields[index.column()]) for index in table.selectionModel().selectedIndexes())
 
 
 def selected_rows(table):
@@ -54,8 +54,7 @@ def selected_rows(table):
 
 def stamps(paths):
     """Each file's tags and modification time, to show nothing wrote it."""
-    return {path: (audioinfo.usertags(audioinfo.Tag(str(path))), path.stat().st_mtime_ns)
-            for path in paths}
+    return {path: (audioinfo.usertags(audioinfo.Tag(str(path))), path.stat().st_mtime_ns) for path in paths}
 
 
 def untouched(before):
@@ -126,8 +125,12 @@ def right_click_sort_option(mainwin, qtbot, user, index, option):
     window = table.window()
     QTimer.singleShot(0, pick)
     qtbot.mouseMove(window.windowHandle(), QPoint(5, 5))
-    qtbot.mouseClick(window.windowHandle(), Qt.MouseButton.RightButton, Qt.KeyboardModifier.NoModifier,
-                     table.viewport().mapTo(window, table.visualRect(index).center()))
+    qtbot.mouseClick(
+        window.windowHandle(),
+        Qt.MouseButton.RightButton,
+        Qt.KeyboardModifier.NoModifier,
+        table.viewport().mapTo(window, table.visualRect(index).center()),
+    )
     assert picked, f'{option} was not picked from the right-click menu'
     user.activate(window)
 
@@ -150,10 +153,12 @@ SELECT_PREVIOUS = {
 def two_folders(mainwin, make_audio, tmp_path, qtbot, user):
     a = tmp_path / 'a'
     b = tmp_path / 'b'
-    paths = [make_audio('a1.mp3', a, title='alpha'),
-             make_audio('a2.mp3', a, title='charlie'),
-             make_audio('b1.mp3', b, title='bravo'),
-             make_audio('b2.mp3', b, title='delta')]
+    paths = [
+        make_audio('a1.mp3', a, title='alpha'),
+        make_audio('a2.mp3', a, title='charlie'),
+        make_audio('b1.mp3', b, title='bravo'),
+        make_audio('b2.mp3', b, title='delta'),
+    ]
     table = load(mainwin, qtbot, user, a, b)
     assert names(table) == ['a1.mp3', 'a2.mp3', 'b1.mp3', 'b2.mp3']
     return table, paths
@@ -162,8 +167,7 @@ def two_folders(mainwin, make_audio, tmp_path, qtbot, user):
 @pytest.fixture
 def one_folder(mainwin, make_audio, tmp_path, qtbot, user):
     a = tmp_path / 'a'
-    paths = [make_audio('a1.mp3', a, title='alpha'),
-             make_audio('a2.mp3', a, title='charlie')]
+    paths = [make_audio('a1.mp3', a, title='alpha'), make_audio('a2.mp3', a, title='charlie')]
     return load(mainwin, qtbot, user, a), paths
 
 
@@ -337,8 +341,7 @@ SELECT_COLUMN = {
 @pytest.fixture
 def loaded(mainwin, make_audio, tmp_path, qtbot, user):
     music = tmp_path / 'music'
-    paths = [make_audio(f'0{i}.mp3', music, artist=f'Artist {i}', title=f'Title {i}')
-             for i in (1, 2, 3)]
+    paths = [make_audio(f'0{i}.mp3', music, artist=f'Artist {i}', title=f'Title {i}') for i in (1, 2, 3)]
     table = load(mainwin, qtbot, user, music)
     assert names(table) == ['01.mp3', '02.mp3', '03.mp3']
     return table, stamps(paths)
@@ -403,8 +406,7 @@ def test_selection_commands_enabled(mainwin, user, make_audio, tmp_path, qtbot):
 @pytest.fixture
 def four(mainwin, make_audio, tmp_path, qtbot, user):
     music = tmp_path / 'music'
-    paths = [make_audio(f'0{i}.mp3', music, artist=f'Artist {i}', title=f'Title {i}')
-             for i in (1, 2, 3, 4)]
+    paths = [make_audio(f'0{i}.mp3', music, artist=f'Artist {i}', title=f'Title {i}') for i in (1, 2, 3, 4)]
     table = load(mainwin, qtbot, user, music)
     assert names(table) == ['01.mp3', '02.mp3', '03.mp3', '04.mp3']
     return table, stamps(paths)
@@ -565,8 +567,7 @@ def test_move_reports_valid_cells(user, music, qtlog):
     user.click_cell(user.cell(1, 'title'))
     user.press(Key.Key_Plus, Ctrl | Keypad)
     user.press(Key.Key_Minus, Ctrl | Keypad)
-    assert [record.message for record in qtlog.records
-            if 'invalid index range' in record.message] == []
+    assert [record.message for record in qtlog.records if 'invalid index range' in record.message] == []
 
 
 def test_refresh_after_a_move(user, music, qtbot):
@@ -586,11 +587,15 @@ def test_refresh_after_a_move(user, music, qtbot):
 @pytest.fixture
 def albums(mainwin, make_audio, tmp_path, qtbot, user):
     music = tmp_path / 'music'
-    paths = [make_audio(f'{name}.mp3', music, title=title, album=album, tracknumber=track)
-             for name, title, album, track in [('a', 'alpha', 'xray', '4'),
-                                               ('b', 'bravo', 'yankee', '3'),
-                                               ('c', 'charlie', 'xray', '2'),
-                                               ('d', 'delta', 'yankee', '1')]]
+    paths = [
+        make_audio(f'{name}.mp3', music, title=title, album=album, tracknumber=track)
+        for name, title, album, track in [
+            ('a', 'alpha', 'xray', '4'),
+            ('b', 'bravo', 'yankee', '3'),
+            ('c', 'charlie', 'xray', '2'),
+            ('d', 'delta', 'yankee', '1'),
+        ]
+    ]
     table = load(mainwin, qtbot, user, music)
     assert names(table) == ['a.mp3', 'b.mp3', 'c.mp3', 'd.mp3']
     return table, paths
@@ -598,8 +603,9 @@ def albums(mainwin, make_audio, tmp_path, qtbot, user):
 
 SORT_BY = {
     'Tools menu': lambda mainwin, qtbot, user, option: pick_sort_option(mainwin, qtbot, user, option),
-    'right-click menu': lambda mainwin, qtbot, user, option:
-        right_click_sort_option(mainwin, qtbot, user, user.cell(0, 'title'), option),
+    'right-click menu': lambda mainwin, qtbot, user, option: right_click_sort_option(
+        mainwin, qtbot, user, user.cell(0, 'title'), option
+    ),
 }
 
 
@@ -609,7 +615,10 @@ def test_sort_by_menu(mainwin, albums):
     [tools] = [m for m in mainwin.menuBar().findChildren(QMenu) if m.title() == '&Tools']
     assert sort_by_menu(mainwin).menuAction() in tools.actions()
     assert [a.text() for a in sort_by_menu(mainwin).actions()] == [
-        '__filename/track/__dirpath', 'track/album', '__filename/album/__dirpath']
+        '__filename/track/__dirpath',
+        'track/album',
+        '__filename/album/__dirpath',
+    ]
 
 
 @pytest.mark.parametrize('sort_by', SORT_BY.values(), ids=SORT_BY.keys())
@@ -687,8 +696,10 @@ def test_sort_by_used_when_loading(mainwin, make_audio, tmp_path, qtbot, user, a
     # folder would load as e, f.
     table, paths = albums
     more = tmp_path / 'more'
-    paths += [make_audio('e.mp3', more, album='xray', tracknumber='2'),
-              make_audio('f.mp3', more, album='xray', tracknumber='1')]
+    paths += [
+        make_audio('e.mp3', more, album='xray', tracknumber='2'),
+        make_audio('f.mp3', more, album='xray', tracknumber='1'),
+    ]
     before = stamps(paths)
     pick_sort_option(mainwin, qtbot, user, 'track/album')
     mainwin.openDir(str(more), False)
@@ -726,8 +737,10 @@ def test_sort_by_replaced_by_a_header_click_when_saved(mainwin, qtbot, user, alb
 def three(mainwin, make_audio, tmp_path, qtbot, user):
     """Three files with titles charlie, alpha and bravo."""
     music = tmp_path / 'music'
-    paths = [make_audio(f'{name}.mp3', music, title=title)
-             for name, title in [('a', 'charlie'), ('b', 'alpha'), ('c', 'bravo')]]
+    paths = [
+        make_audio(f'{name}.mp3', music, title=title)
+        for name, title in [('a', 'charlie'), ('b', 'alpha'), ('c', 'bravo')]
+    ]
     table = load(mainwin, qtbot, user, music)
     return table, paths
 
@@ -753,8 +766,10 @@ def test_header_sort_keeps_ties_in_order(user, mainwin, make_audio, tmp_path, qt
     # album keep the order they had, and the second click reverses the whole
     # list.
     music = tmp_path / 'music'
-    paths = [make_audio(f'{name}.mp3', music, title=name, album=album)
-             for name, album in [('a', 'xray'), ('b', 'yankee'), ('c', 'xray'), ('d', 'yankee')]]
+    paths = [
+        make_audio(f'{name}.mp3', music, title=name, album=album)
+        for name, album in [('a', 'xray'), ('b', 'yankee'), ('c', 'xray'), ('d', 'yankee')]
+    ]
     table = load(mainwin, qtbot, user, music)
     before = stamps(paths)
     click_header(user, 'album')
@@ -769,8 +784,10 @@ def test_header_sorts_numbers_by_value(user, mainwin, make_audio, tmp_path, qtbo
     # does: "Natural means sorting numbers by their numeric value, e.g. 100
     # comes after 99." So track 10 comes after 2 and 1.
     music = tmp_path / 'music'
-    paths = [make_audio(f'{name}.mp3', music, title=name, tracknumber=track)
-             for name, track in [('a', '10'), ('b', '2'), ('c', '1')]]
+    paths = [
+        make_audio(f'{name}.mp3', music, title=name, tracknumber=track)
+        for name, track in [('a', '10'), ('b', '2'), ('c', '1')]
+    ]
     table = load(mainwin, qtbot, user, music)
     before = stamps(paths)
     click_header(user, 'track')
@@ -784,8 +801,10 @@ def test_header_sorts_length_by_time(user, mainwin, make_audio, tmp_path, qtbot)
     # #465: "I think it should compare as a numeric value, not a string
     # value." So 01:18 comes before 09:59 and 01:04:17.
     music = tmp_path / 'music'
-    paths = [make_audio(f'{name}.flac', music, seconds=seconds, title=name)
-             for name, seconds in [('a', 78), ('b', 3857), ('c', 599)]]
+    paths = [
+        make_audio(f'{name}.flac', music, seconds=seconds, title=name)
+        for name, seconds in [('a', 78), ('b', 3857), ('c', 599)]
+    ]
     table = load(mainwin, qtbot, user, music)
     before = stamps(paths)
     click_header(user, '__length')
@@ -801,9 +820,11 @@ def test_header_sorts_file_size_by_bytes(user, mainwin, make_audio, tmp_path, qt
     # of the file in bytes." (__size) (tags.txt). The docs don't say how it
     # sorts; a size column should go by bytes, so 16 KB comes before 1.26 MB.
     music = tmp_path / 'music'
-    paths = [make_audio('a.aiff', music, seconds=15),
-             make_audio('b.aiff', music, seconds=2),
-             make_audio('c.flac', music, seconds=1)]
+    paths = [
+        make_audio('a.aiff', music, seconds=15),
+        make_audio('b.aiff', music, seconds=2),
+        make_audio('c.flac', music, seconds=1),
+    ]
     table = load(mainwin, qtbot, user, music)
     table.setHeaderTags(table.model().headerdata + [('Size', '__file_size')])
     before = stamps(paths)

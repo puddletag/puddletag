@@ -3,12 +3,12 @@ toolbar, the shortcuts and the right-click menu, with each file dialog
 answered. Each command is checked in the table and on disk. Synthetic
 files.
 """
+
 import os
 
 import pytest
 from PyQt6.QtCore import QPoint, Qt
-from PyQt6.QtWidgets import (QApplication, QCheckBox, QFileDialog, QLabel, QMessageBox, QStyle,
-                             QStyleOptionButton)
+from PyQt6.QtWidgets import QApplication, QCheckBox, QFileDialog, QLabel, QMessageBox, QStyle, QStyleOptionButton
 
 from puddlestuff import audioinfo, musiclib
 from puddlestuff.puddleobjects import PuddleConfig
@@ -26,8 +26,7 @@ Yes = QMessageBox.StandardButton.Yes
 def loaded(mainwin, make_audio, tmp_path, qtbot, user):
     """music/01.mp3 and music/02.mp3, opened."""
     music = tmp_path / 'music'
-    paths = [make_audio(f'0{i}.mp3', music, artist=f'Artist {i}', title=f'Title {i}')
-             for i in (1, 2)]
+    paths = [make_audio(f'0{i}.mp3', music, artist=f'Artist {i}', title=f'Title {i}') for i in (1, 2)]
     mainwin.openDir(str(music), False)
     table = mainwin._table
     wait_for_rows(qtbot, table, paths)
@@ -254,9 +253,11 @@ REFRESH = {
 def two_folders(mainwin, make_audio, qtbot, tmp_path, user):
     """a/01.mp3, a/02.mp3 and b/03.mp3, opened one folder after the other."""
     a, b = tmp_path / 'a', tmp_path / 'b'
-    paths = [make_audio('01.mp3', a, title='Title 1'),
-             make_audio('02.mp3', a, title='Title 2'),
-             make_audio('03.mp3', b, title='Title 3')]
+    paths = [
+        make_audio('01.mp3', a, title='Title 1'),
+        make_audio('02.mp3', a, title='Title 2'),
+        make_audio('03.mp3', b, title='Title 3'),
+    ]
     table = mainwin._table
     mainwin.openDir(str(a), False)
     wait_for_rows(qtbot, table, paths[:2])
@@ -363,8 +364,7 @@ def test_refresh_selected_with_previews_asks(mainwin, make_audio, user, qtbot, t
     # reload?" before dropping the previews of the folders it re-reads;
     # the other folders' previews stay.
     a, b = tmp_path / 'a', tmp_path / 'b'
-    paths = [make_audio('01.mp3', a, title='Title 1'),
-             make_audio('02.mp3', b, title='Title 2')]
+    paths = [make_audio('01.mp3', a, title='Title 1'), make_audio('02.mp3', b, title='Title 2')]
     table = mainwin._table
     model = table.model()
     mainwin.openDir(str(a), False)
@@ -415,8 +415,9 @@ def test_unload_everything_unloads_the_folders(mainwin, user, loaded):
 
     user.click_menu('&Unload Everything')
 
-    assert not any(user.action(name).isEnabled() for name in (
-        '&Add Folder', '&Refresh', '&Unload Everything', 'Sa&ve playlist'))
+    assert not any(
+        user.action(name).isEnabled() for name in ('&Add Folder', '&Refresh', '&Unload Everything', 'Sa&ve playlist')
+    )
 
 
 def test_load_playlist_after_unload_everything(mainwin, user, loaded, qtbot, tmp_path, dialogs):
@@ -541,12 +542,15 @@ def test_load_playlist_folder_sharing_a_prefix(loaded, make_audio, tmp_path, qtb
 
 # Load and Save playlist ------------------------------------------------------
 
+
 @pytest.fixture
 def unicode_music(mainwin, make_audio, tmp_path, qtbot, user):
     """música/01 Ölü.mp3 and música/02.mp3, opened, and an empty lists/."""
     music = tmp_path / 'música'
-    paths = [make_audio('01 Ölü.mp3', music, artist='Ärtist', title='Tïtle 1'),
-             make_audio('02.mp3', music, artist='Artist 2', title='Title 2')]
+    paths = [
+        make_audio('01 Ölü.mp3', music, artist='Ärtist', title='Tïtle 1'),
+        make_audio('02.mp3', music, artist='Artist 2', title='Title 2'),
+    ]
     (tmp_path / 'lists').mkdir()
     mainwin.openDir(str(music), False)
     table = mainwin._table
@@ -594,7 +598,12 @@ def test_save_playlist(mainwin, user, dialogs, unicode_music, tmp_path):
     select_rows(user, 0, 1)
     out = tmp_path / 'lists' / 'out.m3u'
     assert save_playlist(user, dialogs, out) == [
-        '#EXTM3U', '#EXTINF: 1, Ärtist - Tïtle 1', str(p1), '#EXTINF: 1, Artist 2 - Title 2', str(p2)]
+        '#EXTM3U',
+        '#EXTINF: 1, Ärtist - Tïtle 1',
+        str(p1),
+        '#EXTINF: 1, Artist 2 - Title 2',
+        str(p2),
+    ]
     assert in_file(p1)['title'] == ['Tïtle 1']
 
 
@@ -609,8 +618,10 @@ def sort_by_title_backwards(user, table, qtbot):
     header = table.horizontalHeader()
     column = user.cell(0, 'title').column()
     for _ in range(2):
-        user.click(header.viewport(), QPoint(header.sectionViewportPosition(column) + header.sectionSize(column) // 2,
-                                             header.height() // 2))
+        user.click(
+            header.viewport(),
+            QPoint(header.sectionViewportPosition(column) + header.sectionSize(column) // 2, header.height() // 2),
+        )
     assert titles(table) == [['Title 2'], ['Title 1']]
 
 
@@ -672,7 +683,12 @@ def test_save_playlist_with_nothing_selected(user, dialogs, loaded, tmp_path):
     assert not table.selectedIndexes()
     out = tmp_path / 'out.m3u'
     assert save_playlist(user, dialogs, out) == [
-        '#EXTM3U', '#EXTINF: 1, Artist 1 - Title 1', str(p1), '#EXTINF: 1, Artist 2 - Title 2', str(p2)]
+        '#EXTM3U',
+        '#EXTINF: 1, Artist 1 - Title 1',
+        str(p1),
+        '#EXTINF: 1, Artist 2 - Title 2',
+        str(p2),
+    ]
 
 
 def test_save_playlist_greyed_out_with_nothing_loaded(user):
@@ -707,7 +723,12 @@ def test_save_playlist_with_a_script_error_in_the_filename_pattern(user, qtbot, 
     set_text(user, labelled(window, '&Filename pattern.'), '$upper(%artist%')
     user.close_preferences(window)
     assert save_playlist(user, dialogs, tmp_path / 'out.m3u') == [
-        '#EXTM3U', '#EXTINF: 1, Artist 1 - Title 1', str(p1), '#EXTINF: 1, Artist 2 - Title 2', str(p2)]
+        '#EXTM3U',
+        '#EXTINF: 1, Artist 1 - Title 1',
+        str(p1),
+        '#EXTINF: 1, Artist 2 - Title 2',
+        str(p2),
+    ]
     assert dialogs.calls[-1][1][2] == str(p1.parent / 'puddletag.m3u')
     assert listed() == [('WARNING', 'SYNTAX ERROR in $upper: No closing bracket found.')]
 
@@ -733,7 +754,12 @@ def test_save_playlist_extended_info_pattern(mainwin, qtbot, user, dialogs, unic
     user.close_preferences(window)
     select_rows(user, 0, 1)
     assert save_playlist(user, dialogs, tmp_path / 'lists' / 'out.m3u') == [
-        '#EXTM3U', '#EXTINF: 1, Tïtle 1', str(p1), '#EXTINF: 1, Title 2', str(p2)]
+        '#EXTM3U',
+        '#EXTINF: 1, Tïtle 1',
+        str(p1),
+        '#EXTINF: 1, Title 2',
+        str(p2),
+    ]
 
 
 def test_save_playlist_with_a_script_error_in_the_extended_info(user, qtbot, dialogs, listed, loaded, tmp_path):
@@ -748,8 +774,9 @@ def test_save_playlist_with_a_script_error_in_the_extended_info(user, qtbot, dia
     out.write_text('an older playlist\n')
     dialogs.answer('QFileDialog.getSaveFileName', (str(out), ''))
     user.click_menu('Sa&ve playlist')
-    assert listed() == [('ERROR', f"Couldn't write the playlist {out}: "
-                                  'SYNTAX ERROR in $upper: No closing bracket found.')]
+    assert listed() == [
+        ('ERROR', f"Couldn't write the playlist {out}: SYNTAX ERROR in $upper: No closing bracket found.")
+    ]
     assert out.read_text() == 'an older playlist\n'
 
 
@@ -762,8 +789,12 @@ def test_save_playlist_relative_entries(mainwin, qtbot, user, dialogs, unicode_m
     user.close_preferences(window)
     select_rows(user, 0, 1)
     assert save_playlist(user, dialogs, tmp_path / 'lists' / 'out.m3u') == [
-        '#EXTM3U', '#EXTINF: 1, Ärtist - Tïtle 1', os.path.join('..', 'música', '01 Ölü.mp3'),
-        '#EXTINF: 1, Artist 2 - Title 2', os.path.join('..', 'música', '02.mp3')]
+        '#EXTM3U',
+        '#EXTINF: 1, Ärtist - Tïtle 1',
+        os.path.join('..', 'música', '01 Ölü.mp3'),
+        '#EXTINF: 1, Artist 2 - Title 2',
+        os.path.join('..', 'música', '02.mp3'),
+    ]
 
 
 def test_save_playlist_with_windows_separators(mainwin, qtbot, user, dialogs, unicode_music, tmp_path):
@@ -776,7 +807,10 @@ def test_save_playlist_with_windows_separators(mainwin, qtbot, user, dialogs, un
     user.close_preferences(window)
     select_rows(user, 0, 1)
     assert save_playlist(user, dialogs, tmp_path / 'lists' / 'out.m3u') == [
-        '#EXTM3U', str(p1).replace('/', '\\'), str(p2).replace('/', '\\')]
+        '#EXTM3U',
+        str(p1).replace('/', '\\'),
+        str(p2).replace('/', '\\'),
+    ]
 
 
 def test_load_playlist(mainwin, qtbot, user, dialogs, playlist):
@@ -925,8 +959,9 @@ def test_play_missing_player(loaded, mainwin, qtbot, user, tmp_path, listed):
     user.click_cell(user.cell(0, 'title'))
     user.press(Key.Key_P, Ctrl)
     qtbot.waitUntil(lambda: listed() != [])
-    assert listed() == [('ERROR', f"Couldn't play the selected files: "
-                                  f"the music player you set, {missing}, doesn't exist")]
+    assert listed() == [
+        ('ERROR', f"Couldn't play the selected files: the music player you set, {missing}, doesn't exist")
+    ]
 
 
 def test_play_player_that_cannot_run(loaded, mainwin, qtbot, user, tmp_path, listed):
@@ -938,8 +973,12 @@ def test_play_player_that_cannot_run(loaded, mainwin, qtbot, user, tmp_path, lis
     user.click_cell(user.cell(0, 'title'))
     user.press(Key.Key_P, Ctrl)
     qtbot.waitUntil(lambda: listed() != [])
-    assert listed() == [('ERROR', f"Couldn't play the selected files: Permission denied. "
-                                  f"Does the music player you set, {program}, exist?")]
+    assert listed() == [
+        (
+            'ERROR',
+            f"Couldn't play the selected files: Permission denied. Does the music player you set, {program}, exist?",
+        )
+    ]
 
 
 def test_import_music_library_without_a_library(mainwin, user, listed, monkeypatch):
@@ -950,20 +989,23 @@ def test_import_music_library_without_a_library(mainwin, user, listed, monkeypat
 
     monkeypatch.setattr(musiclib, 'LibChooseDialog', no_library)
     user.click_menu('&Import Music Library...')
-    assert listed() == [('WARNING', "No supported music libraries were found. "
-                                    "Most likely the required dependencies aren't installed.")]
+    assert listed() == [
+        ('WARNING', "No supported music libraries were found. Most likely the required dependencies aren't installed.")
+    ]
 
 
 def test_command_needing_a_music_library_without_one(mainwin, user, listed):
     # Synthetic (docs-silent): the commands that need a music library say so
     # when none is loaded.
     from puddlestuff.mainwin import funcs
+
     assert funcs.in_lib(True, mainwin) is False
     assert listed() == [('WARNING', 'Load a music library first.')]
 
 
-@pytest.mark.parametrize('button, answer', [('&Yes', 'Yes'), ('No', 'No'),
-                                            ('Copy without images.', 'Copy without images')])
+@pytest.mark.parametrize(
+    'button, answer', [('&Yes', 'Yes'), ('No', 'No'), ('Copy without images.', 'Copy without images')]
+)
 def test_copy_a_large_amount_of_data_records_the_answer(mainwin, monkeypatch, button, answer):
     # Synthetic (docs-silent): data over 5 MiB asks first, and the answer
     # becomes a step that names the question, not its text.
@@ -1007,10 +1049,8 @@ def test_exit_with_previews_asks(answer, visible, loaded, mainwin, qtbot, user, 
     assert in_file(paths[0])['title'] == ['Title 1']
 
 
-@pytest.mark.parametrize('open_folder', [OPEN['File menu'], ADD['File menu']],
-                         ids=['Open Folder', 'Add Folder'])
-def test_folder_dialog_is_the_desktops(mainwin, make_audio, tmp_path, qtbot, user, dialogs, loaded,
-                                       open_folder):
+@pytest.mark.parametrize('open_folder', [OPEN['File menu'], ADD['File menu']], ids=['Open Folder', 'Add Folder'])
+def test_folder_dialog_is_the_desktops(mainwin, make_audio, tmp_path, qtbot, user, dialogs, loaded, open_folder):
     # #1088: "No option to select any mounted drive". #1089: in a
     # Flatpak "you can only move up or down in the folder structure".
     # Add Folder is enabled only once files are loaded, hence `loaded`.

@@ -5,6 +5,7 @@ owner.
 
     venv/bin/python docs/make_functionplugin_example.py
 """
+
 import gzip
 import io
 import tarfile

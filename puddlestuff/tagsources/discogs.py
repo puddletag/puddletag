@@ -9,8 +9,7 @@ from PyQt6.QtCore import QT_TRANSLATE_NOOP
 
 from puddlestuff.audioinfo import DATA, isempty
 from puddlestuff.constants import CHECKBOX, COMBO, TEXT
-from puddlestuff.tagsources import (
-    find_id, write_log, RetrievalError)
+from puddlestuff.tagsources import find_id, write_log, RetrievalError
 from puddlestuff.tagsources import urlopen as tagsources_urlopen
 from puddlestuff.util import translate
 
@@ -26,15 +25,14 @@ SITE_RELEASE_URL = 'https://www.discogs.com/release/'
 # code Discogs shows on a page, or the page's address. The optional segment
 # of an address is a language or an artist's name.
 CODE_PATTERNS = [r':{kind}\s*(\d+)', r'\[{kind}(\d+)\]', r'{kind}(\d+)']
-ADDRESS_PATTERN = (r'(?:https?://)?(?:www\.)?discogs\.com/(?:[^/?#]+/)?'
-                   r'{kind}/(\d+)(?:[-/?#].*)?')
-MASTER_PATTERNS = (
-    [pattern.format(kind='m') for pattern in CODE_PATTERNS]
-    + [ADDRESS_PATTERN.format(kind='master')])
+ADDRESS_PATTERN = (
+    r'(?:https?://)?(?:www\.)?discogs\.com/(?:[^/?#]+/)?'
+    r'{kind}/(\d+)(?:[-/?#].*)?'
+)
+MASTER_PATTERNS = [pattern.format(kind='m') for pattern in CODE_PATTERNS] + [ADDRESS_PATTERN.format(kind='master')]
 RELEASE_PATTERNS = (
-    [r'(\d+)']
-    + [pattern.format(kind='r') for pattern in CODE_PATTERNS]
-    + [ADDRESS_PATTERN.format(kind='release')])
+    [r'(\d+)'] + [pattern.format(kind='r') for pattern in CODE_PATTERNS] + [ADDRESS_PATTERN.format(kind='release')]
+)
 
 BASE_URL = 'https://api.discogs.com/%s'
 RELEASE_URL = BASE_URL % 'releases/%s'
@@ -57,18 +55,30 @@ ALBUM_KEYS = {
     'title': 'album',
     'type': '#release_type',
     'uri': 'discogs_uri',
-    'year': 'year'}
+    'year': 'year',
+}
 
-TRACK_KEYS = {
-    'position': 'track',
-    'duration': '__length',
-    'notes': 'discogs_notes'}
+TRACK_KEYS = {'position': 'track', 'duration': '__length', 'notes': 'discogs_notes'}
 
 RELEASE_PROPERTIES_TO_IGNORE = [
-    'status', 'resource_url', 'tracklist', 'thumb', 'formats', 'artists',
-    'extraartists', 'images', 'videos', 'master_id', 'labels', 'companies',
-    'series', 'released_formatted', 'identifiers', 'sub_tracks',
-    'type_']
+    'status',
+    'resource_url',
+    'tracklist',
+    'thumb',
+    'formats',
+    'artists',
+    'extraartists',
+    'images',
+    'videos',
+    'master_id',
+    'labels',
+    'companies',
+    'series',
+    'released_formatted',
+    'identifiers',
+    'sub_tracks',
+    'type_',
+]
 
 TOKEN_PAGE = 'https://www.discogs.com/settings/developers'
 API_KEY = ''  # the API Key preference: sent to Discogs' API only
@@ -92,7 +102,7 @@ def convert_dict(d, keys=None):
     for key in keys:
         if key in d:
             d[keys[key]] = d[key]
-            del (d[key])
+            del d[key]
     return d
 
 
@@ -119,7 +129,7 @@ def parse_track(t, title_prefix=''):
         if person.get('role', '') == 'Featuring':
             featuring.append(name)
         else:
-            people.append("%s:%s" % (person['name'], person['role']))
+            people.append('%s:%s' % (person['name'], person['role']))
 
     if featuring:
         title = title + ' featuring ' + ', '.join(featuring)
@@ -151,8 +161,7 @@ def parse_track(t, title_prefix=''):
 def parse_tracklist(tlist):
     tracks = []
     for t in tlist:
-        if t.get('type_') == 'heading' or (
-                'type_' not in t and not t.get('duration') and not t.get('position')):
+        if t.get('type_') == 'heading' or ('type_' not in t and not t.get('duration') and not t.get('position')):
             continue
         if t.get('type_') == 'index' and t.get('sub_tracks'):
             # The index is a title over its movements, which are the tracks.
@@ -184,13 +193,10 @@ def parse_album_json(data):
     if media:
         info['discogs_format'] = list(dict.fromkeys(media))
     info['artist'] = [z['name'] for z in data.get('artists', [])]
-    info['artist'] = " & ".join([_f for _f in info['artist'] if _f])
-    info['involvedpeople_album'] = \
-        ';'.join('%s:%s' % (z['name'], z['role'])
-                 for z in data.get('extraartists', []))
+    info['artist'] = ' & '.join([_f for _f in info['artist'] if _f])
+    info['involvedpeople_album'] = ';'.join('%s:%s' % (z['name'], z['role']) for z in data.get('extraartists', []))
     info['label'] = [z['name'] for z in data.get('labels', [])]
-    info['catno'] = list(dict.fromkeys(
-        _f for _f in (z.get('catno') for z in data.get('labels', [])) if _f))
+    info['catno'] = list(dict.fromkeys(_f for _f in (z.get('catno') for z in data.get('labels', [])) if _f))
     info['album'] = data['title']
 
     # Discogs writes what it doesn't know as 00, or 0 for a year.
@@ -200,15 +206,12 @@ def parse_album_json(data):
         kept.pop('year', None)
     elif kept.get('year') == '0':
         del kept['year']
-    cleaned_data = {
-        ALBUM_KEYS[key]: value for key, value in kept.items() if key in ALBUM_KEYS}
+    cleaned_data = {ALBUM_KEYS[key]: value for key, value in kept.items() if key in ALBUM_KEYS}
     cleaned_data.update(capture_dict_values(info))
     info = cleaned_data
 
     if 'images' in data:
-        images = \
-            [(z.get('uri', ''), z.get('uri150', ''))
-             for z in data['images'] if 'uri' in z or 'uri150' in z]
+        images = [(z.get('uri', ''), z.get('uri150', '')) for z in data['images'] if 'uri' in z or 'uri150' in z]
         info['#cover-url'] = images
 
     tracks = parse_tracklist(data['tracklist'])
@@ -217,7 +220,7 @@ def parse_album_json(data):
         info['discs'] = str(len(discs))
     return info, tracks
 
-  
+
 def retrieve_album(info, image=LARGEIMAGE, rls_type=None):
     """Retrieves album from the information in info.
     image must be either one of image_types or None.
@@ -253,13 +256,15 @@ def retrieve_album(info, image=LARGEIMAGE, rls_type=None):
                 'Discogs',
                 "Discogs refused the personal access token in the tag source's "
                 'API Key preference (the Configure button beside Discogs.com). '
-                'Check it, or make a new one at {} and paste that in.')
+                'Check it, or make a new one at {} and paste that in.',
+            )
         else:
             text = translate(
                 'Discogs',
                 'Discogs needs a personal access token. Make one at {} and '
                 "paste it into the tag source's API Key preference (the "
-                'Configure button beside Discogs.com).')
+                'Configure button beside Discogs.com).',
+            )
         raise RetrievalError(text.format(TOKEN_PAGE), 401) from e
     ret = parse_album_json(json.loads(x))
 
@@ -283,8 +288,7 @@ def retrieve_album(info, image=LARGEIMAGE, rls_type=None):
             info.update({'__image': data})
 
     # Discogs' terms: this exact notice, linked to the page with the data.
-    info['#extrainfo'] = (
-        'Data provided by Discogs.', info.get('discogs_uri') or site_url)
+    info['#extrainfo'] = ('Data provided by Discogs.', info.get('discogs_uri') or site_url)
     return info, ret[1]
 
 
@@ -300,7 +304,7 @@ def urlopen(url, token=''):
     try:
         data = gzip.decompress(data)
     except IOError:
-        "Gzipped data not returned."
+        'Gzipped data not returned.'
 
     return data
 
@@ -308,8 +312,11 @@ def urlopen(url, token=''):
 class Discogs(object):
     name = 'Discogs.com'
     group_by = ['album', 'artist']
-    tooltip = translate("Discogs", """<p><b>Discogs only supports searching by release id</b></p>
-        <p>Enter the release id Eg. "1257896" to search.</p>""")
+    tooltip = translate(
+        'Discogs',
+        """<p><b>Discogs only supports searching by release id</b></p>
+        <p>Enter the release id Eg. "1257896" to search.</p>""",
+    )
 
     def __init__(self):
         super(Discogs, self).__init__()
@@ -318,13 +325,19 @@ class Discogs(object):
 
         self.preferences = [
             [translate('Discogs', 'Retrieve Cover'), CHECKBOX, True, 'Retrieve Cover'],
-            [translate("Discogs", 'Cover size to retrieve'), COMBO,
-             [[translate("Discogs", 'Small'),
-               translate("Discogs", 'Large')], 1], 'Cover size to retrieve'],
-            [translate("Discogs", 'Field to use for discogs_id'), TEXT, R_ID,
-             'Field to use for discogs_id'],
-            [translate("Discogs", 'API Key (your Discogs personal access token; '
-                                  'stored as plain text)'), TEXT, '', 'API Key'],
+            [
+                translate('Discogs', 'Cover size to retrieve'),
+                COMBO,
+                [[translate('Discogs', 'Small'), translate('Discogs', 'Large')], 1],
+                'Cover size to retrieve',
+            ],
+            [translate('Discogs', 'Field to use for discogs_id'), TEXT, R_ID, 'Field to use for discogs_id'],
+            [
+                translate('Discogs', 'API Key (your Discogs personal access token; stored as plain text)'),
+                TEXT,
+                '',
+                'API Key',
+            ],
         ]
 
     def keyword_search(self, text):
@@ -332,9 +345,11 @@ class Discogs(object):
         text = text.strip()
         for pattern in MASTER_PATTERNS:
             if re.fullmatch(pattern, text, re.IGNORECASE):
-                raise RetrievalError(translate(
-                    "Discogs", "That is a Discogs master, not a release: "
-                               "use one of the master's releases instead."))
+                raise RetrievalError(
+                    translate(
+                        'Discogs', "That is a Discogs master, not a release: use one of the master's releases instead."
+                    )
+                )
 
         for pattern in RELEASE_PATTERNS:
             match = re.fullmatch(pattern, text, re.IGNORECASE)
@@ -342,8 +357,7 @@ class Discogs(object):
                 r_id = int(match.group(1))
                 break
         else:
-            raise RetrievalError(translate(
-                "Discogs", 'Discogs release id should be an integer.'))
+            raise RetrievalError(translate('Discogs', 'Discogs release id should be an integer.'))
 
         try:
             return [self.retrieve(r_id)]

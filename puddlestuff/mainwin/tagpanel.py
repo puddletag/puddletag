@@ -4,8 +4,19 @@ from copy import deepcopy
 from PyQt6 import sip
 from PyQt6.QtCore import Qt, pyqtRemoveInputHook, pyqtSignal
 from PyQt6.QtGui import QBrush
-from PyQt6.QtWidgets import QApplication, QComboBox, QCompleter, QGroupBox, QHBoxLayout, \
-    QLabel, QLineEdit, QTableWidget, QTableWidgetItem, QVBoxLayout, QWidget
+from PyQt6.QtWidgets import (
+    QApplication,
+    QComboBox,
+    QCompleter,
+    QGroupBox,
+    QHBoxLayout,
+    QLabel,
+    QLineEdit,
+    QTableWidget,
+    QTableWidgetItem,
+    QVBoxLayout,
+    QWidget,
+)
 
 from ..audioinfo import INFOTAGS
 from ..colours import derived, readable_text
@@ -33,15 +44,24 @@ def loadsettings():
             d[row] = list(zip(titles, tags))
     else:
         # No letter here is also a menu's: Qt would alternate between the two.
-        titles = [translate('Tag Panel', 'Art&ist'), translate('Tag Panel', 'Tit&le'),
-                  translate('Tag Panel', 'Al&bum'), translate('Tag Panel', 'T&rack'),
-                  translate('Tag Panel', '&Year'), translate('Tag Panel', 'Ge&nre'),
-                  translate('Tag Panel', 'C&omment')]
+        titles = [
+            translate('Tag Panel', 'Art&ist'),
+            translate('Tag Panel', 'Tit&le'),
+            translate('Tag Panel', 'Al&bum'),
+            translate('Tag Panel', 'T&rack'),
+            translate('Tag Panel', '&Year'),
+            translate('Tag Panel', 'Ge&nre'),
+            translate('Tag Panel', 'C&omment'),
+        ]
         tags = ['artist', 'title', 'album', 'track', 'year', 'genre', 'comment']
         newtags = list(zip(titles, tags))
-        d = {0: [newtags[0]], 1: [newtags[1]], 2: [newtags[2]],
-             3: [newtags[3], newtags[4], newtags[5]],
-             4: [newtags[6]]}
+        d = {
+            0: [newtags[0]],
+            1: [newtags[1]],
+            2: [newtags[2]],
+            3: [newtags[3], newtags[4], newtags[5]],
+            4: [newtags[6]],
+        }
     return d
 
 
@@ -92,9 +112,11 @@ class FrameCombo(UnsavedEdits, QGroupBox):
         self.settingsdialog = SettingsWin
         QGroupBox.__init__(self, parent)
         self.emits = ['onetomany', 'onetomanypreview', 'manypreview']
-        self.receives = [('filesloaded', self._forgetUnloaded),
-                         (SELECTIONCHANGED, self.fillCombos),
-                         ('previewModeChanged', self._previewModeChanged)]
+        self.receives = [
+            ('filesloaded', self._forgetUnloaded),
+            (SELECTIONCHANGED, self.fillCombos),
+            ('previewModeChanged', self._previewModeChanged),
+        ]
         self.combos = {}
         self.labels = {}
         self._hboxes = []
@@ -142,7 +164,7 @@ class FrameCombo(UnsavedEdits, QGroupBox):
         for combo, func in self.__indexFuncs:
             try:
                 combo.currentIndexChanged.disconnect(func)
-            except (RuntimeError, TypeError):
+            except RuntimeError, TypeError:
                 # The combo was rebuilt since.
                 pass
 
@@ -205,8 +227,7 @@ class FrameCombo(UnsavedEdits, QGroupBox):
         elif 'genre' in tags:
             combos['genre'].setCurrentIndex(0)
 
-        self._originalValues = dict([(field, str(combo.currentText()))
-                                     for field, combo in self.combos.items()])
+        self._originalValues = dict([(field, str(combo.currentText())) for field, combo in self.combos.items()])
         self._originalValues['__image'] = deepcopy(self._status['images'])
         self._settle()
         [combo.blockSignals(False) for combo in combos.values()]
@@ -339,10 +360,8 @@ class FrameCombo(UnsavedEdits, QGroupBox):
                 self.combos[tagval] = Combo(self)
                 self.combos[tagval].setInsertPolicy(QComboBox.InsertPolicy.NoInsert)
                 self.combos[tagval].setEditable(True)
-                self.combos[tagval].completer().setCompletionMode(
-                    QCompleter.CompletionMode.UnfilteredPopupCompletion)
-                self.combos[tagval].completer().setCaseSensitivity(
-                    Qt.CaseSensitivity.CaseSensitive)
+                self.combos[tagval].completer().setCompletionMode(QCompleter.CompletionMode.UnfilteredPopupCompletion)
+                self.combos[tagval].completer().setCaseSensitivity(Qt.CaseSensitivity.CaseSensitive)
                 self.labels[tagval].setBuddy(self.combos[tagval])
                 labelbox.addWidget(self.labels[tagval])
                 widgetbox.addWidget(self.combos[tagval])
@@ -452,22 +471,25 @@ class PuddleTable(QTableWidget):
 
 TABLEWIDGETBG = QTableWidgetItem().background()
 
-TITLE = translate("Defaults", 'Title')
-FIELD = translate("Defaults", 'Field')
-ROW = translate("Tag Panel Settings", 'Row')
+TITLE = translate('Defaults', 'Title')
+FIELD = translate('Defaults', 'Field')
+ROW = translate('Tag Panel Settings', 'Row')
 
 
 class SettingsWin(QWidget):
-
     def __init__(self, parent=None, status=None):
         QWidget.__init__(self, parent)
         self.title = translate('Settings', 'Tag Panel')
-        self._table = PuddleTable([TITLE, FIELD, ROW],
-                                  [TITLE, FIELD, '0'], self)
+        self._table = PuddleTable([TITLE, FIELD, ROW], [TITLE, FIELD, '0'], self)
         self._buttons = ListButtons()
-        self._buttons.connectToWidget(self._table, add=self.add,
-                                      edit=self.edit, moveup=self._table.moveUp,
-                                      movedown=self._table.moveDown, duplicate=self.duplicate)
+        self._buttons.connectToWidget(
+            self._table,
+            add=self.add,
+            edit=self.edit,
+            moveup=self._table.moveUp,
+            movedown=self._table.moveDown,
+            duplicate=self.duplicate,
+        )
 
         hbox = QHBoxLayout()
         hbox.addWidget(self._table, 1)
@@ -486,7 +508,7 @@ class SettingsWin(QWidget):
             for row in table.rows:
                 try:
                     rows.append(int(text(row, 2)))
-                except (TypeError, ValueError):
+                except TypeError, ValueError:
                     pass
             row = str(max(rows) + 1) if rows else '1'
             table.add([TITLE, FIELD.lower(), row])
@@ -508,8 +530,7 @@ class SettingsWin(QWidget):
             try:
                 int(self._table.texts(row)[2])
             except ValueError:
-                raise SettingsError(translate('Tag Panel Settings',
-                                              'All row numbers must be integers.'))
+                raise SettingsError(translate('Tag Panel Settings', 'All row numbers must be integers.'))
 
     def applySettings(self, control=None):
         self.validateSettings(control)
@@ -560,7 +581,8 @@ class SettingsWin(QWidget):
     def duplicate(self):
         table = self._table
         row = table.currentRow()
-        if row < 0: return
+        if row < 0:
+            return
         self.add(table.texts(row))
 
 

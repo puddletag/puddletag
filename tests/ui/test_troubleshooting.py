@@ -3,6 +3,7 @@ its files, a tag source that's missing, and starting again from a clean
 profile, run as a user runs puddletag: the launcher in a process of its
 own (test_launcher.py's start_full), or the main window. Synthetic files,
 settings and libraries."""
+
 import os
 import re
 import shutil
@@ -24,8 +25,7 @@ def without_pyacoustid(tmp_path):
     to import as Python does when pyacoustid isn't installed. Synthetic."""
     folder = tmp_path / 'without_pyacoustid'
     folder.mkdir()
-    (folder / 'acoustid.py').write_text(
-        "raise ModuleNotFoundError(\"No module named 'acoustid'\", name='acoustid')\n")
+    (folder / 'acoustid.py').write_text("raise ModuleNotFoundError(\"No module named 'acoustid'\", name='acoustid')\n")
     paths = [str(folder)] + ([os.environ['PYTHONPATH']] if os.environ.get('PYTHONPATH') else [])
     return dict(os.environ, PYTHONPATH=os.pathsep.join(paths))
 
@@ -61,8 +61,12 @@ def test_each_folder_is_puddletag_in_its_xdg_folder(tmp_path):
     # Mass Tagging profiles (in ``masstagging``)", "the actions (in
     # ``actions``)" and "the log files, one for each time puddletag starts".
     # Synthetic folders.
-    env = dict(os.environ, XDG_CONFIG_HOME=str(tmp_path / 'config'), XDG_DATA_HOME=str(tmp_path / 'data'),
-               XDG_STATE_HOME=str(tmp_path / 'state'))
+    env = dict(
+        os.environ,
+        XDG_CONFIG_HOME=str(tmp_path / 'config'),
+        XDG_DATA_HOME=str(tmp_path / 'data'),
+        XDG_STATE_HOME=str(tmp_path / 'state'),
+    )
     shown, _ = start_full(tmp_path, env=env)
     config = tmp_path / 'config' / 'puddletag'
     for name in ['masstagging', 'menus', 'puddletag.conf', 'qt.conf', 'shortcuts']:

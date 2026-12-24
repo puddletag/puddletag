@@ -2,6 +2,7 @@
 Extended Tags and the tag sources go through) when a file can't be written.
 Synthetic files.
 """
+
 import errno
 import logging
 import os
@@ -33,8 +34,10 @@ def loaded(mainwin, make_audio, tmp_path, qtbot):
 @pytest.fixture
 def three(mainwin, make_audio, tmp_path, qtbot, user):
     music = tmp_path / 'music'
-    paths = [make_audio(name, music, title=title)
-             for name, title in [('01.flac', 'One'), ('02.flac', 'Two'), ('03.flac', 'Three')]]
+    paths = [
+        make_audio(name, music, title=title)
+        for name, title in [('01.flac', 'One'), ('02.flac', 'Two'), ('03.flac', 'Three')]
+    ]
     mainwin.openDir(str(music), False)
     model = mainwin._table.model()
     qtbot.waitUntil(lambda: model.rowCount() == 3)
@@ -64,8 +67,7 @@ def questions(dialogs):
 def unchanged(model, paths):
     in_table = [audioinfo.usertags(audio) for audio in model.taginfo]
     in_files = [[(key.upper(), value) for key, value in mutagen.File(str(path)).tags] for path in paths]
-    return in_table == [{'title': ['One']}, {'title': ['Two']}] and \
-        in_files == [[('TITLE', 'One')], [('TITLE', 'Two')]]
+    return in_table == [{'title': ['One']}, {'title': ['Two']}] and in_files == [[('TITLE', 'One')], [('TITLE', 'Two')]]
 
 
 # A field the files' format can't store: in a VorbisComment, título isn't a
@@ -73,6 +75,7 @@ def unchanged(model, paths):
 # does a file it can't write, and the file keeps its tags". Before, it
 # aborted the app when written to several files (an exception nothing
 # caught, in the write thread).
+
 
 def test_one_file(mainwin, loaded, listed, qtbot):
     model, paths = loaded
@@ -115,6 +118,7 @@ def test_continue_after_an_error_writes_the_rest(mainwin, loaded, dialogs, qtbot
 # raises its own error. It's reported like any write error, the table
 # keeps the file's value and puddletag goes on. Before, it closed
 # puddletag (#989, #937, #1060, #1066 and #1086 report such errors).
+
 
 def damage(path):
     path.write_bytes(b'not a FLAC file any more')
@@ -221,8 +225,11 @@ def tick_preserve(user):
     """Preferences > General: Preserve file modification times (off on a new
     profile)."""
     window = user.open_preferences('General')
-    [box] = [b for b in window.findChildren(QCheckBox)
-             if b.text().replace('&', '').startswith('Preserve file modification times')]
+    [box] = [
+        b
+        for b in window.findChildren(QCheckBox)
+        if b.text().replace('&', '').startswith('Preserve file modification times')
+    ]
     option = QStyleOptionButton()
     box.initStyleOption(option)
     user.click(box, box.style().subElementRect(QStyle.SubElement.SE_CheckBoxIndicator, option, box).center())
@@ -278,8 +285,9 @@ def test_modification_time_that_cannot_be_set(mainwin, make_audio, tmp_path, qtb
     qtbot.waitUntil(lambda: mutagen.File(str(paths[1]))['title'] == ['Newer'])
     assert dialogs.calls == []
     assert model.taginfo[0]['title'] == ['New']
-    assert listed() == [('INFO', f"Couldn't keep the modification time of the files in {music}: "
-                                 "Operation not permitted")]
+    assert listed() == [
+        ('INFO', f"Couldn't keep the modification time of the files in {music}: Operation not permitted")
+    ]
     assert ('DEBUG', f"Couldn't keep the modification time of {paths[1]}") in listed(logging.DEBUG)
     assert not mainwin._messages.isVisible()
     # Help > Messages: the badge "counts the messages that came while the
@@ -326,6 +334,7 @@ def test_folder_time_that_cannot_be_set(mainwin, make_audio, tmp_path, qtbot, us
 # file gets its old name back, so it stays where its row says. Before, it
 # kept the new name while its row showed the old one, and every later
 # write of it failed with "No such file or directory".
+
 
 @pytest.fixture
 def one_mp3(mainwin, make_audio, tmp_path, qtbot, user):
@@ -472,8 +481,7 @@ def test_name_that_cant_be_put_back_is_shown(user, one_mp3, qtbot, tmp_path, mon
 
     def refuse_back(oldpath, newpath):
         if newpath == str(path):
-            raise util.RenameError(PermissionError(errno.EACCES, os.strerror(errno.EACCES), newpath),
-                                   oldpath, newpath)
+            raise util.RenameError(PermissionError(errno.EACCES, os.strerror(errno.EACCES), newpath), oldpath, newpath)
         return real(oldpath, newpath)
 
     monkeypatch.setattr('puddlestuff.util.rename', refuse_back)
@@ -482,8 +490,10 @@ def test_name_that_cant_be_put_back_is_shown(user, one_mp3, qtbot, tmp_path, mon
     user.press(Key.Key_W, Ctrl)
     qtbot.waitUntil(lambda: len(listed()) >= 1)
     user.activate()
-    assert listed() == [('ERROR', f"Couldn't rename {renamed} back to {path}: Permission denied"),
-                        ('ERROR', f"Couldn't write {renamed}: Permission denied")]
+    assert listed() == [
+        ('ERROR', f"Couldn't rename {renamed} back to {path}: Permission denied"),
+        ('ERROR', f"Couldn't write {renamed}: Permission denied"),
+    ]
     assert on_disk(tmp_path) == ['music', 'music/new.mp3']
     assert title_on_disk(renamed) == ['Title 1']
     assert model.taginfo[0].filepath == str(renamed)

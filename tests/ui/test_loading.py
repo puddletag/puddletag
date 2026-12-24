@@ -5,6 +5,7 @@ while loading or saving now actually works as expected and instantly."
 
 Synthetic files; a share that stops answering is a read that waits.
 """
+
 import os
 import shutil
 import threading
@@ -30,12 +31,12 @@ def test_open_dir_lists_every_file_and_skips_a_broken_one(mainwin, make_audio, t
     model = mainwin._table.model()
     qtbot.waitUntil(lambda: model.rowCount() > 0)
 
-    assert {os.path.basename(audio.filepath): audio['title'] for audio in model.taginfo} == \
-        {f'{i:02d}.flac': [f'Song {i:02d}'] for i in range(FILES)}
+    assert {os.path.basename(audio.filepath): audio['title'] for audio in model.taginfo} == {
+        f'{i:02d}.flac': [f'Song {i:02d}'] for i in range(FILES)
+    }
 
 
-def test_cancel_lists_the_files_read_and_reads_no_more(mainwin, make_audio, tmp_path, qtbot, user,
-                                                       monkeypatch):
+def test_cancel_lists_the_files_read_and_reads_no_more(mainwin, make_audio, tmp_path, qtbot, user, monkeypatch):
     music = tmp_path / 'music'
     first = make_audio('00.flac', music, title='Song')
     for i in range(1, FILES):

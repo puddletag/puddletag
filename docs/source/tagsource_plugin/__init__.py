@@ -10,6 +10,7 @@ Album or Second Album and click Search.
 puddletag imports a plugin as puddlestuff.plugins.<folder name> and
 loads the tag sources listed in tagsources, at the bottom of this file.
 """
+
 from puddlestuff.constants import CHECKBOX, COMBO, SPINBOX, TEXT
 from puddlestuff.tagsources import RetrievalError, parse_searchstring, write_log
 
@@ -32,14 +33,22 @@ from puddlestuff.tagsources import RetrievalError, parse_searchstring, write_log
 # IMAGETYPE: index of the element corresponding to audioinfo.IMAGETYPES.
 
 ALBUMS = [
-    {'#id': 'first', 'album': 'First Album', 'artist': 'Example Artist', 'year': '2001',
-     '#extrainfo': ('The album on the web', 'https://example.com/first-album')},
+    {
+        '#id': 'first',
+        'album': 'First Album',
+        'artist': 'Example Artist',
+        'year': '2001',
+        '#extrainfo': ('The album on the web', 'https://example.com/first-album'),
+    },
     {'#id': 'second', 'album': 'Second Album', 'artist': 'Example Artist', 'year': '2004'},
 ]
 
 TRACKS = {
-    'first': [{'title': 'Opening', 'track': '1'}, {'title': 'Middle', 'track': '2'},
-              {'title': 'Closing', 'track': '3'}],
+    'first': [
+        {'title': 'Opening', 'track': '1'},
+        {'title': 'Middle', 'track': '2'},
+        {'title': 'Closing', 'track': '3'},
+    ],
     'second': [{'title': 'Again', 'track': '1'}, {'title': 'Encore', 'track': '2'}],
 }
 
@@ -139,7 +148,7 @@ class ExampleSource:
         info = dict(info)
         if not self.year:
             info.pop('year', None)
-        tracks = [dict(track) for track in TRACKS[info['#id']][:self.most]]
+        tracks = [dict(track) for track in TRACKS[info['#id']][: self.most]]
         for track in tracks:
             if self.upper:
                 track['title'] = track['title'].upper()

@@ -4,6 +4,7 @@ command; the window opening by itself, the status bar's icon counting
 what came while it was closed, and Help > Messages. Messages and files
 are synthetic.
 """
+
 import html
 import logging
 import os
@@ -35,8 +36,10 @@ ICONS = {
 def rows(window):
     """What the window lists: (level name, text) per row, top to bottom."""
     tree = window.tree
-    return [(logging.getLevelName(tree.topLevelItem(i).data(0, LEVEL)), tree.topLevelItem(i).text(1))
-            for i in range(tree.topLevelItemCount())]
+    return [
+        (logging.getLevelName(tree.topLevelItem(i).data(0, LEVEL)), tree.topLevelItem(i).text(1))
+        for i in range(tree.topLevelItemCount())
+    ]
 
 
 def icon(window, row):
@@ -82,6 +85,7 @@ def load(mainwin, qtbot, user, paths):
 
 class Translator(QTranslator):
     """A synthetic translation of a few messages."""
+
     TEXTS = {'Synthetic notice %s': 'Avis synthétique %s'}
 
     def translate(self, context, source, disambiguation=None, n=-1):
@@ -136,8 +140,11 @@ from puddlestuff import about, steps  # noqa: E402
 
 def click_row(user, window, text):
     """Clicks the row with this text."""
-    [item] = [window.tree.topLevelItem(i) for i in range(window.tree.topLevelItemCount())
-              if window.tree.topLevelItem(i).text(1) == text]
+    [item] = [
+        window.tree.topLevelItem(i)
+        for i in range(window.tree.topLevelItemCount())
+        if window.tree.topLevelItem(i).text(1) == text
+    ]
     viewport = window.tree.viewport()
     user.click(viewport, window.tree.visualItemRect(item).center())
 
@@ -172,8 +179,12 @@ def test_help_messages_lists_the_sessions_messages(mainwin, user, qtbot):
 
     user.click_menu('&Messages')
 
-    assert rows(win) == [('INFO', 'Synthetic information'), ('NOTICE', 'Synthetic notice'),
-                         ('WARNING', 'Synthetic warning'), ('ERROR', 'Synthetic error')]
+    assert rows(win) == [
+        ('INFO', 'Synthetic information'),
+        ('NOTICE', 'Synthetic notice'),
+        ('WARNING', 'Synthetic warning'),
+        ('ERROR', 'Synthetic error'),
+    ]
     assert [icon(win, i) for i in range(4)] == ['Information', 'Notice', 'Warning', 'Critical']
 
     tick(user, win.debug_toggle)
@@ -275,8 +286,11 @@ def right_click_row(qtbot, window, text, name=None):
     that opens (closing the menu when name is None). Returns the menu's
     (text, enabled) pairs. The menu runs its own event loop until an item is
     picked, so the pick waits on a timer."""
-    [item] = [window.tree.topLevelItem(i) for i in range(window.tree.topLevelItemCount())
-              if window.tree.topLevelItem(i).text(1) == text]
+    [item] = [
+        window.tree.topLevelItem(i)
+        for i in range(window.tree.topLevelItemCount())
+        if window.tree.topLevelItem(i).text(1) == text
+    ]
     offered = []
 
     def pick(tries=100):
@@ -288,8 +302,9 @@ def right_click_row(qtbot, window, text, name=None):
         offered.extend((a.text(), a.isEnabled()) for a in menu.actions())
         picked = [a for a in menu.actions() if a.text() == name]
         if picked:
-            qtbot.mouseClick(menu, Qt.MouseButton.LeftButton, Qt.KeyboardModifier.NoModifier,
-                             menu.actionGeometry(picked[0]).center())
+            qtbot.mouseClick(
+                menu, Qt.MouseButton.LeftButton, Qt.KeyboardModifier.NoModifier, menu.actionGeometry(picked[0]).center()
+            )
         else:
             menu.close()
 
@@ -442,8 +457,7 @@ def test_clicking_the_icon_again_closes_the_window(mainwin, user, qtbot):
     assert mainwin._messages.isVisible()
 
 
-@pytest.mark.parametrize('level, text', [(logging.WARNING, 'Synthetic warning'),
-                                         (logging.ERROR, 'Synthetic error')])
+@pytest.mark.parametrize('level, text', [(logging.WARNING, 'Synthetic warning'), (logging.ERROR, 'Synthetic error')])
 def test_a_warning_or_an_error_after_the_start_opens_the_window(level, text, mainwin, user, qtbot):
     # menus.txt, Help, Messages: "The window opens by itself ... later
     # whenever a warning or an error comes; it doesn't take the keyboard from
@@ -672,7 +686,8 @@ def test_the_icon_is_at_the_right_end_of_the_status_bar(mainwin, qtbot):
     started(qtbot, mainwin)
     bar = mainwin.statusBar()
     children = [
-        w for w in bar.findChildren(QWidget)
+        w
+        for w in bar.findChildren(QWidget)
         if w.isVisibleTo(bar) and w.parent() is bar and not isinstance(w, QSizeGrip)
     ]
     children.sort(key=lambda w: w.x())
@@ -702,6 +717,7 @@ def test_steps_are_logged_at_debug(mainwin, user, qtbot, listed):
 
 def filter_box(mainwin):
     from puddlestuff.mainwin.filterwin import FilterView
+
     [view] = mainwin.findChildren(FilterView)
     return view.combo.combo
 
@@ -721,10 +737,12 @@ def test_a_file_that_cant_be_read_is_left_out_with_a_warning(mainwin, make_audio
 
     # The loader reads in threads: the two reports come in either order.
     qtbot.waitUntil(lambda: len(listed()) == 2)
-    assert sorted(listed()) == sorted([
-        ('WARNING', f"Couldn't read {broken}, so it isn't loaded"),
-        ('WARNING', f"Couldn't read {empty}, so it isn't loaded"),
-    ])
+    assert sorted(listed()) == sorted(
+        [
+            ('WARNING', f"Couldn't read {broken}, so it isn't loaded"),
+            ('WARNING', f"Couldn't read {empty}, so it isn't loaded"),
+        ]
+    )
     assert mainwin._table.model().rowCount() == 1
     [first] = [m for m in listed.messages() if str(broken) in m.english]
     assert 'HeaderNotFoundError' in first.details()
@@ -795,8 +813,25 @@ def test_a_raw_aac_file_named_m4a_in_a_playlist_is_named(mainwin, make_audio, tm
     music = tmp_path / 'music'
     good = make_audio('01.mp3', music, title='Song')
     raw = tmp_path / 'raw.m4a'
-    subprocess.run(['ffmpeg', '-loglevel', 'error', '-f', 'lavfi', '-i', 'anullsrc=r=44100:cl=mono',
-                    '-t', '1', '-c:a', 'aac', '-f', 'adts', str(raw)], check=True)
+    subprocess.run(
+        [
+            'ffmpeg',
+            '-loglevel',
+            'error',
+            '-f',
+            'lavfi',
+            '-i',
+            'anullsrc=r=44100:cl=mono',
+            '-t',
+            '1',
+            '-c:a',
+            'aac',
+            '-f',
+            'adts',
+            str(raw),
+        ],
+        check=True,
+    )
     playlist = tmp_path / 'list.m3u'
     playlist.write_text(f'{raw}\n')
     load(mainwin, qtbot, user, [good])
@@ -826,8 +861,11 @@ def test_the_filter_logs_nothing_per_file(mainwin, make_audio, tmp_path, qtbot, 
     user.press(Key.Key_Return)
 
     assert mainwin._table.model().rowCount() == 3
-    assert not [m for m in listed.messages(logging.DEBUG)
-                if m.english.startswith(('simple filter', 'has:', 'and:', 'or:', 'not:'))]
+    assert not [
+        m
+        for m in listed.messages(logging.DEBUG)
+        if m.english.startswith(('simple filter', 'has:', 'and:', 'or:', 'not:'))
+    ]
 
 
 def test_a_start_logs_no_config_reads(mainwin, listed):
@@ -861,8 +899,10 @@ def test_a_start_that_merges_the_menus_opens_the_window_with_a_notice(menus_edit
     win = mainwin._messages
 
     assert win.isVisible()
-    assert ('NOTICE', f'Merged your changes to {ls.menu_path} into version {ls.__version__}; '
-                      f'the old file is {ls.menu_path}.bak') in rows(win)
+    assert (
+        'NOTICE',
+        f'Merged your changes to {ls.menu_path} into version {ls.__version__}; the old file is {ls.menu_path}.bak',
+    ) in rows(win)
     assert win.unread() == 0
 
 

@@ -2,6 +2,7 @@
 full disk say, leaves the file as it was; a file keeps its permissions,
 and a new one gets those the umask gives. A limit on how big a file may
 grow stands in for a full disk. Synthetic files."""
+
 import contextlib
 import json
 import os
@@ -154,8 +155,9 @@ def test_default_actions_are_never_cut_short_on_a_full_disk(clean_profile, liste
     assert warned(listed) == [CANT_SAVE.format(constants.SAVEDIR, 'File too large')]
     assert files == [str(Path(constants.ACTIONDIR) / 'caseconversion.action')]
     assert sorted(os.listdir(constants.ACTIONDIR)) == ['caseconversion.action']
-    assert ((Path(constants.ACTIONDIR) / 'caseconversion.action').read_bytes()
-            == (Path(constants.DATADIR) / 'caseconversion.action').read_bytes())
+    assert (Path(constants.ACTIONDIR) / 'caseconversion.action').read_bytes() == (
+        Path(constants.DATADIR) / 'caseconversion.action'
+    ).read_bytes()
 
 
 def test_save_keeps_the_files_permissions(tmp_path):
@@ -231,8 +233,7 @@ def test_action_saved_with_fewer_functions_holds_only_those(tmp_path):
 
     funcs, name = load_macro_info(path)
     assert name == 'Tidy'
-    assert [(f.function.__name__, f.tag, f.args) for f in funcs] == [
-        ('replace', ['__all'], ['_', ' ', False, False])]
+    assert [(f.function.__name__, f.tag, f.args) for f in funcs] == [('replace', ['__all'], ['_', ' ', False, False])]
 
 
 def test_genres_file_stays_whole_on_a_full_disk(tmp_path, listed):
@@ -291,8 +292,7 @@ def test_mappings_file_stays_whole_on_a_full_disk(clean_profile, qtbot, monkeypa
     # Synthetic mappings: 400 rows, too many for the disk.
     path = Path(constants.CONFIGDIR) / 'mappings'
     path.write_text('ID3,performer,albumartist')
-    monkeypatch.setattr(audioinfo, 'mapping',
-                        {'ID3': {f'field{n:04}': f'target{n:04}' for n in range(400)}})
+    monkeypatch.setattr(audioinfo, 'mapping', {'ID3': {f'field{n:04}': f'target{n:04}' for n in range(400)}})
     page = TagMappings()
     qtbot.addWidget(page)
 

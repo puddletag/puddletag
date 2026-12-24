@@ -5,12 +5,12 @@ tut3.txt: "Pressing F8 switches focus between it and the file-view" and
 there will be added to the list"; preferences.txt (Patterns): "Modify the
 patterns listed in the pattern combo here." Synthetic files and patterns.
 """
+
 import json
 
 import pytest
 from PyQt6.QtCore import QPoint, Qt
-from PyQt6.QtWidgets import (QApplication, QPushButton, QStyle, QStyleOptionComboBox, QToolBar,
-                             QToolButton)
+from PyQt6.QtWidgets import QApplication, QPushButton, QStyle, QStyleOptionComboBox, QToolBar, QToolButton
 
 from puddlestuff import audioinfo, constants
 from puddlestuff.mainwin.patterncombo import PatternCombo
@@ -48,8 +48,9 @@ def pick(user, qtbot, combo, text):
     """Opens the combo's list with its arrow and clicks the pattern."""
     option = QStyleOptionComboBox()
     combo.initStyleOption(option)
-    arrow = combo.style().subControlRect(QStyle.ComplexControl.CC_ComboBox, option,
-                                         QStyle.SubControl.SC_ComboBoxArrow, combo)
+    arrow = combo.style().subControlRect(
+        QStyle.ComplexControl.CC_ComboBox, option, QStyle.SubControl.SC_ComboBoxArrow, combo
+    )
     user.click(combo, arrow.center())
     view = combo.view()
     qtbot.waitUntil(view.isVisible)
@@ -79,8 +80,9 @@ def click_row(user, page, row):
 def page_button(page, name):
     """Add, Edit, Remove, Move Up and Move Down show only an icon, named
     by their tooltip; &Sort has its text."""
-    [button] = [b for b in page.findChildren((QPushButton, QToolButton))
-                if b.isVisible() and name in (b.toolTip(), b.text())]
+    [button] = [
+        b for b in page.findChildren((QPushButton, QToolButton)) if b.isVisible() and name in (b.toolTip(), b.text())
+    ]
     return button
 
 
@@ -213,10 +215,13 @@ def test_fresh_profile_patterns(loaded):
     # The docs don't list the default patterns; this is what puddletag
     # starts with, each pattern once.
     combo, path = loaded
-    assert listed(combo) == ['%artist% - $num(%track%,2) - %title%',
-                             '%artist% - %album% - $num(%track%,2) - %title%',
-                             '%artist% - %title%', '%artist% - %album%',
-                             '%artist% - Track %track%']
+    assert listed(combo) == [
+        '%artist% - $num(%track%,2) - %title%',
+        '%artist% - %album% - $num(%track%,2) - %title%',
+        '%artist% - %title%',
+        '%artist% - %album%',
+        '%artist% - Track %track%',
+    ]
     assert combo.currentText() == '%artist% - $num(%track%,2) - %title%'
 
 
@@ -283,7 +288,8 @@ def test_move_a_pattern(loaded, user, qtbot, name):
 
 EDIT = {
     'double-click': lambda user, page: user.double_click(
-        page.listbox.viewport(), page.listbox.visualItemRect(page.listbox.item(0)).center()),
+        page.listbox.viewport(), page.listbox.visualItemRect(page.listbox.item(0)).center()
+    ),
     'Edit button': lambda user, page: (click_row(user, page, 0), user.click(page_button(page, 'Edit'))),
 }
 
@@ -388,11 +394,11 @@ def test_typed_pattern_previews_in_the_status_bar(mainwin, user, loaded, qtbot):
     type_into_combo(user, '%title% x')
     user.press(Key.Key_F8)
     action = user.action('&Tag->File')
-    [button] = [bar.widgetForAction(action) for bar in mainwin.findChildren(QToolBar)
-                if bar.widgetForAction(action)]
+    [button] = [bar.widgetForAction(action) for bar in mainwin.findChildren(QToolBar) if bar.widgetForAction(action)]
     # A move to where the pointer already is sends the window no event.
     qtbot.mouseMove(mainwin.windowHandle(), QPoint(5, 5))
     qtbot.mouseMove(button)
-    qtbot.waitUntil(lambda: mainwin.statusBar().currentMessage()
-                    == f'New Filename: <b>{path.parent / "Title 1 x.mp3"}</b>')
+    qtbot.waitUntil(
+        lambda: mainwin.statusBar().currentMessage() == f'New Filename: <b>{path.parent / "Title 1 x.mp3"}</b>'
+    )
     assert path.exists()

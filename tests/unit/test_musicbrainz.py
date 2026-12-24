@@ -5,6 +5,7 @@ and search scores aren't in the recordings (they aren't CC0): a test that
 needs one adds it, labelled synthetic. Cover Art Archive indexes and images
 are synthetic.
 """
+
 import json
 import re
 from pathlib import Path
@@ -74,10 +75,8 @@ def source(web_server, monkeypatch, clock):
     still."""
     monkeypatch.setattr(musicbrainz, 'SERVER', web_server.url + '/ws/2/')
     for path in sorted(DATA.glob('release-*.xml')):
-        web_server.add(release_path(path.stem.removeprefix('release-')), path,
-                       content_type='application/xml')
-    web_server.add('/ws/2/release/', DATA / 'search-abbey-road-the-beatles.xml',
-                   content_type='application/xml')
+        web_server.add(release_path(path.stem.removeprefix('release-')), path, content_type='application/xml')
+    web_server.add('/ws/2/release/', DATA / 'search-abbey-road-the-beatles.xml', content_type='application/xml')
     mb = musicbrainz.MusicBrainz()
     mb.applyPrefs([False, 1, 0])
     return mb
@@ -105,29 +104,42 @@ def serve_covers(web_server, release_id=ABBEY_ROAD):
     the front image; the local server answers them with it."""
     base = f'/release/{release_id}'
     images = []
-    for image_id, types, comment in [(1, ['Front', 'Booklet'], ''),
-                                     (2, ['Back', 'Spine'], ''),
-                                     (3, ['Medium'], 'Synthetic disc photo')]:
+    for image_id, types, comment in [
+        (1, ['Front', 'Booklet'], ''),
+        (2, ['Back', 'Spine'], ''),
+        (3, ['Medium'], 'Synthetic disc photo'),
+    ]:
         stem = f'{base}/{image_id}'
         for suffix in ['', '-1200', '-250', '-500']:
             path = f'{stem}{suffix}.jpg'
             web_server.add(path, cover_bytes(path), content_type='image/jpeg')
         url = web_server.url + stem
-        images.append({
-            'approved': True, 'back': 'Back' in types, 'comment': comment, 'edit': image_id,
-            'front': 'Front' in types, 'id': image_id, 'image': url + '.jpg',
-            'thumbnails': {'1200': url + '-1200.jpg', '250': url + '-250.jpg',
-                           '500': url + '-500.jpg', 'large': url + '-500.jpg',
-                           'small': url + '-250.jpg'},
-            'types': types,
-        })
-    web_server.add(base, json.dumps({'images': images,
-                                     'release': f'https://musicbrainz.org/release/{release_id}'}),
-                   content_type='application/json')
-    for name, suffix in [('front', ''), ('front-1200', '-1200'), ('front-250', '-250'),
-                         ('front-500', '-500')]:
-        web_server.add(f'{base}/{name}', cover_bytes(f'{base}/1{suffix}.jpg'),
-                       content_type='image/jpeg')
+        images.append(
+            {
+                'approved': True,
+                'back': 'Back' in types,
+                'comment': comment,
+                'edit': image_id,
+                'front': 'Front' in types,
+                'id': image_id,
+                'image': url + '.jpg',
+                'thumbnails': {
+                    '1200': url + '-1200.jpg',
+                    '250': url + '-250.jpg',
+                    '500': url + '-500.jpg',
+                    'large': url + '-500.jpg',
+                    'small': url + '-250.jpg',
+                },
+                'types': types,
+            }
+        )
+    web_server.add(
+        base,
+        json.dumps({'images': images, 'release': f'https://musicbrainz.org/release/{release_id}'}),
+        content_type='application/json',
+    )
+    for name, suffix in [('front', ''), ('front-1200', '-1200'), ('front-250', '-250'), ('front-500', '-500')]:
+        web_server.add(f'{base}/{name}', cover_bytes(f'{base}/1{suffix}.jpg'), content_type='image/jpeg')
 
 
 @pytest.fixture
@@ -162,14 +174,25 @@ ALBUM_ARTISTS = {
 }
 
 
-@pytest.mark.parametrize('release_id, expected', sorted({
-    ABBEY_ROAD: ('Abbey Road', None, None, 'JP', '1983-05-21', '1', ABBEY_ROAD),
-    ABBEYS_ROAD: ("Abbey's Road", None, '8058333571324', 'IT', '2016', '1', ABBEYS_ROAD),
-    COFFEE_LANDS: ('A Putumayo Blend: Music From the Coffee Lands', 'B000003EKA',
-                   '790248013527', 'US', '1997-09-22', '1',
-                   'b8621ea1-acaf-46b5-b292-3a7c9eba9773'),
-    NINE_SYMPHONIES: ('9 Symphonien', None, '028942903623', 'CA', None, '5', NINE_SYMPHONIES),
-}.items()))
+@pytest.mark.parametrize(
+    'release_id, expected',
+    sorted(
+        {
+            ABBEY_ROAD: ('Abbey Road', None, None, 'JP', '1983-05-21', '1', ABBEY_ROAD),
+            ABBEYS_ROAD: ("Abbey's Road", None, '8058333571324', 'IT', '2016', '1', ABBEYS_ROAD),
+            COFFEE_LANDS: (
+                'A Putumayo Blend: Music From the Coffee Lands',
+                'B000003EKA',
+                '790248013527',
+                'US',
+                '1997-09-22',
+                '1',
+                'b8621ea1-acaf-46b5-b292-3a7c9eba9773',
+            ),
+            NINE_SYMPHONIES: ('9 Symphonien', None, '028942903623', 'CA', None, '5', NINE_SYMPHONIES),
+        }.items()
+    ),
+)
 def test_release_fields(source, release_id, expected):
     """tagsources.txt: "**album**: The release's (album's) name.", "**asin**:
     Amazon identifier.", "**barcode**: The album's barcode.", "**country**:
@@ -192,13 +215,15 @@ def test_release_request_asks_for_labels(source, web_server):
     assert 'labels' in request.query['inc'][0].split()
 
 
-@pytest.mark.parametrize('release_id, expected', [
-    (ABBEY_ROAD, (['EMI‐Odeon'], ['CP35‐3016'], ['3b6781a7-7733-4f04-8f0b-a41dfb8d6401'])),
-    (ABBEYS_ROAD, (['Incipit Records'], ['INC225'], ['1a649f65-61c3-4e7d-8214-ff7e73837661'])),
-    (COFFEE_LANDS, (['Putumayo World Music'], ['M 135-2', 'PUTU 135-2'],
-                    ['98049da0-a5be-49b9-8d95-770e2d7906d2'])),
-    (NINE_SYMPHONIES, (['Deutsche Grammophon'], ['429 036-2'], ['5a584032-dcef-41bb-9f8b-19540116fb1c'])),
-])
+@pytest.mark.parametrize(
+    'release_id, expected',
+    [
+        (ABBEY_ROAD, (['EMI‐Odeon'], ['CP35‐3016'], ['3b6781a7-7733-4f04-8f0b-a41dfb8d6401'])),
+        (ABBEYS_ROAD, (['Incipit Records'], ['INC225'], ['1a649f65-61c3-4e7d-8214-ff7e73837661'])),
+        (COFFEE_LANDS, (['Putumayo World Music'], ['M 135-2', 'PUTU 135-2'], ['98049da0-a5be-49b9-8d95-770e2d7906d2'])),
+        (NINE_SYMPHONIES, (['Deutsche Grammophon'], ['429 036-2'], ['5a584032-dcef-41bb-9f8b-19540116fb1c'])),
+    ],
+)
 def test_release_labels(source, release_id, expected):
     """tagsources.txt: "**label**: Labels responsible for the album's
     release.", "**mbrainz_label_id**: MusicBrainz's unique identifiers for the
@@ -206,16 +231,18 @@ def test_release_labels(source, release_id, expected):
     the recorded release's label list (the hyphens of EMI‐Odeon and CP35‐3016
     are U+2010)."""
     info, _ = retrieve(source, release_id)
-    assert (values(info, 'label'), values(info, 'catalognumber'),
-            values(info, 'mbrainz_label_id')) == expected
+    assert (values(info, 'label'), values(info, 'catalognumber'), values(info, 'mbrainz_label_id')) == expected
 
 
-@pytest.mark.parametrize('release_id', [
-    ABBEY_ROAD,
-    ABBEYS_ROAD,
-    COFFEE_LANDS,
-    NINE_SYMPHONIES,
-])
+@pytest.mark.parametrize(
+    'release_id',
+    [
+        ABBEY_ROAD,
+        ABBEYS_ROAD,
+        COFFEE_LANDS,
+        NINE_SYMPHONIES,
+    ],
+)
 def test_release_artist_keeps_the_join_phrases(source, release_id):
     """tagsources.txt: "**albumartist**: The release's artists, joined as the
     release joins them (eg. **Ada Montellanico feat. Giovanni Falzone**)." The
@@ -235,15 +262,22 @@ def test_albumartist(source, release_id):
     assert info['albumartist'] == ALBUM_ARTISTS[release_id]
 
 
-@pytest.mark.parametrize('release_id, expected', [
-    (ABBEY_ROAD, ['b10bbbfc-cf9e-42e0-be17-e2c3e1d2600d']),
-    (ABBEYS_ROAD, ['1aa00b34-ccfc-468d-aa4c-425e1b8eb7f8',
-                   'e3fe8224-eb5f-4411-a922-26da0ebdc912']),
-    (COFFEE_LANDS, ['89ad4ac3-39f7-470e-963a-56509c546377']),
-    (NINE_SYMPHONIES, ['1f9df192-a621-4f54-8850-2c5373b7eac9',
-                       'd2ced2f1-6b58-47cf-ae87-5943e2ab6d99',
-                       'dea28aa9-1086-4ffa-8739-0ccc759de1ce']),
-])
+@pytest.mark.parametrize(
+    'release_id, expected',
+    [
+        (ABBEY_ROAD, ['b10bbbfc-cf9e-42e0-be17-e2c3e1d2600d']),
+        (ABBEYS_ROAD, ['1aa00b34-ccfc-468d-aa4c-425e1b8eb7f8', 'e3fe8224-eb5f-4411-a922-26da0ebdc912']),
+        (COFFEE_LANDS, ['89ad4ac3-39f7-470e-963a-56509c546377']),
+        (
+            NINE_SYMPHONIES,
+            [
+                '1f9df192-a621-4f54-8850-2c5373b7eac9',
+                'd2ced2f1-6b58-47cf-ae87-5943e2ab6d99',
+                'dea28aa9-1086-4ffa-8739-0ccc759de1ce',
+            ],
+        ),
+    ],
+)
 def test_release_artist_ids(source, release_id, expected):
     """tagsources.txt: "**mbrainz_artist_id**: MusicBrainz's unique identifiers
     for the track's artists." The values are the ids in the recorded release's
@@ -257,13 +291,15 @@ def test_release_artist_ids(source, release_id, expected):
 COME_TOGETHER = '485bbe7f-d0f7-4ffe-8adb-0f1093dd2dbf'  # Abbey Road's first recording
 
 
-@pytest.mark.parametrize('release_id, expected', [
-    (ABBEY_ROAD, [str(n) for n in range(1, 18)]),
-    (ABBEYS_ROAD, [str(n) for n in range(1, 12)]),
-    (COFFEE_LANDS, [str(n) for n in range(1, 14)]),
-    (NINE_SYMPHONIES, [str(n) for n in [*range(1, 9), *range(1, 9), *range(1, 10), *range(1, 9),
-                                         *range(1, 6)]]),
-])
+@pytest.mark.parametrize(
+    'release_id, expected',
+    [
+        (ABBEY_ROAD, [str(n) for n in range(1, 18)]),
+        (ABBEYS_ROAD, [str(n) for n in range(1, 12)]),
+        (COFFEE_LANDS, [str(n) for n in range(1, 14)]),
+        (NINE_SYMPHONIES, [str(n) for n in [*range(1, 9), *range(1, 9), *range(1, 10), *range(1, 9), *range(1, 6)]]),
+    ],
+)
 def test_track_numbers(source, release_id, expected):
     """tagsources.txt: "**track**: The track's number on its disc." Values:
     each <track>'s <position> in the recorded response."""
@@ -271,19 +307,51 @@ def test_track_numbers(source, release_id, expected):
     assert [t['track'] for t in tracks] == expected
 
 
-@pytest.mark.parametrize('release_id, expected', [
-    (ABBEY_ROAD, ['Come Together', 'Something', 'Maxwell’s Silver Hammer', 'Oh! Darling',
-                  'Octopus’s Garden', 'I Want You (She’s So Heavy)', 'Here Comes the Sun',
-                  'Because', 'You Never Give Me Your Money', 'Sun King', 'Mean Mr. Mustard',
-                  'Polythene Pam', 'She Came In Through the Bathroom Window',
-                  'Golden Slumbers', 'Carry That Weight', 'The End', 'Her Majesty']),
-    (COFFEE_LANDS, [
-        'Guajira Bonita (Peru)', 'Soltarlo (Colombia)', 'Wasuze Otya? (Uganda)',
-        'Maria Lando (Peru)', 'Below the Bassline (Jamaica)', 'M’Ban Samba (Brazil)',
-        'Hanzvadzi (Zimbabwe)', 'Dilema (Cuba)', 'Esa noche (Mexico)', 'Gabby Kai (Hawai)',
-        'Kothbiro (Kenya)', 'Este son (Costa Rica)',
-        'La milonga de Ricardo en cha‐cha‐chá (Congo)']),
-])
+@pytest.mark.parametrize(
+    'release_id, expected',
+    [
+        (
+            ABBEY_ROAD,
+            [
+                'Come Together',
+                'Something',
+                'Maxwell’s Silver Hammer',
+                'Oh! Darling',
+                'Octopus’s Garden',
+                'I Want You (She’s So Heavy)',
+                'Here Comes the Sun',
+                'Because',
+                'You Never Give Me Your Money',
+                'Sun King',
+                'Mean Mr. Mustard',
+                'Polythene Pam',
+                'She Came In Through the Bathroom Window',
+                'Golden Slumbers',
+                'Carry That Weight',
+                'The End',
+                'Her Majesty',
+            ],
+        ),
+        (
+            COFFEE_LANDS,
+            [
+                'Guajira Bonita (Peru)',
+                'Soltarlo (Colombia)',
+                'Wasuze Otya? (Uganda)',
+                'Maria Lando (Peru)',
+                'Below the Bassline (Jamaica)',
+                'M’Ban Samba (Brazil)',
+                'Hanzvadzi (Zimbabwe)',
+                'Dilema (Cuba)',
+                'Esa noche (Mexico)',
+                'Gabby Kai (Hawai)',
+                'Kothbiro (Kenya)',
+                'Este son (Costa Rica)',
+                'La milonga de Ricardo en cha‐cha‐chá (Congo)',
+            ],
+        ),
+    ],
+)
 def test_track_titles(source, release_id, expected):
     """tagsources.txt: "**title**: The track's title, as the release gives it."
     Values: each <track>'s <title> in the recorded response, or its recording's
@@ -316,11 +384,34 @@ def test_track_titles_of_a_release_with_several_discs(source):
     assert {i: tracks[i]['title'] for i in NINE_SYMPHONIES_TITLES} == NINE_SYMPHONIES_TITLES
 
 
-@pytest.mark.parametrize('release_id, expected', [
-    (ABBEY_ROAD, ['04:20', '03:02', '03:27', '03:27', '02:50', '07:46', '03:05', '02:46',
-                  '03:57', '02:31', '01:06', '01:18', '01:52', '01:31', '01:36', '02:20', '00:25']),
-    (ABBEYS_ROAD, [None] * 11),
-])
+@pytest.mark.parametrize(
+    'release_id, expected',
+    [
+        (
+            ABBEY_ROAD,
+            [
+                '04:20',
+                '03:02',
+                '03:27',
+                '03:27',
+                '02:50',
+                '07:46',
+                '03:05',
+                '02:46',
+                '03:57',
+                '02:31',
+                '01:06',
+                '01:18',
+                '01:52',
+                '01:31',
+                '01:36',
+                '02:20',
+                '00:25',
+            ],
+        ),
+        (ABBEYS_ROAD, [None] * 11),
+    ],
+)
 def test_track_lengths(source, release_id, expected):
     """The release's track lengths, in puddletag's MM:SS (the docs give no
     format). Values: each <track>'s <length> in the recorded response (Abbey
@@ -331,15 +422,32 @@ def test_track_lengths(source, release_id, expected):
     assert [t.get('__length') for t in tracks] == expected
 
 
-@pytest.mark.parametrize('release_id, expected', [
-    (ABBEY_ROAD, ['The Beatles'] * 17),
-    (ABBEYS_ROAD, ['Ada Montellanico feat. Giovanni Falzone'] * 11),
-    (COFFEE_LANDS, [
-        'Julian Avalos', 'Claudia Gómez', 'Samite', 'Susana Baca', 'Ernest Ranglin',
-        'Raimundo Sodré', 'Thomas Mapfumo', 'Carlos Puebla', 'Café Tacvba',
-        'James “Bla” Pahinui', 'Ayub Ogada', 'Juan Carlos Ureña', 'Ricardo Lemvo & Makina Loca']),
-    (NINE_SYMPHONIES, ['Ludwig van Beethoven'] * 38),
-])
+@pytest.mark.parametrize(
+    'release_id, expected',
+    [
+        (ABBEY_ROAD, ['The Beatles'] * 17),
+        (ABBEYS_ROAD, ['Ada Montellanico feat. Giovanni Falzone'] * 11),
+        (
+            COFFEE_LANDS,
+            [
+                'Julian Avalos',
+                'Claudia Gómez',
+                'Samite',
+                'Susana Baca',
+                'Ernest Ranglin',
+                'Raimundo Sodré',
+                'Thomas Mapfumo',
+                'Carlos Puebla',
+                'Café Tacvba',
+                'James “Bla” Pahinui',
+                'Ayub Ogada',
+                'Juan Carlos Ureña',
+                'Ricardo Lemvo & Makina Loca',
+            ],
+        ),
+        (NINE_SYMPHONIES, ['Ludwig van Beethoven'] * 38),
+    ],
+)
 def test_track_artists(source, release_id, expected):
     """tagsources.txt: "**artist**: The track's artists on the release, joined
     as the release joins them." Values: the <track>'s own <artist-credit> in
@@ -349,20 +457,29 @@ def test_track_artists(source, release_id, expected):
 
 
 COFFEE_LANDS_ARTIST_IDS = [
-    ['a96369f4-5bc6-4b69-80cb-04c9de0716e4'], ['1df027fe-014f-4db8-9e8c-fccda788cb84'],
-    ['c4fe63ab-3ecc-4611-96d7-c84503e54f3f'], ['176af481-a5db-4902-84e0-393e7811b8c4'],
-    ['924203bb-da5f-4bd0-9630-c753c7cb9774'], ['afe6dc3e-b13c-4ff4-a4d3-bf90f7b2cc19'],
-    ['c17caac7-7667-4c8c-b54e-0aac360b37b6'], ['5bc8a04e-e68e-4775-bd1e-6a5f1d761f80'],
-    ['c2b37a39-c66a-44b2-b190-a69485ae5d95'], ['3c9ec03c-919e-448e-9bca-fd97b40c8cd8'],
-    ['2e9c624b-f2d6-456d-9778-8d0b004b8ffa'], ['bef6b08a-017d-471e-8852-00577b25921b'],
+    ['a96369f4-5bc6-4b69-80cb-04c9de0716e4'],
+    ['1df027fe-014f-4db8-9e8c-fccda788cb84'],
+    ['c4fe63ab-3ecc-4611-96d7-c84503e54f3f'],
+    ['176af481-a5db-4902-84e0-393e7811b8c4'],
+    ['924203bb-da5f-4bd0-9630-c753c7cb9774'],
+    ['afe6dc3e-b13c-4ff4-a4d3-bf90f7b2cc19'],
+    ['c17caac7-7667-4c8c-b54e-0aac360b37b6'],
+    ['5bc8a04e-e68e-4775-bd1e-6a5f1d761f80'],
+    ['c2b37a39-c66a-44b2-b190-a69485ae5d95'],
+    ['3c9ec03c-919e-448e-9bca-fd97b40c8cd8'],
+    ['2e9c624b-f2d6-456d-9778-8d0b004b8ffa'],
+    ['bef6b08a-017d-471e-8852-00577b25921b'],
     ['96f6ba7b-3bc2-4eb2-bd1c-a599f57aac47', 'e7570816-243d-4788-b16d-b1c24c503b01'],
 ]
 
 
-@pytest.mark.parametrize('release_id, expected', [
-    (ABBEY_ROAD, [['b10bbbfc-cf9e-42e0-be17-e2c3e1d2600d']] * 17),
-    (COFFEE_LANDS, COFFEE_LANDS_ARTIST_IDS),
-])
+@pytest.mark.parametrize(
+    'release_id, expected',
+    [
+        (ABBEY_ROAD, [['b10bbbfc-cf9e-42e0-be17-e2c3e1d2600d']] * 17),
+        (COFFEE_LANDS, COFFEE_LANDS_ARTIST_IDS),
+    ],
+)
 def test_track_artist_ids(source, release_id, expected):
     """tagsources.txt: "**mbrainz_artist_id**: MusicBrainz's unique identifiers
     for the track's artists." Values: the ids of each track's artist credit in
@@ -372,12 +489,15 @@ def test_track_artist_ids(source, release_id, expected):
     assert [values(t, 'mbrainz_artist_id') for t in tracks] == expected
 
 
-@pytest.mark.parametrize('release_id, index, expected', [
-    (ABBEY_ROAD, 0, ['GBAYE0000944', 'GBAYE0601690']),
-    (ABBEY_ROAD, 1, ['GBAYE0000943', 'GBAYE0601691']),
-    (ABBEY_ROAD, 16, ['GBAYE0601706']),
-    (NINE_SYMPHONIES, 0, ['DEF056101961']),
-])
+@pytest.mark.parametrize(
+    'release_id, index, expected',
+    [
+        (ABBEY_ROAD, 0, ['GBAYE0000944', 'GBAYE0601690']),
+        (ABBEY_ROAD, 1, ['GBAYE0000943', 'GBAYE0601691']),
+        (ABBEY_ROAD, 16, ['GBAYE0601706']),
+        (NINE_SYMPHONIES, 0, ['DEF056101961']),
+    ],
+)
 def test_isrcs(source, release_id, index, expected):
     """tagsources.txt: "**isrc**: ISRCs of the track's recording." Values: the
     recording's <isrc id> elements in the recorded response."""
@@ -392,11 +512,14 @@ def test_no_isrc_when_the_release_has_none(source):
     assert not any('isrc' in t for t in tracks)
 
 
-@pytest.mark.parametrize('release_id, expected', [
-    (ABBEY_ROAD, COME_TOGETHER),
-    (COFFEE_LANDS, 'dc3f11e7-ad0c-4031-ab35-c2d9a012a05c'),
-    (NINE_SYMPHONIES, '865dee8e-1962-4f38-9e10-98ba8d459079'),
-])
+@pytest.mark.parametrize(
+    'release_id, expected',
+    [
+        (ABBEY_ROAD, COME_TOGETHER),
+        (COFFEE_LANDS, 'dc3f11e7-ad0c-4031-ab35-c2d9a012a05c'),
+        (NINE_SYMPHONIES, '865dee8e-1962-4f38-9e10-98ba8d459079'),
+    ],
+)
 def test_track_id_is_the_recording_id(source, release_id, expected):
     """tagsources.txt: "**mbrainz_track_id**: MusicBrainz's unique identifier
     for the track's recording (what Picard calls the MusicBrainz Recording
@@ -413,9 +536,11 @@ def test_rating_is_the_recordings(source, web_server):
     start = f'<recording id="{COME_TOGETHER}">'
     text = recorded(ABBEY_ROAD)
     assert start in text
-    web_server.add(release_path(ABBEY_ROAD),
-                   text.replace(start, start + '<rating votes-count="25">4.1</rating>', 1),
-                   content_type='application/xml')
+    web_server.add(
+        release_path(ABBEY_ROAD),
+        text.replace(start, start + '<rating votes-count="25">4.1</rating>', 1),
+        content_type='application/xml',
+    )
     info, tracks = retrieve(source, ABBEY_ROAD)
     assert tracks[0]['mbrainz_rating'] == '4.1'
     assert 'mbrainz_rating' not in info
@@ -427,8 +552,9 @@ def test_a_recording_without_an_artist_credit(source, web_server):
     track still comes back, with the album's artist as the window applies
     it."""
     text = recorded(ABBEY_ROAD)
-    edited = re.sub(rf'(<recording id="{COME_TOGETHER}">.*?)<artist-credit>.*?</artist-credit>',
-                    r'\1', text, count=1, flags=re.S)
+    edited = re.sub(
+        rf'(<recording id="{COME_TOGETHER}">.*?)<artist-credit>.*?</artist-credit>', r'\1', text, count=1, flags=re.S
+    )
     assert edited != text
     web_server.add(release_path(ABBEY_ROAD), edited, content_type='application/xml')
     _, tracks = retrieve(source, ABBEY_ROAD)
@@ -437,10 +563,14 @@ def test_a_recording_without_an_artist_credit(source, web_server):
 
 # Discs -----------------------------------------------------------------------
 
-@pytest.mark.parametrize('release_id, expected', [
-    (ABBEY_ROAD, ['1'] * 17),
-    (NINE_SYMPHONIES, ['1'] * 8 + ['2'] * 8 + ['3'] * 9 + ['4'] * 8 + ['5'] * 5),
-])
+
+@pytest.mark.parametrize(
+    'release_id, expected',
+    [
+        (ABBEY_ROAD, ['1'] * 17),
+        (NINE_SYMPHONIES, ['1'] * 8 + ['2'] * 8 + ['3'] * 9 + ['4'] * 8 + ['5'] * 5),
+    ],
+)
 def test_discnumber(source, release_id, expected):
     """tagsources.txt: "**discnumber**: The number of the disc the track is
     on." The recorded response gives each <medium> its <position>."""
@@ -457,7 +587,8 @@ def test_each_track_has_its_own_discs_id(source):
         + ['42a5c283-f31f-3301-b6a5-4adeb94ac36b'] * 8
         + ['fa43730e-9f27-3c9a-993d-71183fd6490e'] * 9
         + ['5d563fda-1e6e-377b-af9b-ca0209b83ff8'] * 8
-        + ['25895bbc-2237-3942-9eac-366078cb3cea'] * 5)
+        + ['25895bbc-2237-3942-9eac-366078cb3cea'] * 5
+    )
 
 
 def test_no_position_field(source):
@@ -474,30 +605,36 @@ def test_album_is_not_a_discs_title(source, web_server):
     start = '<medium id="c690a1e8-1fae-3d45-bed8-2800d4136f72">'
     text = recorded(ABBEY_ROAD)
     assert start in text
-    web_server.add(release_path(ABBEY_ROAD),
-                   text.replace(start, start + '<title>Synthetic disc title</title>', 1),
-                   content_type='application/xml')
+    web_server.add(
+        release_path(ABBEY_ROAD),
+        text.replace(start, start + '<title>Synthetic disc title</title>', 1),
+        content_type='application/xml',
+    )
     info, tracks = retrieve(source, ABBEY_ROAD)
     assert info['album'] == 'Abbey Road'
 
 
 # Relationships and search results --------------------------------------------
 
-@pytest.mark.parametrize('release_id, field, expected', [
-    (ABBEY_ROAD, 'drums (drum set) instrument', ['Ringo Starr']),
-    (ABBEY_ROAD, 'electric bass guitar instrument', ['Paul McCartney']),
-    (ABBEY_ROAD, 'engineer', ['Geoff Emerick', 'Phil McDonald']),
-    (ABBEY_ROAD, 'producer', ['George Martin']),
-    (ABBEYS_ROAD, 'arranger', ['Giovanni Falzone']),
-    (ABBEYS_ROAD, 'engineer', ['Stefano Amerio']),
-    (ABBEYS_ROAD, 'trumpet instrument', ['Giovanni Falzone']),
-    (ABBEYS_ROAD, 'vocal', ['Ada Montellanico']),
-    (NINE_SYMPHONIES, 'balance', ['Günter Hermanns']),
-    (NINE_SYMPHONIES, 'conductor', ['Herbert von Karajan']),
-    (NINE_SYMPHONIES, 'executive producer', ['Elsa Schiller']),
-    (NINE_SYMPHONIES, 'performing orchestra', ['Berliner Philharmoniker']),
-    (NINE_SYMPHONIES, 'producer', ['Otto Gerdes']),
-])
+
+@pytest.mark.parametrize(
+    'release_id, field, expected',
+    [
+        (ABBEY_ROAD, 'drums (drum set) instrument', ['Ringo Starr']),
+        (ABBEY_ROAD, 'electric bass guitar instrument', ['Paul McCartney']),
+        (ABBEY_ROAD, 'engineer', ['Geoff Emerick', 'Phil McDonald']),
+        (ABBEY_ROAD, 'producer', ['George Martin']),
+        (ABBEYS_ROAD, 'arranger', ['Giovanni Falzone']),
+        (ABBEYS_ROAD, 'engineer', ['Stefano Amerio']),
+        (ABBEYS_ROAD, 'trumpet instrument', ['Giovanni Falzone']),
+        (ABBEYS_ROAD, 'vocal', ['Ada Montellanico']),
+        (NINE_SYMPHONIES, 'balance', ['Günter Hermanns']),
+        (NINE_SYMPHONIES, 'conductor', ['Herbert von Karajan']),
+        (NINE_SYMPHONIES, 'executive producer', ['Elsa Schiller']),
+        (NINE_SYMPHONIES, 'performing orchestra', ['Berliner Philharmoniker']),
+        (NINE_SYMPHONIES, 'producer', ['Otto Gerdes']),
+    ],
+)
 def test_artist_relationships_are_fields(source, release_id, field, expected):
     """tagsources.txt: "The artists in a role, as in engineer, producer,
     conductor or arranger: producer: George Martin" and "The performers of an
@@ -508,10 +645,13 @@ def test_artist_relationships_are_fields(source, release_id, field, expected):
     assert values(tracks[0], field) == expected
 
 
-@pytest.mark.parametrize('field, expected', [
-    ('electric guitar instrument', ['George Harrison', 'John Lennon']),
-    ('lead vocals vocal', ['John Lennon']),
-])
+@pytest.mark.parametrize(
+    'field, expected',
+    [
+        ('electric guitar instrument', ['George Harrison', 'John Lennon']),
+        ('lead vocals vocal', ['John Lennon']),
+    ],
+)
 def test_an_artist_credited_twice_is_listed_once(source, field, expected):
     """tagsources.txt: "The performers of an instrument or a voice, as in
     electric bass guitar instrument: Paul McCartney and lead vocals vocal: John
@@ -535,7 +675,8 @@ def test_a_related_recordings_credits_keep_their_join_phrases(source):
     info, tracks = retrieve(source, NINE_SYMPHONIES)
     assert values(tracks[37], 'compilation') == [
         'Symphonie Nr. 9. in d-Moll op. 125: 4. „O Freunde, nicht diese Töne!“ – Allegro assai – Allegro assai vivace. Alla marcia – Andante maestoso – Allegro energico, sempre ben marcato'
-        ' by Reinhold Schmidt, Walter Berry, Gundula Janowitz, Waldemar Kmentt, Hilde Rössel‐Majdan, Wiener Singverein, Berliner Philharmoniker, Herbert von Karajan']
+        ' by Reinhold Schmidt, Walter Berry, Gundula Janowitz, Waldemar Kmentt, Hilde Rössel‐Majdan, Wiener Singverein, Berliner Philharmoniker, Herbert von Karajan'
+    ]
 
 
 def test_search_results_have_no_score_field(source, web_server):
@@ -553,12 +694,16 @@ def test_search_results_have_no_score_field(source, web_server):
 
 # Searches --------------------------------------------------------------------
 
-@pytest.mark.parametrize('text, query', [
-    (';Abbey Road', 'release:Abbey Road'),
-    ('Abbey Road', 'release:Abbey Road'),
-    ('The Beatles;', 'artistname:The Beatles'),
-    ('The Beatles;Abbey Road', 'release:Abbey Road AND artistname:The Beatles'),
-])
+
+@pytest.mark.parametrize(
+    'text, query',
+    [
+        (';Abbey Road', 'release:Abbey Road'),
+        ('Abbey Road', 'release:Abbey Road'),
+        ('The Beatles;', 'artistname:The Beatles'),
+        ('The Beatles;Abbey Road', 'release:Abbey Road AND artistname:The Beatles'),
+    ],
+)
 def test_text_searches(source, web_server, text, query):
     """tagsources.txt: "To search for a specific artist, album pair enter the
     search string as **artist;album**", "Searching for the albums of a
@@ -579,8 +724,12 @@ def test_search_by_artist_id(source, web_server):
     (Retrieving the albums of an artist by MusicBrainz Artist ID). The route
     answers only the unescaped query, with the recorded search by The
     Beatles' artist id."""
-    web_server.add('/ws/2/release/', DATA / 'search-arid-the-beatles.xml',
-                   content_type='application/xml', query={'query': 'arid:' + THE_BEATLES})
+    web_server.add(
+        '/ws/2/release/',
+        DATA / 'search-arid-the-beatles.xml',
+        content_type='application/xml',
+        query={'query': 'arid:' + THE_BEATLES},
+    )
     results = source.keyword_search(':a ' + THE_BEATLES)
     [request] = web_server.requests
     assert request.query['query'] == ['arid:' + THE_BEATLES]
@@ -600,12 +749,15 @@ def test_retrieve_by_album_id(source, web_server):
     assert len(tracks) == 17
 
 
-@pytest.mark.parametrize('text', [
-    ':a ' + THE_BEATLES,
-    ':b ' + ABBEY_ROAD,
-    'Abbey Road',
-    'The Beatles;Abbey Road',
-])
+@pytest.mark.parametrize(
+    'text',
+    [
+        ':a ' + THE_BEATLES,
+        ':b ' + ABBEY_ROAD,
+        'Abbey Road',
+        'The Beatles;Abbey Road',
+    ],
+)
 def test_a_busy_musicbrainz_is_an_error(source, web_server, text):
     """The docs are silent on errors. A busy MusicBrainz (HTTP 503) is a
     RetrievalError with urllib's text and the code, for every kind of
@@ -623,8 +775,10 @@ def test_file_search_with_an_album_id_retrieves_it(source, web_server):
     want to tag. Click on Search. The album's tag's will then be used to poll
     the tag sources." Files that carry the album's MusicBrainz id are
     retrieved by it, with no text search."""
-    [(info, tracks)] = source.search('Abbey Road', {'The Beatles': [{
-        'album': ['Abbey Road'], 'artist': ['The Beatles'], 'mbrainz_album_id': [ABBEY_ROAD]}]})
+    [(info, tracks)] = source.search(
+        'Abbey Road',
+        {'The Beatles': [{'album': ['Abbey Road'], 'artist': ['The Beatles'], 'mbrainz_album_id': [ABBEY_ROAD]}]},
+    )
     assert [r.path for r in web_server.requests] == [release_path(ABBEY_ROAD)]
     assert info['mbrainz_album_id'] == ABBEY_ROAD
     assert len(tracks) == 17
@@ -635,8 +789,7 @@ def test_file_search_without_an_album_id(source, web_server):
     want to tag. Click on Search. The album's tag's will then be used to poll
     the tag sources." Without an album id the album and artist are searched
     for."""
-    results = source.search('Abbey Road', {'The Beatles': [{
-        'album': ['Abbey Road'], 'artist': ['The Beatles']}]})
+    results = source.search('Abbey Road', {'The Beatles': [{'album': ['Abbey Road'], 'artist': ['The Beatles']}]})
     [request] = web_server.requests
     assert request.query['query'] == ['release:Abbey Road AND artistname:The Beatles']
     assert [info['mbrainz_album_id'] for info, tracks in results] == SEARCH_RESULTS
@@ -650,12 +803,14 @@ def test_file_search_of_several_artists_is_various_artists(source, web_server):
     assert request.query['query'] == ['release:Abbey Road AND artistname:Various Artists']
 
 
-@pytest.mark.parametrize('status, reason', [
-    (404, 'Not Found'),
-    (503, 'Service Unavailable'),
-])
-def test_an_album_id_that_fails_falls_back_to_the_text_search(source, web_server, log, status,
-                                                              reason):
+@pytest.mark.parametrize(
+    'status, reason',
+    [
+        (404, 'Not Found'),
+        (503, 'Service Unavailable'),
+    ],
+)
+def test_an_album_id_that_fails_falls_back_to_the_text_search(source, web_server, log, status, reason):
     """The docs are silent on a file whose album id fails to retrieve. The
     search logs the error and goes on with the text search instead of
     crashing."""
@@ -663,8 +818,7 @@ def test_an_album_id_that_fails_falls_back_to_the_text_search(source, web_server
     results = source.search('Abbey Road', {'The Beatles': [{'mbrainz_album_id': [ABBEY_ROAD]}]})
     assert [r.path for r in web_server.requests] == [release_path(ABBEY_ROAD), '/ws/2/release/']
     assert [info['mbrainz_album_id'] for info, tracks in results] == SEARCH_RESULTS
-    assert (f'Error: While retrieving Album ID {ABBEY_ROAD} '
-            f'(HTTP Error {status}: {reason})') in log
+    assert (f'Error: While retrieving Album ID {ABBEY_ROAD} (HTTP Error {status}: {reason})') in log
 
 
 def test_a_search_needs_an_artist_or_an_album(source, web_server):
@@ -683,17 +837,25 @@ COVERS = f'/release/{ABBEY_ROAD}/'  # where serve_covers puts the images
 def all_images(suffix):
     """What "All" returns for serve_covers' index: each image, with the
     puddletag image type of its first type (Front, Back, else Other)."""
-    return [{'data': cover_bytes(f'{COVERS}{number}{suffix}.jpg'), 'desc': desc,
-             'imagetype': imagetype, 'mime': 'image/jpeg'}
-            for number, desc, imagetype in [(1, '', 3), (2, '', 4),
-                                            (3, 'Synthetic disc photo', 0)]]
+    return [
+        {
+            'data': cover_bytes(f'{COVERS}{number}{suffix}.jpg'),
+            'desc': desc,
+            'imagetype': imagetype,
+            'mime': 'image/jpeg',
+        }
+        for number, desc, imagetype in [(1, '', 3), (2, '', 4), (3, 'Synthetic disc photo', 0)]
+    ]
 
 
-@pytest.mark.parametrize('size, suffix', [
-    (0, '-250'),
-    (1, '-500'),
-    (2, ''),
-])
+@pytest.mark.parametrize(
+    'size, suffix',
+    [
+        (0, '-250'),
+        (1, '-500'),
+        (2, ''),
+    ],
+)
 def test_all_images(covers, web_server, size, suffix):
     """tagsources.txt: "**Cover size to retrieve:** is Small (250 px), Large
     (500 px) or Original Size (the default), for the front cover and for all
@@ -707,15 +869,20 @@ def test_all_images(covers, web_server, size, suffix):
     info, tracks = covers.retrieve(ABBEY_ROAD)
     assert info['__image'] == all_images(suffix)
     assert [r.path for r in web_server.requests] == [
-        release_path(ABBEY_ROAD), f'/release/{ABBEY_ROAD}',
-        *[f'{COVERS}{number}{suffix}.jpg' for number in (1, 2, 3)]]
+        release_path(ABBEY_ROAD),
+        f'/release/{ABBEY_ROAD}',
+        *[f'{COVERS}{number}{suffix}.jpg' for number in (1, 2, 3)],
+    ]
 
 
-@pytest.mark.parametrize('size, name, suffix', [
-    (0, 'front-250', '-250'),
-    (1, 'front-500', '-500'),
-    (2, 'front', ''),
-])
+@pytest.mark.parametrize(
+    'size, name, suffix',
+    [
+        (0, 'front-250', '-250'),
+        (1, 'front-500', '-500'),
+        (2, 'front', ''),
+    ],
+)
 def test_front_cover(covers, web_server, size, name, suffix):
     """tagsources.txt: "**Cover size to retrieve:** is Small (250 px), Large
     (500 px) or Original Size (the default), for the front cover and for all
@@ -724,8 +891,7 @@ def test_front_cover(covers, web_server, size, name, suffix):
     missing one as Cover (Front)."""
     covers.applyPrefs([True, size, 0])
     info, tracks = covers.retrieve(ABBEY_ROAD)
-    assert [r.path for r in web_server.requests] == [
-        release_path(ABBEY_ROAD), f'/release/{ABBEY_ROAD}/{name}']
+    assert [r.path for r in web_server.requests] == [release_path(ABBEY_ROAD), f'/release/{ABBEY_ROAD}/{name}']
     assert [image['data'] for image in info['__image']] == [cover_bytes(f'{COVERS}1{suffix}.jpg')]
     assert info['__image'][0]['mime'] == 'image/jpeg'
     assert info['__image'][0].get('imagetype', 3) == 3
@@ -763,8 +929,7 @@ def test_an_image_that_fails_leaves_the_others(covers, web_server, log):
     web_server.add(f'{COVERS}2.jpg', b'', status=404, content_type='text/plain')
     covers.applyPrefs([True, 2, 1])
     info, _ = covers.retrieve(ABBEY_ROAD)
-    assert [i['data'] for i in info['__image']] == [cover_bytes(f'{COVERS}1.jpg'),
-                                                    cover_bytes(f'{COVERS}3.jpg')]
+    assert [i['data'] for i in info['__image']] == [cover_bytes(f'{COVERS}1.jpg'), cover_bytes(f'{COVERS}3.jpg')]
     assert 'Error retrieving image: HTTP Error 404: Not Found' in log
 
 
@@ -774,8 +939,7 @@ def test_cover_with_an_album_id_in_the_files(covers, web_server):
     the tag sources." Files that carry the album's MusicBrainz id get the
     album as the **:b** search retrieves it, with its cover."""
     covers.applyPrefs([True, 2, 0])
-    [(info, tracks)] = covers.search('Abbey Road', {'The Beatles': [{
-        'mbrainz_album_id': [ABBEY_ROAD]}]})
+    [(info, tracks)] = covers.search('Abbey Road', {'The Beatles': [{'mbrainz_album_id': [ABBEY_ROAD]}]})
     assert [i['data'] for i in info['__image']] == [cover_bytes(f'{COVERS}1.jpg')]
 
 
@@ -787,8 +951,9 @@ PACED_REQUESTS = {
     'artist and album search': lambda mb: mb.keyword_search('The Beatles;Abbey Road'),
     'artist id search': lambda mb: mb.keyword_search(':a ' + THE_BEATLES),
     'file search': lambda mb: mb.search('Abbey Road', {'The Beatles': [{'album': ['Abbey Road']}]}),
-    'file search with an album id':
-        lambda mb: mb.search('Abbey Road', {'The Beatles': [{'mbrainz_album_id': [ABBEY_ROAD]}]}),
+    'file search with an album id': lambda mb: mb.search(
+        'Abbey Road', {'The Beatles': [{'mbrainz_album_id': [ABBEY_ROAD]}]}
+    ),
     'release': lambda mb: mb.retrieve(ABBEY_ROAD),
     'release for AcoustID': lambda mb: musicbrainz.retrieve_album(ABBEY_ROAD),
     'text search': lambda mb: mb.keyword_search('Abbey Road'),
@@ -840,8 +1005,7 @@ def test_cover_art_archive_requests_are_not_paced(covers, web_server, clock):
     release, with no wait."""
     covers.applyPrefs([True, 2, 0])
     covers.retrieve(ABBEY_ROAD)
-    assert [r.path for r in web_server.requests] == [release_path(ABBEY_ROAD),
-                                                     f'/release/{ABBEY_ROAD}/front']
+    assert [r.path for r in web_server.requests] == [release_path(ABBEY_ROAD), f'/release/{ABBEY_ROAD}/front']
     assert clock.sleeps == []
 
 
@@ -861,8 +1025,7 @@ def test_a_failed_request_counts(source, web_server, clock):
     web_server.add('/ws/2/release/', b'busy', status=503, content_type='text/plain')
     with pytest.raises(RetrievalError):
         source.search('Abbey Road', ['The Beatles'])
-    web_server.add('/ws/2/release/', DATA / 'search-abbey-road-the-beatles.xml',
-                   content_type='application/xml')
+    web_server.add('/ws/2/release/', DATA / 'search-abbey-road-the-beatles.xml', content_type='application/xml')
     source.search('Abbey Road', ['The Beatles'])
     assert clock.sleeps == [pytest.approx(1)]
 
@@ -895,11 +1058,14 @@ def test_the_preferences_user_agent_is_sent(source, web_server, monkeypatch):
     assert request.headers['User-Agent'] == 'Synthetic/1.0 ( https://example.org )'
 
 
-@pytest.mark.parametrize('saved', [
-    'puddletag/2.4.0',
-    f'puddletag/{version_string}',
-    'puddletag/2.4.0 ( https://github.com/puddletag/puddletag )',
-])
+@pytest.mark.parametrize(
+    'saved',
+    [
+        'puddletag/2.4.0',
+        f'puddletag/{version_string}',
+        'puddletag/2.4.0 ( https://github.com/puddletag/puddletag )',
+    ],
+)
 def test_an_old_default_user_agent_becomes_the_new_one(source, web_server, monkeypatch, saved):
     """preferences.txt: "The default names puddletag, its version and its
     address, as MusicBrainz asks of every program; leave it empty for the
@@ -934,19 +1100,23 @@ def test_an_empty_user_agent_is_read_as_the_default(monkeypatch):
 
 # Corner cases ----------------------------------------------------------------
 
+
 def test_pretty_printed_responses_give_the_same_fields(source, web_server):
     """The docs are silent (MusicBrainz serves compact XML). A release and a
     search served pretty-printed, with whitespace between their elements,
     give what the compact ones give."""
     compact_info, compact_tracks = retrieve(source, ABBEY_ROAD)
     compact_search = source.keyword_search('Abbey Road')
-    web_server.add(release_path(ABBEY_ROAD),
-                   minidom.parseString(recorded(ABBEY_ROAD).encode()).toprettyxml(),
-                   content_type='application/xml')
-    web_server.add('/ws/2/release/',
-                   minidom.parseString((DATA / 'search-abbey-road-the-beatles.xml').read_bytes()
-                                       ).toprettyxml(),
-                   content_type='application/xml')
+    web_server.add(
+        release_path(ABBEY_ROAD),
+        minidom.parseString(recorded(ABBEY_ROAD).encode()).toprettyxml(),
+        content_type='application/xml',
+    )
+    web_server.add(
+        '/ws/2/release/',
+        minidom.parseString((DATA / 'search-abbey-road-the-beatles.xml').read_bytes()).toprettyxml(),
+        content_type='application/xml',
+    )
     assert retrieve(source, ABBEY_ROAD) == (compact_info, compact_tracks)
     assert source.keyword_search('Abbey Road') == compact_search
 
@@ -989,8 +1159,14 @@ def test_related_recording_without_an_artist_credit(source, web_server):
     the related recording's <artist-credit> removed. It is listed by its title
     alone."""
     text = recorded(ABBEY_ROAD)
-    edited = re.sub(r'(<relation type="music video"[^>]*>.*?<recording [^>]*>.*?)'
-                    r'<artist-credit>.*?</artist-credit>', r'\1', text, count=1, flags=re.S)
+    edited = re.sub(
+        r'(<relation type="music video"[^>]*>.*?<recording [^>]*>.*?)'
+        r'<artist-credit>.*?</artist-credit>',
+        r'\1',
+        text,
+        count=1,
+        flags=re.S,
+    )
     assert edited != text
     web_server.add(release_path(ABBEY_ROAD), edited, content_type='application/xml')
     _, tracks = retrieve(source, ABBEY_ROAD)
@@ -1006,12 +1182,13 @@ def test_a_work_relationship_adds_no_field(source, web_server):
     text = recorded(ABBEY_ROAD)
     assert start in text
     _, plain = retrieve(source, ABBEY_ROAD)
-    work = ('<relation-list target-type="work"><relation type="performance" '
-            'type-id="synthetic"><target>synthetic-work</target>'
-            '<direction>forward</direction><work id="synthetic-work">'
-            '<title>Come Together</title></work></relation></relation-list>')
-    web_server.add(release_path(ABBEY_ROAD), text.replace(start, start + work, 1),
-                   content_type='application/xml')
+    work = (
+        '<relation-list target-type="work"><relation type="performance" '
+        'type-id="synthetic"><target>synthetic-work</target>'
+        '<direction>forward</direction><work id="synthetic-work">'
+        '<title>Come Together</title></work></relation></relation-list>'
+    )
+    web_server.add(release_path(ABBEY_ROAD), text.replace(start, start + work, 1), content_type='application/xml')
     _, tracks = retrieve(source, ABBEY_ROAD)
     assert tracks[0] == plain[0]
 
@@ -1036,8 +1213,9 @@ def test_catalog_number_without_a_label(source, web_server):
     Synthetic: a second label-info with a catalog number and no label. Its
     number is listed; the labels stay the recorded one's."""
     text = recorded(ABBEY_ROAD)
-    edited = text.replace('</label-info-list>', '<label-info><catalog-number>SYNTH-1'
-                          '</catalog-number></label-info></label-info-list>', 1)
+    edited = text.replace(
+        '</label-info-list>', '<label-info><catalog-number>SYNTH-1</catalog-number></label-info></label-info-list>', 1
+    )
     assert edited != text
     web_server.add(release_path(ABBEY_ROAD), edited, content_type='application/xml')
     info, _ = retrieve(source, ABBEY_ROAD)
@@ -1067,15 +1245,16 @@ def test_forward_artist_relationship_with_attributes(source, web_server):
     read forward, added to Come Together's artist relationships."""
     start = f'<recording id="{COME_TOGETHER}">'
     artists = '<relation-list target-type="artist">'
-    relation = ('<relation type="synthetic role" type-id="synthetic">'
-                '<target>synthetic-artist</target><direction>forward</direction>'
-                '<attribute-list><attribute>guest</attribute></attribute-list>'
-                '<artist id="synthetic-artist"><name>Synthetic Artist</name>'
-                '<sort-name>Synthetic Artist</sort-name></artist></relation>')
+    relation = (
+        '<relation type="synthetic role" type-id="synthetic">'
+        '<target>synthetic-artist</target><direction>forward</direction>'
+        '<attribute-list><attribute>guest</attribute></attribute-list>'
+        '<artist id="synthetic-artist"><name>Synthetic Artist</name>'
+        '<sort-name>Synthetic Artist</sort-name></artist></relation>'
+    )
     text = recorded(ABBEY_ROAD)
     at = text.index(artists, text.index(start)) + len(artists)
-    web_server.add(release_path(ABBEY_ROAD), text[:at] + relation + text[at:],
-                   content_type='application/xml')
+    web_server.add(release_path(ABBEY_ROAD), text[:at] + relation + text[at:], content_type='application/xml')
     _, tracks = retrieve(source, ABBEY_ROAD)
     assert values(tracks[0], 'guest synthetic role') == ['Synthetic Artist']
 

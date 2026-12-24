@@ -3,6 +3,7 @@ run from the main window as a user runs it: Ctrl+K, the Tools menu and the
 toolbar, with clicks and typing in the wizard. Each result is checked in
 the files and in the table. Synthetic files and tags.
 """
+
 import logging
 
 import pytest
@@ -46,8 +47,10 @@ def discs(mainwin, make_audio, tmp_path, qtbot, user):
     """Five files in one folder, track 9 in each: three on disc 1, then two
     on disc 2."""
     music = tmp_path / 'music'
-    paths = [make_audio(f'0{i}.mp3', music, title=f'title {i}', tracknumber='9', discnumber=disc)
-             for i, disc in enumerate(['1', '1', '1', '2', '2'], 1)]
+    paths = [
+        make_audio(f'0{i}.mp3', music, title=f'title {i}', tracknumber='9', discnumber=disc)
+        for i, disc in enumerate(['1', '1', '1', '2', '2'], 1)
+    ]
     table = load(mainwin, qtbot, user, music, paths)
     assert [audio.filepath for audio in table.model().taginfo] == [str(p) for p in paths]
     return table, paths
@@ -60,9 +63,16 @@ def folders(mainwin, make_audio, tmp_path, qtbot, user):
     name is in both folders: files with the same name keep the order the
     filesystem lists the folders in, which varies between machines."""
     music = tmp_path / 'music'
-    paths = [make_audio(name, music / folder, title=f'{folder} {name}', tracknumber='9')
-             for folder, name in [('cd1', '01.mp3'), ('cd1', '03.mp3'), ('cd1', '05.mp3'),
-                                  ('cd2', '02.mp3'), ('cd2', '04.mp3')]]
+    paths = [
+        make_audio(name, music / folder, title=f'{folder} {name}', tracknumber='9')
+        for folder, name in [
+            ('cd1', '01.mp3'),
+            ('cd1', '03.mp3'),
+            ('cd1', '05.mp3'),
+            ('cd2', '02.mp3'),
+            ('cd2', '04.mp3'),
+        ]
+    ]
     table = load(mainwin, qtbot, user, music, paths)
     assert [audio.filepath for audio in table.model().taginfo] == [str(paths[i]) for i in (0, 3, 1, 4, 2)]
     return table, paths
@@ -246,8 +256,10 @@ def test_discs_in_any_order(user, mainwin, make_audio, tmp_path, qtbot):
     # The docs don't say; this is what puddletag does: files of disc 1 and
     # disc 2 alternating in the table still count from 1 within each disc.
     music = tmp_path / 'music'
-    paths = [make_audio(f'0{i}.mp3', music, title=f'title {i}', tracknumber='9', discnumber=disc)
-             for i, disc in enumerate(['1', '2', '1', '2'], 1)]
+    paths = [
+        make_audio(f'0{i}.mp3', music, title=f'title {i}', tracknumber='9', discnumber=disc)
+        for i, disc in enumerate(['1', '2', '1', '2'], 1)
+    ]
     table = load(mainwin, qtbot, user, music, paths)
     select_all(user)
     dialog = wizard(user, qtbot)
@@ -274,7 +286,8 @@ def test_file_field_refused(user, four, qtbot, listed):
     assert dialog.refusal.text() == 'The output field specified was invalid. Please check your values.'
     assert listed() == []
     assert ('DEBUG', 'Refused: The output field specified was invalid. Please check your values.') in listed(
-        logging.DEBUG)
+        logging.DEBUG
+    )
     assert dialog.isVisible()
     assert sorted(p.name for p in paths[0].parent.iterdir()) == ['01.mp3', '02.mp3', '03.mp3', '04.mp3']
     assert [audio.filepath for audio in table.model().taginfo] == [str(p) for p in paths]
@@ -553,8 +566,9 @@ def test_empty_pattern_keeps_the_wizard_open(user, four, qtbot, listed):
     run(user, dialog)
     assert dialog.isVisible()
     assert dialog.refusal.isVisible()
-    assert dialog.refusal.text() == ('The field specified to use as a directory splitter was invalid. '
-                                     'Please check your values.')
+    assert dialog.refusal.text() == (
+        'The field specified to use as a directory splitter was invalid. Please check your values.'
+    )
     assert listed() == []
     assert any(text.startswith('Refused: ') for level, text in listed(logging.DEBUG))
 

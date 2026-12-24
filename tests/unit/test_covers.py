@@ -24,6 +24,7 @@ The functions that handle cover art, as function.txt describes them: Load
 artwork, Export artwork to file, and Remove Fields and Remove all fields
 except, which remove it.
 """
+
 import base64
 import struct
 
@@ -66,27 +67,47 @@ FORMATS = sorted(APEV2 + ID3 + VORBIS + ['m4a', 'wma'])
 # other than Front and Back for APEv2 using `Cover Art (type)` as naming
 # scheme"), as lofty lists them (lofty/src/picture/mod.rs), which also names
 # the two types Mp3tag has no key for, 1 and 17.
-APEV2_KEYS = {0: 'Cover Art (Other)', 1: 'Cover Art (Png Icon)', 2: 'Cover Art (Icon)', 3: 'Cover Art (Front)',
-              4: 'Cover Art (Back)', 5: 'Cover Art (Leaflet)', 6: 'Cover Art (Media)',
-              7: 'Cover Art (Lead Artist)', 8: 'Cover Art (Artist)', 9: 'Cover Art (Conductor)',
-              10: 'Cover Art (Band)', 11: 'Cover Art (Composer)', 12: 'Cover Art (Lyricist)',
-              13: 'Cover Art (Recording Location)', 14: 'Cover Art (During Recording)',
-              15: 'Cover Art (During Performance)', 16: 'Cover Art (Video Capture)', 17: 'Cover Art (Fish)',
-              18: 'Cover Art (Illustration)', 19: 'Cover Art (Band Logotype)',
-              20: 'Cover Art (Publisher Logotype)'}
+APEV2_KEYS = {
+    0: 'Cover Art (Other)',
+    1: 'Cover Art (Png Icon)',
+    2: 'Cover Art (Icon)',
+    3: 'Cover Art (Front)',
+    4: 'Cover Art (Back)',
+    5: 'Cover Art (Leaflet)',
+    6: 'Cover Art (Media)',
+    7: 'Cover Art (Lead Artist)',
+    8: 'Cover Art (Artist)',
+    9: 'Cover Art (Conductor)',
+    10: 'Cover Art (Band)',
+    11: 'Cover Art (Composer)',
+    12: 'Cover Art (Lyricist)',
+    13: 'Cover Art (Recording Location)',
+    14: 'Cover Art (During Recording)',
+    15: 'Cover Art (During Performance)',
+    16: 'Cover Art (Video Capture)',
+    17: 'Cover Art (Fish)',
+    18: 'Cover Art (Illustration)',
+    19: 'Cover Art (Band Logotype)',
+    20: 'Cover Art (Publisher Logotype)',
+}
 MP4_FORMATS = {'image/jpeg': mutagen.mp4.MP4Cover.FORMAT_JPEG, 'image/png': mutagen.mp4.MP4Cover.FORMAT_PNG}
 
 
 def of_type(imagetype):
     """A cover of the picture type, told apart by its description and width."""
-    return {'data': image('PNG', 10 + imagetype), 'description': f'Type {imagetype}', 'imagetype': imagetype,
-            'mime': 'image/png'}
+    return {
+        'data': image('PNG', 10 + imagetype),
+        'description': f'Type {imagetype}',
+        'imagetype': imagetype,
+        'mime': 'image/png',
+    }
 
 
 def binary(path):
     """An APEv2 file's binary items, as mutagen reads them."""
-    return {key: value.value for key, value in mutagen.apev2.APEv2(str(path)).items()
-            if value.kind == mutagen.apev2.BINARY}
+    return {
+        key: value.value for key, value in mutagen.apev2.APEv2(str(path)).items() if value.kind == mutagen.apev2.BINARY
+    }
 
 
 def only(cover, keys):
@@ -111,9 +132,14 @@ def pack(cover):
     """A WM/Picture value as Picard packs it: the picture type, the data's
     length, the MIME type and the description (UTF-16, each ending in two
     zero bytes), then the data."""
-    return (struct.pack('<bi', cover['imagetype'], len(cover['data']))
-            + cover['mime'].encode('utf-16-le') + b'\0\0'
-            + cover['description'].encode('utf-16-le') + b'\0\0' + cover['data'])
+    return (
+        struct.pack('<bi', cover['imagetype'], len(cover['data']))
+        + cover['mime'].encode('utf-16-le')
+        + b'\0\0'
+        + cover['description'].encode('utf-16-le')
+        + b'\0\0'
+        + cover['data']
+    )
 
 
 def unpack(value):
@@ -121,18 +147,21 @@ def unpack(value):
     texts, start = [], 5
     for _ in range(2):  # the MIME type and the description, by UTF-16 code units
         end = start
-        while value[end:end + 2] != b'\0\0':
+        while value[end : end + 2] != b'\0\0':
             end += 2
         texts.append(value[start:end].decode('utf-16-le'))
         start = end + 2
-    return {'data': value[start:start + size], 'description': texts[1], 'imagetype': imagetype,
-            'mime': texts[0]}
+    return {'data': value[start : start + size], 'description': texts[1], 'imagetype': imagetype, 'mime': texts[0]}
 
 
 def picture(cover):
     result = mutagen.flac.Picture()
     result.data, result.desc, result.mime, result.type = (
-        cover['data'], cover['description'], cover['mime'], cover['imagetype'])
+        cover['data'],
+        cover['description'],
+        cover['mime'],
+        cover['imagetype'],
+    )
     return result
 
 
@@ -158,8 +187,7 @@ def stored(path):
     elif ext == 'flac':
         pictures = mutagen.flac.FLAC(str(path)).pictures
     else:
-        pictures = [mutagen.flac.Picture(base64.b64decode(value))
-                    for value in tags.get('metadata_block_picture', [])]
+        pictures = [mutagen.flac.Picture(base64.b64decode(value)) for value in tags.get('metadata_block_picture', [])]
     return [{'data': p.data, 'description': p.desc, 'imagetype': p.type, 'mime': p.mime} for p in pictures]
 
 
@@ -170,7 +198,8 @@ def write(path, covers):
         tag = mutagen.apev2.APEv2(str(path))
         for cover in covers:
             tag[APEV2_KEYS[cover['imagetype']]] = mutagen.apev2.APEValue(
-                cover['description'].encode() + b'\0' + cover['data'], mutagen.apev2.BINARY)
+                cover['description'].encode() + b'\0' + cover['data'], mutagen.apev2.BINARY
+            )
         tag.save(str(path))
         return
     audio = mutagen.File(str(path))
@@ -180,14 +209,20 @@ def write(path, covers):
         audio['WM/Picture'] = [ASFByteArrayAttribute(pack(cover)) for cover in covers]
     elif ext in ID3:
         for cover in covers:
-            audio.tags.add(mutagen.id3.APIC(encoding=3, mime=cover['mime'], type=cover['imagetype'],
-                                            desc=cover['description'], data=cover['data']))
+            audio.tags.add(
+                mutagen.id3.APIC(
+                    encoding=3,
+                    mime=cover['mime'],
+                    type=cover['imagetype'],
+                    desc=cover['description'],
+                    data=cover['data'],
+                )
+            )
     elif ext == 'flac':
         for cover in covers:
             audio.add_picture(picture(cover))
     else:
-        audio['METADATA_BLOCK_PICTURE'] = [base64.b64encode(picture(cover).write()).decode('ascii')
-                                           for cover in covers]
+        audio['METADATA_BLOCK_PICTURE'] = [base64.b64encode(picture(cover).write()).decode('ascii') for cover in covers]
     audio.save()
 
 
@@ -279,10 +314,10 @@ def write_id3v22(path, title, cover):
     write, built by hand: a title and a PIC frame, which names the
     image's format (PNG) where later versions give its MIME type."""
     mutagen.id3.delete(str(path))
-    frames = (id3v22_frame(b'TT2', b'\0' + title.encode('latin-1'))
-              + id3v22_frame(b'PIC', b'\0PNG' + bytes([cover['imagetype']])
-                             + cover['description'].encode('latin-1') + b'\0' + cover['data']))
-    size = bytes((len(frames) >> shift) & 0x7f for shift in (21, 14, 7, 0))  # syncsafe
+    frames = id3v22_frame(b'TT2', b'\0' + title.encode('latin-1')) + id3v22_frame(
+        b'PIC', b'\0PNG' + bytes([cover['imagetype']]) + cover['description'].encode('latin-1') + b'\0' + cover['data']
+    )
+    size = bytes((len(frames) >> shift) & 0x7F for shift in (21, 14, 7, 0))  # syncsafe
     path.write_bytes(b'ID3\x02\x00\x00' + size + frames + path.read_bytes())
 
 
@@ -297,8 +332,11 @@ def test_mp3_cover_named_by_its_format_read_once(make_audio, version):
     else:
         path = make_audio('song.mp3', title='Song')
         audio = mutagen.File(str(path))
-        audio.tags.add(mutagen.id3.APIC(encoding=3, mime='PNG', type=FRONT['imagetype'],
-                                        desc=FRONT['description'], data=FRONT['data']))
+        audio.tags.add(
+            mutagen.id3.APIC(
+                encoding=3, mime='PNG', type=FRONT['imagetype'], desc=FRONT['description'], data=FRONT['data']
+            )
+        )
         audio.save()
     tag = save(path, {'title': ['Song 2']})
     assert (tag['__num_images'], tag['__image'], stored(path)) == ('1', [FRONT], [FRONT])
@@ -331,7 +369,9 @@ def test_apev2_pictures_puddletag_does_not_show_are_kept(make_audio, ext):
     tag.save(str(path))
     save(path, {'title': ['Song 2']})
     assert (binary(path), audioinfo.Tag(str(path))['__num_images']) == (
-        {key: key.encode() + b'.jpg\0' + ARTIST['data'] for key in ('Artist Picture', 'Cover Art (Disc)')}, '0')
+        {key: key.encode() + b'.jpg\0' + ARTIST['data'] for key in ('Artist Picture', 'Cover Art (Disc)')},
+        '0',
+    )
 
 
 @pytest.mark.parametrize('ext', APEV2)
@@ -343,7 +383,9 @@ def test_apev2_each_cover_type_saved_under_its_key(make_audio, ext):
     tag = save(path, {'__image': covers})
     assert stored(path) == [kept(ext, cover) for cover in covers]
     assert (sorted(tag['__image'], key=lambda cover: cover['imagetype']), tag['__num_images']) == (
-        covers, str(len(covers)))
+        covers,
+        str(len(covers)),
+    )
 
 
 @pytest.mark.parametrize('ext', APEV2)
@@ -365,7 +407,9 @@ def test_apev2_covers_mp3tag_saved_are_read(make_audio, ext):
     write(path, [FRONT, media, ARTIST])
     tag = audioinfo.Tag(str(path))
     assert (sorted(tag['__image'], key=lambda cover: cover['imagetype']), tag['__num_images']) == (
-        [FRONT, media, ARTIST], '3')
+        [FRONT, media, ARTIST],
+        '3',
+    )
 
 
 @pytest.mark.parametrize('ext', APEV2)
@@ -392,7 +436,9 @@ def test_apev2_first_of_several_loaded_covers_saved(make_audio, ext):
         (path.parent / name).write_bytes(cover['data'])
     tag = save(path, apply_function('artwork', path, 'front.png;back.jpg', '', False))
     assert ([cover['data'] for cover in stored(path)], [cover['data'] for cover in tag['__image']]) == (
-        [FRONT['data']], [FRONT['data']])
+        [FRONT['data']],
+        [FRONT['data']],
+    )
 
 
 @pytest.mark.parametrize('ext', APEV2)
@@ -423,8 +469,12 @@ NO_FIELDS = ['just nothing to do with this']
 
 # function.txt's Export artwork example: "four images. The first two PNG
 # images and the last two JPEG. Descriptions are 'one', 'two', etc."
-EXAMPLE = [dict(FRONT, description='one'), dict(BACK, data=image('PNG', 40), description='two', mime='image/png'),
-           dict(BACK, description='three'), dict(ARTIST, description='four')]
+EXAMPLE = [
+    dict(FRONT, description='one'),
+    dict(BACK, data=image('PNG', 40), description='two', mime='image/png'),
+    dict(BACK, description='three'),
+    dict(ARTIST, description='four'),
+]
 EXTENSIONS = {'image/jpeg': '.jpg', 'image/png': '.png'}
 
 
@@ -479,8 +529,9 @@ def test_artwork_loaded(make_audio, ext):
     (path.parent / 'folder.jpg').write_bytes(BACK['data'])
     tag = save(path, apply_function('artwork', path, 'folder.jpg', '%artist%', False))
     loaded = {'data': BACK['data'], 'description': 'Thebe', 'mime': 'image/jpeg'}
-    assert [{key: value for key, value in cover.items() if key != 'imagetype'}
-            for cover in tag['__image']] == [shown(ext, loaded)]
+    assert [{key: value for key, value in cover.items() if key != 'imagetype'} for cover in tag['__image']] == [
+        shown(ext, loaded)
+    ]
 
 
 @pytest.mark.parametrize('match_case, loaded', [(False, 1), (True, 0)])
@@ -510,8 +561,10 @@ def test_artwork_loaded_in_order(make_audio):
     path = make_audio('song.mp3', title='Song')
     for name, cover in ('front.png', FRONT), ('back.jpg', BACK):
         (path.parent / name).write_bytes(cover['data'])
-    loaded = [[cover['data'] for cover in apply_function('artwork', path, filenames, '', False)['__image']]
-              for filenames in ('front.png;back.jpg', 'back.jpg;front.png')]
+    loaded = [
+        [cover['data'] for cover in apply_function('artwork', path, filenames, '', False)['__image']]
+        for filenames in ('front.png;back.jpg', 'back.jpg;front.png')
+    ]
     assert loaded == [[FRONT['data'], BACK['data']], [BACK['data'], FRONT['data']]]
 
 
@@ -524,8 +577,11 @@ def test_artwork_exported(make_audio, ext):
     covers = example(ext)
     write(path, covers)
     apply_function('save_artwork', path, 'folder_%img_counter%')
-    names = (['folder_1.png', 'folder_2.jpg'] if ext in APEV2
-             else ['folder_1.png', 'folder_2.png', 'folder_3.jpg', 'folder_4.jpg'])
+    names = (
+        ['folder_1.png', 'folder_2.jpg']
+        if ext in APEV2
+        else ['folder_1.png', 'folder_2.png', 'folder_3.jpg', 'folder_4.jpg']
+    )
     assert pictures(path.parent) == {name: cover['data'] for name, cover in zip(names, covers)}
 
 
@@ -537,8 +593,9 @@ def test_artwork_exported_by_description(make_audio, ext):
     covers = example(ext)
     write(path, covers)
     apply_function('save_artwork', path, '%img_desc%')
-    assert pictures(path.parent) == {cover['description'] + EXTENSIONS[cover['mime']]: cover['data']
-                                     for cover in covers}
+    assert pictures(path.parent) == {
+        cover['description'] + EXTENSIONS[cover['mime']]: cover['data'] for cover in covers
+    }
 
 
 def test_artwork_export_fields(make_audio):
@@ -548,8 +605,10 @@ def test_artwork_export_fields(make_audio):
     path = make_audio('song.mp3', title='Song')
     write(path, [FRONT, BACK])
     apply_function('save_artwork', path, '%img_counter% of %img_count% %img_type% %img_desc% %img_mime%')
-    assert pictures(path.parent) == {'1 of 2 Cover (Front) Front imagepng.png': FRONT['data'],
-                                     '2 of 2 Cover (Back) Back imagejpeg.jpg': BACK['data']}
+    assert pictures(path.parent) == {
+        '1 of 2 Cover (Front) Front imagepng.png': FRONT['data'],
+        '2 of 2 Cover (Back) Back imagejpeg.jpg': BACK['data'],
+    }
 
 
 def test_artwork_exported_to_another_folder(make_audio, tmp_path):
@@ -560,8 +619,12 @@ def test_artwork_exported_to_another_folder(make_audio, tmp_path):
     desktop = tmp_path / 'Desktop'
     desktop.mkdir()
     apply_function('save_artwork', path, str(desktop / '%artist%'))
-    assert pictures(desktop) == {'Thebe.png': EXAMPLE[0]['data'], 'Thebe_1.png': EXAMPLE[1]['data'],
-                                 'Thebe.jpg': EXAMPLE[2]['data'], 'Thebe_1.jpg': EXAMPLE[3]['data']}
+    assert pictures(desktop) == {
+        'Thebe.png': EXAMPLE[0]['data'],
+        'Thebe_1.png': EXAMPLE[1]['data'],
+        'Thebe.jpg': EXAMPLE[2]['data'],
+        'Thebe_1.jpg': EXAMPLE[3]['data'],
+    }
 
 
 def test_artwork_exported_next_to_existing_pictures(make_audio):
@@ -670,8 +733,10 @@ def test_artwork_exported_with_its_own_extension(make_audio):
     # "Saves all artwork found in an audio file using the desired
     # **Pattern**. Extensions are added automatically." A GIF is saved as a
     # GIF. Synthetic file.
-    gif = (b'GIF89a\x01\x00\x01\x00\x80\x00\x00\x00\x00\x00\xff\xff\xff!\xf9\x04\x01\x00\x00\x00\x00,'
-           b'\x00\x00\x00\x00\x01\x00\x01\x00\x00\x02\x02D\x01\x00;')
+    gif = (
+        b'GIF89a\x01\x00\x01\x00\x80\x00\x00\x00\x00\x00\xff\xff\xff!\xf9\x04\x01\x00\x00\x00\x00,'
+        b'\x00\x00\x00\x00\x01\x00\x01\x00\x00\x02\x02D\x01\x00;'
+    )
     path = make_audio('song.mp3', title='Song')
     write(path, [dict(FRONT, data=gif, mime='image/gif')])
     apply_function('save_artwork', path, 'folder')

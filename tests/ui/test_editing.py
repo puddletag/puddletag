@@ -3,6 +3,7 @@ double-click a cell (or press F2, or start typing), type, press Enter
 (tut3.txt, "The File-View"). Each edit is checked in the table and in the
 file. Synthetic files.
 """
+
 import errno
 import logging
 import os
@@ -29,8 +30,7 @@ def loaded(mainwin, make_audio, tmp_path, qtbot, user):
     """Three MP3s in the table, in this order, with the window active and
     the table focused, as after clicking into it."""
     music = tmp_path / 'music'
-    paths = [make_audio(f'0{i}.mp3', music, artist=f'Artist {i}', title=f'Title {i}')
-             for i in (1, 2, 3)]
+    paths = [make_audio(f'0{i}.mp3', music, artist=f'Artist {i}', title=f'Title {i}') for i in (1, 2, 3)]
     mainwin.openDir(str(music), False)
     table = mainwin._table
     qtbot.waitUntil(lambda: table.model().rowCount() == 3)
@@ -91,6 +91,7 @@ def written(qtbot, path, field, value):
 # will be updated." Writing to one cell is writing as normal, started in
 # each way the table offers: a double-click, F2, or typing.
 
+
 def start_with_double_click(user, index):
     user.double_click_cell(index)
     open_editor(user.table, index).selectAll()
@@ -113,9 +114,11 @@ def test_edit_one_cell(user, loaded, qtbot, start):
     user.type('New')
     user.press(Key.Key_Return)
     written(qtbot, paths[0], 'title', ['New'])
-    expected = [{'artist': ['Artist 1'], 'title': ['New']},
-                {'artist': ['Artist 2'], 'title': ['Title 2']},
-                {'artist': ['Artist 3'], 'title': ['Title 3']}]
+    expected = [
+        {'artist': ['Artist 1'], 'title': ['New']},
+        {'artist': ['Artist 2'], 'title': ['Title 2']},
+        {'artist': ['Artist 3'], 'title': ['Title 3']},
+    ]
     assert [in_file(p) for p in paths] == expected
     assert in_table(table) == expected
     assert table.model().data(user.cell(0, 'title')) == 'New'
@@ -126,9 +129,12 @@ def test_edit_one_cell(user, loaded, qtbot, start):
 # opened the next cell with its value from before the write). The edited
 # cell is in the middle row, with a cell to go to each way.
 
-@pytest.mark.parametrize('key, modifier', [(Key.Key_Return, None), (Key.Key_Return, Shift),
-                                           (Key.Key_Tab, None), (Key.Key_Backtab, Shift)],
-                         ids=['Enter', 'Shift+Enter', 'Tab', 'Shift+Tab'])
+
+@pytest.mark.parametrize(
+    'key, modifier',
+    [(Key.Key_Return, None), (Key.Key_Return, Shift), (Key.Key_Tab, None), (Key.Key_Backtab, Shift)],
+    ids=['Enter', 'Shift+Enter', 'Tab', 'Shift+Tab'],
+)
 def test_edit_several_files(user, loaded, qtbot, key, modifier):
     table, paths = loaded
     user.click_cell(user.cell(0, 'title'))
@@ -139,9 +145,11 @@ def test_edit_several_files(user, loaded, qtbot, key, modifier):
     user.press(key, modifier or Qt.KeyboardModifier.NoModifier)
     for path in paths[:2]:
         written(qtbot, path, 'title', ['Same'])
-    expected = [{'artist': ['Artist 1'], 'title': ['Same']},
-                {'artist': ['Artist 2'], 'title': ['Same']},
-                {'artist': ['Artist 3'], 'title': ['Title 3']}]
+    expected = [
+        {'artist': ['Artist 1'], 'title': ['Same']},
+        {'artist': ['Artist 2'], 'title': ['Same']},
+        {'artist': ['Artist 3'], 'title': ['Title 3']},
+    ]
     assert [in_file(p) for p in paths] == expected
     assert in_table(table) == expected
     user.activate()
@@ -165,9 +173,11 @@ def test_edit_several_files_undone_in_one_step(user, loaded, qtbot):
         written(qtbot, path, 'title', ['Same'])
     user.activate()
     user.press(Key.Key_Z, Ctrl)
-    expected = [{'artist': ['Artist 1'], 'title': ['Title 1']},
-                {'artist': ['Artist 2'], 'title': ['Title 2']},
-                {'artist': ['Artist 3'], 'title': ['Title 3']}]
+    expected = [
+        {'artist': ['Artist 1'], 'title': ['Title 1']},
+        {'artist': ['Artist 2'], 'title': ['Title 2']},
+        {'artist': ['Artist 3'], 'title': ['Title 3']},
+    ]
     assert [in_file(p) for p in paths] == expected
     assert in_table(table) == expected
     assert not user.action('&Undo').isEnabled()
@@ -183,9 +193,11 @@ def test_selected_files_get_the_edited_field(user, loaded, qtbot):
     user.type('New')
     user.press(Key.Key_Return)
     written(qtbot, paths[2], 'title', ['New'])
-    expected = [{'artist': ['Artist 1'], 'title': ['New']},
-                {'artist': ['Artist 2'], 'title': ['Title 2']},
-                {'artist': ['Artist 3'], 'title': ['New']}]
+    expected = [
+        {'artist': ['Artist 1'], 'title': ['New']},
+        {'artist': ['Artist 2'], 'title': ['Title 2']},
+        {'artist': ['Artist 3'], 'title': ['New']},
+    ]
     assert [in_file(p) for p in paths] == expected
     assert in_table(table) == expected
 
@@ -207,14 +219,19 @@ def test_multiple_values(user, loaded, qtbot):
 # sends Shift+Tab as Backtab. In a fresh profile's columns, Artist is left
 # of Title and Album right of it.
 
-@pytest.mark.parametrize('key, modifier, row, field', [
-    (Key.Key_Return, None, 2, 'title'),
-    (Key.Key_Return, Shift, 0, 'title'),
-    (Key.Key_Tab, None, 1, 'album'),
-    (Key.Key_Backtab, Shift, 1, 'artist'),
-    (Key.Key_Enter, Keypad, 2, 'title'),
-    (Key.Key_Enter, Shift | Keypad, 0, 'title'),
-], ids=['Enter', 'Shift+Enter', 'Tab', 'Shift+Tab', 'keypad Enter', 'keypad Shift+Enter'])
+
+@pytest.mark.parametrize(
+    'key, modifier, row, field',
+    [
+        (Key.Key_Return, None, 2, 'title'),
+        (Key.Key_Return, Shift, 0, 'title'),
+        (Key.Key_Tab, None, 1, 'album'),
+        (Key.Key_Backtab, Shift, 1, 'artist'),
+        (Key.Key_Enter, Keypad, 2, 'title'),
+        (Key.Key_Enter, Shift | Keypad, 0, 'title'),
+    ],
+    ids=['Enter', 'Shift+Enter', 'Tab', 'Shift+Tab', 'keypad Enter', 'keypad Shift+Enter'],
+)
 def test_next_cell_opens(user, loaded, qtbot, key, modifier, row, field):
     table, paths = loaded
     edit(user, user.cell(1, 'title'), 'New')
@@ -231,8 +248,12 @@ def test_next_cell_opens(user, loaded, qtbot, key, modifier, row, field):
 # and close the editor; Tab on the last column opens the next row's first
 # cell, as anywhere in Qt.
 
-@pytest.mark.parametrize('key, modifier, row', [(Key.Key_Return, None, 2), (Key.Key_Return, Shift, 0)],
-                         ids=['Enter on the last row', 'Shift+Enter on the first row'])
+
+@pytest.mark.parametrize(
+    'key, modifier, row',
+    [(Key.Key_Return, None, 2), (Key.Key_Return, Shift, 0)],
+    ids=['Enter on the last row', 'Shift+Enter on the first row'],
+)
 def test_no_cell_past_the_end(user, loaded, qtbot, key, modifier, row):
     table, paths = loaded
     edit(user, user.cell(row, 'title'), 'New')
@@ -287,8 +308,7 @@ def test_same_value_writes_nothing(user, loaded, qtbot):
     assert not user.action('&Undo').isEnabled()
 
 
-@pytest.mark.parametrize('field, text', [('__bitrate', '1 kb/s'), ('__dirpath', '/elsewhere'),
-                                         ('__length', '09:59')])
+@pytest.mark.parametrize('field, text', [('__bitrate', '1 kb/s'), ('__dirpath', '/elsewhere'), ('__length', '09:59')])
 def test_file_information_cells_drop_the_text(user, loaded, qtbot, field, text):
     # "Some cells show file information that can't be changed, such as
     # Length, Bitrate and Dirpath: what you type in them is dropped." The
@@ -305,6 +325,7 @@ def test_file_information_cells_drop_the_text(user, loaded, qtbot, field, text):
 
 # "Editing the Filename cell renames the file. The name includes the
 # extension: leave it out and the file is renamed without one."
+
 
 def test_filename_renames_the_file(user, loaded, qtbot):
     table, paths = loaded
@@ -332,6 +353,7 @@ def test_filename_without_extension(user, loaded, qtbot):
 # selected up to the extension, so a name you type keeps it." (#293) A
 # name without an extension is selected whole, and an edit started by
 # typing replaces the whole name, as before.
+
 
 @pytest.mark.parametrize('start', ['F2', 'double-click'])
 def test_filename_editor_selects_the_name_before_the_extension(user, loaded, qtbot, start):
@@ -362,10 +384,14 @@ def test_enter_opens_the_next_filename_with_its_name_selected(user, loaded, qtbo
 
 # Filename is the first column, so Shift+Tab from Artist moves into it;
 # Tab reaches it only from the end of the row above.
-@pytest.mark.parametrize('start, key', [
-    ((1, '__filename'), Key.Key_Return),
-    ((0, 'artist'), Key.Key_Backtab),
-], ids=['Shift+Enter', 'Shift+Tab'])
+@pytest.mark.parametrize(
+    'start, key',
+    [
+        ((1, '__filename'), Key.Key_Return),
+        ((0, 'artist'), Key.Key_Backtab),
+    ],
+    ids=['Shift+Enter', 'Shift+Tab'],
+)
 def test_moving_back_into_a_filename_selects_its_name(user, loaded, qtbot, start, key):
     table, paths = loaded
     user.click_cell(user.cell(*start))
@@ -398,6 +424,7 @@ def test_filename_edit_started_by_typing_replaces_the_whole_name(user, loaded, q
 
 # "__filename_no_ext: The file's filename without extension. Can be written
 # to: the file is renamed and keeps its extension."
+
 
 def test_filename_no_ext_cell_typed(user, loaded, qtbot):
     table, paths = loaded
@@ -510,8 +537,9 @@ def test_edit_keeps_frames_puddletag_does_not_list(mainwin, make_audio, tmp_path
     path = make_audio('01.mp3', music, artist='Artist 1', title='Title 1')
     tag = mutagen.id3.ID3(str(path))
     tag.add(CHAP(element_id='c1', start_time=0, end_time=500, sub_frames=[TIT2(encoding=3, text=['Intro'])]))
-    tag.add(CTOC(element_id='toc', flags=CTOCFlags.TOP_LEVEL | CTOCFlags.ORDERED, child_element_ids=['c1'],
-                 sub_frames=[]))
+    tag.add(
+        CTOC(element_id='toc', flags=CTOCFlags.TOP_LEVEL | CTOCFlags.ORDERED, child_element_ids=['c1'], sub_frames=[])
+    )
     tag.add(PRIV(owner='example.org', data=b'private'))
     tag.save()
     mainwin.openDir(str(music), False)
@@ -525,7 +553,12 @@ def test_edit_keeps_frames_puddletag_does_not_list(mainwin, make_audio, tmp_path
     written(qtbot, path, 'title', ['New'])
 
     assert sorted(mutagen.id3.ID3(str(path)).keys()) == [
-        'CHAP:c1', 'CTOC:toc', 'PRIV:example.org:private', 'TIT2', 'TPE1']
+        'CHAP:c1',
+        'CTOC:toc',
+        'PRIV:example.org:private',
+        'TIT2',
+        'TPE1',
+    ]
     assert in_table(table) == [{'artist': ['Artist 1'], 'title': ['New']}]
 
 

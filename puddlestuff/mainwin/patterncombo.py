@@ -1,21 +1,27 @@
 from PyQt6.QtCore import Qt, pyqtSignal
 from PyQt6.QtGui import QShortcut
-from PyQt6.QtWidgets import QAbstractItemView, QComboBox, QFrame, QHBoxLayout, QInputDialog, QPushButton, \
-    QVBoxLayout
+from PyQt6.QtWidgets import QAbstractItemView, QComboBox, QFrame, QHBoxLayout, QInputDialog, QPushButton, QVBoxLayout
 
-from ..puddleobjects import (PuddleConfig, ListBox,
-                             ListButtons)
+from ..puddleobjects import PuddleConfig, ListBox, ListButtons
 from ..translations import translate
 
 
 def load_patterns(filepath=None):
     settings = PuddleConfig(filepath)
-    return [settings.get('editor', 'patterns',
-                         ['%artist% - $num(%track%,2) - %title%',
-                          '%artist% - %album% - $num(%track%,2) - %title%',
-                          '%artist% - %title%', '%artist% - %album%',
-                          '%artist% - Track %track%']),
-            settings.get('editor', 'index', 0, True)]
+    return [
+        settings.get(
+            'editor',
+            'patterns',
+            [
+                '%artist% - $num(%track%,2) - %title%',
+                '%artist% - %album% - $num(%track%,2) - %title%',
+                '%artist% - %title%',
+                '%artist% - %album%',
+                '%artist% - Track %track%',
+            ],
+        ),
+        settings.get('editor', 'index', 0, True),
+    ]
 
 
 class PatternCombo(QComboBox):
@@ -78,7 +84,7 @@ class PatternCombo(QComboBox):
 class SettingsWin(QFrame):
     def __init__(self, parent=None, cenwid=None, status=None):
         QFrame.__init__(self, parent)
-        self.title = translate('Settings', "Patterns")
+        self.title = translate('Settings', 'Patterns')
         connect = lambda c, signal, s: getattr(c, signal).connect(s)
         self.setFrameStyle(QFrame.Shape.Box)
         self.listbox = ListBox()
@@ -91,7 +97,7 @@ class SettingsWin(QFrame):
         self.setLayout(hbox)
 
         vbox = QVBoxLayout()
-        sortlistbox = QPushButton(translate("Pattern Settings", '&Sort'))
+        sortlistbox = QPushButton(translate('Pattern Settings', '&Sort'))
         self._sortOrder = Qt.SortOrder.AscendingOrder
         connect(sortlistbox, 'clicked', self._sortListBox)
         vbox.addWidget(sortlistbox)
@@ -100,8 +106,8 @@ class SettingsWin(QFrame):
 
         hbox.addLayout(vbox)
 
-        connect(buttons, "add", self.addPattern)
-        connect(buttons, "edit", self.editItem)
+        connect(buttons, 'add', self.addPattern)
+        connect(buttons, 'edit', self.editItem)
         buttons.duplicateButton.setVisible(False)
         self.listbox.connectToListButtons(buttons)
         self.listbox.editButton = buttons.editButton
@@ -121,8 +127,9 @@ class SettingsWin(QFrame):
         row = self.listbox.currentRow()
         if row < 0:
             row = 0
-        (text, ok) = QInputDialog().getItem(self, 'puddletag',
-                                            translate("Pattern Settings", 'Enter a pattern'), patterns, row)
+        (text, ok) = QInputDialog().getItem(
+            self, 'puddletag', translate('Pattern Settings', 'Enter a pattern'), patterns, row
+        )
         if ok:
             self.listbox.clearSelection()
             self.listbox.addItem(text)
@@ -136,9 +143,9 @@ class SettingsWin(QFrame):
             row = self.listbox.currentRow()
         l = self.listbox.item
         patterns = [str(l(z).text()) for z in range(self.listbox.count())]
-        (text, ok) = QInputDialog().getItem(self, 'puddletag',
-                                            translate("Pattern Settings", 'Enter a pattern'),
-                                            patterns, row)
+        (text, ok) = QInputDialog().getItem(
+            self, 'puddletag', translate('Pattern Settings', 'Enter a pattern'), patterns, row
+        )
         if ok:
             item = l(row)
             item.setText(text)

@@ -77,7 +77,7 @@ def _merge(path, base, mine, new, notes):
         return _merge_dicts(path, base, mine, new, notes)
     if isinstance(base, list) and isinstance(mine, list) and isinstance(new, list):
         return _merge_lists(base, mine, new)
-    notes.append(f"{'/'.join(path)}: kept your {mine!r}; the new version has {new!r}")
+    notes.append(f'{"/".join(path)}: kept your {mine!r}; the new version has {new!r}')
     return copy.deepcopy(mine)
 
 
@@ -98,8 +98,9 @@ def _merge_dicts(path, base, mine, new, notes):
         elif key in mine and key in new:
             if mine[key] == new[key]:
                 merged[key] = copy.deepcopy(mine[key])
-            elif (not path and SHORTCUT_KEY.fullmatch(key)
-                  and isinstance(mine[key], dict) and isinstance(new[key], dict)):
+            elif (
+                not path and SHORTCUT_KEY.fullmatch(key) and isinstance(mine[key], dict) and isinstance(new[key], dict)
+            ):
                 merged[key] = copy.deepcopy(new[key])
                 moved.append((key, mine[key]))
             else:
@@ -202,48 +203,74 @@ def check_file(path: str, resource: str) -> None:
         with open(path, encoding='utf-8') as f:
             mine = json.load(f)
         version = int(mine['info']['version'])
-    except (OSError, ValueError, TypeError, KeyError):
-        replace_with_backup(path, resource, QT_TRANSLATE_NOOP(
-            'Messages', "Replaced %s with version %d: it can't be read; the old file is %s.bak"))
+    except OSError, ValueError, TypeError, KeyError:
+        replace_with_backup(
+            path,
+            resource,
+            QT_TRANSLATE_NOOP('Messages', "Replaced %s with version %d: it can't be read; the old file is %s.bak"),
+        )
         return
     if version == __version__:
         try:
             check_merged(resource, mine)
         except Exception as e:
             reason = repr(e) if isinstance(e, KeyError) else str(e)
-            replace_with_backup(path, resource, QT_TRANSLATE_NOOP(
-                'Messages', "Replaced %s with version %d: puddletag can't start with it (%s); "
-                            "the old file is %s.bak"), reason)
+            replace_with_backup(
+                path,
+                resource,
+                QT_TRANSLATE_NOOP(
+                    'Messages',
+                    "Replaced %s with version %d: puddletag can't start with it (%s); the old file is %s.bak",
+                ),
+                reason,
+            )
         return
     if version > __version__:
-        messages.notice(QT_TRANSLATE_NOOP(
-            'Messages', "%s is version %d, newer than this puddletag's %d: left as it is"),
-            path, version, __version__)
+        messages.notice(
+            QT_TRANSLATE_NOOP('Messages', "%s is version %d, newer than this puddletag's %d: left as it is"),
+            path,
+            version,
+            __version__,
+        )
         return
     base = shipped(resource, version)
     if base is None:
-        replace_with_backup(path, resource, QT_TRANSLATE_NOOP(
-            'Messages', 'Replaced %s with version %d: version %d has no defaults to merge with; '
-                        'the old file is %s.bak'), version)
+        replace_with_backup(
+            path,
+            resource,
+            QT_TRANSLATE_NOOP(
+                'Messages',
+                'Replaced %s with version %d: version %d has no defaults to merge with; the old file is %s.bak',
+            ),
+            version,
+        )
         return
     if without_info(mine) == without_info(base):
         if create_file(path, resource):
-            logging.info(QT_TRANSLATE_NOOP('Messages', 'Replaced version %d file %s with version %d'),
-                         version, path, __version__)
+            logging.info(
+                QT_TRANSLATE_NOOP('Messages', 'Replaced version %d file %s with version %d'), version, path, __version__
+            )
         return
     try:
         merged, notes = merge_defaults(without_info(base), without_info(mine), without_info(new))
         merged = {'info': new['info'], **merged}
         check_merged(resource, merged)
     except Exception:
-        replace_with_backup(path, resource, QT_TRANSLATE_NOOP(
-            'Messages', 'Replaced %s with version %d: the merge failed; the old file is %s.bak'),
-            exc_info=True)
+        replace_with_backup(
+            path,
+            resource,
+            QT_TRANSLATE_NOOP('Messages', 'Replaced %s with version %d: the merge failed; the old file is %s.bak'),
+            exc_info=True,
+        )
         return
     if keep_copy(path) and write_file(path, json.dumps(merged, indent=2) + '\n'):
-        messages.notice(QT_TRANSLATE_NOOP(
-            'Messages', 'Merged your changes to %s into version %d; the old file is %s.bak'),
-            path, __version__, path, extra={'details': '\n'.join(notes)})
+        messages.notice(
+            QT_TRANSLATE_NOOP('Messages', 'Merged your changes to %s into version %d; the old file is %s.bak'),
+            path,
+            __version__,
+            path,
+            extra={'details': '\n'.join(notes)},
+        )
 
 
 def create_files():
@@ -286,7 +313,7 @@ def menubar(menus, actions):
     winmenu = None
     _menus = {}
     for title, actionlist in menus:
-        menu = menubar.addMenu(translate("Menus", title))
+        menu = menubar.addMenu(translate('Menus', title))
         _menus[title] = [menu]
         if title == '&Windows':
             winmenu = menu
@@ -349,9 +376,20 @@ def toolbar(groups, actions, controls=None):
     return toolbar
 
 
-def create_action(win, name, control, command, icon=None, enabled=ALWAYS,
-                  tooltip=None, shortcut=None, status=None, togglecheck=None,
-                  checkstate=None, icon_name=None):
+def create_action(
+    win,
+    name,
+    control,
+    command,
+    icon=None,
+    enabled=ALWAYS,
+    tooltip=None,
+    shortcut=None,
+    status=None,
+    togglecheck=None,
+    checkstate=None,
+    icon_name=None,
+):
     if icon or icon_name:
         action = QAction(get_icon(icon_name, icon), translate('Menus', name), win)
     else:

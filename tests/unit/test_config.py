@@ -2,6 +2,7 @@
 PuddleConfig), and the folders they go in: a file puddletag can't read is
 kept under a new name instead of being saved over, and a save keeps what
 other writers saved meanwhile. Synthetic files."""
+
 import json
 import logging
 import os
@@ -27,12 +28,13 @@ CANT_SAVE = "Can't save puddletag's settings in {}: {}. Settings you change won'
 def warned(listed):
     return [text for level, text in listed() if level == 'WARNING']
 
+
 # Two puddletags saving puddletag.conf at once, as two processes. A stops
 # just before it renames its new file over puddletag.conf, and goes on once
 # B has saved, or is waiting to (inside QLockFile.tryLock). Each waits at
 # most 10 seconds for the other, so a deadlock fails the test instead of
 # hanging it. A prints what it waited for.
-TWO_SAVES = '''import os, sys, time
+TWO_SAVES = """import os, sys, time
 sys.path.insert(0, {root!r})
 import puddlestuff.resource
 from PyQt6.QtCore import QLockFile
@@ -81,16 +83,16 @@ else:
     wait_for('a-renaming')
     config.set('s', 'b', 1)
     flag('b-saved')
-'''.format(root=str(ROOT))
+""".format(root=str(ROOT))
 
 # Holds the lock on the path given until it is killed, as a puddletag in
 # the middle of a save does; prints "locked" once it holds it.
-HOLD_LOCK = '''import sys, time
+HOLD_LOCK = """import sys, time
 from PyQt6.QtCore import QLockFile
 lock = QLockFile(sys.argv[1])
 print('locked' if lock.tryLock(0) else 'not locked', flush=True)
 time.sleep(60)
-'''
+"""
 
 
 def kept_copies(folder):
@@ -107,8 +109,9 @@ def on_disk(path):
 def hold_lock(path):
     """A process holding the lock a save of path takes, from now until it
     is killed."""
-    holder = subprocess.Popen([sys.executable, '-c', HOLD_LOCK, os.path.realpath(path) + '.lock'],
-                              stdout=subprocess.PIPE, text=True)
+    holder = subprocess.Popen(
+        [sys.executable, '-c', HOLD_LOCK, os.path.realpath(path) + '.lock'], stdout=subprocess.PIPE, text=True
+    )
     assert holder.stdout.readline() == 'locked\n'
     return holder
 
@@ -151,13 +154,17 @@ def test_damaged_file_is_kept_and_the_next_setting_saved_beside_it(tmp_path):
     assert on_disk(path) == {'main': {'new': 'v'}}
 
 
-@pytest.mark.parametrize('content', [
-    b'[1, 2]',
-    TRUNCATED,
-    '{"main": {"artist": "Café"}}'.encode('latin-1'),
-    b'null',
-    b'5',
-], ids=['list', 'not_json', 'not_utf8', 'null', 'number'])
+@pytest.mark.parametrize(
+    'content',
+    [
+        b'[1, 2]',
+        TRUNCATED,
+        '{"main": {"artist": "Café"}}'.encode('latin-1'),
+        b'null',
+        b'5',
+    ],
+    ids=['list', 'not_json', 'not_utf8', 'null', 'number'],
+)
 def test_file_that_cannot_be_read_is_kept(tmp_path, damaged, content):
     # menus.txt: "One it can't read ... is renamed with ``.bad-`` and the
     # date and time added to its name ... puddletag goes on without what
@@ -208,8 +215,9 @@ def test_damaged_file_is_logged(tmp_path, caplog):
     PuddleConfig(str(path))
 
     [kept] = kept_copies(tmp_path)
-    [record] = [record for record in caplog.records if str(path) in record.getMessage()
-                and record.levelname == 'WARNING']
+    [record] = [
+        record for record in caplog.records if str(path) in record.getMessage() and record.levelname == 'WARNING'
+    ]
     assert str(tmp_path / kept) in record.getMessage()
     assert record.details.startswith('Error parsing config file:')
 
@@ -228,8 +236,9 @@ def test_empty_file_reads_as_no_settings(tmp_path, caplog, damaged, content):
     assert kept_copies(tmp_path) == []
     assert damaged == []
     assert path.read_bytes() == content
-    assert not [record for record in caplog.records
-                if record.levelname == 'WARNING' and str(path) in record.getMessage()]
+    assert not [
+        record for record in caplog.records if record.levelname == 'WARNING' and str(path) in record.getMessage()
+    ]
 
 
 def test_file_with_a_byte_order_mark_is_read(tmp_path):
@@ -320,8 +329,9 @@ def test_section_another_object_removed_stays_removed(tmp_path):
     # sections it keeps (action_shortcuts.applySettings); the sections are
     # synthetic.
     path = tmp_path / 'puddletag.conf'
-    path.write_text(json.dumps({'Shortcut0': {'filenames': [], 'name': 'A'},
-                                'Shortcut1': {'filenames': [], 'name': 'B'}}))
+    path.write_text(
+        json.dumps({'Shortcut0': {'filenames': [], 'name': 'A'}, 'Shortcut1': {'filenames': [], 'name': 'B'}})
+    )
     a = PuddleConfig(str(path))
     b = PuddleConfig(str(path))
 
@@ -416,8 +426,7 @@ def test_two_damaged_files_in_one_second_get_their_own_names(tmp_path, monkeypat
 
     PuddleConfig(str(path))
 
-    assert kept_copies(tmp_path) == ['puddletag.conf.bad-20261129-120000',
-                                     'puddletag.conf.bad-20261129-120000-2']
+    assert kept_copies(tmp_path) == ['puddletag.conf.bad-20261129-120000', 'puddletag.conf.bad-20261129-120000-2']
     assert (tmp_path / 'puddletag.conf.bad-20261129-120000').read_bytes() == b'[1]'
     assert (tmp_path / 'puddletag.conf.bad-20261129-120000-2').read_bytes() == b'[2]'
 
@@ -443,7 +452,8 @@ def test_damaged_file_in_a_folder_that_cannot_be_written_stays(tmp_path, damaged
         assert entry.kept is None
         config.set('main', 'new', 'v')
         assert [text for text in warned(listed) if text.startswith("Can't save ")] == [
-            CANT_SAVE.format(folder, 'Permission denied')]
+            CANT_SAVE.format(folder, 'Permission denied')
+        ]
         assert len(damaged) == 1
         assert path.read_bytes() == TRUNCATED
     finally:
@@ -469,8 +479,7 @@ def test_action_and_profile_files_are_kept(tmp_path, damaged):
     names = os.listdir(tmp_path)
     assert 'Broken.action' not in names and 'Broken.mtp' not in names
     for original in ('Broken.action', 'Broken.mtp'):
-        [kept] = [name for name in names
-                  if re.fullmatch(re.escape(original) + r'\.bad-\d{8}-\d{6}', name)]
+        [kept] = [name for name in names if re.fullmatch(re.escape(original) + r'\.bad-\d{8}-\d{6}', name)]
         assert (tmp_path / kept).read_bytes() == TRUNCATED
     assert sorted(entry.path for entry in damaged) == [str(action), str(profile)]
 
@@ -484,9 +493,15 @@ def test_two_puddletags_saving_at_once_keep_each_others_keys(tmp_path):
     path.write_text(json.dumps({'s': {'old': 0}}))
     flags = tmp_path / 'flags'
     flags.mkdir()
-    runs = {role: subprocess.Popen([sys.executable, '-c', TWO_SAVES, role, str(path), str(flags)],
-                                   stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
-            for role in ('a', 'b')}
+    runs = {
+        role: subprocess.Popen(
+            [sys.executable, '-c', TWO_SAVES, role, str(path), str(flags)],
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            text=True,
+        )
+        for role in ('a', 'b')
+    }
     try:
         out = {role: run.communicate(timeout=30) for role, run in runs.items()}
     finally:
@@ -511,8 +526,9 @@ def test_lock_left_by_a_puddletag_that_was_killed_holds_no_save_up(tmp_path, cap
     PuddleConfig(str(path)).set('s', 'k', 1)
 
     assert on_disk(path) == {'s': {'k': 1}}
-    assert not [record for record in caplog.records
-                if record.levelname == 'WARNING' and str(path) in record.getMessage()]
+    assert not [
+        record for record in caplog.records if record.levelname == 'WARNING' and str(path) in record.getMessage()
+    ]
 
 
 def test_save_waits_a_while_for_another_puddletags_then_saves(tmp_path, caplog, monkeypatch):
@@ -531,8 +547,9 @@ def test_save_waits_a_while_for_another_puddletags_then_saves(tmp_path, caplog, 
         holder.wait()
 
     assert on_disk(path) == {'s': {'k': 1}}
-    [record] = [record for record in caplog.records
-                if record.levelname == 'WARNING' and str(path) in record.getMessage()]
+    [record] = [
+        record for record in caplog.records if record.levelname == 'WARNING' and str(path) in record.getMessage()
+    ]
 
 
 @pytest.mark.skipif(os.geteuid() == 0, reason='root can write to a read-only folder')
@@ -638,8 +655,7 @@ def test_read_only_settings_file_is_left_alone(tmp_path, listed):
     assert sorted(os.listdir(tmp_path)) == ['puddletag.conf']
 
 
-@pytest.mark.parametrize('value', [['x'], None, {'a': 1}, 'big'],
-                         ids=['list_of_text', 'null', 'object', 'text'])
+@pytest.mark.parametrize('value', [['x'], None, {'a': 1}, 'big'], ids=['list_of_text', 'null', 'object', 'text'])
 def test_number_it_cannot_read_reads_as_the_default(tmp_path, value):
     # The docs are silent: a setting read as a number whose saved value
     # isn't one (a hand edit) reads as its default, as a tag source's
@@ -678,9 +694,9 @@ def test_a_second_failure_in_the_same_folder_is_a_debug_line(tmp_path, listed):
         os.chmod(folder, 0o700)
 
     assert warned(listed) == [CANT_SAVE.format(folder, 'Permission denied')]
-    assert [(level, text) for level, text in listed(logging.DEBUG)
-            if text.startswith('Settings not saved: ')] == [
-        ('DEBUG', f'Settings not saved: {path} (Permission denied)')]
+    assert [(level, text) for level, text in listed(logging.DEBUG) if text.startswith('Settings not saved: ')] == [
+        ('DEBUG', f'Settings not saved: {path} (Permission denied)')
+    ]
 
 
 @pytest.mark.skipif(os.geteuid() == 0, reason='root can write to a read-only folder')
@@ -711,13 +727,25 @@ def test_xdg_variable_that_is_empty_or_relative_counts_as_unset(tmp_path, value)
     # (likewise $HOME/.local/share and $HOME/.local/state) and "If an
     # implementation encounters a relative path in any of these variables
     # it should consider the path invalid and ignore it." Synthetic values.
-    code = ('import puddlestuff.resource\nfrom puddlestuff import constants\n'
-            'print(constants.CONFIGDIR, constants.SAVEDIR, constants.LOGDIR, sep="\\n")')
-    env = dict(os.environ, HOME=str(tmp_path), PYTHONPATH=str(ROOT), QT_QPA_PLATFORM='offscreen',
-               XDG_CONFIG_HOME=value, XDG_DATA_HOME=value, XDG_STATE_HOME=value)
-    result = subprocess.run([sys.executable, '-c', code], capture_output=True, text=True, env=env,
-                            cwd=tmp_path, timeout=60)
+    code = (
+        'import puddlestuff.resource\nfrom puddlestuff import constants\n'
+        'print(constants.CONFIGDIR, constants.SAVEDIR, constants.LOGDIR, sep="\\n")'
+    )
+    env = dict(
+        os.environ,
+        HOME=str(tmp_path),
+        PYTHONPATH=str(ROOT),
+        QT_QPA_PLATFORM='offscreen',
+        XDG_CONFIG_HOME=value,
+        XDG_DATA_HOME=value,
+        XDG_STATE_HOME=value,
+    )
+    result = subprocess.run(
+        [sys.executable, '-c', code], capture_output=True, text=True, env=env, cwd=tmp_path, timeout=60
+    )
     assert result.returncode == 0, result.stderr
-    assert result.stdout.splitlines() == [str(tmp_path / '.config' / 'puddletag'),
-                                          str(tmp_path / '.local' / 'share' / 'puddletag'),
-                                          str(tmp_path / '.local' / 'state' / 'puddletag')]
+    assert result.stdout.splitlines() == [
+        str(tmp_path / '.config' / 'puddletag'),
+        str(tmp_path / '.local' / 'share' / 'puddletag'),
+        str(tmp_path / '.local' / 'state' / 'puddletag'),
+    ]

@@ -61,8 +61,9 @@ def exportm3u(tags, tofile, format=None, reldir=False, winsep=False):
         text = '\n'.join(header + filenames)
     else:
         text = header
-        extinfo = ('#EXTINF: %s, %s' % (str(lnglength(f.length)),
-                                        encode_fn(tagtofilename(format, f, False))) for f in tags)
+        extinfo = (
+            '#EXTINF: %s, %s' % (str(lnglength(f.length)), encode_fn(tagtofilename(format, f, False))) for f in tags
+        )
         [text.extend([z, y]) for z, y in zip(extinfo, filenames)]
         text = '\n'.join(text)
 

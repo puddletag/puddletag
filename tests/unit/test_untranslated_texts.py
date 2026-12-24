@@ -3,6 +3,7 @@ translators get it. CONTRIBUTING.md: "Text users see goes through
 `translate()`". This reads the code; tests/ui/test_shown_texts.py opens
 the windows.
 """
+
 import ast
 import re
 from pathlib import Path
@@ -15,17 +16,80 @@ ROOT = PACKAGE.parent
 # The calls that show their texts, and the exceptions whose text a window
 # shows.
 SHOWN = {
-    'FuncError', 'MusicLibError', 'ParseError', 'PreviewAction', 'ProgressWin', 'PuddleDock', 'QAction',
-    'QCheckBox', 'QDockWidget', 'QGroupBox', 'QLabel', 'QListWidgetItem', 'QMenu', 'QMessageBox', 'QPushButton',
-    'QRadioButton', 'QTableWidgetItem', 'QToolBar', 'QTreeWidgetItem', 'RetrievalError', 'ScrollLabel',
-    'SettingsCheckBox', 'SubmissionError', 'about', 'addAction', 'addButton', 'addItem', 'addItems', 'addMenu',
-    'addTab', 'create_buddy', 'critical', 'emit', 'getDouble', 'getExistingDirectory', 'getInt', 'getItem',
-    'getMultiLineText', 'getOpenFileName', 'getOpenFileNames', 'getSaveFileName', 'getText', 'information',
-    'insertItem', 'insertItems', 'insertTab', 'progress', 'question', 'setButtonText', 'setDescription',
-    'setDetailedText', 'setHeaderLabel', 'setHeaderLabels', 'setHorizontalHeaderLabels', 'setHtml',
-    'setInformativeText', 'setItemText', 'setLabelText', 'setPlaceholderText', 'setPlainText', 'setPrefix',
-    'setSpecialValueText', 'setStatusTip', 'setSuffix', 'setTabText', 'setText', 'setTitle', 'setToolTip',
-    'setVerticalHeaderLabels', 'setWhatsThis', 'setWindowTitle', 'set_status', 'showMessage', 'showText',
+    'FuncError',
+    'MusicLibError',
+    'ParseError',
+    'PreviewAction',
+    'ProgressWin',
+    'PuddleDock',
+    'QAction',
+    'QCheckBox',
+    'QDockWidget',
+    'QGroupBox',
+    'QLabel',
+    'QListWidgetItem',
+    'QMenu',
+    'QMessageBox',
+    'QPushButton',
+    'QRadioButton',
+    'QTableWidgetItem',
+    'QToolBar',
+    'QTreeWidgetItem',
+    'RetrievalError',
+    'ScrollLabel',
+    'SettingsCheckBox',
+    'SubmissionError',
+    'about',
+    'addAction',
+    'addButton',
+    'addItem',
+    'addItems',
+    'addMenu',
+    'addTab',
+    'create_buddy',
+    'critical',
+    'emit',
+    'getDouble',
+    'getExistingDirectory',
+    'getInt',
+    'getItem',
+    'getMultiLineText',
+    'getOpenFileName',
+    'getOpenFileNames',
+    'getSaveFileName',
+    'getText',
+    'information',
+    'insertItem',
+    'insertItems',
+    'insertTab',
+    'progress',
+    'question',
+    'setButtonText',
+    'setDescription',
+    'setDetailedText',
+    'setHeaderLabel',
+    'setHeaderLabels',
+    'setHorizontalHeaderLabels',
+    'setHtml',
+    'setInformativeText',
+    'setItemText',
+    'setLabelText',
+    'setPlaceholderText',
+    'setPlainText',
+    'setPrefix',
+    'setSpecialValueText',
+    'setStatusTip',
+    'setSuffix',
+    'setTabText',
+    'setText',
+    'setTitle',
+    'setToolTip',
+    'setVerticalHeaderLabels',
+    'setWhatsThis',
+    'setWindowTitle',
+    'set_status',
+    'showMessage',
+    'showText',
 }
 
 # (file, text): why it isn't translated.
@@ -74,7 +138,8 @@ def test_texts_shown_go_through_translate():
                     for string in literals(argument):
                         if is_text(string):
                             found[name, string] = f'{name}:{node.lineno}: {string!r}'
-    assert [where for key, where in sorted(found.items()) if key not in EXCEPTIONS] == [], \
-        ('Pass each through translate(), or mark with QT_TRANSLATE_NOOP one that the code '
-         'translates where it shows it; CONTRIBUTING.md, Translations.')
+    assert [where for key, where in sorted(found.items()) if key not in EXCEPTIONS] == [], (
+        'Pass each through translate(), or mark with QT_TRANSLATE_NOOP one that the code '
+        'translates where it shows it; CONTRIBUTING.md, Translations.'
+    )
     assert sorted(EXCEPTIONS.keys() - found.keys()) == [], 'These exceptions no longer apply: drop them.'

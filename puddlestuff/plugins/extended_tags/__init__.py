@@ -2,12 +2,11 @@ from PyQt6.QtCore import QEvent, QT_TRANSLATE_NOOP, Qt, pyqtSignal
 from PyQt6.QtGui import QAction, QKeySequence
 
 from ...audioinfo import commontags
-from ...constants import (LEFTDOCK, SELECTIONCHANGED,
-                          KEEP)
+from ...constants import LEFTDOCK, SELECTIONCHANGED, KEEP
 from ...helperwin import ADD, BOLD, EDIT, REMOVE, UNCHANGED, ExTags
 from ...mainwin.unsaved import UnsavedEdits
 from ... import puddletag
-from ...puddleobjects import (settaglist)
+from ...puddleobjects import settaglist
 from ...translations import translate
 
 
@@ -17,12 +16,14 @@ class ExTagsPlugin(UnsavedEdits, ExTags):
     def __init__(self, parent=None, row=None, files=None, status=False):
         self._status = status
 
-        def set_pmode(v): self.previewMode = v
+        def set_pmode(v):
+            self.previewMode = v
 
         self.receives = [
             ('filesloaded', self._forgetUnloaded),
             (SELECTIONCHANGED, self.loadFiles),
-            ('previewModeChanged', set_pmode)]
+            ('previewModeChanged', set_pmode),
+        ]
         self.emits = ['onetomany']
 
         super(ExTagsPlugin, self).__init__(parent, row, files, status, False)
@@ -56,9 +57,11 @@ class ExTagsPlugin(UnsavedEdits, ExTags):
         puddletag.add_shortcuts(QT_TRANSLATE_NOOP('Menus', '&Plugins'), [sep(), action, sep()])
 
     def eventFilter(self, obj, event):
-        if (obj is self.table and event.type() in (
-                QEvent.Type.KeyPress, QEvent.Type.ShortcutOverride)
-                and event.key() == Qt.Key.Key_Delete):
+        if (
+            obj is self.table
+            and event.type() in (QEvent.Type.KeyPress, QEvent.Type.ShortcutOverride)
+            and event.key() == Qt.Key.Key_Delete
+        ):
             # Taking the override keeps Move to Trash's Del from competing.
             event.accept()
             if event.type() == QEvent.Type.KeyPress:
@@ -90,7 +93,7 @@ class ExTagsPlugin(UnsavedEdits, ExTags):
 
         common, numvalues, imagetags = commontags(audios)
         if '__image' in common:
-            del (common['__image'])
+            del common['__image']
         previews = set(audios[0].preview)
         italics = set(audios[0].equal_fields())
         for audio in audios[1:]:
@@ -119,14 +122,19 @@ class ExTagsPlugin(UnsavedEdits, ExTags):
     def _edited(self):
         table = self.table
         rows = [(table.item(row, 0), table.item(row, 1)) for row in range(table.rowCount())]
-        fields = {items[0].text().lower() for items in rows
-                  if any(item.status in (ADD, REMOVE) or item.text() != item._original[0] for item in items)}
+        fields = {
+            items[0].text().lower()
+            for items in rows
+            if any(item.status in (ADD, REMOVE) or item.text() != item._original[0] for item in items)
+        }
         tags = {field: value for field, value in self.listtotag().items() if field.lower() in fields}
         renames = self.keep_renames()
         if not tags and not renames:
             return None
-        return ({audio.filepath: self._fileTags(audio, tags, renames) for audio in self._shownFiles},
-                [items for items in rows if items[0].text().lower() in fields])
+        return (
+            {audio.filepath: self._fileTags(audio, tags, renames) for audio in self._shownFiles},
+            [items for items in rows if items[0].text().lower() in fields],
+        )
 
     def _putBack(self, rows):
         """Puts the rows of the edited fields in place of the files' own."""
@@ -185,10 +193,13 @@ class ExTagsPlugin(UnsavedEdits, ExTags):
         # What's shown is being written: it isn't to be held.
         self._shownFiles = ()
         if renames:
-            self._status['mainwin'].writeTags(self._fileTags(audio, tags, renames)
-                                              for audio in self._status['selectedfiles'])
+            self._status['mainwin'].writeTags(
+                self._fileTags(audio, tags, renames) for audio in self._status['selectedfiles']
+            )
         else:
             self.onetomany.emit(tags)
 
 
-dialogs = [(QT_TRANSLATE_NOOP('Dialogs', 'Extended Tags'), ExTagsPlugin, LEFTDOCK, False), ]
+dialogs = [
+    (QT_TRANSLATE_NOOP('Dialogs', 'Extended Tags'), ExTagsPlugin, LEFTDOCK, False),
+]

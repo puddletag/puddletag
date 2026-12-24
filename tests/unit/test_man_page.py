@@ -4,6 +4,7 @@ desktop entry's summary, the docs' "What it is" (docs/index.txt), the
 addresses the metainfo gives, and the release its title line names
 (RELEASING.md). man-pages(7) gives the page's form.
 """
+
 import os
 import re
 import shutil
@@ -49,7 +50,7 @@ def sections():
     found, heading = {}, None
     for line in MAN.read_text(encoding='utf-8').splitlines():
         if line.startswith('.SH '):
-            heading = line[len('.SH '):].strip('"')
+            heading = line[len('.SH ') :].strip('"')
             found[heading] = []
         elif heading is not None:
             found[heading].append(line)
@@ -63,7 +64,7 @@ def items(lines):
     for number, line in enumerate(lines):
         if line == '.TP':
             text = []
-            for following in lines[number + 2:]:
+            for following in lines[number + 2 :]:
                 if following.startswith('.'):
                     break
                 text.append(plain(following))
@@ -85,8 +86,13 @@ def paragraphs(lines):
 def launcher_help():
     """puddletag --help as a terminal 200 columns wide shows it, one line an
     option: (its usage line, {the option as listed: its text})."""
-    result = subprocess.run([sys.executable, str(ROOT / 'puddletag'), '--help'], capture_output=True,
-                            text=True, timeout=60, env=dict(os.environ, COLUMNS='200'))
+    result = subprocess.run(
+        [sys.executable, str(ROOT / 'puddletag'), '--help'],
+        capture_output=True,
+        text=True,
+        timeout=60,
+        env=dict(os.environ, COLUMNS='200'),
+    )
     assert result.returncode == 0, result.stderr
     options = {}
     for line in result.stdout.splitlines():
@@ -111,8 +117,14 @@ def test_each_options_help_is_the_start_of_its_man_page_text():
     # page's first sentence for it. optparse writes -h's own text.
     _, options = launcher_help()
     described = dict(items(sections()['OPTIONS']))
-    assert sorted(listed for listed, text in options.items()
-                  if listed != '-h, --help' and not described.get(listed, '').startswith(text)) == []
+    assert (
+        sorted(
+            listed
+            for listed, text in options.items()
+            if listed != '-h, --help' and not described.get(listed, '').startswith(text)
+        )
+        == []
+    )
 
 
 def test_help_usage_is_the_synopsis():
@@ -148,8 +160,7 @@ def test_addresses_are_ones_the_metainfo_gives():
     # issue tracker"; the metainfo's addresses are the docs' own
     # (test_links_are_the_ones_the_docs_give). The page's old address,
     # puddletag.sourceforge.net, had been dead for years.
-    text = ' '.join(plain(line) for line in MAN.read_text(encoding='utf-8').splitlines()
-                    if not line.startswith('.'))
+    text = ' '.join(plain(line) for line in MAN.read_text(encoding='utf-8').splitlines() if not line.startswith('.'))
     addresses = set(re.findall(r'https?://[^\s,;]*[^\s,;.:]', text))
     given = {url.text for url in ET.parse(METAINFO).getroot().iter('url')}
     assert addresses
@@ -166,14 +177,13 @@ def test_title_line_names_the_last_release():
     changelog = (ROOT / 'CHANGELOG.md').read_text(encoding='utf-8')
     dates = dict(re.findall(r'^## \[([^\]]+)\] - (\d{4}-\d\d-\d\d)$', changelog, re.M))
     assert MAN.read_text(encoding='utf-8').splitlines()[0] == (
-        f'.TH PUDDLETAG 1 {dates.get(version_string)} "puddletag {version_string}" '
-        '"User Commands"')
+        f'.TH PUDDLETAG 1 {dates.get(version_string)} "puddletag {version_string}" "User Commands"'
+    )
 
 
 def test_groff_reads_the_page_without_a_warning():
     # lintian's groff-message tag, which Debian runs on the page it ships:
     # "A manual page provoked warnings or errors from the man program";
     # groff with every warning on (-ww) is stricter than man --warnings.
-    result = subprocess.run([tool('groff'), '-man', '-Tutf8', '-ww', '-z', str(MAN)],
-                            capture_output=True, text=True)
+    result = subprocess.run([tool('groff'), '-man', '-Tutf8', '-ww', '-z', str(MAN)], capture_output=True, text=True)
     assert (result.returncode, result.stderr) == (0, '')

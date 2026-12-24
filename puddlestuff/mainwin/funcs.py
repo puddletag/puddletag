@@ -11,7 +11,7 @@ from .. import actiondlg
 from .. import findfunc
 from .. import helperwin
 from .. import steps
-from ..puddleobjects import (PuddleConfig, PuddleDock, errormsg)
+from ..puddleobjects import PuddleConfig, PuddleDock, errormsg
 
 from ..audioinfo import PATH, DIRNAME, DIRPATH, FILETAGS, AbstractTag, tag_to_json, encode_fn, decode_fn
 from ..audioinfo.util import b64_to_img
@@ -41,8 +41,10 @@ def applyaction(files=None, funcs=None):
     if isinstance(funcs[0], findfunc.Macro):
         steps.record(f'Ran action: {funcs[0].name}')
     else:
-        steps.record('Ran functions: ' + ', '.join(
-            f.func_name if isinstance(f, findfunc.UnknownFunction) else f.function.__name__ for f in funcs))
+        steps.record(
+            'Ran functions: '
+            + ', '.join(f.func_name if isinstance(f, findfunc.UnknownFunction) else f.function.__name__ for f in funcs)
+        )
     state = {'__total_files': str(len(files))}
     state['__files'] = files
     if files:
@@ -68,7 +70,7 @@ def applyquickaction(files, funcs):
 
 def auto_numbering(parent=None):
     """Shows the autonumbering wizard and sets the tracks
-        numbers should be filled in"""
+    numbers should be filled in"""
     tags = status['selectedfiles']
     numtracks = len(tags)
 
@@ -106,7 +108,7 @@ def connect_status(actions):
 
 
 def _setClipboardTags(tags):
-    """ Save the given list of tags in the clipboard, as json. """
+    """Save the given list of tags in the clipboard, as json."""
     mime = QMimeData()
 
     jsonData = json.dumps(list(map(tag_to_json, tags)))
@@ -119,13 +121,13 @@ def _setClipboardTags(tags):
 
 
 def copy():
-    """ Save the selected tags to the clipboard. """
+    """Save the selected tags to the clipboard."""
     selected = status['selectedtags']
     _setClipboardTags(selected)
 
 
 def copy_whole():
-    """ Save all tags of the selected files to the clipboard. """
+    """Save all tags of the selected files to the clipboard."""
     tags = []
 
     def usertags(f, images=True):
@@ -148,34 +150,34 @@ def copy_whole():
 
 
 def cut():
-    """ Copy the selected tags in the clipboard, and set them blank. """
+    """Copy the selected tags in the clipboard, and set them blank."""
     selected = status['selectedtags']
     _setClipboardTags(selected)
 
-    emit('writeselected', (dict([(z, "") for z in s if z not in FILETAGS])
-                           for s in selected))
+    emit('writeselected', (dict([(z, '') for z in s if z not in FILETAGS]) for s in selected))
 
 
 def check_copy_data(data):
-    """ If the given JSON data is bigger than 5MiB, show a dialog.
-        Returns 0 if the user wants to copy all, 1 if not, and 2 if
-        all except the images."""
+    """If the given JSON data is bigger than 5MiB, show a dialog.
+    Returns 0 if the user wants to copy all, 1 if not, and 2 if
+    all except the images."""
     if len(data) > 5 * 1024 * 1024:
         msgbox = QMessageBox()
-        msgbox.setText(translate("Messages",
-                                 "That's a large amount of data to copy.\n"
-                                 "It may cause your system to lock up.\n\n"
-                                 "Do you want to go ahead?"))
+        msgbox.setText(
+            translate(
+                'Messages',
+                "That's a large amount of data to copy.\n"
+                'It may cause your system to lock up.\n\n'
+                'Do you want to go ahead?',
+            )
+        )
 
         msgbox.setIcon(QMessageBox.Icon.Question)
-        yesBtn = msgbox.addButton(translate("Defaults", "&Yes"),
-                                  QMessageBox.ButtonRole.YesRole)
-        noBtn = msgbox.addButton(translate("Defaults", "No"),
-                                 QMessageBox.ButtonRole.NoRole)
+        yesBtn = msgbox.addButton(translate('Defaults', '&Yes'), QMessageBox.ButtonRole.YesRole)
+        noBtn = msgbox.addButton(translate('Defaults', 'No'), QMessageBox.ButtonRole.NoRole)
         msgbox.setDefaultButton(noBtn)
         msgbox.setEscapeButton(noBtn)
-        noImgBtn = msgbox.addButton(translate("Messages", "Copy without images."),
-                                    QMessageBox.ButtonRole.ApplyRole)
+        noImgBtn = msgbox.addButton(translate('Messages', 'Copy without images.'), QMessageBox.ButtonRole.ApplyRole)
 
         msgbox.exec()
 
@@ -195,16 +197,15 @@ def display_tag(tag):
     """Used to display tags in the status bar in a human parseable format."""
     if not tag:
         return translate('Status Bar', '<b>Error: Pattern does not match filename.</b>')
-    s = "%s: <b>%s</b>, "
+    s = '%s: <b>%s</b>, '
     tostr = lambda i: i if isinstance(i, str) else i[0]
-    return "".join([s % (z, tostr(v)) for z, v in tag.items()])[:-2]
+    return ''.join([s % (z, tostr(v)) for z, v in tag.items()])[:-2]
 
 
 def extended_tags(parent=None):
     rows = status['selectedrows']
     if len(rows) == 1:
-        win = helperwin.ExTags(parent, rows[0], status['alltags'],
-                               status['previewmode'], status=status)
+        win = helperwin.ExTags(parent, rows[0], status['alltags'], status['previewmode'], status=status)
     else:
         win = helperwin.ExTags(files=status['selectedfiles'], parent=parent)
     win.setModal(True)
@@ -237,8 +238,7 @@ def filename_to_tag():
     tags = status['selectedfiles']
     pattern = status['patterntext']
 
-    x = [findfunc.filenametotag(pattern, tag[PATH], True)
-         for tag in tags]
+    x = [findfunc.filenametotag(pattern, tag[PATH], True) for tag in tags]
     emit('writeselected', x)
 
 
@@ -276,8 +276,7 @@ def in_lib(state, parent=None):
         for artist, tracks in split_by_tag(files, 'artist', None).items():
             if artist in libartists:
                 libtracks = lib.get_tracks('artist', artist)
-                titles = [track['title'][0].lower()
-                          if 'title' in track else '' for track in libtracks]
+                titles = [track['title'][0].lower() if 'title' in track else '' for track in libtracks]
                 for track in tracks:
                     if track.get('title', [''])[0].lower() in titles:
                         to_highlight.append(track)
@@ -292,9 +291,12 @@ def load_musiclib(parent=None):
     try:
         m = musiclib.LibChooseDialog(parent)
     except musiclib.MusicLibError:
-        logging.warning(QT_TRANSLATE_NOOP('Messages', "No supported music libraries were found. "
-                                                      "Most likely the required dependencies "
-                                                      "aren't installed."))
+        logging.warning(
+            QT_TRANSLATE_NOOP(
+                'Messages',
+                "No supported music libraries were found. Most likely the required dependencies aren't installed.",
+            )
+        )
         return
     m.setModal(True)
     m.adddock.connect(emit_received('adddock'))
@@ -303,15 +305,23 @@ def load_musiclib(parent=None):
 
 def _pad(trknum, total, padlen):
     if total is not None:
-        text = str(trknum).zfill(padlen) + "/" + str(total).zfill(padlen)
+        text = str(trknum).zfill(padlen) + '/' + str(total).zfill(padlen)
     else:
         text = str(trknum).zfill(padlen)
     return text
 
 
-def number_tracks(tags: List[AbstractTag], parent: Optional[QObject], offset: int, numtracks: int, restartdirs: bool,
-                  padlength: int, split_field: str = '__dirpath', output_field: str = 'track',
-                  by_group: bool = False) -> None:
+def number_tracks(
+    tags: List[AbstractTag],
+    parent: Optional[QObject],
+    offset: int,
+    numtracks: int,
+    restartdirs: bool,
+    padlength: int,
+    split_field: str = '__dirpath',
+    output_field: str = 'track',
+    by_group: bool = False,
+) -> None:
     """Numbers the selected tracks sequentially in the range
     between the indexes.
     The first item of indices is the starting track.
@@ -358,7 +368,7 @@ def number_tracks(tags: List[AbstractTag], parent: Optional[QObject], offset: in
 
 
 def _getClipboardTags():
-    """ Returns the list of tags from the clipboard (if any) """
+    """Returns the list of tags from the clipboard (if any)"""
     mime = QApplication.clipboard().mimeData()
     if mime is None or not mime.hasFormat(_TAGS_MIME_TYPE):
         return None
@@ -373,7 +383,7 @@ def _getClipboardTags():
 
 
 def paste():
-    """ Write tags from the clipboard to the selected files. """
+    """Write tags from the clipboard to the selected files."""
     rows = status['selectedrows']
     if not rows:
         return
@@ -388,7 +398,7 @@ def paste():
 
 
 def paste_onto():
-    """ Write the tag values from the clipboard into the selected tags. """
+    """Write the tag values from the clipboard into the selected tags."""
     clip = _getClipboardTags()
     if not clip:
         return
@@ -396,8 +406,7 @@ def paste_onto():
     tags = []
     while len(tags) < len(selected):
         tags.extend(clip)
-    emit('writeselected', (dict(list(zip(s, list(cliptag.values()))))
-                           for s, cliptag in zip(selected, tags)))
+    emit('writeselected', (dict(list(zip(s, list(cliptag.values())))) for s, cliptag in zip(selected, tags)))
 
 
 def rename_dirs(parent=None):
@@ -459,11 +468,11 @@ def run_function(parent=None, prevfunc=None):
         text = example.get('title')
 
     if prevfunc:
-        f = actiondlg.CreateFunction(prevfunc=prevfunc, parent=parent,
-                                     selected_fields=selected_fields, example=example, text=text)
+        f = actiondlg.CreateFunction(
+            prevfunc=prevfunc, parent=parent, selected_fields=selected_fields, example=example, text=text
+        )
     else:
-        f = actiondlg.CreateFunction(parent=parent,
-                                     selected_fields=selected_fields, example=example, text=text)
+        f = actiondlg.CreateFunction(parent=parent, selected_fields=selected_fields, example=example, text=text)
 
     f.valschanged.connect(partial(run_func, selectedfiles))
     f.setModal(True)
@@ -515,8 +524,9 @@ def search_replace(parent=None):
     func.args = [text, text, False, False]
     func.tag = ['__selected']
 
-    dialog = actiondlg.CreateFunction(prevfunc=func, parent=parent,
-                                      selected_fields=list(selected.keys()), example=audio, text=text)
+    dialog = actiondlg.CreateFunction(
+        prevfunc=func, parent=parent, selected_fields=list(selected.keys()), example=audio, text=text
+    )
 
     dialog.valschanged.connect(partial(run_func, selectedfiles))
     dialog.setModal(True)
@@ -580,15 +590,13 @@ def update_status(enable=True):
     x = findfunc.filenametotag(pattern, tag[PATH], True)
     emit('ftstatus', display_tag(x))
 
-    bold_error = translate("Status Bar", "<b>{}</b>")
+    bold_error = translate('Status Bar', '<b>{}</b>')
 
     try:
         newfilename = functions.move(tag, pattern, tag, state=state.copy())
         if newfilename:
             newfilename = newfilename['__path']
-            emit('tfstatus', translate('Status Bar',
-                                       "New Filename: <b>{}</b>"
-                                       ).format(decode_fn(newfilename)))
+            emit('tfstatus', translate('Status Bar', 'New Filename: <b>{}</b>').format(decode_fn(newfilename)))
         else:
             emit('tfstatus', translate('Status Bar', '<b>No change</b>'))
     except findfunc.ParseError as e:
@@ -598,9 +606,9 @@ def update_status(enable=True):
         newfolder = functions.tag_dir(tag.tags, pattern, tag, state)
         if newfolder:
             newfolder = newfolder['__dirpath']
-            dirstatus = translate('Dir Renaming',
-                                  "Rename: <b>{}</b> to: <i>{}</i>"
-                                  ).format(tag[DIRPATH], decode_fn(newfolder))
+            dirstatus = translate('Dir Renaming', 'Rename: <b>{}</b> to: <i>{}</i>').format(
+                tag[DIRPATH], decode_fn(newfolder)
+            )
             emit('renamedirstatus', dirstatus)
     except findfunc.ParseError as e:
         emit('renamedirstatus', bold_error.format(e.message))
@@ -631,11 +639,18 @@ class _SignalObject(QObject):
 
 
 obj = _SignalObject()
-obj.emits = ['writeselected', 'ftstatus', 'tfstatus', 'renamedirstatus',
-             'formatstatus', 'onetomany', 'adddock', 'highlight',
-             'writeaction']
-obj.receives = [('filesselected', update_status),
-                ('patternchanged', update_status)]
+obj.emits = [
+    'writeselected',
+    'ftstatus',
+    'tfstatus',
+    'renamedirstatus',
+    'formatstatus',
+    'onetomany',
+    'adddock',
+    'highlight',
+    'writeaction',
+]
+obj.receives = [('filesselected', update_status), ('patternchanged', update_status)]
 
 
 def emit_received(signal):

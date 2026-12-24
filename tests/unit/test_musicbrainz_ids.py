@@ -3,6 +3,7 @@ default field mapping: saved where tags.txt says (MusicBrainz Picard's tag
 mapping), and read from there, as Picard writes them. Synthetic files and
 ids.
 """
+
 import mutagen
 import mutagen.apev2
 import mutagen.id3
@@ -17,17 +18,31 @@ FIELDS = {'mbrainz_album_id': ['album-id'], 'mbrainz_artist_id': ['artist-id'], 
 # don't depend on case: Picard writes MUSICBRAINZ_ALBUMID and
 # Musicbrainz_Albumid.
 KEYS = {
-    'APEv2': {'Musicbrainz_Albumid': 'album-id', 'Musicbrainz_Artistid': 'artist-id',
-              'musicbrainz_trackid': 'track-id'},
-    'ID3': {'TXXX:MusicBrainz Album Id': 'album-id', 'TXXX:MusicBrainz Artist Id': 'artist-id',
-            'UFID:http://musicbrainz.org': 'track-id'},
-    'MP4': {'----:com.apple.iTunes:MusicBrainz Album Id': 'album-id',
-            '----:com.apple.iTunes:MusicBrainz Artist Id': 'artist-id',
-            '----:com.apple.iTunes:MusicBrainz Track Id': 'track-id'},
-    'VorbisComment': {'MUSICBRAINZ_ALBUMID': 'album-id', 'MUSICBRAINZ_ARTISTID': 'artist-id',
-                      'MUSICBRAINZ_TRACKID': 'track-id'},
-    'WMA': {'MusicBrainz/Album Id': 'album-id', 'MusicBrainz/Artist Id': 'artist-id',
-            'MusicBrainz/Track Id': 'track-id'},
+    'APEv2': {
+        'Musicbrainz_Albumid': 'album-id',
+        'Musicbrainz_Artistid': 'artist-id',
+        'musicbrainz_trackid': 'track-id',
+    },
+    'ID3': {
+        'TXXX:MusicBrainz Album Id': 'album-id',
+        'TXXX:MusicBrainz Artist Id': 'artist-id',
+        'UFID:http://musicbrainz.org': 'track-id',
+    },
+    'MP4': {
+        '----:com.apple.iTunes:MusicBrainz Album Id': 'album-id',
+        '----:com.apple.iTunes:MusicBrainz Artist Id': 'artist-id',
+        '----:com.apple.iTunes:MusicBrainz Track Id': 'track-id',
+    },
+    'VorbisComment': {
+        'MUSICBRAINZ_ALBUMID': 'album-id',
+        'MUSICBRAINZ_ARTISTID': 'artist-id',
+        'MUSICBRAINZ_TRACKID': 'track-id',
+    },
+    'WMA': {
+        'MusicBrainz/Album Id': 'album-id',
+        'MusicBrainz/Artist Id': 'artist-id',
+        'MusicBrainz/Track Id': 'track-id',
+    },
 }
 FORMATS = [
     ('aiff', 'ID3'),
@@ -53,11 +68,17 @@ def stored(path, kind):
     elif kind == 'VorbisComment':
         tags = {key.upper(): value for key, value in mutagen.File(str(path)).tags}
     elif kind == 'ID3':
-        tags = {key: frame.data.decode() if key.startswith('UFID') else frame.text[0]
-                for key, frame in mutagen.File(str(path)).tags.items() if key.startswith(('TXXX', 'UFID'))}
+        tags = {
+            key: frame.data.decode() if key.startswith('UFID') else frame.text[0]
+            for key, frame in mutagen.File(str(path)).tags.items()
+            if key.startswith(('TXXX', 'UFID'))
+        }
     elif kind == 'MP4':
-        tags = {key: bytes(value[0]).decode() for key, value in mutagen.File(str(path)).tags.items()
-                if key.startswith('----')}
+        tags = {
+            key: bytes(value[0]).decode()
+            for key, value in mutagen.File(str(path)).tags.items()
+            if key.startswith('----')
+        }
     else:
         tags = {key: str(value[0]) for key, value in mutagen.File(str(path)).tags.items()}
     return {key: value for key, value in tags.items() if key.upper() != 'TITLE'}

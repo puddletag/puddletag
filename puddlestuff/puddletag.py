@@ -5,7 +5,18 @@ from functools import partial
 
 from PyQt6.QtCore import QDir, QEventLoop, QSettings, QT_TRANSLATE_NOOP, QTimer, QUrl, pyqtRemoveInputHook, pyqtSignal
 from PyQt6.QtGui import QAction, QDesktopServices
-from PyQt6.QtWidgets import QApplication, QDockWidget, QFileDialog, QFrame, QLabel, QMainWindow, QMenu, QSplitter, QVBoxLayout, QWidget
+from PyQt6.QtWidgets import (
+    QApplication,
+    QDockWidget,
+    QFileDialog,
+    QFrame,
+    QLabel,
+    QMainWindow,
+    QMenu,
+    QSplitter,
+    QVBoxLayout,
+    QWidget,
+)
 
 from . import loadshortcuts as ls
 from . import m3u, genres
@@ -17,8 +28,16 @@ from . import steps
 from .messageswindow import MessagesButton, MessagesWindow
 from .mainwin import funcs as mainfuncs
 from .masstag import dialogs
-from .puddleobjects import (PuddleConfig, PuddleDock, winsettings,
-                            progress, PuddleStatus, errormsg, get_icon, stop_threads)
+from .puddleobjects import (
+    PuddleConfig,
+    PuddleDock,
+    winsettings,
+    progress,
+    PuddleStatus,
+    errormsg,
+    get_icon,
+    stop_threads,
+)
 from .puddlesettings import SettingsDialog, load_gen_settings, update_settings
 from .tagmodel import TagTable
 
@@ -50,10 +69,13 @@ mainwin.previews.set_status(status)
 mainwin.tagtools.set_status(status)
 plugins.status = status
 
-confirmations.add('preview_mode', True, translate("Confirmations", 'Confirm when exiting preview mode.'))
-confirmations.add('trash_files', True, translate("Confirmations", 'Confirm when moving files to the trash.'))
-confirmations.add('unsaved_text', True,
-                  translate("Confirmations", 'Confirm when unsaved changes in the Tag Panel or Extended Tags would be lost.'))
+confirmations.add('preview_mode', True, translate('Confirmations', 'Confirm when exiting preview mode.'))
+confirmations.add('trash_files', True, translate('Confirmations', 'Confirm when moving files to the trash.'))
+confirmations.add(
+    'unsaved_text',
+    True,
+    translate('Confirmations', 'Confirm when unsaved changes in the Tag Panel or Extended Tags would be lost.'),
+)
 
 
 def create_tool_windows(parent):
@@ -66,9 +88,16 @@ def create_tool_windows(parent):
     docks = []
     cparser = PuddleConfig()
     cparser.filename = ls.menu_path
-    widgets = (mainwin.tagpanel, mainwin.artwork,
-               mainwin.dirview, mainwin.patterncombo, mainwin.filterwin,
-               mainwin.tagsources, mainwin.storedtags, dialogs)
+    widgets = (
+        mainwin.tagpanel,
+        mainwin.artwork,
+        mainwin.dirview,
+        mainwin.patterncombo,
+        mainwin.filterwin,
+        mainwin.tagsources,
+        mainwin.storedtags,
+        dialogs,
+    )
 
     controls = [z.control for z in widgets]
     controls.extend(mainwin.action_dialogs.controls)
@@ -144,8 +173,9 @@ def connect_action_shortcuts(actions):
     cparser.filename = ls.menu_path
     for action in actions:
         # The text is the fallback for a key put there under a translated name.
-        shortcut = (cparser.get('shortcuts', ls.command_name(action), '')
-                    or cparser.get('shortcuts', str(action.text()), ''))
+        shortcut = cparser.get('shortcuts', ls.command_name(action), '') or cparser.get(
+            'shortcuts', str(action.text()), ''
+        )
         if shortcut:
             action.setShortcut(shortcut)
 
@@ -160,15 +190,13 @@ def connect_actions(actions, controls):
             emits[sig].append(c) if sig in emits else emits.update({sig: [c]})
     for action in actions:
         if action.enabled in emits:
-            [getattr(c, action.enabled).connect(action.setEnabled)
-             for c in emits[action.enabled]]
+            [getattr(c, action.enabled).connect(action.setEnabled) for c in emits[action.enabled]]
         else:
             logging.debug('No enable signal found for ' + action.text())
             action.setEnabled(False)
             continue
         if action.togglecheck and action.togglecheck in emits:
-            [getattr(c, action.togglecheck).connect(action.setEnabled)
-             for c in emits[action.togglecheck]]
+            [getattr(c, action.togglecheck).connect(action.setEnabled) for c in emits[action.togglecheck]]
         command = action.command
         # Connected first, so the step is there if the command fails.
         action.triggered.connect(lambda checked=False, a=action: steps.record_command(a.text(), a.command))
@@ -190,37 +218,33 @@ def connect_actions(actions, controls):
 
 
 def help_menu(parent):
-    menu = QMenu(translate("Menus", '&Help'), parent)
+    menu = QMenu(translate('Menus', '&Help'), parent)
     open_url = lambda url: QDesktopServices.openUrl(QUrl(url))
 
     connect = lambda c, s: c.triggered.connect(s)
 
-    doc_link = QAction(translate("Menus", 'Online &Documentation'),
-                       parent)
+    doc_link = QAction(translate('Menus', 'Online &Documentation'), parent)
     connect(doc_link, lambda: open_url('https://docs.puddletag.net/docs.html'))
 
-    forum_link = QAction(translate("Menus", '&GitHub project'), parent)
-    connect(forum_link,
-            lambda: open_url('https://github.com/puddletag/puddletag'))
+    forum_link = QAction(translate('Menus', '&GitHub project'), parent)
+    connect(forum_link, lambda: open_url('https://github.com/puddletag/puddletag'))
 
-    messages_link = QAction(translate("Menus", '&Messages'), parent)
+    messages_link = QAction(translate('Menus', '&Messages'), parent)
     connect(messages_link, lambda: parent._messages.show_messages())
 
-    issue_link = QAction(translate("Menus", '&Report a problem'), parent)
+    issue_link = QAction(translate('Menus', '&Report a problem'), parent)
     connect(issue_link, lambda: bugreport.report_problem(parent))
 
     about_icon = get_icon('help-about')
-    about = QAction(about_icon,
-                    translate("Menus", 'About puddletag'), parent)
+    about = QAction(about_icon, translate('Menus', 'About puddletag'), parent)
     connect(about, partial(mainfuncs.show_about, parent))
 
-    about_qt = QAction(translate("Menus", 'About Qt'), parent)
+    about_qt = QAction(translate('Menus', 'About Qt'), parent)
     connect(about_qt, QApplication.aboutQt)
 
     sep = QAction(parent)
     sep.setSeparator(True)
-    list(map(menu.addAction, (doc_link, forum_link, messages_link, issue_link, sep,
-                              about, about_qt)))
+    list(map(menu.addAction, (doc_link, forum_link, messages_link, issue_link, sep, about, about_qt)))
 
     return menu
 
@@ -228,6 +252,7 @@ def help_menu(parent):
 def load_plugins():
     from .pluginloader import load_plugins
     from . import functions, musiclib
+
     plugins = load_plugins()
     findfunc.functions.update(plugins[constants.FUNCTIONS])
     functions.no_preview.extend(plugins[constants.FUNCTIONS_NO_PREVIEW])
@@ -285,28 +310,36 @@ class MainWin(QMainWindow):
         remove_shortcuts = self.removeShortcuts
         plugins.add_shortcuts = add_shortcuts
 
-        self.emits = ['loadFiles', 'always', 'dirsmoved', 'libfilesedited',
-                      'enable_preview_mode', 'disable_preview_mode']
+        self.emits = [
+            'loadFiles',
+            'always',
+            'dirsmoved',
+            'libfilesedited',
+            'enable_preview_mode',
+            'disable_preview_mode',
+        ]
 
-        self.receives = [('writeselected', self.writeTags),
-                         ('filesloaded', self._filesLoaded),
-                         ('viewfilled', self._viewFilled),
-                         ('filesselected', self._filesSelected),
-                         ('filesloaded', self.updateTotalStats),
-                         ('filesselected', self.updateSelectedStats),
-                         ('onetomany', self.writeOneToMany),
-                         ('dirschanged', self._dirChanged),
-                         ('writepreview', self._writePreview),
-                         ('clearpreview', self._clearPreview),
-                         ('playlistchanged', self._playlistChanged),
-                         ('adddock', self.addDock),
-                         ('writeaction', self.writeAction),
-                         ('onetomanypreview', self.writeSinglePreview),
-                         ('manypreview', self.writeManyPreview)]
+        self.receives = [
+            ('writeselected', self.writeTags),
+            ('filesloaded', self._filesLoaded),
+            ('viewfilled', self._viewFilled),
+            ('filesselected', self._filesSelected),
+            ('filesloaded', self.updateTotalStats),
+            ('filesselected', self.updateSelectedStats),
+            ('onetomany', self.writeOneToMany),
+            ('dirschanged', self._dirChanged),
+            ('writepreview', self._writePreview),
+            ('clearpreview', self._clearPreview),
+            ('playlistchanged', self._playlistChanged),
+            ('adddock', self.addDock),
+            ('writeaction', self.writeAction),
+            ('onetomanypreview', self.writeSinglePreview),
+            ('manypreview', self.writeManyPreview),
+        ]
         self.gensettings = [(QT_TRANSLATE_NOOP('GenSettings', '&Load last folder at startup'), False, 1)]
         plugin_dialogs, plugin_modules = load_plugins()
 
-        self.setWindowTitle("puddletag")
+        self.setWindowTitle('puddletag')
         self.setDockNestingEnabled(True)
         self._table = TagTable()
         self._table.dirsmoved.connect(self.updateDirs)
@@ -322,7 +355,8 @@ class MainWin(QMainWindow):
         PuddleDock._controls = {
             'table': self._table,
             'mainwin': self,
-            'funcs': mainfuncs.obj, }
+            'funcs': mainfuncs.obj,
+        }
         status['mainwin'] = self
         status['model'] = self._table.model()
         status['table'] = self._table
@@ -343,7 +377,7 @@ class MainWin(QMainWindow):
 
         toolgroup = ls.get_menus('toolbar')
         toolbar = ls.toolbar(toolgroup, all_actions, controls)
-        toolbar.setObjectName(translate("Menus", 'Toolbar'))
+        toolbar.setObjectName(translate('Menus', 'Toolbar'))
         self.addToolBar(toolbar)
         self.toolbar = toolbar
 
@@ -370,15 +404,17 @@ class MainWin(QMainWindow):
                 try:
                     m.init(parent=self)
                 except Exception:
-                    logging.warning(QT_TRANSLATE_NOOP('Messages', 'Plugin %s failed to start'), m.__name__,
-                                    exc_info=True)
+                    logging.warning(
+                        QT_TRANSLATE_NOOP('Messages', 'Plugin %s failed to start'), m.__name__, exc_info=True
+                    )
 
         for win in plugin_dialogs:
             try:
                 self.addDock(*win, connect=False)
             except:
-                logging.warning(QT_TRANSLATE_NOOP('Messages', "Plugin window %s couldn't be added"), win[0],
-                                exc_info=True)
+                logging.warning(
+                    QT_TRANSLATE_NOOP('Messages', "Plugin window %s couldn't be added"), win[0], exc_info=True
+                )
 
         self.restoreSettings()
         self.always.emit(True)
@@ -405,7 +441,7 @@ class MainWin(QMainWindow):
         if menu_title in self._menus:
             menu = self._menus[menu_title][0]
         else:
-            menu = QMenu(translate("Menus", menu_title))
+            menu = QMenu(translate('Menus', menu_title))
             self._menus[menu_title] = [menu] + actions
             self.menuBar().insertMenu(self._menus['&Windows'][0].menuAction(), menu)
 
@@ -441,9 +477,9 @@ class MainWin(QMainWindow):
             initial = dirs[0]
 
         if len(dirs) > 1:
-            self.setWindowTitle(translate('Main Window', "puddletag: {} + others").format(initial))
+            self.setWindowTitle(translate('Main Window', 'puddletag: {} + others').format(initial))
         else:
-            self.setWindowTitle(translate('Main Window', "puddletag: {}").format(initial))
+            self.setWindowTitle(translate('Main Window', 'puddletag: {}').format(initial))
 
         self._lastdir = dirs
 
@@ -452,10 +488,14 @@ class MainWin(QMainWindow):
 
     def _getDir(self):
         dirname = self._lastdir[0] if self._lastdir else QDir.homePath()
-        filename = str(QFileDialog.getExistingDirectory(self,
-                                                        translate("Main Window", 'Import directory...'),
-                                                        dirname,
-                                                        QFileDialog.Option.ShowDirsOnly | QFileDialog.Option.DontResolveSymlinks))
+        filename = str(
+            QFileDialog.getExistingDirectory(
+                self,
+                translate('Main Window', 'Import directory...'),
+                dirname,
+                QFileDialog.Option.ShowDirsOnly | QFileDialog.Option.DontResolveSymlinks,
+            )
+        )
         return filename
 
     def appendDir(self, filename=None):
@@ -471,10 +511,12 @@ class MainWin(QMainWindow):
         pass
 
     def closeEvent(self, e):
-        preview_msg = translate('Previews',
-                                'Some files have uncommitted previews. '
-                                'These changes will be lost once you exit puddletag. <br />'
-                                'Do you want to exit without writing those changes?<br />')
+        preview_msg = translate(
+            'Previews',
+            'Some files have uncommitted previews. '
+            'These changes will be lost once you exit puddletag. <br />'
+            'Do you want to exit without writing those changes?<br />',
+        )
         if tagmodel.has_typed_text() or tagmodel.has_previews(parent=self, msg=preview_msg):
             e.ignore()
             return False
@@ -489,7 +531,7 @@ class MainWin(QMainWindow):
         settings = QSettings(constants.QT_CONFIG, QSettings.Format.IniFormat)
         if self._lastdir:
             cparser.set('main', 'lastfolder', self._lastdir[0])
-        cparser.set("main", "maximized", self.isMaximized())
+        cparser.set('main', 'maximized', self.isMaximized())
         settings.setValue('main/state', self.saveState())
 
         user_columns = self._table.user_columns
@@ -507,7 +549,7 @@ class MainWin(QMainWindow):
         self._messages_button = MessagesButton(self._messages)
         self._totalstats = QLabel('00 (00:00:00 | 00 MB)')
         self._selectedstats = QLabel('00 (00:00:00 | 00 MB)')
-        preview_status = PreviewLabel(translate("Previews", 'Preview Mode: Off'))
+        preview_status = PreviewLabel(translate('Previews', 'Preview Mode: Off'))
         statusbar.addPermanentWidget(preview_status, 0)
         statusbar.addPermanentWidget(self._selectedstats, 0)
         statusbar.addPermanentWidget(self._totalstats, 0)
@@ -519,9 +561,9 @@ class MainWin(QMainWindow):
 
         def set_preview_status(value):
             if value:
-                preview_status.setText(translate("Previews", '<b>Preview Mode: On</b>'))
+                preview_status.setText(translate('Previews', '<b>Preview Mode: On</b>'))
             else:
-                preview_status.setText(translate("Previews", 'Preview Mode: Off'))
+                preview_status.setText(translate('Previews', 'Preview Mode: Off'))
 
         def change_preview(value):
             if value:
@@ -536,9 +578,7 @@ class MainWin(QMainWindow):
 
     def loadPlayList(self):
         dirname = self._lastdir[0] if self._lastdir else QDir.homePath()
-        selectedFile = QFileDialog.getOpenFileName(self,
-                                                   translate("Playlist", 'Select m3u file...'),
-                                                   dirname)
+        selectedFile = QFileDialog.getOpenFileName(self, translate('Playlist', 'Select m3u file...'), dirname)
         filename = selectedFile[0]
         if not filename:
             return
@@ -546,14 +586,13 @@ class MainWin(QMainWindow):
             files = m3u.readm3u(filename)
             self.loadFiles.emit(files, None, None, None, filename)
         except (OSError, IOError) as e:
-            logging.error(QT_TRANSLATE_NOOP('Messages', "Couldn't read the playlist %s: %s"),
-                          filename, e.strerror)
+            logging.error(QT_TRANSLATE_NOOP('Messages', "Couldn't read the playlist %s: %s"), filename, e.strerror)
         except UnicodeError:
-            logging.error(QT_TRANSLATE_NOOP('Messages', 'The playlist %s is not encoded in UTF-8'),
-                          filename)
+            logging.error(QT_TRANSLATE_NOOP('Messages', 'The playlist %s is not encoded in UTF-8'), filename)
         except Exception as e:
-            logging.error(QT_TRANSLATE_NOOP('Messages', "Couldn't read the playlist %s: %s"),
-                          filename, str(e), exc_info=True)
+            logging.error(
+                QT_TRANSLATE_NOOP('Messages', "Couldn't read the playlist %s: %s"), filename, str(e), exc_info=True
+            )
 
     def openDir(self, filename=None, append=False):
         """Opens a folder. If filename != None, then
@@ -573,9 +612,12 @@ class MainWin(QMainWindow):
             filename = encode_fn(filename)
 
         if not append:
-            msg = translate('Previews', 'Some files have uncommitted previews. '
-                                        'Changes will be lost once you load a directory. <br />'
-                                        'Do you still want to load a new directory?<br />')
+            msg = translate(
+                'Previews',
+                'Some files have uncommitted previews. '
+                'Changes will be lost once you load a directory. <br />'
+                'Do you still want to load a new directory?<br />',
+            )
             if tagmodel.has_typed_text() or tagmodel.has_previews(parent=self, msg=msg):
                 return
         self.loadFiles.emit(None, [filename], append, None, None)
@@ -610,8 +652,7 @@ class MainWin(QMainWindow):
                     pass
 
     def restoreSettings(self):
-        scts = action_shortcuts.create_action_shortcuts(
-            mainwin.funcs.applyaction, self)
+        scts = action_shortcuts.create_action_shortcuts(mainwin.funcs.applyaction, self)
 
         self.addShortcuts('&Actions', scts)
 
@@ -632,8 +673,7 @@ class MainWin(QMainWindow):
         for control, val in gensettings.items():
             control.applyGenSettings(val, 0)
 
-        self._lastdir = [encode_fn(cparser.get(
-            'main', 'lastfolder', constants.HOMEDIR))]
+        self._lastdir = [encode_fn(cparser.get('main', 'lastfolder', constants.HOMEDIR))]
 
         filepath = os.path.join(cparser.savedir, 'mappings')
         audioinfo.setmapping(audioinfo.loadmapping(filepath, deepcopy(audioinfo.DEFAULT_MAPPING)))
@@ -645,16 +685,20 @@ class MainWin(QMainWindow):
         status['cover_pattern'] = cover_pattern
 
         winsettings('mainwin', self)
-        if cparser.get("main", "maximized", True):
+        if cparser.get('main', 'maximized', True):
             self.showMaximized()
 
         QApplication.processEvents()
 
-        if constants.FS_ENC == "ascii":
-            logging.warning(QT_TRANSLATE_NOOP(
-                'Messages', "Your filesystem encoding was detected as ASCII. You won't be able to "
-                            "rename files using accented, Cyrillic or any characters outside the "
-                            "ASCII alphabet."))
+        if constants.FS_ENC == 'ascii':
+            logging.warning(
+                QT_TRANSLATE_NOOP(
+                    'Messages',
+                    "Your filesystem encoding was detected as ASCII. You won't be able to "
+                    'rename files using accented, Cyrillic or any characters outside the '
+                    'ASCII alphabet.',
+                )
+            )
 
         for control, val in gensettings.items():
             control.applyGenSettings(val, 1)
@@ -702,8 +746,9 @@ class MainWin(QMainWindow):
         except findfunc.ParseError as e:
             error = e.message
             default = 'puddletag.m3u'
-        selectedFile = QFileDialog.getSaveFileName(self,
-                                                   translate("Playlist", 'Save Playlist...'), os.path.join(dirname, default))
+        selectedFile = QFileDialog.getSaveFileName(
+            self, translate('Playlist', 'Save Playlist...'), os.path.join(dirname, default)
+        )
         if error:
             # Listed only now: the Messages window would open over the dialog.
             errormsg(self, error, 1)
@@ -720,8 +765,7 @@ class MainWin(QMainWindow):
                 m3u.exportm3u(tags, f, pattern, reldir, windows_separator)
             except (OSError, findfunc.ParseError) as e:
                 reason = e.message if isinstance(e, findfunc.ParseError) else e.strerror
-                logging.error(QT_TRANSLATE_NOOP('Messages', "Couldn't write the playlist %s: %s"),
-                              f, reason)
+                logging.error(QT_TRANSLATE_NOOP('Messages', "Couldn't write the playlist %s: %s"), f, reason)
 
     def _viewFilled(self, val):
         self.viewfilled.emit(val)
@@ -791,8 +835,7 @@ class MainWin(QMainWindow):
                 parse_errors.append(e)
 
         if model.previewMode:
-            previewed = [setRowData(row, f, undo=True, audio=audio)
-                         for row, audio, f in zip(rows, audios, parsed())]
+            previewed = [setRowData(row, f, undo=True, audio=audio) for row, audio, f in zip(rows, audios, parsed())]
             if parse_errors:
                 errormsg(self, parse_errors[0].message, 1)
             if previewed:
@@ -851,7 +894,7 @@ class MainWin(QMainWindow):
             return
 
         func, fin, rows = ret
-        s = progress(func, translate("Defaults", 'Writing '), len(rows), fin)
+        s = progress(func, translate('Defaults', 'Writing '), len(rows), fin)
         s(self)
 
     def writeAction(self, tagiter, rows=None, state=None):
@@ -860,7 +903,7 @@ class MainWin(QMainWindow):
             return
         func, fin, rows = ret
 
-        s = progress(func, translate("Defaults", 'Writing '), len(rows), fin)
+        s = progress(func, translate('Defaults', 'Writing '), len(rows), fin)
         s(self)
 
     def writeOneToMany(self, d):
@@ -870,8 +913,7 @@ class MainWin(QMainWindow):
             return
         func, fin, rows = ret
 
-        s = progress(func, translate("Defaults", 'Writing '),
-                     len(rows), fin)
+        s = progress(func, translate('Defaults', 'Writing '), len(rows), fin)
         s(self)
 
     def writeToFiles(self, files, tags):
@@ -905,7 +947,7 @@ class MainWin(QMainWindow):
                 ended.append(True)
                 loop.quit()
 
-        s = progress(count, translate("Defaults", 'Writing '), len(rows), finished)
+        s = progress(count, translate('Defaults', 'Writing '), len(rows), finished)
         s(self)
         # One file is written at once, several in a thread.
         if not ended:
@@ -935,11 +977,10 @@ class MainWin(QMainWindow):
         rows = status['selectedrows']
         setRowData = model.setRowData
 
-        [setRowData(row, d, undo=False, temp=True) for row, d in
-         zip(rows, tags)]
-        columns = set(idx for idx, field in model.columns.items()
-                      for tag in tags  for tagname in tag
-                      if field == tagname)
+        [setRowData(row, d, undo=False, temp=True) for row, d in zip(rows, tags)]
+        columns = set(
+            idx for idx, field in model.columns.items() for tag in tags for tagname in tag if field == tagname
+        )
         if columns:
             start = model.index(min(rows), min(columns))
             end = model.index(max(rows), max(columns))
@@ -961,8 +1002,7 @@ class MainWin(QMainWindow):
         if not data:
             return
         model.previewMode = False
-        self.writeTags((z[2] for z in data), [z[0] for z in data], previews,
-                       [z[1] for z in data])
+        self.writeTags((z[2] for z in data), [z[0] for z in data], previews, [z[1] for z in data])
 
     def updateDirs(self, dirs):
         if self.__updateDirs:

@@ -1,5 +1,6 @@
 """The spelling of every file, checked by codespell with the settings in
 pyproject.toml's [tool.codespell], as tests.yml's spelling job checks it."""
+
 import importlib.util
 import os
 import subprocess
@@ -19,8 +20,7 @@ def test_codespell_finds_no_misspellings():
         if os.environ.get('CI'):  # set by GitHub Actions; CI must not skip this
             pytest.fail('codespell is missing')
         pytest.skip('codespell is missing')
-    done = subprocess.run([sys.executable, '-m', 'codespell_lib'], cwd=ROOT,
-                          capture_output=True, text=True)
+    done = subprocess.run([sys.executable, '-m', 'codespell_lib'], cwd=ROOT, capture_output=True, text=True)
     assert done.stdout.splitlines() == []
     assert done.returncode == 0, done.stderr
 
@@ -35,14 +35,23 @@ def test_codespell_skips_translated_lines(tmp_path):
     (tmp_path / 'synthetic.desktop').write_text(
         '[Desktop Entry]\n'
         'Comment=Tags you recieve\n'  # codespell:ignore recieve
-        'Comment[de]=Das ist alles als Sie\n', encoding='utf-8')  # codespell:ignore ist,als,sie
+        'Comment[de]=Das ist alles als Sie\n',  # codespell:ignore ist,als,sie
+        encoding='utf-8',
+    )
     (tmp_path / 'synthetic.metainfo.xml').write_text(
         '<component>\n'
         '  <summary>A sumary</summary>\n'  # codespell:ignore sumary
         '  <summary xml:lang="de">Das ist alles als Sie</summary>\n'  # codespell:ignore ist,als,sie
-        '</component>\n', encoding='utf-8')
-    done = subprocess.run([sys.executable, '-m', 'codespell_lib', '--toml', str(ROOT / 'pyproject.toml'), '.'],
-                          cwd=tmp_path, capture_output=True, text=True)
+        '</component>\n',
+        encoding='utf-8',
+    )
+    done = subprocess.run(
+        [sys.executable, '-m', 'codespell_lib', '--toml', str(ROOT / 'pyproject.toml'), '.'],
+        cwd=tmp_path,
+        capture_output=True,
+        text=True,
+    )
     assert sorted(done.stdout.splitlines()) == [
         './synthetic.desktop:2: recieve ==> receive',  # codespell:ignore recieve
-        './synthetic.metainfo.xml:2: sumary ==> summary']  # codespell:ignore sumary
+        './synthetic.metainfo.xml:2: sumary ==> summary',  # codespell:ignore sumary
+    ]

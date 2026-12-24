@@ -1,5 +1,6 @@
 """puddletag's log files and terminal output, as menus.txt's Help > Messages
 describes them. Synthetic messages and files, in a folder of the test's own."""
+
 import io
 import logging
 import os
@@ -103,7 +104,11 @@ def test_the_file_holds_every_level_in_english(folder, french):
 
     lines = Path(path).read_text(encoding='utf-8').splitlines()
     assert [re.fullmatch(r'\[[^\]]+\](\w+):(.*)', line).groups() for line in lines] == [
-        ('DEBUG', 'd'), ('INFO', 'i'), ('NOTICE', 'n'), ('WARNING', 'Synthetic notice a.mp3')]
+        ('DEBUG', 'd'),
+        ('INFO', 'i'),
+        ('NOTICE', 'n'),
+        ('WARNING', 'Synthetic notice a.mp3'),
+    ]
 
 
 def test_the_terminal_shows_information_and_up_translated(french):
@@ -145,8 +150,7 @@ def test_the_oldest_go_beyond_50_mb_in_all(folder):
     # than 50 MB". Three files of 30 MB, the newest stays.
     pid = finished_pid()
     names = [f'puddletag-2026010{n}-000000-{pid}.log' for n in (1, 2, 3)]
-    paths = [make_log(folder, name, age_days=age, size=30 * MB)
-             for name, age in zip(names, (3, 2, 1))]
+    paths = [make_log(folder, name, age_days=age, size=30 * MB) for name, age in zip(names, (3, 2, 1))]
 
     assert logger.prune(folder) == paths[:2]
     assert os.listdir(folder) == [names[2]]
@@ -199,13 +203,15 @@ def test_two_puddletags_write_two_files(tmp_path):
     # menus.txt, Help, Messages: "a new one each time it starts": two
     # puddletags running together don't share one.
     code = 'import logging\nfrom puddlestuff import logger\nlogger.init_logger()\nlogging.warning("x")'
-    env = dict(os.environ, PYTHONPATH=str(ROOT), QT_QPA_PLATFORM='offscreen',
-               XDG_STATE_HOME=str(tmp_path / 'state'))
-    processes = [subprocess.Popen([sys.executable, '-c', code], env=env, cwd=tmp_path,
-                                  stderr=subprocess.DEVNULL) for _ in range(2)]
+    env = dict(os.environ, PYTHONPATH=str(ROOT), QT_QPA_PLATFORM='offscreen', XDG_STATE_HOME=str(tmp_path / 'state'))
+    processes = [
+        subprocess.Popen([sys.executable, '-c', code], env=env, cwd=tmp_path, stderr=subprocess.DEVNULL)
+        for _ in range(2)
+    ]
     for process in processes:
         assert process.wait(timeout=60) == 0
 
     names = os.listdir(tmp_path / 'state' / 'puddletag')
-    assert sorted(re.fullmatch(r'puddletag-\d{8}-\d{6}-(\d+)\.log', name).group(1) for name in names) == \
-        sorted(str(process.pid) for process in processes)
+    assert sorted(re.fullmatch(r'puddletag-\d{8}-\d{6}-(\d+)\.log', name).group(1) for name in names) == sorted(
+        str(process.pid) for process in processes
+    )

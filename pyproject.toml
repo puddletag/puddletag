@@ -59,6 +59,7 @@ skip = [
 target-version = "py314"
 # The launcher, which has no .py extension.
 extend-include = ["puddletag"]
+line-length = 120
 
 [tool.ruff.lint]
 # The rules that find bugs: pyflakes' (F: unused imports and variables,
@@ -71,3 +72,8 @@ select = ["E9", "F"]
 "puddlestuff/audioinfo/__init__.py" = ["F403", "F405"]
 "puddlestuff/audioinfo/util.py" = ["F403", "F405"]
 "puddlestuff/mainwin/funcs.py" = ["F403", "F405"]
+
+[tool.ruff.format]
+# update_translation.py writes it.
+exclude = ["puddlestuff/translations.py"]
+quote-style = "single"

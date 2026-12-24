@@ -5,6 +5,7 @@ Clipboard→Tag "Uses the same dialog as Text File->Tag, but preloaded with
 text from the clipboard". Each result is checked in the files and in the
 table. Synthetic files and text.
 """
+
 import pytest
 from PyQt6.QtCore import Qt
 from PyQt6.QtWidgets import QApplication, QMessageBox, QPushButton
@@ -59,8 +60,10 @@ def text_file(tmp_path, text, name='tracks.txt'):
 def import_window(qtbot):
     """The open Text File->Tag window. Its parent isn't the main window, so
     it's looked for among the top-level windows."""
+
     def shown():
         return [w for w in QApplication.topLevelWidgets() if isinstance(w, ImportTextFile) and w.isVisible()]
+
     qtbot.waitUntil(lambda: len(shown()) == 1)
     [window] = shown()
     return window

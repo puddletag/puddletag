@@ -4,6 +4,7 @@ order, on the file's settings; the file as it was is kept as
 puddletag.conf.bak, and a step that fails is logged by name while the
 others still run. menus.txt describes it; where the docs are silent, the
 tests show what the maintainer decided. Synthetic files and steps."""
+
 import json
 import os
 import re
@@ -31,12 +32,12 @@ SETTINGS_2_5_0 = {
 
 # Holds the lock on the path given until it is killed, as a puddletag in
 # the middle of a save does; prints "locked" once it holds it.
-HOLD_LOCK = '''import sys, time
+HOLD_LOCK = """import sys, time
 from PyQt6.QtCore import QLockFile
 lock = QLockFile(sys.argv[1])
 print('locked' if lock.tryLock(0) else 'not locked', flush=True)
 time.sleep(60)
-'''
+"""
 
 
 @pytest.fixture(autouse=True)
@@ -58,11 +59,13 @@ def step(ran, name, fails=False):
     """A synthetic upgrade step called name: it adds name to ran and sets
     the key name to true in the steps section; with fails, it then
     raises."""
+
     def run(settings):
         ran.append(name)
         settings.setdefault('steps', {})[name] = True
         if fails:
             raise ValueError(f'synthetic error in {name}')
+
     run.__name__ = name
     return run
 
@@ -70,8 +73,10 @@ def step(ran, name, fails=False):
 def three_steps(ran, failing=None):
     """Steps 1 to 3, called first, second and third; the one called
     failing raises."""
-    return [(number, step(ran, name, fails=name == failing))
-            for number, name in enumerate(['first', 'second', 'third'], start=1)]
+    return [
+        (number, step(ran, name, fails=name == failing))
+        for number, name in enumerate(['first', 'second', 'third'], start=1)
+    ]
 
 
 def write(path, settings):
@@ -96,16 +101,20 @@ def kept_copies(folder):
 def hold_lock(path):
     """A process holding the lock a save of path takes, from now until it
     is killed."""
-    holder = subprocess.Popen([sys.executable, '-c', HOLD_LOCK, os.path.realpath(path) + '.lock'],
-                              stdout=subprocess.PIPE, text=True)
+    holder = subprocess.Popen(
+        [sys.executable, '-c', HOLD_LOCK, os.path.realpath(path) + '.lock'], stdout=subprocess.PIPE, text=True
+    )
     assert holder.stdout.readline() == 'locked\n'
     return holder
 
 
 def logged(caplog, level, *words):
     """The log records at level whose message holds every one of words."""
-    return [record for record in caplog.records
-            if record.levelname == level and all(word in record.getMessage() for word in words)]
+    return [
+        record
+        for record in caplog.records
+        if record.levelname == level and all(word in record.getMessage() for word in words)
+    ]
 
 
 def test_steps_run_once_in_order(tmp_path, ran):
@@ -162,8 +171,9 @@ def test_file_at_this_version_is_left_as_it_is(tmp_path, ran):
     assert sorted(os.listdir(tmp_path)) == ['puddletag.conf']
 
 
-@pytest.mark.parametrize('content', [b'', b'{"info": {}}', None, b'{}'],
-                         ids=['empty', 'info_only', 'missing', 'no_settings'])
+@pytest.mark.parametrize(
+    'content', [b'', b'{"info": {}}', None, b'{}'], ids=['empty', 'info_only', 'missing', 'no_settings']
+)
 def test_new_profile_gets_this_version_and_no_steps(tmp_path, ran, caplog, content):
     # The docs are silent: a new profile (no file, an empty one, or one
     # without settings) gets the current version at its first start, with
@@ -247,8 +257,11 @@ def test_file_holding_only_a_newer_version_is_left_as_it_is(tmp_path, ran, caplo
     assert logged(caplog, 'NOTICE', str(path), 'version 9', "puddletag's 3")
 
 
-@pytest.mark.parametrize('info', [5, {'version': [1]}, {'version': None}, {'version': 'x'}],
-                         ids=['info_not_an_object', 'list', 'null', 'text'])
+@pytest.mark.parametrize(
+    'info',
+    [5, {'version': [1]}, {'version': None}, {'version': 'x'}],
+    ids=['info_not_an_object', 'list', 'null', 'text'],
+)
 def test_version_it_cannot_read_counts_as_none(tmp_path, ran, caplog, info):
     # The docs are silent: a version puddletag can't read is logged, and
     # the file is upgraded from version 0, as the maintainer decided.
@@ -307,8 +320,11 @@ def test_read_only_settings_file_is_left_as_it_was(tmp_path, ran, caplog):
     os.chmod(path, 0o444)
     settings_upgrade.upgrade(str(path), three_steps(ran))
     assert path.read_bytes() == before
-    assert logged(caplog, 'WARNING', f"Can't save puddletag's settings in {tmp_path}: "
-                                     "Permission denied. Settings you change won't be kept.")
+    assert logged(
+        caplog,
+        'WARNING',
+        f"Can't save puddletag's settings in {tmp_path}: Permission denied. Settings you change won't be kept.",
+    )
 
 
 def test_linked_settings_file_stays_a_link(tmp_path, ran):
@@ -371,10 +387,14 @@ def test_check_boxes_saved_by_2_5_0_become_true_or_false(clean_profile):
     path = Path(constants.CONFIGDIR) / 'puddletag.conf'
     before = write(path, SETTINGS_2_5_0)
     settings_upgrade.upgrade()
-    assert json.dumps(on_disk(path)['autonumbering'], sort_keys=True) == \
-        '{"count_by_group": false, "restart": true, "separator": true, "start": 3}'
-    assert json.dumps(on_disk(path)['playlist'], sort_keys=True) == \
-        '{"extinfo": true, "filepattern": "x.m3u", "reldir": false, "windows_separator": true}'
+    assert (
+        json.dumps(on_disk(path)['autonumbering'], sort_keys=True)
+        == '{"count_by_group": false, "restart": true, "separator": true, "start": 3}'
+    )
+    assert (
+        json.dumps(on_disk(path)['playlist'], sort_keys=True)
+        == '{"extinfo": true, "filepattern": "x.m3u", "reldir": false, "windows_separator": true}'
+    )
     assert on_disk(path)['info'] == {'version': 1}
     assert (Path(constants.CONFIGDIR) / 'puddletag.conf.bak').read_bytes() == before
 
@@ -384,8 +404,7 @@ def test_check_boxes_already_true_or_false_are_left_alone(clean_profile):
     # whose check boxes are already true or false, just gets the version,
     # with no .bak, as the maintainer decided.
     path = Path(constants.CONFIGDIR) / 'puddletag.conf'
-    write(path, {'autonumbering': {'restart': True, 'separator': False},
-                 'playlist': {'extinfo': False}})
+    write(path, {'autonumbering': {'restart': True, 'separator': False}, 'playlist': {'extinfo': False}})
     settings_upgrade.upgrade()
     assert json.dumps(on_disk(path)['autonumbering'], sort_keys=True) == '{"restart": true, "separator": false}'
     assert on_disk(path)['playlist']['extinfo'] is False
@@ -399,17 +418,17 @@ def test_check_boxes_already_true_or_false_are_left_alone(clean_profile):
 # (synthetic values), and the English names each is copied to.
 SAVED_IN_GERMAN = {
     'AcoustID': {'AcoustID Schlüssel': 'synthetic-key', 'Minimale Punktzahl': 55},
-    'Discogs.com': {'Covergröße': 0, 'Empfange Cover': False,
-                    'zu benutzendes Feld für Discogs-id': 'my_id'},  # codespell:ignore feld
-    'MusicBrainz': {'Anzahl der zu holenden Bilder:': 1, 'Größe des zu holenden Covers:': 0,
-                    'Hole das Cover': False},
+    'Discogs.com': {
+        'Covergröße': 0,
+        'Empfange Cover': False,
+        'zu benutzendes Feld für Discogs-id': 'my_id',  # codespell:ignore feld
+    },
+    'MusicBrainz': {'Anzahl der zu holenden Bilder:': 1, 'Größe des zu holenden Covers:': 0, 'Hole das Cover': False},
 }
 NAMED = {
     'AcoustID': {'AcoustID Key': 'synthetic-key', 'Minimum Score': 55},
-    'Discogs.com': {'Cover size to retrieve': 0, 'Field to use for discogs_id': 'my_id',
-                    'Retrieve Cover': False},
-    'MusicBrainz': {'Amount of images to retrieve:': 1, 'Cover size to retrieve:': 0,
-                    'Retrieve Cover': False},
+    'Discogs.com': {'Cover size to retrieve': 0, 'Field to use for discogs_id': 'my_id', 'Retrieve Cover': False},
+    'MusicBrainz': {'Amount of images to retrieve:': 1, 'Cover size to retrieve:': 0, 'Retrieve Cover': False},
 }
 
 
@@ -458,11 +477,22 @@ def test_entry_in_the_language_puddletag_starts_in_wins(german):
     # when a value is saved under the German and the English label; the
     # maintainer's decision: the one in the language puddletag starts in.
     # Synthetic values.
-    settings = {'MusicBrainz': {'Cover size to retrieve:': 2, 'Größe des zu holenden Covers:': 0,
-                                'Hole das Cover': False, 'Retrieve Cover': True}}
-    assert converted(settings) == {'MusicBrainz': {
-        'Cover size to retrieve:': 0, 'Größe des zu holenden Covers:': 0,
-        'Hole das Cover': False, 'Retrieve Cover': False}}
+    settings = {
+        'MusicBrainz': {
+            'Cover size to retrieve:': 2,
+            'Größe des zu holenden Covers:': 0,
+            'Hole das Cover': False,
+            'Retrieve Cover': True,
+        }
+    }
+    assert converted(settings) == {
+        'MusicBrainz': {
+            'Cover size to retrieve:': 0,
+            'Größe des zu holenden Covers:': 0,
+            'Hole das Cover': False,
+            'Retrieve Cover': False,
+        }
+    }
 
 
 def test_entries_in_another_language_are_found(qapp):
@@ -474,22 +504,25 @@ def test_entries_in_another_language_are_found(qapp):
     assert converted(deepcopy(SAVED_IN_GERMAN)) == merged(SAVED_IN_GERMAN, NAMED)
 
 
-@pytest.mark.parametrize('section, label, name', [
-    pytest.param('Discogs.com', 'Hämta omslag', 'Retrieve Cover', id='sv-discogs-cover'),
-    pytest.param('Discogs.com', 'Omslagsstorlek att hämta', 'Cover size to retrieve',
-                 id='sv-discogs-size'),
-    pytest.param('Discogs.com', 'Tamaho da capa para obter', 'Cover size to retrieve',
-                 id='pt_BR-discogs-size'),
-    pytest.param('Discogs.com', 'Tamaño de la carátura a recuperar', 'Cover size to retrieve',
-                 id='es-discogs-size'),
-    pytest.param('MusicBrainz', 'Antal omslag att hämta:', 'Amount of images to retrieve:',
-                 id='sv-musicbrainz-amount'),
-    pytest.param('MusicBrainz', 'Hämtar omslag', 'Retrieve Cover', id='sv-musicbrainz-cover'),
-    pytest.param('MusicBrainz', 'Omslagsstorlek att hämta:', 'Cover size to retrieve:',
-                 id='sv-musicbrainz-size'),
-    pytest.param('MusicBrainz', 'Tamaño de la carátura a recuperar:', 'Cover size to retrieve:',
-                 id='es-musicbrainz-size'),
-])
+@pytest.mark.parametrize(
+    'section, label, name',
+    [
+        pytest.param('Discogs.com', 'Hämta omslag', 'Retrieve Cover', id='sv-discogs-cover'),
+        pytest.param('Discogs.com', 'Omslagsstorlek att hämta', 'Cover size to retrieve', id='sv-discogs-size'),
+        pytest.param('Discogs.com', 'Tamaho da capa para obter', 'Cover size to retrieve', id='pt_BR-discogs-size'),
+        pytest.param(
+            'Discogs.com', 'Tamaño de la carátura a recuperar', 'Cover size to retrieve', id='es-discogs-size'
+        ),
+        pytest.param(
+            'MusicBrainz', 'Antal omslag att hämta:', 'Amount of images to retrieve:', id='sv-musicbrainz-amount'
+        ),
+        pytest.param('MusicBrainz', 'Hämtar omslag', 'Retrieve Cover', id='sv-musicbrainz-cover'),
+        pytest.param('MusicBrainz', 'Omslagsstorlek att hämta:', 'Cover size to retrieve:', id='sv-musicbrainz-size'),
+        pytest.param(
+            'MusicBrainz', 'Tamaño de la carátura a recuperar:', 'Cover size to retrieve:', id='es-musicbrainz-size'
+        ),
+    ],
+)
 def test_labels_an_older_translation_gave_are_found(qapp, section, label, name):
     # menus.txt: "``tagsources.conf``, where the Tag Sources window keeps
     # its settings, is converted the same way, its old version kept as
@@ -507,20 +540,26 @@ def test_other_sections_are_left_as_they_are(german):
     # ``tagsources.conf.bak``." The docs are silent on other tag sources:
     # only the built-in ones' preferences are converted, as the maintainer
     # decided. Synthetic values.
-    settings = {'Amazon': {'Retrieve Cover': True},
-                'Plugin Source': {'Hole das Cover': True},
-                'Synthetic Mp3tag [M]': {'Retrieve Covers': False},
-                'tagsources': {'lastsource': 'MusicBrainz'},
-                'tagsourcetags': {'MusicBrainz': ['album']}}
+    settings = {
+        'Amazon': {'Retrieve Cover': True},
+        'Plugin Source': {'Hole das Cover': True},
+        'Synthetic Mp3tag [M]': {'Retrieve Covers': False},
+        'tagsources': {'lastsource': 'MusicBrainz'},
+        'tagsourcetags': {'MusicBrainz': ['album']},
+    }
     assert converted(deepcopy(settings)) == settings
 
 
-@pytest.mark.parametrize('label', [
-    'API Key (Stored as plain-text.Leave empty to use default.)',
-    'API Schlüssel (Wird als Text abgelegt. Freilassen für Standard.)',  # codespell:ignore als
-    'API Key (Stored as plain text. Leave empty to send none.)',
-    'API Key (your Discogs personal access token; stored as plain text)',
-], ids=['2.5.0-english', '2.5.0-german', 'pre-release', 'newest'])
+@pytest.mark.parametrize(
+    'label',
+    [
+        'API Key (Stored as plain-text.Leave empty to use default.)',
+        'API Schlüssel (Wird als Text abgelegt. Freilassen für Standard.)',  # codespell:ignore als
+        'API Key (Stored as plain text. Leave empty to send none.)',
+        'API Key (your Discogs personal access token; stored as plain text)',
+    ],
+    ids=['2.5.0-english', '2.5.0-german', 'pre-release', 'newest'],
+)
 def test_discogs_token_is_moved_to_api_key(qapp, label):
     # tagsources.txt: "paste it into the tag source's **API Key**
     # preference: puddletag sends it with each request to Discogs' API".
@@ -528,8 +567,7 @@ def test_discogs_token_is_moved_to_api_key(qapp, label):
     # carried to **API Key** and its old entry removed (no older puddletag
     # sends it), as the maintainer decided. Synthetic token.
     settings = {'Discogs.com': {label: 'synthetic-token', 'Retrieve Cover': False}}
-    assert converted(settings) == {'Discogs.com': {'API Key': 'synthetic-token',
-                                                   'Retrieve Cover': False}}
+    assert converted(settings) == {'Discogs.com': {'API Key': 'synthetic-token', 'Retrieve Cover': False}}
 
 
 def test_newest_discogs_token_wins(qapp):
@@ -537,9 +575,12 @@ def test_newest_discogs_token_wins(qapp):
     # preference: puddletag sends it with each request to Discogs' API".
     # The docs are silent on a token saved under two labels: the newest
     # label's wins, as the maintainer decided. Synthetic tokens.
-    settings = {'Discogs.com': {
-        'API Key (Stored as plain text. Leave empty to send none.)': 'newer',
-        'API Key (Stored as plain-text.Leave empty to use default.)': 'older'}}
+    settings = {
+        'Discogs.com': {
+            'API Key (Stored as plain text. Leave empty to send none.)': 'newer',
+            'API Key (Stored as plain-text.Leave empty to use default.)': 'older',
+        }
+    }
     assert converted(settings) == {'Discogs.com': {'API Key': 'newer'}}
 
 
@@ -551,8 +592,10 @@ def test_english_users_file_only_gets_the_version(clean_profile, qapp):
     # nothing to convert just gets the version, with no .bak, as the
     # maintainer decided. Synthetic values.
     path = settings_upgrade.TAGSOURCE_CONFIG
-    settings = {'MusicBrainz': {'Cover size to retrieve:': 0, 'Retrieve Cover': False},
-                'tagsources': {'lastsource': 'MusicBrainz'}}
+    settings = {
+        'MusicBrainz': {'Cover size to retrieve:': 0, 'Retrieve Cover': False},
+        'tagsources': {'lastsource': 'MusicBrainz'},
+    }
     write(path, settings)
     settings_upgrade.upgrade_tag_sources()
     assert on_disk(path) == {'info': {'version': 1}, **settings}
@@ -572,6 +615,8 @@ def test_conversion_writes_the_names_the_window_reads(acoust_id, qapp):
     # the maintainer decided.
     from puddlestuff.mainwin.tagsources import saved_name
     from puddlestuff.tagsources import discogs, musicbrainz
+
     sources = [acoust_id.AcoustID(), discogs.Discogs(), musicbrainz.MusicBrainz()]
-    assert {s.name: sorted(saved_name(o) for o in s.preferences) for s in sources} == \
-        {section: sorted(names) for section, names in settings_upgrade.TAG_SOURCE_PREFERENCES.items()}
+    assert {s.name: sorted(saved_name(o) for o in s.preferences) for s in sources} == {
+        section: sorted(names) for section, names in settings_upgrade.TAG_SOURCE_PREFERENCES.items()
+    }

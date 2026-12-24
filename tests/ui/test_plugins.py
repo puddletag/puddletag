@@ -4,6 +4,7 @@ the Plugins page of Preferences, loaded when puddletag starts again. Each
 test writes its own synthetic plugins, except the docs' example tag
 source, which is extracted from the archive the docs offer.
 """
+
 import gzip
 import importlib.util
 import logging
@@ -45,8 +46,11 @@ def new_process(clean_profile):
 
     def forget():
         tagsources.tagsources[:] = saved
-        for name in [n for n, module in sys.modules.items() if n.startswith('puddlestuff.plugins.')
-                     and (getattr(module, '__file__', None) or '').startswith(PLUGINDIR)]:
+        for name in [
+            n
+            for n, module in sys.modules.items()
+            if n.startswith('puddlestuff.plugins.') and (getattr(module, '__file__', None) or '').startswith(PLUGINDIR)
+        ]:
             del sys.modules[name]
         importlib.invalidate_caches()
 
@@ -69,8 +73,16 @@ def write_plugin(module, name, code, missing=(), **values):
     defaults. Synthetic."""
     folder = Path(PLUGINDIR) / module
     folder.mkdir(parents=True)
-    keys = dict({'author': 'Synthetic Author', 'description': 'A synthetic plugin', 'name': name,
-                 'puddletag_version': '2.5.0', 'version': '1.0'}, **values)
+    keys = dict(
+        {
+            'author': 'Synthetic Author',
+            'description': 'A synthetic plugin',
+            'name': name,
+            'puddletag_version': '2.5.0',
+            'version': '1.0',
+        },
+        **values,
+    )
     lines = [f'{key} = {value}' for key, value in keys.items() if key not in missing]
     (folder / 'info').write_text('[info]\n' + '\n'.join(lines) + '\n')
     (folder / '__init__.py').write_text(code)
@@ -80,12 +92,15 @@ def write_plugin(module, name, code, missing=(), **values):
 def source_code(*names):
     """A plugin's __init__.py whose tagsources list holds one source per
     name; each finds nothing. Synthetic."""
-    classes = [f"class Source{n}:\n"
-               f"    group_by = ['album']\n"
-               f"    name = {name!r}\n\n"
-               f"    def search(self, album, artists):\n"
-               f"        return []\n\n\n" for n, name in enumerate(names)]
-    return ''.join(classes) + f"tagsources = [{', '.join(f'Source{n}' for n in range(len(names)))}]\n"
+    classes = [
+        f'class Source{n}:\n'
+        f"    group_by = ['album']\n"
+        f'    name = {name!r}\n\n'
+        f'    def search(self, album, artists):\n'
+        f'        return []\n\n\n'
+        for n, name in enumerate(names)
+    ]
+    return ''.join(classes) + f'tagsources = [{", ".join(f"Source{n}" for n in range(len(names)))}]\n'
 
 
 def tick(*modules):
@@ -100,6 +115,7 @@ def imported(module):
 
 def tag_sources_window():
     from puddlestuff.puddletag import status
+
     return status['dialogs']['Tag Sources']
 
 
@@ -141,8 +157,7 @@ def startup_errors(caplog, phase, level=logging.WARNING):
 def button(widget, text):
     """The button with this text in widget's own window, not in a dialog
     it opened earlier (closed dialogs stay its children)."""
-    [found] = [b for b in widget.findChildren(QPushButton)
-               if b.text() == text and b.window() is widget.window()]
+    [found] = [b for b in widget.findChildren(QPushButton) if b.text() == text and b.window() is widget.window()]
     return found
 
 
@@ -197,8 +212,9 @@ SYNTHETIC = 'synthetic_plugin'
 def unticked_plugin(clean_profile):
     """A synthetic tag source plugin in the user's plugin folder, written
     before mainwin builds the window."""
-    write_plugin(SYNTHETIC, 'Synthetic Plugin', source_code('Plugin Source'),
-                 description='A synthetic tag source plugin')
+    write_plugin(
+        SYNTHETIC, 'Synthetic Plugin', source_code('Plugin Source'), description='A synthetic tag source plugin'
+    )
 
 
 @pytest.fixture
@@ -234,8 +250,7 @@ def test_plugin_that_isnt_ticked_isnt_loaded(unticked_plugin, mainwin, user, qtb
     user.close_preferences(dialog)
 
 
-def test_unticking_a_plugin_unloads_it_after_a_restart(ticked_plugin, mainwin, user, qtbot, restart,
-                                                       new_process):
+def test_unticking_a_plugin_unloads_it_after_a_restart(ticked_plugin, mainwin, user, qtbot, restart, new_process):
     # preferences.txt: "Enable it, then restart." The Plugins page says
     # "Loading/unloading plugins requires a restart." The plugin is
     # synthetic.
@@ -272,8 +287,9 @@ def test_plugin_missing_an_info_key_is_left_out(key, incomplete_plugin, mainwin,
     user.close_preferences(dialog)
 
 
-def test_plugin_that_fails_to_import_is_logged_and_the_others_load(broken_and_good_plugins, mainwin, user,
-                                                                   qtbot, caplog):
+def test_plugin_that_fails_to_import_is_logged_and_the_others_load(
+    broken_and_good_plugins, mainwin, user, qtbot, caplog
+):
     # plugins.txt: "A plugin that can't be loaded is left out, and the
     # reason is listed in **Messages** (Help menu)." The docs don't say what
     # the message says; this is what puddletag does. The plugins are synthetic. Plugins
@@ -325,8 +341,7 @@ def test_tag_source_plugin_is_offered_in_a_mass_tagging_profile(ticked_plugin, m
     assert 'Plugin Source' in listed
 
 
-def test_tag_source_plugin_appears_in_the_source_list(unticked_plugin, mainwin, user, qtbot, restart,
-                                                      new_process):
+def test_tag_source_plugin_appears_in_the_source_list(unticked_plugin, mainwin, user, qtbot, restart, new_process):
     # plugins.txt: "In order for a plugin to be registered the following
     # tree structure is required". The plugin is synthetic.
     dialog = user.open_preferences('Plugins')
@@ -342,12 +357,12 @@ def test_tag_source_plugin_appears_in_the_source_list(unticked_plugin, mainwin, 
 
 # Info files puddletag can't use as they are.
 
+
 @pytest.fixture
 def comma_in_description(clean_profile):
     """A plugin whose description holds a comma, in the user's plugin folder
     before mainwin builds the window."""
-    write_plugin(SYNTHETIC, 'Synthetic Plugin', source_code('Plugin Source'),
-                 description='Looks up albums, quickly')
+    write_plugin(SYNTHETIC, 'Synthetic Plugin', source_code('Plugin Source'), description='Looks up albums, quickly')
 
 
 def test_unreadable_info_is_logged_and_puddletag_starts(mainwin, user, qtbot, restart, new_process, caplog):
@@ -405,8 +420,7 @@ def test_plugin_missing_an_info_key_is_logged(key, incomplete_plugin, mainwin, u
     # information is present." and "A plugin that can't be loaded is left
     # out, and the reason is listed in **Messages** (Help menu)." The plugin
     # is synthetic.
-    assert startup_errors(caplog, 'setup') == [
-        f"Plugin incomplete_plugin not loaded: its info file lacks {key}"]
+    assert startup_errors(caplog, 'setup') == [f'Plugin incomplete_plugin not loaded: its info file lacks {key}']
 
 
 # Info files as plugin authors write them.
@@ -414,30 +428,42 @@ def test_plugin_missing_an_info_key_is_logged(key, incomplete_plugin, mainwin, u
 INFO_PLUGIN = 'info_plugin'
 
 # plugins.txt's example info file, as its code block gives it.
-DOCS_INFO = ('[info]\n'
-             'name = Plugin Name\n'
-             'author = Author Name\n'
-             'version = 1.0\n'
-             'puddletag_version = 0.9.3\n'
-             'description = Description of what the plugin has/does.\n')
+DOCS_INFO = (
+    '[info]\n'
+    'name = Plugin Name\n'
+    'author = Author Name\n'
+    'version = 1.0\n'
+    'puddletag_version = 0.9.3\n'
+    'description = Description of what the plugin has/does.\n'
+)
 DOCS_DESCRIPTION = 'Description of what the plugin has/does.'
-DOCS_SHOWN = {'Author': 'Author Name', 'Description': 'Description of what the plugin has/does.',
-              'Name': 'Plugin Name', 'Version': '1.0'}
+DOCS_SHOWN = {
+    'Author': 'Author Name',
+    'Description': 'Description of what the plugin has/does.',
+    'Name': 'Plugin Name',
+    'Version': '1.0',
+}
 
 # A third-party plugin's info file, byte for byte: MultiStream Tags in
 # https://github.com/Mohammad049-mm/puddletag/blob/58344218eeb8b9c9b4bd781b5595017b7ebd38fb/puddlestuff/plugins/multisource/info
-MULTISTREAM_INFO = ('[info]\n'
-                    'name = MultiStream Tags\n'
-                    'author = Mo\n'
-                    'version = 1.0\n'
-                    'puddletag_version = 2.5.0\n'
-                    'description = Integrates YouTube Music, iTunes, Deezer, and LRCLIB as tag sources to '
-                    'download song metadata, cover art, and lyrics.\n'
-                    '\n'
-                    '\n')
-MULTISTREAM_SHOWN = {'Author': 'Mo', 'Description': 'Integrates YouTube Music, iTunes, Deezer, and LRCLIB as tag '
-                                                    'sources to download song metadata, cover art, and lyrics.',
-                     'Name': 'MultiStream Tags', 'Version': '1.0'}
+MULTISTREAM_INFO = (
+    '[info]\n'
+    'name = MultiStream Tags\n'
+    'author = Mo\n'
+    'version = 1.0\n'
+    'puddletag_version = 2.5.0\n'
+    'description = Integrates YouTube Music, iTunes, Deezer, and LRCLIB as tag sources to '
+    'download song metadata, cover art, and lyrics.\n'
+    '\n'
+    '\n'
+)
+MULTISTREAM_SHOWN = {
+    'Author': 'Mo',
+    'Description': 'Integrates YouTube Music, iTunes, Deezer, and LRCLIB as tag '
+    'sources to download song metadata, cover art, and lyrics.',
+    'Name': 'MultiStream Tags',
+    'Version': '1.0',
+}
 
 CANT_BE_READ = None
 
@@ -479,40 +505,70 @@ def listed_folders(page):
 def angle_bracket_plugin(clean_profile):
     """A plugin whose name, author and description hold & and < >, in the
     user's plugin folder before mainwin builds the window."""
-    write_plugin(SYNTHETIC, 'Rock & Roll Tags', source_code('Plugin Source'),
-                 author='Synthetic Author <author@example.com>', description='Fills in <album> & <artist>')
+    write_plugin(
+        SYNTHETIC,
+        'Rock & Roll Tags',
+        source_code('Plugin Source'),
+        author='Synthetic Author <author@example.com>',
+        description='Fills in <album> & <artist>',
+    )
 
 
-@pytest.mark.parametrize('info, shown', [
-    pytest.param(b'\xef\xbb\xbf' + DOCS_INFO.encode(), DOCS_SHOWN, id='byte-order-mark'),
-    pytest.param(DOCS_INFO.replace('version = 1.0', 'version = 1.0  # first release'), DOCS_SHOWN,
-                 id='comment-after-a-value'),
-    pytest.param(DOCS_INFO.replace('[info]\n', '[info]\n# Shown on the Plugins page\n'), DOCS_SHOWN,
-                 id='comment-line'),
-    pytest.param(MULTISTREAM_INFO, MULTISTREAM_SHOWN, id='commas-and-blank-lines'),
-    pytest.param(DOCS_INFO.replace(f'description = {DOCS_DESCRIPTION}',
-                                   'description = Description of what\n    the plugin has/does.'),
-                 DOCS_SHOWN, id='continued-value'),
-    pytest.param(DOCS_INFO, DOCS_SHOWN, id='docs-example'),
-    pytest.param(DOCS_INFO.replace('name = Plugin Name', 'name = "Plugin Name"'), DOCS_SHOWN,
-                 id='double-quotes'),
-    pytest.param(DOCS_INFO.replace('name = Plugin Name', 'name = "Plugin #1"'),
-                 dict(DOCS_SHOWN, Name='Plugin #1'), id='hash-inside-quotes'),
-    pytest.param(DOCS_INFO.replace(DOCS_DESCRIPTION, 'Looks up albums,quickly'),
-                 dict(DOCS_SHOWN, Description='Looks up albums,quickly'), id='no-space-after-a-comma'),
-    pytest.param(DOCS_INFO.replace('Author Name', 'Jörg Müller'), dict(DOCS_SHOWN, Author='Jörg Müller'),
-                 id='non-ascii'),
-    pytest.param(DOCS_INFO + '[other]\nname = Other Name\n', DOCS_SHOWN, id='other-section'),
-    pytest.param(DOCS_INFO.replace(DOCS_DESCRIPTION, 'Tags 100% of the files.'),
-                 dict(DOCS_SHOWN, Description='Tags 100% of the files.'), id='percent-sign'),
-    pytest.param(DOCS_INFO.replace('[info]\n', '[info]\n; Shown on the Plugins page\n'), DOCS_SHOWN,
-                 id='semicolon-comment-line'),
-    pytest.param(DOCS_INFO.replace('author = Author Name', "author = 'Author Name'"), DOCS_SHOWN,
-                 id='single-quotes'),
-    pytest.param(DOCS_INFO.replace(f'description = {DOCS_DESCRIPTION}', f'description = """{DOCS_DESCRIPTION}"""'),
-                 DOCS_SHOWN, id='triple-quotes-on-one-line'),
-    pytest.param(DOCS_INFO.replace('\n', '\r\n'), DOCS_SHOWN, id='windows-line-ends'),
-])
+@pytest.mark.parametrize(
+    'info, shown',
+    [
+        pytest.param(b'\xef\xbb\xbf' + DOCS_INFO.encode(), DOCS_SHOWN, id='byte-order-mark'),
+        pytest.param(
+            DOCS_INFO.replace('version = 1.0', 'version = 1.0  # first release'), DOCS_SHOWN, id='comment-after-a-value'
+        ),
+        pytest.param(
+            DOCS_INFO.replace('[info]\n', '[info]\n# Shown on the Plugins page\n'), DOCS_SHOWN, id='comment-line'
+        ),
+        pytest.param(MULTISTREAM_INFO, MULTISTREAM_SHOWN, id='commas-and-blank-lines'),
+        pytest.param(
+            DOCS_INFO.replace(
+                f'description = {DOCS_DESCRIPTION}', 'description = Description of what\n    the plugin has/does.'
+            ),
+            DOCS_SHOWN,
+            id='continued-value',
+        ),
+        pytest.param(DOCS_INFO, DOCS_SHOWN, id='docs-example'),
+        pytest.param(DOCS_INFO.replace('name = Plugin Name', 'name = "Plugin Name"'), DOCS_SHOWN, id='double-quotes'),
+        pytest.param(
+            DOCS_INFO.replace('name = Plugin Name', 'name = "Plugin #1"'),
+            dict(DOCS_SHOWN, Name='Plugin #1'),
+            id='hash-inside-quotes',
+        ),
+        pytest.param(
+            DOCS_INFO.replace(DOCS_DESCRIPTION, 'Looks up albums,quickly'),
+            dict(DOCS_SHOWN, Description='Looks up albums,quickly'),
+            id='no-space-after-a-comma',
+        ),
+        pytest.param(
+            DOCS_INFO.replace('Author Name', 'Jörg Müller'), dict(DOCS_SHOWN, Author='Jörg Müller'), id='non-ascii'
+        ),
+        pytest.param(DOCS_INFO + '[other]\nname = Other Name\n', DOCS_SHOWN, id='other-section'),
+        pytest.param(
+            DOCS_INFO.replace(DOCS_DESCRIPTION, 'Tags 100% of the files.'),
+            dict(DOCS_SHOWN, Description='Tags 100% of the files.'),
+            id='percent-sign',
+        ),
+        pytest.param(
+            DOCS_INFO.replace('[info]\n', '[info]\n; Shown on the Plugins page\n'),
+            DOCS_SHOWN,
+            id='semicolon-comment-line',
+        ),
+        pytest.param(
+            DOCS_INFO.replace('author = Author Name', "author = 'Author Name'"), DOCS_SHOWN, id='single-quotes'
+        ),
+        pytest.param(
+            DOCS_INFO.replace(f'description = {DOCS_DESCRIPTION}', f'description = """{DOCS_DESCRIPTION}"""'),
+            DOCS_SHOWN,
+            id='triple-quotes-on-one-line',
+        ),
+        pytest.param(DOCS_INFO.replace('\n', '\r\n'), DOCS_SHOWN, id='windows-line-ends'),
+    ],
+)
 def test_plugins_page_shows_the_info_files_values(info, shown, info_plugin, mainwin, user, qtbot, caplog):
     # plugins.txt: "**info** is an INI file, saved as UTF-8, containing the
     # plugin information. Use the following structure and keep in mind that all
@@ -530,22 +586,29 @@ def test_plugins_page_shows_the_info_files_values(info, shown, info_plugin, main
     user.close_preferences(dialog, 'Cancel')
 
 
-@pytest.mark.parametrize('info, reason', [
-    pytest.param(DOCS_INFO.replace('name = Plugin Name', 'name: Plugin Name'), CANT_BE_READ,
-                 id='colon-for-equals'),
-    pytest.param(DOCS_INFO.replace('version = 1.0', 'version ='), 'lacks version', id='empty-value'),
-    pytest.param(DOCS_INFO.replace('name = Plugin Name', 'Name = Plugin Name'), 'lacks name',
-                 id='key-in-capitals'),
-    pytest.param(DOCS_INFO + 'name = Other Name\n', CANT_BE_READ, id='key-twice'),
-    pytest.param(DOCS_INFO.replace('[info]', '[Info]'), 'lacks author, description, name, puddletag_version, version',
-                 id='section-in-capitals'),
-    pytest.param(DOCS_INFO + '[info]\nname = Other Name\n', CANT_BE_READ, id='section-twice'),
-    pytest.param(DOCS_INFO.replace(f'description = {DOCS_DESCRIPTION}',
-                                   'description = """Description of what\nthe plugin has/does."""'),
-                 CANT_BE_READ, id='triple-quotes-over-two-lines'),
-])
-def test_info_file_puddletag_cannot_use_leaves_the_plugin_out(info, reason, info_plugin, mainwin, user, qtbot,
-                                                              caplog):
+@pytest.mark.parametrize(
+    'info, reason',
+    [
+        pytest.param(DOCS_INFO.replace('name = Plugin Name', 'name: Plugin Name'), CANT_BE_READ, id='colon-for-equals'),
+        pytest.param(DOCS_INFO.replace('version = 1.0', 'version ='), 'lacks version', id='empty-value'),
+        pytest.param(DOCS_INFO.replace('name = Plugin Name', 'Name = Plugin Name'), 'lacks name', id='key-in-capitals'),
+        pytest.param(DOCS_INFO + 'name = Other Name\n', CANT_BE_READ, id='key-twice'),
+        pytest.param(
+            DOCS_INFO.replace('[info]', '[Info]'),
+            'lacks author, description, name, puddletag_version, version',
+            id='section-in-capitals',
+        ),
+        pytest.param(DOCS_INFO + '[info]\nname = Other Name\n', CANT_BE_READ, id='section-twice'),
+        pytest.param(
+            DOCS_INFO.replace(
+                f'description = {DOCS_DESCRIPTION}', 'description = """Description of what\nthe plugin has/does."""'
+            ),
+            CANT_BE_READ,
+            id='triple-quotes-over-two-lines',
+        ),
+    ],
+)
+def test_info_file_puddletag_cannot_use_leaves_the_plugin_out(info, reason, info_plugin, mainwin, user, qtbot, caplog):
     # plugins.txt: "keep in mind that all keys are case sensitive", "Your
     # plugin will not be loaded unless all this information is present. A
     # plugin that can't be loaded is left out, and the reason is listed in
@@ -564,15 +627,25 @@ def test_info_file_puddletag_cannot_use_leaves_the_plugin_out(info, reason, info
     assert not imported(INFO_PLUGIN)
 
 
-@pytest.mark.parametrize('spoil', [
-    pytest.param(lambda info: os.chmod(info, 0), id='no-read-permission',
-                 marks=pytest.mark.skipif(os.geteuid() == 0, reason='root reads any file')),
-    pytest.param(lambda info: info.write_bytes(info.read_bytes().replace(b'Synthetic Author',
-                                                                         'Jörg Synthetic'.encode('latin-1'))),
-                 id='not-utf-8'),
-])
+@pytest.mark.parametrize(
+    'spoil',
+    [
+        pytest.param(
+            lambda info: os.chmod(info, 0),
+            id='no-read-permission',
+            marks=pytest.mark.skipif(os.geteuid() == 0, reason='root reads any file'),
+        ),
+        pytest.param(
+            lambda info: info.write_bytes(
+                info.read_bytes().replace(b'Synthetic Author', 'Jörg Synthetic'.encode('latin-1'))
+            ),
+            id='not-utf-8',
+        ),
+    ],
+)
 def test_info_file_puddletag_cannot_open_or_decode_is_logged_and_puddletag_starts(
-        spoil, mainwin, user, qtbot, restart, new_process, caplog):
+    spoil, mainwin, user, qtbot, restart, new_process, caplog
+):
     # plugins.txt: "**info** is an INI file, saved as UTF-8," and "A plugin
     # that can't be loaded is left out, and the reason is listed in
     # **Messages** (Help menu)." The info files are synthetic.
@@ -601,14 +674,17 @@ def test_plugins_page_shows_angle_brackets_and_ampersands_as_written(angle_brack
     # reserved for examples.
     dialog = user.open_preferences('Plugins')
     assert shown_info(user, dialog.stack.currentWidget(), 'Rock & Roll Tags') == {
-        'Author': 'Synthetic Author <author@example.com>', 'Description': 'Fills in <album> & <artist>',
-        'Name': 'Rock & Roll Tags', 'Version': '1.0'}
+        'Author': 'Synthetic Author <author@example.com>',
+        'Description': 'Fills in <album> & <artist>',
+        'Name': 'Rock & Roll Tags',
+        'Version': '1.0',
+    }
     user.close_preferences(dialog, 'Cancel')
 
 
 # Tag sources that can't start.
 
-RAISING_CODE = '''\
+RAISING_CODE = """\
 class Raising:
     group_by = ['album']
     name = 'Raising Source'
@@ -626,9 +702,9 @@ class Good:
 
 
 tagsources = [Raising, Good]
-'''
+"""
 
-NO_DEFAULT_CODE = '''\
+NO_DEFAULT_CODE = """\
 from puddlestuff.constants import TEXT
 
 
@@ -647,7 +723,7 @@ class NoDefault:
 
 
 tagsources = [NoDefault]
-'''
+"""
 
 
 @pytest.fixture
@@ -670,8 +746,9 @@ def test_tag_source_that_fails_to_start_is_left_out(mainwin, user, qtbot, restar
     assert 'Good Source' in listed_sources()
     assert 'Raising Source' not in listed_sources()
     assert startup_errors(caplog, 'call') == ["Couldn't load tag source Raising Source"]
-    assert tag_sources_window().label.text() == ("Couldn't load tag source Raising Source: "
-                                                 "synthetic constructor failure")
+    assert tag_sources_window().label.text() == (
+        "Couldn't load tag source Raising Source: synthetic constructor failure"
+    )
 
 
 def test_preferences_that_fail_to_apply_are_logged(no_default_plugin, mainwin, user, qtbot, caplog):
@@ -712,8 +789,10 @@ def test_example_tag_source_plugin_tags_the_files(mainwin, make_audio, tmp_path,
     # Album and click Search." tut4.txt's steps: select, Search, pick the
     # album, Write. The files are synthetic.
     music = tmp_path / 'music'
-    paths = [make_audio(f'0{n}.mp3', music, album='First Album', artist='Example Artist', title=f'Old {n}')
-             for n in (1, 2, 3)]
+    paths = [
+        make_audio(f'0{n}.mp3', music, album='First Album', artist='Example Artist', title=f'Old {n}')
+        for n in (1, 2, 3)
+    ]
     new, user = example_installed(user, qtbot, mainwin, restart, new_process)
     new.openDir(str(music), False)
     qtbot.waitUntil(lambda: new._table.model().rowCount() == 3)
@@ -729,8 +808,9 @@ def test_example_tag_source_plugin_tags_the_files(mainwin, make_audio, tmp_path,
     qtbot.waitUntil(lambda: window.searchButton.isEnabled() and albums(window) == ['Example Artist - First Album'])
     click_album(user, window, 'First Album')
     album = {'album': 'First Album', 'artist': 'Example Artist', 'year': '2001'}
-    expected = [dict(album, title=title, track=track)
-                for title, track in (('Opening', '1'), ('Middle', '2'), ('Closing', '3'))]
+    expected = [
+        dict(album, title=title, track=track) for title, track in (('Opening', '1'), ('Middle', '2'), ('Closing', '3'))
+    ]
     qtbot.waitUntil(lambda: previews(new) == expected)
 
     user.activate()
@@ -802,7 +882,7 @@ def test_add_two_seconds_to_one_file(modified_time_plugin, mainwin, user, qtbot,
 
 # Starting plugins.
 
-WINDOW_CODE = '''from PyQt6.QtWidgets import QLabel
+WINDOW_CODE = """from PyQt6.QtWidgets import QLabel
 from puddlestuff.constants import RIGHTDOCK
 
 
@@ -814,22 +894,25 @@ class Widget(QLabel):
 
 
 dialogs = [('Synthetic Window', Widget, RIGHTDOCK, False)]
-'''
+"""
 
-TOOLBAR_CODE = '''from PyQt6.QtGui import QAction
+TOOLBAR_CODE = """from PyQt6.QtGui import QAction
 from puddlestuff.puddletag import add_shortcuts
 
 
 def init(parent=None):
     add_shortcuts('&Plugins', [QAction('Synthetic Command', parent)], toolbar=True)
-'''
+"""
 
 
 @pytest.fixture
 def init_fails(clean_profile):
-    write_plugin('init_fails', 'Init Fails',
-                 "def init(parent=None):\n    raise RuntimeError('synthetic init failure')\n\n\n"
-                 + source_code('Init Fails Source'))
+    write_plugin(
+        'init_fails',
+        'Init Fails',
+        "def init(parent=None):\n    raise RuntimeError('synthetic init failure')\n\n\n"
+        + source_code('Init Fails Source'),
+    )
     tick('init_fails')
 
 
@@ -880,8 +963,7 @@ def test_plugin_window_is_listed_in_the_windows_menu(window_plugin, mainwin, use
     assert dock.isVisible()
 
 
-def test_plugin_window_that_fails_is_logged_and_puddletag_starts(failing_window_plugin, mainwin, user, qtbot,
-                                                                 caplog):
+def test_plugin_window_that_fails_is_logged_and_puddletag_starts(failing_window_plugin, mainwin, user, qtbot, caplog):
     # plugins.txt: "A plugin that can't be loaded is left out, and the
     # reason is listed in **Messages** (Help menu)." The plugin is synthetic: its
     # window raises when built.
@@ -902,6 +984,7 @@ def test_plugin_command_added_to_the_toolbar(toolbar_plugin, mainwin, user, qtbo
 
 # A plugin named like one that comes with puddletag.
 
+
 @pytest.fixture
 def bundled_name_plugin(clean_profile):
     write_plugin('dupe_fields', 'Synthetic Dupe', source_code('Synthetic Dupe Source'))
@@ -918,7 +1001,8 @@ def test_plugin_named_like_a_bundled_one_is_left_out(bundled_name_plugin, mainwi
     assert 'Highlight duplicate fields' in names
     assert 'Synthetic Dupe' not in names
     assert startup_errors(caplog, 'setup') == [
-        "Plugin dupe_fields not loaded: a plugin that comes with puddletag has its folder's name"]
+        "Plugin dupe_fields not loaded: a plugin that comes with puddletag has its folder's name"
+    ]
     user.close_preferences(dialog)
 
 
@@ -931,8 +1015,9 @@ def test_function_example_archive_is_built_from_its_folder():
     # plugins.txt: "The Function plugin example contains a short tutorial on
     # writing scripting functions"; the download is built from the folder
     # docs/source/functionplugin.
-    spec = importlib.util.spec_from_file_location('make_functionplugin_example',
-                                                  DOCS / 'make_functionplugin_example.py')
+    spec = importlib.util.spec_from_file_location(
+        'make_functionplugin_example', DOCS / 'make_functionplugin_example.py'
+    )
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
 
@@ -964,8 +1049,10 @@ def test_example_function_is_a_scripting_function(mainwin, make_audio, tmp_path,
     pick(user, qtbot, function.functions, 'Format value')
     user.activate(function)
     widget = function.stack.currentWidget()
-    for line_edit, text in [(widget.tagcombo.lineEdit(), 'genre'),
-                            (widget.controls[0].combo.lineEdit(), '$append(_live,One,False)')]:
+    for line_edit, text in [
+        (widget.tagcombo.lineEdit(), 'genre'),
+        (widget.controls[0].combo.lineEdit(), '$append(_live,One,False)'),
+    ]:
         user.click(line_edit)
         user.press(Key.Key_A, Ctrl)
         user.type(text)
@@ -975,8 +1062,9 @@ def test_example_function_is_a_scripting_function(mainwin, make_audio, tmp_path,
     qtbot.waitUntil(lambda: in_file(path).get('genre') == ['Artist_live'])
 
 
-def test_example_function_appends_its_text_as_a_function(mainwin, make_audio, tmp_path, qtbot, user, restart,
-                                                         new_process):
+def test_example_function_appends_its_text_as_a_function(
+    mainwin, make_audio, tmp_path, qtbot, user, restart, new_process
+):
     # The example's comments: "Use the PluginFunction class to register your
     # function as a Function"; its function returns tags['artist'] + text.
     # plugins.txt: the example "contains a short tutorial on writing
@@ -1000,8 +1088,7 @@ def test_example_function_appends_its_text_as_a_function(mainwin, make_audio, tm
     pick(user, qtbot, function.functions, 'Append text to artist')
     user.activate(function)
     widget = function.stack.currentWidget()
-    for line_edit, text in [(widget.tagcombo.lineEdit(), 'genre'),
-                            (widget.controls[0].combo.lineEdit(), '_live')]:
+    for line_edit, text in [(widget.tagcombo.lineEdit(), 'genre'), (widget.controls[0].combo.lineEdit(), '_live')]:
         user.click(line_edit)
         user.press(Key.Key_A, Ctrl)
         user.type(text)

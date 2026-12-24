@@ -3,6 +3,7 @@ without asking, and leaves them as they are on disk"), run as a user runs it:
 File→Remove from List and the right-click menu. Each removal is checked in
 the table and on disk. Synthetic files.
 """
+
 import pytest
 from PyQt6.QtCore import Qt
 from PyQt6.QtWidgets import QApplication
@@ -19,8 +20,7 @@ Shift = Qt.KeyboardModifier.ShiftModifier
 @pytest.fixture
 def loaded(mainwin, make_audio, tmp_path, qtbot, user):
     music = tmp_path / 'music'
-    paths = [make_audio(f'0{i}.mp3', music, artist=f'Artist {i}', title=f'Title {i}')
-             for i in (1, 2, 3)]
+    paths = [make_audio(f'0{i}.mp3', music, artist=f'Artist {i}', title=f'Title {i}') for i in (1, 2, 3)]
     mainwin.openDir(str(music), False)
     table = mainwin._table
     qtbot.waitUntil(lambda: table.model().rowCount() == 3)

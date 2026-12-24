@@ -8,17 +8,33 @@ import mutagen.mp3
 from mutagen.aiff import AIFF, _IFFID3
 from mutagen.dsdiff import DSDIFF
 from mutagen.dsf import DSF
-from mutagen.id3 import (APIC, PairedTextFrame, TextFrame, TimeStampTextFrame,
-                         UrlFrame)
+from mutagen.id3 import APIC, PairedTextFrame, TextFrame, TimeStampTextFrame, UrlFrame
 
 from . import util
 from ._compatid3 import CompatID3, update_to_v23
 
 from .constants import DEFAULT_COVER, MODES
-from .util import (CaselessDict, FILENAME, MockTag, PATH,
-                   cover_info, del_deco, fn_hash, get_mime, get_total,
-                   getdeco, info_to_dict, isempty, keys_deco, parse_image, set_total,
-                   setdeco, str_filesize, unicode_list, usertags)
+from .util import (
+    CaselessDict,
+    FILENAME,
+    MockTag,
+    PATH,
+    cover_info,
+    del_deco,
+    fn_hash,
+    get_mime,
+    get_total,
+    getdeco,
+    info_to_dict,
+    isempty,
+    keys_deco,
+    parse_image,
+    set_total,
+    setdeco,
+    str_filesize,
+    unicode_list,
+    usertags,
+)
 
 TagBase = MockTag
 
@@ -65,8 +81,7 @@ def handle(audio):
 
 from . import tag_versions
 
-ATTRIBUTES = ('frequency', 'length', 'bitrate', 'accessed', 'size', 'created',
-              'modified', 'filetype')
+ATTRIBUTES = ('frequency', 'length', 'bitrate', 'accessed', 'size', 'created', 'modified', 'filetype')
 
 v1_option = 2
 v2_option = 4
@@ -143,56 +158,53 @@ text_frames = {
     id3.TALB: 'album',
     id3.TBPM: 'bpm',
     id3.TCOM: 'composer',
-    id3.TCOP: "copyright",
-    id3.TDAT: "date",
-    id3.TDLY: "audiodelay",
-    id3.TENC: "encodedby",
-    id3.TEXT: "lyricist",
-    id3.TFLT: "filetype",
-    id3.TIME: "time",
-    id3.TIT1: "grouping",
-    id3.TIT2: "title",
-    id3.TIT3: "version",
-    id3.TKEY: "initialkey",
-    id3.TLAN: "language",
-    id3.TLEN: "audiolength",
-    id3.TMED: "mediatype",
-    id3.TMOO: "mood",
-    id3.TOAL: "originalalbum",
-    id3.TOFN: "filename",
-    id3.TOLY: "author",
-    id3.TOPE: "originalartist",
-    id3.TORY: "originalyear",
-    id3.TOWN: "fileowner",
-    id3.TPE1: "artist",
-    id3.TPE2: "albumartist",
-    id3.TPE3: "conductor",
-    id3.TPE4: "arranger",
-    id3.TPOS: "discnumber",
-    id3.TPRO: "producednotice",
-    id3.TPUB: "organization",
-    id3.TRCK: "track",
-    id3.TRDA: "recordingdates",
-    id3.TRSN: "radiostationname",
-    id3.TRSO: "radioowner",
-    id3.TSIZ: "audiosize",
-    id3.TSO2: "albumartistsortorder",
-    id3.TSOA: "albumsortorder",
-    id3.TSOP: "performersortorder",
-    id3.TSOT: "titlesortorder",
-    id3.TSRC: "isrc",
-    id3.TSSE: "encodingsettings",
-    id3.TSST: "setsubtitle",
+    id3.TCOP: 'copyright',
+    id3.TDAT: 'date',
+    id3.TDLY: 'audiodelay',
+    id3.TENC: 'encodedby',
+    id3.TEXT: 'lyricist',
+    id3.TFLT: 'filetype',
+    id3.TIME: 'time',
+    id3.TIT1: 'grouping',
+    id3.TIT2: 'title',
+    id3.TIT3: 'version',
+    id3.TKEY: 'initialkey',
+    id3.TLAN: 'language',
+    id3.TLEN: 'audiolength',
+    id3.TMED: 'mediatype',
+    id3.TMOO: 'mood',
+    id3.TOAL: 'originalalbum',
+    id3.TOFN: 'filename',
+    id3.TOLY: 'author',
+    id3.TOPE: 'originalartist',
+    id3.TORY: 'originalyear',
+    id3.TOWN: 'fileowner',
+    id3.TPE1: 'artist',
+    id3.TPE2: 'albumartist',
+    id3.TPE3: 'conductor',
+    id3.TPE4: 'arranger',
+    id3.TPOS: 'discnumber',
+    id3.TPRO: 'producednotice',
+    id3.TPUB: 'organization',
+    id3.TRCK: 'track',
+    id3.TRDA: 'recordingdates',
+    id3.TRSN: 'radiostationname',
+    id3.TRSO: 'radioowner',
+    id3.TSIZ: 'audiosize',
+    id3.TSO2: 'albumartistsortorder',
+    id3.TSOA: 'albumsortorder',
+    id3.TSOP: 'performersortorder',
+    id3.TSOT: 'titlesortorder',
+    id3.TSRC: 'isrc',
+    id3.TSSE: 'encodingsettings',
+    id3.TSST: 'setsubtitle',
     id3.TYER: 'year',
 }
 
-text_frames.update({
-    id3.TCMP: "itunescompilationflag",
-    id3.TSOC: "itunescomposersortorder"})
+text_frames.update({id3.TCMP: 'itunescompilationflag', id3.TSOC: 'itunescomposersortorder'})
 
 revtext_frames = dict((key, frame) for frame, key in text_frames.items())
-write_frames = dict((key, partial(create_text, key)) for
-                    key in text_frames.values())
+write_frames = dict((key, partial(create_text, key)) for key in text_frames.values())
 write_frames['genre'] = create_genre
 
 
@@ -225,15 +237,15 @@ def time_handler(title):
 
 
 time_frames = {
-    id3.TDEN: "encodingtime",
-    id3.TDOR: "originalreleasetime",
-    id3.TDRC: "year",
-    id3.TDRL: "releasetime",
-    id3.TDTG: "taggingtime"}
+    id3.TDEN: 'encodingtime',
+    id3.TDOR: 'originalreleasetime',
+    id3.TDRC: 'year',
+    id3.TDRL: 'releasetime',
+    id3.TDTG: 'taggingtime',
+}
 
 revtime_frames = dict([(key, frame) for frame, key in time_frames.items()])
-write_frames.update([(key, partial(create_time, key)) for
-                     key in revtime_frames])
+write_frames.update([(key, partial(create_time, key)) for key in revtime_frames])
 
 
 def create_usertext(title, value):
@@ -253,12 +265,13 @@ def usertext_handler(frames):
 
 
 url_frames = {
-    id3.WCOP: "wwwcopyright",
-    id3.WOAF: "wwwfileinfo",
-    id3.WOAS: "wwwsource",
-    id3.WORS: "wwwradio",
-    id3.WPAY: "wwwpayment",
-    id3.WPUB: "wwwpublisher"}
+    id3.WCOP: 'wwwcopyright',
+    id3.WOAF: 'wwwfileinfo',
+    id3.WOAS: 'wwwsource',
+    id3.WORS: 'wwwradio',
+    id3.WPAY: 'wwwpayment',
+    id3.WPUB: 'wwwpublisher',
+}
 
 
 def create_url(title, value):
@@ -293,9 +306,7 @@ def url_handler(title):
 revurl_frames = dict([(key, frame) for frame, key in url_frames.items()])
 write_frames.update([(key, partial(create_url, key)) for key in revurl_frames])
 
-uurl_frames = {
-    id3.WCOM: "wwwcommercialinfo",
-    id3.WOAR: "wwwartist"}
+uurl_frames = {id3.WCOM: 'wwwcommercialinfo', id3.WOAR: 'wwwartist'}
 
 
 def create_uurl(title, value):
@@ -325,13 +336,12 @@ def uurl_handler(title):
 
 
 revuurl_frames = dict([(key, frame) for frame, key in uurl_frames.items()])
-write_frames.update([(key, partial(create_uurl, key)) for
-                     key in revuurl_frames])
+write_frames.update([(key, partial(create_uurl, key)) for key in revuurl_frames])
 
 
 def create_userurl(title, value):
     value = to_string(value)
-    desc = title[len('www:'):]
+    desc = title[len('www:') :]
     frame = id3.WXXX(encoding, desc, value)
     frame.get_value = lambda: get_url(frame)
     frame.set_value = partial(set_url, frame)
@@ -347,10 +357,7 @@ def userurl_handler(frames):
     return d
 
 
-paired_textframes = {
-    id3.TIPL: "involvedpeople",
-    id3.TMCL: "musiciancredits",
-    id3.IPLS: "involvedpeople"}
+paired_textframes = {id3.TIPL: 'involvedpeople', id3.TMCL: 'musiciancredits', id3.IPLS: 'involvedpeople'}
 
 
 def create_paired(key, value):
@@ -391,10 +398,8 @@ def paired_handler(title):
     return func
 
 
-revpaired_frames = dict([(key, frame) for frame,
-                                          key in paired_textframes.items()])
-write_frames.update([(key, partial(create_paired, key)) for
-                     key in revpaired_frames])
+revpaired_frames = dict([(key, frame) for frame, key in paired_textframes.items()])
+write_frames.update([(key, partial(create_paired, key)) for key in revpaired_frames])
 
 
 def create_comment(desc, value):
@@ -462,8 +467,7 @@ def create_popm(values):
 def get_popm(frame):
     if not hasattr(frame, 'count'):
         frame.count = 0
-    return ':'.join([frame.email, str(frame.rating),
-                     str(frame.count)])
+    return ':'.join([frame.email, str(frame.rating), str(frame.count)])
 
 
 def to_string(value):
@@ -521,7 +525,7 @@ def create_ufid(key, value):
             return {}
     if isinstance(value, str):
         value = value.encode('utf8')
-    owner = key[len('ufid:'):]
+    owner = key[len('ufid:') :]
     frame = id3.UFID(owner, value)
     frame.get_value = partial(get_ufid, frame)
     frame.set_value = partial(set_ufid, frame)
@@ -572,10 +576,10 @@ def _parse_rgain(value):
 
 
 def create_rgain(key, value):
-    desc = key[len('rgain:'):]
+    desc = key[len('rgain:') :]
     try:
         channel, gain, peak = _parse_rgain(value)
-    except (TypeError, ValueError):
+    except TypeError, ValueError:
         return {}
 
     frame = id3.RVA2(desc, channel, gain, peak)
@@ -588,7 +592,7 @@ def create_rgain(key, value):
 def set_rgain(frame, value):
     try:
         channel, gain, peak = _parse_rgain(value)
-    except (TypeError, ValueError):
+    except TypeError, ValueError:
         return {}
     frame.channel = channel
     frame.gain = gain
@@ -626,7 +630,7 @@ def set_uslt(f, value):
     for lyrics in value:
         try:
             lyrics = [z for z in lyrics.split('|', 2)]
-        except (TypeError, ValueError):
+        except TypeError, ValueError:
             continue
         len_l = len(lyrics)
         if len_l == 1:
@@ -658,11 +662,9 @@ def set_uslt(f, value):
 def get_uslt(frames):
     def text(f, attr):
         ret = getattr(f, attr, '')
-        return ret if isinstance(ret, str) else \
-            str(ret, 'utf8', 'replace')
+        return ret if isinstance(ret, str) else str(ret, 'utf8', 'replace')
 
-    ret = ['%s|%s|%s' % (text(frame, 'lang'), text(frame, 'desc'),
-                          text(frame, 'text')) for frame in frames]
+    ret = ['%s|%s|%s' % (text(frame, 'lang'), text(frame, 'desc'), text(frame, 'text')) for frame in frames]
     return lambda: ret
 
 
@@ -676,46 +678,41 @@ def uslt_handler(frames):
     return d
 
 
-write_frames.update({
-    'playcount': create_playcount,
-    'popularimeter': create_popm,
-    'genre': create_genre,
-    'unsyncedlyrics': create_uslt})
+write_frames.update(
+    {'playcount': create_playcount, 'popularimeter': create_popm, 'genre': create_genre, 'unsyncedlyrics': create_uslt}
+)
 
 # Dictionary containing classes from mutagen.id3 and its associated
 # handler.
-frames = dict([(key, text_handler(title)) for key,
-                                              title in text_frames.items()])
+frames = dict([(key, text_handler(title)) for key, title in text_frames.items()])
 
-frames.update([(key, time_handler(title)) for key, title in
-               time_frames.items()])
+frames.update([(key, time_handler(title)) for key, title in time_frames.items()])
 
-frames.update([(key, url_handler(title)) for key, title in
-               url_frames.items()])
+frames.update([(key, url_handler(title)) for key, title in url_frames.items()])
 
-frames.update([(key, uurl_handler(title)) for key, title in
-               uurl_frames.items()])
+frames.update([(key, uurl_handler(title)) for key, title in uurl_frames.items()])
 
-frames.update([(key, paired_handler(title)) for key, title in
-               paired_textframes.items()])
+frames.update([(key, paired_handler(title)) for key, title in paired_textframes.items()])
 
-frames.update({
-    id3.TCON: genre_handler,
-    id3.WXXX: userurl_handler,
-    id3.TXXX: usertext_handler,
-    id3.COMM: comment_handler,
-    id3.PCNT: playcount_handler,
-    id3.POPM: popm_handler,
-    id3.UFID: ufid_handler,
-    id3.RVA2: rgain_handler,
-    id3.USLT: uslt_handler, })
+frames.update(
+    {
+        id3.TCON: genre_handler,
+        id3.WXXX: userurl_handler,
+        id3.TXXX: usertext_handler,
+        id3.COMM: comment_handler,
+        id3.PCNT: playcount_handler,
+        id3.POPM: popm_handler,
+        id3.UFID: ufid_handler,
+        id3.RVA2: rgain_handler,
+        id3.USLT: uslt_handler,
+    }
+)
 
 revframes = dict((v, k) for k, v in frames.items())
 
 
 def bin_to_pic(image):
-    return {'data': image.data, 'description': image.desc,
-            'mime': image.mime, 'imagetype': image.type}
+    return {'data': image.data, 'description': image.desc, 'mime': image.mime, 'imagetype': image.type}
 
 
 def pic_to_bin(image):
@@ -726,7 +723,7 @@ def pic_to_bin(image):
 
     # For compatibility, prefer latin-1 if possible
     try:
-        description.encode("latin-1")
+        description.encode('latin-1')
     except UnicodeEncodeError:
         encoding = UTF8
     else:
@@ -742,6 +739,7 @@ def pic_to_bin(image):
 class ID3(CompatID3):
     """The ID3 tag of an MP3 file. mutagen keeps covers that share a
     description by itself."""
+
     PEDANTIC = True
 
 
@@ -796,8 +794,7 @@ def _save_v23(tags, filename):
 
 def tag_factory(id3_filetype):
     class Tag(TagBase):
-        IMAGETAGS = (util.MIMETYPE, util.DESCRIPTION, util.DATA,
-                     util.IMAGETYPE)
+        IMAGETAGS = (util.MIMETYPE, util.DESCRIPTION, util.DATA, util.IMAGETYPE)
         mapping = {}
         revmapping = {}
 
@@ -841,10 +838,12 @@ def tag_factory(id3_filetype):
         @property
         def info(self):
             info = self.mut_obj.info
-            fileinfo = [('Path', self[PATH]),
-                        ('Size', str_filesize(int(self.size))),
-                        ('Filename', self[FILENAME]),
-                        ('Modified', self.modified)]
+            fileinfo = [
+                ('Path', self[PATH]),
+                ('Size', str_filesize(int(self.size))),
+                ('Filename', self[FILENAME]),
+                ('Modified', self.modified),
+            ]
             try:
                 version = self.mut_obj.tags.version
                 version = ('ID3 Version', 'ID3v%d.%d' % version[:2])
@@ -892,7 +891,7 @@ def tag_factory(id3_filetype):
             elif key == '__total':
                 try:
                     return bool(get_total(self))
-                except (KeyError, ValueError):
+                except KeyError, ValueError:
                     return False
 
             if self.revmapping:
@@ -904,14 +903,15 @@ def tag_factory(id3_filetype):
             cls = Tag()
             tags = CaselessDict()
             frames = []
-            [frames.append(frame) if not hasattr(frame, 'frames') else
-             frames.extend(frame.frames) for key, frame in self.__tags.items()
-             if not key.startswith('__')]
+            [
+                frames.append(frame) if not hasattr(frame, 'frames') else frames.extend(frame.frames)
+                for key, frame in self.__tags.items()
+                if not key.startswith('__')
+            ]
             funcs = []
             frames_copy = []
             for frame in frames:
-                funcs.append((getattr(frame, 'get_value', None),
-                              getattr(frame, 'set_value', None)))
+                funcs.append((getattr(frame, 'get_value', None), getattr(frame, 'set_value', None)))
                 if hasattr(frame, 'get_value'):
                     delattr(frame, 'get_value')
                 if hasattr(frame, 'set_value'):
@@ -926,8 +926,7 @@ def tag_factory(id3_filetype):
             for key, value in self.__tags.items():
                 if key not in tags:
                     tags[key] = deepcopy(value)
-            cls.set_fundamentals(tags,
-                                 self.mut_obj, deepcopy(self.images))
+            cls.set_fundamentals(tags, self.mut_obj, deepcopy(self.images))
             cls.filepath = self.filepath
             return cls
 
@@ -938,7 +937,7 @@ def tag_factory(id3_filetype):
             elif key.startswith('__'):
                 return
             else:
-                del (self.__tags[key])
+                del self.__tags[key]
 
         @getdeco
         def __getitem__(self, key):
@@ -974,7 +973,7 @@ def tag_factory(id3_filetype):
 
             if isempty(value):
                 if key in self:
-                    del (self[key])
+                    del self[key]
                 return
 
             if key == 'itunescompilationflag':
@@ -990,7 +989,7 @@ def tag_factory(id3_filetype):
                     frame = {'comment': create_comment('', value)['comment:']}
                     self.__tags.update(frame)
                 elif key.startswith('comment:'):
-                    self.__tags.update(create_comment(key[len('comment:'):], value))
+                    self.__tags.update(create_comment(key[len('comment:') :], value))
                 elif key.startswith('www:'):
                     self.__tags.update(create_userurl(key, value))
                 elif key.startswith('ufid:'):
@@ -1003,7 +1002,7 @@ def tag_factory(id3_filetype):
         def delete(self):
             self.mut_obj.delete()
             for key in self.usertags:
-                del (self.__tags[self.revmapping.get(key, key)])
+                del self.__tags[self.revmapping.get(key, key)]
             self.images = []
 
         @keys_deco
@@ -1025,7 +1024,7 @@ def tag_factory(id3_filetype):
                 self.__tags.update(handle(audio))
 
                 # Get the image data.
-                apics = audio.tags.getall("APIC")
+                apics = audio.tags.getall('APIC')
                 if apics:
                     self.images = list(map(bin_to_pic, apics))
                 else:
@@ -1052,8 +1051,11 @@ def tag_factory(id3_filetype):
             # year) is shown too.
             # A UFID or COMM it doesn't show (not UTF-8, a second language) stays.
             shown = self._shown_frames()
-            self._originaltags = [key for key, frame in audio.items() if frame.__class__ in frames
-                                  and (key in shown or frame.__class__ not in (id3.COMM, id3.UFID))]
+            self._originaltags = [
+                key
+                for key, frame in audio.items()
+                if frame.__class__ in frames and (key in shown or frame.__class__ not in (id3.COMM, id3.UFID))
+            ]
             self.update_tag_list()
             return self
 
@@ -1070,8 +1072,7 @@ def tag_factory(id3_filetype):
 
             hashes = self._shown_frames()
             # The frames it doesn't show, chapters or PRIV, stay.
-            toremove = [z for z in self._originaltags if z in audio
-                        and z not in hashes and not z.startswith('APIC')]
+            toremove = [z for z in self._originaltags if z in audio and z not in hashes and not z.startswith('APIC')]
             audio.update(hashes)
 
             old_apics = [z for z in audio if z.startswith('APIC')]
@@ -1091,7 +1092,7 @@ def tag_factory(id3_filetype):
 
             for z in set(toremove):
                 try:
-                    del (audio[z])
+                    del audio[z]
                 except KeyError:
                     continue
 

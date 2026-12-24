@@ -2,6 +2,7 @@
 toolbar button, Edit→Undo or Ctrl+Z. Each undo is checked in the files and
 in the table. Synthetic files.
 """
+
 import os
 
 import pytest
@@ -21,8 +22,7 @@ Shift = Qt.KeyboardModifier.ShiftModifier
 @pytest.fixture
 def loaded(mainwin, make_audio, tmp_path, qtbot, user):
     music = tmp_path / 'music'
-    paths = [make_audio(f'0{i}.mp3', music, artist=f'Artist {i}', title=f'Title {i}')
-             for i in (1, 2, 3)]
+    paths = [make_audio(f'0{i}.mp3', music, artist=f'Artist {i}', title=f'Title {i}') for i in (1, 2, 3)]
     mainwin.openDir(str(music), False)
     table = mainwin._table
     qtbot.waitUntil(lambda: table.model().rowCount() == 3)
@@ -73,6 +73,7 @@ def filter_table(user, mainwin, text):
 
 # The last edit's files may have left the table since: before, Undo then
 # closed puddletag (an uncaught ValueError, since 2010).
+
 
 def test_file_hidden_by_the_filter(mainwin, user, loaded, qtbot):
     # The hidden file is restored too, and shows so once the Filter is
@@ -178,16 +179,17 @@ def test_edits_undone_in_reverse_order(user, loaded, qtbot):
     for i in range(3):
         user.click_toolbar('&Undo')
         after_each.append([in_file(p)['title'] for p in paths[:2]])
-    assert after_each == [[['Second'], ['Title 2']],
-                          [['First'], ['Title 2']],
-                          [['Title 1'], ['Title 2']]]
+    assert after_each == [[['Second'], ['Title 2']], [['First'], ['Title 2']], [['Title 1'], ['Title 2']]]
     assert not user.action('&Undo').isEnabled()
 
 
-@pytest.mark.parametrize('start, typed, edited', [
-    pytest.param('3', '12', (['3'], '12'), id='added'),
-    pytest.param('3/12', '', (['3'], None), id='emptied'),
-])
+@pytest.mark.parametrize(
+    'start, typed, edited',
+    [
+        pytest.param('3', '12', (['3'], '12'), id='added'),
+        pytest.param('3/12', '', (['3'], None), id='emptied'),
+    ],
+)
 def test_total_of_an_mp4(mainwin, make_audio, tmp_path, qtbot, user, start, typed, edited):
     # "Undoes the last edit" (menus.txt); "__total reads and writes the number
     # of tracks on its own" (tags.txt); "Empty a cell to remove that field
@@ -229,10 +231,13 @@ def test_total_of_an_mp4(mainwin, make_audio, tmp_path, qtbot, user, start, type
     assert not user.action('&Undo').isEnabled()
 
 
-@pytest.mark.parametrize('column, typed, edited', [
-    pytest.param('disc', '2', {'discnumber': ['2'], 'totaltracks': ['12'], 'track': ['3']}, id='old name'),
-    pytest.param('track', '5/9', {'discnumber': ['1'], 'totaltracks': ['9'], 'track': ['5']}, id='track and total'),
-])
+@pytest.mark.parametrize(
+    'column, typed, edited',
+    [
+        pytest.param('disc', '2', {'discnumber': ['2'], 'totaltracks': ['12'], 'track': ['3']}, id='old name'),
+        pytest.param('track', '5/9', {'discnumber': ['1'], 'totaltracks': ['9'], 'track': ['5']}, id='track and total'),
+    ],
+)
 def test_edit_that_changes_another_field(mainwin, make_audio, tmp_path, qtbot, user, column, typed, edited):
     # "writing track as 3/12 ... sets both"; "writing those still sets them:
     # disc is now discnumber" (tags.txt); "Undoes the last edit" (menus.txt).
@@ -279,6 +284,7 @@ def set_pattern(user, pattern):
 
 # A command that writes several files is one edit: one Undo puts them all
 # back.
+
 
 def test_format_undone_in_one_step(user, loaded, qtbot):
     table, paths = loaded
@@ -330,6 +336,7 @@ def test_action_undone_in_one_step(user, loaded, qtbot):
 # Folder, by Refresh and by Unload Everything (but not by Add Folder)"
 # (menus.txt)
 
+
 def test_open_folder_clears_the_history(user, loaded, qtbot, dialogs):
     table, paths = loaded
     edit(user, qtbot, 0, 'New', paths[0])
@@ -365,6 +372,7 @@ def test_add_folder_keeps_the_history(user, loaded, qtbot, dialogs, make_audio, 
 # stay in the undo history, so Undo stays available: fix the file (its
 # permissions, say) and undo again." Here the file is read-only (synthetic:
 # 0444). Before, the error closed puddletag.
+
 
 def read_only(*paths):
     for path in paths:
@@ -454,8 +462,9 @@ def test_yes_to_all_stops_asking(user, loaded, qtbot, dialogs, listed):
     [(kind, text)] = asked(dialogs)
     assert str(paths[0]) in text
     # Every file that failed is listed, not only the one asked about.
-    qtbot.waitUntil(lambda: sorted(listed()) == sorted(
-        ('ERROR', f"Couldn't write {p}: Permission denied") for p in paths[:2]))
+    qtbot.waitUntil(
+        lambda: sorted(listed()) == sorted(('ERROR', f"Couldn't write {p}: Permission denied") for p in paths[:2])
+    )
     assert [in_file(p)['title'] for p in paths] == [['Same'], ['Same'], ['Title 3']]
     assert [titles(table)[str(p)] for p in paths] == [['Same'], ['Same'], ['Title 3']]
     assert user.action('&Undo').isEnabled()
@@ -491,6 +500,7 @@ def test_last_file_failing_is_a_warning(user, loaded, qtbot, dialogs, listed):
 # no file in it, where Undo stopped: Undo stayed on, did nothing, and the
 # edits before it could no longer be undone.
 
+
 def test_command_that_changes_nothing_isnt_an_edit(user, loaded, qtbot):
     # "Undoes the last edit." Synthetic: the pattern 01 gives the file the
     # name it has, so Tag->File (Ctrl+F) changes nothing.
@@ -521,8 +531,9 @@ def test_command_whose_every_file_fails_isnt_an_edit(user, loaded, qtbot, listed
         user.press(Key.Key_F, Ctrl)
     finally:
         os.chmod(music, 0o755)
-    qtbot.waitUntil(lambda: listed() == [
-        ('ERROR', f"Couldn't rename {paths[0]} to {music / 'New.mp3'}: Permission denied")])
+    qtbot.waitUntil(
+        lambda: listed() == [('ERROR', f"Couldn't rename {paths[0]} to {music / 'New.mp3'}: Permission denied")]
+    )
     user.press(Key.Key_Z, Ctrl)
     assert in_file(paths[0])['title'] == ['Title 1']
     assert titles(table)[str(paths[0])] == ['Title 1']

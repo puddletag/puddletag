@@ -6,6 +6,7 @@ tests never run it.
 
     venv/bin/python tests/data/record_acoustid.py
 """
+
 import json
 import tempfile
 import urllib.request

@@ -18,14 +18,12 @@ class WebServiceError(EnvironmentError):
 
 
 class RetrievalError(WebServiceError):
-
     def __init__(self, msg, code=0):
         WebServiceError.__init__(self, msg)
         self.code = code
 
 
 class SubmissionError(WebServiceError):
-
     def __init__(self, msg, code=0):
         WebServiceError.__init__(self, msg)
         self.code = code
@@ -43,8 +41,7 @@ class _SignalObject(QObject):
 
 status_obj = _SignalObject()
 # MusicBrainz asks for "Application name/<version> ( contact-url )".
-DEFAULT_USERAGENT = ('puddletag/' + version_string +
-                     ' ( https://github.com/puddletag/puddletag )')
+DEFAULT_USERAGENT = 'puddletag/' + version_string + ' ( https://github.com/puddletag/puddletag )'
 useragent = DEFAULT_USERAGENT
 # Seconds a request waits for the server before it gives up.
 TIMEOUT = 30
@@ -54,8 +51,7 @@ def get_encoding(page, decode=False, default=None):
     encoding = None
     match = re.search(r'<\?xml(.+?)\?>', page, re.S)
     if match:
-        enc = re.search(r'''encoding(?:\s*)=(?:\s*)["'](.+?)['"]''',
-                        match.group(), re.I)
+        enc = re.search(r"""encoding(?:\s*)=(?:\s*)["'](.+?)['"]""", match.group(), re.I)
         if enc:
             encoding = enc.groups()[0]
 
@@ -84,7 +80,8 @@ def iri_to_uri(iri):
     netloc = parts.netloc.encode('idna').decode('ascii')
     path, query, fragment = (
         re.sub('[^\x21-\x7e]+', lambda m: urllib.parse.quote(m.group()), part)
-        for part in (parts.path, parts.query, parts.fragment))
+        for part in (parts.path, parts.query, parts.fragment)
+    )
     return urllib.parse.urlunsplit((parts.scheme, netloc, path, query, fragment))
 
 
@@ -93,9 +90,7 @@ def parse_searchstring(text):
         text = [z.split(';') for z in text.split('|') if z]
         return [(z.strip(), v.strip()) for z, v in text]
     except ValueError:
-        raise RetrievalError(
-            translate('Tag Sources',
-                      '<b>Error parsing artist/album combinations.</b>'))
+        raise RetrievalError(translate('Tag Sources', '<b>Error parsing artist/album combinations.</b>'))
 
 
 def retrieve_cover(url):
@@ -137,11 +132,9 @@ def urlopen(url, mask=True, code=False, headers=None):
     except urllib.error.HTTPError as e:
         raise RetrievalError(str(e), e.code)
     except urllib.error.URLError as e:
-        raise RetrievalError(
-            translate('Defaults', "Connection Error: {}").format(e.reason))
+        raise RetrievalError(translate('Defaults', 'Connection Error: {}').format(e.reason))
     except (OSError, http.client.HTTPException) as e:
-        raise RetrievalError(
-            translate('Defaults', "Connection Error: {}").format(e))
+        raise RetrievalError(translate('Defaults', 'Connection Error: {}').format(e))
     return (data, page.code) if code else data
 
 
@@ -154,8 +147,7 @@ def write_log(msg, *args):
 
 # The built-in tag sources' modules, with the name the Tag Sources window
 # lists, which the warning gives when a module can't be imported.
-BUILTIN_SOURCES = {'acoust_id': 'AcoustID', 'discogs': 'Discogs.com', 'freedb': 'FreeDB',
-                   'musicbrainz': 'MusicBrainz'}
+BUILTIN_SOURCES = {'acoust_id': 'AcoustID', 'discogs': 'Discogs.com', 'freedb': 'FreeDB', 'musicbrainz': 'MusicBrainz'}
 
 
 def builtin_sources():
@@ -163,14 +155,13 @@ def builtin_sources():
     sources = []
     for module, name in BUILTIN_SOURCES.items():
         try:
-            sources.append(getattr(
-                import_module('puddlestuff.tagsources.' + module),
-                'info'))
+            sources.append(getattr(import_module('puddlestuff.tagsources.' + module), 'info'))
         except ImportError as ie:
             # A missing module is named in the text; only the log file keeps its traceback.
             missing = isinstance(ie, ModuleNotFoundError)
-            logging.warning(QT_TRANSLATE_NOOP('Messages', 'Tag source %s could not be loaded: %s'),
-                            name, ie, exc_info=not missing)
+            logging.warning(
+                QT_TRANSLATE_NOOP('Messages', 'Tag source %s could not be loaded: %s'), name, ie, exc_info=not missing
+            )
             if missing:
                 logging.debug('Tag source %s import failed', name, exc_info=True)
     return sources

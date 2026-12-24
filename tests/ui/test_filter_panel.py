@@ -9,6 +9,7 @@ and in the files where a command writes them. Synthetic files.
 A plain word is searched for in every field, the file's path included, so
 test names and ids don't contain the words searched for.
 """
+
 import os
 
 import pytest
@@ -34,9 +35,11 @@ Yes = QMessageBox.StandardButton.Yes
 def loaded(mainwin, make_audio, tmp_path, qtbot, user):
     """Three MP3s; the first is filter.txt's example file."""
     music = tmp_path / 'music'
-    paths = [make_audio('01.mp3', music, artist='Bongo Maffin', title='Monster'),
-             make_audio('02.mp3', music, artist='Jon Smith', title='Angel'),
-             make_audio('03.mp3', music, artist='Bongo Maffin', title='Monster (Live)')]
+    paths = [
+        make_audio('01.mp3', music, artist='Bongo Maffin', title='Monster'),
+        make_audio('02.mp3', music, artist='Jon Smith', title='Angel'),
+        make_audio('03.mp3', music, artist='Bongo Maffin', title='Monster (Live)'),
+    ]
     mainwin.openDir(str(music), False)
     table = mainwin._table
     qtbot.waitUntil(lambda: table.model().rowCount() == 3)
@@ -112,10 +115,13 @@ def test_go_button_applies_the_filter(user, loaded, mainwin):
     assert shown(table) == ['02.mp3']
 
 
-@pytest.mark.parametrize('expression, expected', [
-    pytest.param('title IS monster', ['01.mp3'], id='lower-is'),
-    pytest.param('MAFFIN', ['01.mp3', '03.mp3'], id='upper-word'),
-])
+@pytest.mark.parametrize(
+    'expression, expected',
+    [
+        pytest.param('title IS monster', ['01.mp3'], id='lower-is'),
+        pytest.param('MAFFIN', ['01.mp3', '03.mp3'], id='upper-word'),
+    ],
+)
 def test_case_is_ignored(user, loaded, mainwin, expression, expected):
     # filter.txt: "Comparisons ignore case, except GREATER and LESS between
     # texts." and the example "title IS Monster".
@@ -141,8 +147,7 @@ def test_clearing_shows_every_file(user, loaded, mainwin):
     enter_filter(user, mainwin, 'Maffin')
     enter_filter(user, mainwin, '')
     assert sorted(shown(table)) == ['01.mp3', '02.mp3', '03.mp3']
-    assert titles(table) == {
-        '01.mp3': ['Monster'], '02.mp3': ['Angel'], '03.mp3': ['Monster (Live)']}
+    assert titles(table) == {'01.mp3': ['Monster'], '02.mp3': ['Angel'], '03.mp3': ['Monster (Live)']}
 
 
 TOGGLE = {
@@ -175,9 +180,11 @@ def loaded_non_ascii(mainwin, make_audio, tmp_path, qtbot, user):
     """Three MP3s with names in Latin and Greek letters; synthetic, #463
     gives no example."""
     music = tmp_path / 'music'
-    paths = [make_audio('01.mp3', music, artist='Björk', title='Jóga'),
-             make_audio('02.mp3', music, artist='Bjarne', title='Hav'),
-             make_audio('03.mp3', music, artist='Λόγος', title='Ωμέγα')]
+    paths = [
+        make_audio('01.mp3', music, artist='Björk', title='Jóga'),
+        make_audio('02.mp3', music, artist='Bjarne', title='Hav'),
+        make_audio('03.mp3', music, artist='Λόγος', title='Ωμέγα'),
+    ]
     mainwin.openDir(str(music), False)
     table = mainwin._table
     qtbot.waitUntil(lambda: table.model().rowCount() == 3)
@@ -191,13 +198,16 @@ def loaded_non_ascii(mainwin, make_audio, tmp_path, qtbot, user):
 # non-English characters. No error message is shown, but nothing is
 # filtered." filter.txt: "Strings are either a single word containing no
 # white-space"; a word of any script is one.
-@pytest.mark.parametrize('expression, expected', [
-    pytest.param('artist HAS Λόγος', ['03.mp3'], id='I463-has'),
-    pytest.param('artist IS björk', ['01.mp3'], id='I463-is'),
-    pytest.param('artist IS "björk"', ['01.mp3'], id='I463-is-quoted'),
-    pytest.param('björk', ['01.mp3'], id='I463-word'),
-    pytest.param('Λόγος', ['03.mp3'], id='I463-word-greek'),
-])
+@pytest.mark.parametrize(
+    'expression, expected',
+    [
+        pytest.param('artist HAS Λόγος', ['03.mp3'], id='I463-has'),
+        pytest.param('artist IS björk', ['01.mp3'], id='I463-is'),
+        pytest.param('artist IS "björk"', ['01.mp3'], id='I463-is-quoted'),
+        pytest.param('björk', ['01.mp3'], id='I463-word'),
+        pytest.param('Λόγος', ['03.mp3'], id='I463-word-greek'),
+    ],
+)
 def test_non_ascii_text(mainwin, loaded_non_ascii, user, expression, expected):
     # filter.txt: "field HAS expr: Evaluates to True if expr is contained in
     # field"; "field IS expr: Evaluates to True if field=expr";
@@ -244,7 +254,10 @@ def test_format_reaches_only_shown_files(loaded, mainwin, qtbot, user):
     user.activate()
 
     assert [in_file(p)['title'] for p in paths] == [
-        ['Bongo Maffin - Monster'], ['Angel'], ['Bongo Maffin - Monster (Live)']]
+        ['Bongo Maffin - Monster'],
+        ['Angel'],
+        ['Bongo Maffin - Monster (Live)'],
+    ]
 
 
 def test_a_hidden_file_leaves_the_selection(loaded, mainwin, qtbot, user):
@@ -363,10 +376,13 @@ def test_clearing_keeps_the_order(mainwin, loaded, user):
     assert shown(table) == ['01.mp3', '02.mp3', '03.mp3']
 
 
-@pytest.mark.parametrize('append, expected', [
-    pytest.param(True, ['01.mp3', '03.mp3', '04.mp3'], id='add-folder'),
-    pytest.param(False, ['04.mp3'], id='open-folder'),
-])
+@pytest.mark.parametrize(
+    'append, expected',
+    [
+        pytest.param(True, ['01.mp3', '03.mp3', '04.mp3'], id='add-folder'),
+        pytest.param(False, ['04.mp3'], id='open-folder'),
+    ],
+)
 def test_loaded_files_are_filtered(mainwin, loaded, make_audio, tmp_path, qtbot, user, append, expected):
     # filter.txt: "The filter expression will be evaluated for each file
     # loaded. If it evaluates to True for a file, then that file will be
@@ -415,7 +431,7 @@ def preview_titles(qtbot, user, table, first, last):
     user.press(Key.Key_F2)
     user.type('New')
     user.press(Key.Key_Return)
-    audios = table.model().taginfo[first:last + 1]
+    audios = table.model().taginfo[first : last + 1]
     qtbot.waitUntil(lambda: all(audio.preview for audio in audios))
 
 
@@ -470,7 +486,9 @@ def test_refresh_selected_asks_about_hidden_previews(mainwin, loaded, qtbot, use
     dialogs.answer('QMessageBox.question', QMessageBox.StandardButton.No)
     user.click_menu('Refresh &Selected')
     user.activate()
-    assert questions(dialogs) == [('puddletag', 'There are unsaved changes pending. Do you want to discard and reload?')]
+    assert questions(dialogs) == [
+        ('puddletag', 'There are unsaved changes pending. Do you want to discard and reload?')
+    ]
     enter_filter(user, mainwin, '')
     assert titles(table)['02.mp3'] == ['New']
 

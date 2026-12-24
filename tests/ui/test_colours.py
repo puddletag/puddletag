@@ -6,6 +6,7 @@ that sets them; Extended Tags' added, edited and removed fields; and the
 Tag Panel page's refused Row cell. Readable means WCAG 2.x's contrast of
 at least 4.5 between a background and its text, computed here, not by
 puddletag. Palettes, profiles and files are synthetic."""
+
 import re
 from collections import Counter
 
@@ -39,9 +40,11 @@ READABLE = 4.5  # WCAG 2.x's contrast for text
 
 def luminance(colour):
     """WCAG 2.x relative luminance of an opaque colour."""
+
     def linear(channel):
         value = channel / 255
         return value / 12.92 if value <= 0.04045 else ((value + 0.055) / 1.055) ** 2.4
+
     return 0.2126 * linear(colour.red()) + 0.7152 * linear(colour.green()) + 0.0722 * linear(colour.blue())
 
 
@@ -74,8 +77,12 @@ def dark_palette():
     """A dark theme's palette: white text on dark greys and a blue
     selection (synthetic colours)."""
     palette = QPalette(QColor('#353535'))
-    for role, name in ((Role.AlternateBase, '#323232'), (Role.Base, '#2a2a2a'),
-                       (Role.Highlight, '#2a82da'), (Role.HighlightedText, '#ffffff')):
+    for role, name in (
+        (Role.AlternateBase, '#323232'),
+        (Role.Base, '#2a2a2a'),
+        (Role.Highlight, '#2a82da'),
+        (Role.HighlightedText, '#ffffff'),
+    ):
         palette.setColor(role, QColor(name))
     return palette
 
@@ -127,15 +134,21 @@ def picked_pink(clean_profile):
 def old_defaults(clean_profile):
     """What an earlier session's OK in Preferences saved with no colour
     picked: the defaults (the values OK writes on a fresh profile)."""
-    profile(('extendedtags', 'add', [255, 255, 0]), ('extendedtags', 'edit', [0, 255, 0]),
-            ('extendedtags', 'remove', [255, 0, 0]), ('table', 'preview_color', [192, 255, 192]),
-            ('table', 'selected_color', [184, 184, 184]))
+    profile(
+        ('extendedtags', 'add', [255, 255, 0]),
+        ('extendedtags', 'edit', [0, 255, 0]),
+        ('extendedtags', 'remove', [255, 0, 0]),
+        ('table', 'preview_color', [192, 255, 192]),
+        ('table', 'selected_color', [184, 184, 184]),
+    )
 
 
 def songs(make_audio, tmp_path, *artists):
     """One MP3 per artist in music/, titled T1, T2, ..."""
-    return [make_audio(f'0{number}.mp3', tmp_path / 'music', artist=artist, title=f'T{number}')
-            for number, artist in enumerate(artists, 1)]
+    return [
+        make_audio(f'0{number}.mp3', tmp_path / 'music', artist=artist, title=f'T{number}')
+        for number, artist in enumerate(artists, 1)
+    ]
 
 
 def load(mainwin, qtbot, user, tmp_path, count):
@@ -473,6 +486,7 @@ def test_placeholder_follows_a_switch_to_dark(palette_restored, user, mainwin, q
 
 # Preferences > Colours
 
+
 def colours_page(user):
     """Edit > Preferences > Colours; the window and its page."""
     window = user.open_preferences('Colours')
@@ -499,9 +513,13 @@ def test_ok_saves_no_colour_nobody_picked(user):
     # preferences.txt: "Only the colours you pick are saved."
     window = user.open_preferences()
     user.close_preferences(window)
-    assert [saved('table', 'preview_color'), saved('table', 'selected_color'),
-            saved('extendedtags', 'add'), saved('extendedtags', 'edit'),
-            saved('extendedtags', 'remove')] == [None] * 5
+    assert [
+        saved('table', 'preview_color'),
+        saved('table', 'selected_color'),
+        saved('extendedtags', 'add'),
+        saved('extendedtags', 'edit'),
+        saved('extendedtags', 'remove'),
+    ] == [None] * 5
 
 
 def test_ok_saves_only_the_picked_colour(user, qtbot):
@@ -510,8 +528,12 @@ def test_ok_saves_only_the_picked_colour(user, qtbot):
     pick_colour(user, qtbot, page, 1, '#010203')
     user.close_preferences(window)
     assert saved('table', 'preview_color') == [1, 2, 3]
-    assert [saved('table', 'selected_color'), saved('extendedtags', 'add'),
-            saved('extendedtags', 'edit'), saved('extendedtags', 'remove')] == [None] * 4
+    assert [
+        saved('table', 'selected_color'),
+        saved('extendedtags', 'add'),
+        saved('extendedtags', 'edit'),
+        saved('extendedtags', 'remove'),
+    ] == [None] * 4
 
 
 @pytest.mark.usefixtures('dark', 'picked_pink')
@@ -548,9 +570,13 @@ def test_colours_an_earlier_ok_saved_follow_the_theme_on_the_page(user):
     assert [rgb(page_colours(page, row)[0]) != old[row] for row in range(5)] == [True] * 5
     assert [reads(page, row) for row in range(5)] == [True] * 5
     user.close_preferences(window)
-    assert [saved('table', 'selected_color'), saved('table', 'preview_color'),
-            saved('extendedtags', 'add'), saved('extendedtags', 'edit'),
-            saved('extendedtags', 'remove')] == [None] * 5
+    assert [
+        saved('table', 'selected_color'),
+        saved('table', 'preview_color'),
+        saved('extendedtags', 'add'),
+        saved('extendedtags', 'edit'),
+        saved('extendedtags', 'remove'),
+    ] == [None] * 5
 
 
 # Extended Tags and the Tag Panel page
@@ -605,8 +631,7 @@ def test_extended_tags_list_cell_reads_in_a_dark_theme(mainwin, user, make_audio
     # be shown as emboldened text in the File-View and Extended Tags
     # dialog." A field whose values differ between files is a list; removed,
     # its cell keeps readable text.
-    paths = [make_audio(f'0{number}.mp3', tmp_path / 'music', album='Album', title=f'T{number}')
-             for number in (1, 2)]
+    paths = [make_audio(f'0{number}.mp3', tmp_path / 'music', album='Album', title=f'T{number}') for number in (1, 2)]
     load(mainwin, qtbot, user, tmp_path, 2)
     user.click_cell(user.cell(0, 'title'))
     user.click(mainwin._table.viewport(), mainwin._table.visualRect(user.cell(1, 'title')).center(), Shift)

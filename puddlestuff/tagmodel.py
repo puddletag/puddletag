@@ -11,21 +11,74 @@ from typing import Dict
 from mutagen import MutagenError
 from send2trash import send2trash, TrashPermissionError
 
-from PyQt6.QtCore import QAbstractTableModel, QEvent, QItemSelection, QItemSelectionModel, \
-    QMetaObject, QMimeData, QModelIndex, QPoint, QStorageInfo, QT_TRANSLATE_NOOP, QUrl, Qt, pyqtSignal, pyqtSlot, \
-    Q_ARG
+from PyQt6.QtCore import (
+    QAbstractTableModel,
+    QEvent,
+    QItemSelection,
+    QItemSelectionModel,
+    QMetaObject,
+    QMimeData,
+    QModelIndex,
+    QPoint,
+    QStorageInfo,
+    QT_TRANSLATE_NOOP,
+    QUrl,
+    Qt,
+    pyqtSignal,
+    pyqtSlot,
+    Q_ARG,
+)
 from PyQt6.QtGui import QDesktopServices, QFont, QDrag, QStandardItemModel
-from PyQt6.QtWidgets import QAbstractItemDelegate, QAbstractItemView, QApplication, QDialog, QGridLayout, QGroupBox, \
-    QHBoxLayout, QHeaderView, QLabel, QLineEdit, QMenu, QMessageBox, QPushButton, QStyledItemDelegate, QTableView, \
-    QVBoxLayout
+from PyQt6.QtWidgets import (
+    QAbstractItemDelegate,
+    QAbstractItemView,
+    QApplication,
+    QDialog,
+    QGridLayout,
+    QGroupBox,
+    QHBoxLayout,
+    QHeaderView,
+    QLabel,
+    QLineEdit,
+    QMenu,
+    QMessageBox,
+    QPushButton,
+    QStyledItemDelegate,
+    QTableView,
+    QVBoxLayout,
+)
 
 from . import audioinfo, colours, findfunc, messages
-from .audioinfo import (PATH, FILENAME, DIRPATH, FILETAGS, READONLY, INFOTAGS, DIRNAME,
-                        EXTENSION, FILENAME_NO_EXT, CaselessDict, encode_fn, decode_fn, get_filename_tags)
+from .audioinfo import (
+    PATH,
+    FILENAME,
+    DIRPATH,
+    FILETAGS,
+    READONLY,
+    INFOTAGS,
+    DIRNAME,
+    EXTENSION,
+    FILENAME_NO_EXT,
+    CaselessDict,
+    encode_fn,
+    decode_fn,
+    get_filename_tags,
+)
 from .helperwin import RefusalLabel
-from .puddleobjects import (partial, natural_sort_key, gettag,
-                            HeaderSetting, getfiles, progress, PuddleConfig, singleerror, winsettings, issubfolder,
-                            fnmatch, errormsg)
+from .puddleobjects import (
+    partial,
+    natural_sort_key,
+    gettag,
+    HeaderSetting,
+    getfiles,
+    progress,
+    PuddleConfig,
+    singleerror,
+    winsettings,
+    issubfolder,
+    fnmatch,
+    errormsg,
+)
 from .puddlesettings import SettingsError
 
 from collections import defaultdict
@@ -49,7 +102,9 @@ def sort_key(field):
     def key(audio):
         value = audio.get(field, '')
         return natural_sort_key(value if isinstance(value, (list, str)) else str(value))
+
     return key
+
 
 status = {}
 
@@ -58,11 +113,11 @@ RETURN_ONLY = 1
 
 
 def _default_audio_player():
-    if sys.platform.startswith("linux"):
+    if sys.platform.startswith('linux'):
         return 'xdg-open'
-    elif sys.platform == "darwin":
+    elif sys.platform == 'darwin':
         return 'open -a iTunes'
-    return "clementine -p"
+    return 'clementine -p'
 
 
 def not_in_dirs(files, dirs, subfolders=True):
@@ -77,16 +132,40 @@ def not_in_dirs(files, dirs, subfolders=True):
 
 def loadsettings():
     settings = PuddleConfig()
-    titles = settings.get('tableheader', 'titles', [
-        translate('Fields', 'Filename'), translate('Fields', 'Artist'),
-        translate('Fields', 'Title'), translate('Fields', 'Album'),
-        translate('Fields', 'Track'), translate('Fields', 'Length'),
-        translate('Fields', 'Year'), translate('Fields', 'Bitrate'),
-        translate('Fields', 'Genre'), translate('Fields', 'Comment'),
-        translate('Fields', 'Dirpath')])
-    tags = settings.get('tableheader', 'tags',
-                        ['__filename', 'artist', 'title', 'album', 'track',
-                         '__length', 'year', '__bitrate', 'genre', 'comment', '__dirpath'])
+    titles = settings.get(
+        'tableheader',
+        'titles',
+        [
+            translate('Fields', 'Filename'),
+            translate('Fields', 'Artist'),
+            translate('Fields', 'Title'),
+            translate('Fields', 'Album'),
+            translate('Fields', 'Track'),
+            translate('Fields', 'Length'),
+            translate('Fields', 'Year'),
+            translate('Fields', 'Bitrate'),
+            translate('Fields', 'Genre'),
+            translate('Fields', 'Comment'),
+            translate('Fields', 'Dirpath'),
+        ],
+    )
+    tags = settings.get(
+        'tableheader',
+        'tags',
+        [
+            '__filename',
+            'artist',
+            'title',
+            'album',
+            'track',
+            '__length',
+            'year',
+            '__bitrate',
+            'genre',
+            'comment',
+            '__dirpath',
+        ],
+    )
     # checked = settings.get('tableheader', 'enabled', range(len(tags)), True)
     # checked = []
     fontsize = settings.get('table', 'fontsize', 0, True)
@@ -116,7 +195,7 @@ def has_previews(tags=None, parent=None, msg=None):
     """
 
     if msg is None:
-        msg = translate("Previews", 'Do you want to exit Preview Mode? Unsaved changes will be discarded')
+        msg = translate('Previews', 'Do you want to exit Preview Mode? Unsaved changes will be discarded')
 
     if tags is None:
         tags = status['model'].taginfo + status['model']._filtered
@@ -144,8 +223,7 @@ def has_typed_text(files=None):
     For a command that takes the files out of the table, before has_previews:
     what's saved in Preview Mode becomes a preview. The docks asked are those
     that have an askToSave method (UnsavedEdits)."""
-    return not all(control.askToSave(files) for control in status['dialogs'].values()
-                   if hasattr(control, 'askToSave'))
+    return not all(control.askToSave(files) for control in status['dialogs'].values() if hasattr(control, 'askToSave'))
 
 
 def model_tag(model, base=audioinfo.AbstractTag):
@@ -191,7 +269,7 @@ def model_tag(model, base=audioinfo.AbstractTag):
             if key in INFOTAGS:
                 return
             if model.previewMode and key in self.preview:
-                del (self.preview[key])
+                del self.preview[key]
             else:
                 super(ModelTag, self).__delitem__(key)
 
@@ -227,8 +305,7 @@ def model_tag(model, base=audioinfo.AbstractTag):
         def keys(self):
             keys = list(super(ModelTag, self).keys())
             if model.previewMode and self.preview:
-                [keys.append(key) for key in self.preview
-                 if key not in keys]
+                [keys.append(key) for key in self.preview if key not in keys]
             return keys
 
         def __len__(self):
@@ -249,7 +326,7 @@ def model_tag(model, base=audioinfo.AbstractTag):
 
                 if key not in READONLY:
                     if not value and key in self.preview and not self.stored(key):
-                        del (self.preview[key])
+                        del self.preview[key]
                     else:
                         self.preview[key] = value
                     if key in FILETAGS:
@@ -258,7 +335,7 @@ def model_tag(model, base=audioinfo.AbstractTag):
                 super(ModelTag, self).__setitem__(key, value)
 
         def update_file_fields_in_preview(self, changed_key):
-            """ Reimplements the setter-logic of the matching properties in MockTag, but for the preview."""
+            """Reimplements the setter-logic of the matching properties in MockTag, but for the preview."""
             if not changed_key or changed_key == PATH:
                 filepath = self[PATH]
             elif changed_key in (DIRPATH, FILENAME):
@@ -304,8 +381,9 @@ def _Tag(model):
         try:
             return audioinfo.open_tag(filename, lambda Kind: wrapped[Kind[0]])
         except IOError:
-            logging.warning(QT_TRANSLATE_NOOP('Messages', "Couldn't read %s, so it isn't loaded"), filename,
-                            exc_info=True)
+            logging.warning(
+                QT_TRANSLATE_NOOP('Messages', "Couldn't read %s, so it isn't loaded"), filename, exc_info=True
+            )
             return None
 
     return ReplacementTag
@@ -396,7 +474,8 @@ class Properties(QDialog):
 
 class ColumnSettings(HeaderSetting):
     """A dialog that allows you to edit the header of a TagTable widget."""
-    title = translate("Column Settings", 'Columns')
+
+    title = translate('Column Settings', 'Columns')
 
     def __init__(self, parent=None, showok=False, status=None, table=None):
 
@@ -410,8 +489,7 @@ class ColumnSettings(HeaderSetting):
         if table is not None:
             tags, hd = table.columns()
 
-            tags = ([hd.visualIndex(i), z, hd.isSectionHidden(i)] for i, z in
-                    enumerate(tags))
+            tags = ([hd.visualIndex(i), z, hd.isSectionHidden(i)] for i, z in enumerate(tags))
             tags = sorted(tags)
             checked = [i for i, t in enumerate(tags) if not t[2]]
             tags = [tuple(z[1]) for z in tags]
@@ -425,19 +503,21 @@ class ColumnSettings(HeaderSetting):
 
         if showok:
             winsettings('columnsettings', self)
-            self.setWindowTitle(translate("Column Settings", 'Select Columns'))
+            self.setWindowTitle(translate('Column Settings', 'Select Columns'))
             self.refusal = RefusalLabel()
             self.grid.addWidget(self.refusal, 2, 0, 1, 2)
         else:
             self.setWindowFlags(Qt.WindowType.Widget)
-        label = QLabel(translate("Column Settings", 'Adjust visibility of columns.'))
+        label = QLabel(translate('Column Settings', 'Adjust visibility of columns.'))
         self.grid.addWidget(label, 0, 0)
         items = [self.listbox.item(z) for z in range(self.listbox.count())]
 
         if not checked:
             checked = list(range(len(tags)))
-        [z.setCheckState(Qt.CheckState.Checked) if i in checked
-         else z.setCheckState(Qt.CheckState.Unchecked) for i, z in enumerate(items)]
+        [
+            z.setCheckState(Qt.CheckState.Checked) if i in checked else z.setCheckState(Qt.CheckState.Unchecked)
+            for i, z in enumerate(items)
+        ]
 
     def _keepEdits(self):
         """Keeps what the Title and Field boxes hold for the current column."""
@@ -450,26 +530,31 @@ class ColumnSettings(HeaderSetting):
         self._keepEdits()
         for title, field in self.tags:
             if field not in self._saved_fields and findfunc.is_pattern(field):
-                raise SettingsError(translate(
-                    'Column Settings', "A column's Field must be the name of a field, such as track, "
-                                       "not a pattern: {}").format(html.escape(field)))
+                raise SettingsError(
+                    translate(
+                        'Column Settings',
+                        "A column's Field must be the name of a field, such as track, not a pattern: {}",
+                    ).format(html.escape(field))
+                )
 
     def okClicked(self):
         self.refusal.clear()
         try:
             self.validateSettings()
         except SettingsError as e:
-            self.refusal.refuse('Settings', QT_TRANSLATE_NOOP(
-                'Settings', "An error occurred while saving the settings of <b>{}</b>: {}"),
-                self.title, str(e))
+            self.refusal.refuse(
+                'Settings',
+                QT_TRANSLATE_NOOP('Settings', 'An error occurred while saving the settings of <b>{}</b>: {}'),
+                self.title,
+                str(e),
+            )
             return
         self.applySettings()
         self.close()
 
     def applySettings(self, control=None):
         self._keepEdits()
-        checked = [z for z in range(self.listbox.count()) if
-                   self.listbox.item(z).checkState() == Qt.CheckState.Checked]
+        checked = [z for z in range(self.listbox.count()) if self.listbox.item(z).checkState() == Qt.CheckState.Checked]
         titles = [z[0] for z in self.tags]
         tags = [z[1] for z in self.tags]
         cparser = PuddleConfig()
@@ -481,8 +566,9 @@ class ColumnSettings(HeaderSetting):
         if control:
             header = control.horizontalHeader()
             shown_hidden = [i for i in range(len(self.tags)) if header.isSectionHidden(i)]
-            if [tuple(z) for z in control.model().headerdata] == [tuple(z) for z in self.tags] \
-                    and shown_hidden == hidden:
+            if [tuple(z) for z in control.model().headerdata] == [
+                tuple(z) for z in self.tags
+            ] and shown_hidden == hidden:
                 # Rebuilding the columns would drop the selection.
                 return
             control.horizontalHeader().reset()
@@ -512,6 +598,7 @@ class TagModel(QAbstractTableModel):
     undo -> undo's changes
     setTestData and unSetTestData -> Used to display temporary values in the table.
     """
+
     fileChanged = pyqtSignal(name='fileChanged')
     aboutToSort = pyqtSignal(name='aboutToSort')
     sorted = pyqtSignal(name='sorted')
@@ -707,8 +794,13 @@ class TagModel(QAbstractTableModel):
         if self.undolevel in undo:
             self.undolevel += 1
         for field in sorted(self._refused):
-            logging.warning(QT_TRANSLATE_NOOP('Messages', "Nothing was saved in the field %s: it's a pattern, "
-                                                          "not the name of a field such as track"), field)
+            logging.warning(
+                QT_TRANSLATE_NOOP(
+                    'Messages',
+                    "Nothing was saved in the field %s: it's a pattern, not the name of a field such as track",
+                ),
+                field,
+            )
         self._refused.clear()
 
     def _addUndo(self, audio, undo):
@@ -754,13 +846,11 @@ class TagModel(QAbstractTableModel):
         rows = [i for i, audio in enumerate(self.taginfo) if inside(audio.dirpath)]
         for audio in self.taginfo + self._filtered:
             if inside(audio.dirpath):
-                audio.dirpath = newdir + audio.dirpath[len(olddir):]
+                audio.dirpath = newdir + audio.dirpath[len(olddir) :]
                 if audio.library:
                     audio.save(True)
         if rows:
-            self.dataChanged.emit(
-                self.index(min(rows), 0), self.index(max(rows),
-                                                     self.columnCount() - 1))
+            self.dataChanged.emit(self.index(min(rows), 0), self.index(max(rows), self.columnCount() - 1))
 
     def columnCount(self, index=QModelIndex()):
         return len(self.headerdata)
@@ -784,14 +874,13 @@ class TagModel(QAbstractTableModel):
                 audio = self.taginfo[row]
                 tag = self.headerdata[index.column()][1]
                 val = self._toString(audio[tag])
-            except (KeyError, IndexError):
+            except KeyError, IndexError:
                 return None
 
             if role == Qt.ItemDataRole.ToolTipRole:
                 if not self.showToolTip:
                     return None
-                if self.previewMode and \
-                        audio.preview and tag in audio.preview:
+                if self.previewMode and audio.preview and tag in audio.preview:
                     try:
                         real = self._toString(audio.realvalue(tag))
                         if not real:
@@ -799,7 +888,7 @@ class TagModel(QAbstractTableModel):
                     except KeyError:
                         real = BLANK
                     if real != val:
-                        tooltip = translate('Table', "Preview: {}\nReal: {}").format(val, self._toString(real))
+                        tooltip = translate('Table', 'Preview: {}\nReal: {}').format(val, self._toString(real))
                     else:
                         tooltip = val
                 else:
@@ -813,7 +902,6 @@ class TagModel(QAbstractTableModel):
             if background is not None:
                 return colours.readable_text(background, self._palette)
         elif role == Qt.ItemDataRole.FontRole:
-
             field = self.headerdata[index.column()][1]
             f = QFont()
             if f.pointSize() != self.fontSize:
@@ -844,8 +932,9 @@ class TagModel(QAbstractTableModel):
     def flags(self, index):
         if not index.isValid():
             return Qt.ItemFlag.ItemIsEnabled
-        return Qt.ItemFlag(QAbstractTableModel.flags(self, index) |
-                            Qt.ItemFlag.ItemIsEditable | Qt.ItemFlag.ItemIsDropEnabled)
+        return Qt.ItemFlag(
+            QAbstractTableModel.flags(self, index) | Qt.ItemFlag.ItemIsEditable | Qt.ItemFlag.ItemIsDropEnabled
+        )
 
     def headerData(self, section, orientation, role=Qt.ItemDataRole.DisplayRole):
         if role == Qt.ItemDataRole.TextAlignmentRole:
@@ -961,7 +1050,7 @@ class TagModel(QAbstractTableModel):
         bottom = self.index(last, self.columnCount() - 1)
 
         while rows:
-            del (taginfo[rows[0]])
+            del taginfo[rows[0]]
             rows = [i - 1 for i in rows[1:]]
 
         if row >= len(taginfo):
@@ -993,15 +1082,13 @@ class TagModel(QAbstractTableModel):
 
     def removeFolders(self, folders, v=True):
         if v:
-            f = [i for i, tag in enumerate(self.taginfo) if tag.dirpath
-                 not in folders and not tag.library]
+            f = [i for i, tag in enumerate(self.taginfo) if tag.dirpath not in folders and not tag.library]
         else:
-            f = [i for i, tag in enumerate(self.taginfo) if tag.dirpath
-                 in folders and not tag.library]
+            f = [i for i, tag in enumerate(self.taginfo) if tag.dirpath in folders and not tag.library]
         while f:
             try:
                 self.removeRows(f[0])
-                del (f[0])
+                del f[0]
                 f = [z - 1 for z in f]
             except IndexError:
                 break
@@ -1010,9 +1097,8 @@ class TagModel(QAbstractTableModel):
     def removeRows(self, position, rows=1, index=QModelIndex()):
         """Please, only use this function to remove one row at a time. For some reason, it doesn't work
         too well on debian if more than one row is removed at a time."""
-        self.beginRemoveRows(QModelIndex(), position,
-                             position + rows - 1)
-        del (self.taginfo[position])
+        self.beginRemoveRows(QModelIndex(), position, position + rows - 1)
+        del self.taginfo[position]
         self.endRemoveRows()
         return True
 
@@ -1065,8 +1151,7 @@ class TagModel(QAbstractTableModel):
     def setHeader(self, tags):
         with self.reset_context():
             self.headerdata = tags
-            self.headerDataChanged.emit(
-                Qt.Orientation.Horizontal, 0, len(self.headerdata))
+            self.headerDataChanged.emit(Qt.Orientation.Horizontal, 0, len(self.headerdata))
 
     def setRowData(self, row, tags, undo=False, justrename=False, temp=False, audio=None):
         """A function to update one row.
@@ -1100,8 +1185,7 @@ class TagModel(QAbstractTableModel):
                 for field in tags:
                     if field not in audio._temp:
                         audio._temp[field] = audio.get(field, '')
-            undo_val = dict([(tag, copy(audio[tag])) if tag in audio
-                             else (tag, []) for tag in tags])
+            undo_val = dict([(tag, copy(audio[tag])) if tag in audio else (tag, []) for tag in tags])
             audio.update(tags)
             if undo:
                 if audio._temp:
@@ -1146,7 +1230,7 @@ class TagModel(QAbstractTableModel):
             return
         if not self.previewMode:
             return
-        unsetrows = rows[len(previews):]
+        unsetrows = rows[len(previews) :]
 
         if unsetrows:
             self.unSetTestData(rows=unsetrows)
@@ -1244,7 +1328,7 @@ class TagModel(QAbstractTableModel):
                 audio.update(undo_tags)
                 for k, v in undo_tags.items():
                     if v == [] and k in audio.preview:
-                        del (audio.preview[k])
+                        del audio.preview[k]
             else:
                 try:
                     old = deepcopy(audio.tags) if audio.library else None
@@ -1252,7 +1336,7 @@ class TagModel(QAbstractTableModel):
                 except EnvironmentError as e:
                     failed[key] = undo_tags
                     if on_error is not None and on_error(e, audio, i == len(steps) - 1) is False:
-                        failed.update(steps[i + 1:])
+                        failed.update(steps[i + 1 :])
                         break
                 else:
                     if old is not None:
@@ -1261,7 +1345,7 @@ class TagModel(QAbstractTableModel):
         if failed:
             undo[level] = failed
         else:
-            del (undo[level])
+            del undo[level]
         if rows:
             self.updateTable(rows)
             if edited:
@@ -1277,9 +1361,10 @@ class TagModel(QAbstractTableModel):
         paths = {audio.filepath for audio in files}
 
         def compact(undo):
-            steps = [{audio: tags for audio, tags in undo[level].items()
-                      if audio.filepath not in paths}
-                     for level in sorted(undo)]
+            steps = [
+                {audio: tags for audio, tags in undo[level].items() if audio.filepath not in paths}
+                for level in sorted(undo)
+            ]
             steps = [step for step in steps if step]
             undo.clear()
             for level, step in enumerate(steps):
@@ -1332,7 +1417,9 @@ class TagDelegate(QStyledItemDelegate):
                 if event.key() == Qt.Key.Key_Return:
                     shift_pressed = event.modifiers() == Qt.KeyboardModifier.ShiftModifier
                 else:
-                    shift_pressed = event.modifiers() == Qt.KeyboardModifier.ShiftModifier | Qt.KeyboardModifier.KeypadModifier
+                    shift_pressed = (
+                        event.modifiers() == Qt.KeyboardModifier.ShiftModifier | Qt.KeyboardModifier.KeypadModifier
+                    )
                 if shift_pressed:
                     editor.returnPressed = SHIFT_RETURN
                 else:
@@ -1351,6 +1438,7 @@ class TableHeader(QHeaderView):
     so that I can show the edit columns menu.
 
     Call it with tags in the usual form, to set the top header."""
+
     saveSelection = pyqtSignal(name='saveSelection')
     headerChanged = pyqtSignal([list, list], name='headerChanged')
 
@@ -1365,8 +1453,7 @@ class TableHeader(QHeaderView):
 
     def contextMenuEvent(self, event):
         menu = QMenu(self)
-        settings = menu.addAction(
-            translate("Column Settings", "&Select Columns"))
+        settings = menu.addAction(translate('Column Settings', '&Select Columns'))
         settings.triggered.connect(self.setTitles)
 
         menu.exec(event.globalPos())
@@ -1409,6 +1496,7 @@ class TagTable(QTableView):
     remRows() -> Removes the selected rows.
     playcommand -> Command to run to play files.
     """
+
     dirschanged = pyqtSignal(list, name='dirschanged')
     tagselectionchanged = pyqtSignal(name='tagselectionchanged')
     filesloaded = pyqtSignal(bool, name='filesloaded')
@@ -1476,10 +1564,19 @@ class TagTable(QTableView):
 
         self.subFolders = False
 
-        self.emits = ['dirschanged', SELECTIONCHANGED, 'filesloaded',
-                      'viewfilled', 'filesselected', 'enableUndo',
-                      'playlistchanged', 'deletedfromlib', 'libfilesedited',
-                      'previewModeChanged', 'onetomany']
+        self.emits = [
+            'dirschanged',
+            SELECTIONCHANGED,
+            'filesloaded',
+            'viewfilled',
+            'filesselected',
+            'enableUndo',
+            'playlistchanged',
+            'deletedfromlib',
+            'libfilesedited',
+            'previewModeChanged',
+            'onetomany',
+        ]
         self.receives = [
             ('loadFiles', self.loadFiles),
             ('removeFolders', self.removeFolders),
@@ -1499,7 +1596,7 @@ class TagTable(QTableView):
             (QT_TRANSLATE_NOOP('GenSettings', 'Automatically resize columns to contents'), False),
             (QT_TRANSLATE_NOOP('GenSettings', '&Preserve file modification times (if supported)'), False),
             (QT_TRANSLATE_NOOP('GenSettings', '&Keep a copy of each file while its tags are written'), False),
-            (QT_TRANSLATE_NOOP('GenSettings', 'Program to &play files with:'), _default_audio_player())
+            (QT_TRANSLATE_NOOP('GenSettings', 'Program to &play files with:'), _default_audio_player()),
         ]
 
         status['selectedrows'] = lambda: self.selectedRows
@@ -1539,7 +1636,7 @@ class TagTable(QTableView):
             try:
                 self.model().modelReset.disconnect(self.resizeColumnsToContents)
             except TypeError:
-                logging.debug("Tried to disconnect un-connected Resize-Slot")
+                logging.debug('Tried to disconnect un-connected Resize-Slot')
 
     def _getSelectedTags(self):
         columns = self.model().columns
@@ -1562,8 +1659,7 @@ class TagTable(QTableView):
 
         field_mapping = self.model().columns
         row = min(self.selectedRows)
-        fields = [field_mapping[c] for c in range(self.columnCount())
-                  if isselected(get_index(row, c))]
+        fields = [field_mapping[c] for c in range(self.columnCount()) if isselected(get_index(row, c))]
 
         audio = self.model().taginfo[row]
 
@@ -1576,8 +1672,7 @@ class TagTable(QTableView):
             self.setShowGrid(d['Show &gridlines'])
             self.verticalHeader().setVisible(d['Show &row numbers'])
             self.autoresize = d['Automatically resize columns to contents']
-            self.model().saveModification = d[
-                '&Preserve file modification times (if supported)']
+            self.model().saveModification = d['&Preserve file modification times (if supported)']
             util.keep_copies = d['&Keep a copy of each file while its tags are written']
             self.playcommand = d['Program to &play files with:'].split(' ')
             self.model().showToolTip = d['Show tooltips in file-view:']
@@ -1594,14 +1689,17 @@ class TagTable(QTableView):
                 if d == olddir:
                     self.dirs[i] = newdir
                 elif d.startswith(olddir + os.sep):
-                    self.dirs[i] = newdir + d[len(olddir):]
+                    self.dirs[i] = newdir + d[len(olddir) :]
         except IndexError:
             pass
 
     def clearAll(self):
-        msg = translate('Previews', 'Some files have uncommitted previews. '
-                                    'Changes will be lost once you unload them. <br />'
-                                    'Do you still want to unload everything?<br />')
+        msg = translate(
+            'Previews',
+            'Some files have uncommitted previews. '
+            'Changes will be lost once you unload them. <br />'
+            'Do you still want to unload everything?<br />',
+        )
         if has_typed_text() or has_previews(parent=self, msg=msg):
             return
         with self.model().reset_context():
@@ -1618,8 +1716,7 @@ class TagTable(QTableView):
             model = self.model()
             currentfile = model.taginfo[self.currentIndex().row()]
             QTableView.closeEditor(self, editor, QAbstractItemDelegate.EndEditHint.NoHint)
-            model.setDataError.emit(
-                rename_error_msg(editor.writeError, currentfile.filepath))
+            model.setDataError.emit(rename_error_msg(editor.writeError, currentfile.filepath))
             return
 
         if len(self.selectedRows) > 1:
@@ -1632,12 +1729,10 @@ class TagTable(QTableView):
 
             if editor.returnPressed == RETURN_ONLY:
                 if index.row() < self.rowCount() - 1:
-                    newindex = self.model().index(index.row() + 1,
-                                                  index.column())
+                    newindex = self.model().index(index.row() + 1, index.column())
             elif editor.returnPressed == SHIFT_RETURN:
                 if index.row() > 0:
-                    newindex = self.model().index(index.row() - 1,
-                                                  index.column())
+                    newindex = self.model().index(index.row() - 1, index.column())
 
             if newindex:
                 QTableView.closeEditor(self, editor, QAbstractItemDelegate.EndEditHint.NoHint)
@@ -1669,24 +1764,35 @@ class TagTable(QTableView):
                     removed.append(row)
                     yield None
                 except (OSError, IOError) as e:
-                    msg = messages.Text(QT_TRANSLATE_NOOP('Messages', "Couldn't remove the tag of %s: %s"),
-                                        e.filename, e.strerror, exc_info=e)
+                    msg = messages.Text(
+                        QT_TRANSLATE_NOOP('Messages', "Couldn't remove the tag of %s: %s"),
+                        e.filename,
+                        e.strerror,
+                        exc_info=e,
+                    )
                     yield msg, count
                 except NotImplementedError:
                     f = self.model().taginfo[row]
                     filename = f[PATH]
                     ext = f[EXTENSION]
-                    yield messages.Text(QT_TRANSLATE_NOOP(
-                        'Messages', "Can't remove the tag of %s: tag removal isn't supported for %s files"),
-                        filename, ext, level=logging.WARNING), count
+                    yield (
+                        messages.Text(
+                            QT_TRANSLATE_NOOP(
+                                'Messages', "Can't remove the tag of %s: tag removal isn't supported for %s files"
+                            ),
+                            filename,
+                            ext,
+                            level=logging.WARNING,
+                        ),
+                        count,
+                    )
 
         def fin():
             self.selectionChanged()
             if removed:
                 self.model().undolevel += 1
 
-        f = progress(func, translate("Table", 'Deleting tag... '),
-                     len(self.selectedRows), fin)
+        f = progress(func, translate('Table', 'Deleting tag... '), len(self.selectedRows), fin)
         f(self)
 
     def columnCount(self):
@@ -1728,15 +1834,16 @@ class TagTable(QTableView):
             names = [os.path.basename(audio.filepath) for audio in self.selectedTags]
             count = len(names)
             if count == 1:
-                text = translate("Table", "Move this file to the trash?")
+                text = translate('Table', 'Move this file to the trash?')
             else:
-                text = translate("Table", "Move %n files to the trash?", None, count)
+                text = translate('Table', 'Move %n files to the trash?', None, count)
             lines = [text, ''] + names[:5]
             if count > 5:
-                lines.append(translate("Table", "and %n more", None, count - 5))
-            result = QMessageBox.question(self, "puddletag", '\n'.join(lines))
-            steps.record('Answered "move to the trash": '
-                         + ('Yes' if result == QMessageBox.StandardButton.Yes else 'No'))
+                lines.append(translate('Table', 'and %n more', None, count - 5))
+            result = QMessageBox.question(self, 'puddletag', '\n'.join(lines))
+            steps.record(
+                'Answered "move to the trash": ' + ('Yes' if result == QMessageBox.StandardButton.Yes else 'No')
+            )
         else:
             result = QMessageBox.StandardButton.Yes
         if result != QMessageBox.StandardButton.Yes:
@@ -1752,7 +1859,7 @@ class TagTable(QTableView):
 
         def func():
             temprows = sorted(selectedRows[::])
-            for ((i, row), audio) in zip(enumerate(selectedRows), selected):
+            for (i, row), audio in zip(enumerate(selectedRows), selected):
                 try:
                     filename = audio.filepath
                     disk = os.lstat(filename).st_dev
@@ -1766,17 +1873,23 @@ class TagTable(QTableView):
                         audio.remove()
                         libtags.append(audio)
                     # Cross-thread call
-                    QMetaObject.invokeMethod(self.model(), 'removeRows',
-                                             Q_ARG(int, temprows[i]),
-                                             )
+                    QMetaObject.invokeMethod(
+                        self.model(),
+                        'removeRows',
+                        Q_ARG(int, temprows[i]),
+                    )
                     temprows = [z - 1 for z in temprows]
                     yield None
                 except TrashPermissionError as error:
                     no_trash[disk] = [error, [filename]]
                     yield None
                 except (OSError, IOError) as detail:
-                    msg = messages.Text(QT_TRANSLATE_NOOP('Messages', "Couldn't move %s to the trash: %s"),
-                                        filename, detail.strerror or str(detail), exc_info=detail)
+                    msg = messages.Text(
+                        QT_TRANSLATE_NOOP('Messages', "Couldn't move %s to the trash: %s"),
+                        filename,
+                        detail.strerror or str(detail),
+                        exc_info=detail,
+                    )
                     if i == len(selectedRows) - 1:
                         yield msg, 1
                     else:
@@ -1786,10 +1899,16 @@ class TagTable(QTableView):
             if deleted:
                 self.model().removeFromUndo(deleted)
             for error, files in no_trash.values():
-                logging.warning(QT_TRANSLATE_NOOP(
-                    'Messages', "Couldn't move the selected files on %s to the trash: that disk has no trash "
-                                "puddletag can use, so they stay where they are."),
-                    QStorageInfo(files[0]).rootPath(), exc_info=error, extra={'details': '\n'.join(files)})
+                logging.warning(
+                    QT_TRANSLATE_NOOP(
+                        'Messages',
+                        "Couldn't move the selected files on %s to the trash: that disk has no trash "
+                        'puddletag can use, so they stay where they are.',
+                    ),
+                    QStorageInfo(files[0]).rootPath(),
+                    exc_info=error,
+                    extra={'details': '\n'.join(files)},
+                )
             index = self.model().index(*last)
             if libtags:
                 self.deletedfromlib.emit(libtags)
@@ -1802,7 +1921,7 @@ class TagTable(QTableView):
                 self.selectionChanged()
             self.filesloaded.emit(bool(self.model().taginfo))
 
-        s = progress(func, translate("Table", 'Moving to the trash '), len(selectedRows), fin)
+        s = progress(func, translate('Table', 'Moving to the trash '), len(selectedRows), fin)
         if self.parentWidget():
             s(self.parentWidget())
         else:
@@ -1814,9 +1933,7 @@ class TagTable(QTableView):
 
     def dropEvent(self, event):
         mime = event.mimeData()
-        if event.source() == self and \
-                hasattr(mime, 'draggedRows') and mime.draggedRows:
-
+        if event.source() == self and hasattr(mime, 'draggedRows') and mime.draggedRows:
             row = self.rowAt(event.position().toPoint().y())
             if row == -1:
                 row = self.rowCount() - 1
@@ -1824,8 +1941,7 @@ class TagTable(QTableView):
             self.model().moveRows(mime.draggedRows, row)
             self.restoreSelection()
         else:
-            filenames = [z.path() for z
-                         in event.mimeData().urls()]
+            filenames = [z.path() for z in event.mimeData().urls()]
 
             dirs = []
             files = []
@@ -1884,8 +2000,7 @@ class TagTable(QTableView):
         drag.setHotSpot(event.pos() - self.rect().topLeft())
         dropaction = drag.exec()
         if dropaction == Qt.DropAction.MoveAction:
-            gone = [row for row, audio in zip(rows, files)
-                    if not os.path.exists(audio.filepath)]
+            gone = [row for row, audio in zip(rows, files) if not os.path.exists(audio.filepath)]
             if gone:
                 self._unload(gone)
 
@@ -1951,9 +2066,12 @@ class TagTable(QTableView):
     def selectionCommand(self, index, event=None):
         # Qt moves the current cell on Ctrl+Shift+Home/End without selecting
         # (Ctrl alone means "move, don't select"); select as Shift alone does.
-        if (event is not None and event.type() == QEvent.Type.KeyPress
-                and event.key() in (Qt.Key.Key_Home, Qt.Key.Key_End)
-                and event.modifiers() == Qt.KeyboardModifier.ControlModifier | Qt.KeyboardModifier.ShiftModifier):
+        if (
+            event is not None
+            and event.type() == QEvent.Type.KeyPress
+            and event.key() in (Qt.Key.Key_Home, Qt.Key.Key_End)
+            and event.modifiers() == Qt.KeyboardModifier.ControlModifier | Qt.KeyboardModifier.ShiftModifier
+        ):
             return QItemSelectionModel.SelectionFlag.SelectCurrent
         return QTableView.selectionCommand(self, index, event)
 
@@ -1963,7 +2081,11 @@ class TagTable(QTableView):
         # action is defined in contextMenuEvent, but if this isn't
         # done then the delegate is entered.
 
-        has_modifier = event.modifiers() in [Qt.KeyboardModifier.ControlModifier, Qt.KeyboardModifier.ShiftModifier, Qt.KeyboardModifier.ControlModifier | Qt.KeyboardModifier.ShiftModifier]
+        has_modifier = event.modifiers() in [
+            Qt.KeyboardModifier.ControlModifier,
+            Qt.KeyboardModifier.ShiftModifier,
+            Qt.KeyboardModifier.ControlModifier | Qt.KeyboardModifier.ShiftModifier,
+        ]
         if event.key() == Qt.Key.Key_Delete and self.selectedRows:
             self.trashSelected()
             return
@@ -1977,8 +2099,7 @@ class TagTable(QTableView):
             return ret
         return QTableView.keyPressEvent(self, event)
 
-    def loadFiles(self, files=None, dirs=None, append=False, subfolders=None,
-                  filepath=None, post_process=None):
+    def loadFiles(self, files=None, dirs=None, append=False, subfolders=None, filepath=None, post_process=None):
         assert files or dirs, 'Either files or dirs (or both) must be specified.'
 
         if subfolders is None:
@@ -2029,11 +2150,11 @@ class TagTable(QTableView):
 
         tags = []
         if len(dirs) == 1:
-            reading_dir = translate('Defaults', "Reading Directory: {}").format(dirs[0])
+            reading_dir = translate('Defaults', 'Reading Directory: {}').format(dirs[0])
         elif dirs:
-            reading_dir = translate('Defaults', "Reading Directory: {} + others").format(dirs[0])
+            reading_dir = translate('Defaults', 'Reading Directory: {} + others').format(dirs[0])
         else:
-            reading_dir = translate('Defaults', "Reading Dir")
+            reading_dir = translate('Defaults', 'Reading Dir')
 
         cancel_event = threading.Event()
 
@@ -2093,8 +2214,11 @@ class TagTable(QTableView):
                                 if tag is not None:
                                     loaded_tags[idx] = tag
                             except Exception:
-                                logging.warning(QT_TRANSLATE_NOOP('Messages', "Couldn't read %s, so it isn't loaded"),
-                                                filenames[idx], exc_info=True)
+                                logging.warning(
+                                    QT_TRANSLATE_NOOP('Messages', "Couldn't read %s, so it isn't loaded"),
+                                    filenames[idx],
+                                    exc_info=True,
+                                )
 
                             if not cancel_event.is_set():
                                 try:
@@ -2111,13 +2235,21 @@ class TagTable(QTableView):
                     tags.extend([t for t in loaded_tags if t is not None])
 
         if post_process:
-            s = progress(load_dir, translate("Defaults", 'Loading '), 20,
-                         lambda: post_process(tags, append, filepath),
-                         on_cancel=cancel_event.set)
+            s = progress(
+                load_dir,
+                translate('Defaults', 'Loading '),
+                20,
+                lambda: post_process(tags, append, filepath),
+                on_cancel=cancel_event.set,
+            )
         else:
-            s = progress(load_dir, translate("Defaults", 'Loading '), 20,
-                         lambda: self._loadFilesDone(tags, append, filepath),
-                         on_cancel=cancel_event.set)
+            s = progress(
+                load_dir,
+                translate('Defaults', 'Loading '),
+                20,
+                lambda: self._loadFilesDone(tags, append, filepath),
+                on_cancel=cancel_event.set,
+            )
         s(self.parentWidget())
 
     def _loadFilesDone(self, tags, append, filepath):
@@ -2233,26 +2365,32 @@ class TagTable(QTableView):
 
     def playFiles(self):
         """Play the selected files using the player specified in self.playcommand"""
-        if not self.selectedRows: return
-        if hasattr(self, "playcommand"):
-
+        if not self.selectedRows:
+            return
+        if hasattr(self, 'playcommand'):
             li = list(map(encode_fn, self.playcommand))
 
             li.extend([z.filepath for z in self.selectedTags])
 
             try:
                 Popen(li)
-            except (OSError) as detail:
+            except OSError as detail:
                 if detail.errno != 2:
-                    logging.error(QT_TRANSLATE_NOOP(
-                        'Messages', "Couldn't play the selected files: %s. "
-                                    "Does the music player you set, %s, exist?"),
-                        detail.strerror, " ".join(self.playcommand))
+                    logging.error(
+                        QT_TRANSLATE_NOOP(
+                            'Messages',
+                            "Couldn't play the selected files: %s. Does the music player you set, %s, exist?",
+                        ),
+                        detail.strerror,
+                        ' '.join(self.playcommand),
+                    )
                 else:
-                    logging.error(QT_TRANSLATE_NOOP(
-                        'Messages', "Couldn't play the selected files: "
-                                    "the music player you set, %s, doesn't exist"),
-                        " ".join(self.playcommand))
+                    logging.error(
+                        QT_TRANSLATE_NOOP(
+                            'Messages', "Couldn't play the selected files: the music player you set, %s, doesn't exist"
+                        ),
+                        ' '.join(self.playcommand),
+                    )
 
     def previewMode(self, value):
         if not value:
@@ -2282,19 +2420,22 @@ class TagTable(QTableView):
             return
 
         kept_dirs = self.dirs[::]
-        self.loadFiles(None, dirs, False, self.subFolders, None,
-                       lambda t, a, f: self.__processReload(t, a, f, sub_files, kept_dirs))
+        self.loadFiles(
+            None,
+            dirs,
+            False,
+            self.subFolders,
+            None,
+            lambda t, a, f: self.__processReload(t, a, f, sub_files, kept_dirs),
+        )
 
     def __processReload(self, tags, append, filepath, sub_files, kept_dirs):
         self.dirs = kept_dirs
         new_fns = set(z.filepath for z in tags)
-        to_remove = set(z for z in sub_files
-                        if z.filepath not in new_fns)
+        to_remove = set(z for z in sub_files if z.filepath not in new_fns)
         with self.model().reset_context():
-            self.model().taginfo = [z for z in self.model().taginfo if
-                                    z not in to_remove]
-            self.model()._filtered = [z for z in self.model()._filtered if
-                                      z not in to_remove]
+            self.model().taginfo = [z for z in self.model().taginfo if z not in to_remove]
+            self.model()._filtered = [z for z in self.model()._filtered if z not in to_remove]
             self.fillTable(tags, None)
 
         self.filesloaded.emit(True)
@@ -2310,8 +2451,7 @@ class TagTable(QTableView):
 
         self._restore = self.saveSelection()
         dirs = list(map(encode_fn, self.dirs))
-        files = [z.filepath for z in self.model().taginfo if z.dirpath
-                 not in dirs]
+        files = [z.filepath for z in self.model().taginfo if z.dirpath not in dirs]
         libfiles = [z for z in self.model().taginfo if '__library' in z]
         self.loadFiles(files, dirs, False, self.subFolders)
         self.model().load(libfiles, append=True)
@@ -2484,8 +2624,7 @@ class TagTable(QTableView):
             model_index = get_index(row, col)
             selection.select(model_index, model_index)
 
-        columns = dict((field[1], i) for i, field in
-                       enumerate(self.model().headerdata))
+        columns = dict((field[1], i) for i, field in enumerate(self.model().headerdata))
 
         for row, fn in enumerate(z.filepath for z in self.model().taginfo):
             selected_fields = data.get(fn)
@@ -2524,9 +2663,11 @@ class TagTable(QTableView):
     def setHeaderTags(self, tags, hidden=None):
         self.user_columns = None
         self.saveSelection()
-        old_column_sizes = {val[0]: self.horizontalHeader().sectionSize(idx)
-            for idx,val in enumerate(self.model().headerdata)
-            if self.horizontalHeader().sectionSize(idx) > 0}
+        old_column_sizes = {
+            val[0]: self.horizontalHeader().sectionSize(idx)
+            for idx, val in enumerate(self.model().headerdata)
+            if self.horizontalHeader().sectionSize(idx) > 0
+        }
 
         self.model().setHeader(tags)
 
@@ -2590,10 +2731,8 @@ class TagTable(QTableView):
         columns = self.selectedColumns
         for column in columns:
             index = get_index(row, column)
-            selection.merge(QItemSelection(index, index),
-                            QItemSelectionModel.SelectionFlag.Select)
-        self.selectionModel().select(selection,
-                                     QItemSelectionModel.SelectionFlag.ClearAndSelect)
+            selection.merge(QItemSelection(index, index), QItemSelectionModel.SelectionFlag.Select)
+        self.selectionModel().select(selection, QItemSelectionModel.SelectionFlag.ClearAndSelect)
 
         self.scrollTo(get_index(row, min(columns)), QAbstractItemView.ScrollHint.EnsureVisible)
 
@@ -2627,8 +2766,7 @@ class TagTable(QTableView):
                 to_select = self.nextDir(dirpaths, previous)
                 if to_select:
                     self.selectionModel().clearSelection()
-                    self.setCurrentIndex(
-                        modelindex(min(to_select), min(to_select.values())))
+                    self.setCurrentIndex(modelindex(min(to_select), min(to_select.values())))
                 else:
                     return
             else:

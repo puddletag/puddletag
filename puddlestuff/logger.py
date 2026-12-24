@@ -136,8 +136,7 @@ def init_logger(folder=None):
     terminal.addFilter(messages.LibraryFilter())
     root.addHandler(terminal)
     if handler is None:
-        logging.warning(QT_TRANSLATE_NOOP('Messages', "Can't write puddletag's log in %s: %s"),
-                        folder, error)
+        logging.warning(QT_TRANSLATE_NOOP('Messages', "Can't write puddletag's log in %s: %s"), folder, error)
     else:
         handler.addFilter(messages.LibraryFilter())
         root.addHandler(handler)

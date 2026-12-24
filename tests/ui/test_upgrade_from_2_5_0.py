@@ -8,6 +8,7 @@ made by tests/data/make_2_5_0_profile.py (tests/data/README.md says
 how); their values, the music files and the damaged window state are
 synthetic.
 """
+
 import json
 import os
 import re
@@ -73,9 +74,14 @@ def docks(win):
     """{tool window: (its area, whether it's shown, the windows sharing
     its place as tabs)}."""
     found = {dock.objectName(): dock for dock in win.findChildren(QDockWidget)}
-    return {name: (win.dockWidgetArea(dock), dock.isVisible(),
-                   sorted(other.objectName() for other in win.tabifiedDockWidgets(dock)))
-            for name, dock in sorted(found.items())}
+    return {
+        name: (
+            win.dockWidgetArea(dock),
+            dock.isVisible(),
+            sorted(other.objectName() for other in win.tabifiedDockWidgets(dock)),
+        )
+        for name, dock in sorted(found.items())
+    }
 
 
 def load(mainwin, qtbot, user, folder, count):
@@ -96,8 +102,10 @@ def shipped(name):
 def shown_window(qtbot, kind):
     """The visible window of this kind once it shows; closed ones stay
     among the top-level widgets."""
+
     def visible():
         return [w for w in QApplication.topLevelWidgets() if isinstance(w, kind) and w.isVisible()]
+
     qtbot.waitUntil(lambda: len(visible()) == 1)
     return visible()[0]
 
@@ -117,10 +125,12 @@ def restored_state(monkeypatch):
     import puddlestuff.puddletag  # noqa: F401
     from puddlestuff import tagsources
     from puddlestuff.tagsources import discogs
+
     monkeypatch.setattr(audioinfo.id3, 'v1_option', audioinfo.id3.v1_option)
     monkeypatch.setattr(audioinfo.id3, 'v2_option', audioinfo.id3.v2_option)
-    monkeypatch.setattr(confirmations, '_confirmations',
-                        {name: list(entry) for name, entry in confirmations._confirmations.items()})
+    monkeypatch.setattr(
+        confirmations, '_confirmations', {name: list(entry) for name, entry in confirmations._confirmations.items()}
+    )
     monkeypatch.setattr(audioinfo, 'mapping', audioinfo.mapping)
     monkeypatch.setattr(audioinfo, 'revmapping', deepcopy(audioinfo.revmapping))
     for cls in {kind[1] for kind in audioinfo.extensions.values()}:
@@ -196,8 +206,7 @@ def test_starts_on_the_2_5_0_profile_with_notices_only(clean_profile, tmp_path):
     # messages": these are notices.
     assert shown['messages_open']
     assert [text for text in notices if text.startswith(f'Upgraded {constants.CONFIG} from version 0')]
-    assert [text for text in notices
-            if text.startswith(f'Upgraded {settings_upgrade.TAGSOURCE_CONFIG} from version 0')]
+    assert [text for text in notices if text.startswith(f'Upgraded {settings_upgrade.TAGSOURCE_CONFIG} from version 0')]
     assert [text for text in notices if text.startswith(f'Upgraded {USER_SHORTCUTS} from version 0')]
     assert [text for text in notices if text.startswith(f'Merged your changes to {ls.menu_path} ')]
     assert [text for text in notices if text.startswith(f'Merged your changes to {ls.shortcut_path} ')]
@@ -213,10 +222,15 @@ def test_only_the_converted_and_merged_files_change_at_start(upgraded, mainwin):
     # menus.txt: the quotes above; what isn't converted or merged stays as
     # the user left it.
     changed = sorted(path for path, data in upgraded.items() if Path(path).read_bytes() != data)
-    added = sorted(str(p) for folder in (constants.CONFIGDIR, constants.SAVEDIR)
-                   for p in Path(folder).rglob('*') if p.is_file() and str(p) not in upgraded)
-    assert changed == sorted([constants.CONFIG, ls.menu_path, ls.shortcut_path,
-                              settings_upgrade.TAGSOURCE_CONFIG, USER_SHORTCUTS])
+    added = sorted(
+        str(p)
+        for folder in (constants.CONFIGDIR, constants.SAVEDIR)
+        for p in Path(folder).rglob('*')
+        if p.is_file() and str(p) not in upgraded
+    )
+    assert changed == sorted(
+        [constants.CONFIG, ls.menu_path, ls.shortcut_path, settings_upgrade.TAGSOURCE_CONFIG, USER_SHORTCUTS]
+    )
     assert added == sorted(path + '.bak' for path in changed)
     for path in changed:
         assert Path(path + '.bak').read_bytes() == upgraded[path]
@@ -228,7 +242,9 @@ def test_keys_2_5_0_saved_unchanged_follow_this_versions(upgraded, mainwin, user
     # Ctrl+=". 2.5.0 saved their first keys, which were their own, so they
     # follow this version's. Today only the first key is left.
     assert {name: keys(user, name) for name in ('&Increase Font', '&Paste')} == {
-        '&Increase Font': ['Ctrl+=', 'Ctrl+Shift++'], '&Paste': ['Ctrl+V', 'Shift+Ins']}
+        '&Increase Font': ['Ctrl+=', 'Ctrl+Shift++'],
+        '&Paste': ['Ctrl+V', 'Shift+Ins'],
+    }
 
 
 def test_select_column_key_reaches_the_2_5_0_profile(upgraded, mainwin, user):
@@ -249,10 +265,14 @@ def test_keys_2_5_0_saved_are_converted_once_and_kept_as_bak(upgraded, mainwin, 
     assert json.loads(Path(USER_SHORTCUTS).read_text(encoding='utf-8')) == {
         'info': {'version': 1},
         'commands': {'&Play': '', 'Refresh &Selected': 'Ctrl+Shift+R'},
-        'action_shortcuts': {'Synthetic Upper Title': 'Ctrl+Shift+U'}}
+        'action_shortcuts': {'Synthetic Upper Title': 'Ctrl+Shift+U'},
+    }
     assert Path(USER_SHORTCUTS + '.bak').read_bytes() == upgraded[USER_SHORTCUTS]
-    assert [t for level, t in listed() if level == 'NOTICE'
-            and t.startswith(f'Upgraded {USER_SHORTCUTS} from version 0 to 1')]
+    assert [
+        t
+        for level, t in listed()
+        if level == 'NOTICE' and t.startswith(f'Upgraded {USER_SHORTCUTS} from version 0 to 1')
+    ]
     converted = Path(USER_SHORTCUTS).read_bytes()
     restart()
     assert Path(USER_SHORTCUTS).read_bytes() == converted
@@ -267,14 +287,22 @@ def test_playlist_check_boxes_2_5_0_saved_as_numbers_show_as_saved(upgraded, mai
     # When enabled, ...". 2.5.0 saved the three boxes as 0 and 1.
     window = user.open_preferences('Playlist')
     page = window.stack.currentWidget()
-    boxes = {text: find_box(page, text).isChecked() for text in (
-        '&Write extended info', "Entries &relative to the playlist's folder",
-        'Use windows path separator (\\)')}
+    boxes = {
+        text: find_box(page, text).isChecked()
+        for text in (
+            '&Write extended info',
+            "Entries &relative to the playlist's folder",
+            'Use windows path separator (\\)',
+        )
+    }
     extpattern = page.extpattern.text()
     filename = page.filename.text()
     user.close_preferences(window, 'Cancel')
-    assert boxes == {'&Write extended info': False, "Entries &relative to the playlist's folder": True,
-                     'Use windows path separator (\\)': True}
+    assert boxes == {
+        '&Write extended info': False,
+        "Entries &relative to the playlist's folder": True,
+        'Use windows path separator (\\)': True,
+    }
     assert extpattern == '%title% (synthetic)'
     assert filename == 'synthetic %album%.m3u'
     settings = json.loads(Path(constants.CONFIG).read_text(encoding='utf-8'))
@@ -284,10 +312,12 @@ def test_playlist_check_boxes_2_5_0_saved_as_numbers_show_as_saved(upgraded, mai
     # Compared as text: True == 1 in Python.
     assert json.dumps(settings['playlist'], sort_keys=True) == (
         '{"extinfo": false, "extpattern": "%title% (synthetic)", '
-        '"filepattern": "synthetic %album%.m3u", "reldir": true, "windows_separator": true}')
+        '"filepattern": "synthetic %album%.m3u", "reldir": true, "windows_separator": true}'
+    )
     assert json.dumps(settings['autonumbering'], sort_keys=True) == (
         '{"count_by_group": false, "grouping": "%__dirpath%", "numtracks": 3, '
-        '"output_field": "track", "padlength": 2, "restart": true, "separator": true, "start": 3}')
+        '"output_field": "track", "padlength": 2, "restart": true, "separator": true, "start": 3}'
+    )
     for section in sorted(set(before) - {'autonumbering', 'playlist'}):
         assert json.dumps(settings[section], sort_keys=True) == json.dumps(before[section], sort_keys=True)
 
@@ -310,8 +340,11 @@ def test_autonumbering_wizard_opens_as_2_5_0_left_it(upgraded, mainwin, user, ma
     assert start_value == 3
     assert padding == 2
     # The separator box drops its ": Number of tracks" while restart is ticked.
-    assert boxes == {"&Restart numbering at each directory group.": True, "Add track &separator ['/']": True,
-                     'Increase counter only on group change': False}
+    assert boxes == {
+        '&Restart numbering at each directory group.': True,
+        "Add track &separator ['/']": True,
+        'Increase counter only on group change': False,
+    }
     assert geometry == QRect(60, 70, 530, 310)
 
 
@@ -348,8 +381,12 @@ def damaged_state(clean_profile):
     Synthetic. List it before mainwin."""
     copy_profile('customized')
     qt = Path(constants.QT_CONFIG)
-    qt.write_text(re.sub(r'(?m)^state=@ByteArray\(.*\)$', 'state=@ByteArray(synthetic damaged state)',
-                         qt.read_text(encoding='utf-8')), encoding='utf-8')
+    qt.write_text(
+        re.sub(
+            r'(?m)^state=@ByteArray\(.*\)$', 'state=@ByteArray(synthetic damaged state)', qt.read_text(encoding='utf-8')
+        ),
+        encoding='utf-8',
+    )
     settings_upgrade.upgrade()
     settings_upgrade.upgrade_tag_sources()
 
@@ -434,6 +471,7 @@ def test_first_start_lists_the_default_actions(first_start, mainwin, user, qtbot
     # edit actions." The two default actions are Case Conversion and
     # Standard. Synthetic file.
     from puddlestuff.actiondlg import ActionWindow
+
     make_audio('01.mp3', tmp_path / 'music', artist='Artist')
     load(mainwin, qtbot, user, tmp_path / 'music', 1)
     user.click_menu('&Actions')
@@ -504,8 +542,12 @@ def right_click_menu(user, qtbot, index):
     window = table.window()
     QTimer.singleShot(0, look)
     qtbot.mouseMove(window.windowHandle(), QPoint(5, 5))
-    qtbot.mouseClick(window.windowHandle(), Qt.MouseButton.RightButton, Qt.KeyboardModifier.NoModifier,
-                     table.viewport().mapTo(window, table.visualRect(index).center()))
+    qtbot.mouseClick(
+        window.windowHandle(),
+        Qt.MouseButton.RightButton,
+        Qt.KeyboardModifier.NoModifier,
+        table.viewport().mapTo(window, table.visualRect(index).center()),
+    )
     user.activate()
     assert seen, 'no right-click menu opened'
     return seen[0]
@@ -533,7 +575,9 @@ def test_menus_keep_the_hand_edits_and_get_the_new_commands(upgraded, mainwin, u
     assert Path(ls.menu_path + '.bak').read_bytes() == upgraded[ls.menu_path]
 
 
-def test_toolbar_button_added_by_hand_refreshes_the_selected_folder(upgraded, mainwin, user, make_audio, tmp_path, qtbot):
+def test_toolbar_button_added_by_hand_refreshes_the_selected_folder(
+    upgraded, mainwin, user, make_audio, tmp_path, qtbot
+):
     # menus.txt, Refresh Selected: "Re-reads the folders of the selected
     # files: new files in them are added and deleted ones are removed."; the
     # button is in the toolbar because the user's menus file says so ("what
@@ -548,7 +592,9 @@ def test_toolbar_button_added_by_hand_refreshes_the_selected_folder(upgraded, ma
     qtbot.waitUntil(lambda: mainwin._table.model().rowCount() == 2)
 
 
-def test_key_set_in_2_5_0_preferences_refreshes_the_selected_folder(upgraded, mainwin, user, make_audio, tmp_path, qtbot):
+def test_key_set_in_2_5_0_preferences_refreshes_the_selected_folder(
+    upgraded, mainwin, user, make_audio, tmp_path, qtbot
+):
     # menus.txt: "A key set in Preferences (Shortcuts) wins over the one in
     # these files."; Refresh Selected: "Re-reads the folders of the selected
     # files: new files in them are added and deleted ones are removed."
@@ -594,15 +640,22 @@ def test_shortcuts_page_shows_the_keys_2_5_0_left(upgraded, mainwin, user):
     keys = {table.item(r, 0).text(): table.item(r, 1).text() for r in range(table.rowCount())}
     user.close_preferences(window, 'Cancel')
 
-    assert {name: keys[name] for name in ('&Play', 'E&xtended Tags', 'Move to &Trash', 'Refresh &Selected',
-                                          'Synthetic Upper Title')} == {
-        '&Play': '', 'E&xtended Tags': 'Ctrl+Alt+E', 'Move to &Trash': 'Del',
-        'Refresh &Selected': 'Ctrl+Shift+R', 'Synthetic Upper Title': 'Ctrl+Shift+U'}
+    assert {
+        name: keys[name]
+        for name in ('&Play', 'E&xtended Tags', 'Move to &Trash', 'Refresh &Selected', 'Synthetic Upper Title')
+    } == {
+        '&Play': '',
+        'E&xtended Tags': 'Ctrl+Alt+E',
+        'Move to &Trash': 'Del',
+        'Refresh &Selected': 'Ctrl+Shift+R',
+        'Synthetic Upper Title': 'Ctrl+Shift+U',
+    }
     assert user.action('&Play').shortcut().isEmpty()
 
 
-def test_move_to_trash_asks_though_2_5_0_had_the_delete_question_off(upgraded, mainwin, user, make_audio, tmp_path,
-                                                                      qtbot, dialogs):
+def test_move_to_trash_asks_though_2_5_0_had_the_delete_question_off(
+    upgraded, mainwin, user, make_audio, tmp_path, qtbot, dialogs
+):
     # CHANGELOG: "Delete is now Move to Trash ... The question before it is
     # asked again, even if you had turned it off." menus.txt, Move to Trash:
     # "puddletag asks first, unless that confirmation is turned off".
@@ -645,14 +698,16 @@ def test_general_settings_show_as_2_5_0_saved_them(upgraded, mainwin, user):
     language = buddy(page, 'Language').currentText()
     user.close_preferences(window, 'Cancel')
 
-    assert boxes == {'&Keep a copy of each file while its tags are written': False,
-                     '&Load last folder at startup': False,
-                     '&Preserve file modification times (if supported)': False,
-                     'Automatically resize columns to contents': False,
-                     'Show &gridlines': False,
-                     'Show &row numbers': False,
-                     'Show tooltips in file-view:': True,
-                     'Su&bfolders': False}
+    assert boxes == {
+        '&Keep a copy of each file while its tags are written': False,
+        '&Load last folder at startup': False,
+        '&Preserve file modification times (if supported)': False,
+        'Automatically resize columns to contents': False,
+        'Show &gridlines': False,
+        'Show &row numbers': False,
+        'Show tooltips in file-view:': True,
+        'Su&bfolders': False,
+    }
     assert player == 'synthetic-player --enqueue'
     assert language == 'Default'
     assert not mainwin._table.showGrid()
@@ -667,9 +722,11 @@ def test_id3_settings_from_2_5_0_apply_on_save(upgraded, mainwin, user, make_aud
     # save artwork." The file and its ID3v1 tag are synthetic.
     window = user.open_preferences('Tags')
     page = window.stack.currentWidget()
-    shown = (find_box(page, 'Write ID3v2.&3').isChecked(),
-             buddy(page, 'puddletag writes').currentText(),
-             buddy(page, 'Default &pattern').text())
+    shown = (
+        find_box(page, 'Write ID3v2.&3').isChecked(),
+        buddy(page, 'puddletag writes').currentText(),
+        buddy(page, 'Default &pattern').text(),
+    )
     user.close_preferences(window, 'Cancel')
     path = make_audio('01.mp3', tmp_path / 'music', artist='Artist', title='One')
     mutagen.id3.ID3(str(path)).save(v1=2)
@@ -700,9 +757,11 @@ def test_confirmations_from_2_5_0_are_kept(upgraded, mainwin, user, make_audio, 
     user.press(Key.Key_P, Ctrl | Shift)
     qtbot.waitUntil(lambda: not mainwin._table.model().previewMode)
 
-    assert boxes == {'Confirm when exiting preview mode.': False,
-                     'Confirm when moving files to the trash.': True,
-                     'Confirm when unsaved changes in the Tag Panel or Extended Tags would be lost.': True}
+    assert boxes == {
+        'Confirm when exiting preview mode.': False,
+        'Confirm when moving files to the trash.': True,
+        'Confirm when unsaved changes in the Tag Panel or Extended Tags would be lost.': True,
+    }
     assert dialogs.calls == []
     assert mainwin._table.model().taginfo[0]['artist'] == ['Artist']
     assert audioinfo.Tag(str(path))['artist'] == ['Artist']
@@ -730,8 +789,7 @@ def test_mapping_from_2_5_0_renames_the_field(upgraded, mainwin, user, make_audi
     table = window.stack.currentWidget()._table
     rows = [[table.item(r, c).text() for c in range(3)] for r in range(table.rowCount())]
     user.close_preferences(window, 'Cancel')
-    saved = [line.split(',') for line in
-             upgraded[os.path.join(constants.CONFIGDIR, 'mappings')].decode().splitlines()]
+    saved = [line.split(',') for line in upgraded[os.path.join(constants.CONFIGDIR, 'mappings')].decode().splitlines()]
     make_audio('01.flac', tmp_path / 'music', title='One', organization='Label X')
     load(mainwin, qtbot, user, tmp_path / 'music', 1)
 
@@ -745,8 +803,7 @@ def test_preview_colour_from_2_5_0_reaches_the_table(upgraded, mainwin, user, ma
     # previews". The colours and the file are synthetic.
     window = user.open_preferences('Colours')
     listbox = window.stack.currentWidget().listbox
-    shown = {listbox.item(r, 0).text(): listbox.item(r, 0).background().color().getRgb()[:3]
-             for r in range(1, 5)}
+    shown = {listbox.item(r, 0).text(): listbox.item(r, 0).background().color().getRgb()[:3] for r in range(1, 5)}
     user.close_preferences(window, 'Cancel')
     make_audio('01.mp3', tmp_path / 'music', artist='Artist', title='One')
     load(mainwin, qtbot, user, tmp_path / 'music', 1)
@@ -762,23 +819,28 @@ def test_preview_colour_from_2_5_0_reaches_the_table(upgraded, mainwin, user, ma
 
     # 2.5.0 saved added green and edited yellow without anyone picking them:
     # they count as not saved, so the page shows the theme's.
-    assert shown == {'Field added in Extended Tags.': (255, 255, 0),
-                     'Field edited in Extended Tags.': (0, 255, 0),
-                     'Field removed in Extended Tags.': (255, 0, 0),
-                     'Row colour for files with previews.': (255, 192, 203)}
+    assert shown == {
+        'Field added in Extended Tags.': (255, 255, 0),
+        'Field edited in Extended Tags.': (0, 255, 0),
+        'Field removed in Extended Tags.': (255, 0, 0),
+        'Row colour for files with previews.': (255, 192, 203),
+    }
     assert background == (255, 192, 203)
 
 
 def tag_sources_window(user, qtbot):
     """Windows → Tag Sources, which 2.5.0 left hidden: the window, shown."""
     from puddlestuff.puddletag import status
+
     user.click_menu('Tag Sources')
     window = status['dialogs']['Tag Sources']
     qtbot.waitUntil(window.isVisible)
     return window
 
 
-def test_extended_tags_colours_2_5_0_saved_by_default_follow_the_theme(upgraded, mainwin, user, make_audio, tmp_path, qtbot):
+def test_extended_tags_colours_2_5_0_saved_by_default_follow_the_theme(
+    upgraded, mainwin, user, make_audio, tmp_path, qtbot
+):
     # preferences.txt, Colours: "Until you pick one, each comes from your
     # desktop's theme, light or dark, with its text kept readable, and
     # changes when the theme does." ... "Only the colours you pick are
@@ -815,9 +877,17 @@ def test_mass_tagging_profile_from_2_5_0_keeps_its_options(upgraded, mainwin, us
     click_item(user, profiles.listbox, 0)
     user.click(profiles.buttonlist.editButton)
     editor = opened_modal(qtbot, MTProfileEdit)
-    shown = (editor._name.text(), editor._desc.text(), editor.pattern.text(), editor.albumBound.value(),
-             editor.matchFields.text(), editor.trackBound.value(), editor.jfdi.isChecked(),
-             editor.existing.isChecked(), [editor.listbox.item(i).text() for i in range(editor.listbox.count())])
+    shown = (
+        editor._name.text(),
+        editor._desc.text(),
+        editor.pattern.text(),
+        editor.albumBound.value(),
+        editor.matchFields.text(),
+        editor.trackBound.value(),
+        editor.jfdi.isChecked(),
+        editor.existing.isChecked(),
+        [editor.listbox.item(i).text() for i in range(editor.listbox.count())],
+    )
     click_item(user, editor.listbox, 0)
     user.click(editor.buttonlist.editButton)
     source = opened_modal(qtbot, TSProfileEdit)
@@ -830,8 +900,17 @@ def test_mass_tagging_profile_from_2_5_0_keeps_its_options(upgraded, mainwin, us
 
     assert window.isVisible()
     assert profiles_listed == ['Synthetic Profile']
-    assert shown == ('Synthetic Profile', 'A synthetic profile', '%artist%/%album%/%track%. %title%', 60, 'title',
-                     75, True, True, ['Amazon (not found)', 'MusicBrainz'])
+    assert shown == (
+        'Synthetic Profile',
+        'A synthetic profile',
+        '%artist%/%album%/%track%. %title%',
+        60,
+        'title',
+        75,
+        True,
+        True,
+        ['Amazon (not found)', 'MusicBrainz'],
+    )
     assert amazon == ('Stop', 'album, artist')
 
 
@@ -843,8 +922,10 @@ def test_tag_sources_window_keeps_2_5_0_settings(upgraded, mainwin, user, qtbot)
     # CHANGELOG: "The Amazon and AllMusic tag sources are removed".
     window = tag_sources_window(user, qtbot)
     sources = [window.sourcelist.itemText(i) for i in range(window.sourcelist.count())]
-    boxes = {text: [b for b in window.findChildren(QCheckBox) if b.text() == text][0].isChecked()
-             for text in ('Automatically retrieve matches.', 'Update empty fields only.')}
+    boxes = {
+        text: [b for b in window.findChildren(QCheckBox) if b.text() == text][0].isChecked()
+        for text in ('Automatically retrieve matches.', 'Update empty fields only.')
+    }
 
     assert window.sourcelist.currentText() == 'Discogs.com'
     assert 'Amazon' not in sources and 'AllMusic.com' not in sources
@@ -862,18 +943,31 @@ def test_tag_sources_preferences_keep_2_5_0_settings(upgraded, mainwin, user):
     # `Amazon` section."
     dialog = user.open_preferences('Tag Sources')
     page = dialog.stack.currentWidget()
-    shown = (buddy(page, '&Display format for individual').text(), buddy(page, 'Display format for &retrieved').text(),
-             buddy(page, 'Minimum &percentage').value(), buddy(page, 'Match tracks using').text(),
-             buddy(page, 'Minimum percentage required for track').value(),
-             find_box(page, 'Brute force unmatched files.').isChecked())
+    shown = (
+        buddy(page, '&Display format for individual').text(),
+        buddy(page, 'Display format for &retrieved').text(),
+        buddy(page, 'Minimum &percentage').value(),
+        buddy(page, 'Match tracks using').text(),
+        buddy(page, 'Minimum percentage required for track').value(),
+        find_box(page, 'Brute force unmatched files.').isChecked(),
+    )
     user.close_preferences(dialog, 'Cancel')
     saved = json.loads(Path(constants.CONFIGDIR, 'tagsources.conf').read_text(encoding='utf-8'))
 
-    assert shown == ('%track%. %title% [synthetic]',
-                     '%artist% - %album% $if(%__numtracks%, [%__numtracks%], "")', 55, 'title, artist', 65, False)
-    assert saved['Amazon'] == {'Access Key (Stored as plain-text. Leave empty for default.)': 'synthetic-access-key',
-                               'Cover size to retrieve': 1, 'Retrieve Cover': True,
-                               'Secret Key (Stored as plain-text. Leave empty for default.)': 'synthetic-secret-key'}
+    assert shown == (
+        '%track%. %title% [synthetic]',
+        '%artist% - %album% $if(%__numtracks%, [%__numtracks%], "")',
+        55,
+        'title, artist',
+        65,
+        False,
+    )
+    assert saved['Amazon'] == {
+        'Access Key (Stored as plain-text. Leave empty for default.)': 'synthetic-access-key',
+        'Cover size to retrieve': 1,
+        'Retrieve Cover': True,
+        'Secret Key (Stored as plain-text. Leave empty for default.)': 'synthetic-secret-key',
+    }
 
 
 def test_discogs_preferences_from_2_5_0(upgraded, mainwin, user, qtbot):
@@ -899,6 +993,7 @@ def test_discogs_api_key_of_2_5_0_is_sent(upgraded, mainwin, user, qtbot):
     # token to the preference's name, and no copy stays under the old label.
     # Synthetic key.
     from puddlestuff.tagsources import discogs
+
     window = tag_sources_window(user, qtbot)
     [configure] = [b for b in window.findChildren(QToolButton) if b.toolTip() == 'Configure']
     user.click(configure)
@@ -911,9 +1006,12 @@ def test_discogs_api_key_of_2_5_0_is_sent(upgraded, mainwin, user, qtbot):
 
     assert shown == 'synthetic-discogs-token'
     assert discogs.API_KEY == 'synthetic-discogs-token'
-    assert saved['Discogs.com'] == {'API Key': 'synthetic-discogs-token', 'Cover size to retrieve': 0,
-                                    'Field to use for discogs_id': 'synthetic_discogs_id',
-                                    'Retrieve Cover': False}
+    assert saved['Discogs.com'] == {
+        'API Key': 'synthetic-discogs-token',
+        'Cover size to retrieve': 0,
+        'Field to use for discogs_id': 'synthetic_discogs_id',
+        'Retrieve Cover': False,
+    }
 
 
 def test_user_agent_box_shows_the_default_puddletag_sends(upgraded, mainwin, user):
@@ -921,6 +1019,7 @@ def test_user_agent_box_shows_the_default_puddletag_sends(upgraded, mainwin, use
     # and its address, as MusicBrainz asks of every program; leave it empty for
     # the default." 2.5.0 saved its own default, puddletag/2.5.0, in the box.
     from puddlestuff import tagsources
+
     dialog = user.open_preferences('Tag Sources')
     page = dialog.stack.currentWidget()
     shown = page._ua.toPlainText()

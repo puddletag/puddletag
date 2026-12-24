@@ -3,6 +3,7 @@ and the tag mapping (audioinfo.setmapping): what the tag classes, the
 table and the clipboard get from them. Expected values come from
 docs/source/tags.txt where it covers them, otherwise from the
 maintainer's decisions. Synthetic values and files."""
+
 import os
 import time
 from copy import deepcopy
@@ -36,9 +37,19 @@ def test_unicode_list():
     assert util.unicode_list(['a', None, '', 3]) == ['a', '3']
 
 
-@pytest.mark.parametrize('value, empty', [
-    ('', True), ([], True), (['', None], True), ([0], False),
-    (0, False), (['x'], False), (None, True), (['', 'x'], False)])
+@pytest.mark.parametrize(
+    'value, empty',
+    [
+        ('', True),
+        ([], True),
+        (['', None], True),
+        ([0], False),
+        (0, False),
+        (['x'], False),
+        (None, True),
+        (['', 'x'], False),
+    ],
+)
 def test_isempty(value, empty):
     assert util.isempty(value) is empty
 
@@ -47,7 +58,9 @@ def test_common_values_of_plain_dicts():
     tags = [{'artist': ['A'], 'title': 'T'}, {'artist': ['A'], 'title': ['U']}]
     assert util.commontags(tags) == (
         {'__image': None, 'artist': ['A'], 'title': ['T', 'U']},
-        {'artist': 2, 'title': 1}, set())
+        {'artist': 2, 'title': 1},
+        set(),
+    )
 
 
 def test_common_images():
@@ -59,8 +72,11 @@ def test_common_images():
 
 def test_cover_of_an_unknown_type_counts_as_front():
     assert util.cover_info([{'data': b'xx', 'imagetype': 30, 'mime': 'image/png'}]) == {
-        '__image_mimetype': 'image/png', '__image_size': '2',
-        '__image_type': 'Cover (Front)', '__num_images': '1'}
+        '__image_mimetype': 'image/png',
+        '__image_size': '2',
+        '__image_type': 'Cover (Front)',
+        '__num_images': '1',
+    }
 
 
 def test_no_covers_drops_the_old_cover_fields():
@@ -94,8 +110,7 @@ def test_string_values_for_patterns():
     tags = {1: 'x', '__path': '/p', 'a': '', 'b': ['x', 'y'], 'c': [''], 'd': 5}
     # the table's separator is two backslashes
     assert util.stringtags(tags) == {'__path': '/p', 'b': 'x\\\\y', 'd': '5'}
-    assert util.stringtags({'a': '', 'c': [''], 'e': None}, leaveNone=True) == {
-        'a': '', 'c': '', 'e': ''}
+    assert util.stringtags({'a': '', 'c': [''], 'e': None}, leaveNone=True) == {'a': '', 'c': '', 'e': ''}
 
 
 def test_caseless_dict():

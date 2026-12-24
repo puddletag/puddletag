@@ -18,8 +18,7 @@ import pytest
 
 from puddlestuff import tagsources, version_string
 from puddlestuff.audioinfo import DATA
-from puddlestuff.tagsources import (RetrievalError, discogs, find_id, get_encoding,
-                                    iri_to_uri, parse_searchstring)
+from puddlestuff.tagsources import RetrievalError, discogs, find_id, get_encoding, iri_to_uri, parse_searchstring
 
 # preferences.txt: "The default names puddletag, its version and its
 # address, as MusicBrainz asks of every program" ("Application
@@ -100,17 +99,20 @@ def hanging_up_server():
 
 # Downloading a page ----------------------------------------------------------
 
+
 def test_urlopen_returns_the_page(web_server):
     # Example plugin: "Pass it your url and it'll return your data."
     web_server.add('/page', b'Synthetic page')
     assert tagsources.urlopen(web_server.url + '/page') == b'Synthetic page'
 
 
-@pytest.mark.parametrize(('setting', 'sent'), [
-    pytest.param('', DEFAULT_USERAGENT, id='empty'),
-    pytest.param('Synthetic/1.0 ( https://example.org )',
-                 'Synthetic/1.0 ( https://example.org )', id='set'),
-])
+@pytest.mark.parametrize(
+    ('setting', 'sent'),
+    [
+        pytest.param('', DEFAULT_USERAGENT, id='empty'),
+        pytest.param('Synthetic/1.0 ( https://example.org )', 'Synthetic/1.0 ( https://example.org )', id='set'),
+    ],
+)
 def test_urlopen_sends_the_user_agent(web_server, monkeypatch, setting, sent):
     # preferences.txt: "The User-Agent puddletag sends to the web sites its
     # tag sources read (MusicBrainz, Discogs, Mp3tag's tag sources). The
@@ -123,11 +125,14 @@ def test_urlopen_sends_the_user_agent(web_server, monkeypatch, setting, sent):
     assert web_server.requests[-1].headers['User-Agent'] == sent
 
 
-@pytest.mark.parametrize(('status', 'message'), [
-    pytest.param(403, 'HTTP Error 403: Forbidden', id='forbidden'),
-    pytest.param(404, 'HTTP Error 404: Not Found', id='not-found'),
-    pytest.param(500, 'HTTP Error 500: Internal Server Error', id='server-error'),
-])
+@pytest.mark.parametrize(
+    ('status', 'message'),
+    [
+        pytest.param(403, 'HTTP Error 403: Forbidden', id='forbidden'),
+        pytest.param(404, 'HTTP Error 404: Not Found', id='not-found'),
+        pytest.param(500, 'HTTP Error 500: Internal Server Error', id='server-error'),
+    ],
+)
 def test_http_error_becomes_a_retrieval_error(web_server, status, message):
     # Example plugin: "Raise puddlestuff.tagsources.RetrievalError if an error
     # occurs." The docs are silent on the message and the code.
@@ -166,14 +171,16 @@ def test_retrieve_cover_returns_the_image(web_server):
 
 # Reading the search box, the files' ids and a page's encoding ----------------
 
-@pytest.mark.parametrize(('text', 'pairs'), [
-    pytest.param('Synthetic Band;Synthetic Album',
-                 [('Synthetic Band', 'Synthetic Album')], id='artist-and-album'),
-    pytest.param('Synthetic Band;', [('Synthetic Band', '')], id='artist-only'),
-    pytest.param(';Synthetic Album', [('', 'Synthetic Album')], id='album-only'),
-    pytest.param('Band 1;Album 1|Band 2;Album 2',
-                 [('Band 1', 'Album 1'), ('Band 2', 'Album 2')], id='two-pairs'),
-])
+
+@pytest.mark.parametrize(
+    ('text', 'pairs'),
+    [
+        pytest.param('Synthetic Band;Synthetic Album', [('Synthetic Band', 'Synthetic Album')], id='artist-and-album'),
+        pytest.param('Synthetic Band;', [('Synthetic Band', '')], id='artist-only'),
+        pytest.param(';Synthetic Album', [('', 'Synthetic Album')], id='album-only'),
+        pytest.param('Band 1;Album 1|Band 2;Album 2', [('Band 1', 'Album 1'), ('Band 2', 'Album 2')], id='two-pairs'),
+    ],
+)
 def test_search_text_gives_artist_and_album_pairs(text, pairs):
     """tagsources.txt: "enter the search string as **artist;album**",
     "**artist;**", "**;album**". The example plugin: "The format
@@ -197,16 +204,16 @@ def test_find_id_returns_the_id_the_files_carry():
     assert find_id([{'__id': '7'}], '__id') == '7'
 
 
-@pytest.mark.parametrize(('page', 'encoding'), [
-    pytest.param('<?xml version="1.0" encoding="ISO-8859-1"?><a/>', 'ISO-8859-1',
-                 id='double-quotes'),
-    pytest.param("<?xml version='1.0' encoding='windows-1252'?><a/>", 'windows-1252',
-                 id='single-quotes'),
-    pytest.param('<?xml version="1.0" encoding = "UTF-16" ?><a/>', 'UTF-16',
-                 id='spaces-around-equals'),
-    pytest.param('<?xml version="1.0"?><a/>', None, id='no-encoding'),
-    pytest.param('<html><body>Synthetic</body></html>', None, id='no-declaration'),
-])
+@pytest.mark.parametrize(
+    ('page', 'encoding'),
+    [
+        pytest.param('<?xml version="1.0" encoding="ISO-8859-1"?><a/>', 'ISO-8859-1', id='double-quotes'),
+        pytest.param("<?xml version='1.0' encoding='windows-1252'?><a/>", 'windows-1252', id='single-quotes'),
+        pytest.param('<?xml version="1.0" encoding = "UTF-16" ?><a/>', 'UTF-16', id='spaces-around-equals'),
+        pytest.param('<?xml version="1.0"?><a/>', None, id='no-encoding'),
+        pytest.param('<html><body>Synthetic</body></html>', None, id='no-declaration'),
+    ],
+)
 def test_encoding_named_by_the_xml_declaration(page, encoding):
     """XML 1.0, sections 2.8 and 4.3.3: `EncodingDecl ::= S 'encoding' Eq
     ('"' EncName '"' | "'" EncName "'")` and `Eq ::= S? '=' S?`. A page
@@ -215,33 +222,41 @@ def test_encoding_named_by_the_xml_declaration(page, encoding):
     assert get_encoding(page) == encoding
 
 
-@pytest.mark.parametrize(('text', 'pairs'), [
-    pytest.param(' Band ; Album ', [('Band', 'Album')], id='spaces-around'),
-    pytest.param('', [], id='empty'),
-    pytest.param('Band;Album|', [('Band', 'Album')], id='trailing-bar'),
-])
+@pytest.mark.parametrize(
+    ('text', 'pairs'),
+    [
+        pytest.param(' Band ; Album ', [('Band', 'Album')], id='spaces-around'),
+        pytest.param('', [], id='empty'),
+        pytest.param('Band;Album|', [('Band', 'Album')], id='trailing-bar'),
+    ],
+)
 def test_search_text_edge_cases(text, pairs):
     """tagsources.txt: "enter the search string as **artist;album**". Edge
     cases of the box's text are synthetic."""
     assert parse_searchstring(text) == pairs
 
 
-@pytest.mark.parametrize('text', [
-    pytest.param('Synthetic Album', id='album-only-without-semicolon'),
-    pytest.param('A;B;C', id='three-parts'),
-])
+@pytest.mark.parametrize(
+    'text',
+    [
+        pytest.param('Synthetic Album', id='album-only-without-semicolon'),
+        pytest.param('A;B;C', id='three-parts'),
+    ],
+)
 def test_search_text_without_a_pair_is_an_error(text):
     """tagsources.txt: "Anything else is searched as an album title."
     MusicBrainz catches this error to do so (synthetic texts)."""
-    with pytest.raises(RetrievalError,
-                       match='^<b>Error parsing artist/album combinations\\.</b>$'):
+    with pytest.raises(RetrievalError, match='^<b>Error parsing artist/album combinations\\.</b>$'):
         parse_searchstring(text)
 
 
-@pytest.mark.parametrize('value', [
-    pytest.param([''], id='empty-string'),
-    pytest.param([], id='empty-list'),
-])
+@pytest.mark.parametrize(
+    'value',
+    [
+        pytest.param([''], id='empty-string'),
+        pytest.param([], id='empty-list'),
+    ],
+)
 def test_find_id_skips_a_file_without_a_value(value):
     """tagsources.txt: "each album among the selected files is retrieved by
     the release id its files carry". A file with an empty field carries none
@@ -270,24 +285,29 @@ def test_encoding_of_a_page_without_one_is_the_default():
 
 # Addresses with characters outside ASCII -------------------------------------
 
+
 # RFC 3987, 3.1: "For each character in 'ucschar' or 'iprivate', apply steps
 # 2.1 through 2.3 below." "Convert the character to a sequence of one or more
 # octets using UTF-8", "Convert each octet to %HH". The query case is
 # synthetic, the same rule.
-@pytest.mark.parametrize(('iri', 'uri'), [
-    pytest.param('http://www.example.org/Dürst', 'http://www.example.org/D%C3%BCrst',
-                 id='path'),
-    pytest.param('http://www.example.org/red%09rosé#red',
-                 'http://www.example.org/red%09ros%C3%A9#red', id='keeps-percent-escapes'),
-    pytest.param('http://example.org/search?q=Björk', 'http://example.org/search?q=Bj%C3%B6rk',
-                 id='query'),
-    # WHATWG URL standard: the path percent-encode set is "the query
-    # percent-encode set and U+003F (?), U+005E (^), U+0060 (`), U+007B ({),
-    # and U+007D (})", and the query percent-encode set "the C0 control
-    # percent-encode set and U+0020 SPACE, ...": a space and the controls
-    # become %XX. Synthetic address.
-    pytest.param('http://example.org/a b', 'http://example.org/a%20b', id='space'),
-])
+@pytest.mark.parametrize(
+    ('iri', 'uri'),
+    [
+        pytest.param('http://www.example.org/Dürst', 'http://www.example.org/D%C3%BCrst', id='path'),
+        pytest.param(
+            'http://www.example.org/red%09rosé#red',
+            'http://www.example.org/red%09ros%C3%A9#red',
+            id='keeps-percent-escapes',
+        ),
+        pytest.param('http://example.org/search?q=Björk', 'http://example.org/search?q=Bj%C3%B6rk', id='query'),
+        # WHATWG URL standard: the path percent-encode set is "the query
+        # percent-encode set and U+003F (?), U+005E (^), U+0060 (`), U+007B ({),
+        # and U+007D (})", and the query percent-encode set "the C0 control
+        # percent-encode set and U+0020 SPACE, ...": a space and the controls
+        # become %XX. Synthetic address.
+        pytest.param('http://example.org/a b', 'http://example.org/a%20b', id='space'),
+    ],
+)
 def test_non_ascii_characters_are_percent_encoded_as_utf8(iri, uri):
     assert iri_to_uri(iri) == uri
 
@@ -301,8 +321,10 @@ def test_non_ascii_host_is_encoded_in_idna():
 
 # Synthetic: an address with nothing outside ASCII has nothing to encode.
 def test_ascii_address_is_unchanged():
-    assert (iri_to_uri('https://api.discogs.com/releases/249504?a=1&b=2')
-            == 'https://api.discogs.com/releases/249504?a=1&b=2')
+    assert (
+        iri_to_uri('https://api.discogs.com/releases/249504?a=1&b=2')
+        == 'https://api.discogs.com/releases/249504?a=1&b=2'
+    )
 
 
 # tagsources.txt: "puddletag supports using Mp3tag's tag sources". Their search and
@@ -316,8 +338,7 @@ def test_discogs_downloads_a_non_ascii_address(web_server, no_wait):
 
 # Failed downloads -------------------------------------------------------------
 
-OPENERS = [pytest.param(discogs.urlopen, id='discogs'),
-           pytest.param(tagsources.urlopen, id='shared')]
+OPENERS = [pytest.param(discogs.urlopen, id='discogs'), pytest.param(tagsources.urlopen, id='shared')]
 
 
 # The example plugin: "Raise puddlestuff.tagsources.RetrievalError if an error

@@ -12,7 +12,7 @@ NO = translate('Defaults', 'No')
 BLANK = translate('Defaults', '<blank>')
 KEEP = translate('Defaults', '<keep>')
 VARIOUS = translate('Defaults', 'Various')
-SYNTAX_ERROR = translate('Defaults', "SYNTAX ERROR in ${}: {}")
+SYNTAX_ERROR = translate('Defaults', 'SYNTAX ERROR in ${}: {}')
 SYNTAX_ARG_ERROR = translate('Defaults', 'SYNTAX ERROR: {} expects a number at argument {}.')
 
 
@@ -32,7 +32,7 @@ def trans_strings():
     BLANK = translate('Defaults', '<blank>')
     KEEP = translate('Defaults', '<keep>')
     VARIOUS = translate('Defaults', 'Various Artists')
-    SYNTAX_ERROR = translate('Defaults', "SYNTAX ERROR in ${}: {}")
+    SYNTAX_ERROR = translate('Defaults', 'SYNTAX ERROR in ${}: {}')
     SYNTAX_ARG_ERROR = translate('Defaults', 'SYNTAX ERROR: {} expects a number at argument {}.')
 
 
@@ -43,6 +43,7 @@ FS_ENC = sys.getfilesystemencoding()
 # Paths
 
 DATADIR = join(dirname(__file__), 'data')
+
 
 def _xdg_folder(variable, default):
     """The folder an XDG variable names, or its default under the home
@@ -92,7 +93,7 @@ BOTTOMDOCK = Qt.DockWidgetArea.BottomDockWidgetArea
 TOPDOCK = Qt.DockWidgetArea.TopDockWidgetArea
 
 # SIGNALS
-SELECTIONCHANGED = "tagselectionchanged"
+SELECTIONCHANGED = 'tagselectionchanged'
 
 # Signals used in enabling/disabling actions.
 # An actions default state is to be disabled.

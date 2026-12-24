@@ -72,8 +72,9 @@ def remove_tag(tag, parent):
                 yield None
             except (IOError, OSError) as e:
                 filename = f[audioinfo.PATH]
-                m = messages.Text(QT_TRANSLATE_NOOP('Messages', "Couldn't write %s: %s"),
-                                  filename, e.strerror, exc_info=e)
+                m = messages.Text(
+                    QT_TRANSLATE_NOOP('Messages', "Couldn't write %s: %s"), filename, e.strerror, exc_info=e
+                )
                 if row == rows[-1]:
                     yield m, 1
                 else:
@@ -85,8 +86,7 @@ def remove_tag(tag, parent):
         if any(undoable):
             status['model'].undolevel += 1
 
-    s = progress(func, translate("Tag Tools",
-                                 'Removing %s tag: ') % tag, len(files), fin)
+    s = progress(func, translate('Tag Tools', 'Removing %s tag: ') % tag, len(files), fin)
     s(parent)
 
 

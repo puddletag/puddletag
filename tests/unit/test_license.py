@@ -1,5 +1,6 @@
 """The license files: LICENSE, the GNU General Public License's own
 text, and NOTICE, which names what puddletag takes from other projects."""
+
 import hashlib
 import re
 from pathlib import Path
@@ -18,8 +19,11 @@ def test_license_is_the_gpl_version_3_text():
 def test_notice_names_only_files_there_are():
     # NOTICE: "puddletag includes code and icons from other projects"; a notice whose file
     # has gone (as the bundled pyacoustid's did) notices nothing.
-    paths = [path for line in (ROOT / 'NOTICE').read_text(encoding='utf-8').splitlines()
-             if line.startswith('    ') and not line.startswith('     ')
-             for path in re.findall(r'(?<![\w./])(?:docs|puddlestuff|tests)/[^\s:,()]+', line)]
+    paths = [
+        path
+        for line in (ROOT / 'NOTICE').read_text(encoding='utf-8').splitlines()
+        if line.startswith('    ') and not line.startswith('     ')
+        for path in re.findall(r'(?<![\w./])(?:docs|puddlestuff|tests)/[^\s:,()]+', line)
+    ]
     assert paths
     assert sorted(p for p in paths if not (ROOT / p).exists()) == []

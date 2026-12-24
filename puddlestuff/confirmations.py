@@ -73,8 +73,7 @@ class Settings(QWidget):
         load()
         self._controls = {}
         for name in _registered:
-            control = QCheckBox(translate('Confirmations',
-                                          _confirmations[name][1]))
+            control = QCheckBox(translate('Confirmations', _confirmations[name][1]))
             control.setChecked(_confirmations[name][0])
             layout.addWidget(control)
             self._controls[name] = control

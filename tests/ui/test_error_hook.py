@@ -4,6 +4,7 @@ something goes wrong" describes it: a message with the error and its
 traceback, the error in the log, and puddletag still running. The errors
 are synthetic: a puddletag function replaced by one that raises.
 """
+
 import logging
 import os
 import re
@@ -84,8 +85,7 @@ def button(window, text):
 
 
 def errors_logged(caplog):
-    return [(r.exc_info[0], str(r.exc_info[1])) for r in caplog.records
-            if r.levelno == logging.ERROR and r.exc_info]
+    return [(r.exc_info[0], str(r.exc_info[1])) for r in caplog.records if r.levelno == logging.ERROR and r.exc_info]
 
 
 def in_file(path):
@@ -119,12 +119,15 @@ def raise_in_thread():
 
 REPO = Path(__file__).resolve().parents[2]
 
-INFORMATIVE = ("puddletag ran into an error it didn't expect. It keeps running, but the command that "
-               "failed may have stopped part way: check the files it was working on.")
+INFORMATIVE = (
+    "puddletag ran into an error it didn't expect. It keeps running, but the command that "
+    'failed may have stopped part way: check the files it was working on.'
+)
 
 
-def test_error_in_a_menu_command_shows_it_and_puddletag_keeps_running(error_hook, mainwin, qtbot, user, opened,
-                                                                      monkeypatch, caplog):
+def test_error_in_a_menu_command_shows_it_and_puddletag_keeps_running(
+    error_hook, mainwin, qtbot, user, opened, monkeypatch, caplog
+):
     # menus.txt, Help, "When something goes wrong": "If puddletag runs into
     # an error it doesn't handle, it shows the error in a message instead of
     # closing, lists it in **Messages** (see above) and writes it to the log.
@@ -181,8 +184,9 @@ def test_escape_closes_the_message(error_hook, mainwin, qtbot, user, monkeypatch
     assert mainwin.isVisible()
 
 
-def test_error_in_the_background_thread_reaches_the_window(error_hook, mainwin, make_audio, tmp_path, qtbot, user,
-                                                           monkeypatch, caplog):
+def test_error_in_the_background_thread_reaches_the_window(
+    error_hook, mainwin, make_audio, tmp_path, qtbot, user, monkeypatch, caplog
+):
     # menus.txt, Help, "When something goes wrong": "it shows the error in a
     # message instead of closing" and "the command that failed may have
     # stopped part way". Remove Tag on two files writes them in a thread.
@@ -212,8 +216,9 @@ def test_error_in_the_background_thread_reaches_the_window(error_hook, mainwin, 
     qtbot.waitUntil(lambda: [in_file(p) for p in paths] == [{}, {}])
 
 
-def test_repeated_error_shows_one_message_and_counts_the_rest(error_hook, mainwin, make_audio, tmp_path, qtbot, user,
-                                                              monkeypatch, caplog):
+def test_repeated_error_shows_one_message_and_counts_the_rest(
+    error_hook, mainwin, make_audio, tmp_path, qtbot, user, monkeypatch, caplog
+):
     # menus.txt, Help, "When something goes wrong": "If more errors happen
     # while the message is open, the message counts them instead of opening
     # another; an error that keeps happening, again and again within two
@@ -228,7 +233,7 @@ def test_repeated_error_shows_one_message_and_counts_the_rest(error_hook, mainwi
         return real(self, index, role)
 
     monkeypatch.setattr(TagModel, 'data', failing_data)
-    counted = re.compile(r"(\d+) more errors happened while this message was open; they are in the log\.$")
+    counted = re.compile(r'(\d+) more errors happened while this message was open; they are in the log\.$')
 
     def counted_in_message():
         table.viewport().update()
@@ -263,13 +268,15 @@ def test_the_message_counts_the_errors_that_follow(error_hook, mainwin, qtbot, c
     message = error_message(qtbot)
     raise_in_thread()
     qtbot.waitUntil(lambda: message.informativeText() != INFORMATIVE)
-    assert message.informativeText() == (INFORMATIVE + '\n\nAnother error happened while this '
-                                         'message was open; it is in the log.')
+    assert message.informativeText() == (
+        INFORMATIVE + '\n\nAnother error happened while this message was open; it is in the log.'
+    )
     before = message.informativeText()
     raise_in_thread()
     qtbot.waitUntil(lambda: message.informativeText() != before)
-    assert message.informativeText() == (INFORMATIVE + '\n\n2 more errors happened while this '
-                                         'message was open; they are in the log.')
+    assert message.informativeText() == (
+        INFORMATIVE + '\n\n2 more errors happened while this message was open; they are in the log.'
+    )
     assert len(shown_messages()) == 1
     assert errors_logged(caplog) == [(ValueError, 'synthetic error')] * 3
 
@@ -279,11 +286,18 @@ def test_more_errors_count_reaches_the_translation(error_hook, mainwin, qtbot):
     # heart's content." menus.txt, Help, "When something goes wrong": "If more
     # errors happen while the message is open, the message counts them
     # instead of opening another." Synthetic errors and translation.
-    translator = SyntheticTranslation({
-        ('Errors', 'Another error happened while this message was open; it is in the log.'):
-            'Synthetic: one more error',
-        ('Errors', '%n more errors happened while this message was open; they are in the log.'):
-            'Synthetic: %n more errors'})
+    translator = SyntheticTranslation(
+        {
+            (
+                'Errors',
+                'Another error happened while this message was open; it is in the log.',
+            ): 'Synthetic: one more error',
+            (
+                'Errors',
+                '%n more errors happened while this message was open; they are in the log.',
+            ): 'Synthetic: %n more errors',
+        }
+    )
     QApplication.installTranslator(translator)
     try:
         raise_in_thread()
@@ -309,8 +323,9 @@ class Clock:
         return self.now
 
 
-def test_error_that_comes_back_after_two_quiet_seconds_shows_the_message_again(error_hook, mainwin, qtbot, user,
-                                                                               monkeypatch, caplog):
+def test_error_that_comes_back_after_two_quiet_seconds_shows_the_message_again(
+    error_hook, mainwin, qtbot, user, monkeypatch, caplog
+):
     # menus.txt, Help, "When something goes wrong": "If more errors happen
     # while the message is open, the message counts them instead of opening
     # another; an error that keeps happening, again and again within two
@@ -336,8 +351,9 @@ def test_error_that_comes_back_after_two_quiet_seconds_shows_the_message_again(e
     assert not shown_messages()
 
 
-def test_error_that_keeps_happening_leaves_one_step_in_the_report(error_hook, mainwin, make_audio, tmp_path, qtbot,
-                                                                  user, monkeypatch):
+def test_error_that_keeps_happening_leaves_one_step_in_the_report(
+    error_hook, mainwin, make_audio, tmp_path, qtbot, user, monkeypatch
+):
     # menus.txt, Help, "When something goes wrong": "an error that keeps
     # happening, again and again within two seconds, is only written to the
     # log until it stops", and Help: "Report a problem" lists the last steps.
@@ -454,8 +470,7 @@ def report_from_message(qtbot, user):
     return review_window(qtbot), details
 
 
-def test_report_button_shows_the_error_for_review_and_sends_it(error_hook, mainwin, qtbot, user, opened,
-                                                               monkeypatch):
+def test_report_button_shows_the_error_for_review_and_sends_it(error_hook, mainwin, qtbot, user, opened, monkeypatch):
     # menus.txt, Help: "**Report a problem** opens the report above, with the
     # error filled in." and "Check and edit the text, then click **Open on
     # GitHub** to finish the issue in your browser". The form
@@ -505,15 +520,18 @@ def test_report_leaves_out_personal_details(error_hook, mainwin, qtbot, user, op
     monkeypatch.setenv('LOGNAME', 'synthuser')
     monkeypatch.setattr('socket.gethostname', lambda: 'synthhost.example.lan')
     home = os.path.expanduser('~')
-    message = (f'{home}/Music/a.mp3 synthuser synthhost someone@example.com SynthDiscogsToken42 SynthAcoustKey7 '
-               'https://api.example.org/x?q=abba&token=Synth123')
+    message = (
+        f'{home}/Music/a.mp3 synthuser synthhost someone@example.com SynthDiscogsToken42 SynthAcoustKey7 '
+        'https://api.example.org/x?q=abba&token=Synth123'
+    )
     monkeypatch.setattr(about, 'AboutPuddletag', raising(message))
     user.click_menu('About puddletag')
 
     window, _ = report_from_message(qtbot, user)
 
-    last_line = ('ValueError: ~/Music/a.mp3 <user> <host> <email> <key> <key> '
-                 'https://api.example.org/x?q=abba&token=<removed>')
+    last_line = (
+        'ValueError: ~/Music/a.mp3 <user> <host> <email> <key> <key> https://api.example.org/x?q=abba&token=<removed>'
+    )
     assert text_of(window, 'Current Behavior').endswith(last_line + '\n```')
     assert text_of(window, 'Title') == last_line[:100]
 
@@ -574,27 +592,35 @@ def test_puddletag_quits_cleanly(tmp_path):
     # rather than crash while Python and Qt shut down.
     config = tmp_path / 'config'
     data = tmp_path / 'data'
-    code = '\n'.join([
-        'import runpy',
-        'import sys',
-        f'sys.path.insert(0, {str(REPO)!r})',
-        'from PyQt6.QtCore import QTimer',
-        'from PyQt6.QtGui import QAction',
-        'from PyQt6.QtWidgets import QApplication',
-        'real_exec = QApplication.exec',
-        'def choose_exit():',
-        '    [window] = [w for w in QApplication.topLevelWidgets() if type(w).__name__ == "MainWin"]',
-        '    [action] = [a for a in window.findChildren(QAction) if a.text() == "&Exit"]',
-        '    action.trigger()',
-        'def exec_after_exit():',
-        '    QTimer.singleShot(1000, choose_exit)',
-        '    return real_exec()',
-        'QApplication.exec = staticmethod(exec_after_exit)',
-        f'sys.argv = [{str(REPO / "puddletag")!r}]',
-        f'runpy.run_path({str(REPO / "puddletag")!r}, run_name="__main__")',
-    ])
-    env = {**os.environ, 'HOME': str(tmp_path), 'PYTHONPATH': str(REPO), 'QT_QPA_PLATFORM': 'offscreen',
-           'XDG_CONFIG_HOME': str(config), 'XDG_DATA_HOME': str(data)}
+    code = '\n'.join(
+        [
+            'import runpy',
+            'import sys',
+            f'sys.path.insert(0, {str(REPO)!r})',
+            'from PyQt6.QtCore import QTimer',
+            'from PyQt6.QtGui import QAction',
+            'from PyQt6.QtWidgets import QApplication',
+            'real_exec = QApplication.exec',
+            'def choose_exit():',
+            '    [window] = [w for w in QApplication.topLevelWidgets() if type(w).__name__ == "MainWin"]',
+            '    [action] = [a for a in window.findChildren(QAction) if a.text() == "&Exit"]',
+            '    action.trigger()',
+            'def exec_after_exit():',
+            '    QTimer.singleShot(1000, choose_exit)',
+            '    return real_exec()',
+            'QApplication.exec = staticmethod(exec_after_exit)',
+            f'sys.argv = [{str(REPO / "puddletag")!r}]',
+            f'runpy.run_path({str(REPO / "puddletag")!r}, run_name="__main__")',
+        ]
+    )
+    env = {
+        **os.environ,
+        'HOME': str(tmp_path),
+        'PYTHONPATH': str(REPO),
+        'QT_QPA_PLATFORM': 'offscreen',
+        'XDG_CONFIG_HOME': str(config),
+        'XDG_DATA_HOME': str(data),
+    }
 
     result = subprocess.run([sys.executable, '-c', code], env=env, cwd=tmp_path, timeout=60)
 
@@ -625,9 +651,11 @@ def test_error_that_cant_be_shown_goes_to_pythons_hook(error_hook, mainwin, qtbo
     # formatting the error fails.
     passed_on = []
     monkeypatch.setattr(sys, '__excepthook__', lambda t, v, tb: passed_on.append((t, str(v))))
-    monkeypatch.setattr(errorhook, 'traceback', types.SimpleNamespace(
-        format_exception=traceback.format_exception,
-        format_exception_only=synthetic_error))
+    monkeypatch.setattr(
+        errorhook,
+        'traceback',
+        types.SimpleNamespace(format_exception=traceback.format_exception, format_exception_only=synthetic_error),
+    )
     monkeypatch.setattr(about, 'AboutPuddletag', raising('cannot show'))
 
     user.click_menu('About puddletag')
@@ -657,8 +685,9 @@ def test_the_errors_report_has_the_log_toggle(error_hook, mainwin, qtbot, user, 
     assert 'ValueError: synthetic error' in box(window, 'Log').toPlainText()
 
 
-def test_error_too_long_for_the_address_goes_through_the_clipboard(error_hook, mainwin, qtbot, user, opened,
-                                                                   monkeypatch, listed):
+def test_error_too_long_for_the_address_goes_through_the_clipboard(
+    error_hook, mainwin, qtbot, user, opened, monkeypatch, listed
+):
     # menus.txt, Help: "**Report a problem** opens the report above, with the
     # error filled in." and "Copy puts the text on the clipboard". An issue
     # address has a length limit (GitHub's docs: "a URL that exceeds the
@@ -680,8 +709,11 @@ def test_error_too_long_for_the_address_goes_through_the_clipboard(error_hook, m
 
     [url] = opened
     assert len(url) <= MAX_URL_LENGTH
-    assert fields(url)['current'] == ('The report was too long for the address, so puddletag put it on the '
-                                      'clipboard: paste it here.')
+    assert fields(url)['current'] == (
+        'The report was too long for the address, so puddletag put it on the clipboard: paste it here.'
+    )
     assert text in QApplication.clipboard().text()
-    assert ('NOTICE', 'The report is too long to send in the address, so puddletag put it on the clipboard: '
-                      'paste it into the issue.') in listed()
+    assert (
+        'NOTICE',
+        'The report is too long to send in the address, so puddletag put it on the clipboard: paste it into the issue.',
+    ) in listed()

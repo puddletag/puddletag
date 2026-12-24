@@ -9,6 +9,7 @@ Steps run once each, in order, on a copy: a step that raises is logged
 and its changes dropped, and the steps after it still run. Never remove
 or renumber a step: one no longer needed keeps its number and does
 nothing."""
+
 import json
 import logging
 import os
@@ -43,29 +44,43 @@ TAG_SOURCE_PREFERENCES = {
         'Minimum Score': ('AcoustID', ['Minimum Score'], []),
     },
     'Discogs.com': {
-        'API Key': ('Discogs', ['API Key (your Discogs personal access token; stored as plain text)',
-                                'API Key (Stored as plain text. Leave empty to send none.)',
-                                'API Key (Stored as plain-text.Leave empty to use default.)'],
-                    ['API Schlüssel (Wird als Text abgelegt. Freilassen für Standard.)',  # codespell:ignore als
-                     'API Sleutel (Bewaart als plain-text. Laat deze standaard leeg.)',  # codespell:ignore als,leeg
-                     'API ключ (Хранится как обычный текст. Оставьте пустым для ключа по умолчанию.)',
-                     'API-nyckel (Lagras som oformaterad text. Lämnas tom för standard.)',  # codespell:ignore som
-                     'Chave da API (Armazenada como texto.Deixe em branco para usar a padrão.)',
-                     'Clave API (Guardada en texto plano. Por defecto en blanco.)',
-                     'Clé API (Stockée en texte claire, laissez vide pour utiliser la valeur par défaut)',
-                     'Klíč API (Uloženo jako prostý text. Ponechejte prázdné pro výchozí.)']),
-        'Cover size to retrieve': ('Discogs', ['Cover size to retrieve'],
-                                   ['Omslagsstorlek att hämta', 'Tamaho da capa para obter',
-                                    'Tamaño de la carátura a recuperar']),
+        'API Key': (
+            'Discogs',
+            [
+                'API Key (your Discogs personal access token; stored as plain text)',
+                'API Key (Stored as plain text. Leave empty to send none.)',
+                'API Key (Stored as plain-text.Leave empty to use default.)',
+            ],
+            [
+                'API Schlüssel (Wird als Text abgelegt. Freilassen für Standard.)',  # codespell:ignore als
+                'API Sleutel (Bewaart als plain-text. Laat deze standaard leeg.)',  # codespell:ignore als,leeg
+                'API ключ (Хранится как обычный текст. Оставьте пустым для ключа по умолчанию.)',
+                'API-nyckel (Lagras som oformaterad text. Lämnas tom för standard.)',  # codespell:ignore som
+                'Chave da API (Armazenada como texto.Deixe em branco para usar a padrão.)',
+                'Clave API (Guardada en texto plano. Por defecto en blanco.)',
+                'Clé API (Stockée en texte claire, laissez vide pour utiliser la valeur par défaut)',
+                'Klíč API (Uloženo jako prostý text. Ponechejte prázdné pro výchozí.)',
+            ],
+        ),
+        'Cover size to retrieve': (
+            'Discogs',
+            ['Cover size to retrieve'],
+            ['Omslagsstorlek att hämta', 'Tamaho da capa para obter', 'Tamaño de la carátura a recuperar'],
+        ),
         'Field to use for discogs_id': ('Discogs', ['Field to use for discogs_id'], []),
         'Retrieve Cover': ('Discogs', ['Retrieve Cover'], ['Hämta omslag']),
     },
     'MusicBrainz': {
-        'Amount of images to retrieve:': ('MusicBrainz', ['Amount of images to retrieve:'],
-                                          ['Antal omslag att hämta:']),
-        'Cover size to retrieve:': ('MusicBrainz', ['Cover size to retrieve:'],
-                                    ['Omslagsstorlek att hämta:',
-                                     'Tamaño de la carátura a recuperar:']),
+        'Amount of images to retrieve:': (
+            'MusicBrainz',
+            ['Amount of images to retrieve:'],
+            ['Antal omslag att hämta:'],
+        ),
+        'Cover size to retrieve:': (
+            'MusicBrainz',
+            ['Cover size to retrieve:'],
+            ['Omslagsstorlek att hämta:', 'Tamaño de la carátura a recuperar:'],
+        ),
         'Retrieve Cover': ('MusicBrainz', ['Retrieve Cover'], ['Hämtar omslag']),
     },
 }
@@ -170,8 +185,11 @@ def shipped_keys():
     package keeps that has it, oldest first]}, each as a list of key
     texts."""
     keys = {}
-    versions = [ls.shipped('data:./shortcuts', version) for version in range(1, ls.__version__)
-                if QFile.exists(f'data:./shortcuts-{version}')]
+    versions = [
+        ls.shipped('data:./shortcuts', version)
+        for version in range(1, ls.__version__)
+        if QFile.exists(f'data:./shortcuts-{version}')
+    ]
     versions.append(ls.shipped('data:./shortcuts'))
     for data in versions:
         if data is None:
@@ -225,8 +243,7 @@ def shortcuts_by_name(settings, commands, shipped=None):
         texts = [command.shown, command.name, *command.former]
         if command.context is not None:
             for translator in translators:
-                texts.extend(translator.translate(command.context, text)
-                             for text in [command.name, *command.former])
+                texts.extend(translator.translate(command.context, text) for text in [command.name, *command.former])
         texts = list(dict.fromkeys(text for text in texts if text))
         claimed.update(texts)
         if command.section == ACTION_SHORTCUTS:
@@ -295,7 +312,7 @@ def file_version(settings):
         return (0, True)
     try:
         return (int(info[VERSION]), True)
-    except (TypeError, ValueError):
+    except TypeError, ValueError:
         return (0, False)
 
 
@@ -341,9 +358,12 @@ def _upgrade(path, steps, current):
     if readable and version == current:
         return
     if readable and version > current:
-        messages.notice(QT_TRANSLATE_NOOP(
-            'Messages', "%s is version %d, newer than this puddletag's %d: left as it is"),
-            path, version, current)
+        messages.notice(
+            QT_TRANSLATE_NOOP('Messages', "%s is version %d, newer than this puddletag's %d: left as it is"),
+            path,
+            version,
+            current,
+        )
         return
 
     if not [section for section in settings if section != INFO]:
@@ -352,9 +372,11 @@ def _upgrade(path, steps, current):
         return
 
     if not readable:
-        logging.warning(QT_TRANSLATE_NOOP(
-            'Messages', "%s has a version puddletag can't read, %s: upgraded it from version 0"),
-            path, repr(settings[INFO]))
+        logging.warning(
+            QT_TRANSLATE_NOOP('Messages', "%s has a version puddletag can't read, %s: upgraded it from version 0"),
+            path,
+            repr(settings[INFO]),
+        )
 
     upgraded = deepcopy(settings)
     for number, step in steps:
@@ -368,9 +390,15 @@ def _upgrade(path, steps, current):
             # A result that can't be saved counts as a failure.
             attempt = json.loads(json.dumps(attempt))
         except Exception:
-            logging.warning(QT_TRANSLATE_NOOP(
-                'Messages', 'Upgrade step %d of %s, %s, failed: the settings it changes are left as they were'),
-                number, path, name, exc_info=True)
+            logging.warning(
+                QT_TRANSLATE_NOOP(
+                    'Messages', 'Upgrade step %d of %s, %s, failed: the settings it changes are left as they were'
+                ),
+                number,
+                path,
+                name,
+                exc_info=True,
+            )
             continue
         upgraded = attempt
 
@@ -378,6 +406,10 @@ def _upgrade(path, steps, current):
     if changed and not keep_copy(path):
         return
     if _write(path, upgraded, current) and changed:
-        messages.notice(QT_TRANSLATE_NOOP(
-            'Messages', 'Upgraded %s from version %d to %d; the old file is %s.bak'),
-            path, version, current, path)
+        messages.notice(
+            QT_TRANSLATE_NOOP('Messages', 'Upgraded %s from version %d to %d; the old file is %s.bak'),
+            path,
+            version,
+            current,
+            path,
+        )

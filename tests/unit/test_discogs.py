@@ -7,6 +7,7 @@ recordings keep only release data, which Discogs publishes under CC0: a test
 that needs a marketplace field, a heading, a credit or an image no recording
 has adds it, labelled synthetic.
 """
+
 import gzip
 import json
 from pathlib import Path
@@ -92,8 +93,7 @@ def source(web_server, monkeypatch, clock):
 def serve(web_server, release_id, release):
     """Answers release ``release_id`` with ``release``, a recorded response
     a test changed. Added after the source fixture's answers, so it wins."""
-    web_server.add(f'/releases/{release_id}', json.dumps(release),
-                   content_type='application/json')
+    web_server.add(f'/releases/{release_id}', json.dumps(release), content_type='application/json')
 
 
 def retrieve(source, release_id):
@@ -105,8 +105,7 @@ def retrieve(source, release_id):
 def retrieve_master(source, master_id, album):
     """A master's fields and tracks, retrieved as the source retrieves a
     search result that is one: by its id and type."""
-    return source.retrieve({'#r_id': str(master_id), '#release_type': 'master',
-                            'album': album})
+    return source.retrieve({'#r_id': str(master_id), '#release_type': 'master', 'album': album})
 
 
 def written(fields):
@@ -117,15 +116,24 @@ def written(fields):
 
 # The release's fields --------------------------------------------------------
 
-@pytest.mark.parametrize(('release_id', 'expected'), sorted({
-    BEATLES: ('The Beatles', 'The Beatles', 'Spain', ['Apple Records', 'Parlophone']),
-    DVORAK: ('Symphonic Variations - Scherzo Capriccioso - Legends',
-             'Antonín Dvořák & The Czech Philharmonic Orchestra & Sir Charles Mackerras',
-             'Europe', ['Supraphon']),
-    EXISTENCE: ('Existence Dance Festival', 'Fiuzz', 'Portugal', ['Spectral Records']),
-    NEVER_GONNA: ('Never Gonna Give You Up', 'Rick Astley', 'UK', ['RCA']),
-    THE_WALL: ('The Wall', 'Pink Floyd', 'UK', ['Harvest']),
-}.items()))
+
+@pytest.mark.parametrize(
+    ('release_id', 'expected'),
+    sorted(
+        {
+            BEATLES: ('The Beatles', 'The Beatles', 'Spain', ['Apple Records', 'Parlophone']),
+            DVORAK: (
+                'Symphonic Variations - Scherzo Capriccioso - Legends',
+                'Antonín Dvořák & The Czech Philharmonic Orchestra & Sir Charles Mackerras',
+                'Europe',
+                ['Supraphon'],
+            ),
+            EXISTENCE: ('Existence Dance Festival', 'Fiuzz', 'Portugal', ['Spectral Records']),
+            NEVER_GONNA: ('Never Gonna Give You Up', 'Rick Astley', 'UK', ['RCA']),
+            THE_WALL: ('The Wall', 'Pink Floyd', 'UK', ['Harvest']),
+        }.items()
+    ),
+)
 def test_release_fields(source, release_id, expected):
     """tagsources.txt: "**album**: The release's (album's) name.",
     "**artist**: The track's artist, as Discogs names it: an artist sharing a
@@ -152,8 +160,7 @@ def test_release_address_is_the_releases_page(source):
     """tagsources.txt: "**discogs_uri**: The album's discogs URI." """
     info, _ = retrieve(source, NEVER_GONNA)
 
-    assert info['discogs_uri'] == (
-        'https://www.discogs.com/release/249504-Rick-Astley-Never-Gonna-Give-You-Up')
+    assert info['discogs_uri'] == ('https://www.discogs.com/release/249504-Rick-Astley-Never-Gonna-Give-You-Up')
 
 
 def test_master_fields(source, web_server):
@@ -164,12 +171,16 @@ def test_master_fields(source, web_server):
     info, tracks = retrieve_master(source, NEVER_GONNA_MASTER, 'Never Gonna Give You Up')
 
     assert (info['album'], info['artist'], info['year'], info['discogs_uri']) == (
-        'Never Gonna Give You Up', 'Rick Astley', '1987',
-        'https://www.discogs.com/master/96559-Rick-Astley-Never-Gonna-Give-You-Up')
+        'Never Gonna Give You Up',
+        'Rick Astley',
+        '1987',
+        'https://www.discogs.com/master/96559-Rick-Astley-Never-Gonna-Give-You-Up',
+    )
     assert [(t['track'], t['title'], t['__length']) for t in tracks] == [
         ('A', 'Never Gonna Give You Up (Cake Mix)', '5:47'),
         ('B1', 'Never Gonna Give You Up (Instrumental)', '6:21'),
-        ('B2', 'Never Gonna Give You Up', '3:32')]
+        ('B2', 'Never Gonna Give You Up', '3:32'),
+    ]
     assert [r.path for r in web_server.requests] == ['/masters/96559']
 
 
@@ -183,8 +194,7 @@ def test_release_notice_links_to_its_page(source):
     includes the data." """
     info, _ = retrieve(source, EXISTENCE)
 
-    assert info['#extrainfo'] == (NOTICE, 'https://www.discogs.com/release/'
-                                  '1257896-Fiuzz-Existence-Dance-Festival')
+    assert info['#extrainfo'] == (NOTICE, 'https://www.discogs.com/release/1257896-Fiuzz-Existence-Dance-Festival')
 
 
 def test_release_notice_without_address(source, web_server):
@@ -208,8 +218,7 @@ def test_master_notice_links_to_its_page(source):
     includes the data." """
     info, _ = retrieve_master(source, NEVER_GONNA_MASTER, 'Never Gonna Give You Up')
 
-    assert info['#extrainfo'] == (NOTICE, 'https://www.discogs.com/master/'
-                                  '96559-Rick-Astley-Never-Gonna-Give-You-Up')
+    assert info['#extrainfo'] == (NOTICE, 'https://www.discogs.com/master/96559-Rick-Astley-Never-Gonna-Give-You-Up')
 
 
 def test_master_notice_without_address(source, web_server):
@@ -219,25 +228,38 @@ def test_master_notice_without_address(source, web_server):
     includes the data." The response without its uri is synthetic."""
     master = recorded(f'master-{NEVER_GONNA_MASTER}')
     del master['uri']
-    web_server.add(f'/masters/{NEVER_GONNA_MASTER}', json.dumps(master),
-                   content_type='application/json')
+    web_server.add(f'/masters/{NEVER_GONNA_MASTER}', json.dumps(master), content_type='application/json')
 
     info, _ = retrieve_master(source, NEVER_GONNA_MASTER, 'Never Gonna Give You Up')
 
     assert info['#extrainfo'] == (NOTICE, 'https://www.discogs.com/master/96559')
 
 
-@pytest.mark.parametrize(('release_id', 'expected'), [
-    pytest.param(NEVER_GONNA, [('A', 'Never Gonna Give You Up', '3:32'),
-                               ('B', 'Never Gonna Give You Up (Instrumental)', '3:30')],
-                 id='single'),
-    pytest.param(EXISTENCE, [('1', 'Other Reality', '8:24'), ('2', 'A-Team', '7:38'),
-                             ('3', 'The Myth', '7:26'), ('4', 'Prestige', '7:55'),
-                             ('5', 'Time Distortion', '6:33'), ('6', 'Aim', '7:32'),
-                             ('7', 'Break The Floor', '6:27'), ('8', 'Organic Drugs', '6:37'),
-                             ('9', 'Hinni Downmix', '5:30')],
-                 id='compilation'),
-])
+@pytest.mark.parametrize(
+    ('release_id', 'expected'),
+    [
+        pytest.param(
+            NEVER_GONNA,
+            [('A', 'Never Gonna Give You Up', '3:32'), ('B', 'Never Gonna Give You Up (Instrumental)', '3:30')],
+            id='single',
+        ),
+        pytest.param(
+            EXISTENCE,
+            [
+                ('1', 'Other Reality', '8:24'),
+                ('2', 'A-Team', '7:38'),
+                ('3', 'The Myth', '7:26'),
+                ('4', 'Prestige', '7:55'),
+                ('5', 'Time Distortion', '6:33'),
+                ('6', 'Aim', '7:32'),
+                ('7', 'Break The Floor', '6:27'),
+                ('8', 'Organic Drugs', '6:37'),
+                ('9', 'Hinni Downmix', '5:30'),
+            ],
+            id='compilation',
+        ),
+    ],
+)
 def test_track_titles_and_lengths(source, release_id, expected):
     """tagsources.txt: "**track**: Track number, or Discogs' position for a
     vinyl side, eg. **A1**.", "**title**: The track's title.", "**__length**:
@@ -253,14 +275,33 @@ def test_track_without_duration_has_no_length(source):
     _, tracks = retrieve(source, THE_WALL)
 
     assert [t['title'] for t in tracks] == [
-        'In The Flesh?', 'The Thin Ice', 'Another Brick In The Wall (Part 1)',
-        'The Happiest Days Of Our Lives', 'Another Brick In The Wall (Part 2)',
-        'Mother', 'Goodbye Blue Sky', 'Empty Spaces', 'Young Lust',
-        'One Of My Turns', "Don't Leave Me Now", 'Another Brick In The Wall Part 3',
-        'Goodbye Cruel World', 'Hey You', 'Is There Anybody Out There?',
-        'Nobody Home', 'Vera', 'Bring The Boys Back Home', 'Comfortably Numb',
-        'The Show Must Go On', 'In The Flesh', 'Run Like Hell',
-        'Waiting For The Worms', 'Stop', 'The Trial', 'Outside The Wall']
+        'In The Flesh?',
+        'The Thin Ice',
+        'Another Brick In The Wall (Part 1)',
+        'The Happiest Days Of Our Lives',
+        'Another Brick In The Wall (Part 2)',
+        'Mother',
+        'Goodbye Blue Sky',
+        'Empty Spaces',
+        'Young Lust',
+        'One Of My Turns',
+        "Don't Leave Me Now",
+        'Another Brick In The Wall Part 3',
+        'Goodbye Cruel World',
+        'Hey You',
+        'Is There Anybody Out There?',
+        'Nobody Home',
+        'Vera',
+        'Bring The Boys Back Home',
+        'Comfortably Numb',
+        'The Show Must Go On',
+        'In The Flesh',
+        'Run Like Hell',
+        'Waiting For The Worms',
+        'Stop',
+        'The Trial',
+        'Outside The Wall',
+    ]
     assert not any('__length' in track for track in tracks)
 
 
@@ -273,7 +314,8 @@ def test_track_credits(source):
     existence = {t['track']: t for t in existence}
     wall = {t['track']: t for t in wall}
     assert existence['2']['involvedpeople_track'] == (
-        'Roy Engel:Written-By, Producer;Yonatan Marcow:Written-By, Producer')
+        'Roy Engel:Written-By, Producer;Yonatan Marcow:Written-By, Producer'
+    )
     assert 'involvedpeople_track' not in existence['1']
     assert wall['B3']['involvedpeople_track'] == 'David Gilmour:Written-By;Roger Waters:Written-By'
 
@@ -302,9 +344,19 @@ def test_index_track_movements(source):
     """
     tracks = retrieve(source, DVORAK)[1]
     assert [(t.get('track'), t.get('__length')) for t in tracks] == [
-        ('1', '21:58'), ('2', '14:01'), ('3', '3:23'), ('4', '4:18'),
-        ('5', '4:06'), ('6', '5:44'), ('7', '4:23'), ('8', '5:11'),
-        ('9', '2:47'), ('10', '3:45'), ('11', '2:33'), ('12', '4:02')]
+        ('1', '21:58'),
+        ('2', '14:01'),
+        ('3', '3:23'),
+        ('4', '4:18'),
+        ('5', '4:06'),
+        ('6', '5:44'),
+        ('7', '4:23'),
+        ('8', '5:11'),
+        ('9', '2:47'),
+        ('10', '3:45'),
+        ('11', '2:33'),
+        ('12', '4:02'),
+    ]
 
 
 def test_index_track_titles(source):
@@ -313,13 +365,23 @@ def test_index_track_titles(source):
     tracks = retrieve(source, DVORAK)[1]
     assert [t['title'] for t in tracks[:2]] == [
         'Symphonic Variations Op. 78 (B. 70 1877)',
-        'Scherzo Capriccioso Op. 66 (B. 131, 1883)']
+        'Scherzo Capriccioso Op. 66 (B. 131, 1883)',
+    ]
     assert [t['title'] for t in tracks[2:]] == [
-        f'{LEGENDS}: {movement}' for movement in [
-            'I. Allegretto Non Troppo, Quasi Andantino', 'II. Molto Moderato',
-            'III. Allegro Giusto', 'IV. Molto Maestoso', 'V. Allegro Giusto',
-            'VI. Allegro Con Moto', 'VII. Allegretto Grazioso',
-            'VIII. Un Poco Allegretto', 'IX. Andante Con Moto', 'X. Andante']]
+        f'{LEGENDS}: {movement}'
+        for movement in [
+            'I. Allegretto Non Troppo, Quasi Andantino',
+            'II. Molto Moderato',
+            'III. Allegro Giusto',
+            'IV. Molto Maestoso',
+            'V. Allegro Giusto',
+            'VI. Allegro Con Moto',
+            'VII. Allegretto Grazioso',
+            'VIII. Un Poco Allegretto',
+            'IX. Andante Con Moto',
+            'X. Andante',
+        ]
+    ]
 
 
 def with_index_artists(web_server, artists, movements=None, credits=None):
@@ -340,9 +402,7 @@ def with_index_artists(web_server, artists, movements=None, credits=None):
 DVORAK_ONLY = [{'join': '', 'name': 'Antonín Dvořák'}]
 
 
-@pytest.mark.parametrize('own', [
-    pytest.param([], id='empty'),
-    pytest.param(None, id='none')])
+@pytest.mark.parametrize('own', [pytest.param([], id='empty'), pytest.param(None, id='none')])
 def test_movements_take_the_index_tracks_artists(source, web_server, own):
     """#1135: "Releases with sub-track groupings (such as movements in
     classical works) nest movements inside a `sub_tracks` array on a parent
@@ -361,22 +421,19 @@ def test_movements_keep_the_index_tracks_join(source, web_server):
     and "take the index track's"; artists Discogs joins with a ',' are written
     "A, B" (``test_comma_join_has_no_space_before_it``). Synthetic: the
     release's own first two artists, with their join, on the index track."""
-    with_index_artists(web_server, [
-        {'join': ',', 'name': 'Antonín Dvořák'},
-        {'join': '', 'name': 'The Czech Philharmonic Orchestra'}])
+    with_index_artists(
+        web_server, [{'join': ',', 'name': 'Antonín Dvořák'}, {'join': '', 'name': 'The Czech Philharmonic Orchestra'}]
+    )
     tracks = retrieve(source, DVORAK)[1]
-    assert [t['artist'] for t in tracks[2:]] == [
-        'Antonín Dvořák, The Czech Philharmonic Orchestra'] * 10
+    assert [t['artist'] for t in tracks[2:]] == ['Antonín Dvořák, The Czech Philharmonic Orchestra'] * 10
 
 
 def test_movement_with_its_own_artists_keeps_them(source, web_server):
     """#1135: "inheriting parent artists if omitted on the subtrack";
     tagsources.txt: "that name no artist of their own". Synthetic artists."""
-    with_index_artists(web_server, DVORAK_ONLY, {
-        0: [{'join': '', 'name': 'Sir Charles Mackerras'}]})
+    with_index_artists(web_server, DVORAK_ONLY, {0: [{'join': '', 'name': 'Sir Charles Mackerras'}]})
     tracks = retrieve(source, DVORAK)[1]
-    assert [t['artist'] for t in tracks[2:]] == (
-        ['Sir Charles Mackerras'] + ['Antonín Dvořák'] * 9)
+    assert [t['artist'] for t in tracks[2:]] == (['Sir Charles Mackerras'] + ['Antonín Dvořák'] * 9)
 
 
 def test_index_tracks_credits_stay_its_own(source, web_server):
@@ -384,8 +441,7 @@ def test_index_tracks_credits_stay_its_own(source, web_server):
     relevant track. Taken from the track's extraartists node". The docs are
     silent on an index track's credits; they stay the index track's.
     Synthetic credit."""
-    with_index_artists(web_server, DVORAK_ONLY, credits=[
-        {'join': '', 'name': 'Antonín Dvořák', 'role': 'Composed By'}])
+    with_index_artists(web_server, DVORAK_ONLY, credits=[{'join': '', 'name': 'Antonín Dvořák', 'role': 'Composed By'}])
     tracks = retrieve(source, DVORAK)[1]
     assert [t.get('involvedpeople_track') for t in tracks[2:]] == [None] * 10
 
@@ -408,8 +464,7 @@ def test_track_without_position_or_duration_is_kept(source, web_server):
     """Synthetic: Discogs lists a hidden track with a title only; it is a
     track of the release, not a heading."""
     release = recorded('release-10102399')
-    release['tracklist'].append(
-        {'position': '', 'type_': 'track', 'title': 'Hidden Track', 'duration': ''})
+    release['tracklist'].append({'position': '', 'type_': 'track', 'title': 'Hidden Track', 'duration': ''})
     serve(web_server, BEATLES, release)
     tracks = retrieve(source, BEATLES)[1]
     assert len(tracks) == 32
@@ -424,8 +479,16 @@ def test_track_artists(source):
     **Shift (2)**." """
     tracks = retrieve(source, EXISTENCE)[1]
     assert [t['artist'] for t in tracks] == [
-        'Menog', 'A-Team (17)', 'Painkiller (3) vs. Fiuzz', 'Abomination (2)',
-        'Khopat', 'Shift (2)', 'Tickets', 'Jaws Underground', 'MIDI-Terranien']
+        'Menog',
+        'A-Team (17)',
+        'Painkiller (3) vs. Fiuzz',
+        'Abomination (2)',
+        'Khopat',
+        'Shift (2)',
+        'Tickets',
+        'Jaws Underground',
+        'MIDI-Terranien',
+    ]
     # The album's artist applies to a track with none of its own.
     assert all('artist' not in t for t in retrieve(source, NEVER_GONNA)[1])
 
@@ -438,7 +501,8 @@ def test_disc_numbers(source):
     info, tracks = retrieve(source, BEATLES)
     assert info['discs'] == '2'
     assert [(t['discnumber'], t['track']) for t in tracks[:30]] == (
-        [('1', str(n)) for n in range(1, 18)] + [('2', str(n)) for n in range(1, 14)])
+        [('1', str(n)) for n in range(1, 18)] + [('2', str(n)) for n in range(1, 14)]
+    )
     assert tracks[30]['track'] == 'Data'
     assert 'discnumber' not in tracks[30]
     for release_id in [NEVER_GONNA, THE_WALL]:
@@ -452,10 +516,33 @@ def test_lp_positions_are_kept(source):
     vinyl side, eg. **A1**." """
     tracks = retrieve(source, THE_WALL)[1]
     assert [t['track'] for t in tracks] == [
-        'A1', 'A2', 'A3', 'A4', 'A5', 'A6',
-        'B1', 'B2', 'B3', 'B4', 'B5', 'B6', 'B7',
-        'C1', 'C2', 'C3', 'C4', 'C5', 'C6',
-        'D1', 'D2', 'D3', 'D4', 'D5', 'D6', 'D7']
+        'A1',
+        'A2',
+        'A3',
+        'A4',
+        'A5',
+        'A6',
+        'B1',
+        'B2',
+        'B3',
+        'B4',
+        'B5',
+        'B6',
+        'B7',
+        'C1',
+        'C2',
+        'C3',
+        'C4',
+        'C5',
+        'C6',
+        'D1',
+        'D2',
+        'D3',
+        'D4',
+        'D5',
+        'D6',
+        'D7',
+    ]
 
 
 def synthetic_credits(web_server):
@@ -486,20 +573,35 @@ def test_comma_join_has_no_space_before_it(source, web_server):
 # The release's fields as the docs name them ----------------------------------
 
 ALBUM_FIELDS = {
-    'album', 'artist', 'catno', 'country', 'discogs_format',
-    'discogs_master_url', 'discogs_notes', 'discogs_r_id', 'discogs_uri',
-    'discs', 'format', 'genre', 'involvedpeople_album', 'label', 'style',
+    'album',
+    'artist',
+    'catno',
+    'country',
+    'discogs_format',
+    'discogs_master_url',
+    'discogs_notes',
+    'discogs_r_id',
+    'discogs_uri',
+    'discs',
+    'format',
+    'genre',
+    'involvedpeople_album',
+    'label',
+    'style',
     'year',
 }
 
 
-@pytest.mark.parametrize('release_id, expected', [
-    (BEATLES, (['Rock'], ['Art Rock', 'Pop Rock'])),
-    (DVORAK, (['Classical'], ['Romantic'])),
-    (EXISTENCE, (['Electronic'], ['Psy-Trance'])),
-    (NEVER_GONNA, (['Electronic', 'Pop'], ['Euro-Disco'])),
-    (THE_WALL, (['Rock'], ['Prog Rock', 'Art Rock'])),
-])
+@pytest.mark.parametrize(
+    'release_id, expected',
+    [
+        (BEATLES, (['Rock'], ['Art Rock', 'Pop Rock'])),
+        (DVORAK, (['Classical'], ['Romantic'])),
+        (EXISTENCE, (['Electronic'], ['Psy-Trance'])),
+        (NEVER_GONNA, (['Electronic', 'Pop'], ['Euro-Disco'])),
+        (THE_WALL, (['Rock'], ['Prog Rock', 'Art Rock'])),
+    ],
+)
 def test_genre_and_style(source, release_id, expected):
     """tagsources.txt: "**genre**: Genres associated with the album.",
     "**style**: Discogs styles."; tut5.txt: "Discogs gave **artist=TKZee,
@@ -520,13 +622,16 @@ def test_master_genre_and_style(source):
     assert 'styles' not in info
 
 
-@pytest.mark.parametrize('release_id, expected', [
-    (BEATLES, ['05099962829724']),
-    (DVORAK, ['SU 3533-2 031']),
-    (EXISTENCE, ['SPLCD005']),
-    (NEVER_GONNA, ['PB 41447']),
-    (THE_WALL, ['SHDW 411']),
-])
+@pytest.mark.parametrize(
+    'release_id, expected',
+    [
+        (BEATLES, ['05099962829724']),
+        (DVORAK, ['SU 3533-2 031']),
+        (EXISTENCE, ['SPLCD005']),
+        (NEVER_GONNA, ['PB 41447']),
+        (THE_WALL, ['SHDW 411']),
+    ],
+)
 def test_catalog_numbers(source, release_id, expected):
     """tagsources.txt: "**catno**: Discogs catalog number." A number the
     labels share is given once."""
@@ -534,13 +639,16 @@ def test_catalog_numbers(source, release_id, expected):
     assert info['catno'] == expected
 
 
-@pytest.mark.parametrize('release_id, expected', [
-    (BEATLES, ['CD']),
-    (DVORAK, ['CD']),
-    (EXISTENCE, ['CD']),
-    (NEVER_GONNA, ['Vinyl']),
-    (THE_WALL, ['Vinyl']),
-])
+@pytest.mark.parametrize(
+    'release_id, expected',
+    [
+        (BEATLES, ['CD']),
+        (DVORAK, ['CD']),
+        (EXISTENCE, ['CD']),
+        (NEVER_GONNA, ['Vinyl']),
+        (THE_WALL, ['Vinyl']),
+    ],
+)
 def test_format_media(source, release_id, expected):
     """tagsources.txt: "**discogs_format**: The album's release media (eg.
     Vinyl, CD, etc.)" """
@@ -560,16 +668,21 @@ def test_format_descriptions_keep_discogs_order(source):
         NEVER_GONNA: ['7"', '45 RPM', 'Single', 'Stereo'],
         THE_WALL: ['LP', 'Album', 'Repress', 'Stereo'],
     }
-    assert {release_id: retrieve(source, release_id)[0]['format']
-            for release_id in RELEASES} == expected
+    assert {release_id: retrieve(source, release_id)[0]['format'] for release_id in RELEASES} == expected
 
 
-@pytest.mark.parametrize('release_id, expected', [
-    (EXISTENCE, 'Fiuzz:Compiled By;Painkiller (3):Mastered By;Roy Engel:Mastered By'),
-    (NEVER_GONNA, 'Me Company:Design;Mark McGuire:Engineer;Mike Duffy:Engineer;'
-                  'Miles Showell:Lacquer Cut By;Pete Hammond:Mixed By;'
-                  'Stock, Aitken & Waterman:Producer, Written-By'),
-])
+@pytest.mark.parametrize(
+    'release_id, expected',
+    [
+        (EXISTENCE, 'Fiuzz:Compiled By;Painkiller (3):Mastered By;Roy Engel:Mastered By'),
+        (
+            NEVER_GONNA,
+            'Me Company:Design;Mark McGuire:Engineer;Mike Duffy:Engineer;'
+            'Miles Showell:Lacquer Cut By;Pete Hammond:Mixed By;'
+            'Stock, Aitken & Waterman:Producer, Written-By',
+        ),
+    ],
+)
 def test_album_credits(source, release_id, expected):
     """tagsources.txt: "**involvedpeople_album**: People involved with the
     album's creation. Taken from the extraartists node for the album, several
@@ -592,13 +705,16 @@ def test_master_has_no_release_id(source):
     assert 'discogs_r_id' not in info
 
 
-@pytest.mark.parametrize('release_id, expected', [
-    (BEATLES, '2013-10-27'),
-    (DVORAK, '2002'),
-    (EXISTENCE, '2007-12'),
-    (NEVER_GONNA, '1987-07'),
-    (THE_WALL, None),
-])
+@pytest.mark.parametrize(
+    'release_id, expected',
+    [
+        (BEATLES, '2013-10-27'),
+        (DVORAK, '2002'),
+        (EXISTENCE, '2007-12'),
+        (NEVER_GONNA, '1987-07'),
+        (THE_WALL, None),
+    ],
+)
 def test_release_date(source, release_id, expected):
     """tagsources.txt: "**year**: The album's release date." Discogs writes
     what it doesn't know as 00 (or 0 for a year): the date has only what is
@@ -625,6 +741,7 @@ def test_only_documented_fields(source, web_server):
 
 # Looking up a release --------------------------------------------------------
 
+
 def lookup(source, *files):
     """What the source finds when Search is clicked with the search box
     empty: one search per album among the files, grouped as the Tag
@@ -645,10 +762,13 @@ def test_search_by_release_id(source, text):
     assert albums(source.keyword_search(text)) == ['Never Gonna Give You Up']
 
 
-@pytest.mark.parametrize('text', [
-    ':r 249504',
-    pytest.param(':r249504', id='no-space'),  # synthetic: the docs show a space
-])
+@pytest.mark.parametrize(
+    'text',
+    [
+        ':r 249504',
+        pytest.param(':r249504', id='no-space'),  # synthetic: the docs show a space
+    ],
+)
 def test_r_release_id(source, text):
     """tagsources.txt: "To retrieve a release, type or paste in the search box
     its Discogs release id, eg. **1257896** or **:r 1257896**" The text
@@ -664,12 +784,15 @@ def test_r_without_id(source, web_server):
     assert web_server.requests == []
 
 
-@pytest.mark.parametrize('text', [
-    'Rick Astley;Never Gonna Give You Up',
-    'Rick Astley;',
-    ';Never Gonna Give You Up',
-    'never gonna give you up',
-])
+@pytest.mark.parametrize(
+    'text',
+    [
+        'Rick Astley;Never Gonna Give You Up',
+        'Rick Astley;',
+        ';Never Gonna Give You Up',
+        'never gonna give you up',
+    ],
+)
 def test_text_is_not_searched(source, web_server, text):
     """tagsources.txt: "puddletag doesn't search Discogs by artist or album."
     The texts are synthetic."""
@@ -679,18 +802,20 @@ def test_text_is_not_searched(source, web_server, text):
     assert web_server.requests == []
 
 
-MASTER_MESSAGE = ("That is a Discogs master, not a release: use one of the "
-                  "master's releases instead.")
+MASTER_MESSAGE = "That is a Discogs master, not a release: use one of the master's releases instead."
 NEVER_GONNA_PAGE = 'https://www.discogs.com/release/249504-Rick-Astley-Never-Gonna-Give-You-Up'
 
 
-@pytest.mark.parametrize('text', [
-    pytest.param(' [r249504] ', id='spaces'),  # synthetic
-    pytest.param('R249504', id='capital'),  # synthetic
-    pytest.param('[R249504]', id='capital-brackets'),  # synthetic
-    '[r249504]',
-    'r249504',
-])
+@pytest.mark.parametrize(
+    'text',
+    [
+        pytest.param(' [r249504] ', id='spaces'),  # synthetic
+        pytest.param('R249504', id='capital'),  # synthetic
+        pytest.param('[R249504]', id='capital-brackets'),  # synthetic
+        '[r249504]',
+        'r249504',
+    ],
+)
 def test_release_code(source, web_server, text):
     """tagsources.txt: "the code Discogs shows on the release's page, eg.
     **[r1257896]** (a click there copies it), or **r1257896**"; #1135: "Discogs
@@ -700,19 +825,24 @@ def test_release_code(source, web_server, text):
     assert [r.path for r in web_server.requests] == ['/releases/249504']
 
 
-@pytest.mark.parametrize('text', [
-    pytest.param('HTTPS://WWW.DISCOGS.COM/release/249504', id='capital-host'),  # synthetic
-    pytest.param('http://discogs.com/release/249504', id='http-no-www'),  # synthetic
-    pytest.param('https://www.discogs.com/Rick-Astley-Never-Gonna-Give-You-Up/release/249504',
-                 id='old-form'),  # synthetic
-    pytest.param('https://www.discogs.com/de/release/249504-Rick-Astley-Never-Gonna-Give-You-Up',
-                 id='language'),  # synthetic
-    pytest.param('https://www.discogs.com/release/249504', id='no-name'),
-    pytest.param(NEVER_GONNA_PAGE, id='page'),
-    pytest.param(NEVER_GONNA_PAGE + '/', id='slash'),  # synthetic
-    pytest.param(NEVER_GONNA_PAGE + '?ev=rr#images', id='query'),  # synthetic
-    pytest.param('www.discogs.com/release/249504', id='no-scheme'),  # synthetic
-])
+@pytest.mark.parametrize(
+    'text',
+    [
+        pytest.param('HTTPS://WWW.DISCOGS.COM/release/249504', id='capital-host'),  # synthetic
+        pytest.param('http://discogs.com/release/249504', id='http-no-www'),  # synthetic
+        pytest.param(
+            'https://www.discogs.com/Rick-Astley-Never-Gonna-Give-You-Up/release/249504', id='old-form'
+        ),  # synthetic
+        pytest.param(
+            'https://www.discogs.com/de/release/249504-Rick-Astley-Never-Gonna-Give-You-Up', id='language'
+        ),  # synthetic
+        pytest.param('https://www.discogs.com/release/249504', id='no-name'),
+        pytest.param(NEVER_GONNA_PAGE, id='page'),
+        pytest.param(NEVER_GONNA_PAGE + '/', id='slash'),  # synthetic
+        pytest.param(NEVER_GONNA_PAGE + '?ev=rr#images', id='query'),  # synthetic
+        pytest.param('www.discogs.com/release/249504', id='no-scheme'),  # synthetic
+    ],
+)
 def test_release_address(source, web_server, text):
     """tagsources.txt: "or the address of its page on discogs.com, eg.
     **https://www.discogs.com/release/1257896-Fiuzz-Existence-Dance-Festival**";
@@ -724,23 +854,27 @@ def test_release_address(source, web_server, text):
     assert [r.path for r in web_server.requests] == ['/releases/249504']
 
 
-@pytest.mark.parametrize('text', [
-    pytest.param(
-        'https://www.discogs.com/release/16106482-Dvořák-Czech-Philharmonic-Orchestra-'
-        'Sir-Charles-Mackerras-Symphonic-Variations-Scherzo-Capriccioso',
-        id='as-recorded'),
-    pytest.param(
-        'https://www.discogs.com/release/16106482-Dvo%C5%99%C3%A1k-Czech-Philharmonic-Orchestra-'
-        'Sir-Charles-Mackerras-Symphonic-Variations-Scherzo-Capriccioso',
-        id='encoded'),
-])
+@pytest.mark.parametrize(
+    'text',
+    [
+        pytest.param(
+            'https://www.discogs.com/release/16106482-Dvořák-Czech-Philharmonic-Orchestra-'
+            'Sir-Charles-Mackerras-Symphonic-Variations-Scherzo-Capriccioso',
+            id='as-recorded',
+        ),
+        pytest.param(
+            'https://www.discogs.com/release/16106482-Dvo%C5%99%C3%A1k-Czech-Philharmonic-Orchestra-'
+            'Sir-Charles-Mackerras-Symphonic-Variations-Scherzo-Capriccioso',
+            id='encoded',
+        ),
+    ],
+)
 def test_release_address_with_a_name_outside_ascii(source, web_server, text):
     """tagsources.txt: "or the address of its page on discogs.com, eg.
     **https://www.discogs.com/release/1257896-Fiuzz-Existence-Dance-Festival**".
     The address as recorded, and the same as a browser's address bar copies
     it, percent-encoded (synthetic)."""
-    assert albums(source.keyword_search(text)) == [
-        'Symphonic Variations - Scherzo Capriccioso - Legends']
+    assert albums(source.keyword_search(text)) == ['Symphonic Variations - Scherzo Capriccioso - Legends']
     assert [r.path for r in web_server.requests] == ['/releases/16106482']
 
 
@@ -756,12 +890,15 @@ def test_address_digits_are_not_joined(source, web_server):
     assert [r.path for r in web_server.requests] == ['/releases/1234']
 
 
-@pytest.mark.parametrize('text', [
-    ':m 96559',
-    '[m96559]',
-    'https://www.discogs.com/master/96559-Rick-Astley-Never-Gonna-Give-You-Up',
-    'm96559',
-])
+@pytest.mark.parametrize(
+    'text',
+    [
+        ':m 96559',
+        '[m96559]',
+        'https://www.discogs.com/master/96559-Rick-Astley-Never-Gonna-Give-You-Up',
+        'm96559',
+    ],
+)
 def test_master_is_not_retrieved(source, web_server, text):
     """tagsources.txt: "A master's code or address, eg. **[m96559]**, isn't
     retrieved: use one of the master's releases instead." The codes are
@@ -773,17 +910,20 @@ def test_master_is_not_retrieved(source, web_server, text):
     assert web_server.requests == []
 
 
-@pytest.mark.parametrize('text', [
-    '[r249504',
-    '[r]',
-    'https://example.com/release/249504',
-    'https://www.discogs.com.example.com/release/249504',
-    'https://www.discogs.com/artist/249504-Rick-Astley',
-    'https://www.discogs.com/release/249504abc',
-    'https://www.discogs.com/release/Rick-Astley',
-    'r',
-    'release 249504',
-])
+@pytest.mark.parametrize(
+    'text',
+    [
+        '[r249504',
+        '[r]',
+        'https://example.com/release/249504',
+        'https://www.discogs.com.example.com/release/249504',
+        'https://www.discogs.com/artist/249504-Rick-Astley',
+        'https://www.discogs.com/release/249504abc',
+        'https://www.discogs.com/release/Rick-Astley',
+        'r',
+        'release 249504',
+    ],
+)
 def test_other_codes_and_addresses_are_not_read(source, web_server, text):
     """Synthetic: text that is neither a release's id, code nor address on
     discogs.com."""
@@ -799,8 +939,7 @@ def test_files_with_release_id(source):
     the tag source's **Field to use for discogs_id** preference names
     (**discogs_id** unless changed), or else in **discogs_r_id**, which a
     retrieved release writes." The files are synthetic."""
-    found = lookup(source, {'album': ['Never Gonna Give You Up'],
-                            'artist': ['Rick Astley'], 'discogs_id': ['249504']})
+    found = lookup(source, {'album': ['Never Gonna Give You Up'], 'artist': ['Rick Astley'], 'discogs_id': ['249504']})
 
     assert albums(found) == ['Never Gonna Give You Up']
 
@@ -809,8 +948,7 @@ def test_files_without_artist(source):
     """tagsources.txt: "With the search box empty, each album among the
     selected files is retrieved by the release id its files carry". The file,
     with an album and no artist, is synthetic."""
-    found = lookup(source, {'album': ['Never Gonna Give You Up'],
-                            'discogs_id': ['249504']})
+    found = lookup(source, {'album': ['Never Gonna Give You Up'], 'discogs_id': ['249504']})
 
     assert albums(found) == ['Never Gonna Give You Up']
 
@@ -821,16 +959,14 @@ def test_release_id_field_preference(source):
     name and the files are synthetic."""
     source.applyPrefs([False, 1, 'my_discogs', ''])
 
-    assert albums(lookup(source, {'album': ['x'], 'my_discogs': ['249504']})) == [
-        'Never Gonna Give You Up']
+    assert albums(lookup(source, {'album': ['x'], 'my_discogs': ['249504']})) == ['Never Gonna Give You Up']
     assert lookup(source, {'album': ['x'], 'discogs_id': ['249504']}) == []
 
 
 def test_files_without_release_id_find_nothing(source, web_server):
     """Synthetic: files without a release id aren't searched for by their
     album or artist."""
-    found = lookup(source, {'album': ['Never Gonna Give You Up'],
-                            'artist': ['Rick Astley']})
+    found = lookup(source, {'album': ['Never Gonna Give You Up'], 'artist': ['Rick Astley']})
 
     assert found == []
     assert web_server.requests == []
@@ -842,8 +978,7 @@ def test_files_with_a_retrieved_release_id(source):
     synthetic."""
     info, _ = retrieve(source, NEVER_GONNA)
 
-    found = lookup(source, {'album': [info['album']],
-                            'discogs_r_id': [info['discogs_r_id']]})
+    found = lookup(source, {'album': [info['album']], 'discogs_r_id': [info['discogs_r_id']]})
 
     assert albums(found) == ['Never Gonna Give You Up']
 
@@ -857,8 +992,9 @@ def test_search_without_artists(source):
 def test_unknown_release_id(source, web_server):
     """Synthetic: Discogs answers an id it doesn't know with 404 (its body is
     in Discogs' shape)."""
-    web_server.add('/releases/999999999', '{"message": "Release not found."}',
-                   status=404, content_type='application/json')
+    web_server.add(
+        '/releases/999999999', '{"message": "Release not found."}', status=404, content_type='application/json'
+    )
 
     with pytest.raises(RetrievalError, match='^HTTP Error 404: Not Found$'):
         source.keyword_search('999999999')
@@ -875,9 +1011,9 @@ def test_server_error(source, web_server):
 def test_gzipped_answer(source, web_server):
     """Synthetic: the requests ask for gzip, and a gzipped answer is read as
     the release."""
-    web_server.add('/releases/249504',
-                   gzip.compress((DATA / 'release-249504.json').read_bytes()),
-                   content_type='application/json')
+    web_server.add(
+        '/releases/249504', gzip.compress((DATA / 'release-249504.json').read_bytes()), content_type='application/json'
+    )
 
     assert retrieve(source, NEVER_GONNA)[0]['album'] == 'Never Gonna Give You Up'
 
@@ -895,10 +1031,13 @@ def covers(web_server, release_id, sizes):
     first bytes and its name. Returns each image's bytes by file name."""
     release = recorded(f'release-{release_id}')
     release['images'] = [
-        {'type': 'secondary' if i else 'primary',
-         'uri': large and f'{web_server.url}/{large}',
-         'uri150': small and f'{web_server.url}/{small}'}
-        for i, (large, small) in enumerate(sizes)]
+        {
+            'type': 'secondary' if i else 'primary',
+            'uri': large and f'{web_server.url}/{large}',
+            'uri150': small and f'{web_server.url}/{small}',
+        }
+        for i, (large, small) in enumerate(sizes)
+    ]
     serve(web_server, release_id, release)
     data = {}
     for name in sorted(n for pair in sizes for n in pair if n):
@@ -910,8 +1049,7 @@ def covers(web_server, release_id, sizes):
 def default_prefs(source):
     """The preferences of a user who never changed them: each one's
     default, as the Tag Sources window reads them from an empty config."""
-    return [option[2][1] if option[1] == COMBO else option[2]
-            for option in source.preferences]
+    return [option[2][1] if option[1] == COMBO else option[2] for option in source.preferences]
 
 
 def test_large_covers(source, web_server):
@@ -1015,6 +1153,7 @@ def test_failed_cover_is_skipped(source, web_server):
 
 # The pause between requests, and the API key ---------------------------------
 
+
 def test_first_request_does_not_wait(source, clock):
     """Synthetic: the docs don't mention the pause. The first request goes
     straight out."""
@@ -1094,23 +1233,25 @@ def test_api_key_is_not_sent_elsewhere(source, web_server):
 
 # Discogs' answers to a request it refuses, as it gave them on 2026-12-03.
 NO_TOKEN_ANSWER = {'message': 'You must authenticate to access this resource.'}
-REFUSED_ANSWER = {'message': 'Invalid consumer token. Please register an app '
-                             'before making requests.'}
+REFUSED_ANSWER = {'message': 'Invalid consumer token. Please register an app before making requests.'}
 
-NO_TOKEN = ('Discogs needs a personal access token. Make one at '
-            'https://www.discogs.com/settings/developers and paste it into the tag '
-            "source's API Key preference (the Configure button beside Discogs.com).")
-REFUSED = ("Discogs refused the personal access token in the tag source's API Key "
-           'preference (the Configure button beside Discogs.com). Check it, or make a '
-           'new one at https://www.discogs.com/settings/developers and paste that in.')
+NO_TOKEN = (
+    'Discogs needs a personal access token. Make one at '
+    'https://www.discogs.com/settings/developers and paste it into the tag '
+    "source's API Key preference (the Configure button beside Discogs.com)."
+)
+REFUSED = (
+    "Discogs refused the personal access token in the tag source's API Key "
+    'preference (the Configure button beside Discogs.com). Check it, or make a '
+    'new one at https://www.discogs.com/settings/developers and paste that in.'
+)
 
 
 def refuse(web_server, kind, answer):
     """Discogs answering the request for Never Gonna Give You Up (the release,
     or its master) with 401 and its answer."""
     discogs_id = NEVER_GONNA if kind == 'release' else NEVER_GONNA_MASTER
-    web_server.add(f'/{kind}s/{discogs_id}', json.dumps(answer), status=401,
-                   content_type='application/json')
+    web_server.add(f'/{kind}s/{discogs_id}', json.dumps(answer), status=401, content_type='application/json')
 
 
 def look_up(source, kind):
@@ -1133,8 +1274,7 @@ def test_without_a_token_discogs_asks_for_one(source, web_server, kind):
         look_up(source, kind)
 
     assert str(raised.value) == NO_TOKEN
-    assert [r.path for r in web_server.requests] == [
-        {'master': '/masters/96559', 'release': '/releases/249504'}[kind]]
+    assert [r.path for r in web_server.requests] == [{'master': '/masters/96559', 'release': '/releases/249504'}[kind]]
     assert 'Authorization' not in web_server.requests[-1].headers
 
 
@@ -1183,13 +1323,13 @@ def test_refusal_of_another_page_keeps_its_error(source, web_server):
 
 # Corner cases ----------------------------------------------------------------
 
+
 def test_credit_with_a_join(source, web_server):
     """tagsources.txt: "**involvedpeople_track**: People involved with the
     relevant track. Taken from the track's extraartists node". Synthetic: a
     credit with a join."""
     release = recorded('release-1257896')
-    release['tracklist'][1]['extraartists'].append(
-        {'join': 'and', 'name': 'Synthetic Person', 'role': 'Mixed By'})
+    release['tracklist'][1]['extraartists'].append({'join': 'and', 'name': 'Synthetic Person', 'role': 'Mixed By'})
     serve(web_server, EXISTENCE, release)
 
     track = retrieve(source, EXISTENCE)[1][1]
@@ -1203,8 +1343,7 @@ def test_artists_without_a_join_are_joined_with_an_ampersand(source, web_server)
     it". The docs are silent on artists with no join; this is what puddletag
     does. Synthetic: two artists, neither with a join."""
     release = recorded('release-1257896')
-    release['tracklist'][1]['artists'] = [
-        {'join': '', 'name': 'Roy Engel'}, {'join': '', 'name': 'Yonatan Marcow'}]
+    release['tracklist'][1]['artists'] = [{'join': '', 'name': 'Roy Engel'}, {'join': '', 'name': 'Yonatan Marcow'}]
     serve(web_server, EXISTENCE, release)
 
     assert retrieve(source, EXISTENCE)[1][1]['artist'] == 'Roy Engel & Yonatan Marcow'
@@ -1215,8 +1354,7 @@ def test_format_without_descriptions(source, web_server):
     Single, etc.)" and "**discogs_format**: The album's release media".
     Synthetic: a format with no descriptions, and one with an empty list."""
     release = recorded('release-249504')
-    release['formats'] = [
-        {'name': 'Vinyl', 'qty': '1'}, {'descriptions': [], 'name': 'CD', 'qty': '1'}]
+    release['formats'] = [{'name': 'Vinyl', 'qty': '1'}, {'descriptions': [], 'name': 'CD', 'qty': '1'}]
     serve(web_server, NEVER_GONNA, release)
 
     info = retrieve(source, NEVER_GONNA)[0]
@@ -1235,8 +1373,7 @@ def test_image_without_an_address_is_skipped(source, web_server):
     info = retrieve(source, NEVER_GONNA)[0]
 
     assert info['__image'] == [{'data': data['back.jpg']}]
-    assert sorted(request.path for request in web_server.requests) == [
-        '/back.jpg', f'/releases/{NEVER_GONNA}']
+    assert sorted(request.path for request in web_server.requests) == ['/back.jpg', f'/releases/{NEVER_GONNA}']
 
 
 def test_empty_release_id_field_preference_is_discogs_id(source):
@@ -1245,5 +1382,4 @@ def test_empty_release_id_field_preference_is_discogs_id(source):
     are synthetic."""
     source.applyPrefs([False, 1, '', ''])
 
-    assert albums(lookup(source, {'album': ['x'], 'discogs_id': ['249504']})) == [
-        'Never Gonna Give You Up']
+    assert albums(lookup(source, {'album': ['x'], 'discogs_id': ['249504']})) == ['Never Gonna Give You Up']

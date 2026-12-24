@@ -2,6 +2,7 @@
 the menus, keys and windows it names, on synthetic files. Where an
 answer's pattern starts with /mnt/music, the tests put a folder under
 tmp_path in its place."""
+
 import os
 
 import mutagen
@@ -85,11 +86,22 @@ def type_over(user, line_edit, text):
     user.type(text)
 
 
-COMPILATION = {'aiff': 'itunescompilationflag', 'ape': 'compilation', 'apl': 'compilation',
-               'dff': 'itunescompilationflag', 'dsf': 'itunescompilationflag', 'flac': 'compilation',
-               'm4a': 'itunescompilationflag', 'mp3': 'itunescompilationflag', 'mpc': 'compilation',
-               'ogg': 'compilation', 'opus': 'compilation', 'tta': 'compilation',
-               'wma': 'itunescompilationflag', 'wv': 'compilation'}
+COMPILATION = {
+    'aiff': 'itunescompilationflag',
+    'ape': 'compilation',
+    'apl': 'compilation',
+    'dff': 'itunescompilationflag',
+    'dsf': 'itunescompilationflag',
+    'flac': 'compilation',
+    'm4a': 'itunescompilationflag',
+    'mp3': 'itunescompilationflag',
+    'mpc': 'compilation',
+    'ogg': 'compilation',
+    'opus': 'compilation',
+    'tta': 'compilation',
+    'wma': 'itunescompilationflag',
+    'wv': 'compilation',
+}
 FORMATS = sorted(COMPILATION)
 
 
@@ -126,10 +138,10 @@ def test_copy_a_field_with_format_value(mainwin, make_audio, tmp_path, qtbot, us
     type_over(user, function.tagcombo.lineEdit(), 'albumartist')
     type_over(user, function.controls[0].combo.lineEdit(), '%artist%')
     user.click(window.okcancel.okButton)
-    done(qtbot, user, lambda: all(in_file(p).get('albumartist') == [f'Artist {i}']
-                                  for i, p in enumerate(paths, 1)))
-    expected = [{'albumartist': [f'Artist {i}'], 'artist': [f'Artist {i}'], 'title': [f'Title {i}']}
-                for i in range(1, 4)]
+    done(qtbot, user, lambda: all(in_file(p).get('albumartist') == [f'Artist {i}'] for i, p in enumerate(paths, 1)))
+    expected = [
+        {'albumartist': [f'Artist {i}'], 'artist': [f'Artist {i}'], 'title': [f'Title {i}']} for i in range(1, 4)
+    ]
     assert [in_file(p) for p in paths] == expected
     assert [mutagen.File(str(p)).tags['TPE2'].text for p in paths] == [[f'Artist {i}'] for i in range(1, 4)]
     assert in_table(table) == expected
@@ -152,8 +164,7 @@ def test_copy_cells_with_paste_onto_selection(mainwin, make_audio, tmp_path, qtb
     user.click_cell(user.cell(2, 'album'), Shift)
     user.right_click_cell(user.cell(0, 'album'), 'Paste &Onto Selection')
     done(qtbot, user, lambda: in_file(paths[2]).get('album') == ['Title 3'])
-    expected = [{'album': [f'Title {i}'], 'artist': [f'Artist {i}'], 'title': [f'Title {i}']}
-                for i in range(1, 4)]
+    expected = [{'album': [f'Title {i}'], 'artist': [f'Artist {i}'], 'title': [f'Title {i}']} for i in range(1, 4)]
     assert [in_file(p) for p in paths] == expected
     assert in_table(table) == expected
 
@@ -262,13 +273,13 @@ def test_disc_folder_only_for_files_with_a_disc_number(mainwin, make_audio, tmp_
     # stands for /mnt/music. Synthetic files.
     music = tmp_path / 'music'
     library = tmp_path / 'library'
-    make_audio('01.mp3', music, artist='Band', album='Double', tracknumber='3', discnumber='2/2',
-               title='Song C')
+    make_audio('01.mp3', music, artist='Band', album='Double', tracknumber='3', discnumber='2/2', title='Song C')
     make_audio('02.mp3', music, artist='Band', album='Single', tracknumber='4', title='Song D')
     table = load(mainwin, qtbot, user, music)
     select_all(user)
-    set_pattern(user, f'{library}/%artist%/%album%/$if(%discnumber%,Disc $num(%discnumber%,1),)'
-                      '/$num(%track%,2) - %title%')
+    set_pattern(
+        user, f'{library}/%artist%/%album%/$if(%discnumber%,Disc $num(%discnumber%,1),)/$num(%track%,2) - %title%'
+    )
     user.press(Key.Key_F, Ctrl)
     double = library / 'Band' / 'Double' / 'Disc 2' / '03 - Song C.mp3'
     single = library / 'Band' / 'Single' / '04 - Song D.mp3'
@@ -345,8 +356,7 @@ def test_compilation_flag_on_every_selected_file(mainwin, make_audio, tmp_path, 
     user.activate()
     for path in paths:
         assert mutagen.File(str(path)).tags['TCMP'].text == ['1']
-    expected = [{'album': ['Hits'], 'itunescompilationflag': ['1'], 'title': [title]}
-                for title in ('One', 'Two')]
+    expected = [{'album': ['Hits'], 'itunescompilationflag': ['1'], 'title': [title]} for title in ('One', 'Two')]
     assert [in_file(p) for p in paths] == expected
     assert in_table(table) == expected
 
@@ -430,8 +440,10 @@ def file_stamps(paths):
 def two_with_album_artist(make_audio, tmp_path):
     """Synthetic: one file with an album artist, one without."""
     folder = tmp_path / 'music'
-    return folder, [make_audio('01.mp3', folder, title='One', albumartist='Various Artists'),
-                    make_audio('02.mp3', folder, title='Two')]
+    return folder, [
+        make_audio('01.mp3', folder, title='One', albumartist='Various Artists'),
+        make_audio('02.mp3', folder, title='Two'),
+    ]
 
 
 @pytest.fixture
@@ -457,8 +469,7 @@ def test_add_a_column_in_preferences(mainwin, qtbot, user, two_with_album_artist
     user.close_preferences(window)
     assert shown(table)[-1] == 'albumartist'
     assert titles(table)[-1] == 'Album Artist'
-    assert [table.model().data(user.cell(row, 'albumartist')) for row in range(2)] == [
-        'Various Artists', None]
+    assert [table.model().data(user.cell(row, 'albumartist')) for row in range(2)] == ['Various Artists', None]
     assert file_stamps(paths) == before
 
 
@@ -473,8 +484,7 @@ def test_add_a_column_from_the_header(mainwin, qtbot, user, two_with_album_artis
     click_ok(qtbot, user, window)
     assert shown(table)[-1] == 'albumartist'
     assert titles(table)[-1] == 'Album Artist'
-    assert [table.model().data(user.cell(row, 'albumartist')) for row in range(2)] == [
-        'Various Artists', None]
+    assert [table.model().data(user.cell(row, 'albumartist')) for row in range(2)] == ['Various Artists', None]
     assert file_stamps(paths) == before
 
 
@@ -587,16 +597,22 @@ def test_remove_text_in_brackets(mainwin, qtbot, user, make_audio, tmp_path):
     # **OK**: *Song (Remastered)* becomes *Song*, and *Live (Paris)
     # (1988)* becomes *Live*." Synthetic titles.
     remove_with_regexp(
-        mainwin, qtbot, user, make_audio, tmp_path, r'\s*\(.*?\)',
+        mainwin,
+        qtbot,
+        user,
+        make_audio,
+        tmp_path,
+        r'\s*\(.*?\)',
         ['Song (Remastered)', 'Tune (1988)', 'Air (Single Version)', 'Plain', 'Live (Paris) (1988)'],
-        ['Song', 'Tune', 'Air', 'Plain', 'Live'])
+        ['Song', 'Tune', 'Air', 'Plain', 'Live'],
+    )
 
 
 def test_remove_text_in_square_brackets(mainwin, qtbot, user, make_audio, tmp_path):
     # faq.txt: "For square brackets, use ``\s*\[.*?\]``." Synthetic titles.
     remove_with_regexp(
-        mainwin, qtbot, user, make_audio, tmp_path, r'\s*\[.*?\]',
-        ['Song [Live]', 'Plain'], ['Song', 'Plain'])
+        mainwin, qtbot, user, make_audio, tmp_path, r'\s*\[.*?\]', ['Song [Live]', 'Plain'], ['Song', 'Plain']
+    )
 
 
 def test_extended_tags_names_the_fields(mainwin, qtbot, user, make_audio, tmp_path):

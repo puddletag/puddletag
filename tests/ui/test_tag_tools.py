@@ -5,6 +5,7 @@ found in the selected files", "Removes the ID3v1 tag from the selected
 files") and leaves the others; the table then shows what the file holds,
 and a later edit saves only that. Synthetic files and tags.
 """
+
 import os
 
 import mutagen.apev2
@@ -133,14 +134,17 @@ def load(mainwin, user, qtbot, folder, count):
 
 
 @pytest.mark.skipif(os.geteuid() == 0, reason='root can write a read-only file')
-@pytest.mark.parametrize('kind, tool', [
-    ('aiff', 'remove_id3'),
-    ('ape', 'remove_apev2'),
-    ('mp3', 'remove_apev2'),
-    ('mp3', 'remove_id3'),
-    ('mp3', 'remove_id3v1'),
-    ('mp3', 'remove_id3v2'),
-])
+@pytest.mark.parametrize(
+    'kind, tool',
+    [
+        ('aiff', 'remove_id3'),
+        ('ape', 'remove_apev2'),
+        ('mp3', 'remove_apev2'),
+        ('mp3', 'remove_id3'),
+        ('mp3', 'remove_id3v1'),
+        ('mp3', 'remove_id3v2'),
+    ],
+)
 def test_tag_tool_on_a_read_only_file(mainwin, user, make_audio, qtbot, dialogs, listed, kind, tool):
     # Tag Tools: "Deleting 'official' tags can be undone"; Undo: "When
     # there's nothing left to undo, Undo is greyed out." Synthetic file,
@@ -175,7 +179,8 @@ def test_tag_tool_on_read_only_files(mainwin, user, make_audio, qtbot, dialogs, 
     user.activate()
     qtbot.waitUntil(lambda: listed() == [('ERROR', writing_error(paths[0])), ('ERROR', writing_error(paths[1]))])
     assert [(name, args[0].text()) for name, args, kwargs in dialogs.calls] == [
-        ('QMessageBox.exec', writing_error(paths[0]) + '<br /> Do you want to continue?')]
+        ('QMessageBox.exec', writing_error(paths[0]) + '<br /> Do you want to continue?')
+    ]
     assert [in_file(path) for path in paths] == before
     assert not user.action('&Undo').isEnabled()
 

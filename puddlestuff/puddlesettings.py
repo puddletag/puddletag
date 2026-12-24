@@ -1,18 +1,53 @@
 import os
 
-from PyQt6.QtCore import QAbstractListModel, QItemSelection, QItemSelectionModel, QModelIndex, QT_TRANSLATE_NOOP, Qt, \
-    pyqtSignal
+from PyQt6.QtCore import (
+    QAbstractListModel,
+    QItemSelection,
+    QItemSelectionModel,
+    QModelIndex,
+    QT_TRANSLATE_NOOP,
+    Qt,
+    pyqtSignal,
+)
 from PyQt6.QtGui import QBrush
-from PyQt6.QtWidgets import QAbstractItemView, QCheckBox, QColorDialog, QComboBox, QDialog, QFrame, \
-    QGridLayout, QGroupBox, QHBoxLayout, QLabel, QLineEdit, QListView, QPushButton, QRadioButton, \
-    QStackedWidget, QTableWidget, QTableWidgetItem, QVBoxLayout, QWidget
+from PyQt6.QtWidgets import (
+    QAbstractItemView,
+    QCheckBox,
+    QColorDialog,
+    QComboBox,
+    QDialog,
+    QFrame,
+    QGridLayout,
+    QGroupBox,
+    QHBoxLayout,
+    QLabel,
+    QLineEdit,
+    QListView,
+    QPushButton,
+    QRadioButton,
+    QStackedWidget,
+    QTableWidget,
+    QTableWidgetItem,
+    QVBoxLayout,
+    QWidget,
+)
 
 from . import audioinfo, colours, confirmations, genres
 from .constants import TRANSDIR
 from .helperwin import RefusalLabel
 from .pluginloader import PluginConfig
-from .puddleobjects import (ListButtons, OKCancel, PuddleConfig, savewinsize, winsettings, get_languages,
-                            saved_language, create_buddy, settings_not_saved, write_atomic)
+from .puddleobjects import (
+    ListButtons,
+    OKCancel,
+    PuddleConfig,
+    savewinsize,
+    winsettings,
+    get_languages,
+    saved_language,
+    create_buddy,
+    settings_not_saved,
+    write_atomic,
+)
 from .shortcutsettings import ActionEditorDialog
 from .translations import translate
 
@@ -53,22 +88,20 @@ def update_settings():
     filepath = os.path.join(cparser.savedir, 'mappings')
     mapping = audioinfo.loadmapping(filepath, {})
 
-    if "ID3" in mapping:
+    if 'ID3' in mapping:
         id3 = mapping['ID3']
-        keys = {'MusicBrainz Album ID': 'MusicBrainz Album Id',
-                'MusicBrainz Artist ID': 'MusicBrainz Artist Id'}
+        keys = {'MusicBrainz Album ID': 'MusicBrainz Album Id', 'MusicBrainz Artist ID': 'MusicBrainz Artist Id'}
         for k in keys:
             if k in id3:
                 id3[keys[k]] = id3[k]
-                del (id3[k])
+                del id3[k]
 
         audioinfo.setmapping(mapping)
 
 
 class SettingsCheckBox(QCheckBox):
-
     def __init__(self, default=None, text=None, parent=None):
-        QCheckBox.__init__(self, translate("GenSettings", text), parent)
+        QCheckBox.__init__(self, translate('GenSettings', text), parent)
 
         self.settingValue = default
         self._text = text
@@ -83,13 +116,12 @@ class SettingsCheckBox(QCheckBox):
 
 
 class SettingsLineEdit(QWidget):
-
     def __init__(self, desc, default, parent=None):
         QWidget.__init__(self, parent)
         vbox = QVBoxLayout()
         vbox.setContentsMargins(0, 0, 0, 0)
         self._text = QLineEdit(default)
-        label = QLabel(translate("GenSettings", desc))
+        label = QLabel(translate('GenSettings', desc))
         self._desc = desc
         label.setBuddy(self._text)
         vbox.addWidget(label)
@@ -102,7 +134,6 @@ class SettingsLineEdit(QWidget):
 
 
 class GeneralSettings(QWidget):
-
     def __init__(self, controls, parent=None):
         QWidget.__init__(self, parent)
         self._sort_options = None
@@ -124,12 +155,10 @@ class GeneralSettings(QWidget):
             vbox.addWidget(widget)
             self._controls.append(widget)
 
-        edit_sort_options = QPushButton(
-            translate("GenSettings", '&Edit sort options'))
+        edit_sort_options = QPushButton(translate('GenSettings', '&Edit sort options'))
 
         self._lang_combo = QComboBox()
-        self._lang_combo.addItems([translate('GenSettings', '<Autodetect>'),
-                                   translate('GenSettings', 'Default')])
+        self._lang_combo.addItems([translate('GenSettings', '<Autodetect>'), translate('GenSettings', 'Default')])
         self._lang_combo.setCurrentIndex(0)
 
         lang = PuddleConfig().get('main', 'lang', 'auto')
@@ -146,8 +175,7 @@ class GeneralSettings(QWidget):
             if i > 1:
                 self._lang_combo.setCurrentIndex(i)
 
-        edit_sort_options.clicked.connect(
-            self.editSortOptions)
+        edit_sort_options.clicked.connect(self.editSortOptions)
 
         hbox = QHBoxLayout()
         hbox.addWidget(edit_sort_options)
@@ -155,20 +183,19 @@ class GeneralSettings(QWidget):
 
         vbox.addLayout(hbox)
         if self._lang_combo.count() > 2:
-            vbox.addLayout(create_buddy(
-                translate('GenSettings', 'Language (Requires a restart)'),
-                self._lang_combo))
+            vbox.addLayout(create_buddy(translate('GenSettings', 'Language (Requires a restart)'), self._lang_combo))
         vbox.addStretch()
         self.setLayout(vbox)
 
     def editSortOptions(self):
         options = self._sort_options
         if options is None:
-            options = PuddleConfig().get('table', 'sortoptions',
-                                         ['__filename,track,__dirpath', 'track, album',
-                                          '__filename,album,__dirpath'])
+            options = PuddleConfig().get(
+                'table', 'sortoptions', ['__filename,track,__dirpath', 'track, album', '__filename,album,__dirpath']
+            )
 
         from .mainwin.tagsources import SortOptionEditor
+
         win = SortOptionEditor(options, self)
         win.options.connect(self.storeSortOptions)
         win.show()
@@ -181,6 +208,7 @@ class GeneralSettings(QWidget):
         cparser = PuddleConfig()
         if self._sort_options is not None:
             from .mainwin import previews
+
             previews.set_sort_options(self._sort_options)
             cparser.set('table', 'sortoptions', self._sort_options)
         if self._lang_combo.count() > 2:
@@ -200,30 +228,28 @@ class GeneralSettings(QWidget):
 
 
 class Playlist(QWidget):
-
     def __init__(self, parent=None):
         QWidget.__init__(self, parent)
-
 
         cparser = PuddleConfig()
 
         self.extpattern = QLineEdit()
         self.extpattern.setText(cparser.get('playlist', 'extpattern', '%artist% - %title%'))
 
-        self.extinfo = QCheckBox(translate("Playlist Settings", '&Write extended info'), self)
+        self.extinfo = QCheckBox(translate('Playlist Settings', '&Write extended info'), self)
         self.extinfo.stateChanged.connect(self.extpattern.setEnabled)
         self.extinfo.setChecked(cparser.get('playlist', 'extinfo', True))
         self.extpattern.setEnabled(self.extinfo.isChecked())
 
-        self.reldir = QCheckBox(translate("Playlist Settings", "Entries &relative to the playlist's folder"))
+        self.reldir = QCheckBox(translate('Playlist Settings', "Entries &relative to the playlist's folder"))
         self.reldir.setChecked(cparser.get('playlist', 'reldir', False))
 
-        self.windows_separator = QCheckBox(translate("Playlist Settings", 'Use windows path separator (\\)'))
+        self.windows_separator = QCheckBox(translate('Playlist Settings', 'Use windows path separator (\\)'))
         self.windows_separator.setChecked(cparser.get('playlist', 'windows_separator', False))
 
         self.filename = QLineEdit()
         self.filename.setText(cparser.get('playlist', 'filepattern', 'puddletag.m3u'))
-        label = QLabel(translate("Playlist Settings", '&Filename pattern.'))
+        label = QLabel(translate('Playlist Settings', '&Filename pattern.'))
         label.setBuddy(self.filename)
 
         hbox = QHBoxLayout()
@@ -231,8 +257,7 @@ class Playlist(QWidget):
         hbox.addWidget(self.extpattern)
 
         vbox = QVBoxLayout()
-        [vbox.addWidget(z) for z in (self.extinfo, self.reldir, self.windows_separator,
-                                     label, self.filename)]
+        [vbox.addWidget(z) for z in (self.extinfo, self.reldir, self.windows_separator, label, self.filename)]
         vbox.insertLayout(1, hbox)
         vbox.addStretch()
         vbox.insertSpacing(3, 5)
@@ -249,13 +274,13 @@ class Playlist(QWidget):
 
 
 class TagMappings(QWidget):
-
     def __init__(self, parent=None):
         self._mappings = audioinfo.mapping
 
         QWidget.__init__(self, parent)
-        tooltip = translate("Mapping Settings",
-                            '''<ul><li>Tag is the format that the mapping applies to.
+        tooltip = translate(
+            'Mapping Settings',
+            """<ul><li>Tag is the format that the mapping applies to.
                             One of <b>ID3, APEv2, MP4, or VorbisComment</b>.
                             </li><li>Fields will be mapped from Source to Target,
                             meaning that if Source is found in a tag, it'll be
@@ -266,15 +291,19 @@ class TagMappings(QWidget):
                             write to the organization field.</li><li>Mappings for
                             tag sources are also supported, just use the name of the
                             tag source as Tag, eg. <b>Tag=MusicBrainz,
-                            Source=artist,Target=performer</b>.</li></ul>''')
+                            Source=artist,Target=performer</b>.</li></ul>""",
+        )
 
         self._table = QTableWidget()
         self._table.setToolTip(tooltip)
         self._table.setColumnCount(3)
-        self._table.setHorizontalHeaderLabels([
-            translate("Mapping Settings", 'Tag'),
-            translate("Mapping Settings", 'Original Field'),
-            translate("Mapping Settings", 'Target')])
+        self._table.setHorizontalHeaderLabels(
+            [
+                translate('Mapping Settings', 'Tag'),
+                translate('Mapping Settings', 'Original Field'),
+                translate('Mapping Settings', 'Target'),
+            ]
+        )
         header = self._table.horizontalHeader()
         header.setVisible(True)
         self._table.verticalHeader().setVisible(False)
@@ -290,8 +319,7 @@ class TagMappings(QWidget):
         hbox.addLayout(buttons, 0)
 
         self._setMappings(self._mappings)
-        label = QLabel(translate("Mapping Settings",
-                                 '<b>A restart is required to apply these settings.</b>'))
+        label = QLabel(translate('Mapping Settings', '<b>A restart is required to apply these settings.</b>'))
         vbox = QVBoxLayout()
         vbox.addLayout(hbox, 1)
         vbox.addWidget(label)
@@ -316,10 +344,13 @@ class TagMappings(QWidget):
         table = self._table
         row = table.rowCount()
         table.insertRow(row)
-        for column, v in enumerate([
-            translate("Mapping Settings", 'Tag'),
-            translate("Mapping Settings", 'Source'),
-            translate("Mapping Settings", 'Target')]):
+        for column, v in enumerate(
+            [
+                translate('Mapping Settings', 'Tag'),
+                translate('Mapping Settings', 'Source'),
+                translate('Mapping Settings', 'Target'),
+            ]
+        ):
             table.setItem(row, column, QTableWidgetItem(v))
         item = table.item(row, 0)
         table.setCurrentItem(item)
@@ -335,12 +366,13 @@ class TagMappings(QWidget):
         """The table's rows as (tag, original, target), without the rows
         still holding the placeholders of a new row and those with an empty
         cell."""
-        placeholders = (translate("Mapping Settings", 'Tag'),
-                        translate("Mapping Settings", 'Source'),
-                        translate("Mapping Settings", 'Target'))
+        placeholders = (
+            translate('Mapping Settings', 'Tag'),
+            translate('Mapping Settings', 'Source'),
+            translate('Mapping Settings', 'Target'),
+        )
         item = self._table.item
-        rows = [tuple(str(item(row, column).text()) for column in range(3))
-                for row in range(self._table.rowCount())]
+        rows = [tuple(str(item(row, column).text()) for column in range(3)) for row in range(self._table.rowCount())]
         return [r for r in rows if r != placeholders and all(r)]
 
     def validateSettings(self, control=None):
@@ -367,7 +399,8 @@ class TagMappings(QWidget):
     def duplicate(self):
         table = self._table
         row = table.currentRow()
-        if row < 0: return
+        if row < 0:
+            return
         item = table.item
         itemtext = lambda column: str(item(row, column).text())
         texts = [itemtext(z) for z in range(3)]
@@ -381,7 +414,6 @@ class TagMappings(QWidget):
 
 
 class Tags(QWidget):
-
     def __init__(self, parent=None, status=None):
         QWidget.__init__(self, parent)
         self._edited = False
@@ -389,26 +421,27 @@ class Tags(QWidget):
         self._status = status
 
         self._filespec = QLineEdit()
-        speclabel = QLabel(translate("Tag Settings",
-                                     '&Restrict incoming files to (eg. "*.mp3; *.ogg; *.aac")'))
+        speclabel = QLabel(translate('Tag Settings', '&Restrict incoming files to (eg. "*.mp3; *.ogg; *.aac")'))
         speclabel.setBuddy(self._filespec)
 
-        v1_options = [translate("Tag Settings", 'Remove ID3v1 tag.'),
-                      translate("Tag Settings", "Update the ID3v1 tag's "
-                                                "values only if an ID3v1 tag is present."),
-                      translate("Tag Settings", "Create an ID3v1 tag if it's "
-                                                "not present. Otherwise update it.")]
+        v1_options = [
+            translate('Tag Settings', 'Remove ID3v1 tag.'),
+            translate('Tag Settings', "Update the ID3v1 tag's values only if an ID3v1 tag is present."),
+            translate('Tag Settings', "Create an ID3v1 tag if it's not present. Otherwise update it."),
+        ]
         self._v1_combo = QComboBox()
         self._v1_combo.addItems(v1_options)
 
-        v1_label = QLabel(translate("Tag Settings", "puddletag writes "
-                                                    "only &ID3v2 tags.<br />What should be done "
-                                                    "with the ID3v1 tag upon saving?"))
+        v1_label = QLabel(
+            translate(
+                'Tag Settings',
+                'puddletag writes only &ID3v2 tags.<br />What should be done with the ID3v1 tag upon saving?',
+            )
+        )
         v1_label.setBuddy(self._v1_combo)
 
         self.coverPattern = QLineEdit('folder.jpg')
-        cover_label = QLabel(translate('Tag Settings',
-                                       'Default &pattern to use when saving artwork.'))
+        cover_label = QLabel(translate('Tag Settings', 'Default &pattern to use when saving artwork.'))
         cover_label.setBuddy(self.coverPattern)
 
         layout = QVBoxLayout()
@@ -425,11 +458,9 @@ class Tags(QWidget):
 
         group = QGroupBox(translate('Tag Settings', 'ID3 Options'))
 
-        self.id3_v24 = QRadioButton(translate('Tag Settings',
-                                              'Write ID3v2.&4'), group)
+        self.id3_v24 = QRadioButton(translate('Tag Settings', 'Write ID3v2.&4'), group)
         self.id3_v24.setChecked(True)
-        self.id3_v23 = QRadioButton(translate('Tag Settings',
-                                              'Write ID3v2.&3'), group)
+        self.id3_v23 = QRadioButton(translate('Tag Settings', 'Write ID3v2.&3'), group)
 
         group.setLayout(vbox)
         vbox.addWidget(self.id3_v24)
@@ -467,13 +498,11 @@ class Tags(QWidget):
         control.filespec = filespec
         filespec = [z.strip() for z in filespec.split(';')]
         cparser.set('table', 'filespec', filespec)
-        cparser.set('tags', 'cover_pattern',
-                    str(self.coverPattern.text()))
+        cparser.set('tags', 'cover_pattern', str(self.coverPattern.text()))
         self._status['cover_pattern'] = str(self.coverPattern.text())
 
 
 class ListModel(QAbstractListModel):
-
     def __init__(self, options):
         QAbstractListModel.__init__(self)
         self.options = options
@@ -492,6 +521,7 @@ class ListModel(QAbstractListModel):
 class SettingsList(QListView):
     """Just want a list that emits a selectionChanged signal, with
     the currently selected row."""
+
     selectionChangedSignal = pyqtSignal(int, name='selectionChanged')
 
     def __init__(self, parent=None):
@@ -503,7 +533,6 @@ class SettingsList(QListView):
 
 
 class StatusWidgetItem(QTableWidgetItem):
-
     def __init__(self, text, color):
         QTableWidgetItem.__init__(self, text)
         self.setBackground(QBrush(color))
@@ -511,7 +540,6 @@ class StatusWidgetItem(QTableWidgetItem):
 
 
 class ColorEdit(QWidget):
-
     # (section, key, kind) of each row, top to bottom
     ROWS = (
         ('table', 'selected_color', 'selection'),
@@ -527,10 +555,15 @@ class ColorEdit(QWidget):
         self._picked = {}  # row -> the colour picked in this window
         self._reset = set()  # rows put back to the theme's colour
         self.listbox = QTableWidget(0, 1, self)
-        colors = [colours.saved(cparser, section, key) or colours.derived(kind, self.listbox.palette())
-                  for section, key, kind in self.ROWS]
+        colors = [
+            colours.saved(cparser, section, key) or colours.derived(kind, self.listbox.palette())
+            for section, key, kind in self.ROWS
+        ]
 
-        text = translate("Colour Settings", '<p>Below are the backgrounds used for various controls in puddletag. <br /> Double click the desired action to change its colour.</p>')
+        text = translate(
+            'Colour Settings',
+            '<p>Below are the backgrounds used for various controls in puddletag. <br /> Double click the desired action to change its colour.</p>',
+        )
         label = QLabel(text)
 
         self.listbox.setEditTriggers(QAbstractItemView.EditTrigger.NoEditTriggers)
@@ -542,21 +575,23 @@ class ColorEdit(QWidget):
         self.listbox.setRowCount(len(colors))
 
         titles = [
-            translate("Colour Settings", 'Row selected in file-view.'),
-            translate("Colour Settings", 'Row colour for files with previews.'),
-            translate("Colour Settings", 'Field added in Extended Tags.'),
-            translate("Colour Settings", 'Field edited in Extended Tags.'),
-            translate("Colour Settings", 'Field removed in Extended Tags.'), ]
+            translate('Colour Settings', 'Row selected in file-view.'),
+            translate('Colour Settings', 'Row colour for files with previews.'),
+            translate('Colour Settings', 'Field added in Extended Tags.'),
+            translate('Colour Settings', 'Field edited in Extended Tags.'),
+            translate('Colour Settings', 'Field removed in Extended Tags.'),
+        ]
 
         for i, (title, color) in enumerate(zip(titles, colors)):
             self.listbox.setItem(i, 0, StatusWidgetItem(title, color))
             self._paint(i, color)
 
-        self.default = QPushButton(translate("Colour Settings", '&Default'))
+        self.default = QPushButton(translate('Colour Settings', '&Default'))
         self.default.setEnabled(False)
         self.default.clicked.connect(self.setDefault)
         self.listbox.itemSelectionChanged.connect(
-            lambda: self.default.setEnabled(self.listbox.currentRow() >= 0 and bool(self.listbox.selectedItems())))
+            lambda: self.default.setEnabled(self.listbox.currentRow() >= 0 and bool(self.listbox.selectedItems()))
+        )
 
         vbox = QVBoxLayout()
         vbox.addWidget(label)
@@ -577,8 +612,7 @@ class ColorEdit(QWidget):
         self._status = (row, self.listbox.item(row, column).background())
         win = QColorDialog(self)
         win.setCurrentColor(self.listbox.item(row, column).background().color())
-        win.currentColorChanged.connect(
-            self.intermediateColor)
+        win.currentColorChanged.connect(self.intermediateColor)
         win.accepted.connect(lambda: self._pick(row, win.currentColor()))
         win.rejected.connect(self.setColor)
         win.open()
@@ -624,24 +658,20 @@ class SettingsDialog(QDialog):
 
     def __init__(self, controls, parent=None, status=None):
         QDialog.__init__(self, parent)
-        self.setWindowTitle(translate("Settings", "puddletag settings"))
+        self.setWindowTitle(translate('Settings', 'puddletag settings'))
         winsettings('settingswin', self)
 
         built_in = [
-            (translate("Settings", 'General'),
-             GeneralSettings(controls), controls),
-            (translate("Settings", 'Confirmations'),
-             confirmations.Settings(), None),
-            (translate("Settings", 'Mappings'), TagMappings(), None),
-            (translate("Settings", 'Playlist'), Playlist(), None),
-            (translate("Settings", 'Colours'), ColorEdit(), status['table']),
-            (translate("Settings", 'Genres'),
-             genres.Genres(status=status), None),
-            (translate("Settings", 'Tags'), Tags(status=status),
-             status['table']),
-            (translate("Settings", 'Plugins'), PluginConfig(), None),
-            (translate("Settings", 'Shortcuts'),
-             ActionEditorDialog(status['actions']), None), ]
+            (translate('Settings', 'General'), GeneralSettings(controls), controls),
+            (translate('Settings', 'Confirmations'), confirmations.Settings(), None),
+            (translate('Settings', 'Mappings'), TagMappings(), None),
+            (translate('Settings', 'Playlist'), Playlist(), None),
+            (translate('Settings', 'Colours'), ColorEdit(), status['table']),
+            (translate('Settings', 'Genres'), genres.Genres(status=status), None),
+            (translate('Settings', 'Tags'), Tags(status=status), status['table']),
+            (translate('Settings', 'Plugins'), PluginConfig(), None),
+            (translate('Settings', 'Shortcuts'), ActionEditorDialog(status['actions']), None),
+        ]
 
         d = dict(enumerate(built_in))
 
@@ -719,6 +749,9 @@ class SettingsDialog(QDialog):
         self.close()
 
     def _warn(self, title, error):
-        self.refusal.refuse('Settings', QT_TRANSLATE_NOOP(
-            'Settings', "An error occurred while saving the settings of <b>{}</b>: {}"),
-            title, str(error))
+        self.refusal.refuse(
+            'Settings',
+            QT_TRANSLATE_NOOP('Settings', 'An error occurred while saving the settings of <b>{}</b>: {}'),
+            title,
+            str(error),
+        )

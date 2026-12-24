@@ -9,28 +9,28 @@ from puddlestuff import audioinfo, tagsources
 
 from puddlestuff.constants import SPINBOX, TEXT
 from puddlestuff.messages import Text, log_text
-from puddlestuff.tagsources import (MissingProgramError, RetrievalError, SubmissionError, set_status,
-                                    write_log)
+from puddlestuff.tagsources import MissingProgramError, RetrievalError, SubmissionError, set_status, write_log
 from puddlestuff.tagsources.musicbrainz import retrieve_album
 from puddlestuff.translations import translate
 from puddlestuff.util import escape_html, isempty, to_string
 
-RETRIEVE_MSG = translate('AcoustID', "Retrieving AcoustID data: {} of {}.")
-RETRIEVE_MB_MSG = translate('AcoustID', "Retrieving MB album data: {}")
-WEB_ERROR_MSG = translate('AcoustID', "Error retrieving data: {}")
-SUBMIT_ERROR_MSG = translate('AcoustID', "Error submitting data: {}")
-SUBMIT_MSG = translate('AcoustID', "Submitting data to AcoustID: {} to {} of {}.")
-NOTHING_SENT_MSG = translate('AcoustID', "No files were submitted.")
+RETRIEVE_MSG = translate('AcoustID', 'Retrieving AcoustID data: {} of {}.')
+RETRIEVE_MB_MSG = translate('AcoustID', 'Retrieving MB album data: {}')
+WEB_ERROR_MSG = translate('AcoustID', 'Error retrieving data: {}')
+SUBMIT_ERROR_MSG = translate('AcoustID', 'Error submitting data: {}')
+SUBMIT_MSG = translate('AcoustID', 'Submitting data to AcoustID: {} to {} of {}.')
+NOTHING_SENT_MSG = translate('AcoustID', 'No files were submitted.')
 
 # fpcalc isn't a Python package, so the text names the system's package.
 FPCALC_MISSING = QT_TRANSLATE_NOOP(
     'Messages',
     "AcoustID needs fpcalc, Chromaprint's fingerprinting program, and puddletag can't "
     "find it. pip and uv can't install it: on Debian, Ubuntu and Mint install the "
-    "libchromaprint-tools package; elsewhere, get fpcalc from "
-    "https://acoustid.org/chromaprint.")
+    'libchromaprint-tools package; elsewhere, get fpcalc from '
+    'https://acoustid.org/chromaprint.',
+)
 
-API_KEY = "gT8GJxhO"
+API_KEY = 'gT8GJxhO'
 # pyacoustid's default is plain http, which would carry the user's key unencrypted.
 acoustid.set_base_url('https://api.acoustid.org/v2/')
 
@@ -69,7 +69,8 @@ def best_match(albums, tracks):
             if t['#exact'] not in matched_tracks:
                 new_tracks.append(t)
                 matched_tracks.append(t['#exact'])
-        if not new_tracks: continue
+        if not new_tracks:
+            continue
         ret.append([album, new_tracks])
 
     return ret
@@ -164,15 +165,13 @@ def parse_release_data(rel):
 
     if 'date' in rel:
         date = rel['date']
-        info['year'] = '-'.join(str(z).zfill(2) for z in
-                                map(date.get, ('year', 'month', 'day')) if z)
+        info['year'] = '-'.join(str(z).zfill(2) for z in map(date.get, ('year', 'month', 'day')) if z)
     info['country'] = rel.get('country', '')
     info['discs'] = str(rel.get('medium_count', ''))
     info['#album_id'] = rel['id']
     info['mbrainz_album_id'] = rel['id']
     if 'mediums' in rel:
-        info['track'] = str(
-            rel['mediums'][0]['tracks'][0].get('position', ""))
+        info['track'] = str(rel['mediums'][0]['tracks'][0].get('position', ''))
     return dict((k, v) for k, v in info.items() if not isempty(v))
 
 
@@ -181,7 +180,7 @@ def parse_lookup_result(data, albums=False, fp=None):
         message = data.get('error', {}).get('message', 'status: %s' % data['status'])
         raise acoustid.WebServiceError(message)
     if 'results' not in data:
-        raise acoustid.WebServiceError("results not included")
+        raise acoustid.WebServiceError('results not included')
 
     if not data['results']:
         return None
@@ -194,7 +193,8 @@ def parse_lookup_result(data, albums=False, fp=None):
         return {
             'acoustid_id': result['id'],
             '#score': result['score'],
-            'acoustid_fingerprint': fp, }
+            'acoustid_fingerprint': fp,
+        }
 
     if fp:
         info['acoustid_fingerprint'] = fp
@@ -216,7 +216,7 @@ def parse_recording_data(data, info=None):
         track['__length'] = audioinfo.strlength(data['duration'])
     track['mbrainz_track_id'] = data['id']
 
-    artists = data.get('artists') or [{'name': ""}]
+    artists = data.get('artists') or [{'name': ''}]
     track['artist'] = artists[0]['name']
     if track['artist']:
         track['mbrainz_artist_id'] = artists[0]['id']
@@ -253,10 +253,11 @@ def find_track(track, release_tracks):
 def retrieve_album_info(album, tracks):
     if not album:
         return album, tracks
-    msg = '<b>%s - %s</b>' % tuple(map(escape_html,
-                                       (album.get('artist', ''), album['album'])))
-    write_log(QT_TRANSLATE_NOOP('Messages', 'Retrieving MB album data: %s'),
-              '%s - %s' % (album.get('artist', ''), album['album']))
+    msg = '<b>%s - %s</b>' % tuple(map(escape_html, (album.get('artist', ''), album['album'])))
+    write_log(
+        QT_TRANSLATE_NOOP('Messages', 'Retrieving MB album data: %s'),
+        '%s - %s' % (album.get('artist', ''), album['album']),
+    )
     set_status(RETRIEVE_MB_MSG.format(msg))
 
     info, new_tracks = retrieve_album(album['mbrainz_album_id'])
@@ -279,10 +280,10 @@ class AcoustID(object):
         object.__init__(self)
         self.min_score = 0.80
         self.preferences = [
-            [translate("AcoustID", 'Minimum Score'), SPINBOX, [0, 100, 80], 'Minimum Score'],
-            [translate("AcoustID", "AcoustID Key"), TEXT, "", 'AcoustID Key']
+            [translate('AcoustID', 'Minimum Score'), SPINBOX, [0, 100, 80], 'Minimum Score'],
+            [translate('AcoustID', 'AcoustID Key'), TEXT, '', 'AcoustID Key'],
         ]
-        self.__user_key = ""
+        self.__user_key = ''
 
     def search(self, artist, fns=None):
 
@@ -296,7 +297,6 @@ class AcoustID(object):
             disp_fn = audioinfo.decode_fn(fn.filepath)
             write_log('%s', disp_fn)
             try:
-
                 fp = id_in_tag(fn)
                 if fp:
                     write_log(QT_TRANSLATE_NOOP('Messages', 'Found AcoustID in file.'))
@@ -340,15 +340,13 @@ class AcoustID(object):
 
     def submit(self, fns):
         if not self.__user_key:
-            raise SubmissionError(translate("AcoustID",
-                                            "Please enter AcoustID user key in settings."))
+            raise SubmissionError(translate('AcoustID', 'Please enter AcoustID user key in settings.'))
 
         fns_len = len(fns)
         data = []
         numbers = []
         sent = False
         for i, fn in enumerate(fns):
-
             try:
                 disp_fn = audioinfo.decode_fn(fn.filepath)
             except AttributeError:
@@ -393,8 +391,12 @@ class AcoustID(object):
 
     def __send(self, data, numbers, total):
         msg = SUBMIT_MSG.format(numbers[0], numbers[-1], total)
-        write_log(QT_TRANSLATE_NOOP('Messages', 'Submitting data to AcoustID: %s to %s of %s.'),
-                  numbers[0], numbers[-1], total)
+        write_log(
+            QT_TRANSLATE_NOOP('Messages', 'Submitting data to AcoustID: %s to %s of %s.'),
+            numbers[0],
+            numbers[-1],
+            total,
+        )
         set_status(msg)
         try:
             acoustid.submit(API_KEY, self.__user_key, data, timeout=tagsources.TIMEOUT)

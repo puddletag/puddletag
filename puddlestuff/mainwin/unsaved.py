@@ -1,5 +1,6 @@
 """Edits made in a dock and not saved: puddletag asks about them before other
 files' values replace them, or before their files leave the table."""
+
 import os
 
 from PyQt6.QtCore import QTimer, Qt
@@ -87,8 +88,11 @@ class UnsavedEdits:
             self._forget()
 
     def _askAfterSelection(self):
-        if (QApplication.mouseButtons() != Qt.MouseButton.NoButton or QApplication.activeModalWidget()
-                or isinstance(QApplication.activePopupWidget(), QMenu)):
+        if (
+            QApplication.mouseButtons() != Qt.MouseButton.NoButton
+            or QApplication.activeModalWidget()
+            or isinstance(QApplication.activePopupWidget(), QMenu)
+        ):
             # The question would stop a drag, or open behind a window or menu.
             self._askTimer.start(50)
             return
@@ -135,8 +139,9 @@ class UnsavedEdits:
         buttons = QMessageBox.StandardButton.Save | QMessageBox.StandardButton.Discard
         if cancel:
             buttons |= QMessageBox.StandardButton.Cancel
-        answer = QMessageBox.question(self._status['mainwin'], 'puddletag', '\n'.join(lines), buttons,
-                                      QMessageBox.StandardButton.Save)
+        answer = QMessageBox.question(
+            self._status['mainwin'], 'puddletag', '\n'.join(lines), buttons, QMessageBox.StandardButton.Save
+        )
         steps.record(f'Answered "save the unsaved edits" ({type(self).__name__}): {answer.name}')
         return answer
 

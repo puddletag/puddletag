@@ -4,6 +4,7 @@ browser (caught before it gets there), and About puddletag and About Qt
 open their windows, which OK closes. Report a problem shows the report for
 review first. No files are loaded.
 """
+
 import importlib.metadata
 import platform
 import re
@@ -93,24 +94,30 @@ def about_puddletag(window):
     """What the About puddletag window shows: its title, its heading's
     words, and each tab's name and text, in tab order."""
     tabs = window.findChild(QTabWidget)
-    [heading] = [label for label in window.findChildren(QLabel)
-                 if label.text() and not tabs.isAncestorOf(label)]
-    return {'heading': plain(heading.text()).split(),
-            'modal': QApplication.activeModalWidget() is window,
-            'tabs': {tabs.tabText(i): plain(tabs.widget(i).findChild(QLabel).text())
-                     for i in range(tabs.count())},
-            'title': window.windowTitle(),
-            'visible': window.isVisible()}
+    [heading] = [label for label in window.findChildren(QLabel) if label.text() and not tabs.isAncestorOf(label)]
+    return {
+        'heading': plain(heading.text()).split(),
+        'modal': QApplication.activeModalWidget() is window,
+        'tabs': {tabs.tabText(i): plain(tabs.widget(i).findChild(QLabel).text()) for i in range(tabs.count())},
+        'title': window.windowTitle(),
+        'visible': window.isVisible(),
+    }
 
 
 def libraries():
     """Python, PyQt and Qt, then each library requirements.in names, with
     the version installed, by lower-case name."""
-    names = [re.split(r'[\s!;<=>\[~]', line, maxsplit=1)[0]
-             for line in (REPO / 'requirements.in').read_text().splitlines()
-             if line.strip() and not line.startswith('#')]
-    return {'pyqt': PYQT_VERSION_STR, 'python': platform.python_version(), 'qt': qVersion(),
-            **{name.lower(): importlib.metadata.version(name) for name in names if name != 'PyQt6'}}
+    names = [
+        re.split(r'[\s!;<=>\[~]', line, maxsplit=1)[0]
+        for line in (REPO / 'requirements.in').read_text().splitlines()
+        if line.strip() and not line.startswith('#')
+    ]
+    return {
+        'pyqt': PYQT_VERSION_STR,
+        'python': platform.python_version(),
+        'qt': qVersion(),
+        **{name.lower(): importlib.metadata.version(name) for name in names if name != 'PyQt6'},
+    }
 
 
 def by_name(lines):
@@ -174,12 +181,14 @@ def test_report_a_problem_opens_a_filled_in_bug_report(mainwin, qtbot, user, ope
     [system] = query['system']
     lines = system.splitlines()
     release = version_string + (f' ({changeset})' if changeset else '')
-    assert lines[:6] == [f'Puddletag: {release}',
-                         f'OS: {platform.freedesktop_os_release()["PRETTY_NAME"]}',
-                         'Display Server: offscreen',  # the tests' platform (tests/conftest.py)
-                         'Desktop Environment: GNOME',
-                         f'Python: {platform.python_version()}',
-                         f'PyQt: {PYQT_VERSION_STR}']
+    assert lines[:6] == [
+        f'Puddletag: {release}',
+        f'OS: {platform.freedesktop_os_release()["PRETTY_NAME"]}',
+        'Display Server: offscreen',  # the tests' platform (tests/conftest.py)
+        'Desktop Environment: GNOME',
+        f'Python: {platform.python_version()}',
+        f'PyQt: {PYQT_VERSION_STR}',
+    ]
     others = libraries()
     del others['pyqt'], others['python']
     assert by_name(lines[6:]) == others
@@ -234,8 +243,7 @@ def test_about_puddletag_says_when_a_library_is_not_installed(mainwin, qtbot, us
     assert by_name(window['tabs']['&Libraries'].splitlines()) == expected
 
 
-@pytest.mark.parametrize('commit', [None, '0123456789abcdef0123456789abcdef01234567'],
-                         ids=['release', 'checkout'])
+@pytest.mark.parametrize('commit', [None, '0123456789abcdef0123456789abcdef01234567'], ids=['release', 'checkout'])
 def test_about_puddletag_heading_with_and_without_a_changeset(mainwin, qtbot, user, monkeypatch, commit):
     # about.txt: "About puddletag" heading. The docs are silent on the
     # changeset: an install that isn't a git checkout (PyPI, distro
@@ -252,7 +260,8 @@ def test_about_puddletag_heading_with_and_without_a_changeset(mainwin, qtbot, us
 
 @pytest.mark.parametrize('own, shown', [(None, 'unknown version'), ('9.9.synthetic', '9.9.synthetic')])
 def test_about_puddletag_shows_a_librarys_own_version_without_its_metadata(
-        mainwin, qtbot, user, monkeypatch, own, shown):
+    mainwin, qtbot, user, monkeypatch, own, shown
+):
     # The docs are silent: a library installed without its package metadata
     # (copied in, or a distro package without dist-info) shows the version
     # the module reports, else "unknown version". Synthetic: Unidecode
@@ -281,8 +290,10 @@ def test_about_puddletag_shows_a_librarys_own_version_without_its_metadata(
 
 def test_about_qt_shows_the_qt_version_and_ok_closes_it(mainwin, qtbot, user):
     # The docs are silent: Qt's own box, which says which Qt runs.
-    shown = while_open(user, lambda box: {'modal': QApplication.activeModalWidget() is box,
-                                          'text': box.text(), 'title': box.windowTitle()})
+    shown = while_open(
+        user,
+        lambda box: {'modal': QApplication.activeModalWidget() is box, 'text': box.text(), 'title': box.windowTitle()},
+    )
     user.click_menu('About Qt')
 
     [box] = shown
@@ -308,9 +319,11 @@ def test_about_tab_matches_the_docs(mainwin, qtbot, user, monkeypatch):
 
     [window] = shown
     text = window['tabs']['&About']
-    assert ("Supported formats: ID3v1, ID3v2 (mp3, and in AIFF, DSF and DSDIFF files), MP4 (mp4, m4a, "
-            "etc.), VorbisComments (ogg, opus, flac), APEv2 (Musepack mpc, Monkey's Audio ape, "
-            "WavPack wv) and Windows Media (wma).") in text
+    assert (
+        'Supported formats: ID3v1, ID3v2 (mp3, and in AIFF, DSF and DSDIFF files), MP4 (mp4, m4a, '
+        "etc.), VorbisComments (ogg, opus, flac), APEv2 (Musepack mpc, Monkey's Audio ape, "
+        'WavPack wv) and Windows Media (wma).'
+    ) in text
     assert 'https://docs.puddletag.net' in text
     assert 'sourceforge' not in text
     assert 'http://www.gnu.org/licenses/gpl-3.0.html' in text

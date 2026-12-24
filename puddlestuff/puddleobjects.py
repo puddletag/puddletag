@@ -23,21 +23,66 @@ from itertools import groupby  # for unique function.
 from typing import Any, Callable, Generator, List, NamedTuple, Optional, Tuple, Union
 
 from PyQt6 import sip
-from PyQt6.QtCore import QBuffer, QByteArray, QCollator, QDeadlineTimer, QDir, QEvent, QEventLoop, QKeyCombination, QLocale, \
-    QLockFile, QMimeData, QObject, QRectF, QSettings, QSize, QThread, QTimer, Qt, pyqtSignal
+from PyQt6.QtCore import (
+    QBuffer,
+    QByteArray,
+    QCollator,
+    QDeadlineTimer,
+    QDir,
+    QEvent,
+    QEventLoop,
+    QKeyCombination,
+    QLocale,
+    QLockFile,
+    QMimeData,
+    QObject,
+    QRectF,
+    QSettings,
+    QSize,
+    QThread,
+    QTimer,
+    Qt,
+    pyqtSignal,
+)
 from PyQt6.QtCore import QFile, QIODevice, QT_TRANSLATE_NOOP
-from PyQt6.QtGui import QAction, QIcon, QPalette, QPixmap, QImage, \
-    QKeySequence
+from PyQt6.QtGui import QAction, QIcon, QPalette, QPixmap, QImage, QKeySequence
 from PyQt6.QtSvg import QSvgRenderer
 from PyQt6.QtSvgWidgets import QGraphicsSvgItem
-from PyQt6.QtWidgets import QAbstractItemDelegate, QAbstractItemView, QApplication, QComboBox, QCompleter, QDialog, \
-    QDialogButtonBox, QDockWidget, QFileDialog, QFrame, QGraphicsPixmapItem, QGraphicsScene, QGraphicsView, \
-    QGridLayout, QHBoxLayout, QHeaderView, QKeySequenceEdit, QLabel, QLayout, QLineEdit, QListWidget, QMenu, \
-    QMessageBox, QProgressBar, QPushButton, QScrollArea, QSizePolicy, QToolButton, QVBoxLayout, QWidget
+from PyQt6.QtWidgets import (
+    QAbstractItemDelegate,
+    QAbstractItemView,
+    QApplication,
+    QComboBox,
+    QCompleter,
+    QDialog,
+    QDialogButtonBox,
+    QDockWidget,
+    QFileDialog,
+    QFrame,
+    QGraphicsPixmapItem,
+    QGraphicsScene,
+    QGraphicsView,
+    QGridLayout,
+    QHBoxLayout,
+    QHeaderView,
+    QKeySequenceEdit,
+    QLabel,
+    QLayout,
+    QLineEdit,
+    QListWidget,
+    QMenu,
+    QMessageBox,
+    QProgressBar,
+    QPushButton,
+    QScrollArea,
+    QSizePolicy,
+    QToolButton,
+    QVBoxLayout,
+    QWidget,
+)
 
 from . import audioinfo, messages, steps
-from .audioinfo import (DESCRIPTION, DATA, IMAGETYPE, DEFAULT_COVER,
-                        INFOTAGS, get_mime)
+from .audioinfo import DESCRIPTION, DATA, IMAGETYPE, DEFAULT_COVER, INFOTAGS, get_mime
 from . import constants
 from .constants import ACTIONDIR, CONFIGDIR
 from .translations import translate
@@ -61,53 +106,55 @@ SD_PATTERNS = [
 ]
 
 imagetypes = [
-    (translate('Cover Type', 'Other'), translate("Cover Type", 'O')),
-    (translate('Cover Type', 'File Icon'), translate("Cover Type", 'I')),
-    (translate('Cover Type', 'Other File Icon'), translate("Cover Type", 'OI')),
-    (translate('Cover Type', 'Cover (front)'), translate("Cover Type", 'CF')),
-    (translate('Cover Type', 'Cover (back)'), translate("Cover Type", 'CB')),
-    (translate('Cover Type', 'Leaflet page'), translate("Cover Type", 'LF')),
-    (translate('Cover Type', 'Media (e.g. label side of CD)'), translate("Cover Type", 'M')),
-    (translate('Cover Type', 'Lead artist'), translate("Cover Type", 'LA')),
-    (translate('Cover Type', 'Artist'), translate("Cover Type", 'A')),
-    (translate('Cover Type', 'Conductor'), translate("Cover Type", 'C')),
-    (translate('Cover Type', 'Band'), translate("Cover Type", 'B')),
-    (translate("Cover Type", 'Composer'), translate("Cover Type", 'CP')),
-    (translate("Cover Type", 'Lyricist'), translate("Cover Type", 'L')),
-    (translate("Cover Type", 'Recording Location'), translate("Cover Type", 'RL')),
-    (translate("Cover Type", 'During recording'), translate("Cover Type", 'DR')),
-    (translate("Cover Type", 'During performance'), translate("Cover Type", 'DP')),
-    (translate("Cover Type", 'Movie/video screen capture'), translate("Cover Type", 'MC')),
-    (translate("Cover Type", 'A bright coloured fish'), translate("Cover Type", 'F')),
-    (translate("Cover Type", 'Illustration'), translate("Cover Type", 'P')),
-    (translate("Cover Type", 'Band/artist logotype'), translate("Cover Type", 'BL')),
-    (translate("Cover Type", 'Publisher/Studio logotype'), translate("Cover Type", 'PL'))]
+    (translate('Cover Type', 'Other'), translate('Cover Type', 'O')),
+    (translate('Cover Type', 'File Icon'), translate('Cover Type', 'I')),
+    (translate('Cover Type', 'Other File Icon'), translate('Cover Type', 'OI')),
+    (translate('Cover Type', 'Cover (front)'), translate('Cover Type', 'CF')),
+    (translate('Cover Type', 'Cover (back)'), translate('Cover Type', 'CB')),
+    (translate('Cover Type', 'Leaflet page'), translate('Cover Type', 'LF')),
+    (translate('Cover Type', 'Media (e.g. label side of CD)'), translate('Cover Type', 'M')),
+    (translate('Cover Type', 'Lead artist'), translate('Cover Type', 'LA')),
+    (translate('Cover Type', 'Artist'), translate('Cover Type', 'A')),
+    (translate('Cover Type', 'Conductor'), translate('Cover Type', 'C')),
+    (translate('Cover Type', 'Band'), translate('Cover Type', 'B')),
+    (translate('Cover Type', 'Composer'), translate('Cover Type', 'CP')),
+    (translate('Cover Type', 'Lyricist'), translate('Cover Type', 'L')),
+    (translate('Cover Type', 'Recording Location'), translate('Cover Type', 'RL')),
+    (translate('Cover Type', 'During recording'), translate('Cover Type', 'DR')),
+    (translate('Cover Type', 'During performance'), translate('Cover Type', 'DP')),
+    (translate('Cover Type', 'Movie/video screen capture'), translate('Cover Type', 'MC')),
+    (translate('Cover Type', 'A bright coloured fish'), translate('Cover Type', 'F')),
+    (translate('Cover Type', 'Illustration'), translate('Cover Type', 'P')),
+    (translate('Cover Type', 'Band/artist logotype'), translate('Cover Type', 'BL')),
+    (translate('Cover Type', 'Publisher/Studio logotype'), translate('Cover Type', 'PL')),
+]
 
 
 def trans_imagetypes():
     global imagetypes
     imagetypes = [
-        (translate('Cover Type', 'Other'), translate("Cover Type", 'O')),
-        (translate('Cover Type', 'File Icon'), translate("Cover Type", 'I')),
-        (translate('Cover Type', 'Other File Icon'), translate("Cover Type", 'OI')),
-        (translate('Cover Type', 'Cover (front)'), translate("Cover Type", 'CF')),
-        (translate('Cover Type', 'Cover (back)'), translate("Cover Type", 'CB')),
-        (translate('Cover Type', 'Leaflet page'), translate("Cover Type", 'LF')),
-        (translate('Cover Type', 'Media (e.g. label side of CD)'), translate("Cover Type", 'M')),
-        (translate('Cover Type', 'Lead artist'), translate("Cover Type", 'LA')),
-        (translate('Cover Type', 'Artist'), translate("Cover Type", 'A')),
-        (translate('Cover Type', 'Conductor'), translate("Cover Type", 'C')),
-        (translate('Cover Type', 'Band'), translate("Cover Type", 'B')),
-        (translate("Cover Type", 'Composer'), translate("Cover Type", 'CP')),
-        (translate("Cover Type", 'Lyricist'), translate("Cover Type", 'L')),
-        (translate("Cover Type", 'Recording Location'), translate("Cover Type", 'RL')),
-        (translate("Cover Type", 'During recording'), translate("Cover Type", 'DR')),
-        (translate("Cover Type", 'During performance'), translate("Cover Type", 'DP')),
-        (translate("Cover Type", 'Movie/video screen capture'), translate("Cover Type", 'MC')),
-        (translate("Cover Type", 'A bright coloured fish'), translate("Cover Type", 'F')),
-        (translate("Cover Type", 'Illustration'), translate("Cover Type", 'P')),
-        (translate("Cover Type", 'Band/artist logotype'), translate("Cover Type", 'BL')),
-        (translate("Cover Type", 'Publisher/Studio logotype'), translate("Cover Type", 'PL'))]
+        (translate('Cover Type', 'Other'), translate('Cover Type', 'O')),
+        (translate('Cover Type', 'File Icon'), translate('Cover Type', 'I')),
+        (translate('Cover Type', 'Other File Icon'), translate('Cover Type', 'OI')),
+        (translate('Cover Type', 'Cover (front)'), translate('Cover Type', 'CF')),
+        (translate('Cover Type', 'Cover (back)'), translate('Cover Type', 'CB')),
+        (translate('Cover Type', 'Leaflet page'), translate('Cover Type', 'LF')),
+        (translate('Cover Type', 'Media (e.g. label side of CD)'), translate('Cover Type', 'M')),
+        (translate('Cover Type', 'Lead artist'), translate('Cover Type', 'LA')),
+        (translate('Cover Type', 'Artist'), translate('Cover Type', 'A')),
+        (translate('Cover Type', 'Conductor'), translate('Cover Type', 'C')),
+        (translate('Cover Type', 'Band'), translate('Cover Type', 'B')),
+        (translate('Cover Type', 'Composer'), translate('Cover Type', 'CP')),
+        (translate('Cover Type', 'Lyricist'), translate('Cover Type', 'L')),
+        (translate('Cover Type', 'Recording Location'), translate('Cover Type', 'RL')),
+        (translate('Cover Type', 'During recording'), translate('Cover Type', 'DR')),
+        (translate('Cover Type', 'During performance'), translate('Cover Type', 'DP')),
+        (translate('Cover Type', 'Movie/video screen capture'), translate('Cover Type', 'MC')),
+        (translate('Cover Type', 'A bright coloured fish'), translate('Cover Type', 'F')),
+        (translate('Cover Type', 'Illustration'), translate('Cover Type', 'P')),
+        (translate('Cover Type', 'Band/artist logotype'), translate('Cover Type', 'BL')),
+        (translate('Cover Type', 'Publisher/Studio logotype'), translate('Cover Type', 'PL')),
+    ]
 
 
 class CoverButton(QPushButton):
@@ -123,8 +170,7 @@ class CoverButton(QPushButton):
             action.triggered.connect(lambda: self.setCurrentIndex(index))
             return action
 
-        actions = [create(title, short, index) for index, (title, short)
-                   in enumerate(imagetypes)]
+        actions = [create(title, short, index) for index, (title, short) in enumerate(imagetypes)]
 
         list(map(menu.addAction, actions))
         self.setMenu(menu)
@@ -154,9 +200,14 @@ def save_lock(filename):
     lock = QLockFile(os.path.realpath(filename) + '.lock')
     if not lock.tryLock(LOCK_WAIT_MS) and lock.error() == QLockFile.LockError.LockFailedError:
         #: %d is always 5: the seconds a save waits for another puddletag's.
-        logging.warning(QT_TRANSLATE_NOOP('Messages', 'Saving %s without waiting any longer for another '
-                                                      'puddletag, which has been saving it for %d seconds'),
-                        filename, LOCK_WAIT_MS // 1000)
+        logging.warning(
+            QT_TRANSLATE_NOOP(
+                'Messages',
+                'Saving %s without waiting any longer for another puddletag, which has been saving it for %d seconds',
+            ),
+            filename,
+            LOCK_WAIT_MS // 1000,
+        )
     try:
         yield
     finally:
@@ -211,9 +262,10 @@ def write_atomic(path, text, encoding=None):
 
 class DamagedConfig(NamedTuple):
     """A settings file PuddleConfig couldn't read."""
-    path: str            # where it was
+
+    path: str  # where it was
     kept: Optional[str]  # its new name, or None when it couldn't be renamed
-    reason: str          # what was wrong, for the log
+    reason: str  # what was wrong, for the log
 
 
 # The settings files found damaged since puddletag started, until the
@@ -243,9 +295,13 @@ def settings_not_saved(path, error, folder=None):
         logging.debug(QT_TRANSLATE_NOOP('Messages', 'Settings not saved: %s (%s)'), path, reason)
         return
     unsaved_folders.add(folder)
-    logging.warning(QT_TRANSLATE_NOOP('Messages', "Can't save puddletag's settings in %s: %s. "
-                                                  "Settings you change won't be kept."),
-                    folder, reason, exc_info=exception, extra={'details': path})
+    logging.warning(
+        QT_TRANSLATE_NOOP('Messages', "Can't save puddletag's settings in %s: %s. Settings you change won't be kept."),
+        folder,
+        reason,
+        exc_info=exception,
+        extra={'details': path},
+    )
 
 
 def check_settings_folders(folders=None):
@@ -263,12 +319,14 @@ def check_settings_folders(folders=None):
         if not os.access(folder, os.W_OK):
             try:
                 read_only_system = os.statvfs(folder).f_flag & os.ST_RDONLY
-            except (AttributeError, OSError):
+            except AttributeError, OSError:
                 read_only_system = False
-            settings_not_saved(folder, 'Read-only file system' if read_only_system
-                               else 'Permission denied', folder)
-        elif (folder == constants.CONFIGDIR and os.path.exists(constants.CONFIG)
-              and not os.access(constants.CONFIG, os.W_OK)):
+            settings_not_saved(folder, 'Read-only file system' if read_only_system else 'Permission denied', folder)
+        elif (
+            folder == constants.CONFIGDIR
+            and os.path.exists(constants.CONFIG)
+            and not os.access(constants.CONFIG, os.W_OK)
+        ):
             settings_not_saved(constants.CONFIG, 'Permission denied')
 
 
@@ -293,7 +351,7 @@ class PuddleConfig(object):
     def get(self, section, key, default, getint=False):
         try:
             value = self.data[section][key]
-        except (KeyError, TypeError):
+        except KeyError, TypeError:
             return default
 
         if isinstance(default, bool):
@@ -308,7 +366,7 @@ class PuddleConfig(object):
             except TypeError:
                 try:
                     return list(map(int, value))
-                except (TypeError, ValueError):
+                except TypeError, ValueError:
                     return default
         else:
             if value is None:
@@ -345,15 +403,25 @@ class PuddleConfig(object):
             if any(entry.path == filename and entry.kept is None for entry in damaged_configs):
                 return True
             kept = None
-            logging.warning(QT_TRANSLATE_NOOP(
-                'Messages', "Couldn't read %s, so puddletag goes on without the settings it holds; "
-                            "it is left as it is: it can't be renamed (%s)"),
-                filename, e, extra={'details': f'{prefix}: {reason}'})
+            logging.warning(
+                QT_TRANSLATE_NOOP(
+                    'Messages',
+                    "Couldn't read %s, so puddletag goes on without the settings it holds; "
+                    "it is left as it is: it can't be renamed (%s)",
+                ),
+                filename,
+                e,
+                extra={'details': f'{prefix}: {reason}'},
+            )
         else:
-            logging.warning(QT_TRANSLATE_NOOP(
-                'Messages', "Couldn't read %s, so puddletag goes on without the settings it holds; "
-                            "it is kept as %s"),
-                filename, kept, extra={'details': f'{prefix}: {reason}'})
+            logging.warning(
+                QT_TRANSLATE_NOOP(
+                    'Messages', "Couldn't read %s, so puddletag goes on without the settings it holds; it is kept as %s"
+                ),
+                filename,
+                kept,
+                extra={'details': f'{prefix}: {reason}'},
+            )
         damaged_configs.append(DamagedConfig(filename, kept, reason))
         return True
 
@@ -381,7 +449,7 @@ class PuddleConfig(object):
             except json.JSONDecodeError as e:
                 raise ValueError(str(e))
             if not isinstance(settings, dict):
-                raise ValueError(f"its top level is a {type(settings).__name__}, not an object")
+                raise ValueError(f'its top level is a {type(settings).__name__}, not an object')
             return settings
         except ValueError as e:
             if not self._keep_aside(prefix, str(e)):
@@ -397,6 +465,7 @@ class PuddleConfig(object):
 
     def _changes(self):
         """What this object changed since it read the file."""
+
         def same(a, b):
             # By JSON text: True == 1.
             return json.dumps(a) == json.dumps(b)
@@ -492,7 +561,6 @@ class PuddleConfig(object):
             else:
                 self.data[section] = value
 
-
     @property
     def filename(self):
         return self._filename
@@ -535,6 +603,7 @@ def winsettings(name, dialog, settings=_getSettings()):
 
 
 # Next three functions from beets: http://code.google.com/p/beets
+
 
 def _levenshtein(s1, s2):
     """A nice DP edit distance implementation from Wikibooks:
@@ -583,9 +652,9 @@ def ratio(str1, str2):
     # "something, the".
     for word in SD_END_WORDS:
         if str1.endswith(', %s' % word):
-            str1 = '%s %s' % (word, str1[:-len(word) - 2])
+            str1 = '%s %s' % (word, str1[: -len(word) - 2])
         if str2.endswith(', %s' % word):
-            str2 = '%s %s' % (word, str2[:-len(word) - 2])
+            str2 = '%s %s' % (word, str2[: -len(word) - 2])
 
     # Change the weight for certain string portions matched by a set
     # of regular expressions. We gradually change the strings and build
@@ -677,20 +746,19 @@ def get_languages(dirs=None):
     files = []
     d = QDir('translations:./')
     if not d.isEmpty():
-        files.extend([os.path.join('translations:./', t) for t in
-                      map(str, d.entryList(['*.qm']))])
+        files.extend([os.path.join('translations:./', t) for t in map(str, d.entryList(['*.qm']))])
     # Later files replace earlier ones of the same name: a translation the
     # user copied into a folder wins over the shipped one.
     if dirs is not None:
         for d in dirs:
-            files.extend(glob(os.path.join(d, "*.qm")))
+            files.extend(glob(os.path.join(d, '*.qm')))
 
     ret = {}
     get_name = lambda s: os.path.splitext(os.path.basename(s))[0]
     for f in files:
         ts_name = get_name(f)
         if ts_name.startswith('puddletag_'):
-            ret[ts_name[len('puddletag_'):]] = f
+            ret[ts_name[len('puddletag_') :]] = f
         else:
             ret[ts_name] = f
     return ret
@@ -739,10 +807,13 @@ def errormsg(parent, msg, maximum):
     if maximum > 1:
         if isinstance(msg, messages.Text):
             text = html.escape(text, quote=False)
-        mb = QMessageBox(QMessageBox.Icon.Warning, translate("Defaults", 'Error'),
-                         text + translate("Defaults", "<br /> Do you want to continue?"),
-                         QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No | QMessageBox.StandardButton.YesToAll,
-                         parent)
+        mb = QMessageBox(
+            QMessageBox.Icon.Warning,
+            translate('Defaults', 'Error'),
+            text + translate('Defaults', '<br /> Do you want to continue?'),
+            QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No | QMessageBox.StandardButton.YesToAll,
+            parent,
+        )
         mb.setDefaultButton(QMessageBox.StandardButton.Yes)
         mb.setEscapeButton(QMessageBox.StandardButton.No)
         ret = mb.exec()
@@ -760,16 +831,17 @@ def safe_name(name, chars=r'/\*?"|:', to=None):
 
     If any special chars are found they are replaced by to."""
     if not to:
-        to = ""
+        to = ''
     else:
         to = str(to)
-    escaped = ""
+    escaped = ''
     for ch in name:
         if ch not in chars:
             escaped = escaped + ch
         else:
             escaped = escaped + to
-    if not escaped: return '""'
+    if not escaped:
+        return '""'
     return escaped
 
 
@@ -783,10 +855,12 @@ def unique(seq, stable=False):
     # if uniqueDebug and len(str(seq))<50: print "Input:", seq # For debugging.
 
     # Special case of an empty s:
-    if not seq: return []
+    if not seq:
+        return []
 
     # if it's a set:
-    if isinstance(seq, set): return list(seq)
+    if isinstance(seq, set):
+        return list(seq)
 
     if stable:
         # Try with a set:
@@ -929,8 +1003,7 @@ def gettag(f):
     try:
         return audioinfo.Tag(f)
     except:
-        logging.warning(QT_TRANSLATE_NOOP('Messages', "Couldn't read %s, so it isn't loaded"), f,
-                        exc_info=True)
+        logging.warning(QT_TRANSLATE_NOOP('Messages', "Couldn't read %s, so it isn't loaded"), f, exc_info=True)
         return
 
 
@@ -975,8 +1048,7 @@ def translate_filename_pattern(pat):
 
 
 def fnmatch(pattern, files, matchcase=False):
-    regexp = '|'.join(map(translate_filename_pattern,
-                          [z.strip() for z in pattern.split(';')]))
+    regexp = '|'.join(map(translate_filename_pattern, [z.strip() for z in pattern.split(';')]))
     if matchcase:
         match = re.compile(regexp).match
     else:
@@ -988,9 +1060,8 @@ def gettaglist():
     cparser = PuddleConfig()
     filename = os.path.join(cparser.savedir, 'usertags')
     try:
-        lines = sorted(set([z.strip()
-                            for z in open(filename, 'rt').read().split('\n')]))
-    except (IOError, OSError):
+        lines = sorted(set([z.strip() for z in open(filename, 'rt').read().split('\n')]))
+    except IOError, OSError:
         lines = audioinfo.FIELDS[::]
     return lines
 
@@ -1060,8 +1131,7 @@ def action_files():
                 settings_not_saved(filename, error)
         files = sorted(glob(os.path.join(ACTIONDIR, '*.action')))
 
-    files = [z for z in order if z in files] + \
-            [z for z in files if z not in order]
+    files = [z for z in order if z in files] + [z for z in files if z not in order]
     return files
 
 
@@ -1082,9 +1152,13 @@ def open_resourcefile(filename):
     return StringIO(str(f.readAll().data(), encoding='utf-8'))
 
 
-def progress(func: Callable[..., Generator[Optional[Tuple[str, int]], None, None]],
-             pstring: str, maximum: int, threadfin: Optional[Callable[[], None]] = None,
-             on_cancel: Optional[Callable[[], None]] = None) -> Callable[..., None]:
+def progress(
+    func: Callable[..., Generator[Optional[Tuple[str, int]], None, None]],
+    pstring: str,
+    maximum: int,
+    threadfin: Optional[Callable[[], None]] = None,
+    on_cancel: Optional[Callable[[], None]] = None,
+) -> Callable[..., None]:
     """To be used for functions that need a threaded progressbar.
 
     Note that this function will only (and is meant to) work on dialogs.
@@ -1126,8 +1200,7 @@ def progress(func: Callable[..., Generator[Optional[Tuple[str, int]], None, None
 
         if maximum == 1:
             errors = next(f, None)
-            if errors and \
-                    not isinstance(errors, (str, int, messages.Text)):
+            if errors and not isinstance(errors, (str, int, messages.Text)):
                 errormsg(parent, errors[0], 1)
             if threadfin:
                 threadfin()
@@ -1154,8 +1227,7 @@ def progress(func: Callable[..., Generator[Optional[Tuple[str, int]], None, None
                         elif isinstance(temp, int):
                             thread.set_max.emit(temp)
                         elif temp is not None:
-                            thread.error.emit(
-                                temp[0], temp[1])
+                            thread.error.emit(temp[0], temp[1])
                             err = True
                             break
                         else:
@@ -1231,6 +1303,7 @@ def progress(func: Callable[..., Generator[Optional[Tuple[str, int]], None, None
 
 class HeaderSetting(QDialog):
     """A dialog that allows you to edit the header of a TagTable widget."""
+
     headerChanged = pyqtSignal([list, list], name='headerChanged')
 
     def __init__(self, tags=None, parent=None, showok=True, showedits=True):
@@ -1253,9 +1326,9 @@ class HeaderSetting(QDialog):
         self.buttonlist.editButton.setVisible(False)
 
         if showedits:
-            self.vboxgrid.addWidget(QLabel(translate("Column Settings", "Title")), 0, 0)
+            self.vboxgrid.addWidget(QLabel(translate('Column Settings', 'Title')), 0, 0)
             self.vboxgrid.addWidget(self.textname, 0, 1)
-            self.vboxgrid.addWidget(QLabel(translate("Defaults", "Field")), 1, 0)
+            self.vboxgrid.addWidget(QLabel(translate('Defaults', 'Field')), 1, 0)
             self.vboxgrid.addWidget(self.tag, 1, 1)
             self.vboxgrid.addLayout(self.buttonlist, 2, 0)
         else:
@@ -1271,8 +1344,7 @@ class HeaderSetting(QDialog):
         self.grid.setColumnStretch(1, 1)
         self.grid.setColumnStretch(0, 2)
 
-        self.listbox.currentItemChanged.connect(
-            self.fillEdits)
+        self.listbox.currentItemChanged.connect(self.fillEdits)
 
         self.listbox.itemSelectionChanged.connect(self.enableEdits)
 
@@ -1301,7 +1373,8 @@ class HeaderSetting(QDialog):
         self.tag.setEnabled(True)
 
     def remove(self):
-        if len(self.tags) == 1: return
+        if len(self.tags) == 1:
+            return
         self.textname.textChanged.disconnect(self.updateList)
         self.listbox.currentItemChanged.disconnect(self.fillEdits)
         self.listbox.removeSelected(self.tags)
@@ -1352,8 +1425,8 @@ class HeaderSetting(QDialog):
 
     def add(self):
         row = self.listbox.count()
-        self.tags.append(["", ""])
-        self.listbox.addItem("")
+        self.tags.append(['', ''])
+        self.listbox.addItem('')
         self.listbox.clearSelection()
         self.listbox.setCurrentRow(row)
         self.textname.setFocus()
@@ -1447,8 +1520,8 @@ class ListBox(QListWidget):
             self.takeItem(rows[i])
             if yourlist:
                 try:
-                    del (yourlist[rows[i]])
-                except (KeyError, IndexError):
+                    del yourlist[rows[i]]
+                except KeyError, IndexError:
                     "The list doesn't have enough items or something"
             rows = [z - 1 for z in rows]
 
@@ -1528,6 +1601,7 @@ class ListButtons(QVBoxLayout):
     buttons name. e.g. add sends SIGNAL("add").
 
     You can find them all in the widgets attribute."""
+
     addSignal = pyqtSignal(name='add')
     removeSignal = pyqtSignal(name='remove')
     moveupSignal = pyqtSignal(name='moveup')
@@ -1539,30 +1613,36 @@ class ListButtons(QVBoxLayout):
         QVBoxLayout.__init__(self, parent)
         self.addButton = QToolButton()
         self.addButton.setIcon(get_icon('list-add'))
-        self.addButton.setToolTip(translate("List Buttons", 'Add'))
+        self.addButton.setToolTip(translate('List Buttons', 'Add'))
         self.removeButton = QToolButton()
         self.removeButton.setIcon(get_icon('list-remove'))
-        self.removeButton.setToolTip(translate("List Buttons", 'Remove'))
+        self.removeButton.setToolTip(translate('List Buttons', 'Remove'))
         self.removeButton.setShortcut('Delete')
         self.moveupButton = QToolButton()
         self.moveupButton.setArrowType(Qt.ArrowType.UpArrow)
-        self.moveupButton.setToolTip(translate("List Buttons", 'Move Up'))
+        self.moveupButton.setToolTip(translate('List Buttons', 'Move Up'))
         self.movedownButton = QToolButton()
         self.movedownButton.setArrowType(Qt.ArrowType.DownArrow)
-        self.movedownButton.setToolTip(translate("List Buttons", 'Move Down'))
+        self.movedownButton.setToolTip(translate('List Buttons', 'Move Down'))
         self.editButton = QToolButton()
         self.editButton.setIcon(get_icon('document-edit'))
-        self.editButton.setToolTip(translate("List Buttons", 'Edit'))
+        self.editButton.setToolTip(translate('List Buttons', 'Edit'))
         self.duplicateButton = QToolButton()
         self.duplicateButton.setIcon(get_icon('edit-copy'))
-        self.duplicateButton.setToolTip(translate("List Buttons", 'Duplicate'))
+        self.duplicateButton.setToolTip(translate('List Buttons', 'Duplicate'))
         self.copyButton = QToolButton()
-        self.copyButton.setToolTip(translate("List Buttons", 'Copy to clipboard'))
+        self.copyButton.setToolTip(translate('List Buttons', 'Copy to clipboard'))
         self.pasteButton = QToolButton()
-        self.pasteButton.setToolTip(translate("List Buttons", 'Paste from clipboard'))
+        self.pasteButton.setToolTip(translate('List Buttons', 'Paste from clipboard'))
 
-        self.widgets = [self.addButton, self.editButton, self.duplicateButton,
-                        self.removeButton, self.moveupButton, self.movedownButton]
+        self.widgets = [
+            self.addButton,
+            self.editButton,
+            self.duplicateButton,
+            self.removeButton,
+            self.moveupButton,
+            self.movedownButton,
+        ]
         [self.addWidget(widget) for widget in self.widgets]
         self.insertStretch(4)
         self.insertSpacing(4, 6)
@@ -1576,8 +1656,7 @@ class ListButtons(QVBoxLayout):
         self.editButton.clicked.connect(self.editClicked)
         self.duplicateButton.clicked.connect(self.duplicateClicked)
 
-    def connectToWidget(self, widget, add=None, edit=None, remove=None,
-                        moveup=None, movedown=None, duplicate=None):
+    def connectToWidget(self, widget, add=None, edit=None, remove=None, moveup=None, movedown=None, duplicate=None):
         l = ['add', 'edit', 'remove']
         if moveup:
             l.append('moveup')
@@ -1585,11 +1664,8 @@ class ListButtons(QVBoxLayout):
             l.append('movedown')
         if duplicate:
             l.append('duplicate')
-        connections = dict([(z, v) for z, v in zip(l,
-                                                   [add, edit, remove, moveup, movedown,
-                                                    duplicate]) if v])
-        connect = lambda a: getattr(self, a).connect(
-            connections[a] if a in connections else getattr(widget, a))
+        connections = dict([(z, v) for z, v in zip(l, [add, edit, remove, moveup, movedown, duplicate]) if v])
+        connect = lambda a: getattr(self, a).connect(connections[a] if a in connections else getattr(widget, a))
         list(map(connect, l))
 
     def addClicked(self):
@@ -1620,8 +1696,8 @@ class MoveButtons(QWidget):
 
     def __init__(self, arrayname, index=0, orientation=HORIZONTAL, parent=None):
         QWidget.__init__(self, parent)
-        self.next = QPushButton(translate("List Buttons", '&>>'))
-        self.prev = QPushButton(translate("List Buttons", '&<<'))
+        self.next = QPushButton(translate('List Buttons', '&>>'))
+        self.prev = QPushButton(translate('List Buttons', '&<<'))
         if orientation == VERTICAL:
             box = QVBoxLayout()
             box.addWidget(self.next, 0)
@@ -1659,7 +1735,7 @@ class MoveButtons(QWidget):
                 else:
                     self.prev.setEnabled(True)
         except TypeError:
-            "Probably arrayname is None or something."
+            'Probably arrayname is None or something.'
             self.prev.setEnabled(False)
             self.next.setEnabled(False)
 
@@ -1681,6 +1757,7 @@ class MoveButtons(QWidget):
 
 class OKCancel(QHBoxLayout):
     """A dialog's row of OK and Cancel, which emits ok and cancel."""
+
     ok = pyqtSignal(name='ok')
     cancel = pyqtSignal(name='cancel')
 
@@ -1804,10 +1881,10 @@ class PicWidget(QWidget):
     saveToFile -> Save the current image to file.
     showbuttons -> If True, the >> and << buttons are always shown. If False,
                     they are shown depending on context."""
+
     imageChanged = pyqtSignal(name='imageChanged')
 
-    def __init__(self, images=None, imagetags=None, parent=None,
-                 readonly=None, buttons=False):
+    def __init__(self, images=None, imagetags=None, parent=None, readonly=None, buttons=False):
         """Initialises the widget.
 
         images -> A list of images as described in the classes docstring.
@@ -1818,7 +1895,7 @@ class PicWidget(QWidget):
                    If False, then these functions can be found by right clicking
                    on the picture."""
 
-        self._contextFormat = translate('Artwork Context', "{}/{}")
+        self._contextFormat = translate('Artwork Context', '{}/{}')
 
         QWidget.__init__(self, parent)
         self.setSizePolicy(QSizePolicy.Policy.Fixed, QSizePolicy.Policy.Fixed)
@@ -1838,28 +1915,30 @@ class PicWidget(QWidget):
         self._itags = []
 
         self.label.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        self.label.newImages.connect(
-            lambda filenames: self.addImages(self.loadPics(*filenames)))
+        self.label.newImages.connect(lambda filenames: self.addImages(self.loadPics(*filenames)))
 
         self._image_size = QLabel()
         self._image_size.setAlignment(Qt.AlignmentFlag.AlignHCenter)
 
         self._image_desc = QLineEdit(self)
 
-        self._image_desc.setPlaceholderText(translate("Artwork", 'Enter a description'))
+        self._image_desc.setPlaceholderText(translate('Artwork', 'Enter a description'))
 
         self._image_desc.setToolTip(
-            translate("Artwork",
-                      '<p>Enter a description for the current cover.</p>'
-                      '<p>For ID3 tags the description has to be different for each '
-                      "cover as per the ID3 spec. If they don't differ then spaces "
-                      'are appended to the description when the tag is saved.</p>'))
+            translate(
+                'Artwork',
+                '<p>Enter a description for the current cover.</p>'
+                '<p>For ID3 tags the description has to be different for each '
+                "cover as per the ID3 spec. If they don't differ then spaces "
+                'are appended to the description when the tag is saved.</p>',
+            )
+        )
         self._image_desc.textEdited.connect(self.setDescription)
         controls = QVBoxLayout()
 
         if buttons:
             dbox = QVBoxLayout()
-            label = QLabel(translate("Artwork", '&Description'))
+            label = QLabel(translate('Artwork', '&Description'))
             label.setBuddy(self._image_desc)
             dbox.addWidget(label)
             dbox.addWidget(self._image_desc)
@@ -1867,7 +1946,7 @@ class PicWidget(QWidget):
             self._image_type = QComboBox(self)
             self._image_type.addItems([title for title, short in imagetypes])
             dbox = QVBoxLayout()
-            label = QLabel(translate("Artwork", '&Type'))
+            label = QLabel(translate('Artwork', '&Type'))
             label.setBuddy(self._image_type)
             dbox.addWidget(label)
             dbox.addWidget(self._image_type)
@@ -1878,9 +1957,7 @@ class PicWidget(QWidget):
             hbox.addWidget(self._image_desc, 1)
             hbox.addWidget(self._image_type)
             controls.addLayout(hbox)
-        self._image_type.setToolTip(
-            translate("Artwork",
-                      '<p>Select a cover type for the artwork.</p>'))
+        self._image_type.setToolTip(translate('Artwork', '<p>Select a cover type for the artwork.</p>'))
         self._image_type.currentIndexChanged.connect(self.setType)
 
         self.showbuttons = True
@@ -1973,22 +2050,22 @@ class PicWidget(QWidget):
 
         else:
             self.label.setContextMenuPolicy(Qt.ContextMenuPolicy.ActionsContextMenu)
-            self.savepic = QAction(translate("Artwork", "&Save cover to file"), self)
+            self.savepic = QAction(translate('Artwork', '&Save cover to file'), self)
             self.label.addAction(self.savepic)
 
-            self.addpic = QAction(translate("Artwork", "&Add cover"), self)
+            self.addpic = QAction(translate('Artwork', '&Add cover'), self)
             self.label.addAction(self.addpic)
 
-            self.copypic = QAction(translate("Artwork", "C&opy cover"), self)
+            self.copypic = QAction(translate('Artwork', 'C&opy cover'), self)
             self.label.addAction(self.copypic)
 
-            self.pastepic = QAction(translate("Artwork", "&Paste cover"), self)
+            self.pastepic = QAction(translate('Artwork', '&Paste cover'), self)
             self.label.addAction(self.pastepic)
 
-            self.removepic = QAction(translate("Artwork", "&Remove cover"), self)
+            self.removepic = QAction(translate('Artwork', '&Remove cover'), self)
             self.label.addAction(self.removepic)
 
-            self.editpic = QAction(translate("Artwork", "&Change cover"), self)
+            self.editpic = QAction(translate('Artwork', '&Change cover'), self)
             self.label.addAction(self.editpic)
             signal = 'triggered'
 
@@ -2028,12 +2105,12 @@ class PicWidget(QWidget):
             self._contextlabel.setVisible(False)
             self._contextlabel.setText('')
         else:
-            self._contextlabel.setText(translate("Artwork Context", text))
+            self._contextlabel.setText(translate('Artwork Context', text))
             self._contextlabel.setVisible(True)
 
     def setDescription(self, text):
-        '''Sets the description of the current image to the text in the
-            description text box.'''
+        """Sets the description of the current image to the text in the
+        description text box."""
         self.images[self.currentImage]['description'] = str(text)
         self.imageChanged.emit()
 
@@ -2052,11 +2129,16 @@ class PicWidget(QWidget):
         If edit is True, then the current image is changed."""
 
         if not filename:
-            default_fn = os.path.join(
-                os.path.dirname(self.lastfilename), 'folder.jpg')
-            selectedFile = QFileDialog.getOpenFileName(self,
-                                                       translate("Artwork", 'Select Image...'), default_fn,
-                                                       translate("Artwork", "JPEG & PNG Images (*.jpg *.jpeg *.png);;JPEG Images (*.jpg *.jpeg);;PNG Images (*.png);;All Files(*.*)"))
+            default_fn = os.path.join(os.path.dirname(self.lastfilename), 'folder.jpg')
+            selectedFile = QFileDialog.getOpenFileName(
+                self,
+                translate('Artwork', 'Select Image...'),
+                default_fn,
+                translate(
+                    'Artwork',
+                    'JPEG & PNG Images (*.jpg *.jpeg *.png);;JPEG Images (*.jpg *.jpeg);;PNG Images (*.png);;All Files(*.*)',
+                ),
+            )
             filename = selectedFile[0]
 
         if not filename:
@@ -2094,16 +2176,16 @@ class PicWidget(QWidget):
                 ba = QByteArray()
                 buffer = QBuffer(ba)
                 buffer.open(QIODevice.OpenModeFlag.WriteOnly)
-                image.save(buffer, "JPG")
+                image.save(buffer, 'JPG')
                 data = bytes(buffer.data())
             pic = {
-                "data": data,
-                "height": image.height(),
-                "width": image.width(),
-                "size": len(data),
-                "mime": get_mime(data),
-                "description": "",
-                "imagetype": 3
+                'data': data,
+                'height': image.height(),
+                'width': image.width(),
+                'size': len(data),
+                'mime': get_mime(data),
+                'description': '',
+                'imagetype': 3,
             }
             self.addImages([pic])
 
@@ -2111,14 +2193,14 @@ class PicWidget(QWidget):
         if self.images and self.currentImage > -1:
             cover = self.images[self.currentImage]
             image = QImage()
-            image.loadFromData(cover["data"])
+            image.loadFromData(cover['data'])
             mimedata = QMimeData()
             mimedata.setImageData(image)
             # Programs that read only the image get it; paste reads the
             # cover's own bytes.
-            mime = get_mime(cover["data"])
+            mime = get_mime(cover['data'])
             if mime in COVER_MIMES:
-                mimedata.setData(mime, QByteArray(cover["data"]))
+                mimedata.setData(mime, QByteArray(cover['data']))
             QApplication.clipboard().setMimeData(mimedata)
 
     def addImages(self, images):
@@ -2164,7 +2246,7 @@ class PicWidget(QWidget):
     @property
     def currentImage(self):
         """Get or set the index of the current image. If the index isn't valid
-           then a blank image is loaded."""
+        then a blank image is loaded."""
         return self._currentImage
 
     @currentImage.setter
@@ -2187,12 +2269,11 @@ class PicWidget(QWidget):
             else:
                 image = QPixmap()
                 if not image.loadFromData(data):
-                    del (self.images[num])
+                    del self.images[num]
                 else:
                     break
 
-        [action.setEnabled(True) for action in
-         (self.editpic, self.savepic, self.removepic, self.copypic)]
+        [action.setEnabled(True) for action in (self.editpic, self.savepic, self.removepic, self.copypic)]
 
         if hasattr(self, '_itags'):
             self.setImageTags(self._itags)
@@ -2214,14 +2295,13 @@ class PicWidget(QWidget):
                 self.win.setImage(self.pixmap)
 
         if isinstance(image, QPixmap):
-            self._image_size.setText(str(image.width()) + "x" + str(image.height()))
+            self._image_size.setText(str(image.width()) + 'x' + str(image.height()))
         else:
-            self._image_size.setText("")
+            self._image_size.setText('')
 
         self._lastdata = data
         self._image_desc.blockSignals(True)
-        desc = self.images[num].get('description',
-                                    translate("Artwork", 'Enter a description'))
+        desc = self.images[num].get('description', translate('Artwork', 'Enter a description'))
         self._image_desc.setText(desc)
         self._image_desc.blockSignals(False)
         self._image_type.blockSignals(True)
@@ -2258,23 +2338,21 @@ class PicWidget(QWidget):
         error = None
         if self.currentFile is not None and self.filePattern:
             try:
-                tempfilename = save_artwork(self.currentFile,
-                                            self.filePattern, self.currentFile, write=False)
+                tempfilename = save_artwork(self.currentFile, self.filePattern, self.currentFile, write=False)
             except ParseError as e:
                 error = e.message
                 tempfilename = save_artwork(self.currentFile, 'folder', self.currentFile, write=False)
             if not tempfilename:
-                tempfilename = os.path.join(self.currentFile.dirpath,
-                                            'folder.jpg')
+                tempfilename = os.path.join(self.currentFile.dirpath, 'folder.jpg')
         else:
-            tempfilename = os.path.join(os.path.dirname(self.lastfilename),
-                                        'folder.jpg')
+            tempfilename = os.path.join(os.path.dirname(self.lastfilename), 'folder.jpg')
         if self.currentImage > -1:
             selectedFile = QFileDialog.getSaveFileName(
                 self,
-                translate("Artwork", 'Save artwork as...'),
+                translate('Artwork', 'Save artwork as...'),
                 tempfilename,
-                translate("Artwork", "JPEG Images (*.jpg);;PNG Images (*.png);;All Files(*.*)"))
+                translate('Artwork', 'JPEG Images (*.jpg);;PNG Images (*.png);;All Files(*.*)'),
+            )
             if error:
                 # Listed only now: the Messages window would open over the dialog.
                 errormsg(self, error, 1)
@@ -2285,20 +2363,18 @@ class PicWidget(QWidget):
                 with open(filename, 'wb') as f:
                     f.write(self.images[self.currentImage]['data'])
             except EnvironmentError:
-                logging.error(QT_TRANSLATE_NOOP('Messages', "Couldn't write the cover to %s"),
-                              filename, exc_info=True)
+                logging.error(QT_TRANSLATE_NOOP('Messages', "Couldn't write the cover to %s"), filename, exc_info=True)
 
     def setNone(self):
         self.label.setFrameStyle(QFrame.Shape.Box)
         self.label.setPixmap(QPixmap())
-        self._image_size.setText("")
+        self._image_size.setText('')
         self.pixmap = None
         self.images = []
         self._currentImage = -1
         self._image_desc.setEnabled(False)
         self._image_type.setEnabled(False)
-        [action.setEnabled(False) for action in
-         (self.editpic, self.savepic, self.removepic)]
+        [action.setEnabled(False) for action in (self.editpic, self.savepic, self.removepic)]
         self.context = QT_TRANSLATE_NOOP('Artwork Context', 'No Images')
         self._lastdata = None
 
@@ -2316,7 +2392,7 @@ class PicWidget(QWidget):
     def removeImage(self):
         """Removes the current image."""
         if len(self.images) >= 1:
-            del (self.images[self.currentImage])
+            del self.images[self.currentImage]
             if self.currentImage >= len(self.images) - 1 and self.currentImage > 0:
                 self.currentImage = len(self.images) - 1
             else:
@@ -2330,32 +2406,39 @@ class PicWidget(QWidget):
         per argument. Lists and tuples need to be unpacked by the caller."""
         # I really need to sort out these circular references.
         from .tagsources import RetrievalError, urlopen
+
         images = []
 
         for filename in filenames:
             image = QImage()
             try:
                 data = urlopen(filename)
-            except (ValueError, RetrievalError):
+            except ValueError, RetrievalError:
                 try:
                     data = open(filename, 'rb').read()
                 except EnvironmentError:
                     continue
 
             if image.loadFromData(data):
-                pic = {'data': data, 'height': image.height(),
-                       'width': image.width(), 'size': len(data),
-                       'mime': get_mime(data),
-                       'description': "",
-                       'imagetype': 3}
+                pic = {
+                    'data': data,
+                    'height': image.height(),
+                    'width': image.width(),
+                    'size': len(data),
+                    'mime': get_mime(data),
+                    'description': '',
+                    'imagetype': 3,
+                }
                 images.append(pic)
 
         return images
 
     def setImageTags(self, itags):
-        tags = {DESCRIPTION: self._image_desc.setEnabled,
-                DATA: self.label.setEnabled,
-                IMAGETYPE: self._image_type.setEnabled}
+        tags = {
+            DESCRIPTION: self._image_desc.setEnabled,
+            DATA: self.label.setEnabled,
+            IMAGETYPE: self._image_type.setEnabled,
+        }
         self.enableButtons()
         if not itags:
             self.addpic.setEnabled(False)
@@ -2410,7 +2493,7 @@ class PicWin(QDialog):
         self.label.setPixmap(pixmap)
         if hasattr(pixmap, 'size'):
             size = pixmap.size()
-            res = ": %sx%s" % (size.width(), size.height())
+            res = ': %sx%s' % (size.width(), size.height())
             self.setWindowTitle(self._title + res)
             if size.height() < maxsize.height() and size.width() < maxsize.width():
                 self.setMinimumSize(size)
@@ -2424,14 +2507,15 @@ class PicWin(QDialog):
 class ProgressWin(QDialog):
     canceled = pyqtSignal(name='canceled')
 
-    def __init__(self, parent: Optional[QObject] = None, maximum: int = 100, progresstext: str = '',
-                 showcancel: bool = True) -> None:
+    def __init__(
+        self, parent: Optional[QObject] = None, maximum: int = 100, progresstext: str = '', showcancel: bool = True
+    ) -> None:
         QDialog.__init__(self, parent)
         self._infunc = False
         self._cached = 0
         self.setModal(True)
-        self.setWindowTitle(translate("Progress Dialog", "Please Wait..."))
-        self._format = translate('Progress Dialog', "{}{} of {}...")
+        self.setWindowTitle(translate('Progress Dialog', 'Please Wait...'))
+        self._format = translate('Progress Dialog', '{}{} of {}...')
 
         self.ptext = progresstext
 
@@ -2486,8 +2570,7 @@ class ProgressWin(QDialog):
         self._infunc = True
         if self.ptext:
             self.pbar.setTextVisible(False)
-            self.label.setText(self._format.format(
-                self.ptext, value, self.pbar.maximum()))
+            self.label.setText(self._format.format(self.ptext, value, self.pbar.maximum()))
         self.pbar.setValue(value)
         self._infunc = False
         # The value is the item being worked on, from 1, so the last one is
@@ -2523,7 +2606,7 @@ class PuddleCombo(QWidget):
 
         self.remove = QToolButton()
         self.remove.setIcon(get_icon('list-remove'))
-        self.remove.setToolTip(translate("Combo Box", 'Remove current item.'))
+        self.remove.setToolTip(translate('Combo Box', 'Remove current item.'))
         self.remove.setIconSize(QSize(13, 13))
         self.remove.clicked.connect(self.removeCurrent)
 
@@ -2549,8 +2632,7 @@ class PuddleCombo(QWidget):
         newitems = []
         [newitems.append(z) for z in items if z not in newitems]
         self.combo.addItems(newitems)
-        self.combo.editTextChanged.connect(
-            self._editTextChanged)
+        self.combo.editTextChanged.connect(self._editTextChanged)
 
     def load(self, name=None, default=None):
         if name:
@@ -2582,12 +2664,13 @@ class PuddleCombo(QWidget):
 class PuddleDock(QDockWidget):
     """A normal QDockWidget that emits a 'visibilitychanged' signal
     when...uhm...it changes visibility."""
+
     _controls = {}
     _keeps_height = False
     visibilitychanged = pyqtSignal(bool, name='visibilitychanged')
 
     def __init__(self, title, control=None, parent=None, status=None):
-        QDockWidget.__init__(self, translate("Dialogs", title), parent)
+        QDockWidget.__init__(self, translate('Dialogs', title), parent)
         self.title = title
         if control:
             control = control(status=status)
@@ -2657,8 +2740,7 @@ class PuddleHeader(QHeaderView):
             action.toggled.connect(change_visibility)
             return action
 
-        header_actions = [create_action(section)
-                          for section in range(self.count())]
+        header_actions = [create_action(section) for section in range(self.count())]
 
         menu = QMenu(self)
         if actions:
@@ -2717,8 +2799,7 @@ def stop_threads(limit: float = QUIT_WAIT) -> None:
         if thread.finish_at_quit:
             thread.wait()
         elif not thread.wait(deadline):
-            logging.debug('Quit without waiting longer for %s',
-                          getattr(thread.command, '__qualname__', thread.command))
+            logging.debug('Quit without waiting longer for %s', getattr(thread.command, '__qualname__', thread.command))
             _running.discard(thread)
             thread.setParent(None)
             sip.transferto(thread, None)
@@ -2735,6 +2816,7 @@ class PuddleThread(QThread):
     early; and finish_at_quit, True for a command that writes files and
     stops between two of them, which quitting waits for however long it
     takes."""
+
     threadfinished = pyqtSignal(object, name='threadfinished')
     statusChanged = pyqtSignal(str, name='statusChanged')
     enable_preview_mode = pyqtSignal(name='enable_preview_mode')
@@ -2795,10 +2877,13 @@ def wait_for(thread: QThread, timeout: Optional[float] = None) -> bool:
     return not thread.isRunning()
 
 
-MODIFIER_NAMES = {Qt.Key.Key_Alt: 'Alt', Qt.Key.Key_Control: 'Ctrl', Qt.Key.Key_Meta: 'Meta',
-                  Qt.Key.Key_Shift: 'Shift'}
-MODIFIERS = {Qt.Key.Key_Alt: Qt.KeyboardModifier.AltModifier, Qt.Key.Key_Control: Qt.KeyboardModifier.ControlModifier,
-             Qt.Key.Key_Meta: Qt.KeyboardModifier.MetaModifier, Qt.Key.Key_Shift: Qt.KeyboardModifier.ShiftModifier}
+MODIFIER_NAMES = {Qt.Key.Key_Alt: 'Alt', Qt.Key.Key_Control: 'Ctrl', Qt.Key.Key_Meta: 'Meta', Qt.Key.Key_Shift: 'Shift'}
+MODIFIERS = {
+    Qt.Key.Key_Alt: Qt.KeyboardModifier.AltModifier,
+    Qt.Key.Key_Control: Qt.KeyboardModifier.ControlModifier,
+    Qt.Key.Key_Meta: Qt.KeyboardModifier.MetaModifier,
+    Qt.Key.Key_Shift: Qt.KeyboardModifier.ShiftModifier,
+}
 # Qt's own order, the one menus show.
 MODIFIER_ORDER = [Qt.Key.Key_Meta, Qt.Key.Key_Control, Qt.Key.Key_Alt, Qt.Key.Key_Shift]
 
@@ -2806,6 +2891,7 @@ MODIFIER_ORDER = [Qt.Key.Key_Meta, Qt.Key.Key_Control, Qt.Key.Key_Alt, Qt.Key.Ke
 class HeldModifiers:
     """Mixin for a QKeySequenceEdit: shows the modifiers held so far ("Ctrl+Shift"), which
     Qt leaves out while no key has come."""
+
     press_order = False  # True: in the order pressed, not Qt's
 
     def __init__(self, *args, **kwargs):
@@ -2858,9 +2944,13 @@ class ShortcutEditor(HeldModifiers, QKeySequenceEdit):
         super().__init__(*args, **kwargs)
         self.setMaximumSequenceLength(1)
         # Tab and Shift+Tab move the focus.
-        self.setFinishingKeyCombinations([
-            QKeyCombination(Qt.Key.Key_Tab), QKeyCombination(Qt.Key.Key_Backtab),
-            QKeyCombination(Qt.KeyboardModifier.ShiftModifier, Qt.Key.Key_Backtab)])
+        self.setFinishingKeyCombinations(
+            [
+                QKeyCombination(Qt.Key.Key_Tab),
+                QKeyCombination(Qt.Key.Key_Backtab),
+                QKeyCombination(Qt.KeyboardModifier.ShiftModifier, Qt.Key.Key_Backtab),
+            ]
+        )
         self._shortcuts = [] if shortcuts is None else shortcuts
         self._valid = False
         self.keySequenceChanged.connect(self._check)

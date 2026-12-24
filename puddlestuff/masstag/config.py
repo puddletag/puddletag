@@ -2,8 +2,7 @@ import glob
 import os
 
 from ..constants import CONFIGDIR
-from ..masstag import (fields_from_text, MassTagProfile,
-                       TagSourceProfile)
+from ..masstag import fields_from_text, MassTagProfile, TagSourceProfile
 from ..puddleobjects import PuddleConfig
 
 PROFILEDIR = os.path.join(CONFIGDIR, 'masstagging')
@@ -65,7 +64,7 @@ def mtp_from_file(filename=CONFIG, tag_sources=None):
     cparser = PuddleConfig(filename)
     info_section = 'info'
     if not isinstance(cparser.data.get(info_section), dict):
-        raise ValueError("it has no info section")
+        raise ValueError('it has no info section')
 
     name = cparser.get(info_section, NAME, '')
     numsources = number(cparser, info_section, 'numsources', 0)
@@ -74,9 +73,9 @@ def mtp_from_file(filename=CONFIG, tag_sources=None):
     match_fields = cparser.get(info_section, FIELDS, ['artist', 'title'])
     if not isinstance(match_fields, list):
         raise ValueError("the fields to match aren't a list")
-    pattern = cparser.get(info_section, 'file_pattern',
-                          cparser.get(info_section, PATTERN,
-                                      '%artist% - %album%/%track% - %title%'))
+    pattern = cparser.get(
+        info_section, 'file_pattern', cparser.get(info_section, PATTERN, '%artist% - %album%/%track% - %title%')
+    )
     jfdi = cparser.get(info_section, JFDI, False)
     desc = cparser.get(info_section, DESC, '')
     leave_existing = cparser.get(info_section, EXISTING_ONLY, False)
@@ -95,15 +94,14 @@ def mtp_from_file(filename=CONFIG, tag_sources=None):
         fields = fields_from_text(get('fields', ''))
         replace_fields = fields_from_text(get('replace_fields', ''))
 
-        ts_profile = TagSourceProfile(None, source, fields,
-                                      no_result, replace_fields)
+        ts_profile = TagSourceProfile(None, source, fields, no_result, replace_fields)
         if source is None:
             ts_profile.missing_source = source_name
         ts_profiles.append(ts_profile)
 
-    mtp = MassTagProfile(name, desc, match_fields, None,
-                         pattern, ts_profiles, album_bound, track_bound, jfdi,
-                         leave_existing, regexps)
+    mtp = MassTagProfile(
+        name, desc, match_fields, None, pattern, ts_profiles, album_bound, track_bound, jfdi, leave_existing, regexps
+    )
 
     return mtp
 
@@ -112,8 +110,7 @@ def save_mtp(mtp, filename=CONFIG):
     """Saves the profile in one write. A file that already holds the
     profile as it is isn't written again."""
     cparser = PuddleConfig(filename)
-    info = {key: getattr(mtp, key) for key in
-            ['name', 'desc', 'file_pattern', 'fields', 'jfdi', 'leave_existing']}
+    info = {key: getattr(mtp, key) for key in ['name', 'desc', 'file_pattern', 'fields', 'jfdi', 'leave_existing']}
     for key in ['album_bound', 'track_bound']:
         info[key] = round(getattr(mtp, key) * 100)
     info['numsources'] = len(mtp.profiles)
@@ -122,6 +119,9 @@ def save_mtp(mtp, filename=CONFIG):
     for num, tsp in enumerate(mtp.profiles):
         name = tsp.tag_source.name if tsp.tag_source else (tsp.missing_source or '')
         cparser.data['config%s' % num] = {
-            'source': name, 'if_no_result': tsp.if_no_result,
-            'fields': ','.join(tsp.fields), 'replace_fields': ','.join(tsp.replace_fields)}
+            'source': name,
+            'if_no_result': tsp.if_no_result,
+            'fields': ','.join(tsp.fields),
+            'replace_fields': ','.join(tsp.replace_fields),
+        }
     cparser.save(report=False)
