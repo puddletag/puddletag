@@ -52,10 +52,7 @@
     </screenshot>
   </screenshots>
   <releases>
-    <release version="3.0.0rc2" date="2026-12-23" type="development"/>
-    <release version="3.0.0rc1" date="2026-12-21" type="development"/>
-    <release version="3.0.0b2" date="2026-12-18" type="development"/>
-    <release version="3.0.0b1" date="2026-12-04" type="development"/>
+    <release version="3.0.0" date="2026-12-24"/>
     <release version="2.5.0" date="2025-07-27"/>
     <release version="2.4.0" date="2024-06-23"/>
     <release version="2.3.0" date="2024-03-04"/>

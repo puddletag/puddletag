@@ -13,11 +13,75 @@ announces each new release.
 
 ## [Unreleased]
 
-## [3.0.0rc2] - 2026-12-23
+## [3.0.0] - 2026-12-24
 
 ### Added
 
 - Case Conversion includes a Sentence case option (#1120).
+- AppStream metadata
+  (`share/metainfo/net.puddletag.puddletag.metainfo.xml`), so software
+  centres such as GNOME Software and Discover can list puddletag with a
+  description and screenshots; the menu entry gains a description, and
+  translators can translate both. The icon is also installed where
+  software centres look for it (`share/icons/hicolor/256x256/apps/`).
+- Edit → Preferences → General → **Keep a copy of each file while its
+  tags are written**, off by default: a write that fails part way,
+  because the disk filled up or puddletag was stopped, leaves the file
+  as it was. After a crash, puddletag names the copy it kept at its
+  next start.
+- Edit → Preferences → Colours has a **Default** button, which puts a
+  colour you picked back to the theme's.
+- Windows → Reset Layout puts the tool windows back as puddletag first
+  lays them out, with the toolbar at the top.
+- File → Open Folder in File Manager, also in the file list's
+  right-click menu, opens the selected file's folder in the desktop's
+  file manager (#424).
+- File → Remove from List (also in the right-click menu, with no key)
+  takes the selected files out of the list without asking and leaves
+  them as they are on disk; their edits drop out of the undo history
+  (#1091, #804).
+- File→Tag patterns can contain functions (#210). A function matches
+  any text; one with a single field sets that field, so the default
+  pattern `%artist% - $num(%track%,2) - %title%` now works for File→Tag
+  too (`track=01`). Before, any pattern with a function matched
+  nothing. Applies to the "Filename to Tag" action, mass tagging and
+  Text File→Tag as well.
+- An error puddletag doesn't handle no longer closes it without a word:
+  it shows the error in a message (the full traceback under Show
+  Details), writes it to the log, and keeps running. The message's
+  Report a problem button, like Help > Report a problem, opens a report
+  to review and edit before it goes to GitHub, filled in with the
+  system, the error and the last 20 steps taken in puddletag, with the
+  home folder, user and computer names, email addresses and tag-source
+  keys left out.
+- The ID3 GRP1 frame (Mp3tag's GROUPING, iTunes' grouping) shows as the
+  new field itunesgrouping; grouping is still TIT1 (#1056).
+- Load artwork takes absolute paths and paths relative to the file's
+  folder (`../covers/*.jpg`), and loads the images in the order the list
+  names them, each wildcard's matches by name (#312).
+- Number arguments of scripting functions read fields, so
+  `$sub(%track%,1)` and `$num(%track%,%n%)` work (#612).
+- `__filename_no_ext` can be written: Format into it, or typing into
+  its cell, renames the file and keeps its extension.
+- MusicBrainz also returns `albumartist` (#836), each track's
+  `discnumber` and ISRC (`isrc`, #134), and `label`, `catalognumber`
+  and `mbrainz_label_id` when a release is chosen (#307, #729).
+- Traditional Chinese translation (SunRock-png)
+- Help > Messages lists what puddletag told you since it started: what
+  it did for you (your menus merged into a new version, a settings file
+  converted) and what it couldn't do (a file it couldn't write, a plugin
+  or tag source that didn't load), each with its details. It opens by
+  itself at the end of the start when a message there matters, and
+  later for a warning or an error, without taking the keyboard; the
+  icon at the right end of the status bar opens and closes it, with a
+  badge counting the ones you haven't seen. What went only to the
+  terminal or the log before, and the boxes
+  each message had of its own, now come here.
+- Report a problem can attach this session's log, shown to read and
+  edit first (it holds file and folder names and some tags); Save
+  Log... keeps it as a file.
+- The Discogs search box takes the code Discogs' copy button gives
+  (`[r1257896]`) or the address of the release's page (#1135).
 
 ### Changed
 
@@ -25,6 +89,112 @@ announces each new release.
   Title Alt+L, Genre Alt+N and Comment Alt+O. The old ones, A, T, G and
   C, are also menus' letters, so every other press opened the menu. A
   panel you changed in Preferences → Tag Panel keeps its letters.
+- The Polish translation is reviewed and complete,
+  by Tomasz "Ludvick" Niedzielski.
+- puddletag now runs on Qt 6 instead of Qt 5: it needs PyQt6
+  (`python3-pyqt6` and `python3-pyqt6.qtsvg` on Debian and Ubuntu)
+  where it needed PyQt5.
+- The rest of a row with a selected cell is shaded in a light tint of
+  the theme's selection colour instead of grey, so every selected file
+  shows in the selection's colour, its selected cells in full.
+- Move to Trash's question says how many files are selected and names
+  the first five. Files on a disk without a trash puddletag can use,
+  such as a network share, stay where they are with one message in
+  Messages, instead of an error and a question for each file.
+- Select Column's key is Alt+Shift+C; Meta+Alt+C, which needs a Meta
+  (Windows) key, still works (#273).
+- Delete is now Move to Trash (Del, the File menu and the right-click
+  menu): the selected files go to the trash, where your file manager
+  can restore them, instead of being deleted permanently (#223, #1105;
+  started by WatDuhHekBro in #801). The question before it is asked
+  again, even if you had turned it off. puddletag now needs Send2Trash
+  (`python3-send2trash` on Debian and Ubuntu).
+- A new version keeps the changes you made by hand to the menus and
+  shortcuts files (`~/.config/puddletag/menus` and `shortcuts`): what
+  you added, removed or changed stays, and the new version's commands
+  are added beside it. Your file as it was is kept as `menus.bak` or
+  `shortcuts.bak`, and Help > Messages says what was merged.
+  Before, a new version replaced both files with its defaults.
+- puddletag keeps a log of every session, at every level, in
+  `~/.local/state/puddletag/`, one file each, removed after 30 days or
+  beyond 50 MB in all; the old `~/.config/puddletag/puddletag.log` is
+  left where it is. The terminal shows what Help > Messages lists.
+  `-d`/`--debug` does nothing any more: everything is always logged.
+- A refusal inside a window (Autonumbering, Functions, Actions,
+  Preferences, the Music Library chooser) shows in that window, above
+  its buttons, instead of in a box of its own.
+- A Replace (or a function) whose result holds the value separator
+  writes several values: " & " replaced with the separator in "Brandi
+  Carlile & Dylan LeBlanc" gives two artists (#873).
+- M4A files show their fields under the names other formats use:
+  `discnumber`, `performersortorder`, `itunescomposersortorder`,
+  `itunescompilationflag`, `unsyncedlyrics` (before: `disc`,
+  `artistsortorder`, `composersortorder`, `partofcompilation`,
+  `lyrics`, which still write). M4A's flags (compilation, gapless,
+  podcast) read `1` or `0` instead of `Yes` or `No`, as in Picard and
+  Mp3tag, and `0` now turns one off (it turned it on). Patterns that
+  read the old names, or compare M4A flags with `Yes`, need updating.
+- Monkey's Audio, Musepack and WavPack files show `discnumber` and
+  `albumartist` (before, in puddletag: `disc` and `album artist`);
+  they're saved under the file's own key, or as Disc and Album Artist.
+  Patterns reading `%disc%` or `%album artist%` from these files need
+  the new names; writing the old names still works. If you mapped
+  APEv2's disc or album artist yourself (Preferences → Mappings),
+  remove those mappings.
+- Nine WMA fields take the names MP3 uses (setsubtitle,
+  encodingsettings, organization, filename, author, arranger, version,
+  wwwsource) or Picard's (producer); the old names still write, but
+  patterns that read them need updating.
+- MusicBrainz gives a track the title, length and artist the release
+  gives it, as Picard does; before, they were its recording's, so a
+  German release came back with English titles (#760). Re-tagging such
+  a release changes those fields.
+- Discogs genres and styles come as `genre` and `style`, the names the
+  docs give (#522), so the Genre column is filled; actions that read
+  `genres` or `styles` need the new names.
+- AcoustID's `acoustid_id` now holds AcoustID's own id, as the docs say
+  and as Picard writes it, and the MusicBrainz recording id goes to
+  `mbrainz_track_id`; files already tagged keep the old value.
+- puddletag now needs Python 3.14 or newer; pip no longer installs it
+  on Python 3.13.
+- Open Folder and Add Folder use the desktop's own folder dialog, which
+  lists mounted drives and, in the Flatpak, can open folders outside
+  Downloads (#1088, #1089).
+- Playlists are read and written in UTF-8 on every system. On Windows,
+  a playlist saved by an older puddletag with accented names in it no
+  longer loads: save it again.
+- `__md5sig` shows a FLAC file's MD5 signature as 32 hexadecimal
+  digits, as metaflac does, not as a 39-digit decimal number; patterns
+  that read it give a different result.
+
+### Removed
+
+- Code that nothing in puddletag used is removed, so a plugin that
+  imported any of it needs its own copy: `puddleobjects.gettags` (call
+  `puddleobjects.gettag` on each file), `puddleobjects.LongInfoMessage`,
+  `audioinfo.converttag`, `audioinfo.FILE_FIELDS` (use `FILETAGS`),
+  `audioinfo.TEXT_FIELDS`, `findfunc.MultiValueError` (raise
+  `FuncError`), the constants `puddlestuff.masstag` defined but never
+  used (Mass Tagging's own are in `puddlestuff.masstag.config`), and
+  `ENABLESIGNALS`, `FORMATFUNCTIONS`, `MUSICBRAINZ`, `PROGDIR` and
+  `TAGLIST` from `puddlestuff.constants`. The field names that
+  `puddlestuff.constants` repeated (`DIRNAME`, `DIRPATH`, `EXTENSION`,
+  `FILENAME`, `FILENAME_NO_EXT`, `FILETAGS`, `IMAGE`, `INFOTAGS`,
+  `PARENT_DIR`, `PATH`, `READONLY`) are gone too: import them from
+  `puddlestuff.audioinfo`, whose `READONLY` and `INFOTAGS` list every
+  file-information field, and where `IMAGE` is called `IMAGE_FIELD`.
+- The Amazon and AllMusic tag sources are removed: Amazon's API is gone
+  and AllMusic blocks programs. If you entered your own AWS keys in
+  Amazon's settings, they are still in
+  `~/.config/puddletag/tagsources.conf`, in plain text: delete its
+  `Amazon` section. A Mass Tagging profile that uses one skips it, with
+  a line in the Mass Tagging log, and polls its other sources.
+- The duplicate finder's code (`puddlestuff/duplicates/`) is removed:
+  no menu has opened it since 2010. The older `functions.finddups` and
+  `puddleobjects.dupes` went with it, so a plugin that used any of them
+  needs its own copy.
+- The Logs window (Windows > Logs) is removed: what tag sources look up
+  is listed in Help > Messages.
 
 ### Fixed
 
@@ -102,71 +272,6 @@ announces each new release.
   Stored Tags, making puddletag's window taller made Artwork taller too.
   It now keeps the height you gave it, and the other window takes the
   extra space (#139).
-
-## [3.0.0rc1] - 2026-12-21
-
-### Added
-
-- AppStream metadata
-  (`share/metainfo/net.puddletag.puddletag.metainfo.xml`), so software
-  centres such as GNOME Software and Discover can list puddletag with a
-  description and screenshots; the menu entry gains a description, and
-  translators can translate both. The icon is also installed where
-  software centres look for it (`share/icons/hicolor/256x256/apps/`).
-
-## [3.0.0b2] - 2026-12-18
-
-### Added
-
-- Edit → Preferences → General → **Keep a copy of each file while its
-  tags are written**, off by default: a write that fails part way,
-  because the disk filled up or puddletag was stopped, leaves the file
-  as it was. After a crash, puddletag names the copy it kept at its
-  next start.
-- Edit → Preferences → Colours has a **Default** button, which puts a
-  colour you picked back to the theme's.
-- Windows → Reset Layout puts the tool windows back as puddletag first
-  lays them out, with the toolbar at the top.
-- File → Open Folder in File Manager, also in the file list's
-  right-click menu, opens the selected file's folder in the desktop's
-  file manager (#424).
-
-### Changed
-
-- The Polish translation is reviewed and complete,
-  by Tomasz "Ludvick" Niedzielski.
-- puddletag now runs on Qt 6 instead of Qt 5: it needs PyQt6
-  (`python3-pyqt6` and `python3-pyqt6.qtsvg` on Debian and Ubuntu)
-  where it needed PyQt5.
-- The rest of a row with a selected cell is shaded in a light tint of
-  the theme's selection colour instead of grey, so every selected file
-  shows in the selection's colour, its selected cells in full.
-- Move to Trash's question says how many files are selected and names
-  the first five. Files on a disk without a trash puddletag can use,
-  such as a network share, stay where they are with one message in
-  Messages, instead of an error and a question for each file.
-- Select Column's key is Alt+Shift+C; Meta+Alt+C, which needs a Meta
-  (Windows) key, still works (#273).
-
-### Removed
-
-- Code that nothing in puddletag used is removed, so a plugin that
-  imported any of it needs its own copy: `puddleobjects.gettags` (call
-  `puddleobjects.gettag` on each file), `puddleobjects.LongInfoMessage`,
-  `audioinfo.converttag`, `audioinfo.FILE_FIELDS` (use `FILETAGS`),
-  `audioinfo.TEXT_FIELDS`, `findfunc.MultiValueError` (raise
-  `FuncError`), the constants `puddlestuff.masstag` defined but never
-  used (Mass Tagging's own are in `puddlestuff.masstag.config`), and
-  `ENABLESIGNALS`, `FORMATFUNCTIONS`, `MUSICBRAINZ`, `PROGDIR` and
-  `TAGLIST` from `puddlestuff.constants`. The field names that
-  `puddlestuff.constants` repeated (`DIRNAME`, `DIRPATH`, `EXTENSION`,
-  `FILENAME`, `FILENAME_NO_EXT`, `FILETAGS`, `IMAGE`, `INFOTAGS`,
-  `PARENT_DIR`, `PATH`, `READONLY`) are gone too: import them from
-  `puddlestuff.audioinfo`, whose `READONLY` and `INFOTAGS` list every
-  file-information field, and where `IMAGE` is called `IMAGE_FIELD`.
-
-### Fixed
-
 - Without Chromaprint's fpcalc program, every start of 3.0.0b1 opened
   Messages with a warning that the AcoustID tag source couldn't be
   loaded (#1137). AcoustID is now listed whether fpcalc is installed or
@@ -247,141 +352,6 @@ announces each new release.
   left an MP3, FLAC, Ogg, Opus, M4A, WMA, AIFF or DSDIFF file with junk
   at its end, a Monkey's Audio, WavPack, Musepack or TTA file without
   its tags, and a DSF file that no longer opened.
-
-## [3.0.0b1] - 2026-12-04
-
-### Added
-
-- File → Remove from List (also in the right-click menu, with no key)
-  takes the selected files out of the list without asking and leaves
-  them as they are on disk; their edits drop out of the undo history
-  (#1091, #804).
-- File→Tag patterns can contain functions (#210). A function matches
-  any text; one with a single field sets that field, so the default
-  pattern `%artist% - $num(%track%,2) - %title%` now works for File→Tag
-  too (`track=01`). Before, any pattern with a function matched
-  nothing. Applies to the "Filename to Tag" action, mass tagging and
-  Text File→Tag as well.
-- An error puddletag doesn't handle no longer closes it without a word:
-  it shows the error in a message (the full traceback under Show
-  Details), writes it to the log, and keeps running. The message's
-  Report a problem button, like Help > Report a problem, opens a report
-  to review and edit before it goes to GitHub, filled in with the
-  system, the error and the last 20 steps taken in puddletag, with the
-  home folder, user and computer names, email addresses and tag-source
-  keys left out.
-- The ID3 GRP1 frame (Mp3tag's GROUPING, iTunes' grouping) shows as the
-  new field itunesgrouping; grouping is still TIT1 (#1056).
-- Load artwork takes absolute paths and paths relative to the file's
-  folder (`../covers/*.jpg`), and loads the images in the order the list
-  names them, each wildcard's matches by name (#312).
-- Number arguments of scripting functions read fields, so
-  `$sub(%track%,1)` and `$num(%track%,%n%)` work (#612).
-- `__filename_no_ext` can be written: Format into it, or typing into
-  its cell, renames the file and keeps its extension.
-- MusicBrainz also returns `albumartist` (#836), each track's
-  `discnumber` and ISRC (`isrc`, #134), and `label`, `catalognumber`
-  and `mbrainz_label_id` when a release is chosen (#307, #729).
-- Traditional Chinese translation (SunRock-png)
-- Help > Messages lists what puddletag told you since it started: what
-  it did for you (your menus merged into a new version, a settings file
-  converted) and what it couldn't do (a file it couldn't write, a plugin
-  or tag source that didn't load), each with its details. It opens by
-  itself at the end of the start when a message there matters, and
-  later for a warning or an error, without taking the keyboard; the
-  icon at the right end of the status bar opens and closes it, with a
-  badge counting the ones you haven't seen. What went only to the
-  terminal or the log before, and the boxes
-  each message had of its own, now come here.
-- Report a problem can attach this session's log, shown to read and
-  edit first (it holds file and folder names and some tags); Save
-  Log... keeps it as a file.
-- The Discogs search box takes the code Discogs' copy button gives
-  (`[r1257896]`) or the address of the release's page (#1135).
-
-### Changed
-
-- Delete is now Move to Trash (Del, the File menu and the right-click
-  menu): the selected files go to the trash, where your file manager
-  can restore them, instead of being deleted permanently (#223, #1105;
-  started by WatDuhHekBro in #801). The question before it is asked
-  again, even if you had turned it off. puddletag now needs Send2Trash
-  (`python3-send2trash` on Debian and Ubuntu).
-- A new version keeps the changes you made by hand to the menus and
-  shortcuts files (`~/.config/puddletag/menus` and `shortcuts`): what
-  you added, removed or changed stays, and the new version's commands
-  are added beside it. Your file as it was is kept as `menus.bak` or
-  `shortcuts.bak`, and Help > Messages says what was merged.
-  Before, a new version replaced both files with its defaults.
-- puddletag keeps a log of every session, at every level, in
-  `~/.local/state/puddletag/`, one file each, removed after 30 days or
-  beyond 50 MB in all; the old `~/.config/puddletag/puddletag.log` is
-  left where it is. The terminal shows what Help > Messages lists.
-  `-d`/`--debug` does nothing any more: everything is always logged.
-- A refusal inside a window (Autonumbering, Functions, Actions,
-  Preferences, the Music Library chooser) shows in that window, above
-  its buttons, instead of in a box of its own.
-- A Replace (or a function) whose result holds the value separator
-  writes several values: " & " replaced with the separator in "Brandi
-  Carlile & Dylan LeBlanc" gives two artists (#873).
-- M4A files show their fields under the names other formats use:
-  `discnumber`, `performersortorder`, `itunescomposersortorder`,
-  `itunescompilationflag`, `unsyncedlyrics` (before: `disc`,
-  `artistsortorder`, `composersortorder`, `partofcompilation`,
-  `lyrics`, which still write). M4A's flags (compilation, gapless,
-  podcast) read `1` or `0` instead of `Yes` or `No`, as in Picard and
-  Mp3tag, and `0` now turns one off (it turned it on). Patterns that
-  read the old names, or compare M4A flags with `Yes`, need updating.
-- Monkey's Audio, Musepack and WavPack files show `discnumber` and
-  `albumartist` (before, in puddletag: `disc` and `album artist`);
-  they're saved under the file's own key, or as Disc and Album Artist.
-  Patterns reading `%disc%` or `%album artist%` from these files need
-  the new names; writing the old names still works. If you mapped
-  APEv2's disc or album artist yourself (Preferences → Mappings),
-  remove those mappings.
-- Nine WMA fields take the names MP3 uses (setsubtitle,
-  encodingsettings, organization, filename, author, arranger, version,
-  wwwsource) or Picard's (producer); the old names still write, but
-  patterns that read them need updating.
-- MusicBrainz gives a track the title, length and artist the release
-  gives it, as Picard does; before, they were its recording's, so a
-  German release came back with English titles (#760). Re-tagging such
-  a release changes those fields.
-- Discogs genres and styles come as `genre` and `style`, the names the
-  docs give (#522), so the Genre column is filled; actions that read
-  `genres` or `styles` need the new names.
-- AcoustID's `acoustid_id` now holds AcoustID's own id, as the docs say
-  and as Picard writes it, and the MusicBrainz recording id goes to
-  `mbrainz_track_id`; files already tagged keep the old value.
-- puddletag now needs Python 3.14 or newer; pip no longer installs it
-  on Python 3.13.
-- Open Folder and Add Folder use the desktop's own folder dialog, which
-  lists mounted drives and, in the Flatpak, can open folders outside
-  Downloads (#1088, #1089).
-- Playlists are read and written in UTF-8 on every system. On Windows,
-  a playlist saved by an older puddletag with accented names in it no
-  longer loads: save it again.
-- `__md5sig` shows a FLAC file's MD5 signature as 32 hexadecimal
-  digits, as metaflac does, not as a 39-digit decimal number; patterns
-  that read it give a different result.
-
-### Removed
-
-- The Amazon and AllMusic tag sources are removed: Amazon's API is gone
-  and AllMusic blocks programs. If you entered your own AWS keys in
-  Amazon's settings, they are still in
-  `~/.config/puddletag/tagsources.conf`, in plain text: delete its
-  `Amazon` section. A Mass Tagging profile that uses one skips it, with
-  a line in the Mass Tagging log, and polls its other sources.
-- The duplicate finder's code (`puddlestuff/duplicates/`) is removed:
-  no menu has opened it since 2010. The older `functions.finddups` and
-  `puddleobjects.dupes` went with it, so a plugin that used any of them
-  needs its own copy.
-- The Logs window (Windows > Logs) is removed: what tag sources look up
-  is listed in Help > Messages.
-
-### Fixed
-
 - A settings folder puddletag can't write (a read-only
   `~/.config/puddletag`, say) no longer stops it from starting: it says
   so once in Help > Messages and goes on, without keeping the settings
@@ -2411,11 +2381,8 @@ tag-editor I've ever seen and propel puddletag into greatness.
 - Not everything moves around when resizing puddletag anymore and the
   layout is saved from the previous session.
 
-[Unreleased]: https://github.com/puddletag/puddletag/compare/3.0.0rc2...HEAD
-[3.0.0rc2]: https://github.com/puddletag/puddletag/compare/3.0.0rc1...3.0.0rc2
-[3.0.0rc1]: https://github.com/puddletag/puddletag/compare/3.0.0b2...3.0.0rc1
-[3.0.0b2]: https://github.com/puddletag/puddletag/compare/3.0.0b1...3.0.0b2
-[3.0.0b1]: https://github.com/puddletag/puddletag/compare/2.5.0...3.0.0b1
+[Unreleased]: https://github.com/puddletag/puddletag/compare/3.0.0...HEAD
+[3.0.0]: https://github.com/puddletag/puddletag/compare/2.5.0...3.0.0
 [2.5.0]: https://github.com/puddletag/puddletag/compare/2.4.0...2.5.0
 [2.4.0]: https://github.com/puddletag/puddletag/compare/2.3.0...2.4.0
 [2.3.0]: https://github.com/puddletag/puddletag/compare/2.2.0...2.3.0

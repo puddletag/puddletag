@@ -2,7 +2,7 @@
 
 from os import path
 
-version_string = '3.0.0rc2'
+version_string = '3.0.0'
 
 # This is only used by the github workflow
 _buildid = None
