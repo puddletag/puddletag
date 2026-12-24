@@ -13,6 +13,8 @@ announces each new release.
 
 ## [Unreleased]
 
+## [3.0.0rc2] - 2026-12-23
+
 ### Added
 
 - Case Conversion includes a Sentence case option (#1120).
@@ -2409,7 +2411,8 @@ tag-editor I've ever seen and propel puddletag into greatness.
 - Not everything moves around when resizing puddletag anymore and the
   layout is saved from the previous session.
 
-[Unreleased]: https://github.com/puddletag/puddletag/compare/3.0.0rc1...HEAD
+[Unreleased]: https://github.com/puddletag/puddletag/compare/3.0.0rc2...HEAD
+[3.0.0rc2]: https://github.com/puddletag/puddletag/compare/3.0.0rc1...3.0.0rc2
 [3.0.0rc1]: https://github.com/puddletag/puddletag/compare/3.0.0b2...3.0.0rc1
 [3.0.0b2]: https://github.com/puddletag/puddletag/compare/3.0.0b1...3.0.0b2
 [3.0.0b1]: https://github.com/puddletag/puddletag/compare/2.5.0...3.0.0b1
