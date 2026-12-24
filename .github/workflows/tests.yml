@@ -110,6 +110,9 @@ jobs:
       run: python -m pip install "$(grep '^ruff==' requirements-dev.txt)"
     - name: Check the code
       run: ruff check --output-format=github
+    - name: Check the format
+      if: ${{ !cancelled() }}
+      run: ruff format --check --output-format=github
 
   # Builds the docs (docs/) with every Sphinx warning an error, at the docs
   # lock's pins, into the site docs.puddletag.net serves. On a push to master

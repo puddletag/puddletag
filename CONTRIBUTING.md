@@ -58,6 +58,11 @@ unused imports and variables, undefined names and syntax errors. An
 import kept only for what it does when imported gets `# noqa: F401`
 and the reason at the end of its line.
 
+ruff also formats it: run `venv/bin/ruff format` before you commit.
+Lines go up to 120 characters, and strings take single quotes. To have
+`git blame` skip the commit that formatted everything, as GitHub does,
+run `git config blame.ignoreRevsFile .git-blame-ignore-revs` once.
+
 ## Sending a pull request
 
 - Branch from `master`, one topic to a pull request.

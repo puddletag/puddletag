@@ -1,0 +1,5 @@
+# Commits that only change the format, for git blame to skip. GitHub reads this
+# file by itself; CONTRIBUTING.md says how to have git do it too.
+
+# style: format the code with ruff
+c949db86bc728030d35475984a8c50f161579cbb

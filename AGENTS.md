@@ -22,6 +22,8 @@ is the launcher script, not a module.
     says how to accept a word or quote a misspelling. Read every change
     `ruff check --fix` makes: it drops an import kept for what it does
     on import, or a fixture imported from another test module.
+  - Format: run `venv/bin/ruff format` after changing Python code;
+    `tests/unit/test_lint.py` fails until you do.
   - `venv/bin/pytest` runs everything. Add `-m "not ui"` to skip the tests that
     build the main window, or name one test:
     `venv/bin/pytest tests/ui/test_smoke.py::test_open_dir_loads_files_and_tags`.

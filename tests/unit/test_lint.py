@@ -12,9 +12,11 @@ import pytest
 ROOT = Path(__file__).resolve().parents[2]
 
 
-def test_ruff_finds_no_errors():
+@pytest.mark.parametrize('command', [['check'], ['format', '--check']], ids=['check', 'format'])
+def test_ruff_finds_no_errors(command):
     # CONTRIBUTING.md: "The code is checked by ruff: run `venv/bin/ruff
-    # check` from the repo root". Run from there with no file names, as the
+    # check` from the repo root" and "ruff also formats it: run
+    # `venv/bin/ruff format`". Run from there with no file names, as the
     # lint job runs it, so ruff reads ./pyproject.toml; without a cache, so
     # the test writes nothing into the tree.
     if importlib.util.find_spec('ruff') is None:
@@ -22,7 +24,7 @@ def test_ruff_finds_no_errors():
             pytest.fail('ruff is missing')
         pytest.skip('ruff is missing')
     done = subprocess.run(
-        [sys.executable, '-m', 'ruff', 'check', '--no-cache', '--quiet', '--output-format=concise'],
+        [sys.executable, '-m', 'ruff', *command, '--no-cache', '--quiet', '--output-format=concise'],
         cwd=ROOT,
         capture_output=True,
         text=True,
