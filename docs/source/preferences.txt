@@ -139,7 +139,7 @@ Tags
 
 Restrict incoming files to (eg. "\*.mp3; \*.ogg; \*.aac")
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-Enter a ";"-separated list of texts to restrict the filenames puddletag loads to. "\*.mp3; \*.ogg; \*.aac" will only load filenames beginning ending with '.ogg', '.mp3' or '.aac'. By default puddletag checks every file for a valid tag.
+Enter a ";"-separated list of texts to restrict the filenames puddletag loads to. "\*.mp3; \*.ogg; \*.aac" will only load filenames ending with '.ogg', '.mp3' or '.aac'. By default puddletag checks every file for a valid tag.
 
 Default pattern to use when saving artwork
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
