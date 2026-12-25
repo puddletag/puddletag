@@ -78,13 +78,6 @@ ignore = ["UP031", "UP032"]
 # other modules use when they're imported.
 force-to-top = ["puddlestuff.resource"]
 
-[tool.ruff.lint.per-file-ignores]
-# Their star imports hide where names come from; the two rules go on for
-# these files once those become explicit imports.
-"puddlestuff/audioinfo/__init__.py" = ["F403", "F405"]
-"puddlestuff/audioinfo/util.py" = ["F403", "F405"]
-"puddlestuff/mainwin/funcs.py" = ["F403", "F405"]
-
 [tool.ruff.format]
 # update_translation.py writes it.
 exclude = ["puddlestuff/translations.py"]

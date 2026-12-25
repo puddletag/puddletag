@@ -2,6 +2,7 @@ import json
 import logging
 import os
 from collections import OrderedDict
+from functools import partial
 
 from PyQt6.QtCore import QT_TRANSLATE_NOOP, QMimeData, QObject, pyqtSignal
 from PyQt6.QtWidgets import QApplication, QMessageBox
@@ -13,7 +14,7 @@ from ..audioinfo.util import b64_to_img
 from ..constants import HOMEDIR, SEPARATOR
 from ..puddleobjects import PuddleConfig, PuddleDock, errormsg
 from ..util import split_by_tag, to_string, translate
-from .tagtools import *
+from .tagtools import remove_apev2, remove_id3, remove_id3v1, remove_id3v2  # noqa: F401  menu commands, found by name
 
 path = os.path
 

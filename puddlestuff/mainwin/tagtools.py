@@ -15,8 +15,6 @@ id3_tag = audioinfo.id3.Tag
 id3_chunk_tags = tuple(tag for filetype, tag, name, ext in audioinfo.id3.filetypes if tag is not id3_tag)
 ape_tag = audioinfo.apev2.Tag
 
-all = ['remove_id3', 'remove_apev2']
-
 _delete = {
     'APEv2': apev2.delete,
     'ID3v1': partial(id3.delete, delete_v1=True, delete_v2=False),

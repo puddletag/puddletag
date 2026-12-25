@@ -15,7 +15,30 @@ import mutagen.oggopus
 from PyQt6.QtCore import QMimeDatabase
 from PyQt6.QtGui import QImage
 
-from .constants import *
+from .constants import (
+    DATA,
+    DEFAULT_COVER,
+    DESCRIPTION,
+    DIRNAME,
+    DIRPATH,
+    EXTENSION,
+    FILENAME,
+    FILENAME_NO_EXT,
+    IMAGE_FIELD,
+    IMAGE_MIMETYPE,
+    IMAGE_SIZE,
+    IMAGE_TYPE_FIELD,
+    IMAGETYPE,
+    IMAGETYPES,
+    INFOTAGS,
+    MIMETYPE,
+    MODES,
+    MONO,
+    NUM_IMAGES,
+    PARENT_DIR,
+    PATH,
+    STEREO,
+)
 
 try:
     from .. import version_string
