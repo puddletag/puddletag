@@ -332,6 +332,21 @@ def test_blank_removes_several_covers_of_one_file(mainwin, user, load, qtbot):
     qtbot.waitUntil(lambda: stored(path) == [])
 
 
+def test_blank_cant_be_changed(mainwin, user, load, qtbot):
+    # tut3.txt: "If the picture should <blank> artwork will be removed
+    # upon saving." <blank> is not a cover, so nothing in it can be edited
+    # (docs silent: synthetic expectation).
+    load('mp3', [], [])
+    select(user, 1)
+    pic = artwork(user, mainwin, qtbot)
+    assert pic.context == '2/2'
+
+    assert not pic.editpic.isEnabled()
+    assert not pic.removepic.isEnabled()
+    assert not pic._image_desc.isEnabled()
+    assert pic.addpic.isEnabled()
+
+
 def test_two_covers_without_descriptions(mainwin, user, load, qtbot, dialogs, tmp_path):
     # tut3.txt: "For ID3, be sure to always add descriptions for your
     # covers ... since the ID3 standard doesn't allow for covers to have

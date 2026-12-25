@@ -57,7 +57,7 @@ class ArtworkWidget(QWidget):
         QWidget.__init__(self, parent)
         self.receives = [(SELECTIONCHANGED, self.fill)]
         self.emits = []
-        self.picwidget = PicWidget()
+        self.picwidget = PicWidget(readonly=[0, 1])
         vbox = QVBoxLayout()
         vbox.addWidget(self.picwidget)
         hbox = QHBoxLayout()
@@ -104,7 +104,6 @@ class ArtworkWidget(QWidget):
         else:
             pics.extend(deepcopy(images))
             self.picwidget.setImages(pics, default=2)
-        self.picwidget.readonly = [0, 1]
 
         if imagetags:
             self.setEnabled(True)
