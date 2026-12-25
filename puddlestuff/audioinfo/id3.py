@@ -856,7 +856,7 @@ def tag_factory(id3_filetype):
             elif isinstance(self.mut_obj, AIFFFileType):
                 mpginfo = [('Type', 'AIFF')]
             elif isinstance(self.mut_obj, ID3FileType):
-                mpginfo = [('Version', f'MPEG {int(info.version)} Layer {info.layer}')]
+                mpginfo = [('Version', f'MPEG {info.version} Layer {info.layer}')]
             else:
                 mpginfo = []
 

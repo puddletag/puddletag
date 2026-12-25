@@ -114,6 +114,28 @@ def test_format_information(mainwin, qtbot, user, loaded):
     assert re.fullmatch(r'\d+ kb/s', groups['Version']['Bitrate'])
 
 
+# One silent Layer III frame, mono at 32 kb/s (synthetic): MPEG 2 at
+# 22.05 kHz and MPEG 2.5 at 11.025 kHz.
+FRAMES = {
+    'MPEG 2': bytes([0xFF, 0xF3, 0x40, 0xC0]) + bytes(100),
+    'MPEG 2.5': bytes([0xFF, 0xE3, 0x40, 0xC0]) + bytes(204),
+}
+
+
+@pytest.mark.parametrize('version', list(FRAMES))
+def test_mpeg_version(mainwin, qtbot, user, tmp_path, version):
+    # "Shows the first selected file's format information like filetype,
+    # version, etc." tags.txt, __version: "the MPEG version of an MP3 file
+    # (1, 2 or 2.5)".
+    music = tmp_path / 'music'
+    music.mkdir()
+    (music / '01.mp3').write_bytes(FRAMES[version] * 39)
+    load(mainwin, qtbot, user, music, 1)
+    user.click_cell(user.cell(0, 'title'))
+    window = open_properties(mainwin, qtbot, lambda: user.click_menu('&Properties'))
+    assert panel(window)['Version']['Version'] == f'{version} Layer 3'
+
+
 def test_first_selected_file(mainwin, qtbot, user, loaded):
     # "the first selected file's": the first is the topmost selected row,
     # whatever the click order.
