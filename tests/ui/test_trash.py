@@ -16,6 +16,7 @@ from PyQt6.QtCore import Qt, QTranslator
 from PyQt6.QtWidgets import QApplication, QCheckBox, QMessageBox
 
 from puddlestuff import audioinfo, confirmations, constants, steps
+from test_file_menu import set_check_box
 
 pytestmark = pytest.mark.ui
 
@@ -201,8 +202,7 @@ def test_confirmation_turned_off(mainwin, user, loaded, qtbot, dialogs, restore_
     window = user.open_preferences('Confirmations')
     [box] = [c for c in window.findChildren(QCheckBox) if c.text() == 'Confirm when moving files to the trash.']
     assert box.isChecked()
-    user.click(box)
-    assert not box.isChecked()
+    set_check_box(user, window, box.text(), False)
     user.click(window.okbuttons.okButton)
     qtbot.waitUntil(lambda: not window.isVisible())
     user.activate()

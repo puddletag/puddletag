@@ -72,7 +72,7 @@ Choose the language puddletag is shown in: **<Autodetect>** uses your system's l
 
 Confirmations
 -------------
-Confirmations let you know that you're about to do something that can't be reversed. Turn off the ones that you find grating. With **Confirm when unsaved changes in the Tag Panel or Extended Tags would be lost** off, text typed in the Tag Panel and changes made in the Extended Tags tool window are thrown away without asking.
+Confirmations let you know that you're about to do something that can't be reversed. Turn off the ones that you find grating. With **Confirm when unsaved changes in the Tag Panel, Artwork or Extended Tags would be lost** off, text typed in the Tag Panel and changes made in the Artwork and Extended Tags tool windows are thrown away without asking.
 
 Mappings
 --------

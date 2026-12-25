@@ -36,6 +36,8 @@ The Pattern Combo
 + Patterns aren't saved by default. Just press Enter and whatever's currently there will be added to the list. **Edit→Preferences→Patterns** works as a more fully featured editor.
 + Typing completes to the first saved pattern that starts the same way; press Delete to keep just what you typed.
 
+.. _tag_panel_text:
+
 Tag Panel
 ---------
 +   Like in the file-view multiple values are shown like **value1\\\\value2**. Entering any value like that will automatically split it.
@@ -56,7 +58,7 @@ Artwork can be modified using three approaches.
 2. The :ref:`extended_tags_menu` dialog also allows editing in the same manner.
 3. If you're loading many covers at once, rather use the :ref:`load_artwork` Function.
 
-.. note:: When using **Windows→Artwork**, covers you modify aren't saved automatically. You still need to use **Save** from the **File** menu.
+.. note:: When using **Windows→Artwork**, covers you modify aren't saved automatically. You still need to use **Save** from the **File** menu. Your changes stay in the window while the same files stay selected. If you select other files first, puddletag asks whether to save them; so do the commands that ask about text typed in the :ref:`Tag Panel <tag_panel_text>`. Changes made in both share one question.
 
 Editing artwork using Windows→Artwork or Extended Tags
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^

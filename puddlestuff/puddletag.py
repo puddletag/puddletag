@@ -78,7 +78,9 @@ confirmations.add('trash_files', True, translate('Confirmations', 'Confirm when 
 confirmations.add(
     'unsaved_text',
     True,
-    translate('Confirmations', 'Confirm when unsaved changes in the Tag Panel or Extended Tags would be lost.'),
+    translate(
+        'Confirmations', 'Confirm when unsaved changes in the Tag Panel, Artwork or Extended Tags would be lost.'
+    ),
 )
 
 

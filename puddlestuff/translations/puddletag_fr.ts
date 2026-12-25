@@ -481,7 +481,7 @@ Double cliquer pour changer la couleur&lt;/p&gt;</translation>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Confirm when unsaved changes in the Tag Panel or Extended Tags would be lost.</source>
+        <source>Confirm when unsaved changes in the Tag Panel, Artwork or Extended Tags would be lost.</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -3595,6 +3595,28 @@ Réel: {}</translation>
     </message>
     <message numerus="yes">
         <source>Save the text typed in the Tag Panel to %n files?</source>
+        <translation type="unfinished">
+            <numerusform></numerusform>
+            <numerusform></numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Save the changes made in the Artwork window to this file?</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message numerus="yes">
+        <source>Save the changes made in the Artwork window to %n files?</source>
+        <translation type="unfinished">
+            <numerusform></numerusform>
+            <numerusform></numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Save the text typed in the Tag Panel and the changes made in the Artwork window to this file?</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message numerus="yes">
+        <source>Save the text typed in the Tag Panel and the changes made in the Artwork window to %n files?</source>
         <translation type="unfinished">
             <numerusform></numerusform>
             <numerusform></numerusform>

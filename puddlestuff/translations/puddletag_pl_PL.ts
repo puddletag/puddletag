@@ -517,8 +517,8 @@ Polski: &lt;b&gt;Tomasz „Ludvick” Niedzielski&lt;/b&gt;.
         <translation>Potwierdzaj przenoszenie plików do kosza.</translation>
     </message>
     <message>
-        <source>Confirm when unsaved changes in the Tag Panel or Extended Tags would be lost.</source>
-        <translation>Potwierdzaj, gdy niezapisane zmiany w panelu tagów lub w tagach rozszerzonych miałyby zostać utracone.</translation>
+        <source>Confirm when unsaved changes in the Tag Panel, Artwork or Extended Tags would be lost.</source>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
@@ -3668,6 +3668,30 @@ Zapisane: {}</translation>
             <numerusform>Zapisać w %n pliku tekst wpisany w panelu tagów?</numerusform>
             <numerusform>Zapisać w %n plikach tekst wpisany w panelu tagów?</numerusform>
             <numerusform>Zapisać w %n plikach tekst wpisany w panelu tagów?</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Save the changes made in the Artwork window to this file?</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message numerus="yes">
+        <source>Save the changes made in the Artwork window to %n files?</source>
+        <translation type="unfinished">
+            <numerusform></numerusform>
+            <numerusform></numerusform>
+            <numerusform></numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Save the text typed in the Tag Panel and the changes made in the Artwork window to this file?</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message numerus="yes">
+        <source>Save the text typed in the Tag Panel and the changes made in the Artwork window to %n files?</source>
+        <translation type="unfinished">
+            <numerusform></numerusform>
+            <numerusform></numerusform>
+            <numerusform></numerusform>
         </translation>
     </message>
 </context>

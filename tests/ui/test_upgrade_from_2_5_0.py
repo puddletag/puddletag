@@ -762,7 +762,7 @@ def test_confirmations_from_2_5_0_are_kept(upgraded, mainwin, user, make_audio, 
     assert boxes == {
         'Confirm when exiting preview mode.': False,
         'Confirm when moving files to the trash.': True,
-        'Confirm when unsaved changes in the Tag Panel or Extended Tags would be lost.': True,
+        'Confirm when unsaved changes in the Tag Panel, Artwork or Extended Tags would be lost.': True,
     }
     assert dialogs.calls == []
     assert mainwin._table.model().taginfo[0]['artist'] == ['Artist']

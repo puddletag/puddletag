@@ -6,7 +6,7 @@ from PyQt6.QtSvg import QSvgGenerator
 from PyQt6.QtWidgets import QHBoxLayout, QVBoxLayout, QWidget
 
 from ..audioinfo.util import commonimages
-from ..constants import BLANK, KEEP, RIGHTDOCK, SELECTIONCHANGED
+from ..constants import BLANK, KEEP, RIGHTDOCK
 from ..puddleobjects import PicWidget
 
 
@@ -55,9 +55,11 @@ class ArtworkWidget(QWidget):
 
     def __init__(self, parent=None, status=None):
         QWidget.__init__(self, parent)
-        self.receives = [(SELECTIONCHANGED, self.fill)]
+        # The Tag Panel keeps the edited covers, then has the window filled.
+        self.receives = [('showcovers', self.fill)]
         self.emits = []
         self.picwidget = PicWidget(readonly=[0, 1])
+        self.picwidget.imageChanged.connect(self._coverChanged)
         vbox = QVBoxLayout()
         vbox.addWidget(self.picwidget)
         hbox = QHBoxLayout()
@@ -65,19 +67,27 @@ class ArtworkWidget(QWidget):
         vbox.addLayout(hbox)
         self.setLayout(vbox)
         status['images'] = self.images
-        self._audios = []
+        status['editedimages'] = self.editedImages
+        # Whether files were selected while the window was hidden: it's filled
+        # once it's shown.
+        self._outdated = False
+        # The covers as the selected files have them (None if theirs differ),
+        # and whether the user changed them since.
+        self._original = None
+        self._changed = False
         self._status = status
         self._readOnly = None
 
-    def fill(self, audios=None):
-        if audios is None:
-            audios = self._status['selectedfiles']
+    def fill(self, covers=None):
+        """Shows the selected files' covers, or in their place covers, which
+        were edited and not saved."""
+        audios = self._status['selectedfiles']
+        self._outdated = bool(audios) and covers is None and not self.isVisible()
+        if self._outdated:
+            return
         if not audios:
             self.picwidget.setEnabled(False)
             self.picwidget.setImages(None)
-            return
-        if not self.isVisible():
-            self._audios = audios
             return
         self.picwidget.currentFile = audios[0]
         self.picwidget.filePattern = self._status['cover_pattern']
@@ -104,6 +114,10 @@ class ArtworkWidget(QWidget):
         else:
             pics.extend(deepcopy(images))
             self.picwidget.setImages(pics, default=2)
+        self._original = deepcopy(self.images())
+        self._changed = covers is not None
+        if covers is not None:
+            self.picwidget.setImages([*self._readOnlyPics(), *covers], default=2 if covers else 1)
 
         if imagetags:
             self.setEnabled(True)
@@ -140,11 +154,26 @@ class ArtworkWidget(QWidget):
             images = self.picwidget.images[2:]
         return images
 
+    def _coverChanged(self):
+        self._changed = True
+        if self._original is None and self.picwidget.currentImage == 1:
+            # A cover added to files whose own differ was removed again: they
+            # keep theirs, instead of <blank> removing them all.
+            self.picwidget.currentImage = 0
+
+    def editedImages(self):
+        """The covers changed and not saved, as images() gives them; None if
+        there are none."""
+        images = self.images()
+        # The arrows drop a cover that can't be shown: no change of the user's.
+        if self._outdated or images == self._original or (images and not self._changed):
+            return None
+        return images
+
     def showEvent(self, event):
         QWidget.showEvent(self, event)
-        if self._audios:
-            self.fill(self._audios)
-            self._audios = []
+        if self._outdated:
+            self.fill()
 
 
 control = ('Artwork', ArtworkWidget, RIGHTDOCK, False)

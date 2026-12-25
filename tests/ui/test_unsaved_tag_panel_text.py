@@ -310,8 +310,8 @@ def test_filter_hiding_the_file_asks_without_cancel(user, typed, qtbot, dialogs,
 
 
 def test_confirmation_turned_off(user, typed, qtbot, dialogs, monkeypatch):
-    # "With Confirm when unsaved changes in the Tag Panel or Extended Tags
-    # would be lost off, text typed in the Tag Panel [...] thrown away
+    # "With Confirm when unsaved changes in the Tag Panel, Artwork or Extended
+    # Tags would be lost off, text typed in the Tag Panel [...] thrown away
     # without asking" (preferences.txt, Confirmations); #878.
     panel, paths = typed
     monkeypatch.setattr(
@@ -321,7 +321,7 @@ def test_confirmation_turned_off(user, typed, qtbot, dialogs, monkeypatch):
     [box] = [
         c
         for c in window.findChildren(QCheckBox)
-        if c.text() == 'Confirm when unsaved changes in the Tag Panel or Extended Tags would be lost.'
+        if c.text() == 'Confirm when unsaved changes in the Tag Panel, Artwork or Extended Tags would be lost.'
     ]
     assert box.isChecked()
     user.click(box)

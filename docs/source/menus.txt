@@ -38,7 +38,7 @@ Opens the selected file's folder in the desktop's file manager. With several fil
 
 Remove from List
 ^^^^^^^^^^^^^^^^
-Removes the selected files from the list without asking, and leaves them as they are on disk. Their edits drop out of the undo history, and in preview mode their unsaved edits are dropped with them. Text typed for them in the Tag Panel and changes made in the Extended Tags tool window, if not saved, are dropped too.
+Removes the selected files from the list without asking, and leaves them as they are on disk. Their edits drop out of the undo history, and in preview mode their unsaved edits are dropped with them. Text typed for them in the Tag Panel and changes made in the Artwork and Extended Tags tool windows, if not saved, are dropped too.
 
 Move to Trash :key:`Move to &Trash`
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
@@ -272,7 +272,7 @@ Preview Mode
 
 Enable Preview Mode :key:`Enabl&e Preview Mode`
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-Enables/Disables preview mode. When enabled any changes you make will not get written. Instead any values you change that differ from the original will be shown as emboldened text in the File-View and Extended Tags dialog. Values that you've changed, but are the same as the underlying value will be shown in italics. Text typed in the Tag Panel and not saved becomes a preview when it's enabled.
+Enables/Disables preview mode. When enabled any changes you make will not get written. Instead any values you change that differ from the original will be shown as emboldened text in the File-View and Extended Tags dialog. Values that you've changed, but are the same as the underlying value will be shown in italics. Text typed in the Tag Panel and not saved becomes a preview when it's enabled, and so does a cover changed in the Artwork window. A cover changed there while it's enabled becomes one when you **Save**.
 
 Use :ref:`Write Previews <write_preview>` to save the changes to file.
 
