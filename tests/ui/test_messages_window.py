@@ -782,8 +782,8 @@ def test_empty_and_misnamed_audio_files_are_named(mainwin, make_audio, tmp_path,
 
 def test_files_of_other_kinds_are_left_out_silently(mainwin, make_audio, tmp_path, qtbot, user, listed):
     # menus.txt, Open Folder: "A file of another kind, such as a cover, a
-    # playlist [...], is left out without a message." Synthetic: a download
-    # that has just started is the empty .part file.
+    # playlist [...], is left out without a message [...]" Synthetic: a
+    # download that has just started is the empty .part file.
     music = tmp_path / 'music'
     good = make_audio('01.mp3', music, title='Song')
     (music / 'cover.jpg').write_bytes(b'\xff\xd8\xff\xe0' + bytes(300))
@@ -798,11 +798,36 @@ def test_files_of_other_kinds_are_left_out_silently(mainwin, make_audio, tmp_pat
     assert mainwin._table.model().rowCount() == 1
 
 
+@pytest.mark.skipif(os.geteuid() == 0, reason='root can read any file')
+def test_a_cover_or_playlist_it_cant_open_is_named_with_the_reason(mainwin, make_audio, tmp_path, qtbot, user, listed):
+    # menus.txt, Open Folder: "A file of another kind, such as a cover, a
+    # playlist [...], is left out without a message, unless puddletag can't
+    # open it, because you have no permission to read it, say: Messages then
+    # names it and says why." Synthetic: a cover and a playlist without any
+    # permission, and a link to a file that is gone.
+    music = tmp_path / 'music'
+    good = make_audio('01.mp3', music, title='Song')
+    for name in ('cover.png', 'list.m3u'):
+        (music / name).write_bytes(b'synthetic')
+        (music / name).chmod(0)
+    os.symlink('nowhere', music / 'folder.jpg')
+
+    load(mainwin, qtbot, user, [good])
+
+    assert sorted(listed()) == [
+        ('WARNING', f"Couldn't read {music / 'cover.png'}, so it isn't loaded: Permission denied"),
+        ('WARNING', f"Couldn't read {music / 'folder.jpg'}, so it isn't loaded: No such file or directory"),
+        ('WARNING', f"Couldn't read {music / 'list.m3u'}, so it isn't loaded: Permission denied"),
+    ]
+    assert [m.details() for m in listed.messages() if m.details()] == []
+    assert mainwin._table.model().rowCount() == 1
+
+
 def test_macos_companion_files_are_left_out_silently(mainwin, make_audio, tmp_path, qtbot, user, listed):
     # menus.txt, Open Folder: "[...] or a ``._`` file that macOS adds beside
-    # a song, is left out without a message." Synthetic: RFC 1740's header
-    # (magic number, version, 16 bytes of filler) and 4 KB, as Mac OS X
-    # writes them.
+    # a song, is left out without a message [...]" Synthetic: RFC 1740's
+    # header (magic number, version, 16 bytes of filler) and 4 KB, as Mac OS
+    # X writes them.
     music = tmp_path / 'music'
     good = make_audio('01.mp3', music, title='Song')
     for ext in HEADED:
