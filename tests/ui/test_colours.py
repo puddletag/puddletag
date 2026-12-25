@@ -693,3 +693,28 @@ def test_picked_field_colour_keeps_readable_text_in_a_dark_theme(mainwin, user, 
     user.activate(win)
     user.click(win.okcancel.cancelButton)
     assert in_file(path) == {'album': ['Album'], 'title': ['T1']}
+
+
+@pytest.mark.usefixtures('dark')
+def test_picked_colour_keeps_readable_text_in_a_list_cell(mainwin, user, make_audio, tmp_path, qtbot):
+    # preferences.txt, Colours: "A colour you pick stays whatever the theme,
+    # and the text on it is shown in black or white, whichever reads
+    # better." A field whose values differ between files is a list; removed,
+    # its cell takes the colour picked for removed fields. Synthetic profile:
+    # pink, on which the dark theme's white text doesn't read.
+    profile(('extendedtags', 'remove', [255, 192, 203]))
+    paths = [make_audio(f'0{number}.mp3', tmp_path / 'music', album='Album', title=f'T{number}') for number in (1, 2)]
+    load(mainwin, qtbot, user, tmp_path, 2)
+    user.click_cell(user.cell(0, 'title'))
+    user.click(mainwin._table.viewport(), mainwin._table.visualRect(user.cell(1, 'title')).center(), Shift)
+    win = open_window(user, qtbot)
+    click_row(user, win, row_of(win, 'title'))
+    user.press(Key.Key_Delete)
+    qtbot.waitUntil(lambda: win.table.item(row_of(win, 'title'), 0).background().style() != NO_BRUSH)
+    background, text = sheet_colours(win.table.cellWidget(row_of(win, 'title'), 1))
+    assert rgb(background) == (255, 192, 203)
+    assert rgb(text) == (0, 0, 0)
+    assert contrast(background, text) >= READABLE
+    user.activate(win)
+    user.click(win.okcancel.cancelButton)
+    assert [in_file(path)['title'] for path in paths] == [['T1'], ['T2']]

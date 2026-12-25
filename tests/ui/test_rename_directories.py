@@ -9,6 +9,7 @@ import pytest
 from PyQt6.QtCore import Qt
 
 from puddlestuff.mainwin.patterncombo import PatternCombo
+from test_file_menu import set_subfolders
 
 pytestmark = pytest.mark.ui
 
@@ -125,3 +126,32 @@ def test_into_its_own_subfolder(mainwin, make_audio, tmp_path, qtbot, user, dial
     assert dialogs.calls == []
     assert tree(tmp_path) == ['music', 'music/unsorted', 'music/unsorted/01.mp3']
     assert mainwin._table.model().taginfo[0].filepath == str(path)
+
+
+def test_refresh_finds_an_open_subfolder_of_a_renamed_folder(mainwin, make_audio, tmp_path, qtbot, user):
+    # menus.txt, Refresh: "If any directories are loaded, they'll be re-read
+    # and checked for new files." With Subfolders off (preferences.txt), a
+    # folder and its subfolder are loaded one by one; renaming the folder
+    # moves both.
+    music = tmp_path / 'music'
+    make_audio('01.mp3', music / 'unsorted', artist='Relatively Unknown', album='Fans like it', title='One')
+    make_audio('02.mp3', music / 'unsorted' / 'cd2', artist='Relatively Unknown', album='Fans like it', title='Two')
+    set_subfolders(mainwin, qtbot, user, False)
+    model = mainwin._table.model()
+    mainwin.openDir(str(music / 'unsorted'), False)
+    qtbot.waitUntil(lambda: model.rowCount() == 1)
+    mainwin.openDir(str(music / 'unsorted' / 'cd2'), True)
+    qtbot.waitUntil(lambda: model.rowCount() == 2)
+    user.activate()
+    user.click_cell(user.cell([audio.filename for audio in model.taginfo].index('01.mp3'), 'title'))
+    set_pattern(user, '%artist% - %album%')
+    user.click_menu('&Rename Directories')
+    renamed = music / 'Relatively Unknown - Fans like it'
+    expected = [str(renamed / '01.mp3'), str(renamed / 'cd2' / '02.mp3')]
+    qtbot.waitUntil(lambda: sorted(audio.filepath for audio in model.taginfo) == expected)
+    make_audio('03.mp3', renamed / 'cd2', title='Three')
+
+    user.press(Key.Key_F5)
+
+    expected.append(str(renamed / 'cd2' / '03.mp3'))
+    qtbot.waitUntil(lambda: sorted(audio.filepath for audio in model.taginfo) == expected)

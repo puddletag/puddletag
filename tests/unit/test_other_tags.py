@@ -38,13 +38,36 @@ def flac_with_id3(make_audio):
     return path
 
 
-FILES = {'mp3': mp3_with_apev2, 'flac': flac_with_id3}
+def ending_in_apev2(name):
+    """Makes a file with its format's own tag and an APEv2 tag at its end."""
+
+    def make(make_audio):
+        path = make_audio(name, title='Own title')
+        apev2 = mutagen.apev2.APEv2()
+        apev2.update({'Title': 'APE title'})
+        apev2.save(str(path))
+        return path
+
+    return make
+
+
+FILES = {
+    'flac': flac_with_id3,
+    'm4a': ending_in_apev2('song.m4a'),
+    'mp3': mp3_with_apev2,
+    'wma': ending_in_apev2('song.wma'),
+}
 
 
 @pytest.mark.parametrize(
     'kind, tags',
-    [('mp3', ['ID3v2.4', 'ID3v1.1', 'APEv2']), ('flac', ['VorbisComment', 'ID3v2.4'])],
-    ids=['mp3', 'flac'],
+    [
+        ('flac', ['VorbisComment', 'ID3v2.4']),
+        ('m4a', ['MP4', 'APEv2']),
+        ('mp3', ['ID3v2.4', 'ID3v1.1', 'APEv2']),
+        ('wma', ['ASF', 'APEv2']),
+    ],
+    ids=['flac', 'm4a', 'mp3', 'wma'],
 )
 def test_tag_lists_every_tag(make_audio, kind, tags):
     # tags.txt: "Comma-Separated list of tags found in file. Eg.
