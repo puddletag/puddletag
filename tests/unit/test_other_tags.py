@@ -84,12 +84,20 @@ def test_remove_tag_leaves_the_apev2_tag(make_audio):
 
 def test_broken_id3v2_header(make_audio):
     # tags.txt: "Comma-Separated list of tags found in file". Synthetic: an
-    # ID3v2.4 header whose size isn't synchsafe is still listed, and has no values.
+    # ID3v2.4 header whose size isn't synchsafe is still listed, and reading it
+    # says what is wrong.
     path = make_audio('song.mp3', title='Song')
     data = path.read_bytes()
     path.write_bytes(data[:3] + b'\x04\x00\xff\xff\xff\xff' + data[9:])
     assert tag_versions.tags_in_file(str(path)) == ['ID3v2.4']
-    assert tag_versions.tag_values(str(path), 'ID3v2.4') is None
+    with pytest.raises(mutagen.id3.error, match='^Header size not synchsafe$'):
+        tag_versions.tag_values(str(path), 'ID3v2.4')
+
+
+def test_file_without_an_id3v2_tag_has_no_values(make_audio):
+    # tags.txt: "Comma-Separated list of tags found in file": a file without
+    # an ID3v2 tag has no values to read. Synthetic file.
+    assert tag_versions.tag_values(str(make_audio('song.flac', title='Song')), 'ID3v2.4') is None
 
 
 def update_from_tag(path, fields, tag_type):

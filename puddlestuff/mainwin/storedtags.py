@@ -1,3 +1,4 @@
+import logging
 import os
 
 from mutagen import MutagenError
@@ -12,6 +13,12 @@ from ..puddleobjects import PuddleThread, natural_sort_key
 from ..translations import translate
 
 mutex = QMutex()
+
+
+def reason(error):
+    """What was wrong with a file or a tag, to show. Some of mutagen's
+    errors have no text: their name then."""
+    return getattr(error, 'strerror', None) or str(error) or type(error).__name__
 
 
 def sort_dict(d):
@@ -71,7 +78,7 @@ class StoredTags(QScrollArea):
                 audio = audioinfo._Tag(filepath)
                 tags = tag_versions.tags_in_file(filepath)
             except (OSError, MutagenError) as e:
-                return [(translate('Stored Tags', 'Error'), e.strerror if isinstance(e, OSError) else str(e))]
+                return [(translate('Stored Tags', 'Error'), reason(e))]
 
             if isinstance(audio, audioinfo.id3.Tag):
                 if 'ID3v2.4' in tags:
@@ -89,9 +96,11 @@ class StoredTags(QScrollArea):
             for tag in tags:
                 if not tag == audio['__tag_read']:
                     try:
-                        ret.append((tag, sort_dict(tag_versions.tag_values(filepath, tag))))
-                    except:
-                        continue
+                        ret.append((tag, sort_dict(tag_versions.tag_values(filepath, tag) or {})))
+                    except Exception as e:
+                        # mutagen raises any error on a damaged tag.
+                        logging.debug("Couldn't read the %s tag of %s", tag, filepath, exc_info=True)
+                        ret.append((tag, reason(e)))
             return ret
 
         def _load(tags):

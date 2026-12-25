@@ -69,7 +69,7 @@ def id3v2_values(fn):
 
     try:
         frames = mutagen.id3.ID3(fn)
-    except:
+    except mutagen.id3.ID3NoHeaderError:
         return None
     if frames:
         return convert_id3_frames(frames)
