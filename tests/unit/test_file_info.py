@@ -112,6 +112,13 @@ def test_tags(song):
     assert re.fullmatch(r'puddletag v\d+\.\d+.*', song['__app'])  # "puddletag v0.10.4"
 
 
+@pytest.mark.parametrize('ext, name', [('flac', 'FLAC'), ('ogg', 'Ogg Vorbis'), ('opus', 'Ogg Opus')])
+def test_vorbiscomment_filetype(make_audio, tmp_path, ext, name):
+    # tags.txt, __filetype: "The format of the file."
+    tag = audioinfo.Tag(str(make_audio('song.' + ext, tmp_path, title='Song')))
+    assert tag['__filetype'] == name
+
+
 # The fields only some formats have (tags.txt, "Fields of some formats"),
 # and the ones each synthetic file has.
 FORMAT_ONLY = ['__albumgain', '__bitspersample', '__layer', '__md5sig', '__titlegain', '__vendorstring', '__version']
@@ -276,6 +283,25 @@ def test_info_panel(song):
     [(_, _), (_, rows)] = song.info
     rows = dict(rows)
     assert (rows['Frequency'], rows['Length']) == (song['__frequency'], song['__length'])
+
+
+def test_file_group(song):
+    # menus.txt, Properties: "Shows the first selected file's format
+    # information like filetype, version, etc."; tags.txt: __path "The
+    # absolute filename of a file including directories", __filename,
+    # __file_size "human-readable", __modified.
+    title, rows = song.info[0]
+    group = dict(rows)
+    group.pop('ID3 Version', None)  # the ID3 formats add it
+    assert (title, group) == (
+        'File',
+        {
+            'Filename': song['__filename'],
+            'Modified': song['__modified'],
+            'Path': song['__path'],
+            'Size': song['__file_size'],
+        },
+    )
 
 
 def test_link_file_info(make_audio, tmp_path):

@@ -10,6 +10,7 @@ from mutagen.id3 import CHAP, CTOC, GEOB, GRP1, MCDI, PRIV, SYLT, TIT2, CTOCFlag
 
 from puddlestuff import audioinfo
 from puddlestuff.audioinfo.util import to_string
+from test_covers import FRONT, stored, write
 
 # Synthetic image data: a JPEG's start and end markers.
 JPEG = b'\xff\xd8\xff\xd9'
@@ -889,3 +890,16 @@ def test_itunes_grouping_writes_grp1_only(make_audio, ext):
     assert (frames['GRP1'].text, 'TIT1' in frames, tag['itunesgrouping']) == (['Group'], False, ['Group'])
     frames, tag = save(path, {'grouping': ['Other']})
     assert (frames['TIT1'].text, frames['GRP1'].text, tag['grouping']) == (['Other'], ['Group'], ['Other'])
+
+
+@pytest.mark.parametrize('ext', ID3_FORMATS)
+def test_delete_cover_and_file_info(make_audio, ext):
+    # tags.txt, __image: "Refers to the album art present in the file."
+    path = make_audio('song.' + ext, title='Song')
+    write(path, [FRONT])
+    tag = audioinfo.Tag(str(path))
+    del tag['__image']
+    del tag['__length']
+    assert ('__image' in tag, tag.images, tag['__length']) == (False, [], '00:01')
+    tag.save()
+    assert stored(path) == []

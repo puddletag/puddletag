@@ -26,6 +26,7 @@ except, which remove it.
 """
 
 import base64
+import copy
 import os
 import struct
 
@@ -251,6 +252,16 @@ def test_cover_read(make_audio, ext):
 
 
 @pytest.mark.parametrize('ext', FORMATS)
+def test_image_field_only_with_a_cover(make_audio, ext):
+    # tags.txt, __image: "Refers to the album art present in the file."
+    path = make_audio('song.' + ext, title='Song')
+    found = ['__image' in audioinfo.Tag(str(path))]
+    write(path, [FRONT])
+    found.append('__image' in audioinfo.Tag(str(path)))
+    assert found == [False, True]
+
+
+@pytest.mark.parametrize('ext', FORMATS)
 def test_image_size(make_audio, ext):
     # tags.txt: "Size in bytes of the first cover image in the file." Read
     # from the file, then after edits, as __num_images follows them.
@@ -283,6 +294,21 @@ def test_covers_removed(make_audio, ext):
     write(path, [FRONT, BACK])
     tag = save(path, {'__image': []})
     assert (stored(path), tag['__num_images'], tag['title']) == ([], '0', ['Song'])
+
+
+@pytest.mark.parametrize('ext', FORMATS)
+def test_copy_of_a_tag_with_a_cover(make_audio, ext):
+    # Mass Tagging works on a copy of each file's tag. A copy keeps its kind
+    # and its file information (test_apev2's test_copy_of_a_tag); editing it
+    # leaves the original alone.
+    path = make_audio('song.' + ext, title='Before')
+    write(path, [FRONT])
+    tag = audioinfo.Tag(str(path))
+    twin = copy.deepcopy(tag)
+    assert (type(twin), twin['__image'], twin.info) == (type(tag), [shown(ext, FRONT)], tag.info)
+    twin.update({'__image': [], 'title': ['Copy']})
+    assert (twin['title'], twin['__image'], twin['__num_images']) == (['Copy'], [], '0')
+    assert (tag['title'], tag['__image'], tag['__num_images']) == (['Before'], [shown(ext, FRONT)], '1')
 
 
 @pytest.mark.parametrize('ext', sorted(ID3 + VORBIS + ['wma']))

@@ -124,3 +124,28 @@ def test_read_where_picard_saves_them(make_audio, ext, kind):
     path = make_audio('song.' + ext, title='Song')
     write_as_picard(path, kind)
     assert audioinfo.usertags(audioinfo.Tag(str(path))) == dict(FIELDS, title=['Song'])
+
+
+@pytest.mark.parametrize('ext, kind', FORMATS)
+def test_deleted_by_the_name_shown(make_audio, ext, kind):
+    # tags.txt: "files tagged by Picard show them under these names", and the
+    # table of names. Plugins delete a field from a Tag by the name puddletag
+    # shows.
+    path = make_audio('song.' + ext, title='Song')
+    tag = audioinfo.Tag(str(path))
+    tag.update(FIELDS)
+    del tag['mbrainz_album_id']
+    assert [field in tag for field in sorted(FIELDS)] == [False, True, True]
+    tag.save()
+    assert stored(path, kind) == {key: value for key, value in expected(kind).items() if value != 'album-id'}
+
+
+@pytest.mark.parametrize('ext, kind', FORMATS)
+def test_remove_tag_removes_them(make_audio, ext, kind):
+    # menus.txt, Remove Tag: "Removes the tags of selected files."
+    path = make_audio('song.' + ext, title='Song')
+    tag = audioinfo.Tag(str(path))
+    tag.update(FIELDS)
+    tag.save()
+    tag.delete()
+    assert [audioinfo.usertags(t) for t in (tag, audioinfo.Tag(str(path)))] == [{}, {}]
