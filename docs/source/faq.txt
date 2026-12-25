@@ -43,7 +43,7 @@ How do I mark an album as a compilation?
 
 Select the album's files and choose **Edit->Extended Tags** (Ctrl+E). Click the add button (**+**), type the field's name in **Field** and **1** in **Value**, and click **Add**; then click **OK**. The name depends on the files' format:
 
-+ **itunescompilationflag** in MP3, AIFF, DSF and DSDIFF files, in MP4 files such as M4A, and in WMA files;
++ **itunescompilationflag** in MP3, AIFF, DSF, DSDIFF and WAV files, in MP4 files such as M4A, and in WMA files;
 + **compilation** in FLAC, Ogg Vorbis, Opus, Monkey's Audio, Musepack and WavPack files.
 
 :doc:`tags` lists the fields' names in each format. More in :ref:`Extended Tags <extended_tags_menu>`.

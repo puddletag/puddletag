@@ -1,3 +1,4 @@
+import os
 from collections import defaultdict
 from copy import deepcopy
 from functools import partial
@@ -8,6 +9,7 @@ from mutagen.aiff import _IFFID3, AIFF
 from mutagen.dsdiff import DSDIFF
 from mutagen.dsf import DSF
 from mutagen.id3 import APIC, PairedTextFrame, TextFrame, TimeStampTextFrame, UrlFrame
+from mutagen.wave import WAVE, _WaveFile
 
 from . import util
 from ._compatid3 import CompatID3, update_to_v23
@@ -771,6 +773,54 @@ class DSDIFFFileType(DSDIFF):
         return DSDIFF.load(self, filename, **kwargs)
 
 
+class WAVFileType(WAVE):
+    """See ID3 class."""
+
+    @staticmethod
+    def score(filename, fileobj, header):
+        # mutagen 1.48.1 takes every RIFF file for a WAV, a WebP picture too.
+        return 2 * (header[:4] == b'RIFF' and header[8:12] == b'WAVE')
+
+    def load(self, filename, **kwargs):
+        super().load(filename, **kwargs)
+        if self.info.bitrate:
+            # The header of a WAV written to a pipe gives no real size.
+            longest = os.path.getsize(self.filename) * 8 / self.info.bitrate
+            self.info.length = min(self.info.length, longest)
+
+
+def _fit_sizes(filename):
+    """Sets the sizes in a WAV's headers to what the file holds: mutagen
+    adds the tag at the end they give, and doesn't find it again when that
+    isn't the file's end. ffmpeg writes no size to a pipe, a recording may be
+    cut short, and some programs leave out the byte after an odd-sized chunk.
+    Raises, with nothing written, when the tag would land in the sound."""
+    with open(filename, 'rb+') as f:
+        wav = _WaveFile(f)
+        root, last = wav.root, wav.root.subchunks()[-1]
+        size = f.seek(0, os.SEEK_END)
+        end = last.offset + last.size
+        if end > size:
+            fits = last.id in ('data', 'id3') or end == size + 1
+        else:
+            # What follows the end the header gives, such as an ID3v1 tag, stays.
+            fits = end == size or 'id3' in wav or (last.data_size and end == root.offset + root.size)
+        if not fits:
+            raise OSError(None, 'its header gives wrong sizes, so the tag would land in its sound', filename)
+        if end > size:
+            last.data_size = size - last.data_offset
+            if last.data_size % 2:
+                f.write(b'\0')
+                size += 1
+            f.seek(last.offset + 4)
+            last.write_size()
+            end = size
+        if end == size:
+            root.data_size = size - 8
+            f.seek(4)
+            root.write_size()
+
+
 def _save_v23(tags, filename):
     """Save a copy of tags converted to ID3v2.3: mutagen writes frames as
     they are, and only update_to_v23 turns TDRC into TYER and so on."""
@@ -806,6 +856,8 @@ def tag_factory(id3_filetype):
                 mpginfo = [('Type', 'DSDIFF')]
             elif isinstance(self.mut_obj, AIFFFileType):
                 mpginfo = [('Type', 'AIFF')]
+            elif isinstance(self.mut_obj, WAVFileType):
+                mpginfo = [('Type', 'WAV')]
             elif isinstance(self.mut_obj, ID3FileType):
                 mpginfo = [('Version', f'MPEG {info.version} Layer {info.layer}')]
             else:
@@ -1016,23 +1068,14 @@ def tag_factory(id3_filetype):
             v1 = v1_option if v1 is None else v1
             v2 = v2_option if v2 is None else v2
 
-            if id3_filetype is AIFFFileType:
+            if id3_filetype is not ID3FileType:
+                # The tag is in a chunk, and there's no ID3v1 tag.
+                if id3_filetype is WAVFileType:
+                    _fit_sizes(self.filepath)
                 if v2 == 3:
-                    _save_v23(audio.tags, self.filepath)  # AIFF doesn't support id3v1
+                    _save_v23(audio.tags, self.filepath)
                 else:
-                    audio.tags.save()  # AIFF doesn't support id3v1
-
-            elif id3_filetype is DSFFileType:
-                if v2 == 3:
-                    _save_v23(audio.tags, self.filepath)  # DSF doesn't support id3v1
-                else:
-                    audio.tags.save()  # DSF doesn't support id3v1
-
-            elif id3_filetype is DSDIFFFileType:
-                if v2 == 3:
-                    _save_v23(audio.tags, self.filepath)  # DSDIFF doesn't support id3v1
-                else:
-                    audio.tags.save()  # DSDIFF doesn't support id3v1
+                    audio.tags.save()
             else:
                 if v2 == 4:
                     audio.tags.update_to_v24()
@@ -1103,3 +1146,4 @@ filetypes = [
 filetypes.append((AIFFFileType, tag_factory(AIFFFileType), 'ID3', 'aiff'))
 filetypes.append((DSFFileType, tag_factory(DSFFileType), 'ID3', 'dsf'))
 filetypes.append((DSDIFFFileType, tag_factory(DSDIFFFileType), 'ID3', 'dff'))
+filetypes.append((WAVFileType, tag_factory(WAVFileType), 'ID3', 'wav'))

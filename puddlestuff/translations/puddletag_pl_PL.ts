@@ -8,7 +8,7 @@
 
 &lt;br /&gt;&lt;br /&gt;Features include: Batch editing of tags, renaming files using tags, retrieving tags from filenames, using Actions to automate repetitive tasks, importing your music library and loads of other awesome stuff. &lt;br /&gt;&lt;br /&gt;
 
-Supported formats: ID3v1, ID3v2 (mp3, and in AIFF, DSF and DSDIFF files), MP4 (mp4, m4a, etc.), VorbisComments (ogg, opus, flac), APEv2 (Musepack mpc, Monkey&apos;s Audio ape, WavPack wv) and Windows Media (wma). &lt;br /&gt;&lt;br /&gt;
+Supported formats: ID3v1, ID3v2 (mp3, and in AIFF, DSF, DSDIFF and WAV files), MP4 (mp4, m4a, etc.), VorbisComments (ogg, opus, flac), APEv2 (Musepack mpc, Monkey&apos;s Audio ape, WavPack wv) and Windows Media (wma). &lt;br /&gt;&lt;br /&gt;
 
 Visit the puddletag website (&lt;a href=&quot;https://docs.puddletag.net&quot;&gt;https://docs.puddletag.net&lt;/a&gt;) for help and updates.&lt;br /&gt;&lt;br /&gt;
 &amp;copy; 2008-2026 concentricpuddle and the puddletag developers &lt;br /&gt;
@@ -18,7 +18,7 @@ Licensed under GPLv3 (&lt;a href=&quot;http://www.gnu.org/licenses/gpl-3.0.html&
 
 &lt;br /&gt;&lt;br /&gt;Funkcje: masowa edycja tagów, zmiana nazw plików na podstawie tagów, pobieranie tagów z nazw plików, automatyzacja powtarzalnych zadań za pomocą Działań, import biblioteki muzycznej i mnóstwo innych świetnych rzeczy. &lt;br /&gt;&lt;br /&gt;
 
-Obsługiwane formaty: ID3v1, ID3v2 (mp3 oraz w plikach AIFF, DSF i DSDIFF), MP4 (mp4, m4a itp.), VorbisComments (ogg, opus, flac), APEv2 (Musepack mpc, Monkey&apos;s Audio ape, WavPack wv) i Windows Media (wma). &lt;br /&gt;&lt;br /&gt;
+Obsługiwane formaty: ID3v1, ID3v2 (mp3 oraz w plikach AIFF, DSF, DSDIFF i WAV), MP4 (mp4, m4a itp.), VorbisComments (ogg, opus, flac), APEv2 (Musepack mpc, Monkey&apos;s Audio ape, WavPack wv) i Windows Media (wma). &lt;br /&gt;&lt;br /&gt;
 
 Pomoc i aktualizacje znajdziesz na stronie puddletag (&lt;a href=&quot;https://docs.puddletag.net&quot;&gt;https://docs.puddletag.net&lt;/a&gt;).&lt;br /&gt;&lt;br /&gt;
 &amp;copy; 2008-2026 concentricpuddle i twórcy puddletag &lt;br /&gt;
@@ -842,8 +842,8 @@ Polski: &lt;b&gt;Tomasz „Ludvick” Niedzielski&lt;/b&gt;.
         <translation>Są też Funkcje, które potrafią na przykład zamieniać tekst, przycinać go czy zmieniać wielkość liter. Działania automatyzują powtarzalne zadania. Obsługiwane jest też wyszukiwanie w sieci przez Discogs (także okładek!), FreeDB, MusicBrainz i AcoustID. Jest tego sporo więcej, ale wyczerpano już limit przecinków.</translation>
     </message>
     <message>
-        <source>Supported formats: ID3v1, ID3v2 (mp3, and in AIFF, DSF and DSDIFF files), MP4 (mp4, m4a, etc.), VorbisComments (ogg, opus, flac), APEv2 (Musepack mpc, Monkey&apos;s Audio ape, WavPack wv) and Windows Media (wma).</source>
-        <translation>Obsługiwane formaty: ID3v1, ID3v2 (mp3 oraz w plikach AIFF, DSF i DSDIFF), MP4 (mp4, m4a itp.), VorbisComments (ogg, opus, flac), APEv2 (Musepack mpc, Monkey&apos;s Audio ape, WavPack wv) i Windows Media (wma).</translation>
+        <source>Supported formats: ID3v1, ID3v2 (mp3, and in AIFF, DSF, DSDIFF and WAV files), MP4 (mp4, m4a, etc.), VorbisComments (ogg, opus, flac), APEv2 (Musepack mpc, Monkey&apos;s Audio ape, WavPack wv) and Windows Media (wma).</source>
+        <translation>Obsługiwane formaty: ID3v1, ID3v2 (mp3 oraz w plikach AIFF, DSF, DSDIFF i WAV), MP4 (mp4, m4a itp.), VorbisComments (ogg, opus, flac), APEv2 (Musepack mpc, Monkey&apos;s Audio ape, WavPack wv) i Windows Media (wma).</translation>
     </message>
     <message>
         <source>puddletag lets you open multiple folders concurrently</source>

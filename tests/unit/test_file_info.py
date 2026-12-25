@@ -28,6 +28,7 @@ FORMATS = {
     'mpc': 'APEv2',
     'ogg': 'VorbisComment',
     'opus': 'VorbisComment',
+    'wav': 'ID3v2.4',
     'wma': 'ASF',
     'wv': 'APEv2',
 }
@@ -133,6 +134,7 @@ FORMAT_FIELDS = {
     'mpc': {'__version'},
     'ogg': {'__vendorstring'},
     'opus': {'__vendorstring'},
+    'wav': {'__bitspersample'},
     'wma': set(),
     'wv': {'__bitspersample', '__version'},
 }
@@ -170,14 +172,14 @@ def test_fields_of_some_formats(make_audio, tmp_path, ext):
     assert {field for field in FORMAT_ONLY if field in tag} == FORMAT_FIELDS[ext]
 
 
-@pytest.mark.parametrize('ext', ['aiff', 'ape', 'dff', 'dsf', 'flac', 'm4a', 'wv'])
+@pytest.mark.parametrize('ext', ['aiff', 'ape', 'dff', 'dsf', 'flac', 'm4a', 'wav', 'wv'])
 def test_bits_per_sample(make_audio, tmp_path, ext):
     # tags.txt: "The number of bits per sample the file's stream header gives:
-    # 16 for CD audio, 1 for DSD." Synthetic: AIFF is pcm_s16be; the APE
-    # fixture's header says 16; DSD is 1 bit; ffmpeg's FLAC is 16-bit; MP4's
-    # sample entry gives 16 for AAC; ffmpeg's WavPack encoder stores silence
-    # in fewer bits (8 today), so the test asks ffprobe, which reads the same
-    # stream.
+    # 16 for CD audio, 1 for DSD." Synthetic: AIFF is pcm_s16be and WAV
+    # pcm_s16le; the APE fixture's header says 16; DSD is 1 bit; ffmpeg's FLAC
+    # is 16-bit; MP4's sample entry gives 16 for AAC; ffmpeg's WavPack encoder
+    # stores silence in fewer bits (8 today), so the test asks ffprobe, which
+    # reads the same stream.
     path = make_audio('song.' + ext, tmp_path, title='Song')
     expected = ffprobe_bits(path) if ext == 'wv' else {'dff': '1', 'dsf': '1'}.get(ext, '16')
     assert audioinfo.Tag(str(path))['__bitspersample'] == expected

@@ -293,6 +293,7 @@ _CODECS = {
     'ogg': 'libvorbis',
     'opus': 'libopus',
     'tta': 'tta',
+    'wav': 'pcm_s16le',
     'wma': 'wmav2',
     'wv': 'wavpack',
 }
@@ -308,7 +309,7 @@ _NATIVE_KEYS = {
 }
 # Formats with an ID3 tag inside their own container: mutagen has no "easy"
 # interface for them, so the plain field names go through EasyID3's setters.
-_ID3_INSIDE = {'aiff', 'dff', 'dsf'}
+_ID3_INSIDE = {'aiff', 'dff', 'dsf', 'wav'}
 # Formats puddletag reads only an APEv2 tag of, which mutagen would open
 # as something else (TrueAudio with an ID3 tag): the tag is written as is.
 _APEV2_ONLY = {'apl', 'tta'}

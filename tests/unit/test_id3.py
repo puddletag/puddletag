@@ -190,7 +190,7 @@ def test_id3v1_on_saving(make_audio, monkeypatch, option, had_id3v1, title):
 # id3.txt's frames, written with puddletag and read back with mutagen and
 # with puddletag, in every format whose tag is ID3. Synthetic values.
 
-ID3_FORMATS = ['aiff', 'dff', 'dsf', 'mp3']
+ID3_FORMATS = ['aiff', 'dff', 'dsf', 'mp3', 'wav']
 
 
 @pytest.fixture(params=ID3_FORMATS)

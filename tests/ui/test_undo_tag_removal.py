@@ -28,7 +28,7 @@ Shift = Qt.KeyboardModifier.ShiftModifier
 Yes = QMessageBox.StandardButton.Yes
 
 # Every format puddletag registers, as the kinds of file make_audio makes.
-FORMATS = ['aiff', 'ape', 'apl', 'dff', 'dsf', 'flac', 'm4a', 'mp3', 'mpc', 'ogg', 'opus', 'wma', 'wv']
+FORMATS = ['aiff', 'ape', 'apl', 'dff', 'dsf', 'flac', 'm4a', 'mp3', 'mpc', 'ogg', 'opus', 'wav', 'wma', 'wv']
 TOOLS = {
     'apev2': 'Remove &APEv2 Tag',
     'id3': 'Remove All &ID3 Tags',
@@ -212,8 +212,8 @@ def test_official_tag_undone(mainwin, make_audio, qtbot, user, tmp_path, kind, t
     # with the fields puddletag remembers." Remove APEv2 Tag: "Undoable for
     # files that use APEv2 as the default tag (ie. Musepack, Wavpack and
     # Monkey's Audio)"; Remove All ID3 Tags and Remove ID3v2 Tag: "Undoable
-    # for files that use ID3 as the default tag (ie. MP3, AIFF, DSF and
-    # DSDIFF)"; Remove ID3v1 Tag: "Undoable only for mp3 files".
+    # for files that use ID3 as the default tag (ie. MP3, AIFF, DSF, DSDIFF
+    # and WAV)"; Remove ID3v1 Tag: "Undoable only for mp3 files".
     music = tmp_path / 'music'
     paths = []
     fields = []
@@ -246,11 +246,11 @@ def test_official_tag_undone(mainwin, make_audio, qtbot, user, tmp_path, kind, t
 
 
 @pytest.mark.parametrize('tool', ['id3', 'id3v2'])
-@pytest.mark.parametrize('ext', ['aiff', 'dff', 'dsf'])
+@pytest.mark.parametrize('ext', ['aiff', 'dff', 'dsf', 'wav'])
 def test_id3_chunk_tag_undone(mainwin, user, qtbot, make_audio, tmp_path, ext, tool):
     # "Deleting 'official' tags can be undone though." and, for these tools,
     # "Undoable for files that use ID3 as the default tag (ie. MP3, AIFF,
-    # DSF and DSDIFF)."
+    # DSF, DSDIFF and WAV)."
     music = tmp_path / 'music'
     paths = [make_audio(f'0{i}.{ext}', music, artist=f'Artist {i}', title=f'Title {i}') for i in (1, 2)]
     original = [{'artist': [f'Artist {i}'], 'title': [f'Title {i}']} for i in (1, 2)]

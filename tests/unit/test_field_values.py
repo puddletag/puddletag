@@ -42,6 +42,7 @@ FORMATS = [
     ('mpc', 'APEv2'),
     ('ogg', 'VorbisComment'),
     ('opus', 'VorbisComment'),
+    ('wav', 'ID3'),
     ('wma', 'WMA'),
     ('wv', 'APEv2'),
 ]

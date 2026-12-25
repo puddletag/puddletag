@@ -213,6 +213,6 @@ def dont_execute():
     translate("Desktop", "puddletag is an audio tag editor (primarily created) for GNU/Linux similar to the Windows program, Mp3tag. Unlike most taggers for GNU/Linux, it uses a spreadsheet-like layout so that all the tags you want to edit by hand are visible and easily editable.")
     translate("Desktop", "The usual tag editor features are supported like extracting tag information from filenames, renaming files based on their tags by using patterns and basic tag editing.")
     translate("Desktop", "Then there're Functions, which can do things like replace text, trim it, do case conversions, etc. Actions can automate repetitive tasks. Doing web lookups using Discogs (does cover art too!), FreeDB, MusicBrainz and AcoustID is also supported. There's quite a bit more, but I've reached my comma quota.")
-    translate("Desktop", "Supported formats: ID3v1, ID3v2 (mp3, and in AIFF, DSF and DSDIFF files), MP4 (mp4, m4a, etc.), VorbisComments (ogg, opus, flac), APEv2 (Musepack mpc, Monkey's Audio ape, WavPack wv) and Windows Media (wma).")
+    translate("Desktop", "Supported formats: ID3v1, ID3v2 (mp3, and in AIFF, DSF, DSDIFF and WAV files), MP4 (mp4, m4a, etc.), VorbisComments (ogg, opus, flac), APEv2 (Musepack mpc, Monkey's Audio ape, WavPack wv) and Windows Media (wma).")
     translate("Desktop", "puddletag lets you open multiple folders concurrently")
     translate("Desktop", "Configure puddletag to suit you")

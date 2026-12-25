@@ -102,8 +102,8 @@ def test_stored_tags(make_audio, kind, tag, values):
 
 
 def test_remove_tag_leaves_the_apev2_tag(make_audio):
-    # menus.txt, Remove Tag: "For MP3, AIFF, DSF and DSDIFF files those are
-    # the ID3 tags (ID3v2 and ID3v1); an APEv2 tag in an MP3 stays".
+    # menus.txt, Remove Tag: "For MP3, AIFF, DSF, DSDIFF and WAV files those
+    # are the ID3 tags (ID3v2 and ID3v1); an APEv2 tag in an MP3 stays".
     path = mp3_with_apev2(make_audio)
     audioinfo.Tag(str(path)).delete()
     assert tag_versions.tags_in_file(str(path)) == ['APEv2']

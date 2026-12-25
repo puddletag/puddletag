@@ -32,12 +32,22 @@ REGISTERED = {
     'ogg': 'ogg',
     'opus': 'opus',
     'opus.ogg': 'opus',
+    'wav': 'wav',
     'wma': 'wma',
     'wmv': 'wma',
     'wv': 'wv',
 }
 # Common extensions puddletag doesn't register, and their kind.
-UNREGISTERED = {'aif': 'aiff', 'aifc': 'aiff', 'm4b': 'm4a', 'm4p': 'm4a', 'mp2': 'mp3', 'oga': 'ogg'}
+UNREGISTERED = {
+    'aif': 'aiff',
+    'aifc': 'aiff',
+    'bwf': 'wav',
+    'm4b': 'm4a',
+    'm4p': 'm4a',
+    'mp2': 'mp3',
+    'oga': 'ogg',
+    'wave': 'wav',
+}
 CASES = sorted({**REGISTERED, **UNREGISTERED}.items()) + [('ogg', 'opus')]  # Opus encoders write .ogg too
 
 

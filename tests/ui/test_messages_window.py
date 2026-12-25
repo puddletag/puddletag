@@ -754,7 +754,7 @@ def test_a_file_that_cant_be_read_is_left_out_with_a_warning(mainwin, make_audio
 
 # Extensions of the formats puddletag can't list without their header. The
 # APEv2 ones (ape, mpc, wv) are listed whatever they hold.
-HEADED = ('aiff', 'dff', 'dsf', 'flac', 'm4a', 'm4v', 'mp3', 'mp4', 'ogg', 'opus', 'wma', 'wmv')
+HEADED = ('aiff', 'dff', 'dsf', 'flac', 'm4a', 'm4v', 'mp3', 'mp4', 'ogg', 'opus', 'wav', 'wma', 'wmv')
 
 
 def test_empty_and_misnamed_audio_files_are_named(mainwin, make_audio, tmp_path, qtbot, user, listed):

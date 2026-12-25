@@ -74,7 +74,7 @@ CASES = [
     case('flac', 'remove_id3', 'VorbisComment', {'title': ['Vorbis title']}),
     case('flac', 'remove_id3v2', 'VorbisComment', {'title': ['Vorbis title']}),
 ]
-for ext in ['aiff', 'dff', 'dsf']:
+for ext in ['aiff', 'dff', 'dsf', 'wav']:
     FILES[ext] = own(ext)
     # Before, the file kept its ID3 tag.
     CASES += [case(ext, tool, None, {}) for tool in ['remove_id3', 'remove_id3v2']]

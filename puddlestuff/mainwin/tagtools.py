@@ -10,7 +10,7 @@ from ..translations import translate
 from ..util import kept_copy
 
 id3_tag = audioinfo.id3.Tag
-# AIFF, DSF and DSDIFF keep their ID3v2 tag in a chunk, which only their
+# AIFF, DSF, DSDIFF and WAV keep their ID3v2 tag in a chunk, which only their
 # own delete finds.
 id3_chunk_tags = tuple(tag for filetype, tag, name, ext in audioinfo.id3.filetypes if tag is not id3_tag)
 ape_tag = audioinfo.apev2.Tag

@@ -13,6 +13,15 @@ announces each new release.
 
 ## [Unreleased]
 
+### Added
+
+- WAV files open and save, with an ID3 tag as in AIFF files: most
+  players read it, some don't. The LIST INFO fields some programs
+  write instead aren't shown, and stay as they are. A folder you
+  already load lists its WAV files too; to leave them out, list the
+  kinds you want in Edit → Preferences → Tags → **Restrict incoming
+  files to** (#644).
+
 ### Changed
 
 - For packagers: building puddletag needs setuptools 77 or later. Its

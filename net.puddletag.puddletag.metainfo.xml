@@ -17,8 +17,8 @@
     <p xml:lang="pl">Obsługiwane są typowe funkcje edytora tagów, takie jak pobieranie tagów z nazw plików, zmiana nazw plików na podstawie tagów według wzorców oraz podstawowa edycja tagów.</p>
     <p>Then there're Functions, which can do things like replace text, trim it, do case conversions, etc. Actions can automate repetitive tasks. Doing web lookups using Discogs (does cover art too!), FreeDB, MusicBrainz and AcoustID is also supported. There's quite a bit more, but I've reached my comma quota.</p>
     <p xml:lang="pl">Są też Funkcje, które potrafią na przykład zamieniać tekst, przycinać go czy zmieniać wielkość liter. Działania automatyzują powtarzalne zadania. Obsługiwane jest też wyszukiwanie w sieci przez Discogs (także okładek!), FreeDB, MusicBrainz i AcoustID. Jest tego sporo więcej, ale wyczerpano już limit przecinków.</p>
-    <p>Supported formats: ID3v1, ID3v2 (mp3, and in AIFF, DSF and DSDIFF files), MP4 (mp4, m4a, etc.), VorbisComments (ogg, opus, flac), APEv2 (Musepack mpc, Monkey's Audio ape, WavPack wv) and Windows Media (wma).</p>
-    <p xml:lang="pl">Obsługiwane formaty: ID3v1, ID3v2 (mp3 oraz w plikach AIFF, DSF i DSDIFF), MP4 (mp4, m4a itp.), VorbisComments (ogg, opus, flac), APEv2 (Musepack mpc, Monkey's Audio ape, WavPack wv) i Windows Media (wma).</p>
+    <p>Supported formats: ID3v1, ID3v2 (mp3, and in AIFF, DSF, DSDIFF and WAV files), MP4 (mp4, m4a, etc.), VorbisComments (ogg, opus, flac), APEv2 (Musepack mpc, Monkey's Audio ape, WavPack wv) and Windows Media (wma).</p>
+    <p xml:lang="pl">Obsługiwane formaty: ID3v1, ID3v2 (mp3 oraz w plikach AIFF, DSF, DSDIFF i WAV), MP4 (mp4, m4a itp.), VorbisComments (ogg, opus, flac), APEv2 (Musepack mpc, Monkey's Audio ape, WavPack wv) i Windows Media (wma).</p>
   </description>
   <launchable type="desktop-id">puddletag.desktop</launchable>
   <provides>

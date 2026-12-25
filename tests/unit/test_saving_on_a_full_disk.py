@@ -16,7 +16,7 @@ from puddlestuff import audioinfo, constants, util
 from test_saving_settings import disk_full
 
 APEV2 = ['ape', 'apl', 'mpc', 'tta', 'wv']
-ID3 = ['aiff', 'dff', 'dsf', 'mp3']
+ID3 = ['aiff', 'dff', 'dsf', 'mp3', 'wav']
 VORBIS = ['flac', 'ogg', 'opus']
 FORMATS = sorted(APEV2 + ID3 + VORBIS + ['m4a', 'wma'])
 

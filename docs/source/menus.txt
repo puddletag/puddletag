@@ -106,7 +106,7 @@ The same rules apply as with Paste, but the pasting isn't restarted for individu
 
 Remove Tag :key:`&Remove Tag`
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-Removes the tags of selected files. For MP3, AIFF, DSF and DSDIFF files those are the ID3 tags (ID3v2 and ID3v1); an APEv2 tag in an MP3 stays: **Tag Tools > Remove APEv2 Tag** removes it. Note that although this operation can be undone, the tag is not restored as it was before: a new one is created, and only supported fields are restored.
+Removes the tags of selected files. For MP3, AIFF, DSF, DSDIFF and WAV files those are the ID3 tags (ID3v2 and ID3v1); an APEv2 tag in an MP3 stays: **Tag Tools > Remove APEv2 Tag** removes it. Note that although this operation can be undone, the tag is not restored as it was before: a new one is created, and only supported fields are restored.
 
 .. _select_next:
 
@@ -311,11 +311,11 @@ Removes the APEv2 Tags in the selected files if present. Undoable for files that
 
 Remove All ID3 Tags
 ^^^^^^^^^^^^^^^^^^^
-Removes any ID3 tags found in the selected files. Undoable for files that use ID3 as the default tag (ie. MP3, AIFF, DSF and DSDIFF).
+Removes any ID3 tags found in the selected files. Undoable for files that use ID3 as the default tag (ie. MP3, AIFF, DSF, DSDIFF and WAV).
 
 Remove ID3v2 Tag
 ^^^^^^^^^^^^^^^^
-Removes the ID3v2 tag from the selected files. Undoable for files that use ID3 as the default tag (ie. MP3, AIFF, DSF and DSDIFF).
+Removes the ID3v2 tag from the selected files. Undoable for files that use ID3 as the default tag (ie. MP3, AIFF, DSF, DSDIFF and WAV).
 
 Remove ID3v1 Tag
 ^^^^^^^^^^^^^^^^

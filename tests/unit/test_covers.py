@@ -60,7 +60,7 @@ BACK = {'data': image('JPEG', 20), 'description': 'Back', 'imagetype': 4, 'mime'
 ARTIST = {'data': image('JPEG', 30), 'description': 'Café 封面', 'imagetype': 8, 'mime': 'image/jpeg'}
 
 APEV2 = ['ape', 'mpc', 'wv']
-ID3 = ['aiff', 'dff', 'dsf', 'mp3']
+ID3 = ['aiff', 'dff', 'dsf', 'mp3', 'wav']
 VORBIS = ['flac', 'ogg', 'opus']
 FORMATS = sorted(APEV2 + ID3 + VORBIS + ['m4a', 'wma'])
 

@@ -304,10 +304,10 @@ def test_about_qt_shows_the_qt_version_and_ok_closes_it(mainwin, qtbot, user):
 
 
 def test_about_tab_matches_the_docs(mainwin, qtbot, user, monkeypatch):
-    # index.txt: "Supported formats: ID3v1, ID3v2 (mp3, and in AIFF, DSF
-    # and DSDIFF files), MP4 (mp4, m4a, etc.), VorbisComments (ogg, opus,
-    # flac), APEv2 (Musepack mpc, Monkey's Audio ape, WavPack wv) and
-    # Windows Media (wma)." and "puddletag is licensed under the GPLv3,
+    # index.txt: "Supported formats: ID3v1, ID3v2 (mp3, and in AIFF, DSF,
+    # DSDIFF and WAV files), MP4 (mp4, m4a, etc.), VorbisComments (ogg,
+    # opus, flac), APEv2 (Musepack mpc, Monkey's Audio ape, WavPack wv)
+    # and Windows Media (wma)." and "puddletag is licensed under the GPLv3,
     # which you can find in its entirety at
     # http://www.gnu.org/licenses/gpl-3.0.html." and about.txt's
     # "© 2008-2026 concentricpuddle and the puddletag developers." The
@@ -320,8 +320,8 @@ def test_about_tab_matches_the_docs(mainwin, qtbot, user, monkeypatch):
     [window] = shown
     text = window['tabs']['&About']
     assert (
-        'Supported formats: ID3v1, ID3v2 (mp3, and in AIFF, DSF and DSDIFF files), MP4 (mp4, m4a, '
-        "etc.), VorbisComments (ogg, opus, flac), APEv2 (Musepack mpc, Monkey's Audio ape, "
+        'Supported formats: ID3v1, ID3v2 (mp3, and in AIFF, DSF, DSDIFF and WAV files), MP4 (mp4, '
+        "m4a, etc.), VorbisComments (ogg, opus, flac), APEv2 (Musepack mpc, Monkey's Audio ape, "
         'WavPack wv) and Windows Media (wma).'
     ) in text
     assert 'https://docs.puddletag.net' in text

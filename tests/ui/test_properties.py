@@ -114,6 +114,20 @@ def test_format_information(mainwin, qtbot, user, loaded):
     assert re.fullmatch(r'\d+ kb/s', groups['Version']['Bitrate'])
 
 
+def test_wav_format_information(mainwin, make_audio, tmp_path, qtbot, user):
+    # "Shows the first selected file's format information like filetype,
+    # version, etc." tags.txt: __bitrate "a string with kb/s appended as in
+    # '213 kb/s'", __frequency "'44.1 kHz'", __length "MM:SS format". Synthetic
+    # file: 16 bits at 44100 a second are 705.6 kb/s, cut to whole kb/s.
+    make_audio('01.wav', tmp_path / 'music', title='Song')
+    load(mainwin, qtbot, user, tmp_path / 'music', 1)
+    user.click_cell(user.cell(0, 'title'))
+    window = open_properties(mainwin, qtbot, lambda: user.click_menu('&Properties'))
+    groups = panel(window)
+    assert groups['Type'] == {'Bitrate': '705 kb/s', 'Frequency': '44.1 kHz', 'Length': '00:01', 'Type': 'WAV'}
+    assert groups['File']['ID3 Version'] == 'ID3v2.4'
+
+
 # One silent Layer III frame, mono at 32 kb/s (synthetic): MPEG 2 at
 # 22.05 kHz and MPEG 2.5 at 11.025 kHz.
 FRAMES = {

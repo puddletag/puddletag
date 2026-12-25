@@ -8,7 +8,7 @@
 
 &lt;br /&gt;&lt;br /&gt;Features include: Batch editing of tags, renaming files using tags, retrieving tags from filenames, using Actions to automate repetitive tasks, importing your music library and loads of other awesome stuff. &lt;br /&gt;&lt;br /&gt;
 
-Supported formats: ID3v1, ID3v2 (mp3, and in AIFF, DSF and DSDIFF files), MP4 (mp4, m4a, etc.), VorbisComments (ogg, opus, flac), APEv2 (Musepack mpc, Monkey&apos;s Audio ape, WavPack wv) and Windows Media (wma). &lt;br /&gt;&lt;br /&gt;
+Supported formats: ID3v1, ID3v2 (mp3, and in AIFF, DSF, DSDIFF and WAV files), MP4 (mp4, m4a, etc.), VorbisComments (ogg, opus, flac), APEv2 (Musepack mpc, Monkey&apos;s Audio ape, WavPack wv) and Windows Media (wma). &lt;br /&gt;&lt;br /&gt;
 
 Visit the puddletag website (&lt;a href=&quot;https://docs.puddletag.net&quot;&gt;https://docs.puddletag.net&lt;/a&gt;) for help and updates.&lt;br /&gt;&lt;br /&gt;
 &amp;copy; 2008-2026 concentricpuddle and the puddletag developers &lt;br /&gt;
@@ -18,7 +18,7 @@ Licensed under GPLv3 (&lt;a href=&quot;http://www.gnu.org/licenses/gpl-3.0.html&
 
 &lt;br /&gt;&lt;br /&gt;Med puddletag kan du bland annat redigera taggar i flera filer samtidigt, döpa om filer utifrån taggar, hämta taggar från filnamn, automatisera återkommande uppgifter med åtgärder och importera ditt musikbibliotek. &lt;br /&gt;&lt;br /&gt;
 
-Format som stöds: ID3v1, ID3v2 (i mp3-, AIFF-, DSF- och DSDIFF-filer), MP4 (mp4, m4a med flera), VorbisComments (ogg, opus, flac), APEv2 (Musepack mpc, Monkey&apos;s Audio ape, WavPack wv) och Windows Media (wma). &lt;br /&gt;&lt;br /&gt;
+Format som stöds: ID3v1, ID3v2 (i mp3-, AIFF-, DSF-, DSDIFF- och WAV-filer), MP4 (mp4, m4a med flera), VorbisComments (ogg, opus, flac), APEv2 (Musepack mpc, Monkey&apos;s Audio ape, WavPack wv) och Windows Media (wma). &lt;br /&gt;&lt;br /&gt;
 
 På puddletags webbplats (&lt;a href=&quot;https://docs.puddletag.net&quot;&gt;https://docs.puddletag.net&lt;/a&gt;) hittar du hjälp och uppdateringar.&lt;br /&gt;&lt;br /&gt;
 &amp;copy; 2008–2026 concentricpuddle och utvecklarna av puddletag &lt;br /&gt;
@@ -840,7 +840,7 @@ Polska: &lt;b&gt;Tomasz &quot;Ludvick&quot; Niedzielski&lt;/b&gt;
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Supported formats: ID3v1, ID3v2 (mp3, and in AIFF, DSF and DSDIFF files), MP4 (mp4, m4a, etc.), VorbisComments (ogg, opus, flac), APEv2 (Musepack mpc, Monkey&apos;s Audio ape, WavPack wv) and Windows Media (wma).</source>
+        <source>Supported formats: ID3v1, ID3v2 (mp3, and in AIFF, DSF, DSDIFF and WAV files), MP4 (mp4, m4a, etc.), VorbisComments (ogg, opus, flac), APEv2 (Musepack mpc, Monkey&apos;s Audio ape, WavPack wv) and Windows Media (wma).</source>
         <translation type="unfinished"></translation>
     </message>
     <message>

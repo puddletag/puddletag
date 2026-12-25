@@ -99,6 +99,7 @@ COMPILATION = {
     'ogg': 'compilation',
     'opus': 'compilation',
     'tta': 'compilation',
+    'wav': 'itunescompilationflag',
     'wma': 'itunescompilationflag',
     'wv': 'compilation',
 }
@@ -108,7 +109,7 @@ FORMATS = sorted(COMPILATION)
 def stored_flag(path, ext):
     """What the file keeps for the flag, read with mutagen: the frame,
     atom, attribute or key the format uses (tags.txt)."""
-    if ext in ('aiff', 'dff', 'dsf', 'mp3'):
+    if ext in ('aiff', 'dff', 'dsf', 'mp3', 'wav'):
         return type(mutagen.File(str(path)))(str(path)).tags['TCMP'].text
     if ext == 'm4a':
         return mutagen.mp4.MP4(str(path)).tags['cpil']
@@ -317,10 +318,10 @@ def test_compilation_flag(ext, mainwin, make_audio, tmp_path, qtbot, user):
     # (Ctrl+E). Click the add button (**+**), type the field's name in
     # **Field** and **1** in **Value**, and click **Add**; then click
     # **OK**. The name depends on the files' format: **itunescompilationflag**
-    # in MP3, AIFF, DSF and DSDIFF files, in MP4 files such as M4A, and in
-    # WMA files; **compilation** in FLAC, Ogg Vorbis, Opus, Monkey's Audio,
-    # Musepack and WavPack files." TTA and APL files are APEv2 files like
-    # Monkey's Audio ones. Synthetic files.
+    # in MP3, AIFF, DSF, DSDIFF and WAV files, in MP4 files such as M4A, and
+    # in WMA files; **compilation** in FLAC, Ogg Vorbis, Opus, Monkey's
+    # Audio, Musepack and WavPack files." TTA and APL files are APEv2 files
+    # like Monkey's Audio ones. Synthetic files.
     field = COMPILATION[ext]
     music = tmp_path / 'music'
     path = music / f'01.{ext}'
@@ -334,7 +335,7 @@ def test_compilation_flag(ext, mainwin, make_audio, tmp_path, qtbot, user):
     qtbot.waitUntil(lambda: in_file(path).get(field) == ['1'])
     assert in_file(path)[field] == ['1']
     assert mainwin._table.model().taginfo[0][field] == ['1']
-    expected = {'aiff': ['1'], 'dff': ['1'], 'dsf': ['1'], 'm4a': True, 'mp3': ['1'], 'wma': [True]}
+    expected = {'aiff': ['1'], 'dff': ['1'], 'dsf': ['1'], 'm4a': True, 'mp3': ['1'], 'wav': ['1'], 'wma': [True]}
     assert stored_flag(path, ext) == expected.get(ext, ['1'])
 
 
