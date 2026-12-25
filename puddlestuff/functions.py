@@ -544,10 +544,6 @@ def re_escape(rex, chars=r'^$[]\+*?.(){},|'):
     return escaped
 
 
-def pat_escape(p_pat):
-    return re_escape(p_pat, '$%\\')
-
-
 def remove_fields():
     """Remove Fields, <blank> $0"""
     return ''
@@ -839,9 +835,17 @@ def texttotag(tags, input_text, p_pattern, output, state=None):
     input_text = findfunc.parsefunc(input_text, tags, state=state)
     d = findfunc.tagtotag(p_pattern, input_text, tagpattern)
     if d:
-        for key in d:
-            output = output.replace(f'%{key}', pat_escape(str(d[key])))
-        return findfunc.parsefunc(output, tags, state=state)
+        # A mark stands for each token until parsefunc has read the output, so
+        # that nothing in the text is read as script. The longest number first:
+        # %10 starts with %1.
+        texts = {}
+        for mark, token in zip(findfunc.GROUP_MARKS, sorted(d, key=len, reverse=True)):
+            # parsefunc drops the space before an argument: the text's own stays
+            # outside the mark, so that $num(%2,2) still gives 05 for " 5".
+            texts[mark] = d[token].lstrip()
+            space = d[token].removesuffix(texts[mark])
+            output = output.replace(f'%{token}', f'{space}{mark}')
+        return findfunc.parsefunc(output, tags, state=state, extra=texts)
     return None
 
 

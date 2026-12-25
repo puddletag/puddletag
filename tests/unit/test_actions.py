@@ -375,7 +375,6 @@ def test_text_to_tag(tags, text, pattern, output, expected):
     assert values(apply_actions(action, tags)) == {'comment': [expected]}
 
 
-@pytest.mark.xfail(strict=True, reason='Text to Tag reads %10 in the output as %1 and a 0')
 @pytest.mark.parametrize('output, expected', [('%10', 'j'), ('%10 %1', 'j a')])
 def test_text_to_tag_with_ten_tokens(output, expected):
     # "you use tokens denoted by %number like %1, %3", and the output "can be
@@ -385,7 +384,6 @@ def test_text_to_tag_with_ten_tokens(output, expected):
     assert values(apply_actions(action, {})) == {'comment': [expected]}
 
 
-@pytest.mark.xfail(strict=True, reason='Text to Tag reads the text a token stands for as script')
 @pytest.mark.parametrize(
     'title, output, expected',
     [
@@ -406,7 +404,6 @@ def test_text_to_tag_takes_the_text_as_it_is(title, output, expected):
     assert values(apply_actions(action, {'title': [title]})) == {'comment': [expected]}
 
 
-@pytest.mark.xfail(strict=True, reason='Text to Tag puts an empty value between the values')
 def test_text_to_tag_from_a_multiple_valued_field():
     # tut3.txt: "Multiple-valued fields are shown like value1\\value2. Enter a
     # value like that and puddletag will assume you want some multiple

@@ -35,6 +35,11 @@ announces each new release.
   after an edit in an editor set to another encoding. It goes on without
   that file, keeps it with `.bad-` and the date added to its name, and
   names it in Messages.
+- Text to Tag puts the text a token stands for in its output as it is.
+  `%10` was read as `%1` and a 0, and a comma, a quote, a backslash, a
+  `%` or a `$` in the text as part of the script: `$upper(%1)` gave
+  `EARTH` for `Earth, Wind & Fire`, and `A$AP(Rocky)` stopped the action
+  with an error.
 
 ## [3.0.0] - 2026-12-24
 

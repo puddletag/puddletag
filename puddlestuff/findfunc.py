@@ -42,9 +42,9 @@ _ARG_END = re.compile(r'\s*[,)]')
 # A path separator the pattern writes inside a function, kept apart from
 # one in a field's value (dropped) until the whole pattern is parsed.
 _PATH_SEP_MARK = '\0'
-# Characters that stand for a regex's groups in a script until its fields are
-# filled in, so that nothing in a group's text is read as script. They are
-# UTF-16's high surrogates, which no text has.
+# Characters that stand for a regex's groups, or for Text to Tag's tokens, in
+# a script until its fields are filled in, so that nothing in their text is
+# read as script. They are UTF-16's high surrogates, which no text has.
 GROUP_MARKS = [chr(c) for c in range(0xD800, 0xDC00)]
 _GROUP_MARK = re.compile('[\ud800-\udbff]')
 
