@@ -289,14 +289,12 @@ def less(text, text1):
 
 
 def _load_image(filename, state):
-    """The picture in the file, or None. One that can't be read is named
-    once in a run, and not at all for the example an action's window shows."""
+    """The picture in the file, or None. One that can't be read, or a folder
+    a wildcard matches, is named once in a run, and not at all for the
+    example an action's window shows."""
     try:
         with open(filename, 'rb') as f:
             return {'data': f.read()}
-    except IsADirectoryError:
-        # A wildcard matches folders too.
-        return None
     except OSError as e:
         filename = os.path.normpath(filename)
         unread = state.setdefault('__unread_covers', set())

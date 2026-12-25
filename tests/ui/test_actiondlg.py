@@ -1812,12 +1812,13 @@ def test_action_preview_counts_the_images(artwork_action, mainwin, user, qtbot, 
 @pytest.mark.skipif(os.geteuid() == 0, reason='root can read any file')
 def test_action_names_a_cover_it_cant_read(artwork_action, mainwin, make_audio, user, qtbot, listed):
     # menus.txt, Messages: "what it couldn't do ..., and why." The docs are
-    # silent on a cover it can't read: a run names it once, however many files
-    # it covers, and the action's preview says nothing. Synthetic file,
-    # pictures and action.
+    # silent on a cover it can't read, or a folder a wildcard matches: a run
+    # names each once, however many files it covers, and the action's preview
+    # says nothing. Synthetic file, pictures and action.
     path, save = artwork_action
     second = make_audio('02.mp3', path.parent, artist='artist 2', title='title 2')
-    (path.parent / 'covers').mkdir()
+    folder = path.parent / 'covers'
+    folder.mkdir()
     save('a.png;b.png;cover*')
     mainwin.openDir(str(path.parent), False)
     qtbot.waitUntil(lambda: mainwin._table.model().rowCount() == 2)
@@ -1836,8 +1837,11 @@ def test_action_names_a_cover_it_cant_read(artwork_action, mainwin, make_audio, 
     written(qtbot, user, second, '__num_images', '1')
 
     assert audioinfo.Tag(str(path))['__num_images'] == '1'
-    assert listed(logging.WARNING) == [('WARNING', f"Couldn't read the cover {locked}: Permission denied")]
-    [message] = listed.messages(logging.WARNING)
+    assert listed(logging.WARNING) == [
+        ('WARNING', f"Couldn't read the cover {locked}: Permission denied"),
+        ('WARNING', f"Couldn't read the cover {folder}: Is a directory"),
+    ]
+    message = listed.messages(logging.WARNING)[0]
     assert message.details() == ''
     assert 'PermissionError' in message.line
 

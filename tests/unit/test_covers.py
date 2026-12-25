@@ -577,6 +577,22 @@ def test_artwork_it_cant_read_is_named_once(make_audio, listed, tmp_path):
     assert len(listed()) == 1
 
 
+def test_artwork_names_a_folder_its_wildcard_matches(make_audio, listed):
+    # menus.txt, Messages: "what it couldn't do ..., and why." The docs are
+    # silent on a wildcard that matches a folder: it is named in a warning
+    # once in a run, and the covers beside it are loaded. Synthetic files.
+    path = make_audio('song.mp3', title='Song')
+    (path.parent / 'cover.png').write_bytes(FRONT['data'])
+    folder = path.parent / 'covers'
+    folder.mkdir()
+    state = {}
+
+    changes = [apply_function('artwork', path, 'cover*', '', False, state=state) for _ in range(2)]
+
+    assert [[cover['data'] for cover in change['__image']] for change in changes] == [[FRONT['data']]] * 2
+    assert listed() == [('WARNING', f"Couldn't read the cover {folder}: Is a directory")]
+
+
 def test_artwork_loaded_in_order(make_audio):
     # "The files are loaded in the order the list names them": so the first
     # is the cover __image_mimetype and __image_size describe. Both orders,
