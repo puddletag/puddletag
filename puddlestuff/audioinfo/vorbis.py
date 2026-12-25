@@ -7,8 +7,6 @@ from mutagen.oggvorbis import OggVorbis
 
 from . import util
 from .util import (
-    FILENAME,
-    PATH,
     FieldNameError,
     fn_hash,
     get_mime,
@@ -16,7 +14,6 @@ from .util import (
     isempty,
     set_total,
     setdeco,
-    str_filesize,
     unicode_list,
     usertags,
 )
@@ -210,53 +207,32 @@ class Ogg_Tag(vorbis_tag(OggVorbis, 'Ogg Vorbis')):
     @property
     def info(self):
         info = self.mut_obj.info
-        fileinfo = [
-            ('Path', self[PATH]),
-            ('Size', str_filesize(int(self.size))),
-            ('Filename', self[FILENAME]),
-            ('Modified', self.modified),
-        ]
-
         ogginfo = [
             ('Bitrate', self.bitrate),
             ('Frequency', self.frequency),
             ('Channels', str(info.channels)),
             ('Length', self.length),
         ]
-        return [('File', fileinfo), ('Ogg Info', ogginfo)]
+        return [('File', self._file_rows()), ('Ogg Info', ogginfo)]
 
 
 class Opus_Tag(vorbis_tag(OggOpus, 'Ogg Opus')):
     @property
     def info(self):
         info = self.mut_obj.info
-        fileinfo = [
-            ('Path', self[PATH]),
-            ('Size', str_filesize(int(self.size))),
-            ('Filename', self[FILENAME]),
-            ('Modified', self.modified),
-        ]
-
         ogginfo = [
             ('Bitrate', self.bitrate),
             ('Frequency', self.frequency),
             ('Channels', str(info.channels)),
             ('Length', self.length),
         ]
-        return [('File', fileinfo), ('Opus Info', ogginfo)]
+        return [('File', self._file_rows()), ('Opus Info', ogginfo)]
 
 
 class FLAC_Tag(vorbis_tag(FLAC, 'FLAC')):
     @property
     def info(self):
         info = self.mut_obj.info
-        fileinfo = [
-            ('Path', self[PATH]),
-            ('Size', str_filesize(int(self.size))),
-            ('Filename', self[FILENAME]),
-            ('Modified', self.modified),
-        ]
-
         ogginfo = [
             ('Bitrate', 'Lossless'),
             ('Frequency', self.frequency),
@@ -264,7 +240,7 @@ class FLAC_Tag(vorbis_tag(FLAC, 'FLAC')):
             ('Channels', str(info.channels)),
             ('Length', self.length),
         ]
-        return [('File', fileinfo), ('FLAC Info', ogginfo)]
+        return [('File', self._file_rows()), ('FLAC Info', ogginfo)]
 
 
 filetypes = [

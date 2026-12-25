@@ -4,9 +4,7 @@ from mutagen.mp4 import MP4, AtomDataType, MP4Cover
 
 from . import util
 from .util import (
-    FILENAME,
     LYRICS_PREFIX,
-    PATH,
     CaselessDict,
     FieldNameError,
     fn_hash,
@@ -15,7 +13,6 @@ from .util import (
     info_to_dict,
     isempty,
     setdeco,
-    str_filesize,
     usertags,
 )
 
@@ -318,13 +315,6 @@ class Tag(util.FormatTag):
     @property
     def info(self):
         info = self.mut_obj.info
-        fileinfo = [
-            ('Path', self[PATH]),
-            ('Size', str_filesize(int(self.size))),
-            ('Filename', self[FILENAME]),
-            ('Modified', self.modified),
-        ]
-
         mp4info = [
             ('Bitrate', self.bitrate),
             ('Frequency', self.frequency),
@@ -333,7 +323,7 @@ class Tag(util.FormatTag):
             ('Bits per sample', str(info.bits_per_sample)),
         ]
 
-        return [('File', fileinfo), ('MP4 Info', mp4info)]
+        return [('File', self._file_rows()), ('MP4 Info', mp4info)]
 
     def link(self, filename):
         """Links the audio, filename

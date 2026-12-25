@@ -7,8 +7,6 @@ from mutagen.wavpack import WavPack, WavPackHeaderError
 
 from . import util
 from .util import (
-    FILENAME,
-    PATH,
     FieldNameError,
     fn_hash,
     get_mime,
@@ -16,7 +14,6 @@ from .util import (
     isempty,
     set_total,
     setdeco,
-    str_filesize,
     unicode_list,
     usertags,
 )
@@ -151,12 +148,6 @@ def get_class(mutagen_file, filetype, attrib_fields, header_error=None):
         @property
         def info(self):
             info = self.mut_obj.info
-            fileinfo = [
-                ('Path', self[PATH]),
-                ('Size', str_filesize(int(self.size))),
-                ('Filename', self[FILENAME]),
-                ('Modified', self.modified),
-            ]
             apeinfo = [('Length', self.length)]
             attr = [('Channels', 'channels'), ('Version', 'version')]
             for k, v in attr:
@@ -164,7 +155,7 @@ def get_class(mutagen_file, filetype, attrib_fields, header_error=None):
                     apeinfo.append([k, str(getattr(info, v))])
                 except AttributeError:
                     continue
-            return [('File', fileinfo), (f'{self.filetype} Info', apeinfo)]
+            return [('File', self._file_rows()), (f'{self.filetype} Info', apeinfo)]
 
         def link(self, filename):
             """Links the audio, filename
@@ -253,12 +244,6 @@ class MusePackTag(mp_base):
     @property
     def info(self):
         info = self.mut_obj.info
-        fileinfo = [
-            ('Path', self[PATH]),
-            ('Size', str_filesize(int(self.size))),
-            ('Filename', self[FILENAME]),
-            ('Modified', self.modified),
-        ]
         mpinfo = [
             ('Bitrate', self.bitrate),
             ('Frequency', self.frequency),
@@ -266,7 +251,7 @@ class MusePackTag(mp_base):
             ('Length', self.length),
             ('Stream Version', str(info.version)),
         ]
-        return [('File', fileinfo), ('Musepack Info', mpinfo)]
+        return [('File', self._file_rows()), ('Musepack Info', mpinfo)]
 
 
 ma_base = get_class(
@@ -281,12 +266,6 @@ class MonkeysAudioTag(ma_base):
     @property
     def info(self):
         info = self.mut_obj.info
-        fileinfo = [
-            ('Path', self[PATH]),
-            ('Size', str_filesize(int(self.size))),
-            ('Filename', self[FILENAME]),
-            ('Modified', self.modified),
-        ]
         mainfo = [('Bitrate', 'Lossless')]
         for name, value in [
             ('Frequency', lambda: self.frequency),
@@ -298,7 +277,7 @@ class MonkeysAudioTag(ma_base):
                 mainfo.append((name, value()))
             except AttributeError:
                 pass
-        return [('File', fileinfo), ("Monkey's Audio", mainfo)]
+        return [('File', self._file_rows()), ("Monkey's Audio", mainfo)]
 
 
 wv_base = get_class(WavPack, 'WavPack', ATTRIBUTES + ['frequency', 'bitrate'], WavPackHeaderError)
@@ -308,19 +287,13 @@ class WavPackTag(wv_base):
     @property
     def info(self):
         info = self.mut_obj.info
-        fileinfo = [
-            ('Path', self[PATH]),
-            ('Size', str_filesize(int(self.size))),
-            ('Filename', self[FILENAME]),
-            ('Modified', self.modified),
-        ]
         wpinfo = [
             ('Frequency', self.frequency),
             ('Channels', str(info.channels)),
             ('Length', self.length),
             ('Bitrate', 'Lossless'),
         ]
-        return [('File', fileinfo), ('WavPack Info', wpinfo)]
+        return [('File', self._file_rows()), ('WavPack Info', wpinfo)]
 
 
 Tag = get_class(APEv2File, 'APEv2', ATTRIBUTES)

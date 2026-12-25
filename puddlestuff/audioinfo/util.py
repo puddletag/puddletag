@@ -978,6 +978,15 @@ class FormatTag(MockTag):
             return get_total(self)
         return self._tags[key]
 
+    def _file_rows(self):
+        """The rows that start the File group of every format's info."""
+        return [
+            ('Path', self[PATH]),
+            ('Size', str_filesize(int(self.size))),
+            ('Filename', self[FILENAME]),
+            ('Modified', self.modified),
+        ]
+
     def delete(self):
         self.mut_obj.delete()
         for key in self.usertags:

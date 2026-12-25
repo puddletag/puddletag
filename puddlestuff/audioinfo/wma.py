@@ -4,9 +4,7 @@ from mutagen.asf import ASF, ASFBoolAttribute, ASFByteArrayAttribute, ASFUnicode
 
 from . import util
 from .util import (
-    FILENAME,
     LYRICS_PREFIX,
-    PATH,
     FieldNameError,
     fn_hash,
     get_mime,
@@ -14,7 +12,6 @@ from .util import (
     isempty,
     set_total,
     setdeco,
-    str_filesize,
     unicode_list,
     usertags,
 )
@@ -184,20 +181,13 @@ class Tag(util.FormatTag):
     @property
     def info(self):
         info = self.mut_obj.info
-        fileinfo = [
-            ('Path', self[PATH]),
-            ('Size', str_filesize(int(self.size))),
-            ('Filename', self[FILENAME]),
-            ('Modified', self.modified),
-        ]
-
         wmainfo = [
             ('Bitrate', self.bitrate),
             ('Frequency', self.frequency),
             ('Channels', str(info.channels)),
             ('Length', self.length),
         ]
-        return [('File', fileinfo), ('ASF Info', wmainfo)]
+        return [('File', self._file_rows()), ('ASF Info', wmainfo)]
 
     def link(self, filename):
         """Links the audio, filename

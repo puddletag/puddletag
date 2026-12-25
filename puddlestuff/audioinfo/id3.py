@@ -13,8 +13,6 @@ from . import util
 from ._compatid3 import CompatID3, update_to_v23
 from .constants import DEFAULT_COVER, MODES
 from .util import (
-    FILENAME,
-    PATH,
     CaselessDict,
     fn_hash,
     get_mime,
@@ -24,7 +22,6 @@ from .util import (
     isempty,
     set_total,
     setdeco,
-    str_filesize,
     unicode_list,
     usertags,
 )
@@ -795,12 +792,7 @@ def tag_factory(id3_filetype):
         @property
         def info(self):
             info = self.mut_obj.info
-            fileinfo = [
-                ('Path', self[PATH]),
-                ('Size', str_filesize(int(self.size))),
-                ('Filename', self[FILENAME]),
-                ('Modified', self.modified),
-            ]
+            fileinfo = self._file_rows()
             try:
                 major, minor = self.mut_obj.tags.version[:2]
                 version = ('ID3 Version', f'ID3v{major}.{minor}')
