@@ -3,7 +3,7 @@ files' values replace them, or before their files leave the table."""
 
 import os
 
-from PyQt6.QtCore import QTimer, Qt
+from PyQt6.QtCore import Qt, QTimer
 from PyQt6.QtWidgets import QApplication, QMenu, QMessageBox
 
 from .. import confirmations, steps

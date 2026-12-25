@@ -1,9 +1,6 @@
-# -*- coding: utf-8 -*-
-
 from os.path import abspath, dirname, join
 
 from PyQt6.QtCore import QDir
-
 
 package_path = abspath(dirname(__file__))
 QDir.addSearchPath('data', join(package_path, 'data'))

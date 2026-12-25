@@ -1,14 +1,12 @@
-# -*- coding: utf-8 -*-
 from copy import deepcopy
 
-from PyQt6.QtCore import QBuffer, QEvent, QIODevice, QRect, QT_TRANSLATE_NOOP, Qt
-from PyQt6.QtGui import QFont, QFontMetrics, QPainter, QBrush, QPalette
+from PyQt6.QtCore import QT_TRANSLATE_NOOP, QBuffer, QEvent, QIODevice, QRect, Qt
+from PyQt6.QtGui import QBrush, QFont, QFontMetrics, QPainter, QPalette
 from PyQt6.QtSvg import QSvgGenerator
 from PyQt6.QtWidgets import QHBoxLayout, QVBoxLayout, QWidget
 
 from ..audioinfo.util import commonimages
-from ..constants import KEEP, BLANK
-from ..constants import RIGHTDOCK, SELECTIONCHANGED
+from ..constants import BLANK, KEEP, RIGHTDOCK, SELECTIONCHANGED
 from ..puddleobjects import PicWidget
 
 

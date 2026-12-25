@@ -1,11 +1,11 @@
-from PyQt6.QtCore import QEvent, QT_TRANSLATE_NOOP, Qt, pyqtSignal
+from PyQt6.QtCore import QT_TRANSLATE_NOOP, QEvent, Qt, pyqtSignal
 from PyQt6.QtGui import QAction, QKeySequence
 
+from ... import puddletag
 from ...audioinfo import commontags
-from ...constants import LEFTDOCK, SELECTIONCHANGED, KEEP
+from ...constants import KEEP, LEFTDOCK, SELECTIONCHANGED
 from ...helperwin import ADD, BOLD, EDIT, REMOVE, UNCHANGED, ExTags
 from ...mainwin.unsaved import UnsavedEdits
-from ... import puddletag
 from ...puddleobjects import settaglist
 from ...translations import translate
 
@@ -26,7 +26,7 @@ class ExTagsPlugin(UnsavedEdits, ExTags):
         ]
         self.emits = ['onetomany']
 
-        super(ExTagsPlugin, self).__init__(parent, row, files, status, False)
+        super().__init__(parent, row, files, status, False)
         self._initUnsaved()
         self.setMinimumSize(50, 50)
 

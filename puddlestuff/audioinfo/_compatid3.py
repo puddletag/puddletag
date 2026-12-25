@@ -1,5 +1,3 @@
-# -*- coding: utf-8 -*-
-#
 # Picard, the next-generation MusicBrainz tagger
 #
 # Copyright (C) 2005 Michael Urman
@@ -27,11 +25,11 @@
 
 
 from mutagen.id3 import (
+    GRP1,
     ID3,
+    IPLS,
     Frames,
     Frames_2_2,
-    GRP1,
-    IPLS,
     TextFrame,
 )
 

@@ -650,6 +650,7 @@ class WaitClock:
 @pytest.fixture
 def acoustid_clock(acoust_id, monkeypatch):
     import acoustid
+
     from puddlestuff.tagsources import musicbrainz
 
     clock = WaitClock()
@@ -666,6 +667,7 @@ def acoustid_service(acoustid_clock, monkeypatch, web_server):
     """The local server in place of AcoustID's and MusicBrainz's, and a
     clock that makes the sources' waits take no time."""
     import acoustid
+
     from puddlestuff.tagsources import musicbrainz
 
     # set_base_url changes this global: monkeypatch puts it back.

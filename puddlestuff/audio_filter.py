@@ -1,13 +1,10 @@
-# -*- coding: utf-8 -*-
 import re
 
-from pyparsing import CaselessLiteral, OpAssoc, ParserElement, ParseException, QuotedString, Regex, infix_notation
+from pyparsing import CaselessLiteral, OpAssoc, ParseException, ParserElement, QuotedString, Regex, infix_notation
 
-
-from . import findfunc, audioinfo
+from . import audioinfo, findfunc
 from .puddleobjects import gettaglist
 from .util import to_string
-
 
 ParserElement.enable_packrat()
 
@@ -81,7 +78,7 @@ def wrap_comparison(original):
     return __bool__
 
 
-class BoolOperand(object):
+class BoolOperand:
     def __init__(self, t):
         self.args = t[0][0::2]
 

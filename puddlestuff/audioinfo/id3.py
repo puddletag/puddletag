@@ -4,21 +4,19 @@ from functools import partial
 
 import mutagen.id3 as id3
 import mutagen.mp3
-
-from mutagen.aiff import AIFF, _IFFID3
+from mutagen.aiff import _IFFID3, AIFF
 from mutagen.dsdiff import DSDIFF
 from mutagen.dsf import DSF
 from mutagen.id3 import APIC, PairedTextFrame, TextFrame, TimeStampTextFrame, UrlFrame
 
 from . import util
 from ._compatid3 import CompatID3, update_to_v23
-
 from .constants import DEFAULT_COVER, MODES
 from .util import (
-    CaselessDict,
     FILENAME,
-    MockTag,
     PATH,
+    CaselessDict,
+    MockTag,
     cover_info,
     del_deco,
     fn_hash,
@@ -747,10 +745,10 @@ class ID3FileType(mutagen.mp3.MP3):
     """See ID3 class."""
 
     def add_tags(self, ID3=ID3):
-        return super(ID3FileType, self).add_tags(ID3)
+        return super().add_tags(ID3)
 
     def load(self, filename, ID3=ID3, **kwargs):
-        return super(ID3FileType, self).load(filename, ID3, **kwargs)
+        return super().load(filename, ID3, **kwargs)
 
 
 class AIFFFileType(AIFF):

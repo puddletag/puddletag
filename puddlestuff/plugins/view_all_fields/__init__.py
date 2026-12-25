@@ -13,11 +13,11 @@ from PyQt6.QtWidgets import (
     QVBoxLayout,
 )
 
-from ...puddlesettings import add_config_widget
 from ... import puddletag
-from ...puddletag import status
 from ...constants import SAVEDIR
-from ...puddleobjects import natural_sort_key, ListButtons, ListBox, PuddleConfig
+from ...puddleobjects import ListBox, ListButtons, PuddleConfig, natural_sort_key
+from ...puddlesettings import add_config_widget
+from ...puddletag import status
 from ...tagmodel import TableHeader
 from ...translations import translate
 

@@ -11,7 +11,7 @@ import threading
 from pathlib import Path
 
 import pytest
-from PyQt6.QtCore import QPoint, QThread, Qt
+from PyQt6.QtCore import QPoint, Qt, QThread
 from PyQt6.QtWidgets import QApplication, QMessageBox, QPushButton, QTextEdit
 
 from puddlestuff import audioinfo

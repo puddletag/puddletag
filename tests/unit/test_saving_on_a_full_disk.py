@@ -58,7 +58,7 @@ def test_write_that_doesnt_fit_is_refused(make_audio, monkeypatch, ext):
     names = sorted(os.listdir(path.parent))
     no_room(monkeypatch)
     with disk_full(len(before) + 1000):
-        with pytest.raises(EnvironmentError) as raised:
+        with pytest.raises(OSError) as raised:
             util.write(tag, {'__image': [COVER], 'title': ['New']})
     assert path.read_bytes() == before
     assert isinstance(raised.value, util.NoRoomError)
@@ -166,7 +166,7 @@ def test_copy_puts_the_file_back(clean_profile, make_audio, monkeypatch, ext):
     before = path.read_bytes()
     mtime = path.stat().st_mtime_ns
     with disk_full(len(before) + 1000):
-        with pytest.raises(EnvironmentError):
+        with pytest.raises(OSError):
             util.write(tag, {'__image': [COVER], 'title': ['New']})
     assert path.read_bytes() == before
     assert path.stat().st_mtime_ns == mtime
@@ -232,7 +232,7 @@ def test_put_back_through_a_link(clean_profile, make_audio, monkeypatch, kind):
     before = real.read_bytes()
     monkeypatch.setattr(util, 'keep_copies', True)
     with disk_full(len(before) + 1000):
-        with pytest.raises(EnvironmentError):
+        with pytest.raises(OSError):
             util.write(tag, {'__image': [COVER]})
     assert real.read_bytes() == before
     if kind == 'symbolic':

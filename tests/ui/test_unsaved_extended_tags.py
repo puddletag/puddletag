@@ -441,6 +441,7 @@ def test_confirmation_turned_off(edited, mainwin, user, qtbot, dialogs, monkeypa
     # preferences.txt, Confirmations: with the confirmation off, changes made
     # in the Extended Tags tool window are thrown away without asking.
     from PyQt6.QtWidgets import QCheckBox
+
     from puddlestuff import confirmations
 
     widget, paths = edited

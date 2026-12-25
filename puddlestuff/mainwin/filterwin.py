@@ -1,8 +1,8 @@
 from PyQt6.QtCore import pyqtSignal
-from PyQt6.QtWidgets import QWidget, QLineEdit, QPushButton
+from PyQt6.QtWidgets import QLineEdit, QPushButton, QWidget
 
 from ..constants import BOTTOMDOCK
-from ..puddleobjects import create_buddy, PuddleCombo
+from ..puddleobjects import PuddleCombo, create_buddy
 from ..translations import translate
 
 

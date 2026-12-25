@@ -1,9 +1,10 @@
 import logging
 import os
+from collections import defaultdict
 from copy import deepcopy
 from functools import partial
 
-from PyQt6.QtCore import QDir, QEventLoop, QSettings, QT_TRANSLATE_NOOP, QTimer, QUrl, pyqtRemoveInputHook, pyqtSignal
+from PyQt6.QtCore import QT_TRANSLATE_NOOP, QDir, QEventLoop, QSettings, QTimer, QUrl, pyqtRemoveInputHook, pyqtSignal
 from PyQt6.QtGui import QAction, QDesktopServices
 from PyQt6.QtWidgets import (
     QApplication,
@@ -18,39 +19,42 @@ from PyQt6.QtWidgets import (
     QWidget,
 )
 
+from . import (
+    action_shortcuts,
+    audioinfo,
+    bugreport,
+    confirmations,
+    constants,
+    findfunc,
+    genres,
+    m3u,
+    mainwin,
+    plugins,
+    puddleobjects,
+    shortcutsettings,
+    steps,
+    tagmodel,
+    tagsources,
+)
 from . import loadshortcuts as ls
-from . import m3u, genres
-from . import mainwin
-from . import puddleobjects
-from . import tagmodel
-from . import bugreport
-from . import steps
-from .messageswindow import MessagesButton, MessagesWindow
+from .audioinfo import PATH, encode_fn, lnglength, str_filesize, strlength
 from .mainwin import funcs as mainfuncs
 from .masstag import dialogs
+from .messageswindow import MessagesButton, MessagesWindow
 from .puddleobjects import (
     PuddleConfig,
     PuddleDock,
-    winsettings,
-    progress,
     PuddleStatus,
     errormsg,
     get_icon,
+    progress,
     stop_threads,
+    winsettings,
 )
 from .puddlesettings import SettingsDialog, load_gen_settings, update_settings
 from .tagmodel import TagTable
-
-from . import audioinfo
-from .util import rename_error_msg
-from .audioinfo import lnglength, strlength, PATH, str_filesize, encode_fn
-from collections import defaultdict
-from . import constants, shortcutsettings
-
-from . import findfunc, tagsources, confirmations
-from . import action_shortcuts
-from . import plugins
 from .translations import translate
+from .util import rename_error_msg
 
 status = PuddleStatus()
 
@@ -250,8 +254,8 @@ def help_menu(parent):
 
 
 def load_plugins():
-    from .pluginloader import load_plugins
     from . import functions, musiclib
+    from .pluginloader import load_plugins
 
     plugins = load_plugins()
     findfunc.functions.update(plugins[constants.FUNCTIONS])
@@ -585,7 +589,7 @@ class MainWin(QMainWindow):
         try:
             files = m3u.readm3u(filename)
             self.loadFiles.emit(files, None, None, None, filename)
-        except (OSError, IOError) as e:
+        except OSError as e:
             logging.error(QT_TRANSLATE_NOOP('Messages', "Couldn't read the playlist %s: %s"), filename, e.strerror)
         except UnicodeError:
             logging.error(QT_TRANSLATE_NOOP('Messages', 'The playlist %s is not encoded in UTF-8'), filename)
@@ -858,7 +862,7 @@ class MainWin(QMainWindow):
                         yield m, 1
                     else:
                         yield m, len(rows)
-                except EnvironmentError as e:
+                except OSError as e:
                     failed_rows.append(position)
                     filename = audio[PATH]
                     m = rename_error_msg(e, filename)

@@ -1,26 +1,26 @@
 from copy import deepcopy
 
-from mutagen.mp4 import AtomDataType, MP4, MP4Cover
+from mutagen.mp4 import MP4, AtomDataType, MP4Cover
 
 from . import tag_versions, util
 from .util import (
-    usertags,
-    isempty,
     FILENAME,
+    LYRICS_PREFIX,
     PATH,
+    CaselessDict,
+    FieldNameError,
+    cover_info,
+    del_deco,
+    fn_hash,
+    get_mime,
     getdeco,
+    info_to_dict,
+    isempty,
+    keys_deco,
+    parse_image,
     setdeco,
     str_filesize,
-    fn_hash,
-    CaselessDict,
-    keys_deco,
-    del_deco,
-    cover_info,
-    info_to_dict,
-    parse_image,
-    get_mime,
-    FieldNameError,
-    LYRICS_PREFIX,
+    usertags,
 )
 
 ATTRIBUTES = ('frequency', 'bitrate', 'length', 'accessed', 'size', 'created', 'modified', 'bitspersample', 'channels')

@@ -1,14 +1,13 @@
+from copy import deepcopy
 from functools import partial
 
-from PyQt6.QtCore import QObject, QT_TRANSLATE_NOOP, pyqtSignal
+from PyQt6.QtCore import QT_TRANSLATE_NOOP, QObject, pyqtSignal
 from PyQt6.QtGui import QAction
 from PyQt6.QtWidgets import QMenu
 
-from ..puddleobjects import PuddleConfig
-
-from copy import deepcopy
 from ..constants import FILESSELECTED
 from ..plugins import connect_shortcut
+from ..puddleobjects import PuddleConfig
 from ..translations import translate
 
 status = {}
@@ -23,9 +22,9 @@ DISABLED = translate('Menus', 'Disabl&e Preview Mode')
 class PreviewAction(QAction):
     def setEnabled(self, value):
         if status['previewmode'] and value:
-            super(PreviewAction, self).setEnabled(True)
+            super().setEnabled(True)
         else:
-            super(PreviewAction, self).setEnabled(False)
+            super().setEnabled(False)
 
 
 def toggle_preview_display(action, preview_actions, value):

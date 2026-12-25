@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 import ast
 import glob
 import importlib.util
@@ -41,10 +40,10 @@ XML_LANG = '{http://www.w3.org/XML/1998/namespace}lang'
 
 
 def parse_dialogs():
-    from puddlestuff.mainwin import tagpanel, artwork, dirview, filterwin, storedtags
-    import puddlestuff.masstag.dialogs as masstag
-    import puddlestuff.mainwin.tagsources as tagsources
     import puddlestuff.mainwin.action_dialogs as action_dialogs
+    import puddlestuff.mainwin.tagsources as tagsources
+    import puddlestuff.masstag.dialogs as masstag
+    from puddlestuff.mainwin import artwork, dirview, filterwin, storedtags, tagpanel
 
     controls = [z.control for z in [tagpanel, artwork, dirview, filterwin, tagsources, storedtags, masstag]]
 

@@ -297,7 +297,7 @@ def test_freeform_name_beyond_latin1(make_audio):
     path = make_audio('song.m4a', title='Song')
     tag = audioinfo.Tag(str(path))
     tag.update({'título': ['Latin-1'], '藏經': ['x']})
-    with pytest.raises(EnvironmentError) as error:
+    with pytest.raises(OSError) as error:
         tag.save()
     assert '藏經' in error.value.strerror and 'MP4' in error.value.strerror
     assert dict(mutagen.mp4.MP4(path).tags) == {'\xa9nam': ['Song']}

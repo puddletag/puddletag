@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """Module for importing music libraries into puddletag.
 
 See puddlestuff.libraries.quodlibetlib for an example implementation.
@@ -14,7 +13,7 @@ import sys
 from collections import defaultdict
 from functools import partial
 
-from PyQt6.QtCore import QObject, QT_TRANSLATE_NOOP, Qt, pyqtRemoveInputHook, pyqtSignal
+from PyQt6.QtCore import QT_TRANSLATE_NOOP, QObject, Qt, pyqtRemoveInputHook, pyqtSignal
 from PyQt6.QtWidgets import (
     QAbstractItemView,
     QApplication,
@@ -33,12 +32,11 @@ from PyQt6.QtWidgets import (
 )
 
 from . import libraries
-
 from .constants import RIGHTDOCK
 from .helperwin import RefusalLabel
-from .puddleobjects import winsettings, OKCancel, ProgressWin, PuddleThread, wait_for
-from .util import to_string
+from .puddleobjects import OKCancel, ProgressWin, PuddleThread, wait_for, winsettings
 from .translations import translate
+from .util import to_string
 
 pyqtRemoveInputHook()
 

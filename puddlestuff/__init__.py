@@ -1,5 +1,3 @@
-# -*- coding: utf-8 -*-
-
 from os import path
 
 version_string = '3.0.0'
@@ -33,7 +31,7 @@ if '__file__' in globals():
                             if line[:1] not in '#^' and line.strip().endswith(' ' + ref):
                                 changeset = line.split()[0]
                                 break
-        except EnvironmentError, AttributeError:
+        except OSError, AttributeError:
             pass
 
 # for PEP-396 compatibility

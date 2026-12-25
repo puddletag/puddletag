@@ -8,7 +8,7 @@ import threading
 from pathlib import Path
 
 import pytest
-from PyQt6.QtCore import QObject, QT_TRANSLATE_NOOP, QThread, QTranslator, pyqtSlot
+from PyQt6.QtCore import QT_TRANSLATE_NOOP, QObject, QThread, QTranslator, pyqtSlot
 from PyQt6.QtWidgets import QApplication
 
 from puddlestuff import messages

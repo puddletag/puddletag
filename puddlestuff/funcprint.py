@@ -1,9 +1,8 @@
-# -*- coding: utf-8 -*-
 import re
 from copy import copy
 from functools import partial
 
-from .constants import YES, NO
+from .constants import NO, YES
 
 pattern = re.compile(r'[\\]*\$\d+')
 

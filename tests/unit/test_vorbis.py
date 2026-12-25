@@ -105,7 +105,7 @@ def test_name_it_cant_store(vorbis_file, name):
     write_comments(vorbis_file, [('TITLE', 'Song')])
     tag = audioinfo.Tag(str(vorbis_file))
     tag.update({name: ['x'], 'title': ['New']})
-    with pytest.raises(EnvironmentError) as error:
+    with pytest.raises(OSError) as error:
         tag.save()
     assert name in error.value.strerror and 'VorbisComment' in error.value.strerror
     assert comments(vorbis_file) == [('TITLE', 'Song')]

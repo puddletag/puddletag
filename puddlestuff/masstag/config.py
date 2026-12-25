@@ -2,7 +2,7 @@ import glob
 import os
 
 from ..constants import CONFIGDIR
-from ..masstag import fields_from_text, MassTagProfile, TagSourceProfile
+from ..masstag import MassTagProfile, TagSourceProfile, fields_from_text
 from ..puddleobjects import PuddleConfig
 
 PROFILEDIR = os.path.join(CONFIGDIR, 'masstagging')
@@ -34,8 +34,8 @@ def load_all_mtps(dirpath=PROFILEDIR, tag_sources=None, errors=None):
             if errors is not None:
                 errors.append((fn, e))
     try:
-        order = open(os.path.join(dirpath, 'order'), 'r').read().split('\n')
-    except EnvironmentError:
+        order = open(os.path.join(dirpath, 'order')).read().split('\n')
+    except OSError:
         return mtps
 
     ordered = []

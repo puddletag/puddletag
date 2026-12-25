@@ -14,16 +14,18 @@ import stat
 import time
 from bisect import bisect_left, insort_left  # for unique function.
 from collections import defaultdict
+from collections.abc import Callable, Generator
 from contextlib import contextmanager
 from copy import copy, deepcopy
 from functools import partial, total_ordering
 from glob import glob
 from io import StringIO
 from itertools import groupby  # for unique function.
-from typing import Any, Callable, Generator, List, NamedTuple, Optional, Tuple, Union
+from typing import Any, NamedTuple
 
 from PyQt6 import sip
 from PyQt6.QtCore import (
+    QT_TRANSLATE_NOOP,
     QBuffer,
     QByteArray,
     QCollator,
@@ -31,6 +33,8 @@ from PyQt6.QtCore import (
     QDir,
     QEvent,
     QEventLoop,
+    QFile,
+    QIODevice,
     QKeyCombination,
     QLocale,
     QLockFile,
@@ -39,13 +43,12 @@ from PyQt6.QtCore import (
     QRectF,
     QSettings,
     QSize,
+    Qt,
     QThread,
     QTimer,
-    Qt,
     pyqtSignal,
 )
-from PyQt6.QtCore import QFile, QIODevice, QT_TRANSLATE_NOOP
-from PyQt6.QtGui import QAction, QIcon, QPalette, QPixmap, QImage, QKeySequence
+from PyQt6.QtGui import QAction, QIcon, QImage, QKeySequence, QPalette, QPixmap
 from PyQt6.QtSvg import QSvgRenderer
 from PyQt6.QtSvgWidgets import QGraphicsSvgItem
 from PyQt6.QtWidgets import (
@@ -81,9 +84,8 @@ from PyQt6.QtWidgets import (
     QWidget,
 )
 
-from . import audioinfo, messages, steps
-from .audioinfo import DESCRIPTION, DATA, IMAGETYPE, DEFAULT_COVER, INFOTAGS, get_mime
-from . import constants
+from . import audioinfo, constants, messages, steps
+from .audioinfo import DATA, DEFAULT_COVER, DESCRIPTION, IMAGETYPE, INFOTAGS, get_mime
 from .constants import ACTIONDIR, CONFIGDIR
 from .translations import translate
 
@@ -264,13 +266,13 @@ class DamagedConfig(NamedTuple):
     """A settings file PuddleConfig couldn't read."""
 
     path: str  # where it was
-    kept: Optional[str]  # its new name, or None when it couldn't be renamed
+    kept: str | None  # its new name, or None when it couldn't be renamed
     reason: str  # what was wrong, for the log
 
 
 # The settings files found damaged since puddletag started, until the
 # main window names them at start-up.
-damaged_configs: List[DamagedConfig] = []
+damaged_configs: list[DamagedConfig] = []
 
 # The settings folders already reported as unwritable this session.
 unsaved_folders = set()
@@ -330,7 +332,7 @@ def check_settings_folders(folders=None):
             settings_not_saved(constants.CONFIG, 'Permission denied')
 
 
-class PuddleConfig(object):
+class PuddleConfig:
     """Module that allows you to values from INI config files, similar to
     Qt's Settings module (Created it because PyQt5.4.3 has problems with
     saving and loading lists.
@@ -728,7 +730,7 @@ HORIZONTAL = 1
 VERTICAL = 0
 
 
-def get_icon(name: Optional[str] = None, fallback: Optional[str] = None) -> QIcon:
+def get_icon(name: str | None = None, fallback: str | None = None) -> QIcon:
     """Return the icon with the given name from the current icon theme.
 
     If the theme does not contain such icon, fallback to built-in png of
@@ -926,11 +928,11 @@ class NaturalSortKey:
     with text. Digit runs compare by value, text through the collator.
     (QCollatorSortKey can't be used in a tuple: it has no ==.)"""
 
-    def __init__(self, parts: List[Union[str, int]], collator: QCollator):
+    def __init__(self, parts: list[str | int], collator: QCollator):
         self.parts = parts
         self.collator = collator
 
-    def _compare(self, other: 'NaturalSortKey') -> int:
+    def _compare(self, other: NaturalSortKey) -> int:
         for a, b in zip(self.parts, other.parts):
             if isinstance(a, int):
                 result = (a > b) - (a < b)
@@ -953,7 +955,7 @@ class NaturalSortKey:
     __hash__ = None
 
 
-def natural_sort_key(s: Union[str, List[str]], case_insensitive=True) -> NaturalSortKey:
+def natural_sort_key(s: str | list[str], case_insensitive=True) -> NaturalSortKey:
     """Return a sort-key for natural sorting the given string.
 
     Case-insensitive means uppercase- and lowercase-characters are treated equally.
@@ -972,7 +974,7 @@ def natural_sort_key(s: Union[str, List[str]], case_insensitive=True) -> Natural
     return NaturalSortKey([int(part) if i % 2 else part for i, part in enumerate(parts)], collator)
 
 
-def getfiles(files: Union[str, List[str]], subfolders: bool = False) -> Generator[str, None, None]:
+def getfiles(files: str | list[str], subfolders: bool = False) -> Generator[str]:
     """For the given path(s), yield all the files.
 
     If path does not exist, ignore it.
@@ -1060,8 +1062,8 @@ def gettaglist():
     cparser = PuddleConfig()
     filename = os.path.join(cparser.savedir, 'usertags')
     try:
-        lines = sorted(set([z.strip() for z in open(filename, 'rt').read().split('\n')]))
-    except IOError, OSError:
+        lines = sorted(set([z.strip() for z in open(filename).read().split('\n')]))
+    except OSError:
         lines = audioinfo.FIELDS[::]
     return lines
 
@@ -1153,11 +1155,11 @@ def open_resourcefile(filename):
 
 
 def progress(
-    func: Callable[..., Generator[Optional[Tuple[str, int]], None, None]],
+    func: Callable[..., Generator[tuple[str, int] | None]],
     pstring: str,
     maximum: int,
-    threadfin: Optional[Callable[[], None]] = None,
-    on_cancel: Optional[Callable[[], None]] = None,
+    threadfin: Callable[[], None] | None = None,
+    on_cancel: Callable[[], None] | None = None,
 ) -> Callable[..., None]:
     """To be used for functions that need a threaded progressbar.
 
@@ -1677,7 +1679,7 @@ class ListButtons(QVBoxLayout):
 
     def setEnabled(self, value):
         [w.setEnabled(value) for w in self.widgets]
-        super(ListButtons, self).setEnabled(value)
+        super().setEnabled(value)
 
     def removeClicked(self):
         self.removeSignal.emit()
@@ -1795,7 +1797,7 @@ class ArtworkLabel(QGraphicsView):
     clicked = pyqtSignal(name='clicked')
 
     def __init__(self, *args, **kwargs):
-        super(ArtworkLabel, self).__init__(*args, **kwargs)
+        super().__init__(*args, **kwargs)
 
         # Roles, not a copy of the palette, so a change of theme shows.
         self.setBackgroundRole(QPalette.ColorRole.Window)
@@ -1832,16 +1834,16 @@ class ArtworkLabel(QGraphicsView):
         if mime.hasUrls():
             filenames = [str(z.toString()) for z in mime.urls()]
             self.newImages.emit(filenames)
-        super(ArtworkLabel, self).dropEvent(event)
+        super().dropEvent(event)
 
     def mousePressEvent(self, event):
-        super(ArtworkLabel, self).mousePressEvent(event)
+        super().mousePressEvent(event)
         if event.buttons() == Qt.MouseButton.LeftButton:
             self.clicked.emit()
 
     def resizeEvent(self, event=None):
         if event is not None:
-            super(ArtworkLabel, self).resizeEvent(event)
+            super().resizeEvent(event)
         if self._svg.isVisible():
             item = self._svg
         else:
@@ -2366,7 +2368,7 @@ class PicWidget(QWidget):
             try:
                 with open(filename, 'wb') as f:
                     f.write(self.images[self.currentImage]['data'])
-            except EnvironmentError:
+            except OSError:
                 logging.error(QT_TRANSLATE_NOOP('Messages', "Couldn't write the cover to %s"), filename, exc_info=True)
 
     def setNone(self):
@@ -2420,7 +2422,7 @@ class PicWidget(QWidget):
             except ValueError, RetrievalError:
                 try:
                     data = open(filename, 'rb').read()
-                except EnvironmentError:
+                except OSError:
                     continue
 
             if image.loadFromData(data):
@@ -2512,7 +2514,7 @@ class ProgressWin(QDialog):
     canceled = pyqtSignal(name='canceled')
 
     def __init__(
-        self, parent: Optional[QObject] = None, maximum: int = 100, progresstext: str = '', showcancel: bool = True
+        self, parent: QObject | None = None, maximum: int = 100, progresstext: str = '', showcancel: bool = True
     ) -> None:
         QDialog.__init__(self, parent)
         self._infunc = False
@@ -2591,7 +2593,7 @@ class ProgressWin(QDialog):
     def closeEvent(self, event):
         if hasattr(self, '_timer'):
             self._timer.stop()
-        super(ProgressWin, self).closeEvent(event)
+        super().closeEvent(event)
 
     @property
     def value(self) -> int:
@@ -2716,7 +2718,7 @@ class PuddleDock(QDockWidget):
 
 class PuddleHeader(QHeaderView):
     def __init__(self, orientation=Qt.Orientation.Horizontal, parent=None):
-        super(PuddleHeader, self).__init__(orientation, parent)
+        super().__init__(orientation, parent)
 
         self.setSortIndicatorShown(True)
         self.setSortIndicator(0, Qt.SortOrder.AscendingOrder)
@@ -2758,7 +2760,7 @@ class PuddleHeader(QHeaderView):
         menu.exec(event.globalPos())
 
 
-class PuddleStatus(object):
+class PuddleStatus:
     _status = {}
 
     def __init__(self):
@@ -2832,7 +2834,7 @@ class PuddleThread(QThread):
     stop = None
     finish_at_quit = False
 
-    def __init__(self, command: Callable[[], Any], parent: Optional[QObject] = None) -> None:
+    def __init__(self, command: Callable[[], Any], parent: QObject | None = None) -> None:
         QThread.__init__(self, parent)
         self.finished.connect(self._finish)
         self.command = command
@@ -2857,7 +2859,7 @@ class PuddleThread(QThread):
         self.threadfinished.emit(self.retval)
 
 
-def wait_for(thread: QThread, timeout: Optional[float] = None) -> bool:
+def wait_for(thread: QThread, timeout: float | None = None) -> bool:
     """Returns once thread has finished, or after timeout seconds. The
     window's events run meanwhile, as processEvents() runs them, but the
     wait uses no CPU. True if the thread isn't running when it returns.

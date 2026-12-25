@@ -5,11 +5,10 @@ from PyQt6.QtCore import QT_TRANSLATE_NOOP
 from PyQt6.QtGui import QAction
 from PyQt6.QtWidgets import QApplication
 
-from .. import status
-from ... import audioinfo, messages
+from ... import audioinfo, messages, puddletag
 from ...puddleobjects import progress
-from ... import puddletag
 from ...translations import translate
+from .. import status
 
 
 def init(parent=None):
@@ -39,7 +38,7 @@ def add_seconds(parent=None):
             try:
                 stat = os.stat(f.filepath)
                 os.utime(f.filepath, ns=(stat.st_atime_ns, stat.st_mtime_ns + 2_000_000_000))
-            except (IOError, OSError) as e:
+            except OSError as e:
                 filename = f[audioinfo.PATH]
                 m = messages.Text(
                     QT_TRANSLATE_NOOP('Messages', "Couldn't change the modification time of %s: %s"),

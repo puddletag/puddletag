@@ -6,7 +6,7 @@ import mutagen
 import mutagen.id3
 import mutagen.mp4
 import pytest
-from mutagen.id3 import CHAP, CTOC, CTOCFlags, Encoding, GEOB, GRP1, MCDI, PRIV, PictureType, SYLT, TIT2
+from mutagen.id3 import CHAP, CTOC, GEOB, GRP1, MCDI, PRIV, SYLT, TIT2, CTOCFlags, Encoding, PictureType
 
 from puddlestuff import audioinfo
 from puddlestuff.audioinfo.util import to_string

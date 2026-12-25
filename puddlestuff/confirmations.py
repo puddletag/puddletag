@@ -1,7 +1,6 @@
-# -*- coding: utf-8 -*-
 import os
 
-from PyQt6.QtWidgets import QWidget, QCheckBox, QVBoxLayout
+from PyQt6.QtWidgets import QCheckBox, QVBoxLayout, QWidget
 
 from .constants import CONFIGDIR
 from .puddleobjects import PuddleConfig
@@ -68,7 +67,7 @@ def save(filename=None, confirmations=None):
 
 class Settings(QWidget):
     def __init__(self, parent=None):
-        super(Settings, self).__init__(parent)
+        super().__init__(parent)
         layout = QVBoxLayout()
         load()
         self._controls = {}

@@ -18,7 +18,7 @@ from PyQt6.QtWidgets import (
 
 from . import constants, settings_upgrade
 from . import loadshortcuts as ls
-from .puddleobjects import HeldModifiers, MODIFIERS, PuddleConfig
+from .puddleobjects import MODIFIERS, HeldModifiers, PuddleConfig
 from .translations import translate
 
 pyqtRemoveInputHook()
@@ -164,7 +164,7 @@ class ActionEditorDelegate(QItemDelegate):
 class ActionEditorDialog(QWidget):
     def __init__(self, actions, parent=None):
 
-        super(ActionEditorDialog, self).__init__(parent)
+        super().__init__(parent)
         self.actions = actions
         self._rows = [action for action in actions if action.text()]
         self._keys = [[key.toString() for key in action.shortcuts()] for action in self._rows]

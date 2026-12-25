@@ -106,7 +106,7 @@ class Header(QHeaderView):
         menu.exec(event.globalPos())
 
 
-class RootItem(object):
+class RootItem:
     def __init__(self, data, parent=None):
         self.parentItem = parent
         self.itemData = data

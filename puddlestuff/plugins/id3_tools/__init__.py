@@ -2,17 +2,16 @@ import logging
 from functools import partial
 
 from mutagen import MutagenError
-from PyQt6.QtCore import QObject, QT_TRANSLATE_NOOP
+from PyQt6.QtCore import QT_TRANSLATE_NOOP, QObject
 from PyQt6.QtGui import QAction
 from PyQt6.QtWidgets import QApplication
 
-from .. import connect_shortcut, status
-from ... import audioinfo, messages
+from ... import audioinfo, messages, puddletag
 from ...constants import FILESSELECTED
 from ...puddleobjects import progress
-from ... import puddletag
 from ...translations import translate
 from ...util import kept_copy, separator
+from .. import connect_shortcut, status
 
 obj = QObject()
 id3_tag = audioinfo.id3.Tag
@@ -43,7 +42,7 @@ def to_utf8(parent=None):
                         _save(lambda: f.to_encoding(3))
                     f.link(f.filepath)
                 yield None
-            except (IOError, OSError) as e:
+            except OSError as e:
                 filename = f[audioinfo.PATH]
                 m = messages.Text(
                     QT_TRANSLATE_NOOP('Messages', "Couldn't convert %s: %s"), filename, e.strerror, exc_info=e
@@ -72,7 +71,7 @@ def update_to_24(parent=None):
                         _save(lambda: f.save(v1=1, v2=4))
                     f.link(f.filepath)
                 yield None
-            except (IOError, OSError) as e:
+            except OSError as e:
                 filename = f[audioinfo.PATH]
                 m = messages.Text(
                     QT_TRANSLATE_NOOP('Messages', "Couldn't convert %s: %s"), filename, e.strerror, exc_info=e

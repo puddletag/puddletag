@@ -4,7 +4,7 @@ import os
 from copy import deepcopy
 from functools import partial
 
-from PyQt6.QtCore import QMutex, QObject, QT_TRANSLATE_NOOP, pyqtSignal
+from PyQt6.QtCore import QT_TRANSLATE_NOOP, QMutex, QObject, pyqtSignal
 from PyQt6.QtWidgets import (
     QCheckBox,
     QComboBox,
@@ -26,28 +26,29 @@ from ..masstag import (
     NO_MATCH_OPTIONS,
     NO_VALID_FOUND,
     VALID_FOUND,
-    fields_from_text,
-    match_files,
-    masstag,
-    merge_tsp_tracks,
-    split_files,
     MassTagFlag,
     MassTagProfile,
     TagSourceProfile,
+    fields_from_text,
+    masstag,
+    match_files,
+    merge_tsp_tracks,
+    split_files,
 )
 from ..masstag.config import PROFILEDIR, load_all_mtps, save_mtp
 from ..puddleobjects import (
-    create_buddy,
-    winsettings,
-    ListButtons,
     ListBox,
+    ListButtons,
     OKCancel,
     PuddleConfig,
     PuddleThread,
+    create_buddy,
     settings_not_saved,
+    winsettings,
     write_atomic,
 )
-from ..tagsources import MissingProgramError, status_obj as tagsources_status_obj
+from ..tagsources import MissingProgramError
+from ..tagsources import status_obj as tagsources_status_obj
 from ..translations import translate
 
 
@@ -73,7 +74,7 @@ class MassTagEdit(QDialog):
     profilesChanged = pyqtSignal(list, name='profilesChanged')
 
     def __init__(self, tag_sources, profiles=None, parent=None):
-        super(MassTagEdit, self).__init__(parent)
+        super().__init__(parent)
 
         self.setWindowTitle(translate('Profile Config', 'Configure Mass Tagging Profiles'))
         winsettings('masstag_edit', self)
@@ -194,7 +195,7 @@ class MassTagEdit(QDialog):
             if os.path.basename(f) not in filenames:
                 try:
                     os.remove(f)
-                except EnvironmentError:
+                except OSError:
                     pass
         write_atomic(os.path.join(dirpath, 'order'), '\n'.join(order))
 
@@ -208,7 +209,7 @@ class MTProfileEdit(QDialog):
     profileChanged = pyqtSignal(MassTagProfile, name='profileChanged')
 
     def __init__(self, tag_sources, profile=None, parent=None):
-        super(MTProfileEdit, self).__init__(parent)
+        super().__init__(parent)
 
         self.setWindowTitle(translate('Profile Editor', 'Edit Masstagging Profile'))
         winsettings('masstag_profile', self)
@@ -434,7 +435,7 @@ class TSProfileEdit(QDialog):
     profileChanged = pyqtSignal(TagSourceProfile, name='profileChanged')
 
     def __init__(self, tag_sources, profile=None, parent=None):
-        super(TSProfileEdit, self).__init__(parent)
+        super().__init__(parent)
         self.setWindowTitle(translate('Profile Editor', 'Edit Tag Source Config'))
         winsettings('ts_profile_edit', self)
         self.tag_sources = tag_sources
@@ -549,7 +550,7 @@ class MassTagWindow(QWidget):
     disable_preview_mode = pyqtSignal(name='disable_preview_mode')
 
     def __init__(self, parent=None, status=None):
-        super(MassTagWindow, self).__init__(parent)
+        super().__init__(parent)
         self.receives = []
         self.emits = ['setpreview', 'clearpreview', 'enable_preview_mode', 'writepreview', 'disable_preview_mode']
         self.__flag = MassTagFlag()

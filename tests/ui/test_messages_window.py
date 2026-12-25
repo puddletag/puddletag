@@ -13,7 +13,7 @@ import subprocess
 import threading
 
 import pytest
-from PyQt6.QtCore import QEvent, QPoint, Qt, QT_TRANSLATE_NOOP, QTimer, QTranslator
+from PyQt6.QtCore import QT_TRANSLATE_NOOP, QEvent, QPoint, Qt, QTimer, QTranslator
 from PyQt6.QtGui import QHelpEvent, QIcon
 from PyQt6.QtWidgets import QApplication, QMenu, QStyle, QStyleOptionButton, QToolTip
 
@@ -130,12 +130,13 @@ def info_at_start(clean_profile, monkeypatch):
 
 # The window ------------------------------------------------------------------
 
-# error_hook is a fixture the tests take: "as" tells the linter it's used.
-from test_error_hook import error_hook as error_hook, error_message, synthetic_error  # noqa: E402
-
 from PyQt6.QtWidgets import QFrame, QSizeGrip, QWidget  # noqa: E402
 
 from puddlestuff import about, steps  # noqa: E402
+
+# error_hook is a fixture the tests take: "as" tells the linter it's used.
+from test_error_hook import error_hook as error_hook  # noqa: E402
+from test_error_hook import error_message, synthetic_error  # noqa: E402
 
 
 def click_row(user, window, text):
@@ -881,8 +882,10 @@ def test_a_start_logs_no_config_reads(mainwin, listed):
 
 import mutagen  # noqa: E402
 
+from test_startup import config_file, version_33  # noqa: E402
+
 # menus_edited_in_2_5_0 is a fixture: "as" tells the linter it's used.
-from test_startup import config_file, menus_edited_in_2_5_0 as menus_edited_in_2_5_0, version_33  # noqa: E402
+from test_startup import menus_edited_in_2_5_0 as menus_edited_in_2_5_0  # noqa: E402
 
 
 @pytest.fixture

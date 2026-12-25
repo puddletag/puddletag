@@ -1712,7 +1712,7 @@ def test_page_naming_an_unknown_charset_is_read_as_utf8(folder, server):
     # Docs-silent: the maintainer's choice (not a quote): a page naming a
     # charset Python doesn't know is read as UTF-8. The charset is
     # synthetic.
-    server.add('/album', '<html><head><meta charset="x-synthetic"></head>\nCafé\n'.encode('utf-8'))
+    server.add('/album', '<html><head><meta charset="x-synthetic"></head>\nCafé\n'.encode())
 
     fields = retrieve_page(folder, server, 'outputto "album"\nfindline "Caf"\nsayrest')[0]
 

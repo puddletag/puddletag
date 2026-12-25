@@ -22,7 +22,7 @@ def clean_files(dirpath):
                 f.seek(0)
                 f.write(text)
                 f.truncate()
-        except IOError, OSError:
+        except OSError:
             print('Could not edit: ' + path)
 
 

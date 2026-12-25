@@ -2,29 +2,28 @@ import struct
 
 from mutagen.asf import ASF, ASFBoolAttribute, ASFByteArrayAttribute, ASFUnicodeAttribute
 
-from . import tag_versions
-from . import util
+from . import tag_versions, util
 from .util import (
-    usertags,
-    PATH,
     FILENAME,
-    isempty,
+    LYRICS_PREFIX,
+    PATH,
+    CaselessDict,
+    FieldNameError,
+    cover_info,
+    del_deco,
+    fn_hash,
+    get_mime,
+    get_total,
     getdeco,
+    info_to_dict,
+    isempty,
+    keys_deco,
+    parse_image,
+    set_total,
     setdeco,
     str_filesize,
-    fn_hash,
-    cover_info,
-    get_mime,
     unicode_list,
-    CaselessDict,
-    keys_deco,
-    del_deco,
-    get_total,
-    set_total,
-    info_to_dict,
-    parse_image,
-    FieldNameError,
-    LYRICS_PREFIX,
+    usertags,
 )
 
 ATTRIBUTES = ('frequency', 'length', 'bitrate', 'accessed', 'size', 'created', 'modified', 'filetype')

@@ -5,11 +5,12 @@ from operator import itemgetter
 from .. import constants
 from ..audioinfo import FILENAME
 from ..findfunc import filenametotag
+from ..mainwin.tagsources import DEFAULT_REGEXP, apply_regexps
+from ..mainwin.tagsources import strip as strip_fields
 from ..puddleobjects import natural_sort_key, ratio
 from ..tagsources import RetrievalError
 from ..translations import translate
 from ..util import sorted_split_by_field, split_by_field, to_string
-from ..mainwin.tagsources import strip as strip_fields, DEFAULT_REGEXP, apply_regexps
 
 
 def set_status(v):
@@ -59,7 +60,7 @@ VALID_FOUND = translate('Masstagging', '<br />Valid matches were found for the a
 NO_VALID_FOUND = translate('Masstagging', '<b>No valid matches were found for the album.</b>')
 
 
-class MassTagFlag(object):
+class MassTagFlag:
     def __init__(self):
         self.stop = False
         object.__init__(self)
@@ -507,7 +508,7 @@ def to_int(v):
     return int(to_string(v).split('/')[0])
 
 
-class MassTagProfile(object):
+class MassTagProfile:
     def __init__(
         self,
         name=DEFAULT_NAME,
@@ -589,7 +590,7 @@ class MassTagProfile(object):
             yield profile.matched, profile.results, profile
 
 
-class Result(object):
+class Result:
     def __init__(self, info=None, tracks=None, tag_source=None):
         object.__init__(self)
 
@@ -627,7 +628,7 @@ class Result(object):
         self._update_merged()
 
 
-class TagSourceProfile(object):
+class TagSourceProfile:
     def __init__(self, files=None, tag_source=None, fields=None, if_no_result=CONTINUE, replace_fields=None):
 
         object.__init__(self)

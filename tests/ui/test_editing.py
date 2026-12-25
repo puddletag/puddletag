@@ -10,7 +10,7 @@ import os
 
 import mutagen.id3
 import pytest
-from mutagen.id3 import CHAP, CTOC, CTOCFlags, PRIV, TIT2
+from mutagen.id3 import CHAP, CTOC, PRIV, TIT2, CTOCFlags
 from PyQt6.QtCore import Qt
 from PyQt6.QtWidgets import QAbstractItemView, QApplication
 

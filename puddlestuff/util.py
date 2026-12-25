@@ -9,27 +9,27 @@ from copy import copy, deepcopy
 from errno import EEXIST, ENOSPC
 from operator import itemgetter
 from xml.sax.saxutils import escape as escape_html
-from mutagen import MutagenError
 
+from mutagen import MutagenError
 from PyQt6.QtCore import QT_TRANSLATE_NOOP
 from PyQt6.QtGui import QAction
 
-from . import messages, translations, constants
+from . import constants, messages, translations
 from .audioinfo import (
-    FILETAGS,
-    setmodtime,
-    PATH,
-    FILENAME,
-    EXTENSION,
-    FILENAME_NO_EXT,
-    MockTag,
-    DIRPATH,
     DIRNAME,
+    DIRPATH,
+    EXTENSION,
+    FILENAME,
+    FILENAME_NO_EXT,
+    FILETAGS,
+    PATH,
     READONLY,
+    MockTag,
+    decode_fn,
+    encode_fn,
     fn_hash,
     isempty,
-    encode_fn,
-    decode_fn,
+    setmodtime,
     str_filesize,
     usertags,
 )
@@ -83,7 +83,7 @@ def rename_error_msg(e, filename):
             str_filesize(e.free),
             level=logging.WARNING,
         )
-    elif isinstance(e, EnvironmentError):
+    elif isinstance(e, OSError):
         return messages.Text(
             QT_TRANSLATE_NOOP('Messages', "Couldn't write %s: %s"),
             filename,
@@ -97,13 +97,13 @@ def rename(oldpath, newpath):
         return False
     if os.path.exists(newpath):
         if not os.path.samefile(oldpath, newpath):
-            raise RenameError(IOError(EEXIST, os.strerror(EEXIST), newpath), oldpath, newpath)
+            raise RenameError(OSError(EEXIST, os.strerror(EEXIST), newpath), oldpath, newpath)
         return _rename_same_file(oldpath, newpath)
 
     if not os.path.exists(os.path.dirname(newpath)):
         try:
             os.makedirs(os.path.dirname(newpath))
-        except EnvironmentError as e:
+        except OSError as e:
             e.strerror = translate('Errors', "Couldn't create intermediate directory: {}").format(
                 decode_fn(os.path.dirname(newpath))
             )
@@ -111,11 +111,11 @@ def rename(oldpath, newpath):
     try:
         os.rename(oldpath, newpath)
         return True
-    except EnvironmentError:
+    except OSError:
         try:
             shutil.move(oldpath, newpath)
             return True
-        except EnvironmentError as e:
+        except OSError as e:
             # Copied, but the original couldn't be removed: drop the copy.
             if os.path.exists(oldpath) and os.path.exists(newpath):
                 os.remove(newpath)
@@ -129,15 +129,15 @@ def _rename_same_file(oldpath, newpath):
     temp = os.path.join(os.path.dirname(oldpath), '.puddletag-' + uuid.uuid4().hex)
     try:
         os.rename(oldpath, temp)
-    except EnvironmentError as e:
+    except OSError as e:
         raise RenameError(e, oldpath, newpath)
     if os.path.exists(newpath):
         # A hard link: a different name, not a case change.
         os.rename(temp, oldpath)
-        raise RenameError(IOError(EEXIST, os.strerror(EEXIST), newpath), oldpath, newpath)
+        raise RenameError(OSError(EEXIST, os.strerror(EEXIST), newpath), oldpath, newpath)
     try:
         os.rename(temp, newpath)
-    except EnvironmentError as e:
+    except OSError as e:
         os.rename(temp, oldpath)
         raise RenameError(e, oldpath, newpath)
     return True
@@ -152,15 +152,15 @@ def rename_dir(filename, olddir, newdir):
             os.makedirs(parent)
         os.rename(olddir, newdir)
         return True
-    except EnvironmentError as e:
+    except OSError as e:
         if issubfolder(olddir, newdir, None):
             e.strerror = translate('Errors', 'Cannot move directory to a subdirectory within itself.')
         raise DirRenameError(e, olddir, newdir)
 
 
-class RenameError(EnvironmentError):
+class RenameError(OSError):
     def __init__(self, error, oldpath, newpath):
-        EnvironmentError.__init__(self, error.errno, error.strerror, error.filename)
+        OSError.__init__(self, error.errno, error.strerror, error.filename)
         self.oldpath = oldpath
         self.newpath = newpath
 
@@ -169,34 +169,34 @@ class DirRenameError(RenameError):
     pass
 
 
-class WriteError(EnvironmentError):
-    """Raised by write for an error that isn't an EnvironmentError, from
-    mutagen or a format module. An EnvironmentError, so the app reports it
+class WriteError(OSError):
+    """Raised by write for an error that isn't an OSError, from
+    mutagen or a format module. An OSError, so the app reports it
     as it does a file it can't write instead of closing."""
 
     def __init__(self, error, filename):
-        EnvironmentError.__init__(self, None, '%s: %s' % (type(error).__name__, error), filename)
+        OSError.__init__(self, None, '%s: %s' % (type(error).__name__, error), filename)
 
 
-class NoRoomError(EnvironmentError):
+class NoRoomError(OSError):
     """Raised by write, before anything is written, when the file's disk
     hasn't the room for what the write adds."""
 
     def __init__(self, filename, needed, free, folder=None):
         """folder is the folder of the copies kept while files are written,
         when it's their disk that is short."""
-        EnvironmentError.__init__(self, ENOSPC, os.strerror(ENOSPC), filename)
+        OSError.__init__(self, ENOSPC, os.strerror(ENOSPC), filename)
         self.needed = needed
         self.free = free
         self.folder = folder
 
 
-class CopyError(EnvironmentError):
+class CopyError(OSError):
     """Raised by kept_copy, before anything is written, when the copy of a
     file can't be made."""
 
     def __init__(self, error, filename, folder):
-        EnvironmentError.__init__(self, error.errno, error.strerror, filename)
+        OSError.__init__(self, error.errno, error.strerror, filename)
         self.folder = folder
 
 
@@ -472,7 +472,7 @@ def _move_back(audio, moves):
             else:
                 rename(new, old)
                 audio.filepath = old
-        except EnvironmentError as e:
+        except OSError as e:
             logging.error(
                 QT_TRANSLATE_NOOP('Messages', "Couldn't rename %s back to %s: %s"),
                 new,
@@ -595,7 +595,7 @@ def write(audio, tags, save_mtime=True, justrename=False):
                 undo.update(changed())
             elif not user_only and not renamed:
                 return {}
-    except EnvironmentError as e:
+    except OSError as e:
         undo_write()
         if moves and isinstance(e, RenameError):
             # The file's rename was refused after its folder moved: the row's
@@ -615,7 +615,7 @@ def write(audio, tags, save_mtime=True, justrename=False):
             setmodtime(audio.filepath, audio.accessed, audio.modified)
         else:
             os.utime(audio.dirpath, None)
-    except EnvironmentError as ex:
+    except OSError as ex:
         _time_not_set(audio, ex, save_mtime)
     return undo
 
@@ -675,7 +675,7 @@ def without_file(tags):
     return dict([(key, tags[key]) for key in tags if key not in FILETAGS])
 
 
-class PluginFunction(object):
+class PluginFunction:
     def __init__(self, name, function, pprint, args=None, desc=None):
         self.name = name
         self.function = function

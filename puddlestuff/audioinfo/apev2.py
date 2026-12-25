@@ -1,17 +1,17 @@
 from copy import deepcopy
 
-from mutagen.apev2 import APEv2File, APEValue, BINARY, TEXT
+from mutagen.apev2 import BINARY, TEXT, APEv2File, APEValue
 from mutagen.monkeysaudio import MonkeysAudio, MonkeysAudioHeaderError
 from mutagen.musepack import Musepack, MusepackHeaderError
 from mutagen.wavpack import WavPack, WavPackHeaderError
 
 from . import util
 from .util import (
+    FILENAME,
+    PATH,
     CaselessDict,
     FieldNameError,
-    FILENAME,
     MockTag,
-    PATH,
     cover_info,
     del_deco,
     fn_hash,

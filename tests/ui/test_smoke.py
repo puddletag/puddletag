@@ -3,7 +3,6 @@ import os
 import pytest
 from PyQt6.QtWidgets import QCheckBox
 
-
 pytestmark = pytest.mark.ui
 
 

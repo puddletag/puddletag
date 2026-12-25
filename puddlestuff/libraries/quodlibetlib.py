@@ -15,6 +15,8 @@ from quodlibet.query import Query
 from .. import audioinfo
 from ..audioinfo.tag_versions import tags_in_file
 from ..audioinfo.util import (
+    CaselessDict,
+    MockTag,
     del_deco,
     fn_hash,
     getdeco,
@@ -28,8 +30,6 @@ from ..audioinfo.util import (
     stringtags,
     strlength,
     unicode_list,
-    CaselessDict,
-    MockTag,
 )
 from ..constants import HOMEDIR
 from ..musiclib import MusicLibError
@@ -232,7 +232,7 @@ class Tag(MockTag):
 Tag = audioinfo.model_tag(Tag)
 
 
-class QuodLibet(object):
+class QuodLibet:
     def __init__(self, filepath):
         self.edited = False
         self._tracks = pickle.load(open(filepath, 'rb'))
@@ -327,7 +327,7 @@ class QuodLibet(object):
 
 class DirLineEdit(QLineEdit):
     def __init__(self, *args, **kwargs):
-        super(DirLineEdit, self).__init__(*args, **kwargs)
+        super().__init__(*args, **kwargs)
         completer = QCompleter()
         completer.setCompletionMode(QCompleter.CompletionMode.PopupCompletion)
 
@@ -376,7 +376,7 @@ class InitWidget(QWidget):
         dbpath = self.dbpath.text()
         try:
             return QuodLibet(dbpath)
-        except (IOError, OSError) as e:
+        except OSError as e:
             raise MusicLibError(0, translate('QuodLibet', '{} ({})').format(e.strerror, e.filename))
         except pickle.UnpicklingError, EOFError:
             raise MusicLibError(

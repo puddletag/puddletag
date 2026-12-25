@@ -3,7 +3,7 @@ import os
 from os.path import abspath, dirname, normpath
 from os.path import join as path_join
 
-from .audioinfo.util import lnglength, encode_fn
+from .audioinfo.util import encode_fn, lnglength
 from .findfunc import tagtofilename
 from .puddleobjects import write_atomic
 
@@ -28,7 +28,7 @@ def readm3u(path):
     # List of mp3files
     mp3Files = []
 
-    with open(path, 'r', encoding='utf-8-sig') as fileHandle:
+    with open(path, encoding='utf-8-sig') as fileHandle:
         for line in fileHandle:
             line = line.rstrip('\r\n')
             if not line.strip() or line.startswith('#'):

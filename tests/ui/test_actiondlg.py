@@ -14,7 +14,7 @@ import sys
 from pathlib import Path
 
 import pytest
-from PyQt6.QtCore import QBuffer, QIODevice, QPoint, QPointF, QSize, QTranslator, Qt
+from PyQt6.QtCore import QBuffer, QIODevice, QPoint, QPointF, QSize, Qt, QTranslator
 from PyQt6.QtGui import QImage, QWheelEvent
 from PyQt6.QtWidgets import QApplication, QMenu, QStyle, QStyleOptionViewItem
 
@@ -58,6 +58,7 @@ def test_actions_window_lists_the_actions_in_name_order(qtbot, clean_profile, mo
     # The docs don't say; users shouldn't see an order that varies by machine.
     # Synthetic: the listing comes back in reverse name order.
     import glob as glob_module
+
     from puddlestuff.actiondlg import ActionWindow
 
     real_glob = glob_module.glob
@@ -76,6 +77,7 @@ def test_action_steps_can_be_removed_with_no_file_selected(mainwin, user, qtbot)
     # #933: in the Actions dock with no file selected, editing an action and
     # removing a step crashed. The action is the default Case Conversion.
     from PyQt6.QtWidgets import QApplication
+
     from puddlestuff.actiondlg import CreateAction
     from puddlestuff.mainwin.action_dialogs import ActionDialog
 
@@ -1294,6 +1296,7 @@ def test_functions_dock_opens_on_the_first_function_once_the_last_is_gone(
     # plugin function whose plugin was turned off), the dock opens on the
     # first function of its list, Autonumbering, as on a first start.
     from PyQt6.QtWidgets import QPushButton
+
     from puddlestuff import functions, puddletag
     from puddlestuff.mainwin.action_dialogs import FunctionDialog
 

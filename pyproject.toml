@@ -60,11 +60,23 @@ target-version = "py314"
 # The launcher, which has no .py extension.
 extend-include = ["puddletag"]
 line-length = 120
+# Where our own modules are, for the import order: pytest puts the tests'
+# folders on the path, and test files import from each other.
+src = [".", "tests/ui", "tests/unit"]
 
 [tool.ruff.lint]
 # The rules that find bugs: pyflakes' (F: unused imports and variables,
-# undefined and redefined names) and syntax errors (E9).
-select = ["E9", "F"]
+# undefined and redefined names) and syntax errors (E9). Then the import
+# order (I) and the syntax newer Pythons replaced (UP).
+select = ["E9", "F", "I", "UP"]
+# % and .format() where an f-string would do: many of these texts are
+# translated, and those must stay as they are.
+ignore = ["UP031", "UP032"]
+
+[tool.ruff.lint.isort]
+# It registers the data:, icons: and translations: search paths, which
+# other modules use when they're imported.
+force-to-top = ["puddlestuff.resource"]
 
 [tool.ruff.lint.per-file-ignores]
 # Their star imports hide where names come from; the two rules go on for

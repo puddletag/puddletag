@@ -1,10 +1,9 @@
 #!/usr/bin/env python3
-# -*- coding: utf-8 -*-
 """Main puddletag executable"""
 
 import os
 import sys
-from optparse import OptionParser, SUPPRESS_HELP
+from optparse import SUPPRESS_HELP, OptionParser
 
 
 def migrate_settings() -> None:
@@ -46,7 +45,7 @@ def check_libs():
         try:
             __import__(lib[0])
         except ImportError:
-            print((msg % lib))
+            print(msg % lib)
             errors.append(msg % lib)
             found = False
 
@@ -68,8 +67,7 @@ def init(options, qapp):
 
     Parses command line options. Upgrades the settings. Loads
     Translations. Sets fontsize."""
-    from puddlestuff import changeset, version_string
-    from puddlestuff import logger
+    from puddlestuff import changeset, logger, version_string
     from puddlestuff.logger import init_logger
     from puddlestuff.puddleobjects import check_settings_folders
     from puddlestuff.settings_upgrade import upgrade, upgrade_tag_sources
@@ -226,7 +224,7 @@ def parse_cmd_options():
 
 def print_version():
     """Print the version, as -v asks."""
-    from puddlestuff import version_string, changeset
+    from puddlestuff import changeset, version_string
 
     if changeset:
         print('puddletag Version: {}, Changeset: {}'.format(version_string, changeset))
@@ -237,6 +235,7 @@ def print_version():
 def splashscreen():
     from PyQt6.QtGui import QFont, QPainter, QPixmap
     from PyQt6.QtWidgets import QSplashScreen
+
     from puddlestuff import version_string
 
     pixmap = QPixmap('icons:puddlelogo.png')
@@ -259,9 +258,10 @@ if __name__ == '__main__':
         print_version()
         sys.exit(0)
     check_libs()
-    from PyQt6.QtWidgets import QApplication
-    from PyQt6.QtCore import pyqtRemoveInputHook, QTranslator, QLibraryInfo, QLocale, QT_TRANSLATE_NOOP
     import logging
+
+    from PyQt6.QtCore import QT_TRANSLATE_NOOP, QLibraryInfo, QLocale, QTranslator, pyqtRemoveInputHook
+    from PyQt6.QtWidgets import QApplication
 
     pyqtRemoveInputHook()
 
@@ -272,10 +272,10 @@ if __name__ == '__main__':
 
     migrate_settings()
     from puddlestuff.puddleobjects import (
+        PuddleConfig,
         get_icon,
         get_languages,
         language_locale,
-        PuddleConfig,
         saved_language,
         stop_threads,
     )
@@ -291,8 +291,8 @@ if __name__ == '__main__':
             sys.exit(1)
 
     # Depends on init being called first.
-    from puddlestuff.puddletag import MainWin
     from puddlestuff.puddlesettings import load_gen_settings
+    from puddlestuff.puddletag import MainWin
 
     app.setWindowIcon(get_icon(None, 'appicon.svg'))
     # A Flatpak names the desktop file after its app id (flatpak-builder's

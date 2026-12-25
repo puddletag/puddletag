@@ -5,14 +5,14 @@ import os
 import re
 import sys
 import traceback
-from os.path import exists
 from importlib import import_module
+from os.path import exists
 
 from PyQt6.QtCore import QT_TRANSLATE_NOOP, Qt
 from PyQt6.QtWidgets import QDialog, QHBoxLayout, QLabel, QListWidget, QListWidgetItem, QVBoxLayout
 
 from . import plugins as plugins_package
-from .constants import FUNCTIONS, TAGSOURCE, PLUGINDIR, DIALOGS, MUSICLIBS, MODULES, FUNCTIONS_NO_PREVIEW
+from .constants import DIALOGS, FUNCTIONS, FUNCTIONS_NO_PREVIEW, MODULES, MUSICLIBS, PLUGINDIR, TAGSOURCE
 from .puddleobjects import PuddleConfig, settings_not_saved, winsettings
 from .translations import translate
 
@@ -180,7 +180,7 @@ def load_plugins(plugins=None, parent=None):
 
 class InfoWidget(QLabel):
     def __init__(self, parent=None):
-        super(InfoWidget, self).__init__(parent)
+        super().__init__(parent)
         self.setAlignment(Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignTop)
         self.setWordWrap(True)
 
@@ -201,7 +201,7 @@ class InfoWidget(QLabel):
 
 class PluginConfig(QDialog):
     def __init__(self, parent=None):
-        super(PluginConfig, self).__init__(parent)
+        super().__init__(parent)
         winsettings('pluginconfig', self)
         self._listbox = QListWidget()
         info_display = InfoWidget()

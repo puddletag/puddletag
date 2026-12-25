@@ -54,9 +54,10 @@ after it or, where that would change a text the code uses,
 
 The code is checked by ruff: run `venv/bin/ruff check` from the repo
 root (its settings are `[tool.ruff]` in `pyproject.toml`). It finds
-unused imports and variables, undefined names and syntax errors. An
-import kept only for what it does when imported gets `# noqa: F401`
-and the reason at the end of its line.
+unused imports and variables, undefined names, syntax errors, unsorted
+imports and outdated syntax; `venv/bin/ruff check --fix` fixes most of
+them. An import kept only for what it does when imported gets
+`# noqa: F401` and the reason at the end of its line.
 
 ruff also formats it: run `venv/bin/ruff format` before you commit.
 Lines go up to 120 characters, and strings take single quotes. To have

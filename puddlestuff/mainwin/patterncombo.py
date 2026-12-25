@@ -2,7 +2,7 @@ from PyQt6.QtCore import Qt, pyqtSignal
 from PyQt6.QtGui import QShortcut
 from PyQt6.QtWidgets import QAbstractItemView, QComboBox, QFrame, QHBoxLayout, QInputDialog, QPushButton, QVBoxLayout
 
-from ..puddleobjects import PuddleConfig, ListBox, ListButtons
+from ..puddleobjects import ListBox, ListButtons, PuddleConfig
 from ..translations import translate
 
 

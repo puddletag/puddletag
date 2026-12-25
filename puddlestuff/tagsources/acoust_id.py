@@ -6,7 +6,6 @@ import acoustid
 from PyQt6.QtCore import QT_TRANSLATE_NOOP
 
 from puddlestuff import audioinfo, tagsources
-
 from puddlestuff.constants import SPINBOX, TEXT
 from puddlestuff.messages import Text, log_text
 from puddlestuff.tagsources import MissingProgramError, RetrievalError, SubmissionError, set_status, write_log
@@ -272,7 +271,7 @@ def retrieve_album_info(album, tracks):
     return info, new_tracks
 
 
-class AcoustID(object):
+class AcoustID:
     name = 'AcoustID'
     group_by = ['album', None]
 

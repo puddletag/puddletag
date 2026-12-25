@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 # rhythmbox.py
 
 # Copyright (C) 2008-2009 concentricpuddle
@@ -31,8 +30,7 @@ from xml.sax.handler import ContentHandler
 from PyQt6.QtCore import QDir, QUrl
 from PyQt6.QtWidgets import QFileDialog, QHBoxLayout, QLabel, QLineEdit, QPushButton, QVBoxLayout, QWidget
 
-from .. import audioinfo
-from .. import musiclib
+from .. import audioinfo, musiclib
 from ..util import translate
 
 FILENAME, PATH = audioinfo.FILENAME, audioinfo.PATH
@@ -182,7 +180,7 @@ class DBParser(ContentHandler):
             else:
                 msg = '%s is not a valid Rhythmbox XML database.' % filename
             raise musiclib.MusicLibError(0, msg)
-        except (IOError, OSError) as detail:
+        except OSError as detail:
             if not os.path.exists(filename):
                 msg = '%s does not exist.' % filename
             else:
@@ -240,7 +238,7 @@ class RhythmDB(ContentHandler):
             else:
                 msg = translate('Rhythmbox', '{} is not a valid Rhythmbox XML database.').format(filename)
             raise musiclib.MusicLibError(0, msg)
-        except (IOError, OSError) as detail:
+        except OSError as detail:
             if not os.path.exists(filename):
                 msg = translate('Rhythmbox', '{} does not exist.').format(filename)
             else:
@@ -439,7 +437,7 @@ class RhythmDB(ContentHandler):
                         % (self._escapedText(tagname), self._escapedText(tagvalue), self._escapedText(tagname))
                     )
                 entry.append('  </entry>\n')
-                f.write((''.join(entry)))
+                f.write(''.join(entry))
                 entry = []
 
         entry = []
@@ -453,7 +451,7 @@ class RhythmDB(ContentHandler):
                 for val in value
             ]
             entry.append('  </entry>\n')
-            f.write((''.join(entry)))
+            f.write(''.join(entry))
             entry = []
         f.write('</rhythmdb>')
         f.close()

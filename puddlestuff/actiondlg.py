@@ -1,8 +1,8 @@
-# -*- coding: utf-8 -*-
 import os
 from copy import copy, deepcopy
 from functools import partial
 
+from pyparsing import Combine, DelimitedList, QuotedString, Word, alphanums
 from PyQt6.QtCore import QT_TRANSLATE_NOOP, Qt, pyqtSignal
 from PyQt6.QtGui import QAction
 from PyQt6.QtWidgets import (
@@ -25,18 +25,26 @@ from PyQt6.QtWidgets import (
     QVBoxLayout,
     QWidget,
 )
-from pyparsing import DelimitedList, alphanums, Combine, Word, QuotedString
 
-from . import findfunc, functions
-from . import functions_dialogs
+from . import findfunc, functions, functions_dialogs
 from .audioinfo import INFOTAGS, READONLY
 from .constants import ACTIONDIR, CHECKBOX, COMBO, CONFIGDIR, TEXT
-from .findfunc import Function, apply_macros, apply_actions, Macro
+from .findfunc import Function, Macro, apply_actions, apply_macros
 from .helperwin import RefusalLabel
-from .puddleobjects import ListBox, OKCancel, ListButtons, winsettings, gettaglist, settaglist, safe_name, action_files
-from .puddleobjects import PuddleConfig, PuddleCombo
-from .puddleobjects import ShortcutEditor
-from .util import PluginFunction, translate, pprint_tag
+from .puddleobjects import (
+    ListBox,
+    ListButtons,
+    OKCancel,
+    PuddleCombo,
+    PuddleConfig,
+    ShortcutEditor,
+    action_files,
+    gettaglist,
+    safe_name,
+    settaglist,
+    winsettings,
+)
+from .util import PluginFunction, pprint_tag, translate
 
 READONLY = list(READONLY)
 FUNC_SETTINGS = os.path.join(CONFIGDIR, 'function_settings')
@@ -75,7 +83,7 @@ class ShortcutDialog(QDialog):
     shortcutChanged = pyqtSignal(str, name='shortcutChanged')
 
     def __init__(self, shortcuts=None, parent=None):
-        super(ShortcutDialog, self).__init__(parent)
+        super().__init__(parent)
         self.setWindowTitle(translate('Actions', 'Assign Shortcut'))
         self.ok = False
         label = QLabel(translate('Shortcut Editor', 'Enter a key sequence for the shortcut.'))
@@ -114,7 +122,7 @@ class ShortcutDialog(QDialog):
 
 class ShortcutName(QDialog):
     def __init__(self, texts, default='', parent=None):
-        super(ShortcutName, self).__init__(parent)
+        super().__init__(parent)
         self.setWindowTitle(translate('Actions', 'Assign Shortcut'))
         self.ok = False
         self._texts = texts

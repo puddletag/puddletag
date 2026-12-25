@@ -2612,8 +2612,9 @@ def test_built_in_source_missing_a_module_names_it_without_a_traceback(monkeypat
 def test_built_in_sources_are_named_as_the_list_shows():
     # The docs are silent on the warning's wording; the maintainer chose the
     # name the Tag Sources window lists, and this keeps the two from drifting.
-    import puddlestuff.tagsources
     from importlib import import_module
+
+    import puddlestuff.tagsources
 
     names = {
         module: import_module(f'puddlestuff.tagsources.{module}').info.name

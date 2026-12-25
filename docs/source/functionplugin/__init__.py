@@ -1,5 +1,3 @@
-# -*- coding: utf-8 -*-
-
 # Function plugin tutorial
 # Last updated 11 August 2010
 # copyright concentricpuddle, GPL version 3 or later
@@ -7,7 +5,7 @@
 # There are three types of controls that are allowed in creating a dialog
 # for an Function. TEXT, COMBO and CHECKBOX correspond to a lineedit, combobox
 # and a checkbox respectively.
-from puddlestuff.constants import TEXT, COMBO, CHECKBOX
+from puddlestuff.constants import CHECKBOX, COMBO, TEXT
 from puddlestuff.functions import FuncError
 
 

@@ -1,34 +1,33 @@
+import base64
 from copy import deepcopy
 
+from mutagen.flac import FLAC, Picture
 from mutagen.oggopus import OggOpus
 from mutagen.oggvorbis import OggVorbis
 
-from mutagen.flac import Picture, FLAC
-import base64
-
 from . import util
+from .tag_versions import tags_in_file
 from .util import (
-    usertags,
-    PATH,
     FILENAME,
-    isempty,
+    PATH,
+    CaselessDict,
+    FieldNameError,
+    cover_info,
+    del_deco,
+    fn_hash,
+    get_mime,
+    get_total,
     getdeco,
+    info_to_dict,
+    isempty,
+    keys_deco,
+    parse_image,
+    set_total,
     setdeco,
     str_filesize,
     unicode_list,
-    CaselessDict,
-    del_deco,
-    keys_deco,
-    fn_hash,
-    cover_info,
-    get_total,
-    set_total,
-    parse_image,
-    info_to_dict,
-    get_mime,
-    FieldNameError,
+    usertags,
 )
-from .tag_versions import tags_in_file
 
 PICARGS = ('type', 'mime', 'desc', 'width', 'height', 'depth', 'data')
 

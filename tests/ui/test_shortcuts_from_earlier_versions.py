@@ -13,7 +13,8 @@ import pytest
 
 import puddlestuff
 from puddlestuff import constants
-from test_shortcut_settings import keys, language as language
+from test_shortcut_settings import keys
+from test_shortcut_settings import language as language
 
 pytestmark = pytest.mark.ui
 

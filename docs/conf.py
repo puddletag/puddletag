@@ -1,5 +1,3 @@
-# -*- coding: utf-8 -*-
-#
 # puddletag documentation build configuration file, created by
 # sphinx-quickstart on Tue Mar 22 20:40:26 2011.
 #
@@ -11,7 +9,8 @@
 # All configuration values have a default; values that are commented out
 # serve to show the default.
 
-import sys, os
+import os
+import sys
 
 import sphinx_bootstrap_theme
 from docutils import nodes
@@ -25,6 +24,7 @@ sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), '..')
 sys.path.append(os.path.dirname(os.path.abspath(__file__)))
 
 from packaging.version import Version
+
 from puddlestuff import version_string
 
 # -- General configuration -----------------------------------------------------

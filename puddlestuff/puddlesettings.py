@@ -1,11 +1,11 @@
 import os
 
 from PyQt6.QtCore import (
+    QT_TRANSLATE_NOOP,
     QAbstractListModel,
     QItemSelection,
     QItemSelectionModel,
     QModelIndex,
-    QT_TRANSLATE_NOOP,
     Qt,
     pyqtSignal,
 )
@@ -40,12 +40,12 @@ from .puddleobjects import (
     ListButtons,
     OKCancel,
     PuddleConfig,
-    savewinsize,
-    winsettings,
+    create_buddy,
     get_languages,
     saved_language,
-    create_buddy,
+    savewinsize,
     settings_not_saved,
+    winsettings,
     write_atomic,
 )
 from .shortcutsettings import ActionEditorDialog

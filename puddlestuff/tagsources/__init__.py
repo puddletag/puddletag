@@ -13,7 +13,7 @@ from ..messages import translated
 from ..util import translate
 
 
-class WebServiceError(EnvironmentError):
+class WebServiceError(OSError):
     pass
 
 

@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """Dialog's that crop up along the application, but are used at at most
 one place, and aren't that complicated are put here."""
 
@@ -6,8 +5,8 @@ import logging
 import os
 from copy import deepcopy
 
-from PyQt6.QtCore import QItemSelectionModel, QT_TRANSLATE_NOOP, Qt, pyqtSignal
-from PyQt6.QtGui import QPalette, QBrush
+from PyQt6.QtCore import QT_TRANSLATE_NOOP, QItemSelectionModel, Qt, pyqtSignal
+from PyQt6.QtGui import QBrush, QPalette
 from PyQt6.QtWidgets import (
     QAbstractItemView,
     QApplication,
@@ -34,26 +33,25 @@ from PyQt6.QtWidgets import (
 )
 
 from . import findfunc, steps
-from .audioinfo import commontags, FILETAGS, PATH
+from .audioinfo import FILETAGS, PATH, commontags
 from .colours import derived, readable_text
 from .colours import saved as colours_saved
 from .constants import HOMEDIR, KEEP
 from .puddleobjects import (
-    get_icon,
-    gettaglist,
-    partial,
-    settaglist,
-    winsettings,
     ListButtons,
     MoveButtons,
     OKCancel,
     PicWidget,
     PuddleConfig,
+    get_icon,
+    gettaglist,
     natural_sort_key,
+    partial,
+    settaglist,
+    winsettings,
 )
 from .translations import translate
-from .util import pprint_tag
-from .util import to_string
+from .util import pprint_tag, to_string
 
 ADD, EDIT, REMOVE = (1, 2, 3)
 UNCHANGED = 0
@@ -388,7 +386,7 @@ class ImportTextFile(QDialog):
             return True
 
         try:
-            with open(filename, 'r') as f:
+            with open(filename) as f:
                 lines = f.readlines()
         except (OSError, UnicodeDecodeError) as detail:
             errormsg = translate(
@@ -431,7 +429,7 @@ class ImportTextFile(QDialog):
 
 class TextEdit(QPlainTextEdit):
     def focusInEvent(self, event):
-        super(TextEdit, self).focusInEvent(event)
+        super().focusInEvent(event)
         self.selectAll()
         pos = len(self.toPlainText()) - 1
         if pos > 0:
@@ -443,7 +441,7 @@ class TextEdit(QPlainTextEdit):
         cursor = self.textCursor()
         cursor.clearSelection()
         self.setTextCursor(cursor)
-        super(TextEdit, self).focusOutEvent(event)
+        super().focusOutEvent(event)
 
 
 class EditField(QDialog):

@@ -137,7 +137,7 @@ class StoredTags(QScrollArea):
         thread.start()
 
     def showEvent(self, event):
-        super(StoredTags, self).showEvent(event)
+        super().showEvent(event)
         self.load()
 
     def wheelEvent(self, e):

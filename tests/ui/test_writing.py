@@ -113,7 +113,7 @@ def test_continue_after_an_error_writes_the_rest(mainwin, loaded, dialogs, qtbot
     assert [audio['title'] for audio in model.taginfo] == [['One'], ['New']]
 
 
-# An error other than an EnvironmentError while saving, here from a file
+# An error other than an OSError while saving, here from a file
 # another program damaged after puddletag loaded it (synthetic): mutagen
 # raises its own error. It's reported like any write error, the table
 # keeps the file's value and puddletag goes on. Before, it closed

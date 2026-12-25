@@ -1,8 +1,8 @@
 import logging
 from functools import partial
 
+from mutagen import MutagenError, apev2, id3
 from PyQt6.QtCore import QT_TRANSLATE_NOOP
-from mutagen import MutagenError, id3, apev2
 
 from .. import audioinfo, messages
 from ..puddleobjects import progress
@@ -70,7 +70,7 @@ def remove_tag(tag, parent):
             try:
                 undoable.append(_remove_tag(f, tag))
                 yield None
-            except (IOError, OSError) as e:
+            except OSError as e:
                 filename = f[audioinfo.PATH]
                 m = messages.Text(
                     QT_TRANSLATE_NOOP('Messages', "Couldn't write %s: %s"), filename, e.strerror, exc_info=e

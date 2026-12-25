@@ -35,7 +35,7 @@ def test_reads_a_utf8_playlist_whatever_the_locale(tmp_path):
     # Docs-silent: puddletag says "The playlist is not encoded in UTF-8", so
     # it reads UTF-8.
     path = tmp_path / 'list.m3u'
-    path.write_bytes('#EXTM3U\nmúsica/01.mp3\n'.encode('utf-8'))
+    path.write_bytes('#EXTM3U\nmúsica/01.mp3\n'.encode())
     assert run_m3u('print(json.dumps(m3u.readm3u(sys.argv[1])))', path) == [str(tmp_path / 'música' / '01.mp3')]
 
 
@@ -50,4 +50,4 @@ def test_writes_a_utf8_playlist_whatever_the_locale(tmp_path):
         "print('null')",
         out,
     )
-    assert out.read_bytes() == '#EXTM3U\n/música/01.mp3'.encode('utf-8')
+    assert out.read_bytes() == '#EXTM3U\n/música/01.mp3'.encode()

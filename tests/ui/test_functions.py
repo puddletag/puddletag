@@ -412,6 +412,7 @@ def test_case_conversion_in_a_translated_window(user, loaded, qtbot, mainwin):
     # Mixed Case.) Synthetic files; the French translation is one of the
     # program's own.
     from PyQt6.QtCore import QTranslator
+
     from puddlestuff.translations import translate
 
     translator = QTranslator()

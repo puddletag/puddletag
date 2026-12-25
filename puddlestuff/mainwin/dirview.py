@@ -3,12 +3,12 @@ import re
 import time
 from pathlib import Path
 
-from PyQt6.QtCore import QDir, QDirIterator, QItemSelectionModel, QMutex, QSettings, QUrl, Qt, pyqtSignal
+from PyQt6.QtCore import QDir, QDirIterator, QItemSelectionModel, QMutex, QSettings, Qt, QUrl, pyqtSignal
 from PyQt6.QtGui import QAction, QDesktopServices, QFileSystemModel
 from PyQt6.QtWidgets import QAbstractItemView, QCheckBox, QHeaderView, QMenu, QTreeView, QVBoxLayout, QWidget
 
 from ..constants import LEFTDOCK, QT_CONFIG
-from ..puddleobjects import PuddleConfig, PuddleThread, PuddleHeader, issubfolder
+from ..puddleobjects import PuddleConfig, PuddleHeader, PuddleThread, issubfolder
 from ..puddlesettings import load_gen_settings, save_gen_settings
 from ..tagmodel import has_previews, has_typed_text
 from ..translations import translate
@@ -48,7 +48,7 @@ def get_network_mounts(cache_timeout: float = 10.0):
 
     mounts = []
     try:
-        with open(MOUNTS, 'r', encoding='utf-8', errors='ignore') as f:
+        with open(MOUNTS, encoding='utf-8', errors='ignore') as f:
             for line in f:
                 parts = line.strip().split()
                 if len(parts) >= 3:
@@ -232,7 +232,7 @@ class DirView(QTreeView):
         menu.addAction(open_dir)
 
         menu.exec(event.globalPos())
-        super(DirView, self).contextMenuEvent(event)
+        super().contextMenuEvent(event)
 
     def refreshFolder(self, index):
         """Lists the folder again. Qt has no call that reads a listed folder
@@ -360,7 +360,7 @@ class DirView(QTreeView):
         if event.buttons() == Qt.MouseButton.RightButton:
             return
         else:
-            super(DirView, self).mousePressEvent(event)
+            super().mousePressEvent(event)
 
     def openExtern(self, index):
         if index.isValid():
@@ -488,7 +488,7 @@ class DirViewWidget(QWidget):
     removeFolders = pyqtSignal(list, bool, name='removeFolders')
 
     def __init__(self, parent=None, subfolders=False, status=None):
-        super(DirViewWidget, self).__init__(parent)
+        super().__init__(parent)
         self._status = status
 
         self.dirview = DirView(self, subfolders, status)

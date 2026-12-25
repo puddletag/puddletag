@@ -24,32 +24,31 @@ from PyQt6.QtWidgets import (
 )
 
 from .. import audioinfo
-from ..constants import TEXT, COMBO, SPINBOX, CHECKBOX, RIGHTDOCK, CONFIGDIR
+from ..constants import CHECKBOX, COMBO, CONFIGDIR, RIGHTDOCK, SPINBOX, TEXT
 from ..findfunc import FuncError
 from ..functions import replace_regex
 from ..puddleobjects import (
-    create_buddy,
-    get_icon,
-    winsettings,
     ListBox,
     ListButtons,
     OKCancel,
     PuddleConfig,
     PuddleThread,
+    create_buddy,
+    get_icon,
+    winsettings,
 )
 from ..tagsources import (
     DEFAULT_USERAGENT,
-    current_useragent,
-    tagsources,
-    status_obj,
-    set_useragent,
-    write_log,
     RetrievalError,
-    mp3tag,
     SubmissionError,
+    current_useragent,
+    mp3tag,
+    set_useragent,
+    status_obj,
+    tagsources,
+    write_log,
 )
 from ..util import split_by_field, to_string, translate
-
 from .releasewidget import ReleaseWidget, default_albumpattern
 
 pyqtRemoveInputHook()

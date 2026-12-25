@@ -24,7 +24,7 @@ try:
 except ImportError:
     app_name = 'puddletag'
 
-from stat import ST_SIZE, ST_MTIME, ST_CTIME, ST_ATIME
+from stat import ST_ATIME, ST_CTIME, ST_MTIME, ST_SIZE
 
 FS_ENC = sys.getfilesystemencoding()
 
@@ -690,14 +690,14 @@ def unicode_list(value):
 LYRICS_PREFIX = re.compile(r'^[a-z]{3}\|([^|\n]*\|)?')
 
 
-class FieldNameError(EnvironmentError):
+class FieldNameError(OSError):
     """Raised by save for a field the tag can't store under its name, like a
     non-ASCII one in a VorbisComment, before anything is written. An
-    EnvironmentError, so the app reports it as it does a file it can't
+    OSError, so the app reports it as it does a file it can't
     write, and puts back the values the file has."""
 
     def __init__(self, field, tag, filename):
-        EnvironmentError.__init__(self, None, "%s tags can't store a field named %s" % (tag, field), filename)
+        OSError.__init__(self, None, "%s tags can't store a field named %s" % (tag, field), filename)
         self.field = field
         self.tag = tag
 
@@ -751,7 +751,7 @@ class CaselessDict(dict):
             self[k] = v
 
 
-class MockTag(object):
+class MockTag:
     """Use as base for all tag classes."""
 
     def __init__(self, filename=None):
@@ -858,7 +858,7 @@ class MockTag(object):
 
     def save(self):
         if not path.exists(self.filepath):
-            raise IOError(ENOENT, os.strerror(ENOENT), self.filepath)
+            raise OSError(ENOENT, os.strerror(ENOENT), self.filepath)
 
     def set_attrs(self, attrs, tags=None):
         if tags is None:

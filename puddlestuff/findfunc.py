@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 import json
 import logging
 import math
@@ -9,7 +8,6 @@ from copy import deepcopy
 from decimal import MAX_EMAX, MIN_ETINY, Decimal, InvalidOperation, Overflow
 from functools import partial
 
-from PyQt6.QtCore import QT_TRANSLATE_NOOP
 from pyparsing import (
     CharsNotIn,
     Combine,
@@ -21,12 +19,13 @@ from pyparsing import (
     Word,
     alphanums,
 )
+from PyQt6.QtCore import QT_TRANSLATE_NOOP
 
 from . import audioinfo
-from .constants import CHECKBOX, PLUGINDIR, SEPARATOR, SPINBOX, SYNTAX_ERROR, SYNTAX_ARG_ERROR
+from .constants import CHECKBOX, PLUGINDIR, SEPARATOR, SPINBOX, SYNTAX_ARG_ERROR, SYNTAX_ERROR
 from .funcprint import pprint
 from .puddleobjects import PuddleConfig
-from .util import PluginFunction, translate, to_list, to_string
+from .util import PluginFunction, to_list, to_string, translate
 
 numtimes = 0
 stringtags = audioinfo.stringtags
@@ -1072,7 +1071,7 @@ def report_skipped(funcs):
             )
 
 
-class Macro(object):
+class Macro:
     def __init__(self, filename=None):
         object.__init__(self)
         self.name = ''

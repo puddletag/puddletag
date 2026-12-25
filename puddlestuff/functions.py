@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 # functions.py
 
 # Copyright (C) 2008-2010 concentricpuddle, GPL version 3 or later
@@ -40,14 +39,14 @@ import os
 import re
 import traceback
 from collections import defaultdict
-from unidecode import unidecode
 
 import mutagen
 import pyparsing
+from unidecode import unidecode
 
 from . import audioinfo
 from .audioinfo import encode_fn, tag_versions
-from .puddleobjects import safe_name, fnmatch, natural_sort_key
+from .puddleobjects import fnmatch, natural_sort_key, safe_name
 from .translations import translate
 
 PATH = audioinfo.PATH
@@ -252,9 +251,9 @@ def import_text(m_tags, p_pattern, r_tags):
     if not filename:
         return
     try:
-        with open(filename, 'tr', encoding='utf-8') as textfile:
+        with open(filename, encoding='utf-8') as textfile:
             return textfile.read()
-    except EnvironmentError:
+    except OSError:
         return
     except UnicodeDecodeError:
         return
@@ -291,7 +290,7 @@ def less(text, text1):
 def _load_image(filename):
     try:
         return {'data': open(filename, 'rb').read()}
-    except EnvironmentError:
+    except OSError:
         traceback.print_exc()
         pass
 
@@ -895,7 +894,7 @@ def update_from_tag(r_tags, fields, tag='APEv2'):
             values = tag.usertags if tag is not None else None
         if values is None:
             return
-    except EnvironmentError, mutagen.MutagenError:
+    except OSError, mutagen.MutagenError:
         return
     values = dict((k, v) for k, v in values.items() if not k.startswith('__'))
     fields = [_f for _f in [z.strip() for z in fields.split(';')] if _f]

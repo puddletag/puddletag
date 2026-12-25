@@ -1,15 +1,15 @@
 import os
+import pickle
 import traceback
 
 import mutagen
-import pickle
 from PyQt6.QtCore import QT_TRANSLATE_NOOP
 from PyQt6.QtGui import QAction
 from PyQt6.QtWidgets import QFileDialog
 
-from .. import status
 from ... import puddletag
 from ...translations import translate
+from .. import status
 
 last_fn = {'fn': '~'}
 

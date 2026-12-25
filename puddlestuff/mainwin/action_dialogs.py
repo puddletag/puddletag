@@ -1,11 +1,11 @@
 from functools import partial
 
 from PyQt6.QtCore import Qt
-from PyQt6.QtWidgets import QPushButton, QHBoxLayout, QListWidgetItem
+from PyQt6.QtWidgets import QHBoxLayout, QListWidgetItem, QPushButton
 
 from ..actiondlg import ActionWindow, CreateFunction
 from ..constants import RIGHTDOCK, SELECTIONCHANGED
-from ..mainwin.funcs import run_func, applyaction
+from ..mainwin.funcs import applyaction, run_func
 from ..puddleobjects import PuddleConfig
 from ..translations import translate
 
@@ -17,7 +17,7 @@ class ActionDialog(ActionWindow):
         if 'status' in kwargs:
             self._status = kwargs['status']
             del kwargs['status']
-        super(ActionDialog, self).__init__(*args, **kwargs)
+        super().__init__(*args, **kwargs)
         self.okcancel.okButton.hide()
         self.okcancel.cancelButton.hide()
         self._apply = QPushButton(translate('Defaults', 'Appl&y'))
@@ -65,7 +65,7 @@ class ActionDialog(ActionWindow):
         self.saveChecked()
 
     def showEvent(self, event):
-        super(ActionDialog, self).showEvent(event)
+        super().showEvent(event)
         if self.example:
             self.updateExample()
 
@@ -77,7 +77,7 @@ class FunctionDialog(CreateFunction):
         if 'status' in kwargs:
             self._status = kwargs['status']
             del kwargs['status']
-        super(FunctionDialog, self).__init__(*args, **kwargs)
+        super().__init__(*args, **kwargs)
         self.okcancel.okButton.hide()
         self.okcancel.cancelButton.hide()
         self._apply = QPushButton(translate('Defaults', 'Appl&y'))
@@ -117,7 +117,7 @@ class FunctionDialog(CreateFunction):
 
     def showEvent(self, event):
         self._update()
-        return super(FunctionDialog, self).showEvent(event)
+        return super().showEvent(event)
 
 
 controls = [('Functions', FunctionDialog, RIGHTDOCK, False), ('Actions', ActionDialog, RIGHTDOCK, False)]

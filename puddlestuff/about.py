@@ -1,12 +1,12 @@
-# -*- coding: utf-8 -*-
-import mutagen
 from importlib import import_module
 from platform import python_version
+
+import mutagen
 from PyQt6.QtCore import PYQT_VERSION_STR, Qt, QUrl, qVersion
 from PyQt6.QtGui import QDesktopServices, QPixmap
 from PyQt6.QtWidgets import QDialog, QHBoxLayout, QLabel, QScrollArea, QTabWidget, QVBoxLayout, QWidget
 
-from . import version_string, changeset
+from . import changeset, version_string
 from .puddleobjects import OKCancel
 from .translations import translate
 

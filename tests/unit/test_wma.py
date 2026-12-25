@@ -9,7 +9,8 @@ import pytest
 from mutagen.asf import ASFBoolAttribute, ASFDWordAttribute
 
 from puddlestuff import audioinfo
-from test_covers import FRONT, stored as cover_stored, write
+from test_covers import FRONT, write
+from test_covers import stored as cover_stored
 
 
 def save(path, fields):
@@ -188,7 +189,7 @@ def test_name_it_cant_store(make_audio):
     path = make_audio('song.wma', title='Song')
     tag = audioinfo.Tag(str(path))
     tag.update({'my/field': ['x'], 'title': ['New']})
-    with pytest.raises(EnvironmentError) as error:
+    with pytest.raises(OSError) as error:
         tag.save()
     assert 'my/field' in error.value.strerror and 'WMA' in error.value.strerror
     assert stored(mutagen.asf.ASF(path).tags) == {'Title': ['Song']}

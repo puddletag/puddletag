@@ -1,5 +1,4 @@
-# -*- coding: utf-8 -*-
-from PyQt6.QtWidgets import QCheckBox, QLabel, QHBoxLayout, QSpinBox, QVBoxLayout, QWidget
+from PyQt6.QtWidgets import QCheckBox, QHBoxLayout, QLabel, QSpinBox, QVBoxLayout, QWidget
 
 from .translations import translate
 

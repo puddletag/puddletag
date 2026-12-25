@@ -23,12 +23,12 @@ from ..colours import derived, readable_text
 from ..puddleobjects import ListButtons, PuddleConfig
 
 pyqtRemoveInputHook()
-from ..constants import LEFTDOCK, SELECTIONCHANGED, BLANK, KEEP, SEPARATOR
 from functools import partial
+
+from ..constants import BLANK, CONFIGDIR, KEEP, LEFTDOCK, SELECTIONCHANGED, SEPARATOR
 from ..puddlesettings import SettingsError
 from ..translations import translate
 from .unsaved import UnsavedEdits
-from ..constants import CONFIGDIR
 
 
 def loadsettings():
