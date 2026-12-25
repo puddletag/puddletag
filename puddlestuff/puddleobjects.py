@@ -89,8 +89,6 @@ from .audioinfo import DATA, DEFAULT_COVER, DESCRIPTION, IMAGETYPE, INFOTAGS, ge
 from .constants import ACTIONDIR, CONFIGDIR
 from .translations import translate
 
-path = os.path
-
 # The cover formats Copy and Paste carry as the original bytes.
 COVER_MIMES = ('image/jpeg', 'image/png')
 

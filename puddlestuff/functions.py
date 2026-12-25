@@ -50,14 +50,9 @@ from .audioinfo import encode_fn, tag_versions
 from .puddleobjects import fnmatch, natural_sort_key, safe_name
 from .translations import translate
 
-PATH = audioinfo.PATH
-DIRPATH = audioinfo.DIRPATH
-
-true = '1'
-false = '0'
-path = os.path
-
-D = decimal.Decimal
+# What the scripts' functions return for False and True.
+_FALSE = '0'
+_TRUE = '1'
 
 
 def _plain(value):
@@ -70,23 +65,14 @@ def _compare(op, text, text1):
         text, text1 = float(text), float(text1)
     except TypeError, ValueError:
         pass
-    return true if op(text, text1) else false
+    return _TRUE if op(text, text1) else _FALSE
 
 
 def add(text, text1):
     try:
-        return _plain(D(str(text)) + D(str(text1)))
+        return _plain(decimal.Decimal(str(text)) + decimal.Decimal(str(text1)))
     except decimal.InvalidOperation:
         return
-
-
-_padding = '0'
-
-
-def _pad(text, numlen):
-    if len(text) < numlen:
-        text = f'{_padding * ((numlen - len(text)) // len(_padding))}{text}'
-    return text
 
 
 def autonumbering(r_tags, minimum=1, restart=False, padding=1, state=None):
@@ -105,12 +91,7 @@ def autonumbering(r_tags, minimum=1, restart=False, padding=1, state=None):
     else:
         counter = int(state.get('__counter', 1))
 
-    tracknum = str(minimum + counter - 1)
-
-    if padding > 1:
-        return _pad(tracknum, padding)
-    else:
-        return tracknum
+    return str(minimum + counter - 1).rjust(padding, '0')
 
 
 def check_truth(text):
@@ -126,6 +107,9 @@ def and_(text, text1):
 def caps(text):
     # Capitalizes the first letter of each word in string and
     # converts the rest to lower case.
+    # Not titleCase itself in the functions dict: $caps would take
+    # titleCase's other parameters too, and the Functions window, which lists
+    # each function with a docstring, would list Case conversion twice.
     return titleCase(text)
 
 
@@ -160,11 +144,11 @@ def char(text):
 def div(n_numerator, n_divisor):
     if n_divisor == 0:
         raise FuncError(translate('Functions', 'Cannot divide by zero.'))
-    return _plain(D(n_numerator) / D(n_divisor))
+    return _plain(decimal.Decimal(n_numerator) / decimal.Decimal(n_divisor))
 
 
 def eql(text, text1):
-    return true if text == text1 else false
+    return _TRUE if text == text1 else _FALSE
 
 
 # Contributed by Stjujsckij Nickolaj
@@ -190,7 +174,7 @@ euc_jp, cp932, euc_jis_2004, shift_jis, johab, big5, big5hkscs, gb2312, gb18030,
 def filenametotag(m_tags, p_pattern):
     """Filename to Tag, File->Tag '$1'
     &Pattern, text"""
-    return findfunc.filenametotag(p_pattern, m_tags[PATH], True)
+    return findfunc.filenametotag(p_pattern, m_tags[audioinfo.PATH], True)
 
 
 def floor(n_value):
@@ -227,8 +211,8 @@ def hasformat(tags, p_pat, text=None):
     if text is None:
         text = tags.get(audioinfo.FILENAME, '')
     if findfunc.filenametotag(p_pat, text):
-        return true
-    return false
+        return _TRUE
+    return _FALSE
 
 
 def if_(text, text1, z):
@@ -263,9 +247,9 @@ def import_text(m_tags, p_pattern, r_tags):
 def isdigit(text):
     try:
         decimal.Decimal(text)
-        return true
+        return _TRUE
     except decimal.InvalidOperation:
-        return false
+        return _FALSE
 
 
 def left(text, n):
@@ -413,10 +397,8 @@ def tag_to_filename(pattern, m_tags, r_tags, ext=True, state=None, is_dir=False)
         state = {}
 
     tags = m_tags
-    tf = findfunc.parsefunc
-    path_join = os.path.join
 
-    path_seps, text = tf(pattern, tags, state=state, path_sep='/')
+    path_seps, text = findfunc.parsefunc(pattern, tags, state=state, path_sep='/')
 
     start_pos = 0
     new_dirs = []
@@ -449,16 +431,16 @@ def tag_to_filename(pattern, m_tags, r_tags, ext=True, state=None, is_dir=False)
 
         dirpath = r_tags.dirpath
 
-        new_fn = encode_fn(path_join(*new_dirs))
+        new_fn = encode_fn(os.path.join(*new_dirs))
 
         if new_fn.startswith('./'):
-            return add_extension(path_join(dirpath, new_fn[len('./') :]), tags, ext)
+            return add_extension(os.path.join(dirpath, new_fn[len('./') :]), tags, ext)
         elif new_fn.startswith('../'):
             parent = dirpath
             while new_fn.startswith('../'):
                 parent = os.path.dirname(parent)
                 new_fn = new_fn[len('../') :]
-            return add_extension(path_join(parent, new_fn), tags, ext)
+            return add_extension(os.path.join(parent, new_fn), tags, ext)
         elif count and '..' not in subdirs:
             subdirs = dirpath.split('/')
             if count >= len(subdirs):
@@ -497,22 +479,21 @@ def move(m_tags, p_pattern, r_tags, ext=True, state=None):
 
 
 def mul(n_x, n_y):
-    D = decimal.Decimal
-    return _plain(D(n_x) * D(n_y))
+    return _plain(decimal.Decimal(n_x) * decimal.Decimal(n_y))
 
 
 def neql(text, text1):
     if text == text1:
-        return false
+        return _FALSE
     else:
-        return true
+        return _TRUE
 
 
 def not_(text):
-    return false if check_truth(text) else true
+    return _FALSE if check_truth(text) else _TRUE
 
 
-def num(text, n_len, add_sep=false):
+def num(text, n_len, add_sep=_FALSE):
     if not text:
         return ''
     n_len = int(n_len)
@@ -535,11 +516,11 @@ def num(text, n_len, add_sep=false):
 
 
 def odd(n_number):
-    return true if (n_number % 2 != 0) else false
+    return _TRUE if (n_number % 2 != 0) else _FALSE
 
 
 def or_(text, text1):
-    return true if (check_truth(text) or check_truth(text1)) else false
+    return _TRUE if (check_truth(text) or check_truth(text1)) else _FALSE
 
 
 def rand():
@@ -550,7 +531,7 @@ def rand():
 
 def _round(n_value):
     # The docs promise x.5 rounds up; round() would round half to even.
-    return str(n_value.quantize(D(1), rounding=decimal.ROUND_HALF_UP))
+    return str(n_value.quantize(decimal.Decimal(1), rounding=decimal.ROUND_HALF_UP))
 
 
 def re_escape(rex, chars=r'^$[]\+*?.(){},|'):
@@ -773,12 +754,12 @@ def save_artwork(m_tags, pattern, r_tags, state=None, write=True):
 
         if data not in state['artwork_data']:
             state['artwork_data'].add(data)
-        elif path.exists(fn):
+        elif os.path.exists(fn):
             continue
 
-        name = path.splitext(fn)[0]
+        name = os.path.splitext(fn)[0]
         i = 1
-        while path.exists(fn):
+        while os.path.exists(fn):
             fn = f'{name}_{i}{extension}'
             i += 1
 
@@ -846,7 +827,7 @@ def tag_dir(m_tags, pattern, r_tags, state=None):
     filename = tag_to_filename(pattern, m_tags, r_tags, False, state, True)
     if filename:
         state['tag_dir'].add(encode_fn(filename))
-        return {DIRPATH: filename}
+        return {audioinfo.DIRPATH: filename}
 
 
 def texttotag(tags, input_text, p_pattern, output, state=None):
