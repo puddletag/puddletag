@@ -216,12 +216,11 @@ def save_lock(filename):
         lock.unlock()
 
 
-def write_atomic(path, text, encoding=None):
+def write_atomic(path, text, encoding='utf-8'):
     """Writes text to path whole or not at all, through a new file beside
     it that is then renamed over it: a save that fails, or is cut short,
-    leaves the old file as it was. text is a str, written with encoding
-    (None: the one open() uses, so each file keeps the encoding its
-    reader expects), or bytes. A symbolic link stays a link, and the file
+    leaves the old file as it was. text is a str, written with encoding,
+    or bytes. A symbolic link stays a link, and the file
     it points to gets the text. The file keeps its permissions; a new file
     gets those open() would give it. A file that can't be written to is
     left alone: PermissionError, as open() raises."""
@@ -273,6 +272,64 @@ class DamagedConfig(NamedTuple):
 # The settings files found damaged since puddletag started, until the
 # main window names them at start-up.
 damaged_configs: list[DamagedConfig] = []
+
+
+def keep_aside(filename, prefix, reason):
+    """Rename the damaged file so that nothing saves over it, and
+    record it. Returns False when another puddletag moved it first. A
+    link stays: the file it points to is renamed, beside itself."""
+    real = os.path.realpath(filename) if os.path.islink(filename) else filename
+    stamp = time.strftime('%Y%m%d-%H%M%S')
+    kept = f'{real}.bad-{stamp}'
+    number = 2
+    # os.rename replaces an existing target.
+    while os.path.lexists(kept):
+        kept = f'{real}.bad-{stamp}-{number}'
+        number += 1
+    try:
+        os.rename(real, kept)
+    except FileNotFoundError:
+        return False
+    except OSError as e:
+        if any(entry.path == filename and entry.kept is None for entry in damaged_configs):
+            return True
+        kept = None
+        logging.warning(
+            QT_TRANSLATE_NOOP(
+                'Messages',
+                "Couldn't read %s, so puddletag goes on without the settings it holds; "
+                "it is left as it is: it can't be renamed (%s)",
+            ),
+            filename,
+            e,
+            extra={'details': f'{prefix}: {reason}'},
+        )
+    else:
+        logging.warning(
+            QT_TRANSLATE_NOOP(
+                'Messages', "Couldn't read %s, so puddletag goes on without the settings it holds; it is kept as %s"
+            ),
+            filename,
+            kept,
+            extra={'details': f'{prefix}: {reason}'},
+        )
+    damaged_configs.append(DamagedConfig(filename, kept, reason))
+    return True
+
+
+def read_settings_lines(filename):
+    """The lines of a settings file that isn't JSON, or None when it's
+    missing or can't be read; one that can't be read is kept aside, as
+    PuddleConfig does."""
+    try:
+        with open(filename, encoding='utf-8-sig') as f:
+            return f.read().split('\n')
+    except FileNotFoundError:
+        return None
+    except (OSError, UnicodeDecodeError) as error:
+        keep_aside(filename, 'Error reading config file', str(error))
+        return None
+
 
 # The settings folders already reported as unwritable this session.
 unsaved_folders = set()
@@ -384,49 +441,6 @@ class PuddleConfig:
         settings[section][key] = value
         self.save()
 
-    def _keep_aside(self, prefix, reason):
-        """Rename the damaged file so that nothing saves over it, and
-        record it. Returns False when another puddletag moved it first. A
-        link stays: the file it points to is renamed, beside itself."""
-        filename = self.filename
-        real = os.path.realpath(filename) if os.path.islink(filename) else filename
-        stamp = time.strftime('%Y%m%d-%H%M%S')
-        kept = f'{real}.bad-{stamp}'
-        number = 2
-        # os.rename replaces an existing target.
-        while os.path.lexists(kept):
-            kept = f'{real}.bad-{stamp}-{number}'
-            number += 1
-        try:
-            os.rename(real, kept)
-        except FileNotFoundError:
-            return False
-        except OSError as e:
-            if any(entry.path == filename and entry.kept is None for entry in damaged_configs):
-                return True
-            kept = None
-            logging.warning(
-                QT_TRANSLATE_NOOP(
-                    'Messages',
-                    "Couldn't read %s, so puddletag goes on without the settings it holds; "
-                    "it is left as it is: it can't be renamed (%s)",
-                ),
-                filename,
-                e,
-                extra={'details': f'{prefix}: {reason}'},
-            )
-        else:
-            logging.warning(
-                QT_TRANSLATE_NOOP(
-                    'Messages', "Couldn't read %s, so puddletag goes on without the settings it holds; it is kept as %s"
-                ),
-                filename,
-                kept,
-                extra={'details': f'{prefix}: {reason}'},
-            )
-        damaged_configs.append(DamagedConfig(filename, kept, reason))
-        return True
-
     def _read(self):
         """The settings in the file: {} when it is missing or empty, None
         when it is damaged (and kept aside)."""
@@ -454,7 +468,7 @@ class PuddleConfig:
                 raise ValueError(f'its top level is a {type(settings).__name__}, not an object')
             return settings
         except ValueError as e:
-            if not self._keep_aside(prefix, str(e)):
+            if not keep_aside(self.filename, prefix, str(e)):
                 return {}
             return None
 
@@ -1055,11 +1069,10 @@ def fnmatch(pattern, files, matchcase=False):
 def gettaglist():
     cparser = PuddleConfig()
     filename = os.path.join(cparser.savedir, 'usertags')
-    try:
-        lines = sorted(set([z.strip() for z in open(filename).read().split('\n')]))
-    except OSError:
-        lines = audioinfo.FIELDS[::]
-    return lines
+    lines = read_settings_lines(filename)
+    if lines is None:
+        return audioinfo.FIELDS[::]
+    return sorted(set(line.strip() for line in lines))
 
 
 def settaglist(tags):

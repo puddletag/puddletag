@@ -318,6 +318,44 @@ def test_read_only_genres_file_is_left_alone(tmp_path, listed):
     assert sorted(os.listdir(tmp_path)) == ['genres']
 
 
+def spoil_not_utf8(path):
+    path.write_bytes(b'Caf\xe9')
+
+
+def spoil_unreadable(path):
+    path.write_text('Pop')
+    path.chmod(0)
+
+
+@pytest.mark.parametrize(
+    'spoil',
+    [
+        spoil_not_utf8,
+        pytest.param(
+            spoil_unreadable,
+            marks=pytest.mark.skipif(os.geteuid() == 0, reason='root can read a file without permissions'),
+        ),
+    ],
+)
+def test_settings_list_it_cant_read_gives_the_defaults(tmp_path, spoil):
+    # menus.txt: "One it can't read, cut short by a crash or broken by a hand
+    # edit, is renamed with ``.bad-`` and the date and time added to its name
+    # (``puddletag.conf.bad-20261129-164500``), so nothing saves over it:
+    # puddletag goes on without what the file held, and, once its window is
+    # up, names the file and what was wrong in **Messages**." Synthetic.
+    genres_file = tmp_path / 'genres'
+    mappings_file = tmp_path / 'mappings'
+    spoil(genres_file)
+    spoil(mappings_file)
+
+    assert genres.load_genres(str(genres_file)) == audioinfo.GENRES
+    assert audioinfo.loadmapping(str(mappings_file), {'a': {'b': 'c'}}) == {'a': {'b': 'c'}}
+
+    for path in (genres_file, mappings_file):
+        assert not path.exists()
+        assert len(list(tmp_path.glob(path.name + '.bad-*'))) == 1
+
+
 def test_mappings_file_stays_whole_on_a_full_disk(clean_profile, qtbot, monkeypatch, listed):
     # preferences.txt: "The mappings are saved to the **mappings** file in
     # puddletag's configuration folder only when they differ from the

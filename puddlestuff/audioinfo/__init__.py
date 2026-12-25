@@ -94,13 +94,12 @@ revmapping = {}
 
 
 def loadmapping(filepath, default=None):
-    try:
-        lines = open(filepath).read().split('\n')
-    except OSError:
-        if default:
-            return default
-        else:
-            return {}
+    # Imported here: puddleobjects imports this package.
+    from ..puddleobjects import read_settings_lines
+
+    lines = read_settings_lines(filepath)
+    if lines is None:
+        return default or {}
     mappings = {}
     for l in lines:
         tags = [z.strip() for z in l.split(',')]

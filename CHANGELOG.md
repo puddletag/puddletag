@@ -13,6 +13,14 @@ announces each new release.
 
 ## [Unreleased]
 
+### Fixed
+
+- puddletag starts again when its genres, its tag mappings, its list of
+  fields or the order of the Mass Tagging profiles isn't UTF-8 text, as
+  after an edit in an editor set to another encoding. It goes on without
+  that file, keeps it with `.bad-` and the date added to its name, and
+  names it in Messages.
+
 ## [3.0.0] - 2026-12-24
 
 ### Added

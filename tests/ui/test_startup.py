@@ -329,6 +329,37 @@ def test_settings_file_it_cannot_read_is_named_once(damaged_settings, mainwin, l
     assert [m for m in listed() if m[0] == 'WARNING'] == []
 
 
+NOT_UTF8 = b'Caf\xe9,x,y\nPop\n'
+
+
+@pytest.fixture(params=['genres', 'mappings', 'masstagging/order', 'usertags'])
+def settings_not_utf8(request, clean_profile):
+    """A settings file saved in Latin-1, as an editor set to it leaves it.
+    Synthetic."""
+    path = Path(constants.CONFIGDIR) / request.param
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_bytes(NOT_UTF8)
+    return path
+
+
+def test_settings_file_not_in_utf8_is_kept_and_named(settings_not_utf8, mainwin, listed, qtbot):
+    # menus.txt: "One it can't read, cut short by a crash or broken by a hand
+    # edit, is renamed with ``.bad-`` and the date and time added to its name
+    # (``puddletag.conf.bad-20261129-164500``), so nothing saves over it:
+    # puddletag goes on without what the file held, and, once its window is
+    # up, names the file and what was wrong in **Messages**."
+    assert mainwin.isVisible()
+    [kept] = settings_not_utf8.parent.glob(settings_not_utf8.name + '.bad-*')
+    [message] = [m for m in listed.messages() if m.levelname == 'WARNING']
+
+    assert kept.read_bytes() == NOT_UTF8
+    assert message.text() == (
+        f"Couldn't read {settings_not_utf8}, so puddletag goes on without the settings it holds; it is kept as {kept}"
+    )
+    assert "can't decode byte 0xe9" in message.details()
+    qtbot.waitUntil(mainwin._messages.isVisible)
+
+
 @pytest.fixture
 def id3v1_choice_saved_as_text(clean_profile):
     """The ID3v1 choice saved as text where a number goes, as a hand edit
