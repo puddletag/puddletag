@@ -95,6 +95,40 @@ def test_settings_file_stays_whole_on_a_full_disk(tmp_path, listed):
     assert sorted(os.listdir(tmp_path)) == ['puddletag.conf']
 
 
+@pytest.mark.skipif(os.geteuid() == 0, reason='root can write in a read-only folder')
+def test_settings_folder_that_cant_be_made_gives_the_reason(tmp_path, listed):
+    # menus.txt: "When puddletag can't save its settings, because their
+    # folder or a file in it can't be written to, or the disk is full, it
+    # says so once in **Messages**, naming the folder and the reason".
+    # Synthetic.
+    locked = tmp_path / 'locked'
+    locked.mkdir()
+    locked.chmod(0o555)
+    try:
+        PuddleConfig(str(locked / 'sub' / 'x.conf')).set('s', 'k', 1)
+        assert warned(listed) == [CANT_SAVE.format(locked / 'sub', 'Permission denied')]
+
+        config = PuddleConfig(str(locked / 'sub' / 'x.conf'))
+        config.data['s'] = {'k': 1}
+        with pytest.raises(PermissionError):
+            config.save(report=False)
+    finally:
+        locked.chmod(0o755)
+
+
+def test_settings_file_named_without_a_folder(tmp_path, monkeypatch, listed):
+    # menus.txt: "When puddletag can't save its settings, because their
+    # folder or a file in it can't be written to, or the disk is full, it
+    # says so once in **Messages**". A settings file named without a folder
+    # is saved in the current one, and nothing is said. Synthetic.
+    monkeypatch.chdir(tmp_path)
+
+    PuddleConfig('x.conf').set('s', 'k', 1)
+
+    assert on_disk(tmp_path / 'x.conf') == {'s': {'k': 1}}
+    assert warned(listed) == []
+
+
 def test_menus_file_stays_whole_on_a_full_disk(clean_profile, listed):
     # menus.txt (saved whole): "a save that fails, on a full disk say, or
     # is cut short by a crash leaves the file as it was." The menus text

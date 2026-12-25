@@ -507,16 +507,10 @@ class PuddleConfig:
             return
 
         filename = self.filename
-        if not os.path.exists(filename):
-            dirname = os.path.dirname(filename)
-            try:
-                os.makedirs(dirname)
-            except:
-                pass
-
-        # Held from the read to the rename: another puddletag saving this
-        # file meanwhile waits, then reads what this one wrote.
         try:
+            os.makedirs(os.path.dirname(os.path.abspath(filename)), exist_ok=True)
+            # Held from the read to the rename: another puddletag saving this
+            # file meanwhile waits, then reads what this one wrote.
             with save_lock(filename):
                 merged = self._read()
                 if merged is None:
