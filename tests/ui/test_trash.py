@@ -214,7 +214,7 @@ def test_confirmation_turned_off(mainwin, user, loaded, qtbot, dialogs, restore_
     assert dialogs.calls == []
     assert loaded_paths(table) == [str(paths[0]), str(paths[2])]
     assert len(trashed(paths[1])) == 1
-    with open(confirmations._filename) as f:
+    with open(confirmations._filename, encoding='utf-8') as f:
         saved = {c['name']: c['value'] for c in json.load(f).values()}
     assert saved == {'trash_files': False, 'preview_mode': True, 'unsaved_text': True}
 

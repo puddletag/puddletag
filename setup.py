@@ -3,20 +3,20 @@ from setuptools import setup
 
 def _runtime_dependencies():
     """Read the runtime dependencies from the requirements file"""
-    with open('requirements.txt') as f:
+    with open('requirements.txt', encoding='utf-8') as f:
         return f.read().splitlines()
 
 
 def _version():
     """Read the version from the puddlestuff package"""
     version = {}
-    with open('puddlestuff/__init__.py') as fp:
+    with open('puddlestuff/__init__.py', encoding='utf-8') as fp:
         exec(fp.read(), version)
     return version['version_string']
 
 
 def readme():
-    with open('README.md') as f:
+    with open('README.md', encoding='utf-8') as f:
         return f.read()
 
 

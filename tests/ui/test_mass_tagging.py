@@ -966,7 +966,7 @@ def test_puddletag_starts_with_a_broken_profile(mainwin, qtbot, restart):
     # tut5.txt, How to use it: "A profile whose file puddletag can't read
     # isn't listed: the **Masstagging** window's log names the file instead."
     # Synthetic broken file; puddletag still starts.
-    with open(os.path.join(CONFIGDIR, 'masstagging', 'Broken.mtp'), 'w') as f:
+    with open(os.path.join(CONFIGDIR, 'masstagging', 'Broken.mtp'), 'w', encoding='utf-8') as f:
         f.write('{"info": 5}')
     new = restart()
     [window] = new.findChildren(MassTagWindow)
@@ -1014,7 +1014,7 @@ def test_start_leaves_an_old_ini_profile_alone(mainwin, qtbot, restart):
     # Synthetic INI profile, as puddletag wrote them before 1.0; puddletag no
     # longer reads INI configuration, so a start must not touch the file.
     folder = os.path.join(CONFIGDIR, 'masstagging')
-    with open(os.path.join(folder, 'Old.conf'), 'w') as f:
+    with open(os.path.join(folder, 'Old.conf'), 'w', encoding='utf-8') as f:
         f.write('[info]\nname = Old\nnumsources = 0\n')
     restart()
     assert sorted(os.listdir(folder)) == ['Old.conf']
@@ -1022,7 +1022,7 @@ def test_start_leaves_an_old_ini_profile_alone(mainwin, qtbot, restart):
 
 def saved_sources(name):
     """The tag sources a profile's file on disk names, in its order."""
-    with open(os.path.join(CONFIGDIR, 'masstagging', f'{name}.mtp')) as f:
+    with open(os.path.join(CONFIGDIR, 'masstagging', f'{name}.mtp'), encoding='utf-8') as f:
         data = json.load(f)
     return [data[f'config{n}']['source'] for n in range(data['info']['numsources'])]
 
@@ -1308,7 +1308,7 @@ def combo_rows(window):
 def profile_files():
     """The profile folder's files, and its order file's lines."""
     folder = os.path.join(CONFIGDIR, 'masstagging')
-    with open(os.path.join(folder, 'order')) as f:
+    with open(os.path.join(folder, 'order'), encoding='utf-8') as f:
         return sorted(os.listdir(folder)), f.read().split('\n')
 
 

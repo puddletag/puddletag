@@ -80,7 +80,7 @@ def describe(func):
 def test_default_action_loads_as_written(name):
     # Expected: the shipped file's own content.
     path = os.path.join(DATADIR, SHIPPED[name])
-    with open(path) as f:
+    with open(path, encoding='utf-8') as f:
         saved = json.load(f)
     funcs, loaded_name = load_macro_info(path)
     assert loaded_name == name

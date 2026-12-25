@@ -1403,10 +1403,10 @@ def test_debug_on_writes_the_named_file(folder, tmp_path, monkeypatch):
     # filesystem being littered with junk files."
     monkeypatch.chdir(tmp_path)
 
-    fields = album_fields(folder, 'debug "on" "debug.out"\noutputto "album"\nsay "ok"')
+    fields = album_fields(folder, 'debug "on" "debug.out"\noutputto "album"\nsay "Café"')
 
-    assert fields == {'album': 'ok'}
-    assert (tmp_path / 'debug.out').read_text() != ''
+    assert fields == {'album': 'Café'}
+    assert 'Café' in (tmp_path / 'debug.out').read_text(encoding='utf-8')
 
 
 def test_debug_off_writes_nothing(folder, tmp_path, monkeypatch):

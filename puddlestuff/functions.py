@@ -289,7 +289,8 @@ def less(text, text1):
 
 def _load_image(filename):
     try:
-        return {'data': open(filename, 'rb').read()}
+        with open(filename, 'rb') as f:
+            return {'data': f.read()}
     except OSError:
         traceback.print_exc()
         pass
@@ -766,9 +767,8 @@ def save_artwork(m_tags, pattern, r_tags, state=None, write=True):
             i += 1
 
         if write:
-            fobj = open(fn, 'w+b')
-            fobj.write(data)
-            fobj.close()
+            with open(fn, 'w+b') as fobj:
+                fobj.write(data)
         else:
             return fn
 

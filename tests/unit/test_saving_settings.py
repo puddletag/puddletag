@@ -134,12 +134,12 @@ def test_menus_file_stays_whole_on_a_full_disk(clean_profile, listed):
     # is cut short by a crash leaves the file as it was." The menus text
     # is synthetic, too long for the disk.
     path = Path(ls.menu_path)
-    path.write_text('{}')
+    path.write_text('{}', encoding='utf-8')
 
     with disk_full():
         assert ls.write_file(str(path), json.dumps({'x': 'x' * (2 * LIMIT)})) is False
 
-    assert path.read_text() == '{}'
+    assert path.read_text(encoding='utf-8') == '{}'
     assert beside('menus') == ['menus']
     [message] = [m for m in listed.messages() if m.levelname == 'WARNING']
     assert message.details().splitlines()[0] == str(path)
@@ -151,13 +151,13 @@ def test_backup_copy_stays_whole_on_a_full_disk(clean_profile):
     # is cut short by a crash leaves the file as it was." Synthetic files;
     # the menus file is too long for the disk.
     path = Path(ls.menu_path)
-    path.write_text(json.dumps({'x': 'x' * (2 * LIMIT)}))
-    Path(ls.menu_path + '.bak').write_text('{"older": 1}')
+    path.write_text(json.dumps({'x': 'x' * (2 * LIMIT)}), encoding='utf-8')
+    Path(ls.menu_path + '.bak').write_text('{"older": 1}', encoding='utf-8')
 
     with disk_full():
         assert ls.keep_copy(str(path)) is False
 
-    assert Path(ls.menu_path + '.bak').read_text() == '{"older": 1}'
+    assert Path(ls.menu_path + '.bak').read_text(encoding='utf-8') == '{"older": 1}'
     assert beside('menus') == ['menus', 'menus.bak']
 
 

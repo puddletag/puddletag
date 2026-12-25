@@ -239,11 +239,11 @@ class Cursor:
 
     @debug_file.setter
     def debug_file(self, filename):
-        if not filename:
-            self._debug_file = None
-            return
-        f = open(filename, 'w')
-        self._debug_file = f
+        self._debug_file = filename or None
+        if filename:
+            # Emptied here; log() adds to it.
+            with open(filename, 'w', encoding='utf-8'):
+                pass
 
     @property
     def field(self):
@@ -283,8 +283,8 @@ class Cursor:
 
     def log(self, text):
         if self.debug and self.debug_file:
-            self._debug_file.write('\n' + text)
-            self._debug_file.flush()
+            with open(self.debug_file, 'a', encoding='utf-8') as f:
+                f.write('\n' + text)
         elif self.debug:
             logging.debug('%s', text)
 

@@ -19,8 +19,6 @@
 # Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 
 import os
-import urllib.error
-import urllib.parse
 import urllib.request
 from collections import defaultdict
 from os import path
@@ -415,46 +413,45 @@ class RhythmDB(ContentHandler):
 
     def save(self):
         filename = path.join(path.dirname(self.filename), 'rhythmbox.xml')
-        f = open(filename, 'w')
-        entry = [self.head + '\n']
-        for album in self.tracks:
-            for track in album:
-                entry.append('  <entry type="song">\n')
-                for key, tagvalue in track.items():
-                    try:
-                        if key.startswith('___'):
-                            tagname = key[len('___') :]
-                        else:
-                            temp = RECONVERSION[key](tagvalue)
-                            tagname = list(temp.keys())[0]
-                            tagvalue = temp[tagname]
-                    except TypeError:
-                        tagname = RECONVERSION[key]
-                    except KeyError:
-                        continue
+        with open(filename, 'w', encoding='utf-8') as f:
+            entry = [self.head + '\n']
+            for album in self.tracks:
+                for track in album:
+                    entry.append('  <entry type="song">\n')
+                    for key, tagvalue in track.items():
+                        try:
+                            if key.startswith('___'):
+                                tagname = key[len('___') :]
+                            else:
+                                temp = RECONVERSION[key](tagvalue)
+                                tagname = list(temp.keys())[0]
+                                tagvalue = temp[tagname]
+                        except TypeError:
+                            tagname = RECONVERSION[key]
+                        except KeyError:
+                            continue
+                        entry.append(
+                            '    <%s>%s</%s>\n'
+                            % (self._escapedText(tagname), self._escapedText(tagvalue), self._escapedText(tagname))
+                        )
+                    entry.append('  </entry>\n')
+                    f.write(''.join(entry))
+                    entry = []
+
+            entry = []
+            for value in self.extravalues:
+                entry.append('  <entry type ="%s">\n' % value['name'])
+                [
                     entry.append(
                         '    <%s>%s</%s>\n'
-                        % (self._escapedText(tagname), self._escapedText(tagvalue), self._escapedText(tagname))
+                        % (self._escapedText(val), self._escapedText(value[val]), self._escapedText(val))
                     )
+                    for val in value
+                ]
                 entry.append('  </entry>\n')
                 f.write(''.join(entry))
                 entry = []
-
-        entry = []
-        for value in self.extravalues:
-            entry.append('  <entry type ="%s">\n' % value['name'])
-            [
-                entry.append(
-                    '    <%s>%s</%s>\n'
-                    % (self._escapedText(val), self._escapedText(value[val]), self._escapedText(val))
-                )
-                for val in value
-            ]
-            entry.append('  </entry>\n')
-            f.write(''.join(entry))
-            entry = []
-        f.write('</rhythmdb>')
-        f.close()
+            f.write('</rhythmdb>')
         backup = path.join(path.dirname(self.filename), 'oldrhythmdb.xml')
         if not path.exists(backup):
             os.rename(self.filename, backup)

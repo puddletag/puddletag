@@ -306,7 +306,7 @@ def test_new_genre_joins_the_list(mainwin, user, loaded, qtbot):
     user.click_cell(user.cell(2, 'title'))
     assert 'Synthetic Genre' in listed(panel.combos['genre'])
     mainwin.close()
-    with open(os.path.join(constants.CONFIGDIR, 'genres')) as genres:
+    with open(os.path.join(constants.CONFIGDIR, 'genres'), encoding='utf-8') as genres:
         assert 'Synthetic Genre' in genres.read().splitlines()
 
 

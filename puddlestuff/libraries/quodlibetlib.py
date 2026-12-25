@@ -235,7 +235,8 @@ Tag = audioinfo.model_tag(Tag)
 class QuodLibet:
     def __init__(self, filepath):
         self.edited = False
-        self._tracks = pickle.load(open(filepath, 'rb'))
+        with open(filepath, 'rb') as f:
+            self._tracks = pickle.load(f)
 
         try:
             quodlibet.config.init()
@@ -284,7 +285,8 @@ class QuodLibet:
         if not self.edited:
             return
         filepath = self._filepath + '.puddletag'
-        pickle.dump(self._tracks, open(filepath, 'wb'))
+        with open(filepath, 'wb') as f:
+            pickle.dump(self._tracks, f)
         os.rename(self._filepath, self._filepath + '.bak')
         os.rename(filepath, self._filepath)
 

@@ -707,7 +707,7 @@ def test_settings_file_it_cannot_read_is_named_and_logged(tmp_path):
     assert str(conf) in warning
     assert kept in warning
     assert shown['messages_open']
-    assert Path(kept).read_text() == SETTINGS_CUT_SHORT
+    assert Path(kept).read_text(encoding='utf-8') == SETTINGS_CUT_SHORT
     assert any(str(conf) in line and kept in line for line in session_log().splitlines())
 
 

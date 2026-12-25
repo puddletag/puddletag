@@ -3,7 +3,6 @@ import re
 import threading
 import time
 import urllib.parse
-import urllib.request
 from collections import defaultdict
 from itertools import chain
 from xml.dom import Node, minidom

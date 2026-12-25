@@ -386,7 +386,7 @@ class ImportTextFile(QDialog):
             return True
 
         try:
-            with open(filename) as f:
+            with open(filename, encoding='utf-8') as f:
                 lines = f.readlines()
         except (OSError, UnicodeDecodeError) as detail:
             errormsg = translate(

@@ -1467,7 +1467,7 @@ def write_tidy():
         'Func1': {'arguments': ['x'], 'fields': ['genre'], 'func_name': 'nosuch', 'module': 'puddlestuff.functions'},
         'info': {'name': 'Tidy'},
     }
-    with open(os.path.join(constants.ACTIONDIR, 'tidy.action'), 'w') as f:
+    with open(os.path.join(constants.ACTIONDIR, 'tidy.action'), 'w', encoding='utf-8') as f:
         json.dump(data, f)
 
 

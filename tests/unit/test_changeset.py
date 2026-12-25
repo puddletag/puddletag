@@ -25,7 +25,7 @@ def init_namespace(checkout, source=None):
     # the temp path.
     namespace = {'__file__': str(package / 'checkout.py')}
     if source is None:
-        source = Path(puddlestuff.__file__).read_text()
+        source = Path(puddlestuff.__file__).read_text(encoding='utf-8')
     exec(compile(source, puddlestuff.__file__, 'exec'), namespace)
     return namespace
 
@@ -82,7 +82,7 @@ def test_changeset_from_a_git_checkout(tmp_path, files, dirs, expected):
 def test_build_number_is_appended_to_the_version(tmp_path):
     workflow = (ROOT / '.github/workflows/publish-to-pypi.yml').read_text()
     assert 'sed -i "/_buildid/s/None/$GITHUB_RUN_NUMBER/" puddlestuff/__init__.py' in workflow
-    source = Path(puddlestuff.__file__).read_text()
+    source = Path(puddlestuff.__file__).read_text(encoding='utf-8')
     edited = ''.join(
         line.replace('None', '42', 1) if '_buildid' in line else line for line in source.splitlines(keepends=True)
     )

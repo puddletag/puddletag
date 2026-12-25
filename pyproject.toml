@@ -65,13 +65,19 @@ line-length = 120
 src = [".", "tests/ui", "tests/unit"]
 
 [tool.ruff.lint]
+# PLW1514 is one of ruff's preview rules: only those named in full in
+# `select` are on. It goes once Python 3.14 isn't supported: from 3.15,
+# open() uses UTF-8 by itself.
+preview = true
+explicit-preview-rules = true
 # The rules that find bugs: pyflakes' (F: unused imports and variables,
 # undefined and redefined names) and syntax errors (E9); an `except` that
 # names no error (E722), or names them all and neither raises nor logs it
 # with its traceback (BLE001); a `raise` in one that doesn't say whether
-# the first error is its cause (B904). Then the import order (I) and the
-# syntax newer Pythons replaced (UP).
-select = ["B904", "BLE001", "E722", "E9", "F", "I", "UP"]
+# the first error is its cause (B904); a file never closed (SIM115) or
+# opened in the locale's encoding (PLW1514). Then the import order (I) and
+# the syntax newer Pythons replaced (UP).
+select = ["B904", "BLE001", "E722", "E9", "F", "I", "PLW1514", "SIM115", "UP"]
 # % and .format() where an f-string would do: many of these texts are
 # translated, and those must stay as they are.
 ignore = ["UP031", "UP032"]

@@ -1742,7 +1742,7 @@ def test_refuses_a_changed_changelog(ready, capsys):
     # RELEASING.md, "What it checks" 2: "`puddlestuff/__init__.py`,
     # `CHANGELOG.md`, `net.puddletag.puddletag.metainfo.xml` and
     # `puddletag.1` have no local changes".
-    with open(ready.path / 'CHANGELOG.md', 'a') as file:
+    with open(ready.path / 'CHANGELOG.md', 'a', encoding='utf-8') as file:
         file.write('A synthetic line.\n')
     refused(ready, capsys, ['3.0.0b1', '--yes'], 'CHANGELOG.md has local changes')
 
@@ -1751,7 +1751,7 @@ def test_refuses_a_changed_metainfo(ready, capsys):
     # RELEASING.md, "What it checks" 2: "`puddlestuff/__init__.py`,
     # `CHANGELOG.md`, `net.puddletag.puddletag.metainfo.xml` and
     # `puddletag.1` have no local changes".
-    with open(ready.path / METAINFO_FILE, 'a') as file:
+    with open(ready.path / METAINFO_FILE, 'a', encoding='utf-8') as file:
         file.write('<!-- A synthetic line. -->\n')
     refused(ready, capsys, ['3.0.0b1', '--yes'], f'{METAINFO_FILE} has local changes')
 
@@ -1760,7 +1760,7 @@ def test_refuses_a_changed_man_page(ready, capsys):
     # RELEASING.md, "What it checks" 2: "`puddlestuff/__init__.py`,
     # `CHANGELOG.md`, `net.puddletag.puddletag.metainfo.xml` and
     # `puddletag.1` have no local changes".
-    with open(ready.path / MAN_PAGE_FILE, 'a') as file:
+    with open(ready.path / MAN_PAGE_FILE, 'a', encoding='utf-8') as file:
         file.write('A synthetic line.\n')
     refused(ready, capsys, ['3.0.0b1', '--yes'], f'{MAN_PAGE_FILE} has local changes')
 
@@ -1785,7 +1785,7 @@ def test_refuses_a_staged_version_file(ready, capsys):
     # RELEASING.md, "What it checks" 2: "`puddlestuff/__init__.py`,
     # `CHANGELOG.md`, `net.puddletag.puddletag.metainfo.xml` and
     # `puddletag.1` have no local changes".
-    with open(ready.path / 'puddlestuff' / '__init__.py', 'a') as file:
+    with open(ready.path / 'puddlestuff' / '__init__.py', 'a', encoding='utf-8') as file:
         file.write('# A synthetic line.\n')
     ready.git('add', 'puddlestuff/__init__.py')
     refused(ready, capsys, ['3.0.0b1', '--yes'], 'puddlestuff/__init__.py has local changes')

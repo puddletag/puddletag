@@ -664,7 +664,7 @@ def test_duplicated_mapping_is_saved_with_its_edit(mainwin, user, qtbot, restart
 
     assert ('VorbisComment', 'date', 'year') in rows
     assert ('APEv2', 'date', 'year') in rows
-    with open(mappings_file()) as f:
+    with open(mappings_file(), encoding='utf-8') as f:
         lines = f.read().split('\n')
     assert 'VorbisComment,date,year' in lines
     assert 'APEv2,date,year' in lines
@@ -677,7 +677,7 @@ def test_old_musicbrainz_album_id_mapping_still_applies(mainwin, qtbot, restart,
     tag = mutagen.id3.ID3(path)
     tag.add(mutagen.id3.TXXX(encoding=3, desc='MusicBrainz Album Id', text=['synthetic-album-id']))
     tag.save()
-    with open(mappings_file(), 'w') as f:
+    with open(mappings_file(), 'w', encoding='utf-8') as f:
         f.write('ID3,MusicBrainz Album ID,mbrainz_album_id\n')
 
     win = restart()
@@ -717,7 +717,7 @@ def test_new_row_left_as_it_is_is_not_saved(mainwin, user, qtbot, restart):
 
     assert ('Tag', 'Source', 'Target') not in mapping_rows(window.stack.currentWidget())
     if os.path.exists(mappings_file()):
-        with open(mappings_file()) as f:
+        with open(mappings_file(), encoding='utf-8') as f:
             assert 'Tag,Source,Target' not in f.read()
 
 
@@ -731,7 +731,7 @@ def test_ok_without_changes_writes_no_mappings_file(mainwin, user, qtbot, restar
 
     assert not os.path.exists(mappings_file())
 
-    with open(mappings_file(), 'w') as f:
+    with open(mappings_file(), 'w', encoding='utf-8') as f:
         f.write('\n'.join(','.join(row) for row in defaults))
     win, user = restarted(restart, qtbot, user)
     window = user.open_preferences('Mappings')
@@ -743,7 +743,7 @@ def test_ok_without_changes_writes_no_mappings_file(mainwin, user, qtbot, restar
 def test_puddletag_row_hides_no_other_row(mainwin, user, qtbot, restart):
     # Synthetic: a mappings file with a row whose Tag is puddletag next to
     # a row with the same Original field; the page shows every row.
-    with open(mappings_file(), 'w') as f:
+    with open(mappings_file(), 'w', encoding='utf-8') as f:
         f.write('ID3,artist,singer\npuddletag,artist,performer\n')
 
     win, user = restarted(restart, qtbot, user)
@@ -790,7 +790,7 @@ def test_new_genre_reaches_the_tag_panel_and_the_genres_file(mainwin, make_audio
     combo = panel.combos['genre']
     assert 'Synthetic Genre' in [combo.itemText(i) for i in range(combo.count())]
     restart()
-    with open(os.path.join(constants.CONFIGDIR, 'genres')) as f:
+    with open(os.path.join(constants.CONFIGDIR, 'genres'), encoding='utf-8') as f:
         assert f.read().splitlines()[-1] == 'Synthetic Genre'
 
 
@@ -1061,7 +1061,7 @@ def test_global_mapping_is_listed_and_saved_once(
     user.close_preferences(window)
 
     assert [r for r in rows if r[1:] == ('comment', 'notes')] == [('global', 'comment', 'notes')]
-    with open(mappings_file()) as f:
+    with open(mappings_file(), encoding='utf-8') as f:
         assert [line.strip() for line in f if line.strip().endswith(',comment,notes')] == ['global,comment,notes']
     model = load(win, qtbot, tmp_path / 'music', 1)
     assert model.taginfo[0]['notes'] == ['Synthetic comment']

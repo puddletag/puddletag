@@ -246,7 +246,7 @@ def write_action(filename, name, functions):
             'func_name': func_name,
             'module': 'puddlestuff.functions',
         }
-    with open(action_path(filename), 'w') as f:
+    with open(action_path(filename), 'w', encoding='utf-8') as f:
         json.dump(data, f)
 
 
@@ -1265,7 +1265,7 @@ def test_option_saved_translated_opens_selected_and_saves_english(loaded, user, 
         close_window(user, qtbot, window)
     finally:
         QApplication.removeTranslator(translator)
-    with open(action_path('upper.action')) as f:
+    with open(action_path('upper.action'), encoding='utf-8') as f:
         assert json.load(f)['Func0']['arguments'] == ['UPPER CASE', '., !']
 
 
@@ -1384,14 +1384,14 @@ def write_steps(filename, name, *sections):
     Returns what it wrote."""
     data = {'info': {'name': name}}
     data.update((f'Func{i}', section) for i, section in enumerate(sections))
-    with open(action_path(filename), 'w') as f:
+    with open(action_path(filename), 'w', encoding='utf-8') as f:
         json.dump(data, f)
     return data
 
 
 def saved(filename):
     """The .action file, as JSON."""
-    with open(action_path(filename)) as f:
+    with open(action_path(filename), encoding='utf-8') as f:
         return json.load(f)
 
 

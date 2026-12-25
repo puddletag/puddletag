@@ -2751,7 +2751,7 @@ def synthetic_mapped(clean_profile):
     Synthetic."""
     config = PuddleConfig(str(Path(CONFIGDIR) / 'tagsources.conf'))
     config.set('tagsources', 'lastsource', 'Synthetic')
-    Path(CONFIGDIR, 'mappings').write_text('Synthetic,title,subtitle\n')
+    Path(CONFIGDIR, 'mappings').write_text('Synthetic,title,subtitle\n', encoding='utf-8')
 
 
 def test_mapping_for_the_source_the_window_opens_on(synthetic_mapped, mainwin, make_audio, tmp_path, qtbot, user):

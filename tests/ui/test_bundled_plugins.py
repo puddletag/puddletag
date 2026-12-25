@@ -345,13 +345,13 @@ def exported_files(save_tags_plugin, mainwin, make_audio, tmp_path, qtbot, user)
     bytes_of). Synthetic."""
     music = tmp_path / 'music'
     paths = [make_audio(f'0{number}.mp3', music, title=f'T{number}') for number in (1, 2)]
-    contents = [open(path, 'rb').read() for path in paths]
+    contents = [path.read_bytes() for path in paths]
     load(mainwin, user, qtbot, music, 2)
     return paths, contents
 
 
 def unchanged(paths, contents):
-    return [open(path, 'rb').read() for path in paths] == contents
+    return [path.read_bytes() for path in paths] == contents
 
 
 def test_export_tags_pickles_the_selected_files_tags(exported_files, dialogs, user, tmp_path):

@@ -56,7 +56,7 @@ def shortcuts_with(name, **values):
     data = json.loads(SHIPPED.read_text())
     [entry] = [entry for entry in data.values() if entry.get('name') == name]
     entry.update(values)
-    with open(ls.shortcut_path, 'w') as f:
+    with open(ls.shortcut_path, 'w', encoding='utf-8') as f:
         json.dump(data, f)
 
 
@@ -75,7 +75,7 @@ def loaded(mainwin, make_audio, tmp_path, qtbot, user):
 def unreadable_shortcuts(clean_profile):
     """A shortcuts file cut off in the middle, written before mainwin
     builds the window. Synthetic."""
-    with open(ls.shortcut_path, 'w') as f:
+    with open(ls.shortcut_path, 'w', encoding='utf-8') as f:
         f.write('{"info": {"version": "34"}, "shortcut1": {')
 
 
@@ -97,7 +97,7 @@ def ascii_filesystem(monkeypatch):
 def test_unreadable_shortcuts_file_is_replaced(unreadable_shortcuts, mainwin, user):
     # The docs are silent: puddletag replaces a shortcuts file it can't read
     # with the shipped one and starts, with the menus in place.
-    with open(ls.shortcut_path) as f:
+    with open(ls.shortcut_path, encoding='utf-8') as f:
         assert json.load(f) == json.loads(SHIPPED.read_text())
     assert user.action('Refresh &Selected')
 
@@ -301,7 +301,7 @@ def damaged_settings(request, clean_profile):
     leaves it, written before mainwin builds the window: puddletag.conf
     is read first at start-up, confirmations near the end, after the
     warning about an ASCII filesystem. Synthetic."""
-    with open(os.path.join(constants.CONFIGDIR, request.param), 'w') as f:
+    with open(os.path.join(constants.CONFIGDIR, request.param), 'w', encoding='utf-8') as f:
         f.write(SETTINGS_CUT_SHORT)
     return request.param
 
@@ -317,7 +317,7 @@ def test_settings_file_it_cannot_read_is_kept_and_named(damaged_settings, mainwi
 
     assert os.path.join(constants.CONFIGDIR, damaged_settings) in text
     assert kept in text
-    assert Path(kept).read_text() == SETTINGS_CUT_SHORT
+    assert Path(kept).read_text(encoding='utf-8') == SETTINGS_CUT_SHORT
     qtbot.waitUntil(mainwin._messages.isVisible)
 
 

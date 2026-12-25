@@ -50,7 +50,7 @@ def write_profiles(folder, files, order=None):
     for filename, mtp in files.items():
         save_mtp(mtp, os.path.join(folder, filename))
     if order is not None:
-        with open(os.path.join(folder, 'order'), 'w') as f:
+        with open(os.path.join(folder, 'order'), 'w', encoding='utf-8') as f:
             f.write('\n'.join(order))
 
 
@@ -258,7 +258,7 @@ def test_a_tag_source_puddletag_lacks_keeps_its_name_when_saved_again(tmp_path):
     save_mtp(profile('Old', [source_profile('Gone Source'), source_profile('First Source')]), str(tmp_path / 'a.mtp'))
     loaded = mtp_from_file(str(tmp_path / 'a.mtp'), SOURCES)
     save_mtp(loaded, str(tmp_path / 'b.mtp'))
-    with open(tmp_path / 'b.mtp') as f:
+    with open(tmp_path / 'b.mtp', encoding='utf-8') as f:
         data = json.load(f)
     assert [data['config0']['source'], data['config1']['source']] == ['Gone Source', 'First Source']
 
@@ -276,7 +276,7 @@ def test_every_percentage_survives_a_save_and_a_load(tmp_path):
     for n in range(101):
         path = str(tmp_path / f'{n}.mtp')
         save_mtp(profile('P', album_bound=n / 100.0, track_bound=n / 100.0), path)
-        with open(path) as f:
+        with open(path, encoding='utf-8') as f:
             info = json.load(f)['info']
         loaded = mtp_from_file(path, SOURCES)
         if (

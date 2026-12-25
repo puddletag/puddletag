@@ -2428,7 +2428,8 @@ class PicWidget(QWidget):
                 data = urlopen(filename)
             except ValueError, RetrievalError:
                 try:
-                    data = open(filename, 'rb').read()
+                    with open(filename, 'rb') as f:
+                        data = f.read()
                 except OSError:
                     continue
 
