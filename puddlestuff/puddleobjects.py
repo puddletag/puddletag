@@ -1845,7 +1845,7 @@ class ArtworkLabel(QGraphicsView):
     def dropEvent(self, event):
         mime = event.mimeData()
         if mime.hasUrls():
-            filenames = [str(z.toString()) for z in mime.urls()]
+            filenames = [url.toLocalFile() or url.toString() for url in mime.urls()]
             self.newImages.emit(filenames)
         super().dropEvent(event)
 
@@ -2438,11 +2438,20 @@ class PicWidget(QWidget):
             image = QImage()
             try:
                 data = urlopen(filename)
-            except ValueError, RetrievalError:
+            except (ValueError, RetrievalError) as url_error:
                 try:
                     with open(filename, 'rb') as f:
                         data = f.read()
-                except OSError:
+                except OSError as e:
+                    # For a web address, why it couldn't be fetched.
+                    error = url_error if isinstance(url_error, RetrievalError) else e
+                    logging.error(
+                        QT_TRANSLATE_NOOP('Messages', "Couldn't read the cover %s: %s"),
+                        filename,
+                        messages.reason(error),
+                        exc_info=e,
+                        extra={'expected': True},
+                    )
                     continue
 
             if image.loadFromData(data):

@@ -1809,6 +1809,39 @@ def test_action_preview_counts_the_images(artwork_action, mainwin, user, qtbot, 
     assert mainwin._table.model().taginfo[0].images == []
 
 
+@pytest.mark.skipif(os.geteuid() == 0, reason='root can read any file')
+def test_action_names_a_cover_it_cant_read(artwork_action, mainwin, make_audio, user, qtbot, listed):
+    # menus.txt, Messages: "what it couldn't do ..., and why." The docs are
+    # silent on a cover it can't read: a run names it once, however many files
+    # it covers, and the action's preview says nothing. Synthetic file,
+    # pictures and action.
+    path, save = artwork_action
+    second = make_audio('02.mp3', path.parent, artist='artist 2', title='title 2')
+    (path.parent / 'covers').mkdir()
+    save('a.png;b.png;cover*')
+    mainwin.openDir(str(path.parent), False)
+    qtbot.waitUntil(lambda: mainwin._table.model().rowCount() == 2)
+    # Once the folder is open: opening it would name the cover too.
+    locked = path.parent / 'a.png'
+    locked.chmod(0)
+    user.activate()
+    user.click_cell(user.cell(0, 'title'))
+    user.click_cell(user.cell(1, 'title'), Qt.KeyboardModifier.ShiftModifier)
+    window = open_actions(user, qtbot)
+    assert preview_of_artwork(user, window) == '<b>__image</b>: 1 image'
+    assert listed(logging.WARNING) == []
+
+    user.click(window.okcancel.okButton)
+    qtbot.waitUntil(lambda: not window.isVisible())
+    written(qtbot, user, second, '__num_images', '1')
+
+    assert audioinfo.Tag(str(path))['__num_images'] == '1'
+    assert listed(logging.WARNING) == [('WARNING', f"Couldn't read the cover {locked}: Permission denied")]
+    [message] = listed.messages(logging.WARNING)
+    assert message.details() == ''
+    assert 'PermissionError' in message.line
+
+
 @pytest.mark.parametrize(
     'names, expected',
     [

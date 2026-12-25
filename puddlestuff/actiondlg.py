@@ -644,7 +644,7 @@ class CreateAction(QDialog):
 
             files = status['selectedfiles']
             files = str(len(files)) if files else '1'
-            state = {'__counter': '0', '__total_files': files}
+            state = {'__counter': '0', '__example': True, '__total_files': files}
             tags = apply_actions(self.functions, self.example, state)
             self._examplelabel.setText(displaytags(tags))
         except findfunc.ParseError as e:
@@ -948,7 +948,7 @@ class ActionWindow(QDialog):
 
             files = status['selectedfiles']
             total = str(len(files)) if files else '1'
-            state = {'__counter': '0', '__total_files': total}
+            state = {'__counter': '0', '__example': True, '__total_files': total}
 
             macros = [self.macros[i] for i in selectedrows]
             try:

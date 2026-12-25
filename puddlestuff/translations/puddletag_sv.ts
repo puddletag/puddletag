@@ -2780,6 +2780,10 @@ Vill du fortsätta?</translation>
         <source>Couldn&apos;t read %s, so its tags aren&apos;t exported: %s</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <source>Couldn&apos;t read the cover %s: %s</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>Messages Window</name>

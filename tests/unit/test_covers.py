@@ -26,6 +26,7 @@ except, which remove it.
 """
 
 import base64
+import os
 import struct
 
 import mutagen
@@ -552,6 +553,28 @@ def test_artwork_from_several_filenames(make_audio):
     (path.parent / 'notes.txt').write_text('Notes')
     changes = apply_function('artwork', path, '*.jpg;*.png', '', False)
     assert sorted(cover['data'] for cover in changes['__image']) == sorted([FRONT['data'], BACK['data']])
+
+
+@pytest.mark.skipif(os.geteuid() == 0, reason='root can read any file')
+def test_artwork_it_cant_read_is_named_once(make_audio, listed, tmp_path):
+    # menus.txt, Messages: "what it couldn't do ..., and why." The docs are
+    # silent on a cover it can't read: it is named in a warning once in a
+    # run, however many files the run covers, and not for an action's
+    # example. Synthetic files, with the cover in a folder beside theirs.
+    paths = [make_audio(f'{folder}/song.mp3', title='Song') for folder in ('one', 'two')]
+    cover = tmp_path / 'covers' / 'x.png'
+    cover.parent.mkdir()
+    cover.write_bytes(FRONT['data'])
+    cover.chmod(0)
+    state = {}
+
+    changes = [apply_function('artwork', path, '../covers/*.png', '', False, state=state) for path in paths]
+
+    assert [change.get('__image') for change in changes] == [None, None]
+    assert listed() == [('WARNING', f"Couldn't read the cover {cover}: Permission denied")]
+    for path in paths:
+        apply_function('artwork', path, '../covers/*.png', '', False, state={'__example': True})
+    assert len(listed()) == 1
 
 
 def test_artwork_loaded_in_order(make_audio):

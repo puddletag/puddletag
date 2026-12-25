@@ -33,18 +33,19 @@ This line is further split into three parts
     The third contains the default arguments as shown to the user."""
 
 import decimal
+import logging
 import math
 import operator
 import os
 import re
-import traceback
 from collections import defaultdict
 
 import mutagen
 import pyparsing
+from PyQt6.QtCore import QT_TRANSLATE_NOOP
 from unidecode import unidecode
 
-from . import audioinfo
+from . import audioinfo, messages
 from .audioinfo import encode_fn, tag_versions
 from .puddleobjects import fnmatch, natural_sort_key, safe_name
 from .translations import translate
@@ -287,13 +288,28 @@ def less(text, text1):
     return _compare(operator.lt, text, text1)
 
 
-def _load_image(filename):
+def _load_image(filename, state):
+    """The picture in the file, or None. One that can't be read is named
+    once in a run, and not at all for the example an action's window shows."""
     try:
         with open(filename, 'rb') as f:
             return {'data': f.read()}
-    except OSError:
-        traceback.print_exc()
-        pass
+    except IsADirectoryError:
+        # A wildcard matches folders too.
+        return None
+    except OSError as e:
+        filename = os.path.normpath(filename)
+        unread = state.setdefault('__unread_covers', set())
+        if filename not in unread and not state.get('__example'):
+            unread.add(filename)
+            logging.warning(
+                QT_TRANSLATE_NOOP('Messages', "Couldn't read the cover %s: %s"),
+                filename,
+                messages.reason(e),
+                exc_info=e,
+                extra={'expected': True},
+            )
+        return None
 
 
 def load_images(r_tags, filepatterns, desc, matchcase, state=None):
@@ -301,6 +317,7 @@ def load_images(r_tags, filepatterns, desc, matchcase, state=None):
     "&Filenames to check (;-separated, shell wildcards [eg. *] allowed)", text
     &Default description (can be pattern):, text
     Match filename's &case:, check"""
+    state = {} if state is None else state
     tags = r_tags
 
     images = []
@@ -321,7 +338,7 @@ def load_images(r_tags, filepatterns, desc, matchcase, state=None):
             if filename not in filenames:
                 filenames.append(filename)
     for filename in filenames:
-        image = _load_image(filename)
+        image = _load_image(filename, state)
         if not image:
             continue
         desc = formatValue(tags, desc)
