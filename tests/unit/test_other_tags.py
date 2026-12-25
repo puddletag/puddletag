@@ -180,3 +180,44 @@ def test_update_from_tag_on_a_file_deleted_since_loading(make_audio, tag_type):
     action.setTag(['__all'])
     action.setArgs(['', tag_type])
     assert apply_actions([action], tag) == {}
+
+
+def tag_too_short(data):
+    # The tag's size in its footer, 20 bytes before the file's end: 5 is less
+    # than the footer itself. mutagen raises a ValueError of Python's own.
+    return data[:-20] + b'\x05\x00\x00\x00' + data[-16:]
+
+
+def title_not_utf8(data):
+    return data.replace(b'Title\0Ape', b'Title\0\xe9pe')
+
+
+def mp3_with_damaged_apev2(make_audio, damage):
+    path = make_audio('song.mp3', title='V2')
+    apev2 = mutagen.apev2.APEv2()
+    apev2['Title'] = 'Ape'
+    apev2.save(str(path))
+    path.write_bytes(damage(path.read_bytes()))
+    return path
+
+
+def wv_with_broken_id3v2_header(make_audio):
+    path = make_audio('song.wv', title='Ape')
+    path.write_bytes(b'ID3\x04\x00\x00\xff\xff\xff\xff' + bytes(10) + path.read_bytes())
+    return path
+
+
+@pytest.mark.parametrize(
+    'make, tag_type',
+    [
+        (lambda make_audio: mp3_with_damaged_apev2(make_audio, tag_too_short), 'APEv2'),
+        (lambda make_audio: mp3_with_damaged_apev2(make_audio, title_not_utf8), 'APEv2'),
+        (wv_with_broken_id3v2_header, 'ID3'),
+    ],
+    ids=['apev2-tag-too-short', 'apev2-title-not-utf8', 'id3-broken-header'],
+)
+def test_update_from_a_damaged_tag_updates_nothing(make_audio, make, tag_type):
+    # "Updates the fields specified with the values found in Tag type." The
+    # docs are silent about a tag that can't be read: no values are found, so
+    # nothing is updated. Synthetic: the damage.
+    assert update_from_tag(make(make_audio), 'title', tag_type) == {}
