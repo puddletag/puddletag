@@ -5,9 +5,12 @@ the files, the table or the saved settings. What's inside each window is
 tested elsewhere. Synthetic files and keys.
 """
 
+import importlib.util
 import logging
 import os
+import sys
 import time
+import types
 
 import pytest
 from PyQt6.QtCore import Qt
@@ -21,7 +24,7 @@ from PyQt6.QtWidgets import (
     QStyleOptionViewItem,
 )
 
-from puddlestuff import audioinfo
+from puddlestuff import audioinfo, libraries
 from puddlestuff.actiondlg import ActionWindow
 from puddlestuff.constants import CONFIGDIR, USER_SHORTCUTS
 from puddlestuff.musiclib import LibChooseDialog
@@ -253,9 +256,42 @@ def test_music_library_that_fails_to_load_says_so_in_its_window(mainwin, qtbot, 
     text = f'An error occurred while loading the {name} library: <b>no such library</b>'
     assert window.refusal.text() == text
     assert window.isVisible()
-    assert listed() == []
+    assert [m for m in listed() if m[0] != 'INFO'] == []
     assert ('DEBUG', f'Refused: {text}') in listed(logging.DEBUG)
     cancel_music_library(qtbot, user, window)
+
+
+@pytest.mark.skipif(importlib.util.find_spec('quodlibet') is not None, reason='Quod Libet is installed')
+def test_music_library_missing_its_program_is_listed(mainwin, qtbot, user, listed):
+    # Synthetic: the docs (menus.txt, Tools) don't say what happens when a
+    # library isn't offered. Quod Libet isn't installed, so its library is
+    # left out of the window and listed as plain information, which doesn't
+    # open Messages.
+    window = open_music_library(qtbot, user)
+    cancel_music_library(qtbot, user, window)
+
+    [message] = [m for m in listed.messages() if 'quodlibetlib' in m.text()]
+    assert message.levelname == 'INFO'
+    assert message.text() == "Music library quodlibetlib could not be loaded: No module named 'quodlibet'"
+    assert message.details() == ''
+    assert not mainwin._messages.isVisible()
+
+
+def test_music_library_that_isnt_one_is_listed_with_the_error(mainwin, qtbot, user, monkeypatch, listed):
+    # Synthetic: the docs (menus.txt, Tools) don't say what happens when a
+    # library isn't offered. This module has no InitWidget, so it isn't one:
+    # it is listed as plain information, with its traceback in the details.
+    monkeypatch.setitem(
+        sys.modules, 'puddlestuff.libraries.synthetic', types.ModuleType('puddlestuff.libraries.synthetic')
+    )
+    monkeypatch.setattr(libraries, '__all__', ['rhythmbox', 'synthetic'])
+    window = open_music_library(qtbot, user)
+    cancel_music_library(qtbot, user, window)
+
+    [message] = [m for m in listed.messages() if 'synthetic' in m.text()]
+    assert message.levelname == 'INFO'
+    assert message.text() == 'Music library synthetic could not be loaded: Invalid library'
+    assert 'Traceback' in message.details()
 
 
 def test_music_library_load_waits_without_using_the_cpu(mainwin, qtbot, user, monkeypatch):

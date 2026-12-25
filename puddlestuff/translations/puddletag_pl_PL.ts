@@ -2796,6 +2796,10 @@ Czy chcesz kontynuować?</translation>
         <source>Couldn&apos;t read %s, so its tags aren&apos;t exported</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <source>Music library %s could not be loaded: %s</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>Messages Window</name>
@@ -2975,12 +2979,6 @@ Czy chcesz kontynuować?</translation>
     <message>
         <source>Invalid library</source>
         <translation>Nieprawidłowa biblioteka</translation>
-    </message>
-    <message>
-        <source>Error loading {}: {}
-</source>
-        <translation>Błąd ładowania {}: {}
-</translation>
     </message>
     <message>
         <source>Anonymous Library</source>

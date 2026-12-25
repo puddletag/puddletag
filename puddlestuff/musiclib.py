@@ -9,7 +9,7 @@ LibraryTree->Actual widget used to show library info.
 
 """
 
-import sys
+import logging
 from collections import defaultdict
 from functools import partial
 
@@ -133,8 +133,14 @@ class LibChooseDialog(QDialog):
                 if not hasattr(lib, 'InitWidget'):
                     raise Exception(translate('MusicLib', 'Invalid library'))
             except Exception as detail:
-                msg = translate('MusicLib', 'Error loading {}: {}\n').format(libname, str(detail))
-                sys.stderr.write(msg)
+                # A library of a program that isn't installed is no error.
+                missing = isinstance(detail, ModuleNotFoundError)
+                logging.info(
+                    QT_TRANSLATE_NOOP('Messages', 'Music library %s could not be loaded: %s'),
+                    libname,
+                    detail,
+                    exc_info=not missing,
+                )
                 continue
 
             try:

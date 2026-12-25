@@ -2732,6 +2732,10 @@ Chcete pokračovat?</translation>
         <source>Couldn&apos;t read %s, so its tags aren&apos;t exported</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <source>Music library %s could not be loaded: %s</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>Messages Window</name>
@@ -2905,12 +2909,6 @@ Chcete pokračovat?</translation>
     <message>
         <source>Invalid library</source>
         <translation>Neplatná knihovna</translation>
-    </message>
-    <message>
-        <source>Error loading {}: {}
-</source>
-        <translation>Chyba při nahrávání {}: {}
-</translation>
     </message>
     <message>
         <source>Anonymous Library</source>
