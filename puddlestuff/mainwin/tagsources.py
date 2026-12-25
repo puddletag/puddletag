@@ -1,7 +1,6 @@
 import glob
 import logging
 import os
-import traceback
 from copy import deepcopy
 
 from PyQt6.QtCore import QT_TRANSLATE_NOOP, Qt, pyqtRemoveInputHook, pyqtSignal
@@ -926,16 +925,24 @@ class MainWin(QWidget):
             self.label.setText(translate('Tag Sources', '<b>Select some files or enter search parameters.</b>'))
             return
 
+        source = self.curSource
+
         def search():
             try:
                 if text:
-                    return self.curSource.keyword_search(text), None
+                    return source.keyword_search(text), None
                 else:
-                    return tag_source_search(self.curSource, group, files)
+                    return tag_source_search(source, group, files)
             except RetrievalError as e:
                 return translate('Tag Sources', 'An error occurred: {}').format(str(e))
             except Exception as e:
-                traceback.print_exc()
+                logging.error(
+                    QT_TRANSLATE_NOOP('Messages', 'Tag source %s failed: %s'),
+                    source.name,
+                    e,
+                    exc_info=True,
+                    extra={'shown': True},
+                )
                 return translate('Tag Sources', 'An unhandled error occurred: {}').format(str(e))
 
         self.searchButton.setEnabled(False)
@@ -951,14 +958,22 @@ class MainWin(QWidget):
             self.submitButton.setEnabled(True)
             self.label.setText(text)
 
+        source = self.curSource
+
         def submit():
             try:
-                message = self.curSource.submit(files)
+                message = source.submit(files)
             except SubmissionError as e:
                 logging.debug('Submit failed', exc_info=True)
                 return translate('Tag Sources', 'An error occurred: {}').format(str(e))
             except Exception as e:
-                traceback.print_exc()
+                logging.error(
+                    QT_TRANSLATE_NOOP('Messages', 'Tag source %s failed: %s'),
+                    source.name,
+                    e,
+                    exc_info=True,
+                    extra={'shown': True},
+                )
                 return translate('Tag Sources', 'An unhandled error occurred: {}').format(str(e))
 
             return message or translate('Tag Sources', 'Submission completed.')

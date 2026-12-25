@@ -1,9 +1,17 @@
-import traceback
+import logging
 from copy import deepcopy
 from functools import partial
 
 from PyQt6 import QtCore
-from PyQt6.QtCore import QModelIndex, QPersistentModelIndex, Qt, QTimer, pyqtRemoveInputHook, pyqtSignal
+from PyQt6.QtCore import (
+    QT_TRANSLATE_NOOP,
+    QModelIndex,
+    QPersistentModelIndex,
+    Qt,
+    QTimer,
+    pyqtRemoveInputHook,
+    pyqtSignal,
+)
 from PyQt6.QtGui import QAction
 from PyQt6.QtWidgets import QAbstractItemView, QApplication, QHeaderView, QMenu, QStyle, QTreeView, QWidget
 
@@ -353,15 +361,22 @@ class TreeModel(QtCore.QAbstractItemModel):
         if item.retrieving:
             return
         self.retrieving.emit()
+        source = self.tagsource
 
         def fetch_func():
             try:
-                return self.tagsource.retrieve(item.itemData)
+                return source.retrieve(item.itemData)
             except RetrievalError as e:
                 self.statusChanged.emit(translate('Tag Sources', 'An error occurred: {}').format(str(e)))
                 return
             except Exception as e:
-                traceback.print_exc()
+                logging.error(
+                    QT_TRANSLATE_NOOP('Messages', 'Tag source %s failed: %s'),
+                    source.name,
+                    e,
+                    exc_info=True,
+                    extra={'shown': True},
+                )
                 self.statusChanged.emit(translate('Tag Sources', 'An unhandled error occurred: {}').format(str(e)))
                 return
 
@@ -453,15 +468,22 @@ class TreeModel(QtCore.QAbstractItemModel):
         if (not self.tagsource) or (item not in self.rootItem.childItems) or (item.childItems) or not item.hasTracks:
             return
         self.retrieving.emit()
+        source = self.tagsource
 
         def retrieval_func():
             try:
-                return self.tagsource.retrieve(item.itemData)
+                return source.retrieve(item.itemData)
             except RetrievalError as e:
                 self.statusChanged.emit(translate('Tag Sources', 'An error occurred: {}').format(str(e)))
                 return None
             except Exception as e:
-                traceback.print_exc()
+                logging.error(
+                    QT_TRANSLATE_NOOP('Messages', 'Tag source %s failed: %s'),
+                    source.name,
+                    e,
+                    exc_info=True,
+                    extra={'shown': True},
+                )
                 self.statusChanged.emit(translate('Tag Sources', 'An unhandled error occurred: {}').format(str(e)))
                 return None
 

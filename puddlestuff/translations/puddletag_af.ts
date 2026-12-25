@@ -2723,6 +2723,10 @@ Do you want to go ahead?</source>
         <source>Music library %s could not be loaded: %s</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <source>Tag source %s failed: %s</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>Messages Window</name>
