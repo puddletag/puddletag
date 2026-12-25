@@ -17,7 +17,7 @@ MAX_SESSION_BYTES = 10 * 1024 * 1024
 # This session's file, once init_logger made it.
 session_path = None
 
-_NAME = re.compile(re.escape(LOG_PREFIX) + r'\d{8}-\d{6}-(\d+)\.log')
+_NAME = re.compile(rf'{re.escape(LOG_PREFIX)}\d{{8}}-\d{{6}}-(\d+)\.log')
 
 
 def file_name(now=None, pid=None):
@@ -112,7 +112,7 @@ class Terminal(logging.StreamHandler):
     def format(self, record):
         text = f'{record.levelname}: {messages.translated(record.msg, record.args)}'
         details = messages.record_details(record)
-        return text + '\n' + details if details else text
+        return f'{text}\n{details}' if details else text
 
 
 def init_logger(folder=None):

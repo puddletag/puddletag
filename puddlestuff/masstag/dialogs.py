@@ -179,11 +179,11 @@ class MassTagEdit(QDialog):
         for profile in profiles:
             stem = profile.name.replace('/', '_').replace(os.sep, '_')
             if not stem or stem.startswith('.'):
-                stem = '_' + stem
-            filename = stem + '.mtp'
+                stem = f'_{stem}'
+            filename = f'{stem}.mtp'
             i = 0
             while filename in filenames:
-                filename = '%s_%d%s' % (stem, i, '.mtp')
+                filename = f'{stem}_{i}.mtp'
                 i += 1
             filenames[filename] = profile
             order.append(profile.name)

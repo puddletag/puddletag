@@ -129,7 +129,7 @@ class LibChooseDialog(QDialog):
         self.libattrs = []
         for libname in libraries.__all__:
             try:
-                lib = __import__('puddlestuff.libraries.%s' % libname, fromlist=['puddlestuff', 'libraries'])
+                lib = __import__(f'puddlestuff.libraries.{libname}', fromlist=['puddlestuff', 'libraries'])
                 if not hasattr(lib, 'InitWidget'):
                     raise Exception(translate('MusicLib', 'Invalid library'))
             except Exception as detail:

@@ -143,9 +143,9 @@ class FileFormatter(logging.Formatter):
         text = self.formatMessage(record)
         details = record_details(record, log=True)
         if details:
-            text += '\n' + details
+            text += f'\n{details}'
         if record.stack_info:
-            text += '\n' + self.formatStack(record.stack_info)
+            text += f'\n{self.formatStack(record.stack_info)}'
         return text
 
 

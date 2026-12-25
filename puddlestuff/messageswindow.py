@@ -125,7 +125,7 @@ class MessagesWindow(QDialog):
                 # The cell's margin on each side of the text.
                 margin = 2 * (tree.style().pixelMetric(QStyle.PixelMetric.PM_FocusFrameHMargin, None, tree) + 1)
                 if tree.fontMetrics().horizontalAdvance(text) + margin > tree.columnWidth(1):
-                    QToolTip.showText(event.globalPos(), '<p>' + html.escape(text) + '</p>', tree.viewport())
+                    QToolTip.showText(event.globalPos(), f'<p>{html.escape(text)}</p>', tree.viewport())
                     return True
             QToolTip.hideText()
             return True
@@ -148,7 +148,7 @@ class MessagesWindow(QDialog):
             return
         text = item.text(1)
         if with_details:
-            text += '\n' + item.data(0, MESSAGE).details()
+            text += f'\n{item.data(0, MESSAGE).details()}'
         QApplication.clipboard().setText(text)
 
     def unread(self):

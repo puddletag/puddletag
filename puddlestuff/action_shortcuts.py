@@ -83,7 +83,7 @@ def load_settings():
 
 def save_shortcut(name, filenames):
     cparser = PuddleConfig(FILENAME)
-    section = SHORTCUT_SECTION + str(len(cparser.sections()))
+    section = f'{SHORTCUT_SECTION}{len(cparser.sections())}'
     cparser.set(section, NAME, name)
     cparser.set(section, FILENAMES, filenames)
 
@@ -322,7 +322,7 @@ class ShortcutEditor(QDialog):
         cparser = PuddleConfig(FILENAME)
         cparser.data.clear()
         for i, item in enumerate(self._listbox.items()):
-            section = SHORTCUT_SECTION + str(i)
+            section = f'{SHORTCUT_SECTION}{i}'
             cparser.data[section] = {NAME: item.actionName, FILENAMES: item.filenames}
         cparser.save()
 

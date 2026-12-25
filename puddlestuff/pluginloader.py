@@ -164,7 +164,7 @@ def load_plugins(plugins=None, parent=None):
         folder = plugin[MODULE_NAME]
         if folder in to_load:
             try:
-                module = import_module('puddlestuff.plugins.' + folder)
+                module = import_module(f'puddlestuff.plugins.{folder}')
                 for attribute, action in plugin_actions.items():
                     if hasattr(module, attribute):
                         action(getattr(module, attribute))
@@ -210,9 +210,7 @@ class InfoWidget(QLabel):
         ]
         properties = [NAME, AUTHOR, DESC, VERSION]
 
-        text = '<br />'.join(
-            ['<b>%s:</b> %s' % (disp, html.escape(info[prop])) for disp, prop in zip(labels, properties)]
-        )
+        text = '<br />'.join([f'<b>{disp}:</b> {html.escape(info[prop])}' for disp, prop in zip(labels, properties)])
         self.setText(text)
 
 

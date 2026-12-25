@@ -167,7 +167,7 @@ class CoverButton(QPushButton):
         menu = QMenu(self)
 
         def create(title, short, index):
-            text = '[%s] %s' % (short, title)
+            text = f'[{short}] {title}'
             action = QAction(text, self)
             action.triggered.connect(lambda: self.setCurrentIndex(index))
             return action
@@ -199,7 +199,7 @@ def save_lock(filename):
     """Held from a save's read of filename to its rename: another
     puddletag saving the file meanwhile waits, then reads what this one
     wrote. After LOCK_WAIT_MS it goes on without the lock, and logs it."""
-    lock = QLockFile(os.path.realpath(filename) + '.lock')
+    lock = QLockFile(f'{os.path.realpath(filename)}.lock')
     if not lock.tryLock(LOCK_WAIT_MS) and lock.error() == QLockFile.LockError.LockFailedError:
         #: %d is always 5: the seconds a save waits for another puddletag's.
         logging.warning(
@@ -343,7 +343,7 @@ def settings_not_saved(path, error, folder=None):
     folder, else the one path is in."""
     path = str(path)
     for settings_folder in (constants.CONFIGDIR, constants.SAVEDIR):
-        if path == settings_folder or path.startswith(settings_folder + os.sep):
+        if path == settings_folder or path.startswith(f'{settings_folder}{os.sep}'):
             folder = settings_folder
             break
     else:
@@ -661,10 +661,10 @@ def ratio(str1, str2):
     # example, "the something" should be considered equal to
     # "something, the".
     for word in SD_END_WORDS:
-        if str1.endswith(', %s' % word):
-            str1 = '%s %s' % (word, str1[: -len(word) - 2])
-        if str2.endswith(', %s' % word):
-            str2 = '%s %s' % (word, str2[: -len(word) - 2])
+        if str1.endswith(f', {word}'):
+            str1 = f'{word} {str1[: -len(word) - 2]}'
+        if str2.endswith(f', {word}'):
+            str2 = f'{word} {str2[: -len(word) - 2]}'
 
     # Change the weight for certain string portions matched by a set
     # of regular expressions. We gradually change the strings and build
@@ -725,11 +725,11 @@ def issubfolder(parent, child, level=1):
     parent, child = removeslash(parent), removeslash(child)
     sep = os.path.sep
     if level is not None:
-        if child.startswith(parent + sep) and dirlevels(parent) + level == dirlevels(child):
+        if child.startswith(f'{parent}{sep}') and dirlevels(parent) + level == dirlevels(child):
             return True
         return False
     else:
-        if child.startswith(parent + sep) and dirlevels(parent) < dirlevels(child):
+        if child.startswith(f'{parent}{sep}') and dirlevels(parent) < dirlevels(child):
             return True
         return False
 
@@ -817,10 +817,11 @@ def errormsg(parent, msg, maximum):
     if maximum > 1:
         if isinstance(msg, messages.Text):
             text = html.escape(text, quote=False)
+        question = translate('Defaults', '<br /> Do you want to continue?')
         mb = QMessageBox(
             QMessageBox.Icon.Warning,
             translate('Defaults', 'Error'),
-            text + translate('Defaults', '<br /> Do you want to continue?'),
+            f'{text}{question}',
             QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No | QMessageBox.StandardButton.YesToAll,
             parent,
         )
@@ -847,9 +848,9 @@ def safe_name(name, chars=r'/\*?"|:', to=None):
     escaped = ''
     for ch in name:
         if ch not in chars:
-            escaped = escaped + ch
+            escaped += ch
         else:
-            escaped = escaped + to
+            escaped += to
     if not escaped:
         return '""'
     return escaped
@@ -1036,9 +1037,9 @@ def translate_filename_pattern(pat):
         c = pat[i]
         i = i + 1
         if c == '*':
-            res = res + '.*'
+            res += '.*'
         elif c == '?':
-            res = res + '.'
+            res += '.'
         elif c == '[':
             j = i
             if j < n and pat[j] == '!':
@@ -1048,19 +1049,19 @@ def translate_filename_pattern(pat):
             while j < n and pat[j] != ']':
                 j = j + 1
             if j >= n:
-                res = res + '\\['
+                res += '\\['
             else:
                 stuff = pat[i:j].replace('\\', '\\\\')
                 i = j + 1
                 if stuff[0] == '!':
-                    stuff = '^' + stuff[1:]
+                    stuff = f'^{stuff[1:]}'
                 elif stuff[0] == '^':
-                    stuff = '\\' + stuff
-                res = '%s[%s]' % (res, stuff)
+                    stuff = f'\\{stuff}'
+                res = f'{res}[{stuff}]'
         else:
-            res = res + re.escape(c)
+            res += re.escape(c)
     # return res + '\Z(?ms)'
-    return res + r'\Z'
+    return rf'{res}\Z'
 
 
 def fnmatch(pattern, files, matchcase=False):
@@ -2314,7 +2315,7 @@ class PicWidget(QWidget):
                 self.win.setImage(self.pixmap)
 
         if isinstance(image, QPixmap):
-            self._image_size.setText(str(image.width()) + 'x' + str(image.height()))
+            self._image_size.setText(f'{image.width()}x{image.height()}')
         else:
             self._image_size.setText('')
 
@@ -2528,8 +2529,8 @@ class PicWin(QDialog):
         self.label.setPixmap(pixmap)
         if hasattr(pixmap, 'size'):
             size = pixmap.size()
-            res = ': %sx%s' % (size.width(), size.height())
-            self.setWindowTitle(self._title + res)
+            res = f': {size.width()}x{size.height()}'
+            self.setWindowTitle(f'{self._title}{res}')
             if size.height() < maxsize.height() and size.width() < maxsize.width():
                 self.setMinimumSize(size)
                 self.setMaximumSize(size)

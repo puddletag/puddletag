@@ -198,7 +198,7 @@ def connect_actions(actions, controls):
         if action.enabled in emits:
             [getattr(c, action.enabled).connect(action.setEnabled) for c in emits[action.enabled]]
         else:
-            logging.debug('No enable signal found for ' + action.text())
+            logging.debug('No enable signal found for %s', action.text())
             action.setEnabled(False)
             continue
         if action.togglecheck and action.togglecheck in emits:
@@ -220,7 +220,7 @@ def connect_actions(actions, controls):
             if hasattr(c, command):
                 action.triggered.connect(action_triggered_slot(c, command))
             else:
-                logging.debug(action.command + ' slot not found for ' + action.text())
+                logging.debug('%s slot not found for %s', action.command, action.text())
 
 
 def help_menu(parent):
@@ -786,7 +786,7 @@ class MainWin(QMainWindow):
         totallength = strlength(sum([z[1] for z in stats]))
 
         sizetext = str_filesize(totalsize)
-        return '%d (%s | %s)' % (numfiles, totallength, sizetext)
+        return f'{numfiles} ({totallength} | {sizetext})'
 
     def lockLayout(self):
         for dw in self._docks:

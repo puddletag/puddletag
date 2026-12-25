@@ -631,10 +631,10 @@ class StatusWidgetCombo(QComboBox):
         else:
             color = brush.color().name()
             text = readable_text(brush.color(), self.palette())
-        sheet = 'background-color: %s;' % color
+        sheet = f'background-color: {color};'
         if text is not None:
-            sheet += ' color: %s;' % text.name()
-        self.setStyleSheet('QComboBox { %s }' % sheet)
+            sheet += f' color: {text.name()};'
+        self.setStyleSheet(f'QComboBox {{ {sheet} }}')
 
     def reset(self):
         self.clear()

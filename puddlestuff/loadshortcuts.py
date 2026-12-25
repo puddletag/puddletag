@@ -173,7 +173,7 @@ def keep_copy(path):
     """Copies path to path.bak; returns whether it worked."""
     try:
         with open(path, 'rb') as f:
-            write_atomic(path + '.bak', f.read())
+            write_atomic(f'{path}.bak', f.read())
     except OSError as e:
         logging.warning(QT_TRANSLATE_NOOP('Messages', "Left %s as it is: can't keep a copy of it (%s)"), path, e)
         return False
@@ -262,7 +262,7 @@ def check_file(path: str, resource: str) -> None:
             exc_info=True,
         )
         return
-    if keep_copy(path) and write_file(path, json.dumps(merged, indent=2) + '\n'):
+    if keep_copy(path) and write_file(path, f'{json.dumps(merged, indent=2)}\n'):
         messages.notice(
             QT_TRANSLATE_NOOP('Messages', 'Merged your changes to %s into version %d; the old file is %s.bak'),
             path,
@@ -300,7 +300,7 @@ def get_menus(section, filepath=None):
     menus = []
     settings = cparser.data
     temp = settings[section]
-    menus = [(z, temp[z]) for z in settings[section + 'attrs']['order']]
+    menus = [(z, temp[z]) for z in settings[f'{section}attrs']['order']]
     return menus
 
 
@@ -361,7 +361,7 @@ def toolbar(groups, actions, controls=None):
     names = [command_name(action) for action in actions]
     texts = [str(action.text()) for action in actions]
     if controls:
-        controls = dict([('widget-' + z, v) for z, v in controls.items()])
+        controls = dict([(f'widget-{z}', v) for z, v in controls.items()])
     toolbar = QToolBar(translate('Menus', 'Toolbar'))
     for name, actionlist in groups:
         for action in actionlist:

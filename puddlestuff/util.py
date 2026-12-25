@@ -126,7 +126,7 @@ def _rename_same_file(oldpath, newpath):
     """newpath is another name for oldpath: on a case-insensitive filesystem,
     a name that differs only in case. Renamed through a temporary name, since
     renaming a file onto itself does nothing."""
-    temp = os.path.join(os.path.dirname(oldpath), '.puddletag-' + uuid.uuid4().hex)
+    temp = os.path.join(os.path.dirname(oldpath), f'.puddletag-{uuid.uuid4().hex}')
     try:
         os.rename(oldpath, temp)
     except OSError as e:
@@ -176,7 +176,7 @@ class WriteError(OSError):
     error."""
 
     def __init__(self, error, filename):
-        OSError.__init__(self, None, '%s: %s' % (type(error).__name__, error), filename)
+        OSError.__init__(self, None, f'{type(error).__name__}: {error}', filename)
         self.wrapped = error
 
 
@@ -279,8 +279,8 @@ def _make_copy(path):
         os.mkdir(folder)
         with open(os.path.join(folder, 'path'), 'wb') as f:
             f.write(os.fsencode(path))
-        shutil.copyfile(path, copy + '.part')
-        os.rename(copy + '.part', copy)
+        shutil.copyfile(path, f'{copy}.part')
+        os.rename(f'{copy}.part', copy)
     except OSError as e:
         shutil.rmtree(folder, ignore_errors=True)
         raise CopyError(e, path, constants.BACKUPDIR) from e
@@ -434,7 +434,7 @@ def rename_file(audio, tags, moves):
     if FILENAME_NO_EXT in tags:
         name = safe_name(to_string(tags[FILENAME_NO_EXT]))
         ext = test_audio.ext
-        test_audio.filename = name + os.extsep + ext if ext else name
+        test_audio.filename = f'{name}{os.extsep}{ext}' if ext else name
 
     if DIRNAME in tags:
         newdir = safe_name(encode_fn(tags[DIRNAME]))

@@ -25,7 +25,7 @@ def load_all_mtps(dirpath=PROFILEDIR, tag_sources=None, errors=None):
         tag_sources = {}
     # Same.mtp, Same_0.mtp, ..., Same_10.mtp is the order Configure Profiles
     # saved profiles with one name in.
-    filenames = sorted(glob.glob(dirpath + '/*.mtp'), key=lambda fn: (len(fn), fn))
+    filenames = sorted(glob.glob(f'{dirpath}/*.mtp'), key=lambda fn: (len(fn), fn))
     mtps = []
     for fn in filenames:
         try:
@@ -82,7 +82,7 @@ def mtp_from_file(filename=CONFIG, tag_sources=None):
 
     ts_profiles = []
     for num in range(numsources):
-        section = 'config%s' % num
+        section = f'config{num}'
         if not isinstance(cparser.data.get(section), dict):
             raise ValueError(f"its {section} section isn't an object")
         get = lambda key, default: cparser.get(section, key, default)
@@ -117,7 +117,7 @@ def save_mtp(mtp, filename=CONFIG):
     cparser.data['info'] = info
     for num, tsp in enumerate(mtp.profiles):
         name = tsp.tag_source.name if tsp.tag_source else (tsp.missing_source or '')
-        cparser.data['config%s' % num] = {
+        cparser.data[f'config{num}'] = {
             'source': name,
             'if_no_result': tsp.if_no_result,
             'fields': ','.join(tsp.fields),

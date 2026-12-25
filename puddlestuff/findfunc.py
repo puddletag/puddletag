@@ -128,9 +128,10 @@ def _calls_as_fields(pattern):
         if end is None:
             continue
         fields = set(_PATTERN_FIELD.findall(pattern, call.end(), end))
-        parts += [pattern[i : call.start()], '%{}%'.format(fields.pop() if len(fields) == 1 else 'dummy')]
+        field = fields.pop() if len(fields) == 1 else 'dummy'
+        parts += [pattern[i : call.start()], f'%{field}%']
         i = end
-    return ''.join(parts) + pattern[i:]
+    return f'{"".join(parts)}{pattern[i:]}'
 
 
 def filenametotag(pattern, filename, checkext=False, split_dirs=True):
@@ -163,7 +164,7 @@ def filenametotag(pattern, filename, checkext=False, split_dirs=True):
     if checkext:
         filename = os.path.splitext(filename)[0]
 
-    e = Combine(Literal('%').suppress() + OneOrMore(Word(alphanums + '_')) + Literal('%').suppress())
+    e = Combine(Literal('%').suppress() + OneOrMore(Word(f'{alphanums}_')) + Literal('%').suppress())
     patterns = [_f for _f in _calls_as_fields(pattern).split('/') if _f]
     if split_dirs:
         filenames = filename.split('/')[-len(patterns) :]
@@ -501,7 +502,7 @@ def parsefunc(s, m_audio, s_audio=None, state=None, extra=None, ret_i=False, pat
         else:
             token.append(c)
             if path_sep and c == path_sep and not in_func:
-                paths.append(len(''.join(tokens) + replacevars(''.join(token), tags)) - 1)
+                paths.append(len(f'{"".join(tokens)}{replacevars("".join(token), tags)}') - 1)
         escape = False
         i += 1
 
@@ -553,9 +554,9 @@ def re_escape(rex):
     escaped = ''
     for ch in rex:
         if ch in r'^$[]\+*?.(){},|':
-            escaped = escaped + '\\' + ch
+            escaped += f'\\{ch}'
         else:
-            escaped = escaped + ch
+            escaped += ch
     return escaped
 
 
@@ -714,7 +715,7 @@ def save_macro(filename, name, funcs):
         cparser.data['info'] = {}
     cparser.data['info']['name'] = name
     for i, func in enumerate(funcs):
-        section_name = 'Func%d' % i
+        section_name = f'Func{i}'
         if isinstance(func, UnknownFunction):
             cparser.data[section_name] = deepcopy(func.section)
             func.action = name
@@ -790,10 +791,11 @@ def tagtofilename(pattern, filename, addext=False, extension=None, state=None):
 
     if not addext:
         return parsefunc(pattern, tags, state=state)
+    # The s: an extension of two values stays an error.
     elif addext and (extension is not None):
-        return parsefunc(pattern, tags, state=state) + os.path.extsep + extension
+        return f'{parsefunc(pattern, tags, state=state)}{os.path.extsep}{extension:s}'
     else:
-        return parsefunc(pattern, tags, state=state) + os.path.extsep + tags['__ext']
+        return f'{parsefunc(pattern, tags, state=state)}{os.path.extsep}{tags["__ext"]:s}'
 
 
 def tagtotag(pattern, text, expression):
@@ -881,7 +883,7 @@ class Function:
             return
         self.doc = self.function.__doc__.split('\n')
 
-        identifier = QuotedString('"') | Combine(Word(alphanums + ' !"#$%&\'()*+-./:;<=>?@[\\]^_`{|}~'))
+        identifier = QuotedString('"') | Combine(Word(f'{alphanums} !"#$%&\'()*+-./:;<=>?@[\\]^_`{{|}}~'))
         tags = DelimitedList(identifier)
 
         self.info = [z for z in tags.parse_string(self.doc[0])]
@@ -1004,9 +1006,10 @@ def report_skipped(funcs):
         if not isinstance(step, UnknownFunction):
             continue
         args = (step.action, step.position, step.func_name)
-        details = f'{step.filename}, {step.section_name}:\n' + json.dumps(step.section, indent=2, ensure_ascii=False)
+        section = json.dumps(step.section, indent=2, ensure_ascii=False)
+        details = f'{step.filename}, {step.section_name}:\n{section}'
         if step.error:
-            details += '\n' + step.error[1]
+            details += f'\n{step.error[1]}'
             logging.warning(
                 QT_TRANSLATE_NOOP('Messages', "Action %s skipped step %d, %s: puddletag couldn't read the step (%s)."),
                 *args,
@@ -1053,7 +1056,7 @@ def report_skipped(funcs):
             )
         elif state[1] == pluginloader.FAILED:
             if state[2]:
-                details += '\n' + state[2]
+                details += f'\n{state[2]}'
             logging.warning(
                 QT_TRANSLATE_NOOP(
                     'Messages', "Action %s skipped step %d, %s: its plugin, %s, didn't load when puddletag started."

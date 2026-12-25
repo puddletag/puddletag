@@ -337,7 +337,7 @@ def model_tag(model, base=audioinfo.AbstractTag):
             elif changed_key in (FILENAME_NO_EXT, EXTENSION):
                 filepath = path.join(self[DIRPATH], self[FILENAME_NO_EXT])
                 if self[EXTENSION]:
-                    filepath += os.path.extsep + self[EXTENSION]
+                    filepath += f'{os.path.extsep}{self[EXTENSION]}'
             elif changed_key == DIRNAME:
                 filepath = path.join(path.dirname(self[DIRPATH]), self[DIRNAME], self[FILENAME])
             else:
@@ -452,10 +452,11 @@ class Properties(QDialog):
             framegrid = QGridLayout()
             framegrid.setColumnStretch(1, 1)
             for row, value in enumerate(items):
-                prop = QLabel(translate('Properties', value[0]) + ':')
+                name = translate('Properties', value[0])
+                prop = QLabel(f'{name}:')
                 prop.setTextInteractionFlags(interaction)
                 framegrid.addWidget(prop, row, 0)
-                propvalue = QLabel('<b>%s</b>' % html.escape(value[1]))
+                propvalue = QLabel(f'<b>{html.escape(value[1])}</b>')
 
                 propvalue.setTextInteractionFlags(interaction)
                 framegrid.addWidget(propvalue, row, 1)
@@ -839,12 +840,12 @@ class TagModel(QAbstractTableModel):
         olddir = encode_fn(olddir)
 
         def inside(dirpath):
-            return dirpath == olddir or dirpath.startswith(olddir + os.sep)
+            return dirpath == olddir or dirpath.startswith(f'{olddir}{os.sep}')
 
         rows = [i for i, audio in enumerate(self.taginfo) if inside(audio.dirpath)]
         for audio in self.taginfo + self._filtered:
             if inside(audio.dirpath):
-                audio.dirpath = newdir + audio.dirpath[len(olddir) :]
+                audio.dirpath = f'{newdir}{audio.dirpath[len(olddir) :]}'
                 if audio.library:
                     audio.save(True)
         if rows:
@@ -1686,8 +1687,8 @@ class TagTable(QTableView):
             for i, d in enumerate(self.dirs[::]):
                 if d == olddir:
                     self.dirs[i] = newdir
-                elif d.startswith(olddir + os.sep):
-                    self.dirs[i] = newdir + d[len(olddir) :]
+                elif d.startswith(f'{olddir}{os.sep}'):
+                    self.dirs[i] = f'{newdir}{d[len(olddir) :]}'
         except IndexError:
             pass
 
@@ -1839,9 +1840,8 @@ class TagTable(QTableView):
             if count > 5:
                 lines.append(translate('Table', 'and %n more', None, count - 5))
             result = QMessageBox.question(self, 'puddletag', '\n'.join(lines))
-            steps.record(
-                'Answered "move to the trash": ' + ('Yes' if result == QMessageBox.StandardButton.Yes else 'No')
-            )
+            answer = 'Yes' if result == QMessageBox.StandardButton.Yes else 'No'
+            steps.record(f'Answered "move to the trash": {answer}')
         else:
             result = QMessageBox.StandardButton.Yes
         if result != QMessageBox.StandardButton.Yes:

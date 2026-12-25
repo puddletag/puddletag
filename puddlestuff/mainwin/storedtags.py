@@ -120,7 +120,7 @@ class StoredTags(QScrollArea):
                     offset += grid.rowCount() + 1
                     continue
                 for row, (tag, value) in enumerate(values):
-                    field = QLabel('%s:' % tag)
+                    field = QLabel(f'{tag}:')
                     field.setAlignment(Qt.AlignmentFlag.AlignTop | Qt.AlignmentFlag.AlignLeft)
                     grid.addWidget(field, row + offset, 0)
                     vlabel = QLabel(value)

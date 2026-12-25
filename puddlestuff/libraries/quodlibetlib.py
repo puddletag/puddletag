@@ -42,7 +42,7 @@ ATTRIBUTES = ['length', 'accessed', 'size', 'created', 'modified', 'filetype']
 
 def strbitrate(bitrate):
     """Returns a string representation of bitrate in kb/s."""
-    return str(bitrate / 1000) + ' kb/s'
+    return f'{bitrate / 1000} kb/s'
 
 
 def strtime(seconds):
@@ -51,7 +51,7 @@ def strtime(seconds):
 
 
 time_fields = ['~#added', '~#lastplayed', '~#laststarted']
-timefunc = lambda key: lambda value: {'__%s' % key[2:]: strtime(value)}
+timefunc = lambda key: lambda value: {f'__{key[2:]}': strtime(value)}
 mapping = dict([(key, timefunc(key)) for key in time_fields])
 
 mapping.update(
@@ -73,7 +73,7 @@ time_fields = [
     '__lastplayed',
     '__laststarted',
 ]
-timefunc = lambda key: lambda value: {'~#%s' % key[2:]: lngtime(value)}
+timefunc = lambda key: lambda value: {f'~#{key[2:]}': lngtime(value)}
 revmapping = dict([(key, timefunc(key)) for key in time_fields])
 revmapping.update(
     {
@@ -224,7 +224,7 @@ class Tag(MockTag):
     def update_tag_list(self):
         l = tags_in_file(self.filepath)
         if l:
-            self.__tags['__tag'] = 'QuodLibet, ' + ', '.join(l)
+            self.__tags['__tag'] = f'QuodLibet, {", ".join(l)}'
         else:
             self.__tags['__tag'] = 'QuodLibet'
 
@@ -284,10 +284,10 @@ class QuodLibet:
     def save(self):
         if not self.edited:
             return
-        filepath = self._filepath + '.puddletag'
+        filepath = f'{self._filepath}.puddletag'
         with open(filepath, 'wb') as f:
             pickle.dump(self._tracks, f)
-        os.rename(self._filepath, self._filepath + '.bak')
+        os.rename(self._filepath, f'{self._filepath}.bak')
         os.rename(filepath, self._filepath)
 
     def delete(self, track):

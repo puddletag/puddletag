@@ -76,7 +76,7 @@ def is_network_path(path: str) -> bool:
 
     norm_path = os.path.abspath(path)
     for mnt in get_network_mounts():
-        if norm_path == mnt or norm_path.startswith(mnt + '/'):
+        if norm_path == mnt or norm_path.startswith(f'{mnt}/'):
             return True
 
     return False

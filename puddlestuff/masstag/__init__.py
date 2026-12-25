@@ -32,16 +32,18 @@ MATCH_ARTIST = translate('Masstagging', 'Retrieving matching album. Artist=<b>{}
 MATCH_ALBUM = translate('Masstagging', 'Retrieving matching album. Album=<b>{}</b>')
 MATCH_NO_INFO = translate('Masstagging', 'Retrieving matching album.')
 
-SEARCHING_ARTIST_ALBUM = ':insert' + translate(
+SEARCHING_ARTIST_ALBUM = translate(
     'Masstagging', 'Starting search for: <br />artist=<b>{}</b> <br />album=<b>{}</b><br />'
 )
-SEARCHING_ARTIST = ':insert' + translate(
+SEARCHING_ARTIST_ALBUM = f':insert{SEARCHING_ARTIST_ALBUM}'
+SEARCHING_ARTIST = translate(
     'Masstagging', 'Starting search for: <br />artist=<b>{}</b><br />album=No album name found.'
 )
-SEARCHING_ALBUM = ':insert' + translate(
-    'Masstagging', 'Starting search for: <br />album=<b>{}</b><br />artist=No artist found.'
-)
-SEARCHING_NO_INFO = ':insert' + translate('Masstagging', 'No artist or album info found in files. Starting search.')
+SEARCHING_ARTIST = f':insert{SEARCHING_ARTIST}'
+SEARCHING_ALBUM = translate('Masstagging', 'Starting search for: <br />album=<b>{}</b><br />artist=No artist found.')
+SEARCHING_ALBUM = f':insert{SEARCHING_ALBUM}'
+SEARCHING_NO_INFO = translate('Masstagging', 'No artist or album info found in files. Starting search.')
+SEARCHING_NO_INFO = f':insert{SEARCHING_NO_INFO}'
 
 NO_RESULTS_FOUND = translate('Masstagging', '<b>No results were found.</b>')
 ONE_RESULT_FOUND = translate('Masstagging', '<b>One</b> result found.')

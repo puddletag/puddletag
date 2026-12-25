@@ -56,7 +56,7 @@ getTime = lambda date: audioinfo.strtime(int(date))
 getCreated = lambda created: {'__created': getTime(created)}
 getModified = lambda modified: {'__modified': getTime(modified)}
 getLength = lambda length: {'__length': audioinfo.strlength(int(length))}
-getBitRate = lambda bitrate: {'__bitrate': bitrate + ' kb/s'}
+getBitRate = lambda bitrate: {'__bitrate': f'{bitrate} kb/s'}
 
 CONVERSION = {
     'title': 'title',
@@ -137,7 +137,7 @@ class DBParser(ContentHandler):
                     except TypeError:
                         tag[CONVERSION[field]] = value.strip()
                     except KeyError:
-                        tag['#' + field] = value.strip()
+                        tag[f'#{field}'] = value.strip()
 
                 f = ((k, v.strip()) for k, v in tag.items())
                 tag = dict((k, v) for k, v in f if v)
@@ -174,13 +174,13 @@ class DBParser(ContentHandler):
             parser.parse(filename)
         except ValueError as e:
             if not os.path.exists(filename):
-                msg = '%s does not exist.' % filename
+                msg = f'{filename} does not exist.'
             else:
-                msg = '%s is not a valid Rhythmbox XML database.' % filename
+                msg = f'{filename} is not a valid Rhythmbox XML database.'
             raise musiclib.MusicLibError(0, msg) from e
         except OSError as detail:
             if not os.path.exists(filename):
-                msg = '%s does not exist.' % filename
+                msg = f'{filename} does not exist.'
             else:
                 msg = detail.strerror()
             raise musiclib.MusicLibError(0, msg) from detail
@@ -202,7 +202,7 @@ class DBParser(ContentHandler):
 
         if name == 'rhythmdb':
             version = attrs.get('version')
-            self.head = '<?xml version="1.0" standalone="yes"?>\n  <rhythmdb version="%s">' % str(version)
+            self.head = f'<?xml version="1.0" standalone="yes"?>\n  <rhythmdb version="{version}">'
             self.startElement = startelement
 
 
@@ -259,7 +259,7 @@ class RhythmDB(ContentHandler):
 
         if name == 'rhythmdb':
             version = attrs.get('version')
-            self.head = '<?xml version="1.0" standalone="yes"?>\n  <rhythmdb version="%s">' % str(version)
+            self.head = f'<?xml version="1.0" standalone="yes"?>\n  <rhythmdb version="{version}">'
             self.startElement = startelement
 
     def characters(self, ch):
@@ -279,7 +279,7 @@ class RhythmDB(ContentHandler):
                     except TypeError:
                         audio[CONVERSION[tag]] = value.strip()
                     except KeyError:
-                        audio['___' + tag] = value.strip()
+                        audio[f'___{tag}'] = value.strip()
                 audio['__library'] = 'rhythmbox'
 
                 if audio['artist'] not in self.albums:
@@ -414,7 +414,7 @@ class RhythmDB(ContentHandler):
     def save(self):
         filename = path.join(path.dirname(self.filename), 'rhythmbox.xml')
         with open(filename, 'w', encoding='utf-8') as f:
-            entry = [self.head + '\n']
+            entry = [f'{self.head}\n']
             for album in self.tracks:
                 for track in album:
                     entry.append('  <entry type="song">\n')
@@ -430,21 +430,18 @@ class RhythmDB(ContentHandler):
                             tagname = RECONVERSION[key]
                         except KeyError:
                             continue
-                        entry.append(
-                            '    <%s>%s</%s>\n'
-                            % (self._escapedText(tagname), self._escapedText(tagvalue), self._escapedText(tagname))
-                        )
+                        element = self._escapedText(tagname)
+                        entry.append(f'    <{element}>{self._escapedText(tagvalue)}</{element}>\n')
                     entry.append('  </entry>\n')
                     f.write(''.join(entry))
                     entry = []
 
             entry = []
             for value in self.extravalues:
-                entry.append('  <entry type ="%s">\n' % value['name'])
+                entry.append(f'  <entry type ="{value["name"]}">\n')
                 [
                     entry.append(
-                        '    <%s>%s</%s>\n'
-                        % (self._escapedText(val), self._escapedText(value[val]), self._escapedText(val))
+                        f'    <{self._escapedText(val)}>{self._escapedText(value[val])}</{self._escapedText(val)}>\n'
                     )
                     for val in value
                 ]

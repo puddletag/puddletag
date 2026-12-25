@@ -217,7 +217,7 @@ class FunctionDialog(QWidget):
         userargs is the default values you want to fill the controls in the dialog with
         [make sure they don't exceed the number of arguments of funcname]."""
         QWidget.__init__(self, parent)
-        identifier = QuotedString('"') | Combine(Word(alphanums + ' !"#$%&\'()*+-./:;<=>?@[\\]^_`{|}~'))
+        identifier = QuotedString('"') | Combine(Word(f'{alphanums} !"#$%&\'()*+-./:;<=>?@[\\]^_`{{|}}~'))
         tags = DelimitedList(identifier)
         self.func = Function(funcname)
         docstr = self.func.doc[1:]
@@ -356,7 +356,7 @@ class FunctionDialog(QWidget):
             filename = FUNC_SETTINGS
         cparser = PuddleConfig(filename)
         function = self.func.function
-        section = '%s_%s' % (function.__module__, function.__name__)
+        section = f'{function.__module__}_{function.__name__}'
         arguments = cparser.get(section, 'arguments', [])
         fields = cparser.get(section, 'fields', [])
         if not fields:
@@ -367,7 +367,7 @@ class FunctionDialog(QWidget):
         if not filename:
             filename = FUNC_SETTINGS
         function = self.func.function
-        section = '%s_%s' % (function.__module__, function.__name__)
+        section = f'{function.__module__}_{function.__name__}'
 
         cparser = PuddleConfig(filename)
         self.argValues()
@@ -390,7 +390,7 @@ class FunctionDialog(QWidget):
                 state = {'__counter': '0', '__total_files': files}
                 val = apply_actions([self.func], audio, state, fields)
             except findfunc.ParseError as e:
-                val = '<b>%s</b>' % (e.message)
+                val = f'<b>{e.message}</b>'
             self.updateExample.emit(val)
 
     def _sanitize(self, ctype, value):
@@ -872,7 +872,7 @@ class ActionWindow(QDialog):
 
         for row in rows:
             filename = self.macros[row].filename
-            os.rename(filename, filename + '.deleted')
+            os.rename(filename, f'{filename}.deleted')
         for row in reversed(rows):
             listbox.takeItem(row)
 
@@ -966,11 +966,11 @@ class ActionWindow(QDialog):
             macro.save()
         else:
             name = macro.name
-            filename = os.path.join(ACTIONDIR, safe_name(name).lstrip(' .') + '.action')
+            filename = os.path.join(ACTIONDIR, f'{safe_name(name).lstrip(" .")}.action')
             base = os.path.splitext(filename)[0]
             i = 0
             while os.path.exists(filename):
-                filename = '%s_%d' % (base, i) + '.action'
+                filename = f'{base}_{i}.action'
                 i += 1
             macro.save(filename)
             macro.filename = filename
@@ -999,7 +999,8 @@ class ActionWindow(QDialog):
         else:
             return
         win = CreateAction(self, example=self.example)
-        win.setWindowTitle(translate('Actions', 'Add Action: ') + self.listbox.item(self.listbox.count() - 1).text())
+        title = translate('Actions', 'Add Action: ')
+        win.setWindowTitle(f'{title}{self.listbox.item(self.listbox.count() - 1).text()}')
         win.setModal(True)
         win.donewithmyshit.connect(self.addBuddy)
         win.rejected.connect(lambda: self.listbox.takeItem(self.listbox.count() - 1))
@@ -1015,7 +1016,8 @@ class ActionWindow(QDialog):
     def edit(self):
         m = self.macros[self.listbox.currentRow()]
         win = CreateAction(self, m.actions, example=self.example)
-        win.setWindowTitle(translate('Actions', 'Edit Action: ') + m.name)
+        title = translate('Actions', 'Edit Action: ')
+        win.setWindowTitle(f'{title}{m.name}')
         win.show()
         win.donewithmyshit.connect(self.editBuddy)
 

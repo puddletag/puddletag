@@ -111,7 +111,7 @@ class AboutPuddletag(QDialog):
         self.setWindowTitle(translate('About', 'About puddletag'))
         icon = QLabel()
         icon.setPixmap(QPixmap('icons:appicon.svg').scaled(48, 48))
-        lib_versions = '<br />'.join(['%s: %s' % (lib, version) for (lib, version) in versions().items()])
+        lib_versions = '<br />'.join([f'{lib}: {version}' for (lib, version) in versions().items()])
 
         if changeset:
             version = translate('About', '<h2>puddletag {}</h2>Changeset {}').format(version_string, changeset)

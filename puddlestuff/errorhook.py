@@ -150,7 +150,7 @@ class ErrorHook(QObject):
                     None,
                     self._more,
                 )
-            self._message.setInformativeText(self._base + '\n\n' + more)
+            self._message.setInformativeText(f'{self._base}\n\n{more}')
             return
         if last is not None and now - last < REPEAT_SECONDS:
             return

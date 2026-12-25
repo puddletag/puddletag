@@ -28,7 +28,7 @@ if '__file__' in globals():
                     changeset = None
                     with open(path.join(git_root, '.git', 'packed-refs'), encoding='utf-8') as f:
                         for line in f:
-                            if line[:1] not in '#^' and line.strip().endswith(' ' + ref):
+                            if line[:1] not in '#^' and line.strip().endswith(f' {ref}'):
                                 changeset = line.split()[0]
                                 break
         except OSError, AttributeError:

@@ -85,7 +85,7 @@ _padding = '0'
 
 def _pad(text, numlen):
     if len(text) < numlen:
-        text = _padding * ((numlen - len(text)) // len(_padding)) + text
+        text = f'{_padding * ((numlen - len(text)) // len(_padding))}{text}'
     return text
 
 
@@ -143,7 +143,7 @@ def caps3(text):
         start = re.search(r'\w', text, re.U).start(0)
     except AttributeError:
         return text
-    return text[:start] + text[start].upper() + text[start + 1 :].lower()
+    return f'{text[:start]}{text[start].upper()}{text[start + 1 :].lower()}'
 
 
 def ceiling(n_value):
@@ -440,7 +440,7 @@ def tag_to_filename(pattern, m_tags, r_tags, ext=True, state=None, is_dir=False)
     new_dirs = new_dirs[:1] + [d for d in new_dirs[1:] if d != '.']
 
     if os.path.isabs(pattern):
-        return add_extension('/' + '/'.join(map(safe_name, new_dirs)), tags, ext)
+        return add_extension(f'/{"/".join(map(safe_name, new_dirs))}', tags, ext)
     else:
         subdirs = new_dirs
         # One level up per folder made, not per separator: a folder left out
@@ -482,7 +482,8 @@ def add_extension(fn, tags, addext=None):
     if not addext:
         return fn
     else:
-        return fn + os.path.extsep + encode_fn(tags['__ext'])
+        # The s: an extension of two values stays an error, never a file name.
+        return f'{fn}{os.path.extsep}{encode_fn(tags["__ext"]):s}'
 
 
 def move(m_tags, p_pattern, r_tags, ext=True, state=None):
@@ -528,7 +529,7 @@ def num(text, n_len, add_sep=false):
     tracknum = tracknum.lstrip('0')
 
     if total and check_truth(add_sep):
-        return '%s/%s' % (tracknum.zfill(n_len), total)
+        return f'{tracknum.zfill(n_len)}/{total}'
     else:
         return tracknum.zfill(n_len)
 
@@ -556,9 +557,9 @@ def re_escape(rex, chars=r'^$[]\+*?.(){},|'):
     escaped = ''
     for ch in rex:
         if ch in chars:
-            escaped = escaped + '\\' + ch
+            escaped += f'\\{ch}'
         else:
-            escaped = escaped + ch
+            escaped += ch
     return escaped
 
 
@@ -601,7 +602,7 @@ def replace(text, word, replaceword, matchcase=False, whole=False, chars=None):
         chars = r'\,\.\(\) \!\[\]'
 
     if whole:
-        pat = re.compile(r'(?<![^%s])%s(?![^%s])' % (chars, word, chars), matchcase)
+        pat = re.compile(rf'(?<![^{chars}]){word}(?![^{chars}])', matchcase)
     else:
         pat = re.compile(word, matchcase)
 
@@ -761,7 +762,7 @@ def save_artwork(m_tags, pattern, r_tags, state=None, write=True):
         extension = '.jpg'
         for form in 'gif', 'png':
             if form in mime.lower():
-                extension = '.' + form
+                extension = f'.{form}'
 
         new_state['img_mime'] = mime
         new_state['img_counter'] = str(i + 1)
@@ -778,7 +779,7 @@ def save_artwork(m_tags, pattern, r_tags, state=None, write=True):
         name = path.splitext(fn)[0]
         i = 1
         while path.exists(fn):
-            fn = name + '_' + str(i) + extension
+            fn = f'{name}_{i}{extension}'
             i += 1
 
         if write:
@@ -858,7 +859,7 @@ def texttotag(tags, input_text, p_pattern, output, state=None):
     d = findfunc.tagtotag(p_pattern, input_text, tagpattern)
     if d:
         for key in d:
-            output = output.replace('%' + str(key), pat_escape(str(d[key])))
+            output = output.replace(f'%{key}', pat_escape(str(d[key])))
         return findfunc.parsefunc(output, tags, state=state)
     return None
 

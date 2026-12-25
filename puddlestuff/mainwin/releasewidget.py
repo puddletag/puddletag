@@ -677,7 +677,8 @@ class ReleaseWidget(QTreeView):
             for item in albums:
                 if '#extrainfo' in item.itemData:
                     desc, url = item.itemData['#extrainfo']
-                    self.infoChanged.emit('<a href="%s">%s</a>' % (url, desc))
+                    link = f'<a href="{url}">{desc}</a>'
+                    self.infoChanged.emit(link)
                     break
             else:
                 self.infoChanged.emit('')

@@ -36,10 +36,8 @@ def applyaction(files=None, funcs=None):
     if isinstance(funcs[0], findfunc.Macro):
         steps.record(f'Ran action: {funcs[0].name}')
     else:
-        steps.record(
-            'Ran functions: '
-            + ', '.join(f.func_name if isinstance(f, findfunc.UnknownFunction) else f.function.__name__ for f in funcs)
-        )
+        names = [f.func_name if isinstance(f, findfunc.UnknownFunction) else f.function.__name__ for f in funcs]
+        steps.record(f'Ran functions: {", ".join(names)}')
     state = {'__total_files': str(len(files))}
     state['__files'] = files
     if files:
@@ -192,9 +190,8 @@ def display_tag(tag):
     """Used to display tags in the status bar in a human parseable format."""
     if not tag:
         return translate('Status Bar', '<b>Error: Pattern does not match filename.</b>')
-    s = '%s: <b>%s</b>, '
     tostr = lambda i: i if isinstance(i, str) else i[0]
-    return ''.join([s % (z, tostr(v)) for z, v in tag.items()])[:-2]
+    return ''.join([f'{z}: <b>{tostr(v)}</b>, ' for z, v in tag.items()])[:-2]
 
 
 def extended_tags(parent=None):
@@ -300,7 +297,7 @@ def load_musiclib(parent=None):
 
 def _pad(trknum, total, padlen):
     if total is not None:
-        text = str(trknum).zfill(padlen) + '/' + str(total).zfill(padlen)
+        text = f'{str(trknum).zfill(padlen)}/{str(total).zfill(padlen)}'
     else:
         text = str(trknum).zfill(padlen)
     return text
