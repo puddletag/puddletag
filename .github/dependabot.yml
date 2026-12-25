@@ -25,6 +25,11 @@ updates:
         versions: ["6.12.0", "6.12.1", "6.12.2"]
       - dependency-name: "pyqt6-qt6"
         versions: ["6.12.0", "6.12.1"]
+      # Only pyproject.toml's minimum, which distributions build with:
+      # Dependabot would raise it to the newest setuptools whenever the
+      # description there isn't the one PyPI shows (it then takes puddletag
+      # for an application, not a library).
+      - dependency-name: "setuptools"
 
   # The actions the workflows use, in a pull request of their own.
   - package-ecosystem: "github-actions"

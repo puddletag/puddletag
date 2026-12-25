@@ -1,4 +1,4 @@
-# Besides the package and the files setup.py names, the sdist holds what
+# Besides the package and the files pyproject.toml names, the sdist holds what
 # a packager needs to run the tests, build the docs and refresh the
 # translations (README.md, For packagers).
 graft .github

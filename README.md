@@ -162,7 +162,9 @@ Recommended: Chromaprint's fpcalc program (`libchromaprint-tools` on Debian, `ch
 
 Also recommended: Qt's translations (`qt6-translations-l10n` on Debian, `qt6-qttranslations` on Fedora, `qt6-translations` on Arch). Without them, the texts of Qt's own buttons and dialogs stay in English.
 
-Besides the package, `setup.py` installs the desktop file (`share/applications/puddletag.desktop`), the AppStream metadata software centres read (`share/metainfo/net.puddletag.puddletag.metainfo.xml`, whose launchable is `puddletag.desktop`), the icon (`share/icons/hicolor/256x256/apps/puddletag.png` and `share/pixmaps/puddletag.png`) and the man page (`share/man/man1/puddletag.1`).
+puddletag builds with setuptools 77 or later, from `pyproject.toml`: with pip, `python -m build` or any other PEP 517 tool. `setup.py` only keeps `python3 setup.py install` working.
+
+Besides the package and the `puddletag` command, the build installs the desktop file (`share/applications/puddletag.desktop`), the AppStream metadata software centres read (`share/metainfo/net.puddletag.puddletag.metainfo.xml`, whose launchable is `puddletag.desktop`), the icon (`share/icons/hicolor/256x256/apps/puddletag.png` and `share/pixmaps/puddletag.png`) and the man page (`share/man/man1/puddletag.1`).
 
 The source distribution on PyPI also holds the tests and what they read, the docs' sources (`docs/`) and the translations' sources (the `.ts` files, with `update_translation.py`), so a packager can run the tests, build the docs and refresh the translations from it.
 

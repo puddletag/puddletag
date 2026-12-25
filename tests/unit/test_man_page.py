@@ -1,4 +1,4 @@
-"""The man page setup.py installs (puddletag.1), checked against what it
+"""The man page the package installs (puddletag.1), checked against what it
 describes: the options and the usage line puddletag --help shows, the
 desktop entry's summary, the docs' "What it is" (docs/index.txt), the
 addresses the metainfo gives, and the release its title line names

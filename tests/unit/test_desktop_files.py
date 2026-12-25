@@ -1,4 +1,4 @@
-"""The desktop entry and the AppStream metainfo setup.py installs,
+"""The desktop entry and the AppStream metainfo the package installs,
 checked as desktops, software centres and their tools read them.
 
 Expected values come from the Desktop Entry Specification 1.5, the
@@ -72,7 +72,7 @@ def entry(text):
     return values
 
 
-# Where setup.py installs each file, as desktops look for it.
+# Where the package installs each file, as desktops look for it.
 INSTALLED = {
     'usr/share/applications/puddletag.desktop': DESKTOP,
     'usr/share/icons/hicolor/256x256/apps/puddletag.png': ROOT / 'puddletag.png',

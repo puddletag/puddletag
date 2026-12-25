@@ -1078,7 +1078,7 @@ def test_window_names_the_installed_desktop_file(tmp_path):
     # Qt's desktopFileName: "This property holds the base name of the desktop
     # entry for this application ... it is needed by the windowing system to
     # retrieve such information without resorting to imprecise heuristics";
-    # the metainfo's launchable is puddletag.desktop, the file setup.py
+    # the metainfo's launchable is puddletag.desktop, the file the package
     # installs.
     env = {key: value for key, value in os.environ.items() if key != 'FLATPAK_ID'}
     env['THEN'] = DESKTOP_FILE_STEPS

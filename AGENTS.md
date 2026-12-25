@@ -11,8 +11,9 @@ is the launcher script, not a module.
   the dependencies.
 - Dependencies and CI: read `CONTRIBUTING.md`; publishing and releases
   (`release.py`): read `RELEASING.md`. Read both before changing
-  `requirements*`, `setup.py`, `release.py` or `.github/`. A push to
-  `master` publishes a public pre-release to TestPyPI.
+  `requirements*`, `pyproject.toml`, `setup.py`, `release.py` or
+  `.github/`. A push to `master` publishes a public pre-release to
+  TestPyPI.
 - Tests (pytest, run headless):
   - Linting: codespell checks the spelling and ruff the code, each run
     from the repo root with no arguments and set up in `pyproject.toml`

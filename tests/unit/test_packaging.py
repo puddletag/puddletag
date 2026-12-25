@@ -3,11 +3,14 @@ as the publishing workflow builds them (python -m build --sdist --wheel);
 and what the README tells a distribution's packager."""
 
 import email.parser
+import os
 import re
 import shutil
 import subprocess
 import sys
 import tarfile
+import tomllib
+import xml.etree.ElementTree as ET
 import zipfile
 from pathlib import Path
 from types import SimpleNamespace
@@ -15,7 +18,7 @@ from types import SimpleNamespace
 import pytest
 
 ROOT = Path(__file__).parents[2]
-# What setup.py reads, or installs besides the package, and what setuptools takes by its
+# What pyproject.toml reads, or installs besides the package, and what setuptools takes by its
 # name: LICENSE and NOTICE as license files, MANIFEST.in for the sdist.
 SETUP_FILES = [
     'LICENSE',
@@ -103,6 +106,11 @@ def metadata(wheel):
         return email.parser.Parser().parsestr(z.read(name).decode())
 
 
+def metainfo():
+    """The AppStream metainfo's root, parsed."""
+    return ET.parse(ROOT / 'net.puddletag.puddletag.metainfo.xml').getroot()
+
+
 def sdist_files(sdist):
     """The files in an sdist, without its top folder."""
     with tarfile.open(sdist) as t:
@@ -140,9 +148,9 @@ def test_wheel_holds_the_defaults_of_older_versions(dist):
 def test_wheel_installs_the_desktop_entry_metainfo_icon_and_man_page(dist):
     # AppStream: "/usr/share/metainfo/%{id}.metainfo.xml"; Desktop Entry spec: desktop files
     # live in $XDG_DATA_DIRS/applications/; Icon Theme spec: hicolor/<size>/apps; README's For
-    # packagers: "Besides the package, `setup.py` installs the desktop file ..., the AppStream
-    # metadata ..., the icon (... and `share/pixmaps/puddletag.png`) and the man page
-    # (`share/man/man1/puddletag.1`)".
+    # packagers: "Besides the package and the `puddletag` command, the build installs the
+    # desktop file ..., the AppStream metadata ..., the icon (... and
+    # `share/pixmaps/puddletag.png`) and the man page (`share/man/man1/puddletag.1`)".
     expected = {
         'share/applications/puddletag.desktop',
         'share/icons/hicolor/256x256/apps/puddletag.png',
@@ -161,8 +169,8 @@ def ci_pythons():
 
 
 def test_wheel_names_every_python_ci_tests(dist):
-    # tests.yml: "Every supported Python, from the oldest (python_requires in setup.py) to
-    # the newest."; CONTRIBUTING.md: "Every pull request runs the tests on Python 3.14 and 3.15".
+    # tests.yml: "Every supported Python, from the oldest (requires-python in pyproject.toml)
+    # to the newest."; CONTRIBUTING.md: "Every pull request runs the tests on Python 3.14 and 3.15".
     versions = ci_pythons()
     assert versions
     meta = metadata(dist.wheel)
@@ -321,8 +329,84 @@ def test_packagers_section_links_only_requirements():
 
 
 def test_packagers_section_gives_the_oldest_python():
-    # tests.yml: "Every supported Python, from the oldest (python_requires in setup.py) to
-    # the newest."; README's For packagers: "puddletag is developed and tested on Python 3.14
-    # and later".
+    # tests.yml: "Every supported Python, from the oldest (requires-python in
+    # pyproject.toml) to the newest."; README's For packagers: "puddletag is developed and
+    # tested on Python 3.14 and later".
     oldest = min(ci_pythons(), key=lambda v: tuple(map(int, v.split('.'))))
     assert f'tested on Python {oldest} and later' in packagers_section()
+
+
+def test_packagers_section_gives_the_oldest_setuptools():
+    # README's For packagers: "puddletag builds with setuptools 77 or later, from
+    # `pyproject.toml`".
+    data = tomllib.loads((ROOT / 'pyproject.toml').read_text(encoding='utf-8'))
+    [requires] = data['build-system']['requires']
+    match = re.fullmatch(r'setuptools>=(\d+)', requires)
+    assert match, requires
+    assert f'setuptools {match.group(1)} or later' in packagers_section()
+
+
+def test_wheel_declares_the_metainfos_license(dist):
+    # Core metadata, License-Expression: "Text string that is a valid SPDX license
+    # expression".
+    meta = metadata(dist.wheel)
+    assert meta['License-Expression'] == metainfo().findtext('project_license')
+    assert meta['License'] is None
+    assert [c for c in meta.get_all('Classifier') if c.startswith('License ::')] == []
+
+
+def test_wheel_summary_is_the_metainfos(dist):
+    # Core metadata, Summary: "A one-line summary of what the distribution does."; AppStream,
+    # summary: "A short summary of what this component does."
+    [summary] = [s for s in metainfo().iterfind('summary') if not s.attrib]
+    assert metadata(dist.wheel)['Summary'] == summary.text
+
+
+def test_wheel_links_the_metainfos_addresses(dist):
+    # Core metadata, Home-page: "Per PEP 753, use Project-URL (multiple-use) instead".
+    meta = metadata(dist.wheel)
+    urls = {u.get('type'): u.text for u in metainfo().iterfind('url')}
+    assert sorted(meta.get_all('Project-URL')) == [
+        f'Homepage, {urls["homepage"]}',
+        f'Source, {urls["vcs-browser"]}',
+    ]
+    assert meta['Home-page'] is None
+    assert meta['Download-URL'] is None
+
+
+def test_testpypi_wheel_carries_the_run_number(tmp_path):
+    # publish-to-pypi.yml: "A push to master publishes to TestPyPI (as <version>.post<run>)";
+    # 42 is a synthetic run number.
+    from puddlestuff import version_string
+
+    src = copy_tree(tmp_path / 'src')
+    text = (ROOT / '.github' / 'workflows' / 'publish-to-pypi.yml').read_text(encoding='utf-8')
+    command = re.search(r'^ *(sed -i .*puddlestuff/__init__\.py)$', text, re.M).group(1)
+    subprocess.run(['bash', '-c', command], cwd=src, check=True, env=os.environ | {'GITHUB_RUN_NUMBER': '42'})
+    [wheel] = build(src, tmp_path / 'dist', '--wheel').glob('*.whl')
+    assert metadata(wheel)['Version'] == f'{version_string}.post42'
+
+
+def test_setup_py_install_puts_the_same_files_as_the_wheel(dist, tmp_path):
+    # README's For packagers: "`setup.py` only keeps `python3 setup.py install` working".
+    src = copy_tree(tmp_path / 'src')
+    root = tmp_path / 'root'
+    result = subprocess.run(
+        [sys.executable, 'setup.py', 'install', '--root', str(root)], cwd=src, capture_output=True, text=True
+    )
+    assert result.returncode == 0, result.stderr[-3000:]
+    package, data, commands = set(), set(), []
+    for path in root.rglob('*'):
+        parts = path.relative_to(root).parts
+        if not path.is_file() or '__pycache__' in parts or any(p.endswith('.egg-info') for p in parts):
+            continue
+        if 'puddlestuff' in parts:
+            package.add('/'.join(parts[parts.index('puddlestuff') :]))
+        elif 'share' in parts:
+            data.add('/'.join(parts[parts.index('share') :]))
+        elif parts[-2:] == ('bin', 'puddletag'):
+            commands.append(path)
+    files = wheel_files(dist.wheel)
+    assert package == {n for n in files if n.startswith('puddlestuff/')}
+    assert data == {n.split('.data/data/', 1)[1] for n in files if '.data/data/' in n}
+    assert len(commands) == 1

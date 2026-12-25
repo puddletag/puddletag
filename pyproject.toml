@@ -1,6 +1,68 @@
 [build-system]
-requires = ["setuptools"]
+# 77: the first to take license as an SPDX expression, and license-files
+# (PEP 639). README.md, For packagers, names it.
+requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
+
+[project]
+authors = [{name = "puddletag developers"}]
+classifiers = [
+    "Development Status :: 5 - Production/Stable",
+    "Intended Audience :: End Users/Desktop",
+    "Natural Language :: English",
+    "Operating System :: POSIX :: Linux",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.14",
+    "Programming Language :: Python :: 3.15",
+    "Topic :: Multimedia :: Sound/Audio :: Editors",
+]
+# The metainfo's summary.
+description = "Spreadsheet-style audio tag editor"
+dynamic = ["dependencies", "version"]
+keywords = ["apev2", "id3", "mp3", "mp4", "ogg", "tagging"]
+license = "GPL-3.0-or-later"
+# NOTICE: what puddletag takes from other projects.
+license-files = ["LICENSE", "NOTICE"]
+name = "puddletag"
+readme = "README.md"
+requires-python = ">=3.14"
+
+[project.urls]
+Homepage = "https://docs.puddletag.net/"
+Source = "https://github.com/puddletag/puddletag"
+
+[tool.setuptools]
+# Only package-data goes in the wheel: the tests, the docs and the .ts files
+# that MANIFEST.in adds are for the sdist.
+include-package-data = false
+# The launcher, installed as the puddletag command.
+script-files = ["puddletag"]
+
+[tool.setuptools.data-files]
+"share/applications" = ["puddletag.desktop"]
+"share/icons/hicolor/256x256/apps" = ["puddletag.png"]
+"share/man/man1" = ["puddletag.1"]
+"share/metainfo" = ["net.puddletag.puddletag.metainfo.xml"]
+"share/pixmaps" = ["puddletag.png"]
+
+[tool.setuptools.dynamic]
+# The lock: every pin exact, the transitive ones too, on purpose
+# (CONTRIBUTING.md, Dependencies).
+dependencies = {file = ["requirements.txt"]}
+# __version__, not version_string: setuptools takes a plain string without
+# running the module, which would leave out the .post<run> that the publishing
+# workflow adds on master through _buildid.
+version = {attr = "puddlestuff.__version__"}
+
+[tool.setuptools.package-data]
+puddlestuff = ["data/*", "translations/*.qm"]
+"puddlestuff.plugins" = ["*/info"]
+
+[tool.setuptools.packages.find]
+include = ["puddlestuff*"]
+# Only the folders with an __init__.py: data/ and translations/ are package
+# data.
+namespaces = false
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
@@ -55,7 +117,7 @@ skip = [
 ]
 
 [tool.ruff]
-# The oldest Python that setup.py's python_requires allows.
+# The oldest Python that requires-python allows.
 target-version = "py314"
 # The launcher, which has no .py extension.
 extend-include = ["puddletag"]

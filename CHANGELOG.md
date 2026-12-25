@@ -13,6 +13,13 @@ announces each new release.
 
 ## [Unreleased]
 
+### Changed
+
+- For packagers: building puddletag needs setuptools 77 or later. Its
+  metadata moved from `setup.py` to `pyproject.toml`, so a patch to
+  `setup.py` has to move there too; `python3 setup.py install` still
+  works and installs the same files.
+
 ### Fixed
 
 - A cover added, changed or removed in the Artwork window is no longer
