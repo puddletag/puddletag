@@ -81,8 +81,18 @@ def get_plugins(plugindir):
             settings_not_saved(plugindir, error)
             return []
     infos = []
+    try:
+        modules = os.listdir(plugindir)
+    except OSError as error:
+        logging.warning(
+            QT_TRANSLATE_NOOP('Messages', "Couldn't read the plugin folder %s: %s"),
+            plugindir,
+            error.strerror,
+            exc_info=True,
+        )
+        return []
     bundled = os.listdir(os.path.dirname(plugins_package.__file__))
-    for module in os.listdir(plugindir):
+    for module in modules:
         if plugindir == PLUGINDIR and module in bundled:
             logging.warning(
                 QT_TRANSLATE_NOOP(

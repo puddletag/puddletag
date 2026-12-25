@@ -2394,6 +2394,10 @@ Esto puedo causar el bloque de su ordenador.
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Couldn&apos;t read the plugin folder %s: %s</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Plugin %s not loaded: a plugin that comes with puddletag has its folder&apos;s name</source>
         <translation type="unfinished"></translation>
     </message>

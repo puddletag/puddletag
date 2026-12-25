@@ -957,6 +957,42 @@ def test_plugin_window_that_fails_is_logged_and_puddletag_starts(failing_window_
     assert mainwin.isVisible()
 
 
+@pytest.fixture(params=['5', '()'], ids=['number', 'empty'])
+def window_entry_plugin(request, clean_profile):
+    """A plugin whose dialogs list holds this instead of a window's title,
+    class, side and whether it shows. Synthetic."""
+    write_plugin('window_plugin', 'Window Plugin', f'dialogs = [{request.param}]\n')
+    tick('window_plugin')
+    return request.param
+
+
+@pytest.fixture
+def locked_plugin_folder(clean_profile):
+    """The user's plugin folder without read permission."""
+    folder = Path(PLUGINDIR)
+    folder.mkdir(parents=True, exist_ok=True)
+    folder.chmod(0)
+    yield folder
+    folder.chmod(0o755)
+
+
+def test_plugin_window_entry_that_isnt_one_is_logged_and_puddletag_starts(window_entry_plugin, mainwin, listed):
+    # plugins.txt: "A plugin that can't be loaded is left out, and the
+    # reason is listed in **Messages** (Help menu)." The plugin is synthetic:
+    # its dialogs list holds a number or an empty tuple, not a window.
+    assert mainwin.isVisible()
+    assert ('WARNING', f"Plugin window {window_entry_plugin} couldn't be added") in listed()
+
+
+@pytest.mark.skipif(os.geteuid() == 0, reason='root reads any folder')
+def test_plugin_folder_that_cant_be_read_is_logged_and_puddletag_starts(locked_plugin_folder, mainwin, listed):
+    # plugins.txt: "A plugin that can't be loaded is left out, and the
+    # reason is listed in **Messages** (Help menu)." The folder is synthetic:
+    # the user's plugin folder without read permission.
+    assert mainwin.isVisible()
+    assert ('WARNING', f"Couldn't read the plugin folder {locked_plugin_folder}: Permission denied") in listed()
+
+
 def test_plugin_command_added_to_the_toolbar(toolbar_plugin, mainwin, user, qtbot):
     # The docs are silent (the plugin API isn't documented): a plugin that
     # adds a command with toolbar=True finds it in its menu and on the

@@ -415,9 +415,10 @@ class MainWin(QMainWindow):
         for win in plugin_dialogs:
             try:
                 self.addDock(*win, connect=False)
-            except:
+            except Exception:
+                title = win[0] if isinstance(win, (list, tuple)) and win else win
                 logging.warning(
-                    QT_TRANSLATE_NOOP('Messages', "Plugin window %s couldn't be added"), win[0], exc_info=True
+                    QT_TRANSLATE_NOOP('Messages', "Plugin window %s couldn't be added"), title, exc_info=True
                 )
 
         self.restoreSettings()
