@@ -36,6 +36,11 @@ def test_no_scripting_function_is_documented_twice():
     assert sorted({name for name in SCRIPTING if SCRIPTING.count(name) > 1}) == []
 
 
+def test_no_function_is_listed_twice():
+    titles = list(DIALOG.values())
+    assert sorted({title for title in titles if titles.count(title) > 1}) == []
+
+
 def test_every_dialog_entry_has_a_section_of_the_same_name():
     sections = {title.lower() for title in SECTIONS}
     assert sorted(title for title in DIALOG.values() if title.lower() not in sections) == []

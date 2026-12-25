@@ -758,6 +758,38 @@ def test_extra_arguments_are_dropped():
     assert run('$upper(a,b)') == 'A'
 
 
+@pytest.mark.parametrize('script', ['$caps(hello wORLD,UPPER CASE)', '$caps(hello wORLD,x,o)'])
+def test_caps_takes_the_text_alone(script):
+    # docs: "$caps(string)": "Capitalizes the first letter of each word in
+    # string and converts the rest to lower case." Case conversion's type and
+    # characters aren't among its arguments. Synthetic text.
+    assert run(script) == 'Hello World'
+
+
+@pytest.mark.parametrize(
+    'true, false',
+    [
+        ('$and(1,1)', '$and(1,0)'),
+        ('$equals(a,a)', '$equals(a,b)'),
+        ('$geql(2,2)', '$geql(1,2)'),
+        ('$grtr(3,2)', '$grtr(2,2)'),
+        ('$hasformat(%artist% - %title%,A - T)', '$hasformat(%artist% - %title%,A)'),
+        ('$isdigit(12)', '$isdigit(abc)'),
+        ('$leql(2,2)', '$leql(3,2)'),
+        ('$less(1,2)', '$less(2,2)'),
+        ('$neql(a,b)', '$neql(a,a)'),
+        ('$not(0)', '$not(1)'),
+        ('$odd(3)', '$odd(4)'),
+        ('$or(0,1)', '$or(0,0)'),
+    ],
+)
+def test_true_is_1_and_false_is_0(true, false):
+    # Docs silent: scripting.txt says these return True or False, and that 0
+    # evaluates to False, not what a field shows. The program gives 1 and 0.
+    # Synthetic text.
+    assert (run(true), run(false)) == ('1', '0')
+
+
 @pytest.mark.parametrize(
     'script, expected',
     [
