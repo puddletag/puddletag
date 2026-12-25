@@ -1477,7 +1477,7 @@ def run(work, out, asked):
     from puddlestuff import constants
 
     for path in (constants.CONFIGDIR, constants.SAVEDIR):
-        if not path.startswith(str(work) + os.sep):
+        if not path.startswith(f'{work}{os.sep}'):
             print(f'refusing to run: {path} is outside {work}', file=sys.stderr)
             return 1
         os.makedirs(path, exist_ok=True)
@@ -1504,7 +1504,7 @@ def run(work, out, asked):
     music = work / 'Music'
     for album in ALBUMS:
         write_album(music, album)
-    (work / 'tags.txt').write_text('\n'.join(TEXT_FILE_LINES) + '\n')
+    (work / 'tags.txt').write_text(f'{"\n".join(TEXT_FILE_LINES)}\n')
 
     from puddlestuff.puddletag import MainWin
 

@@ -142,16 +142,18 @@ def generated_part():
     for context, text in generated_texts():
         if not groups or context != groups[-1][0]:
             groups.append((context, []))
-        groups[-1][1].append('    translate("%s", "%s")\n' % (context, text.replace('"', r'\"')))
+        escaped = text.replace('"', r'\"')
+        groups[-1][1].append(f'    translate("{context}", "{escaped}")\n')
 
-    return '\n' + '\n'.join(
-        (f'    # {context}\n' if context != 'Menus' else '') + ''.join(lines) for context, lines in groups
-    )
+    parts = [
+        f'    # {context}\n{"".join(lines)}' if context != 'Menus' else ''.join(lines) for context, lines in groups
+    ]
+    return f'\n{"\n".join(parts)}'
 
 
 def write_translations():
     source = TRANSLATIONS.read_text(encoding='utf-8')
-    TRANSLATIONS.write_text(source.partition(MARKER)[0] + MARKER + generated_part(), encoding='utf-8')
+    TRANSLATIONS.write_text(f'{source.partition(MARKER)[0]}{MARKER}{generated_part()}', encoding='utf-8')
 
 
 def get_translation_files(new_lang):
@@ -260,7 +262,7 @@ def translated_desktop(text, translations):
     lines = []
     for line in text.splitlines():
         key, _, value = line.partition('=')
-        if re.fullmatch(r'(?:%s)\[[^\]]+\]' % '|'.join(DESKTOP_KEYS), key):
+        if re.fullmatch(rf'(?:{"|".join(DESKTOP_KEYS)})\[[^\]]+\]', key):
             continue
         lines.append(line)
         if key in DESKTOP_KEYS:
@@ -270,7 +272,7 @@ def translated_desktop(text, translations):
                 if value in translated
             )
 
-    return '\n'.join(lines) + '\n' * text.endswith('\n')
+    return f'{"\n".join(lines)}{"\n" * text.endswith("\n")}'
 
 
 def translated_metainfo(text, translations):
@@ -280,7 +282,7 @@ def translated_metainfo(text, translations):
         if ' xml:lang="' in line:
             continue
         lines.append(line)
-        found = re.fullmatch(r'(\s*)<(%s)>(.*)</\2>' % '|'.join(METAINFO_TAGS), line)
+        found = re.fullmatch(rf'(\s*)<({"|".join(METAINFO_TAGS)})>(.*)</\2>', line)
         if found:
             indent, tag, source = found.groups()
             source = unescape(source, {'&apos;': "'", '&quot;': '"'})
@@ -290,7 +292,7 @@ def translated_metainfo(text, translations):
                 if source in translated
             )
 
-    return '\n'.join(lines) + '\n' * text.endswith('\n')
+    return f'{"\n".join(lines)}{"\n" * text.endswith("\n")}'
 
 
 def main():

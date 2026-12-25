@@ -118,18 +118,22 @@ those texts into the two files (`Comment[de]=` lines, `xml:lang="de"`
 elements): run it after adding a translation too;
 `tests/unit/test_desktop_files.py` fails until you do. Give a
 plural's count as `translate()`'s fourth argument: `lupdate` leaves
-out a text whose count is given as `n=`. Where the count can be 1, give
+out a text whose count is given as `n=`. Never give `translate()` or
+`QT_TRANSLATE_NOOP` an f-string: the `.ts` files would hold its braces,
+which never match the text shown. Write `{}` and call `.format()` on the
+translation, or `%s` in a message, which logging fills in. Nor write
+`translate()` inside an f-string's braces: `lupdate` doesn't find it
+there. Give the translation a name first. Where the count can be 1, give
 that case a text of its own, since English shows the source text: "Move
 this file to the trash?" and "Move %n files to the trash?". A text that
-is also a key or a saved name is marked
-where it is written with `QT_TRANSLATE_NOOP(context, text)` and
-translated where it is shown. A text shown without either fails
-`tests/unit/test_untranslated_texts.py` or
-`tests/ui/test_shown_texts.py`. When you
-correct a text that already has translations, correct its `<source>` in
-every `.ts` file as well (a refresh would drop its translations), then
-rebuild the `.qm` files with `lrelease puddlestuff/translations/*.ts`
-(Debian's `qttools5-dev-tools`).
+is also a key or a saved name is marked where it is written with
+`QT_TRANSLATE_NOOP(context, text)` and translated where it is shown. A
+text shown without either fails `tests/unit/test_untranslated_texts.py` or
+`tests/ui/test_shown_texts.py`. When you correct a text that already has
+translations, correct its `<source>` in every `.ts` file as well (a
+refresh would drop its translations), then rebuild the `.qm` files with
+`lrelease puddlestuff/translations/*.ts` (Debian's
+`qttools5-dev-tools`).
 
 ## Docs
 

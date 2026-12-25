@@ -140,9 +140,6 @@ explicit-preview-rules = true
 # opened in the locale's encoding (PLW1514). Then the import order (I) and
 # the syntax newer Pythons replaced (UP).
 select = ["B904", "BLE001", "E722", "E9", "F", "I", "PLW1514", "SIM115", "UP"]
-# % and .format() where an f-string would do: many of these texts are
-# translated, and those must stay as they are.
-ignore = ["UP031", "UP032"]
 
 [tool.ruff.lint.isort]
 # It registers the data:, icons: and translations: search paths, which

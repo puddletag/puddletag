@@ -34,8 +34,8 @@ def warned(listed):
 # B has saved, or is waiting to (inside QLockFile.tryLock). Each waits at
 # most 10 seconds for the other, so a deadlock fails the test instead of
 # hanging it. A prints what it waited for.
-TWO_SAVES = """import os, sys, time
-sys.path.insert(0, {root!r})
+TWO_SAVES = f"""import os, sys, time
+sys.path.insert(0, {str(ROOT)!r})
 import puddlestuff.resource
 from PyQt6.QtCore import QLockFile
 from puddlestuff.puddleobjects import PuddleConfig
@@ -83,7 +83,7 @@ else:
     wait_for('a-renaming')
     config.set('s', 'b', 1)
     flag('b-saved')
-""".format(root=str(ROOT))
+"""
 
 # Holds the lock on the path given until it is killed, as a puddletag in
 # the middle of a save does; prints "locked" once it holds it.

@@ -36,17 +36,17 @@ def check_libs():
 
     found = True
     errors = []
-    msg = (
-        "Error: The %s module wasn't found. Please check that it's installed "
-        "properly. Download it from your distro's repository"
-        ' %s or directly from %s \n'
-    )
-    for lib in _libs:
+    for name, packages, url in _libs:
         try:
-            __import__(lib[0])
+            __import__(name)
         except ImportError:
-            print(msg % lib)
-            errors.append(msg % lib)
+            msg = (
+                f"Error: The {name} module wasn't found. Please check that it's installed "
+                "properly. Download it from your distro's repository"
+                f' {packages} or directly from {url} \n'
+            )
+            print(msg)
+            errors.append(msg)
             found = False
 
     try:
@@ -227,9 +227,9 @@ def print_version():
     from puddlestuff import changeset, version_string
 
     if changeset:
-        print('puddletag Version: {}, Changeset: {}'.format(version_string, changeset))
+        print(f'puddletag Version: {version_string}, Changeset: {changeset}')
     else:
-        print('puddletag Version: {}'.format(version_string))
+        print(f'puddletag Version: {version_string}')
 
 
 def splashscreen():
@@ -246,7 +246,7 @@ def splashscreen():
     font.setPointSize(14)
     font.setBold(True)
     painter.setFont(font)
-    painter.drawText(330, 115, 'v' + version_string)
+    painter.drawText(330, 115, f'v{version_string}')
     painter.end()
 
     return QSplashScreen(pixmap)

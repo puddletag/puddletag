@@ -70,7 +70,7 @@ def test_length_past_an_hour():
 def test_bitrate(song):
     # "a string with kb/s appended as in '213 kb/s'"; __bitrate_num: "in
     # whole kb/s, as a number: 213 for '213 kb/s'"
-    assert song['__bitrate'] == '{} kb/s'.format(song['__bitrate_num'])
+    assert song['__bitrate'] == f'{song["__bitrate_num"]} kb/s'
 
 
 def test_bitrate_num(song):
@@ -81,7 +81,7 @@ def test_sizes(song):
     size = os.path.getsize(song['__path'])
     assert song['__size'] == song['__file_size_bytes'] == str(size)
     assert re.fullmatch(r'\d+ KB', song['__file_size_kb'])
-    assert song['__file_size_mb'] == '{:.2f} MB'.format(size / 1024**2)  # "to two decimal places"
+    assert song['__file_size_mb'] == f'{size / 1024**2:.2f} MB'  # "to two decimal places"
     assert re.fullmatch(r'\d+(\.\d+)? (B|KB|MB|GB)', song['__file_size'])  # "human-readable"
 
 
@@ -205,7 +205,7 @@ def test_md5_signature(make_audio, tmp_path):
     # tags.txt: "The MD5 signature of a FLAC file's audio, from its STREAMINFO
     # block, as 32 hexadecimal digits (as metaflac --show-md5sum prints it)."
     path = make_audio('song.flac', tmp_path, title='Song')
-    assert audioinfo.Tag(str(path))['__md5sig'] == '%032x' % mutagen.File(path).info.md5_signature
+    assert audioinfo.Tag(str(path))['__md5sig'] == f'{mutagen.File(path).info.md5_signature:032x}'
 
 
 def test_total_mp4(make_audio, tmp_path):

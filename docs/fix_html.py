@@ -16,14 +16,14 @@ def clean_files(dirpath):
             continue
         try:
             with open(path, 'r+', encoding='utf-8') as f:
-                print('Fixing: ' + path)
+                print(f'Fixing: {path}')
                 text = f.read()
                 text = remove_h1(text)
                 f.seek(0)
                 f.write(text)
                 f.truncate()
         except OSError:
-            print('Could not edit: ' + path)
+            print(f'Could not edit: {path}')
 
 
 if __name__ == '__main__':

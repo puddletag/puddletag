@@ -328,7 +328,7 @@ def parse_changelog(text):
     if not sections or sections[0][0] != 'Unreleased':
         raise Refusal(f'{CHANGELOG} has no ## [Unreleased] section at the top')
     return Changelog(
-        '\n'.join(header_lines) + '\n',
+        f'{"\n".join(header_lines)}\n',
         [Section(name, date, '\n'.join(body).strip('\n')) for name, date, body in sections],
         links,
     )
@@ -345,7 +345,7 @@ def format_changelog(changelog):
         if section.body:
             parts.append(f'{section.body}\n\n')
     if not changelog.links:
-        return ''.join(parts).rstrip('\n') + '\n'
+        return f'{"".join(parts).rstrip("\n")}\n'
     parts.extend(f'[{name}]: {url}\n' for name, url in changelog.links)
     return ''.join(parts)
 
@@ -390,7 +390,7 @@ def merge(bodies):
         close()
     order = [name for name in HEADINGS if name in chunks]
     order += [name for name in chunks if name not in HEADINGS]
-    blocks = intros + [f'### {name}\n\n' + '\n'.join(chunks[name]) for name in order]
+    blocks = intros + [f'### {name}\n\n{"\n".join(chunks[name])}' for name in order]
     return '\n\n'.join(blocks)
 
 
@@ -479,7 +479,7 @@ def with_releases(text, changelog):
     for section, version in listed_releases(changelog):
         kind = ' type="development"' if version.is_prerelease else ''
         lines.append(f'    <release version="{section.name}" date="{section.date}"{kind}/>\n')
-    block = '  <releases>\n' + ''.join(lines) + '  </releases>'
+    block = f'  <releases>\n{"".join(lines)}  </releases>'
     if len(RELEASES.findall(text)) != 1:
         raise Refusal(f'{METAINFO} has no <releases> list as release.py writes it')
     return RELEASES.sub(lambda _: block, text)
@@ -538,7 +538,7 @@ def unwrap(text):
             if out[-1].endswith(('\\', '  ')):
                 out.append(line)
             else:
-                out[-1] += ' ' + stripped
+                out[-1] += f' {stripped}'
             continue
         while columns and indent < columns[-1]:
             columns.pop()
@@ -576,7 +576,7 @@ def release_page_text(changelog, version):
     if body_is_empty(section.body):
         raise Refusal(f'The {version} section of {CHANGELOG} is empty')
     if Version(version).is_prerelease:
-        return PRERELEASE_NOTE.format(version=version) + '\n\n' + unwrap(section.body)
+        return f'{PRERELEASE_NOTE.format(version=version)}\n\n{unwrap(section.body)}'
     return unwrap(section.body)
 
 
@@ -773,12 +773,12 @@ def show_release(version, date, notes, previous, branch, changelog, fix):
     show_diff(old_page, with_title(old_page, version, date), MAN_PAGE)
     refs = [branch]
     if fix:
-        old = git('show', f'refs/remotes/origin/{MASTER}:{CHANGELOG}') + '\n'
+        old = f'{git("show", f"refs/remotes/origin/{MASTER}:{CHANGELOG}")}\n'
         added = add_section(parse_changelog(old), str(version), date, notes, previous)
         print(f"\nChange {MASTER}'s {CHANGELOG}:")
         show_diff(old, format_changelog(added), CHANGELOG)
         print(f"\nChange {MASTER}'s {METAINFO}:")
-        old_metainfo = git('show', f'refs/remotes/origin/{MASTER}:{METAINFO}') + '\n'
+        old_metainfo = f'{git("show", f"refs/remotes/origin/{MASTER}:{METAINFO}")}\n'
         show_diff(old_metainfo, with_releases(old_metainfo, added), METAINFO)
         refs.append(f"<a commit adding {version} to {MASTER}'s {CHANGELOG} and {METAINFO}>:refs/heads/{MASTER}")
     refs.append(f'refs/tags/{version}')
@@ -873,7 +873,7 @@ def edit(text):
     """Opens git's editor on the notes and returns what was saved."""
     editor = git('var', 'GIT_EDITOR')
     path = Path(git('rev-parse', '--absolute-git-dir')) / 'RELEASE_NOTES.md'
-    path.write_text(text + '\n', encoding='utf-8')
+    path.write_text(f'{text}\n', encoding='utf-8')
     try:
         print(f'Opening {editor} on the notes: save and close it to go on.')
         status = subprocess.run(['sh', '-c', f'{editor} "$@"', editor, str(path)]).returncode

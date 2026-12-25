@@ -87,7 +87,8 @@ def page(shortcuts, menus):
             '     - Keys',
         ]
         for name, held in rows:
-            lines += ['   * - ' + escape(name), '     - ' + ' or '.join(f':kbd:`{key}`' for key in held)]
+            shown = ' or '.join(f':kbd:`{key}`' for key in held)
+            lines += [f'   * - {escape(name)}', f'     - {shown}']
         lines.append('')
     return lines
 

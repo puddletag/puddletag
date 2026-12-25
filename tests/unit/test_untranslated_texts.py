@@ -143,3 +143,31 @@ def test_texts_shown_go_through_translate():
         'translates where it shows it; CONTRIBUTING.md, Translations.'
     )
     assert sorted(EXCEPTIONS.keys() - found.keys()) == [], 'These exceptions no longer apply: drop them.'
+
+
+def test_no_text_for_translators_is_an_f_string():
+    # CONTRIBUTING.md: "Never give `translate()` or `QT_TRANSLATE_NOOP` an
+    # f-string: the `.ts` files would hold its braces, which never match the
+    # text shown."
+    found = [
+        f'{path.relative_to(ROOT).as_posix()}:{node.lineno}'
+        for path in [*sorted(PACKAGE.rglob('*.py')), ROOT / 'puddletag']
+        for node in ast.walk(ast.parse(path.read_text(encoding='utf-8')))
+        if isinstance(node, ast.Call) and called(node) in ('QT_TRANSLATE_NOOP', 'translate')
+        if any(isinstance(argument, ast.JoinedStr) for argument in node.args)
+    ]
+    assert found == [], 'Give each {} or %s placeholders instead; CONTRIBUTING.md, Translations.'
+
+
+def test_no_translation_is_asked_for_inside_an_f_string():
+    # CONTRIBUTING.md: "Nor write `translate()` inside an f-string's braces:
+    # `lupdate` doesn't find it there. Give the translation a name first."
+    found = [
+        f'{path.relative_to(ROOT).as_posix()}:{node.lineno}'
+        for path in [*sorted(PACKAGE.rglob('*.py')), ROOT / 'puddletag']
+        for string in ast.walk(ast.parse(path.read_text(encoding='utf-8')))
+        if isinstance(string, ast.JoinedStr)
+        for node in ast.walk(string)
+        if isinstance(node, ast.Call) and called(node) in ('QT_TRANSLATE_NOOP', 'translate')
+    ]
+    assert found == [], 'Name the translation on the line before; CONTRIBUTING.md, Translations.'
