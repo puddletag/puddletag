@@ -400,6 +400,47 @@ def test_export_tags_cancelled_writes_nothing(exported_files, dialogs, user, tmp
     assert unchanged(paths, contents)
 
 
+def test_export_tags_names_a_file_it_cant_read(exported_files, dialogs, user, tmp_path, listed):
+    # plugins.txt: "**Plugins->Export tags** saves the selected files' tags,
+    # as the mutagen library reads them, to a file you choose (a Python
+    # pickle), to send along with a bug report." The docs are silent on a
+    # file it can't read: it is named in a warning and the rest are
+    # exported. The file is synthetic: 4096 zero bytes.
+    paths, _ = exported_files
+    paths[0].write_bytes(b'\0' * 4096)
+    out = tmp_path / 'tags.pickle'
+    dialogs.answer('QFileDialog.getSaveFileName', (str(out), '*.*'))
+
+    user.click_menu('Export tags')
+
+    with open(out, 'rb') as f:
+        exported = pickle.load(f)
+    assert [e.tags['TIT2'].text for e in exported] == [['T2']]
+    assert listed() == [('WARNING', f"Couldn't read {paths[0]}, so its tags aren't exported")]
+    assert "can't sync to MPEG frame" in listed.messages()[0].details()
+
+
+@pytest.mark.skipif(os.geteuid() == 0, reason='root can write in a read-only folder')
+def test_export_tags_into_a_read_only_folder(exported_files, dialogs, user, tmp_path, listed):
+    # plugins.txt: "**Plugins->Export tags** saves the selected files' tags,
+    # as the mutagen library reads them, to a file you choose (a Python
+    # pickle), to send along with a bug report." The docs are silent on a
+    # folder without write permission: the failure is listed in Messages.
+    # The folder is synthetic.
+    locked = tmp_path / 'locked'
+    locked.mkdir()
+    locked.chmod(0o555)
+    try:
+        dialogs.answer('QFileDialog.getSaveFileName', (str(locked / 'tags.pickle'), '*.*'))
+
+        user.click_menu('Export tags')
+
+        assert listed() == [('ERROR', f"Couldn't write {locked / 'tags.pickle'}: Permission denied")]
+        assert list(locked.iterdir()) == []
+    finally:
+        locked.chmod(0o755)
+
+
 # View All Fields.
 
 

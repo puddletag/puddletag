@@ -2728,6 +2728,10 @@ Chcete pokračovat?</translation>
         <source>Couldn&apos;t update the modification time of %s: %s</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <source>Couldn&apos;t read %s, so its tags aren&apos;t exported</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>Messages Window</name>
