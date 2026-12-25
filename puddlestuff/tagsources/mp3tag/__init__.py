@@ -162,7 +162,7 @@ def parse_album_page(page, album_source, url=None):
     # Text said before any OutputTo has no field to go to.
     outputs = {k.lower(): v for k, v in cursor.album.items() if k}
     if 'tracks' in outputs:
-        outputs['title'] = outputs.pop('tracks') + outputs.get('title', '')
+        outputs['title'] = f'{outputs.pop("tracks")}{outputs.get("title", "")}'
 
     info = {}
     per_track = {}
@@ -221,7 +221,7 @@ def parse_search_page(indexformat, page, search_source, url=None):
 class Cursor:
     def __init__(self, text, source_lines):
         self.text = text
-        self.all_lines = [z + ' ' for z in text.split('\n')] + [' ']
+        self.all_lines = [f'{z} ' for z in text.split('\n')] + [' ']
         self.lineno = 0
         self.charno = 0
         self.cache = ''
@@ -284,7 +284,7 @@ class Cursor:
     def log(self, text):
         if self.debug and self.debug_file:
             with open(self.debug_file, 'a', encoding='utf-8') as f:
-                f.write('\n' + text)
+                f.write(f'\n{text}')
         elif self.debug:
             logging.debug('%s', text)
 
@@ -329,7 +329,7 @@ class Mp3TagSource:
         self.searchby = idents.get('searchby', '')
         fields = re.findall(r'%(\w+)%', self.searchby)
         self.group_by = ['album' if '$' in self.searchby or not fields else fields[0], None]
-        self.name = idents['name'] + ' [M]'
+        self.name = f'{idents["name"]} [M]'
         self.indexformat = idents['indexformat'] if search_source else ''
         self.album_url = idents.get('albumurl', '')
         self.tooltip = translate(
@@ -409,7 +409,7 @@ class Mp3TagSource:
         if '%s' in self.album_url:
             url = self.album_url.replace('%s', text)
         else:
-            url = self.album_url + text
+            url = f'{self.album_url}{text}'
 
         info['#url'] = url
 

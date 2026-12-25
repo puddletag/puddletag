@@ -41,7 +41,7 @@ class _SignalObject(QObject):
 
 status_obj = _SignalObject()
 # MusicBrainz asks for "Application name/<version> ( contact-url )".
-DEFAULT_USERAGENT = 'puddletag/' + version_string + ' ( https://github.com/puddletag/puddletag )'
+DEFAULT_USERAGENT = f'puddletag/{version_string} ( https://github.com/puddletag/puddletag )'
 useragent = DEFAULT_USERAGENT
 # Seconds a request waits for the server before it gives up.
 TIMEOUT = 30
@@ -155,7 +155,7 @@ def builtin_sources():
     sources = []
     for module, name in BUILTIN_SOURCES.items():
         try:
-            sources.append(getattr(import_module('puddlestuff.tagsources.' + module), 'info'))
+            sources.append(getattr(import_module(f'puddlestuff.tagsources.{module}'), 'info'))
         except ImportError as ie:
             logging.warning(
                 QT_TRANSLATE_NOOP('Messages', 'Tag source %s could not be loaded: %s'),

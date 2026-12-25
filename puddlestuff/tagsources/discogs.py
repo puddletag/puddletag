@@ -121,7 +121,8 @@ def capture_dict_values(d):
 
 def parse_track(t, title_prefix=''):
     """The fields of one track of Discogs' tracklist."""
-    title = title_prefix + t['title']
+    # The s: a title that isn't text, null in Discogs' reply, stays an error.
+    title = f'{title_prefix}{t["title"]:s}'
     people = []
     featuring = []
     for person in t.get('extraartists', {}):
@@ -129,10 +130,10 @@ def parse_track(t, title_prefix=''):
         if person.get('role', '') == 'Featuring':
             featuring.append(name)
         else:
-            people.append('%s:%s' % (person['name'], person['role']))
+            people.append(f'{name}:{person["role"]}')
 
     if featuring:
-        title = title + ' featuring ' + ', '.join(featuring)
+        title = f'{title} featuring {", ".join(featuring)}'
 
     info = convert_dict(t)
     artist = []
@@ -140,10 +141,10 @@ def parse_track(t, title_prefix=''):
     for i, a in enumerate(t.get('artists', [])):
         if a_len > 1 and a.get('join'):
             space = '' if a['join'] == ',' else ' '
-            artist.append('%s%s%s ' % (a['name'], space, a['join']))
+            artist.append(f'{a["name"]}{space}{a["join"]} ')
         else:
             if i < a_len - 1:
-                artist.append('%s & ' % a['name'])
+                artist.append(f'{a["name"]} & ')
             else:
                 artist.append(a['name'])
     info['artist'] = ''.join(artist).strip()
@@ -170,7 +171,7 @@ def parse_tracklist(tlist):
             for sub in t['sub_tracks']:
                 if artists and not sub.get('artists'):
                     sub = dict(sub, artists=artists)
-                tracks.append(parse_track(sub, t['title'] + ': '))
+                tracks.append(parse_track(sub, f'{t["title"]:s}: '))
         else:
             tracks.append(parse_track(t))
     return tracks
@@ -194,7 +195,7 @@ def parse_album_json(data):
         info['discogs_format'] = list(dict.fromkeys(media))
     info['artist'] = [z['name'] for z in data.get('artists', [])]
     info['artist'] = ' & '.join([_f for _f in info['artist'] if _f])
-    info['involvedpeople_album'] = ';'.join('%s:%s' % (z['name'], z['role']) for z in data.get('extraartists', []))
+    info['involvedpeople_album'] = ';'.join(f'{z["name"]}:{z["role"]}' for z in data.get('extraartists', []))
     info['label'] = [z['name'] for z in data.get('labels', [])]
     info['catno'] = list(dict.fromkeys(_f for _f in (z.get('catno') for z in data.get('labels', [])) if _f))
     info['album'] = data['title']
@@ -295,7 +296,7 @@ def retrieve_album(info, image=LARGEIMAGE, rls_type=None):
 def urlopen(url, token=''):
     headers = {'Accept-Encoding': 'gzip'}
     if token:
-        headers['Authorization'] = 'Discogs token=' + token
+        headers['Authorization'] = f'Discogs token={token}'
 
     _wait()
 

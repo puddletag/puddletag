@@ -37,7 +37,7 @@ def endif(cursor):
 
 
 def findinline(cursor, text, n=1, exit=None):
-    cursor.log('findinline %s %d\n' % (text, n))
+    cursor.log(f'findinline {text} {n:d}\n')
     line = cursor.line[cursor.charno :]
     i = 1
     start = 0
@@ -66,7 +66,7 @@ def findline(cursor, text, index=1, exit=None, no_case=False):
                 line = line.lower()
             if text in line:
                 if num_found == index:
-                    cursor.log('Found %s at line %d\n' % (text, i))
+                    cursor.log(f'Found {text} at line {i}\n')
                     cursor.lineno = cursor.lineno - i - 1
                     cursor.charno = 0
                     return
@@ -78,7 +78,7 @@ def findline(cursor, text, index=1, exit=None, no_case=False):
                 line = line.lower()
             if text in line:
                 if num_found == index:
-                    cursor.log('Found %s at line %d\n' % (text, i))
+                    cursor.log(f'Found {text} at line {i}\n')
                     cursor.lineno = cursor.lineno + i
                     cursor.charno = 0
                     return
@@ -173,19 +173,19 @@ def joinuntil(cursor, text):
 
 def killtag(cursor, tag, repl=' '):
     if repl:
-        cursor.log('Killing HTML tag %s with %s\n' % (tag, repl))
+        cursor.log(f'Killing HTML tag {tag} with {repl}\n')
     else:
-        cursor.log('Killing HTML tag %s\n' % tag)
+        cursor.log(f'Killing HTML tag {tag}\n')
 
     if tag == '*':
         parser = TagProcessor()
         parser.feed(cursor.line)
-        text = '%s%s%s' % (' ', repl.join(parser.pieces), ' ')
-        cursor.log(cursor.line + ' becomes ' + text + '\n')
+        text = f' {repl.join(parser.pieces)} '
+        cursor.log(f'{cursor.line} becomes {text}\n')
         cursor.line = text
         return
     else:
-        regexp = re.compile(r'</?%s(\s[^>]*)?>' % re.escape(tag), re.I)
+        regexp = re.compile(rf'</?{re.escape(tag)}(\s[^>]*)?>', re.I)
         cursor.line = regexp.sub(lambda m: repl, cursor.line)
 
 
@@ -194,7 +194,7 @@ def movechar(cursor, num):
 
 
 def moveline(cursor, num, exit=None):
-    cursor.log('Moving to line %d' % (cursor.lineno + num))
+    cursor.log(f'Moving to line {cursor.lineno + num}')
     target = cursor.lineno + num
     if target < 0 or target >= len(cursor.all_lines):
         if exit == 1:
@@ -208,7 +208,7 @@ def moveline(cursor, num, exit=None):
 
 
 def outputto(cursor, text):
-    cursor.log('Outputting %s' % text)
+    cursor.log(f'Outputting {text}')
     cursor.field = text
 
 
@@ -225,7 +225,7 @@ def regexpreplace(cursor, regexp, s):
 
 
 def say(cursor, text):
-    cursor.log('say %s' % text)
+    cursor.log(f'say {text}')
     cursor.cache += text
 
 
@@ -242,7 +242,7 @@ def saynextnumber(cursor):
     m = re.search(r'\d+', cursor.line[cursor.charno :])
     if m is None:
         return
-    cursor.log('Saying number %s\n' % m.group())
+    cursor.log(f'Saying number {m.group()}\n')
     cursor.cache += m.group()
     cursor.charno += m.end()
 
@@ -276,25 +276,25 @@ def sayregexp(cursor, rexp, separator=' ', check=None):
 
 
 def sayrest(cursor):
-    cursor.log('Saying the rest of line from position %d.' % cursor.charno)
-    cursor.log('Line: %s.' % cursor.line)
-    cursor.log('Saying: %s\n' % cursor.line[cursor.charno :])
+    cursor.log(f'Saying the rest of line from position {cursor.charno}.')
+    cursor.log(f'Line: {cursor.line}.')
+    cursor.log(f'Saying: {cursor.line[cursor.charno :]}\n')
     cursor.cache += cursor.line[cursor.charno :]
     cursor.charno = len(cursor.line)
 
 
 def sayuntil(cursor, text):
-    cursor.log('SayUntil start: %d' % cursor.charno)
-    cursor.log('Line: %s.' % cursor.line)
+    cursor.log(f'SayUntil start: {cursor.charno}')
+    cursor.log(f'Line: {cursor.line}.')
     line = cursor.line[cursor.charno :]
     index = line.find(text)
     if index != -1:
         cursor.cache += line[:index]
-        cursor.log('Saying: %s\n' % line[:index])
+        cursor.log(f'Saying: {line[:index]}\n')
         cursor.charno = cursor.charno + index
     else:
-        cursor.log('%s not found.\n' % text)
-        cursor.log('Saying: %s\n' % line)
+        cursor.log(f'{text} not found.\n')
+        cursor.log(f'Saying: {line}\n')
         cursor.cache += line
         cursor.charno = len(cursor.line)
 

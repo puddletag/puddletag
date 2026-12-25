@@ -139,7 +139,7 @@ def parse_artist_credit(node):
     if not artists:
         return {}
 
-    artist = ''.join(z['artist']['name'] + z.get('joinphrase', '') for z in artists)
+    artist = ''.join(f'{z["artist"]["name"]}{z.get("joinphrase", "")}' for z in artists)
     if len(artists) == 1:
         artist_id = artists[0]['artist']['id']
         return {
@@ -168,7 +168,7 @@ def parse_artist_relation(relations):
             if not desc:
                 desc = r['artist']['name']
             else:
-                field = '%s %s' % (desc, field)
+                field = f'{desc} {field}'
                 desc = r['artist']['name']
         if desc and desc not in ret[field]:
             ret[field].append(desc)
@@ -224,13 +224,13 @@ def parse_recording_relation(relations):
 
         if 'artist-credit' in recording:
             desc = ''.join(
-                cr['artist']['name'] + cr.get('joinphrase', '')
+                f'{cr["artist"]["name"]}{cr.get("joinphrase", "")}'
                 for cr in to_list(recording['artist-credit']['name-credit'])
             )
 
         if 'title' in recording:
             if desc:
-                desc = recording['title'] + ' by ' + desc
+                desc = f'{recording["title"]} by {desc}'
             else:
                 desc = recording['title']
         if desc is not None:
@@ -252,7 +252,7 @@ def parse_release(node):
             del info[k]
 
     if 'disambiguation' in info:
-        info['album'] = '%s (%s)' % (info['album'], info['disambiguation'])
+        info['album'] = f'{info["album"]} ({info["disambiguation"]})'
         del info['disambiguation']
 
     tracks = []
@@ -284,7 +284,7 @@ def parse_track_list(node):
         if feat:
             names = [(z['artist']['name'], z.get('joinphrase', '')) for z in feat]
 
-            track['artist'] = ''.join('%s%s' % a for a in names)
+            track['artist'] = ''.join(f'{name}{joinphrase}' for name, joinphrase in names)
             track['mbrainz_artist_id'] = [z['artist']['id'] for z in feat]
 
         for k, v in list(track.items()):
@@ -345,7 +345,7 @@ def mb_urlopen(url):
 
 def retrieve_album(album_id):
     url = (
-        SERVER + 'release/' + album_id + '?inc=recordings+artist-credits+labels+isrcs+tags+ratings'
+        f'{SERVER}release/{album_id}?inc=recordings+artist-credits+labels+isrcs+tags+ratings'
         '+artist-rels+recording-rels+release-rels+release-group-rels'
         '+url-rels+work-rels+recording-level-rels+work-level-rels'
     )
@@ -356,9 +356,9 @@ def retrieve_album(album_id):
 
 def retrieve_cover_links(album_id, extra=None):
     if extra is None:
-        url = COVER_SERVER + 'release/' + album_id
+        url = f'{COVER_SERVER}release/{album_id}'
     else:
-        url = '%srelease/%s/%s' % (COVER_SERVER, album_id, extra)
+        url = f'{COVER_SERVER}release/{album_id}/{extra}'
     write_log(QT_TRANSLATE_NOOP('Messages', 'Retrieving cover: %s'), url)
     try:
         data = urlopen(url)
@@ -414,20 +414,20 @@ def retrieve_front_cover(album_id, size=ORIG):
 
 def search_album(album=None, artist=None, limit=25, offset=0, own=False):
     if own:
-        return SERVER + 'release/?query=' + urllib.parse.quote_plus(album) + '&limit=%d&offset=%d' % (limit, offset)
+        return f'{SERVER}release/?query={urllib.parse.quote_plus(album)}&limit={limit}&offset={offset}'
 
     if artist:
-        query = 'artistname:' + urllib.parse.quote_plus(solr_escape(artist))
+        query = f'artistname:{urllib.parse.quote_plus(solr_escape(artist))}'
 
     if album:
         if isinstance(album, str):
             album = solr_escape(album)
         if artist:
-            query = 'release:' + urllib.parse.quote_plus(album) + '%20AND%20' + query
+            query = f'release:{urllib.parse.quote_plus(album)}%20AND%20{query}'
         else:
-            query = 'release:' + urllib.parse.quote_plus(album)
+            query = f'release:{urllib.parse.quote_plus(album)}'
 
-    return SERVER + 'release/?query=' + query.replace('%3A', '') + '&limit=%d&offset=%d' % (limit, offset)
+    return f'{SERVER}release/?query={query.replace("%3A", "")}&limit={limit}&offset={offset}'
 
 
 def to_list(v, arg=None):
@@ -493,7 +493,7 @@ class MusicBrainz:
         if s.startswith(':a'):
             artist_id = s[len(':a') :].strip()
             try:
-                url = search_album('arid:' + artist_id, limit=100, own=True)
+                url = search_album(f'arid:{artist_id}', limit=100, own=True)
                 return parse_album_search(mb_urlopen(url))
             except RetrievalError as e:
                 write_log(QT_TRANSLATE_NOOP('Messages', 'Error: While retrieving %s: %s'), artist_id, e)

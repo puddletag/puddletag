@@ -61,21 +61,19 @@ def query(track_info, server_url=None, user=None, host=None, client_name=name, c
     disc_id = track_info[0]
     num_tracks = track_info[1]
 
-    query_str = ('%08lx %d ') % (disc_id, num_tracks)
+    query_str = f'{disc_id:08x} {num_tracks} '
 
     for i in track_info[2:]:
-        query_str = query_str + ('%d ' % i)
+        query_str += f'{i} '
 
-    url = '%s?%s' % (
-        server_url,
-        urllib.parse.urlencode(
-            {
-                'cmd': 'cddb query ' + query_str.rstrip(),
-                'hello': ' '.join(str(word) for word in (user, host, client_name, client_version)),
-                'proto': proto,
-            }
-        ),
+    params = urllib.parse.urlencode(
+        {
+            'cmd': f'cddb query {query_str.rstrip()}',
+            'hello': ' '.join(str(word) for word in (user, host, client_name, client_version)),
+            'proto': proto,
+        }
     )
+    url = f'{server_url}?{params}'
 
     response = urllib.request.urlopen(url, timeout=tagsources.TIMEOUT)
 
@@ -120,16 +118,14 @@ def read(category, disc_id, server_url=None, user=None, host=None, client_name=n
     if host is None:
         host = hostname
 
-    url = '%s?%s' % (
-        server_url,
-        urllib.parse.urlencode(
-            {
-                'cmd': 'cddb read %s %s' % (category, disc_id),
-                'hello': ' '.join(str(word) for word in (user, host, client_name, client_version)),
-                'proto': proto,
-            }
-        ),
+    params = urllib.parse.urlencode(
+        {
+            'cmd': f'cddb read {category} {disc_id}',
+            'hello': ' '.join(str(word) for word in (user, host, client_name, client_version)),
+            'proto': proto,
+        }
     )
+    url = f'{server_url}?{params}'
 
     response = urllib.request.urlopen(url, timeout=tagsources.TIMEOUT)
 
@@ -172,7 +168,7 @@ def parse_read_reply(comments):
                 (keyword, data) = keyword_match.groups()
 
                 if keyword in result:
-                    result[keyword] = result[keyword] + data
+                    result[keyword] += data
                 else:
                     result[keyword] = data
                     keywords.append(keyword)
