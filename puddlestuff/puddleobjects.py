@@ -1277,7 +1277,11 @@ def progress(
                     win.show()
                 thread.wait()
                 thread.start()
-            win.setValue(win.value + 1)
+            # Past the maximum the window closes itself. It stays until the
+            # command has ended (-1): it keeps the user's keys and clicks
+            # from the main window, where Undo has nothing to undo yet.
+            if win.value != win.pbar.maximum():
+                win.setValue(win.value + 1)
 
         def set_message(msg: str) -> None:
             if msg != win.label.text():
