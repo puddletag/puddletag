@@ -29,7 +29,7 @@ What went wrong: Messages and the logs
 
 puddletag also writes every message to a log file, a new one each time it starts, in ``~/.local/state/puddletag``. The file is named after the time puddletag started and its process number, such as ``puddletag-20261201-153000-12345.log``. **Messages** names this session's file in one of its first lines, ``This session's log is`` followed by the file's path: right-click the line and choose **Copy** to copy it. When it starts, puddletag removes the log files older than 30 days, then the oldest ones while they total more than 50 MB; a file stops growing at 10 MB.
 
-The log holds every message, even the debug lines that **Messages** lists only when you tick **Show debug messages**. The ``-d`` (``--debug``) option, which made older versions log more, is still accepted and changes nothing.
+The log holds every message, even the debug lines that **Messages** lists only when you tick **Show debug messages**. It also holds the traceback of each failure that **Messages** shows in one line. The ``-d`` (``--debug``) option, which made older versions log more, is still accepted and changes nothing.
 
 To report a problem while puddletag still runs, use **Help->Report a problem**: it fills in a report for the issue tracker, and **Attach this session's log** adds this session's messages to it (see :ref:`Report a problem <report_a_problem>`). If the problem closed puddletag, attach that session's log file to the issue instead: the newest files in ``~/.local/state/puddletag`` are the last sessions'. Unlike the report, the file isn't cleaned: it holds the full paths of your files and folders, your home folder's among them, and some of their tags. Read it before you share it.
 

@@ -300,6 +300,23 @@ def test_plugin_that_fails_to_import_is_logged_and_the_others_load(
     assert 'Plugin Source' in listed_sources()
 
 
+@pytest.fixture
+def plugin_missing_a_library(clean_profile):
+    write_plugin('needy_plugin', 'Needy Plugin', 'import nosuch_library\n')
+    tick('needy_plugin')
+
+
+def test_plugin_missing_a_library_says_which(plugin_missing_a_library, mainwin, listed):
+    # plugins.txt: "A plugin that can't be loaded is left out, and the
+    # reason is listed in **Messages** (Help menu)." A library that isn't
+    # installed is a failure you can put right: one line, and its traceback
+    # is only in the log file (menus.txt, Messages). The plugin is synthetic.
+    [message] = [m for m in listed.messages() if 'Needy Plugin' in m.text()]
+    assert message.text() == "Plugin Needy Plugin not loaded: No module named 'nosuch_library'"
+    assert message.details() == ''
+    assert 'ModuleNotFoundError' in message.line
+
+
 def test_plugins_page_shows_the_plugins_info(unticked_plugin, mainwin, user, qtbot):
     # plugins.txt: "**name**: The name of the plugin as it'll be displayed
     # to a puddletag user." and the descriptions of author, description and

@@ -4,18 +4,25 @@ Nothing here draws a widget: a call site logs a message through
 ``logging`` (``messages.notice`` for what puddletag did for the user), with
 its text marked ``QT_TRANSLATE_NOOP('Messages', ...)`` and %-style
 placeholders filled by logging's own arguments. The log file keeps the
-English text; the window and the terminal show the translation.
+English text; the window and the terminal show the translation. A caught
+exception goes in ``exc_info``: the log file always gets its traceback, the
+window's details only when the record has no true ``expected`` extra.
 """
 
 import logging
 import threading
 from collections import deque
 
+from mutagen import MutagenError
 from PyQt6.QtCore import QCoreApplication, QObject, pyqtSignal
 
 NOTICE = 25
 CONTEXT = 'Messages'
 MAX_MESSAGES = 10000
+
+# A failure for the user to put right, rather than a damaged file or a
+# mistake in puddletag.
+EXPECTED = (ModuleNotFoundError, OSError)
 
 logging.addLevelName(NOTICE, 'NOTICE')
 
@@ -23,6 +30,32 @@ logging.addLevelName(NOTICE, 'NOTICE')
 def notice(msg, *args, **kwargs):
     """What puddletag did for the user: between info and warning."""
     logging.log(NOTICE, msg, *args, **kwargs)
+
+
+def _system_error(error):
+    """The system's error that mutagen wrapped in its own, else error."""
+    if isinstance(error, MutagenError) and error.args:
+        wrapped = error.args[0]
+        if isinstance(wrapped, OSError) and wrapped.errno is not None:
+            return wrapped
+    return error
+
+
+def expected(error):
+    """Whether error is a failure the user can put right, such as a file
+    without write permission or a library that isn't installed. A record
+    with this as its `expected` extra shows one line: only the log file has
+    its traceback."""
+    # util.WriteError is an OSError around an error of any class.
+    return isinstance(_system_error(getattr(error, 'wrapped', error)), EXPECTED)
+
+
+def reason(error):
+    """Why something failed, for the end of a message: an OSError's own
+    words without its number and path, else the error's text, else its name
+    (some of mutagen's have no text)."""
+    error = _system_error(error)
+    return getattr(error, 'strerror', None) or str(error) or type(error).__name__
 
 
 def translated(msg, args=()):
@@ -69,23 +102,31 @@ def log_text(text, level=logging.WARNING):
     """Logs a Text at its own level, or a plain str (a plugin's, already
     translated) at level as it is. Returns the text the window shows."""
     if isinstance(text, Text):
-        logging.log(text.level, text.msg, *text.args, exc_info=text.exc_info)
+        logging.log(
+            text.level,
+            text.msg,
+            *text.args,
+            exc_info=text.exc_info,
+            extra={'expected': expected(text.exc_info)},
+        )
         return text.translated()
     text = str(text)
     logging.log(level, text)
     return text
 
 
-def record_details(record):
-    """The `details` extra of a record, then its traceback, '\\n'-joined."""
+def record_details(record, log=False):
+    """The `details` extra of a record, then its traceback, '\\n'-joined.
+    The traceback of an `expected` record is for the log file only (log)."""
     parts = []
     details = getattr(record, 'details', None)
     if details:
         parts.append(str(details))
-    if record.exc_info and record.exc_info[0] is not None:
-        parts.append(logging.Formatter().formatException(record.exc_info))
-    elif record.exc_text:
-        parts.append(record.exc_text)
+    if log or not getattr(record, 'expected', False):
+        if record.exc_info and record.exc_info[0] is not None:
+            parts.append(logging.Formatter().formatException(record.exc_info))
+        elif record.exc_text:
+            parts.append(record.exc_text)
     return '\n'.join(parts)
 
 
@@ -100,7 +141,7 @@ class FileFormatter(logging.Formatter):
         record.message = record.getMessage()
         record.asctime = self.formatTime(record, self.datefmt)
         text = self.formatMessage(record)
-        details = record_details(record)
+        details = record_details(record, log=True)
         if details:
             text += '\n' + details
         if record.stack_info:

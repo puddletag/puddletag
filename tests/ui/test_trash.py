@@ -362,7 +362,9 @@ def test_file_that_cannot_be_trashed(user, loaded, dialogs, qtbot, listed):
         os.chmod(paths[1].parent, 0o755)
     assert 'Answered "move to the trash": Yes' in steps.recent()
     assert [name for name, args, kwargs in dialogs.calls] == ['QMessageBox.question']
-    assert [m.details().splitlines()[-1].split(':')[0] for m in listed.messages(logging.ERROR)] == ['PermissionError']
+    [message] = listed.messages(logging.ERROR)
+    assert message.details() == ''
+    assert 'PermissionError' in message.line
     assert all(p.exists() for p in paths)
     assert loaded_paths(table) == [str(p) for p in paths]
     assert not list((TRASH / 'files').glob(paths[1].name + '*'))
@@ -596,9 +598,8 @@ def test_disk_without_a_trash(user, loaded, qtbot, dialogs, listed, home_elsewhe
     qtbot.waitUntil(lambda: listed() != [])
     assert listed() == [('WARNING', NO_TRASH % mount_point(paths[1]))]
     [message] = listed.messages()
-    details = message.details().splitlines()
-    assert details[0] == str(paths[1])
-    assert details[-1].startswith('send2trash.exceptions.TrashPermissionError')
+    assert message.details() == str(paths[1])
+    assert 'TrashPermissionError' in message.line
     assert [name for name, args, kwargs in dialogs.calls] == ['QMessageBox.question']
     assert all(p.exists() for p in paths)
     assert loaded_paths(table) == [str(p) for p in paths]

@@ -31,7 +31,7 @@ from PyQt6.QtWidgets import (
     QWidget,
 )
 
-from . import libraries
+from . import libraries, messages
 from .constants import RIGHTDOCK
 from .helperwin import RefusalLabel
 from .puddleobjects import OKCancel, ProgressWin, PuddleThread, wait_for, winsettings
@@ -134,12 +134,12 @@ class LibChooseDialog(QDialog):
                     raise Exception(translate('MusicLib', 'Invalid library'))
             except Exception as detail:
                 # A library of a program that isn't installed is no error.
-                missing = isinstance(detail, ModuleNotFoundError)
                 logging.info(
                     QT_TRANSLATE_NOOP('Messages', 'Music library %s could not be loaded: %s'),
                     libname,
                     detail,
-                    exc_info=not missing,
+                    exc_info=True,
+                    extra={'expected': messages.expected(detail)},
                 )
                 continue
 

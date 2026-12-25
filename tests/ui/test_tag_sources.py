@@ -2595,9 +2595,11 @@ def mp3tag_script_and_a_folder(clean_profile):
     (mp3tag_folder() / 'Synthetic Folder.src').mkdir()
 
 
-def test_mp3tag_script_that_raises_is_left_out(mp3tag_script_and_a_folder, mainwin, user, qtbot, caplog):
+def test_mp3tag_script_that_raises_is_left_out(mp3tag_script_and_a_folder, mainwin, user, qtbot, caplog, listed):
     # tagsources.txt: "A tag source that can't be loaded is left out, and the
     # reason is shown in the Tag Sources window and listed in **Messages**."
+    # A folder where a script should be is a failure you can put right: one
+    # line, and its traceback is only in the log file (menus.txt, Messages).
     # The script and folder are synthetic.
     user.click_menu('Tag Sources')
     window = tag_sources_window()
@@ -2612,6 +2614,9 @@ def test_mp3tag_script_that_raises_is_left_out(mp3tag_script_and_a_folder, mainw
     assert message.startswith(
         f"Couldn't load Mp3tag Tag Source {mp3tag_folder() / 'Synthetic Folder.src'}: [Errno 21] Is a directory"
     )
+    [shown] = [m for m in listed.messages() if 'Synthetic Folder' in m.text()]
+    assert shown.details() == ''
+    assert 'IsADirectoryError' in shown.line
 
 
 def test_built_in_source_that_cant_load_is_a_warning(monkeypatch, listed):
@@ -2638,12 +2643,12 @@ def test_built_in_source_that_cant_load_is_a_warning(monkeypatch, listed):
     assert 'ImportError: synthetic' in message.details()
 
 
-def test_built_in_source_missing_a_module_names_it_without_a_traceback(monkeypatch, listed, caplog):
+def test_built_in_source_missing_a_module_names_it_without_a_traceback(monkeypatch, listed):
     # The docs are silent: a built-in source whose library isn't installed is
     # left out and the warning names the source, without the import's
-    # traceback; the traceback goes to the log file at DEBUG, for anyone who
-    # needs it, as the maintainer decided. The error is synthetic, as
-    # pyacoustid's absence gives it.
+    # traceback; the traceback goes to the log file, for anyone who needs it,
+    # as the maintainer decided. The error is synthetic, as pyacoustid's
+    # absence gives it.
     import puddlestuff.tagsources
 
     real = puddlestuff.tagsources.import_module
@@ -2654,7 +2659,6 @@ def test_built_in_source_missing_a_module_names_it_without_a_traceback(monkeypat
         return real(name)
 
     monkeypatch.setattr(puddlestuff.tagsources, 'import_module', import_module)
-    caplog.set_level(logging.DEBUG)
 
     sources = puddlestuff.tagsources.builtin_sources()
 
@@ -2662,8 +2666,7 @@ def test_built_in_source_missing_a_module_names_it_without_a_traceback(monkeypat
     [message] = [m for m in listed.messages() if m.levelname == 'WARNING']
     assert message.text() == "Tag source AcoustID could not be loaded: No module named 'acoustid'"
     assert message.details() == ''
-    [debug] = [r for r in caplog.records if r.levelno == logging.DEBUG and r.exc_info]
-    assert isinstance(debug.exc_info[1], ModuleNotFoundError)
+    assert "ModuleNotFoundError: No module named 'acoustid'" in message.line
 
 
 def test_built_in_sources_are_named_as_the_list_shows():

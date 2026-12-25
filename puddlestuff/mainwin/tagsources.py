@@ -22,7 +22,7 @@ from PyQt6.QtWidgets import (
     QWidget,
 )
 
-from .. import audioinfo
+from .. import audioinfo, messages
 from ..constants import CHECKBOX, COMBO, CONFIGDIR, RIGHTDOCK, SPINBOX, TEXT
 from ..findfunc import FuncError
 from ..functions import replace_regex
@@ -118,7 +118,11 @@ def load_mp3tag_sources(dirpath=MTAG_SOURCE_DIR, failures=None):
                 failures.append((os.path.basename(f), str(error)))
         except Exception as error:
             logging.warning(
-                QT_TRANSLATE_NOOP('Messages', "Couldn't load Mp3tag Tag Source %s: %s"), f, error, exc_info=True
+                QT_TRANSLATE_NOOP('Messages', "Couldn't load Mp3tag Tag Source %s: %s"),
+                f,
+                error,
+                exc_info=True,
+                extra={'expected': messages.expected(error)},
             )
             if failures is not None:
                 failures.append((os.path.basename(f), str(error)))

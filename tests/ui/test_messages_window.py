@@ -741,12 +741,12 @@ def test_a_file_that_cant_be_read_is_left_out_with_a_warning(mainwin, make_audio
 
     # The loader reads in threads: the two reports come in either order.
     qtbot.waitUntil(lambda: len(listed()) == 2)
-    assert sorted(listed()) == sorted(
-        [
-            ('WARNING', f"Couldn't read {broken}, so it isn't loaded"),
-            ('WARNING', f"Couldn't read {empty}, so it isn't loaded"),
-        ]
-    )
+    said = {text for level, text in listed() if level == 'WARNING'}
+    [of_broken] = [text for text in said if str(broken) in text]
+    [of_empty] = [text for text in said if str(empty) in text]
+    assert of_broken == f"Couldn't read {broken}, so it isn't loaded: can't sync to MPEG frame"
+    # The reason is mutagen's, and could be worded otherwise in another version.
+    assert re.fullmatch(re.escape(f"Couldn't read {empty}, so it isn't loaded: ") + '.+', of_empty)
     assert mainwin._table.model().rowCount() == 1
     [first] = [m for m in listed.messages() if str(broken) in m.english]
     assert 'HeaderNotFoundError' in first.details()
@@ -771,7 +771,12 @@ def test_empty_and_misnamed_audio_files_are_named(mainwin, make_audio, tmp_path,
 
     load(mainwin, qtbot, user, [good])
 
-    assert sorted(listed()) == sorted(('WARNING', f"Couldn't read {path}, so it isn't loaded") for path in broken)
+    assert {level for level, _ in listed()} == {'WARNING'}
+    assert len(listed()) == len(broken)
+    reasons = dict(text.split(", so it isn't loaded: ", 1) for _, text in listed())
+    assert sorted(reasons) == sorted(f"Couldn't read {path}" for path in broken)
+    assert all(reasons.values())
+    assert all('Traceback' in m.details() for m in listed.messages())
     assert mainwin._table.model().rowCount() == 1
 
 
@@ -844,7 +849,7 @@ def test_a_raw_aac_file_named_m4a_in_a_playlist_is_named(mainwin, make_audio, tm
     user.click_menu('Load &playlist')
     user.activate()
 
-    assert listed() == [('WARNING', f"Couldn't read {raw}, so it isn't loaded")]
+    assert listed() == [('WARNING', f"Couldn't read {raw}, so it isn't loaded: not a MP4 file")]
     assert mainwin._table.model().rowCount() == 1
     [message] = listed.messages()
     assert message.details().endswith('MP4StreamInfoError: not a MP4 file')
@@ -953,3 +958,46 @@ def test_a_write_error_opens_the_window_and_keeps_the_keyboard(mainwin, make_aud
 
     qtbot.waitUntil(lambda: mutagen.File(str(paths[1]))['title'] == ['Next'])
     assert mutagen.File(str(paths[0]))['title'] == ['One']
+
+
+@pytest.mark.skipif(os.geteuid() == 0, reason='root can write a read-only file')
+def test_a_failure_to_put_right_is_one_line(mainwin, make_audio, tmp_path, qtbot, user, listed):
+    # menus.txt, Messages: "A failure you can put right, such as a file you
+    # have no permission to write to, says why in its line, and its traceback
+    # is only in the log file." A synthetic read-only file, written from a
+    # cell.
+    music = tmp_path / 'music'
+    path = make_audio('01.flac', music, title='One')
+    load(mainwin, qtbot, user, [path])
+    started(qtbot, mainwin)
+    os.chmod(path, 0o444)
+    user.double_click_cell(user.cell(0, 'title'))
+    user.type('New')
+    user.press(Key.Key_Return)
+    win = mainwin._messages
+
+    qtbot.waitUntil(win.isVisible)
+    line = ('ERROR', f"Couldn't write {path}: Permission denied")
+    assert line in rows(win)
+    # The window opens with the message selected.
+    assert not win.details.isVisible()
+    assert win.tree.topLevelItem(rows(win).index(line)).icon(2).isNull()
+    tick(user, win.debug_toggle)
+    assert [m for m in listed.messages(logging.DEBUG) if 'Traceback' in m.details()] == []
+    assert rows(win).count(line) == 1
+
+
+@pytest.mark.skipif(os.geteuid() == 0, reason='root can read any file')
+def test_a_file_without_read_permission_is_named_with_the_reason(mainwin, make_audio, tmp_path, qtbot, user, listed):
+    # menus.txt, Messages: "what it couldn't do ..., and why." and Open Folder:
+    # "An audio file puddletag can't read [...] isn't listed: Messages names it
+    # [...]". Synthetic: a good MP3 and one without any permission.
+    music = tmp_path / 'music'
+    good = make_audio('01.mp3', music, title='Song')
+    locked = make_audio('02.mp3', music, title='Locked')
+    os.chmod(locked, 0)
+    load(mainwin, qtbot, user, [good])
+
+    assert listed() == [('WARNING', f"Couldn't read {locked}, so it isn't loaded: Permission denied")]
+    [message] = listed.messages()
+    assert message.details() == ''

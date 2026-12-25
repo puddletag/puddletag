@@ -374,9 +374,13 @@ def _Tag(model):
     def ReplacementTag(filename):
         try:
             return audioinfo.open_tag(filename, lambda Kind: wrapped[Kind[0]])
-        except OSError:
+        except OSError as e:
             logging.warning(
-                QT_TRANSLATE_NOOP('Messages', "Couldn't read %s, so it isn't loaded"), filename, exc_info=True
+                QT_TRANSLATE_NOOP('Messages', "Couldn't read %s, so it isn't loaded: %s"),
+                filename,
+                messages.reason(e),
+                exc_info=e,
+                extra={'expected': True},
             )
             return None
 
@@ -1901,7 +1905,7 @@ class TagTable(QTableView):
                     ),
                     QStorageInfo(files[0]).rootPath(),
                     exc_info=error,
-                    extra={'details': '\n'.join(files)},
+                    extra={'details': '\n'.join(files), 'expected': True},
                 )
             index = self.model().index(*last)
             if libtags:
@@ -2207,11 +2211,13 @@ class TagTable(QTableView):
                                 tag = fut.result()
                                 if tag is not None:
                                     loaded_tags[idx] = tag
-                            except Exception:
+                            except Exception as e:
+                                # gettag has caught what a file can raise: this is puddletag's own.
                                 logging.warning(
-                                    QT_TRANSLATE_NOOP('Messages', "Couldn't read %s, so it isn't loaded"),
+                                    QT_TRANSLATE_NOOP('Messages', "Couldn't read %s, so it isn't loaded: %s"),
                                     filenames[idx],
-                                    exc_info=True,
+                                    messages.reason(e),
+                                    exc_info=e,
                                 )
 
                             if not cancel_event.is_set():

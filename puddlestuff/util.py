@@ -172,10 +172,12 @@ class DirRenameError(RenameError):
 class WriteError(OSError):
     """Raised by write for an error that isn't an OSError, from
     mutagen or a format module. An OSError, so the app reports it
-    as it does a file it can't write instead of closing."""
+    as it does a file it can't write instead of closing. wrapped is that
+    error."""
 
     def __init__(self, error, filename):
         OSError.__init__(self, None, '%s: %s' % (type(error).__name__, error), filename)
+        self.wrapped = error
 
 
 class NoRoomError(OSError):
@@ -341,6 +343,7 @@ def _put_back(path, folder, copy, stat):
             e.strerror or e,
             copy,
             exc_info=True,
+            extra={'expected': True},
         )
         return
     _forget_copy(folder)
@@ -479,6 +482,7 @@ def _move_back(audio, moves):
                 old,
                 e.strerror or str(e),
                 exc_info=e,
+                extra={'expected': True},
             )
             return
 

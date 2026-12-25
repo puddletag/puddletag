@@ -7,7 +7,7 @@ from PyQt6.QtCore import QT_TRANSLATE_NOOP
 from PyQt6.QtGui import QAction
 from PyQt6.QtWidgets import QFileDialog
 
-from ... import puddletag
+from ... import messages, puddletag
 from ...translations import translate
 from .. import status
 
@@ -19,10 +19,14 @@ def save_tags(files, fn):
     for f in files:
         try:
             tags.append(mutagen.File(f))
-        except Exception:
+        except Exception as e:
             # mutagen raises any error on a damaged file.
             logging.warning(
-                QT_TRANSLATE_NOOP('Messages', "Couldn't read %s, so its tags aren't exported"), f, exc_info=True
+                QT_TRANSLATE_NOOP('Messages', "Couldn't read %s, so its tags aren't exported: %s"),
+                f,
+                messages.reason(e),
+                exc_info=e,
+                extra={'expected': messages.expected(e)},
             )
     with open(fn, 'wb') as output:
         pickle.dump(tags, output)
@@ -35,7 +39,13 @@ def export_tags():
         try:
             save_tags((f.filepath for f in status['selectedfiles']), fn)
         except OSError as e:
-            logging.error(QT_TRANSLATE_NOOP('Messages', "Couldn't write %s: %s"), fn, e.strerror, exc_info=e)
+            logging.error(
+                QT_TRANSLATE_NOOP('Messages', "Couldn't write %s: %s"),
+                fn,
+                e.strerror,
+                exc_info=e,
+                extra={'expected': True},
+            )
             return
         last_fn['fn'] = os.path.dirname(fn)
 

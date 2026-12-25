@@ -6,19 +6,13 @@ from PyQt6.QtCore import QMutex, Qt
 from PyQt6.QtGui import QFont
 from PyQt6.QtWidgets import QGridLayout, QLabel, QScrollArea, QVBoxLayout, QWidget
 
-from .. import audioinfo
+from .. import audioinfo, messages
 from ..audioinfo import tag_versions
 from ..constants import LEFTDOCK, SELECTIONCHANGED
 from ..puddleobjects import PuddleThread, natural_sort_key
 from ..translations import translate
 
 mutex = QMutex()
-
-
-def reason(error):
-    """What was wrong with a file or a tag, to show. Some of mutagen's
-    errors have no text: their name then."""
-    return getattr(error, 'strerror', None) or str(error) or type(error).__name__
 
 
 def sort_dict(d):
@@ -78,7 +72,7 @@ class StoredTags(QScrollArea):
                 audio = audioinfo._Tag(filepath)
                 tags = tag_versions.tags_in_file(filepath)
             except (OSError, MutagenError) as e:
-                return [(translate('Stored Tags', 'Error'), reason(e))]
+                return [(translate('Stored Tags', 'Error'), messages.reason(e))]
 
             if isinstance(audio, audioinfo.id3.Tag):
                 if 'ID3v2.4' in tags:
@@ -100,7 +94,7 @@ class StoredTags(QScrollArea):
                     except Exception as e:
                         # mutagen raises any error on a damaged tag.
                         logging.debug("Couldn't read the %s tag of %s", tag, filepath, exc_info=True)
-                        ret.append((tag, reason(e)))
+                        ret.append((tag, messages.reason(e)))
             return ret
 
         def _load(tags):

@@ -4,14 +4,17 @@ it. No window here. Synthetic messages."""
 
 import ast
 import logging
+import os
 import threading
 from pathlib import Path
 
+import mutagen.apev2
 import pytest
+from mutagen import MutagenError
 from PyQt6.QtCore import QT_TRANSLATE_NOOP, QObject, QThread, QTranslator, pyqtSlot
 from PyQt6.QtWidgets import QApplication
 
-from puddlestuff import messages
+from puddlestuff import messages, util
 
 
 class Translator(QTranslator):
@@ -222,6 +225,86 @@ def test_lines_are_the_log_files_lines(listed):
 
     assert messages.session.lines() == '\n'.join(m.line for m in listed.messages(logging.DEBUG))
     assert messages.session.lines().endswith('WARNING:w\nmore')
+
+
+def test_an_expected_failure_keeps_its_traceback_for_the_log(listed):
+    # menus.txt, Help, Messages: "what it couldn't do, such as a file it
+    # couldn't write ..., and why." and "A failure you can put right, such as
+    # a file you have no permission to write to, says why in its line, and
+    # its traceback is only in the log file."
+    try:
+        os.stat('/nowhere/Synthetic.mp3')
+    except OSError as e:
+        logging.error(
+            'failed: %s', messages.reason(e), exc_info=e, extra={'details': 'one', 'expected': messages.expected(e)}
+        )
+
+    [message] = listed.messages()
+    assert message.text() == 'failed: No such file or directory'
+    assert message.details() == 'one'
+    lines = message.line.splitlines()
+    assert lines[1:3] == ['one', 'Traceback (most recent call last):']
+    assert lines[-1].startswith('FileNotFoundError: ')
+
+
+def test_text_of_an_expected_failure_has_no_details(listed):
+    # menus.txt, Help, Messages: "A failure you can put right, such as a file
+    # you have no permission to write to, says why in its line, and its
+    # traceback is only in the log file." Synthetic text.
+    text = messages.Text(
+        QT_TRANSLATE_NOOP('Messages', 'Synthetic failure %s'),
+        'a',
+        exc_info=PermissionError(13, 'Permission denied', '/a'),
+    )
+
+    messages.log_text(text)
+
+    [message] = listed.messages()
+    assert message.details() == ''
+    assert 'PermissionError' in message.line
+
+
+@pytest.mark.parametrize(
+    ('error', 'expected'),
+    [
+        (FileNotFoundError(2, 'No such file or directory'), True),
+        (ModuleNotFoundError("No module named 'x'"), True),
+        (MutagenError(PermissionError(13, 'Permission denied', '/a')), True),
+        (TimeoutError('timed out'), True),
+        (util.WriteError(MutagenError(PermissionError(13, 'Permission denied', '/a')), '/a'), True),
+        (ImportError('broken'), False),
+        (KeyError('x'), False),
+        (MutagenError('damaged'), False),
+        (MutagenError(OSError()), False),
+        (ValueError('x'), False),
+        (util.WriteError(KeyError('x'), '/a'), False),
+        (util.WriteError(MutagenError('damaged'), '/a'), False),
+        (None, False),
+    ],
+    ids=repr,
+)
+def test_which_errors_are_expected(error, expected):
+    # The docs name no classes: these are the maintainer's rule, that a
+    # failure the user can put right shows one line and any other error keeps
+    # its traceback (menus.txt, Messages).
+    assert messages.expected(error) is expected
+
+
+@pytest.mark.parametrize(
+    ('error', 'text'),
+    [
+        (PermissionError(13, 'Permission denied', '/a'), 'Permission denied'),
+        (MutagenError(PermissionError(13, 'Permission denied', '/a')), 'Permission denied'),
+        (MutagenError("can't sync to MPEG frame"), "can't sync to MPEG frame"),
+        (mutagen.apev2.APEBadItemError(), 'APEBadItemError'),
+        (ValueError('synthetic'), 'synthetic'),
+    ],
+    ids=repr,
+)
+def test_reason(error, text):
+    # menus.txt, Messages: "what it couldn't do ..., and why." The end of a
+    # line says why: the system's words, else the error's text, else its name.
+    assert messages.reason(error) == text
 
 
 def test_package_has_no_print_or_message_box():

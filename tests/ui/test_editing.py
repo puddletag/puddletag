@@ -10,6 +10,7 @@ import os
 
 import mutagen.id3
 import pytest
+from mutagen import MutagenError
 from mutagen.id3 import CHAP, CTOC, PRIV, TIT2, CTOCFlags
 from PyQt6.QtCore import Qt
 from PyQt6.QtWidgets import QAbstractItemView, QApplication
@@ -563,8 +564,8 @@ def test_edit_keeps_frames_puddletag_does_not_list(mainwin, make_audio, tmp_path
 
 
 def test_rename_error_is_logged(user, loaded, qtbot, listed, caplog, capfd):
-    # A rename that fails is listed with its traceback as the details, as
-    # a failed write is (the maintainer's decision; the docs are silent).
+    # A rename that fails says why in one line; its traceback is only in the
+    # log file, as for a failed write (the maintainer's decision).
     table, paths = loaded
     edit(user, user.cell(0, '__filename'), '02.mp3')
     user.press(Key.Key_Return)
@@ -573,14 +574,15 @@ def test_rename_error_is_logged(user, loaded, qtbot, listed, caplog, capfd):
     assert isinstance(record.exc_info[1], RenameError)
     assert record.exc_info[1].strerror == 'File exists'
     [message] = listed.messages(logging.ERROR)
-    assert 'RenameError' in message.details()
+    assert message.details() == ''
+    assert 'RenameError' in message.line
     assert 'NoneType: None' not in capfd.readouterr().err
 
 
 @pytest.mark.skipif(os.geteuid() == 0, reason='root can write a read-only file')
 def test_write_error_is_logged_once(user, loaded, qtbot, listed, caplog, capfd):
-    # A file that can't be written is listed once, with its traceback and
-    # nothing empty on stderr.
+    # A file that can't be written is listed once, with its traceback only in
+    # the log file and nothing empty on stderr.
     table, paths = loaded
     os.chmod(paths[2], 0o444)
     edit(user, user.cell(2, 'title'), 'New')
@@ -589,7 +591,8 @@ def test_write_error_is_logged_once(user, loaded, qtbot, listed, caplog, capfd):
     [record] = [r for r in caplog.records if r.levelno >= logging.ERROR]
     assert 'Permission denied' in record.getMessage()
     [message] = listed.messages(logging.ERROR)
-    assert 'PermissionError' in message.details()
+    assert message.details() == ''
+    assert 'PermissionError' in message.line
     assert 'NoneType: None' not in capfd.readouterr().err
 
 
@@ -609,4 +612,30 @@ def test_os_error_on_write_is_logged(user, loaded, qtbot, listed, caplog, monkey
     [record] = [r for r in caplog.records if r.levelno >= logging.ERROR]
     assert record.exc_info[1] is full
     [message] = listed.messages(logging.ERROR)
-    assert 'OSError' in message.details()
+    assert message.details() == ''
+    assert 'OSError' in message.line
+
+
+@pytest.mark.parametrize(
+    'error',
+    [MutagenError('synthetic damage'), KeyError('synthetic')],
+    ids=['damaged', 'unexpected'],
+)
+def test_a_write_error_nobody_expected_has_its_traceback_in_the_details(
+    user, loaded, qtbot, listed, monkeypatch, error
+):
+    # menus.txt, Messages: "A failure you can put right, such as a file you
+    # have no permission to write to, says why in its line, and its traceback
+    # is only in the log file." Any other error keeps its traceback in the
+    # details. Synthetic: a damaged file, and a mistake.
+    table, paths = loaded
+
+    def save(self, *args, **kwargs):
+        raise error
+
+    monkeypatch.setattr(audioinfo.id3.Tag, 'save', save)
+    edit(user, user.cell(2, 'title'), 'New')
+    user.press(Key.Key_Return)
+    qtbot.waitUntil(lambda: listed() == [('ERROR', f"Couldn't write {paths[2]}: {type(error).__name__}: {error}")])
+    [message] = listed.messages(logging.ERROR)
+    assert 'Traceback' in message.details()

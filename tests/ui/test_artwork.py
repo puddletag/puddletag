@@ -825,7 +825,8 @@ def test_save_cover_to_file_cancelled(load, mainwin, user, qtbot, dialogs, tmp_p
 
 def test_save_cover_to_file_fails(load, mainwin, user, qtbot, dialogs, listed, tmp_path):
     # Synthetic: the docs don't describe Save cover to file; a folder that
-    # doesn't exist makes the write fail, and puddletag says so.
+    # doesn't exist makes the write fail, and puddletag says why in a line,
+    # with its traceback only in the log file (menus.txt, Messages).
     load('mp3', [FRONT])
     pic = artwork(user, mainwin, qtbot)
     select(user, 1)
@@ -833,9 +834,10 @@ def test_save_cover_to_file_fails(load, mainwin, user, qtbot, dialogs, listed, t
     dialogs.answer('QFileDialog.getSaveFileName', (str(out), ''))
     right_click(user, pic, '&Save cover to file')
 
-    assert listed() == [('ERROR', f"Couldn't write the cover to {out}")]
+    assert listed() == [('ERROR', f"Couldn't write the cover to {out}: No such file or directory")]
     [message] = listed.messages()
-    assert 'FileNotFoundError' in message.details()
+    assert message.details() == ''
+    assert 'FileNotFoundError' in message.line
 
 
 def test_save_cover_to_file_with_a_script_error_in_the_pattern(load, mainwin, user, qtbot, dialogs, listed, tmp_path):

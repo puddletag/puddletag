@@ -9,7 +9,7 @@ from importlib import import_module
 from PyQt6.QtCore import QT_TRANSLATE_NOOP, QObject, pyqtSignal
 
 from .. import version_string
-from ..messages import translated
+from ..messages import expected, translated
 from ..util import translate
 
 
@@ -157,13 +157,13 @@ def builtin_sources():
         try:
             sources.append(getattr(import_module('puddlestuff.tagsources.' + module), 'info'))
         except ImportError as ie:
-            # A missing module is named in the text; only the log file keeps its traceback.
-            missing = isinstance(ie, ModuleNotFoundError)
             logging.warning(
-                QT_TRANSLATE_NOOP('Messages', 'Tag source %s could not be loaded: %s'), name, ie, exc_info=not missing
+                QT_TRANSLATE_NOOP('Messages', 'Tag source %s could not be loaded: %s'),
+                name,
+                ie,
+                exc_info=True,
+                extra={'expected': expected(ie)},
             )
-            if missing:
-                logging.debug('Tag source %s import failed', name, exc_info=True)
     return sources
 
 

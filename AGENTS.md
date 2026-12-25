@@ -106,10 +106,16 @@ the message at its level, with its text marked
 `QT_TRANSLATE_NOOP('Messages', '... %s')` and the values as logging's
 arguments: `messages.notice` for something puddletag changed for the user,
 `warning` for something refused or left out, `error` for a command that
-failed. `messages.py` keeps the session's messages for the Messages window
+failed. Report a caught exception with `exc_info=error` and
+`extra={'expected': messages.expected(error)}`, and end the text with
+`messages.reason(error)`: a failure the user can put right (no permission, a
+full disk, a missing library) then shows one line, with its traceback only in
+the log file, and any other error, a damaged file's too, keeps its traceback
+in the message's details. `messages.log_text` does so for a `messages.Text`.
+`messages.py` keeps the session's messages for the Messages window
 (Help > Messages), which opens by itself for a warning or an error; the log
-file, one per session in `constants.LOGDIR`, keeps every level in English.
-A question that needs an answer stays a dialog.
+file, one per session in `constants.LOGDIR`, keeps every level in English,
+with every traceback. A question that needs an answer stays a dialog.
 
 **Menus, toolbar and shortcuts are data.** `puddlestuff/data/shortcuts` defines
 each action (`name`, `command`, `control`, the `enabled` signal, icon, tooltip)

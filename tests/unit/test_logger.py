@@ -133,6 +133,25 @@ def test_the_terminal_shows_information_and_up_translated(french):
     assert 'DEBUG' not in stream.getvalue()
 
 
+def test_an_expected_failures_traceback_is_only_in_the_file(folder):
+    # menus.txt, Help, Messages: "Started from a terminal, puddletag writes
+    # there what the window lists." The window lists a failure you can put
+    # right in one line, "and its traceback is only in the log file."
+    path = logger.init_logger(folder)
+    stream = io.StringIO()
+    logging.getLogger().addHandler(logger.Terminal(stream))
+    try:
+        os.stat(folder / 'missing')
+    except OSError as e:
+        logging.warning('failed', exc_info=e, extra={'expected': True})
+
+    assert stream.getvalue() == 'WARNING: failed\n'
+    lines = Path(path).read_text(encoding='utf-8').splitlines()
+    assert lines[0].endswith(']WARNING:failed')
+    assert lines[1] == 'Traceback (most recent call last):'
+    assert lines[-1].startswith('FileNotFoundError: ')
+
+
 def test_files_older_than_30_days_go(folder):
     # menus.txt, Help, Messages: "When it starts, it removes the files older
     # than 30 days". Pids of processes that have ended.

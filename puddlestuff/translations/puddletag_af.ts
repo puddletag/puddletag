@@ -2432,19 +2432,19 @@ Do you want to go ahead?</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Couldn&apos;t read %s, so it isn&apos;t loaded: %s</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Couldn&apos;t write the cover to %s: %s</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Couldn&apos;t read %s, so puddletag goes on without the settings it holds; it is left as it is: it can&apos;t be renamed (%s)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Couldn&apos;t read %s, so puddletag goes on without the settings it holds; it is kept as %s</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Couldn&apos;t read %s, so it isn&apos;t loaded</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Couldn&apos;t write the cover to %s</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -2716,15 +2716,15 @@ Do you want to go ahead?</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Couldn&apos;t read %s, so its tags aren&apos;t exported</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <source>Music library %s could not be loaded: %s</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Tag source %s failed: %s</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Couldn&apos;t read %s, so its tags aren&apos;t exported: %s</source>
         <translation type="unfinished"></translation>
     </message>
 </context>

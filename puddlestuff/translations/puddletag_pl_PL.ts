@@ -2509,20 +2509,20 @@ Czy chcesz kontynuować?</translation>
         <translation>Nie można zapisać ustawień puddletag w %s: %s. Zmienione ustawienia nie zostaną zachowane.</translation>
     </message>
     <message>
+        <source>Couldn&apos;t read %s, so it isn&apos;t loaded: %s</source>
+        <translation>Nie udało się odczytać %s, więc nie został załadowany: %s</translation>
+    </message>
+    <message>
+        <source>Couldn&apos;t write the cover to %s: %s</source>
+        <translation>Nie udało się zapisać okładki do %s: %s</translation>
+    </message>
+    <message>
         <source>Couldn&apos;t read %s, so puddletag goes on without the settings it holds; it is left as it is: it can&apos;t be renamed (%s)</source>
         <translation>Nie udało się odczytać %s, więc puddletag działa dalej bez zapisanych w nim ustawień; plik pozostawiono bez zmian, bo nie można zmienić jego nazwy (%s)</translation>
     </message>
     <message>
         <source>Couldn&apos;t read %s, so puddletag goes on without the settings it holds; it is kept as %s</source>
         <translation>Nie udało się odczytać %s, więc puddletag działa dalej bez zapisanych w nim ustawień; plik zachowano jako %s</translation>
-    </message>
-    <message>
-        <source>Couldn&apos;t read %s, so it isn&apos;t loaded</source>
-        <translation>Nie udało się odczytać %s, więc nie został załadowany</translation>
-    </message>
-    <message>
-        <source>Couldn&apos;t write the cover to %s</source>
-        <translation>Nie udało się zapisać okładki do %s</translation>
     </message>
     <message>
         <source>Plugin %s failed to start</source>
@@ -2793,15 +2793,15 @@ Czy chcesz kontynuować?</translation>
         <translation>Nie udało się zaktualizować czasu modyfikacji %s: %s</translation>
     </message>
     <message>
-        <source>Couldn&apos;t read %s, so its tags aren&apos;t exported</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <source>Music library %s could not be loaded: %s</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Tag source %s failed: %s</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Couldn&apos;t read %s, so its tags aren&apos;t exported: %s</source>
         <translation type="unfinished"></translation>
     </message>
 </context>

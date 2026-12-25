@@ -359,7 +359,7 @@ def settings_not_saved(path, error, folder=None):
         folder,
         reason,
         exc_info=exception,
-        extra={'details': path},
+        extra={'details': path, 'expected': True},
     )
 
 
@@ -1012,8 +1012,14 @@ def getfiles(files: str | list[str], subfolders: bool = False) -> Generator[str]
 def gettag(f):
     try:
         return audioinfo.Tag(f)
-    except Exception:
-        logging.warning(QT_TRANSLATE_NOOP('Messages', "Couldn't read %s, so it isn't loaded"), f, exc_info=True)
+    except Exception as e:
+        logging.warning(
+            QT_TRANSLATE_NOOP('Messages', "Couldn't read %s, so it isn't loaded: %s"),
+            f,
+            messages.reason(e),
+            exc_info=e,
+            extra={'expected': messages.expected(e)},
+        )
         return
 
 
@@ -2375,8 +2381,14 @@ class PicWidget(QWidget):
             try:
                 with open(filename, 'wb') as f:
                     f.write(self.images[self.currentImage]['data'])
-            except OSError:
-                logging.error(QT_TRANSLATE_NOOP('Messages', "Couldn't write the cover to %s"), filename, exc_info=True)
+            except OSError as e:
+                logging.error(
+                    QT_TRANSLATE_NOOP('Messages', "Couldn't write the cover to %s: %s"),
+                    filename,
+                    messages.reason(e),
+                    exc_info=e,
+                    extra={'expected': True},
+                )
 
     def setNone(self):
         self.label.setFrameStyle(QFrame.Shape.Box)

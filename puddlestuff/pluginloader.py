@@ -11,6 +11,7 @@ from os.path import exists
 from PyQt6.QtCore import QT_TRANSLATE_NOOP, Qt
 from PyQt6.QtWidgets import QDialog, QHBoxLayout, QLabel, QListWidget, QListWidgetItem, QVBoxLayout
 
+from . import messages
 from . import plugins as plugins_package
 from .constants import DIALOGS, FUNCTIONS, FUNCTIONS_NO_PREVIEW, MODULES, MUSICLIBS, PLUGINDIR, TAGSOURCE
 from .puddleobjects import PuddleConfig, settings_not_saved, winsettings
@@ -30,7 +31,8 @@ PROPERTIES = [NAME, AUTHOR, DESC, PT_VERSION, VERSION]
 
 FAILED, LOADED, OFF = 'failed', 'loaded', 'off'
 # What the last load_plugins did with each plugin it found, by folder:
-# (name, OFF | LOADED | FAILED, the traceback of a failure or '').
+# (name, OFF | LOADED | FAILED, a failure's traceback, or its reason when the
+# user can put it right, or '').
 states = {}
 
 
@@ -89,6 +91,7 @@ def get_plugins(plugindir):
             plugindir,
             error.strerror,
             exc_info=True,
+            extra={'expected': True},
         )
         return []
     bundled = os.listdir(os.path.dirname(plugins_package.__file__))
@@ -168,9 +171,13 @@ def load_plugins(plugins=None, parent=None):
                 modules.append(module)
                 states[folder] = (plugin[NAME], LOADED, '')
             except Exception as e:
-                states[folder] = (plugin[NAME], FAILED, traceback.format_exc())
+                states[folder] = (plugin[NAME], FAILED, str(e) if messages.expected(e) else traceback.format_exc())
                 logging.warning(
-                    QT_TRANSLATE_NOOP('Messages', 'Plugin %s not loaded: %s'), plugin[NAME], e, exc_info=True
+                    QT_TRANSLATE_NOOP('Messages', 'Plugin %s not loaded: %s'),
+                    plugin[NAME],
+                    e,
+                    exc_info=True,
+                    extra={'expected': messages.expected(e)},
                 )
         else:
             states[folder] = (plugin[NAME], OFF, '')

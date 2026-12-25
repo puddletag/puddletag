@@ -223,6 +223,24 @@ def test_attaching_shows_the_warning_and_the_sessions_log(mainwin, qtbot, user):
     assert re.fullmatch(r'\[[\d:, -]+\]DEBUG:Synthetic debug line about ~/Music/Synthetic\.mp3', lines[-1])
 
 
+def test_the_attached_log_has_the_traceback_of_a_failure_shown_in_one_line(mainwin, qtbot, user):
+    # menus.txt, Report a problem: "**Attach this session's log**, off at
+    # first, adds the log of this session to the report". The log holds the
+    # traceback of a failure that Messages shows in one line. Synthetic.
+    window = open_review(mainwin, qtbot, user)
+    try:
+        os.stat('/nowhere/Synthetic.mp3')
+    except OSError as e:
+        logging.error('Synthetic failure', exc_info=e, extra={'expected': True})
+
+    tick_attach(user, window)
+
+    lines = log_box(window).toPlainText().splitlines()
+    [start] = [i for i, line in enumerate(lines) if line.endswith(']ERROR:Synthetic failure')]
+    assert lines[start + 1] == 'Traceback (most recent call last):'
+    assert lines[-1] == "FileNotFoundError: [Errno 2] No such file or directory: '/nowhere/Synthetic.mp3'"
+
+
 def test_unticking_hides_the_log_and_ticking_again_keeps_the_edits(mainwin, qtbot, user):
     # menus.txt, Report a problem: "read it before you send it ... and
     # remove what you don't want to share". Synthetic: an edit to the box.

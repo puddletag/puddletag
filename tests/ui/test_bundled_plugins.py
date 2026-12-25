@@ -416,7 +416,7 @@ def test_export_tags_names_a_file_it_cant_read(exported_files, dialogs, user, tm
     with open(out, 'rb') as f:
         exported = pickle.load(f)
     assert [e.tags['TIT2'].text for e in exported] == [['T2']]
-    assert listed() == [('WARNING', f"Couldn't read {paths[0]}, so its tags aren't exported")]
+    assert listed() == [('WARNING', f"Couldn't read {paths[0]}, so its tags aren't exported: can't sync to MPEG frame")]
     assert "can't sync to MPEG frame" in listed.messages()[0].details()
 
 

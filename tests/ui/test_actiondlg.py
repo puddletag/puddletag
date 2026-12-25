@@ -1444,18 +1444,30 @@ def example_plugin_on(example_plugin):
     tick('functionplugin')
 
 
-@pytest.fixture
-def broken_plugin(clean_profile, no_plugin_functions):
-    """A synthetic plugin, ticked, that fails to import: list this fixture
-    before loaded."""
+def write_failing_plugin(code):
+    """A synthetic plugin, ticked, whose __init__.py is code."""
     folder = Path(PLUGINDIR) / 'brokenfuncs'
     folder.mkdir(parents=True)
     (folder / 'info').write_text(
         '[info]\nauthor = Synthetic Author\ndescription = A synthetic plugin\n'
         'name = Broken Functions\npuddletag_version = 2.5.0\nversion = 1.0\n'
     )
-    (folder / '__init__.py').write_text("raise RuntimeError('synthetic import failure')\n")
+    (folder / '__init__.py').write_text(code)
     tick('brokenfuncs')
+
+
+@pytest.fixture
+def broken_plugin(clean_profile, no_plugin_functions):
+    """A synthetic plugin, ticked, that fails to import: list this fixture
+    before loaded."""
+    write_failing_plugin("raise RuntimeError('synthetic import failure')\n")
+
+
+@pytest.fixture
+def plugin_missing_a_library(clean_profile, no_plugin_functions):
+    """A synthetic plugin, ticked, that needs a library that isn't
+    installed: list this fixture before loaded."""
+    write_failing_plugin('import nosuch_library\n')
 
 
 def tick_plugin(user, page, name):
@@ -1665,6 +1677,20 @@ def test_skipped_step_of_a_plugin_that_didnt_load(broken_plugin, loaded, user, q
         text == "Action Tidy skipped step 2, tidy_up: its plugin, Broken Functions, didn't load when puddletag started."
     )
     assert 'RuntimeError: synthetic import failure' in details
+
+
+def test_skipped_step_of_a_plugin_missing_a_library(plugin_missing_a_library, loaded, user, qtbot, listed):
+    # Also plugins.txt: "A plugin that can't be loaded is left out, and the
+    # reason is listed in **Messages** (Help menu)." A library that isn't
+    # installed is a failure you can put right: the details say which, with
+    # no traceback.
+    step = {'arguments': [], 'fields': ['genre'], 'func_name': 'tidy_up', 'module': 'puddlestuff.plugins.brokenfuncs'}
+    text, details = skipped_once(loaded, user, qtbot, listed, UPPER_TITLE, step)
+    assert (
+        text == "Action Tidy skipped step 2, tidy_up: its plugin, Broken Functions, didn't load when puddletag started."
+    )
+    assert details.endswith("No module named 'nosuch_library'")
+    assert 'Traceback' not in details
 
 
 def test_skipped_step_of_a_plugin_that_isnt_installed(no_plugin_functions, loaded, user, qtbot, listed):
