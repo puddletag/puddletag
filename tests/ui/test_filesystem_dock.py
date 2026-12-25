@@ -7,8 +7,8 @@ import shutil
 import threading
 
 import pytest
-from PyQt6.QtCore import QPoint, QRect, Qt, QTimer
-from PyQt6.QtGui import QFileSystemModel
+from PyQt6.QtCore import QPoint, QPointF, QRect, Qt, QTimer
+from PyQt6.QtGui import QFileSystemModel, QWheelEvent
 from PyQt6.QtWidgets import (
     QAbstractItemView,
     QApplication,
@@ -22,7 +22,7 @@ from PyQt6.QtWidgets import (
 
 from puddlestuff import audioinfo
 from puddlestuff.mainwin import dirview
-from puddlestuff.mainwin.dirview import DirView, DirViewWidget
+from puddlestuff.mainwin.dirview import DirModel, DirView, DirViewWidget
 from puddlestuff.mainwin.tagpanel import FrameCombo
 from puddlestuff.puddleobjects import PuddleThread
 from test_tag_panel import fill, shown
@@ -703,6 +703,115 @@ def test_go_to_parent_folder_after_unloading_a_folder(mainwin, qtbot, user, musi
     user.click_menu('&Go to parent folder')
     qtbot.waitUntil(lambda: selected_folders(view) == [str(tmp_path / 'a' / 'sub')] and view.isEnabled(), timeout=2000)
     assert in_file(music['a'])['title'] == ['Title a']
+
+
+def in_view(view, path):
+    row = view.visualRect(view.model().index(str(path)))
+    return not row.isEmpty() and 0 <= row.center().y() < view.viewport().height()
+
+
+def folders_in(view, path):
+    """The folders the tree lists in path, from top to bottom."""
+    model = view.model()
+    parent = model.index(str(path))
+    return [model.fileName(model.index(row, 0, parent)) for row in range(model.rowCount(parent))]
+
+
+@pytest.fixture
+def long_list(mainwin, make_audio, tmp_path, qtbot, user):
+    """A folder of 60 folders, 00 to 59, more than the dock has room for,
+    with the file in 58 loaded. The model lists 58 first and the others in
+    a thread, then sorts them. Synthetic."""
+    names = [f'{i:02}' for i in range(60)]
+    for name in names:
+        (tmp_path / 'list' / name).mkdir(parents=True)
+    path = make_audio('01.mp3', tmp_path / 'list' / '58', title='Title')
+    view = tree(mainwin)
+    mainwin.openDir(str(path.parent), False)
+    wait_for_rows(qtbot, mainwin._table, [path])
+    qtbot.waitUntil(lambda: selected_folders(view) == [str(path.parent)] and view.isEnabled())
+    qtbot.waitUntil(lambda: folders_in(view, tmp_path / 'list') == names)
+    user.activate()
+    return tmp_path / 'list'
+
+
+def test_loaded_folder_is_in_view(mainwin, long_list, qtbot):
+    # The docs don't say; the dock selects the folder that was loaded, and
+    # it's no use out of view.
+    qtbot.waitUntil(lambda: in_view(tree(mainwin), long_list / '58'))
+
+
+def test_tree_stays_where_the_wheel_left_it(mainwin, long_list, qtbot):
+    # Synthetic: the user scrolls away while the model still has a folder to
+    # list, after which it sorts again.
+    view = tree(mainwin)
+    (long_list / '10' / 'sub').mkdir()
+    qtbot.waitUntil(lambda: in_view(view, long_list / '58'))
+    # qtbot can't make a QWheelEvent, so it goes straight to the viewport.
+    pos = QPointF(view.viewport().rect().center())
+    QApplication.sendEvent(
+        view.viewport(),
+        QWheelEvent(
+            pos,
+            QPointF(view.viewport().mapToGlobal(pos.toPoint())),
+            QPoint(0, 0),
+            QPoint(0, 120 * 30),
+            Qt.MouseButton.NoButton,
+            NoModifier,
+            Qt.ScrollPhase.NoScrollPhase,
+            False,
+        ),
+    )
+    assert not in_view(view, long_list / '58')
+    model = view.model()
+    with qtbot.waitSignal(model.layoutChanged):
+        model.fetchMore(model.index(str(long_list / '10')))
+    qtbot.wait(100)
+    assert not in_view(view, long_list / '58')
+
+
+def test_tree_stays_at_a_folder_the_user_expands(mainwin, long_list, qtbot, user):
+    # Synthetic: the folders in 57 push 58, the one loaded, out of view.
+    view = tree(mainwin)
+    for i in range(60):
+        (long_list / '57' / f'sub {i:02}').mkdir()
+    qtbot.waitUntil(lambda: in_view(view, long_list / '58'))
+    name = view.visualRect(view.model().index(str(long_list / '57')))
+    with qtbot.waitSignal(view.model().layoutChanged):
+        user.click(view.viewport(), QPoint(name.left() - view.indentation() // 2, name.center().y()))
+    qtbot.waitUntil(lambda: len(folders_in(view, long_list / '57')) == 60)
+    qtbot.wait(100)
+    assert in_view(view, long_list / '57')
+    assert not in_view(view, long_list / '58')
+
+
+@pytest.fixture
+def lookup_threads(monkeypatch):
+    """The threads that looked for a folder in the tree's model. Ask for it
+    before mainwin, which makes the model."""
+    threads = set()
+
+    def recorded(real):
+        def lookup(self, *args):
+            threads.add(threading.get_ident())
+            return real(self, *args)
+
+        return lookup
+
+    monkeypatch.setattr(DirModel, 'index', recorded(DirModel.index))
+    monkeypatch.setattr(DirModel, 'parent', recorded(DirModel.parent))
+    return threads
+
+
+def test_opened_folder_is_looked_up_in_the_windows_thread(lookup_threads, mainwin, music, tmp_path, qtbot):
+    # Synthetic: the model adds and sorts folders in the window's thread, and
+    # a lookup in another thread meanwhile crashed puddletag now and then.
+    view = tree(mainwin)
+    folder = tmp_path / 'a' / 'sub'
+    mainwin.openDir(str(folder), False)
+    wait_for_rows(qtbot, mainwin._table, [music['a/sub']])
+    qtbot.waitUntil(lambda: selected_folders(view) == [str(folder)] and view.isEnabled())
+    assert lookup_threads == {threading.get_ident()}
 
 
 def test_a_write_during_a_load_doesnt_load_the_folder_again(mainwin, make_audio, tmp_path, qtbot, user, monkeypatch):
