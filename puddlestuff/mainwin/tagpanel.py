@@ -530,7 +530,7 @@ class SettingsWin(QWidget):
             try:
                 int(self._table.texts(row)[2])
             except ValueError:
-                raise SettingsError(translate('Tag Panel Settings', 'All row numbers must be integers.'))
+                raise SettingsError(translate('Tag Panel Settings', 'All row numbers must be integers.')) from None
 
     def applySettings(self, control=None):
         self.validateSettings(control)

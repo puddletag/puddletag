@@ -174,18 +174,18 @@ class DBParser(ContentHandler):
         parser.setContentHandler(self)
         try:
             parser.parse(filename)
-        except ValueError:
+        except ValueError as e:
             if not os.path.exists(filename):
                 msg = '%s does not exist.' % filename
             else:
                 msg = '%s is not a valid Rhythmbox XML database.' % filename
-            raise musiclib.MusicLibError(0, msg)
+            raise musiclib.MusicLibError(0, msg) from e
         except OSError as detail:
             if not os.path.exists(filename):
                 msg = '%s does not exist.' % filename
             else:
                 msg = detail.strerror()
-            raise musiclib.MusicLibError(0, msg)
+            raise musiclib.MusicLibError(0, msg) from detail
         self.filename = filename
         return self.albums, self.tracks
 
@@ -232,18 +232,18 @@ class RhythmDB(ContentHandler):
         parser.setContentHandler(self)
         try:
             parser.parse(filename)
-        except ValueError:
+        except ValueError as e:
             if not os.path.exists(filename):
                 msg = translate('Rhythmbox', '{} does not exist.').format(filename)
             else:
                 msg = translate('Rhythmbox', '{} is not a valid Rhythmbox XML database.').format(filename)
-            raise musiclib.MusicLibError(0, msg)
+            raise musiclib.MusicLibError(0, msg) from e
         except OSError as detail:
             if not os.path.exists(filename):
                 msg = translate('Rhythmbox', '{} does not exist.').format(filename)
             else:
                 msg = detail.strerror
-            raise musiclib.MusicLibError(0, msg)
+            raise musiclib.MusicLibError(0, msg) from detail
         self.filename = filename
 
     def startElement(self, name, attrs):

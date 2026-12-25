@@ -316,7 +316,7 @@ def get_total(tag):
     try:
         return value.split('/')[1].strip()
     except IndexError:
-        raise KeyError('__total')
+        raise KeyError('__total') from None
 
 
 def img_to_b64(img):

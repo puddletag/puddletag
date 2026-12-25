@@ -132,9 +132,9 @@ def retrieve(category, discid):
     except RetrievalError:
         raise
     except OSError as e:
-        raise RetrievalError(str(e))
-    except ValueError:
-        raise RetrievalError(translate('FreeDB', "The server's reply isn't a CDDB reply."))
+        raise RetrievalError(str(e)) from e
+    except ValueError as e:
+        raise RetrievalError(translate('FreeDB', "The server's reply isn't a CDDB reply.")) from e
     if 'disc_id' not in info:
         info['disc_id'] = discid
     if 'category' not in info:
@@ -161,9 +161,9 @@ def search_by_id(discid):
     try:
         stat, discs = CDDB.query(discid, **CLIENTINFO)
     except OSError as e:
-        raise RetrievalError(str(e))
-    except ValueError:
-        raise RetrievalError(translate('FreeDB', "The server's reply isn't a CDDB reply."))
+        raise RetrievalError(str(e)) from e
+    except ValueError as e:
+        raise RetrievalError(translate('FreeDB', "The server's reply isn't a CDDB reply.")) from e
     if stat not in [200, 210, 211]:
         return []
     if discs:

@@ -365,7 +365,7 @@ def retrieve_cover_links(album_id, extra=None):
         data = urlopen(url)
     except RetrievalError as e:
         if e.code == 404:
-            raise RetrievalError(translate('MusicBrainz', 'No images exist for this album.'), 404)
+            raise RetrievalError(translate('MusicBrainz', 'No images exist for this album.'), 404) from e
         raise e
 
     if extra is None:

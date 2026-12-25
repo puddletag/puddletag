@@ -98,7 +98,9 @@ def find_idents(lines):
             try:
                 name, value = parse_ident(line)
             except AttributeError:
-                raise ParseError(translate('Mp3tag', 'line {} is not a [Key]=value line: {}').format(i + 1, line))
+                raise ParseError(
+                    translate('Mp3tag', 'line {} is not a [Key]=value line: {}').format(i + 1, line)
+                ) from None
             idents[name.lower()] = value
             ident_lines[i] = name.lower()
         elif not line or line.startswith('#'):
@@ -147,7 +149,7 @@ def open_script(filename):
         with open(filename, encoding='utf-8-sig') as f:
             lines = f.readlines()
     except UnicodeDecodeError:
-        raise ParseError(translate('Mp3tag', 'not UTF-8 text'))
+        raise ParseError(translate('Mp3tag', 'not UTF-8 text')) from None
     idents, search, album = find_idents(lines)
     return idents, search, album
 
@@ -371,7 +373,7 @@ class Mp3TagSource:
                         'Mp3tag',
                         "[SearchBy] uses a function puddletag doesn't have ({}). Type the search in the Search box.",
                     ).format(e)
-                )
+                ) from e
 
         ret = []
         for value in dict.fromkeys(v for v in values if v and v.strip()):

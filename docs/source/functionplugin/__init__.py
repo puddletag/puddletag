@@ -19,7 +19,7 @@ def append_text(tags, suffix, combo, checkbox):
     try:
         return tags['artist'] + suffix
     except KeyError:
-        raise FuncError('No artist field found')
+        raise FuncError('No artist field found') from None
 
 
 # If you're not creating an Function, nothing else is needed, but to let

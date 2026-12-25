@@ -1753,7 +1753,7 @@ class TagTable(QTableView):
                         deltag(row)
                     except MutagenError as e:
                         if e.args and isinstance(e.args[0], OSError):
-                            raise e.args[0]
+                            raise e.args[0] from e
                         raise
                     removed.append(row)
                     yield None

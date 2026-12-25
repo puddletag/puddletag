@@ -68,9 +68,10 @@ src = [".", "tests/ui", "tests/unit"]
 # The rules that find bugs: pyflakes' (F: unused imports and variables,
 # undefined and redefined names) and syntax errors (E9); an `except` that
 # names no error (E722), or names them all and neither raises nor logs it
-# with its traceback (BLE001). Then the import order (I) and the syntax
-# newer Pythons replaced (UP).
-select = ["BLE001", "E722", "E9", "F", "I", "UP"]
+# with its traceback (BLE001); a `raise` in one that doesn't say whether
+# the first error is its cause (B904). Then the import order (I) and the
+# syntax newer Pythons replaced (UP).
+select = ["B904", "BLE001", "E722", "E9", "F", "I", "UP"]
 # % and .format() where an f-string would do: many of these texts are
 # translated, and those must stay as they are.
 ignore = ["UP031", "UP032"]

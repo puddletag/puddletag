@@ -107,7 +107,7 @@ def rename(oldpath, newpath):
             e.strerror = translate('Errors', "Couldn't create intermediate directory: {}").format(
                 decode_fn(os.path.dirname(newpath))
             )
-            raise RenameError(e, oldpath, newpath)
+            raise RenameError(e, oldpath, newpath) from e
     try:
         os.rename(oldpath, newpath)
         return True
@@ -119,7 +119,7 @@ def rename(oldpath, newpath):
             # Copied, but the original couldn't be removed: drop the copy.
             if os.path.exists(oldpath) and os.path.exists(newpath):
                 os.remove(newpath)
-            raise RenameError(e, oldpath, newpath)
+            raise RenameError(e, oldpath, newpath) from e
 
 
 def _rename_same_file(oldpath, newpath):
@@ -130,7 +130,7 @@ def _rename_same_file(oldpath, newpath):
     try:
         os.rename(oldpath, temp)
     except OSError as e:
-        raise RenameError(e, oldpath, newpath)
+        raise RenameError(e, oldpath, newpath) from e
     if os.path.exists(newpath):
         # A hard link: a different name, not a case change.
         os.rename(temp, oldpath)
@@ -139,7 +139,7 @@ def _rename_same_file(oldpath, newpath):
         os.rename(temp, newpath)
     except OSError as e:
         os.rename(temp, oldpath)
-        raise RenameError(e, oldpath, newpath)
+        raise RenameError(e, oldpath, newpath) from e
     return True
 
 
@@ -155,7 +155,7 @@ def rename_dir(filename, olddir, newdir):
     except OSError as e:
         if issubfolder(olddir, newdir, None):
             e.strerror = translate('Errors', 'Cannot move directory to a subdirectory within itself.')
-        raise DirRenameError(e, olddir, newdir)
+        raise DirRenameError(e, olddir, newdir) from e
 
 
 class RenameError(OSError):
@@ -607,7 +607,7 @@ def write(audio, tags, save_mtime=True, justrename=False):
     except Exception as e:
         undo_write()
         if isinstance(e, MutagenError) and e.args and isinstance(e.args[0], OSError):
-            raise e.args[0]
+            raise e.args[0] from e
         raise WriteError(e, audio.filepath) from e
 
     try:

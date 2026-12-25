@@ -315,7 +315,7 @@ class Tag(util.MockTag):
                 newtag[name] = list(map(set_flag, value)) if name in FLAGS else value
             except KeyError:
                 if '/' in field:  # as WMA's own attributes have: it wouldn't show again
-                    raise FieldNameError(field, 'WMA', filepath)
+                    raise FieldNameError(field, 'WMA', filepath) from None
                 newtag[field] = value
 
         pics = list(map(pic_to_bin, self.images))

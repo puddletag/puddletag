@@ -505,7 +505,7 @@ class Tag(util.MockTag):
                 try:
                     atom.encode('latin-1')  # how mutagen writes atom names
                 except UnicodeEncodeError:
-                    raise FieldNameError(tag, 'MP4', self.filepath)
+                    raise FieldNameError(tag, 'MP4', self.filepath) from None
                 # Only freeform '----:' atoms accept bytes payloads, and the
                 # atoms mutagen keeps as numbers (e.g. tvsn, hdvd) only whole
                 # numbers. Other atoms (e.g. unmapped 4-char text atoms like

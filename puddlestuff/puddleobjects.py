@@ -453,17 +453,17 @@ class PuddleConfig:
                 return {}
             except OSError as e:
                 prefix = 'Error reading config file'
-                raise ValueError(str(e))
+                raise ValueError(str(e)) from e
             try:
                 text = raw.decode('utf-8-sig')
             except UnicodeDecodeError as e:
-                raise ValueError(str(e))
+                raise ValueError(str(e)) from e
             if not text.strip():
                 return {}
             try:
                 settings = json.loads(text)
             except json.JSONDecodeError as e:
-                raise ValueError(str(e))
+                raise ValueError(str(e)) from e
             if not isinstance(settings, dict):
                 raise ValueError(f'its top level is a {type(settings).__name__}, not an object')
             return settings

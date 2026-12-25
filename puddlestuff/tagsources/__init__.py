@@ -90,7 +90,7 @@ def parse_searchstring(text):
         text = [z.split(';') for z in text.split('|') if z]
         return [(z.strip(), v.strip()) for z, v in text]
     except ValueError:
-        raise RetrievalError(translate('Tag Sources', '<b>Error parsing artist/album combinations.</b>'))
+        raise RetrievalError(translate('Tag Sources', '<b>Error parsing artist/album combinations.</b>')) from None
 
 
 def retrieve_cover(url):
@@ -130,11 +130,11 @@ def urlopen(url, mask=True, code=False, headers=None):
         page = urllib.request.build_opener().open(request, timeout=TIMEOUT)
         data = page.read()
     except urllib.error.HTTPError as e:
-        raise RetrievalError(str(e), e.code)
+        raise RetrievalError(str(e), e.code) from e
     except urllib.error.URLError as e:
-        raise RetrievalError(translate('Defaults', 'Connection Error: {}').format(e.reason))
+        raise RetrievalError(translate('Defaults', 'Connection Error: {}').format(e.reason)) from e
     except (OSError, http.client.HTTPException) as e:
-        raise RetrievalError(translate('Defaults', 'Connection Error: {}').format(e))
+        raise RetrievalError(translate('Defaults', 'Connection Error: {}').format(e)) from e
     return (data, page.code) if code else data
 
 

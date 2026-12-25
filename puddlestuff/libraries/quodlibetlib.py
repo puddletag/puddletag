@@ -377,11 +377,11 @@ class InitWidget(QWidget):
         try:
             return QuodLibet(dbpath)
         except OSError as e:
-            raise MusicLibError(0, translate('QuodLibet', '{} ({})').format(e.strerror, e.filename))
-        except pickle.UnpicklingError, EOFError:
+            raise MusicLibError(0, translate('QuodLibet', '{} ({})').format(e.strerror, e.filename)) from e
+        except (pickle.UnpicklingError, EOFError) as e:
             raise MusicLibError(
                 0, translate('QuodLibet', '{} is an invalid QuodLibet music library file.').format(dbpath)
-            )
+            ) from e
 
 
 name = 'Quodlibet'

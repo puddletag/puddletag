@@ -176,7 +176,7 @@ euc_jp, cp932, euc_jis_2004, shift_jis, johab, big5, big5hkscs, gb2312, gb18030,
         # it is below, and doesn't look at the name for an empty one.
         b'a'.decode(enc_name, 'replace')
     except LookupError, ValueError:
-        raise FuncError(translate('Functions', 'Unknown encoding: "{}"').format(enc_name))
+        raise FuncError(translate('Functions', 'Unknown encoding: "{}"').format(enc_name)) from None
     try:
         raw = text.encode('latin1')
     except UnicodeEncodeError:
@@ -271,7 +271,7 @@ def left(text, n):
     try:
         n = int(n)
     except TypeError, ValueError:
-        raise FuncError(translate('Functions', 'Integer expected, got "{}"').format(n))
+        raise FuncError(translate('Functions', 'Integer expected, got "{}"').format(n)) from None
     return text[:n]
 
 
@@ -648,7 +648,7 @@ def replaceWithReg(m_tags, text, regex, repl='', matchcase=False, m_text=None, s
         try:
             return re.sub(regex, replace_tokens, value, count=0, flags=flags)
         except (OverflowError, re.error) as e:
-            raise findfunc.FuncError(str(e))
+            raise findfunc.FuncError(str(e)) from e
 
     if not multiple:
         return replace_matches(text)
@@ -707,7 +707,7 @@ def right(text, n):
     try:
         n = int(n)
     except TypeError, ValueError:
-        raise FuncError(translate('Functions', 'Integer expected, got "{}"').format(n))
+        raise FuncError(translate('Functions', 'Integer expected, got "{}"').format(n)) from None
     if n == 0:
         return ''
     return text[-int(n) :]
