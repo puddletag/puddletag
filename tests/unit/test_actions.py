@@ -375,6 +375,71 @@ def test_text_to_tag(tags, text, pattern, output, expected):
     assert values(apply_actions(action, tags)) == {'comment': [expected]}
 
 
+@pytest.mark.xfail(strict=True, reason='Text to Tag reads %10 in the output as %1 and a 0')
+@pytest.mark.parametrize('output, expected', [('%10', 'j'), ('%10 %1', 'j a')])
+def test_text_to_tag_with_ten_tokens(output, expected):
+    # "you use tokens denoted by %number like %1, %3", and the output "can be
+    # any pattern ... including tokens delimited by %number". Synthetic text.
+    pattern = ' '.join(f'%{number}' for number in range(1, 11))
+    action = [make_action('texttotag', ['comment'], 'a b c d e f g h i j', pattern, output)]
+    assert values(apply_actions(action, {})) == {'comment': [expected]}
+
+
+@pytest.mark.xfail(strict=True, reason='Text to Tag reads the text a token stands for as script')
+@pytest.mark.parametrize(
+    'title, output, expected',
+    [
+        ('100% Pure - Love', '%1', '100% Pure'),
+        ('A$AP(Rocky) - Song', '%1', 'A$AP(Rocky)'),
+        ('AC\\DC - Live', '%1', 'AC\\DC'),
+        ('Earth, Wind & Fire - September', '$upper(%1)', 'EARTH, WIND & FIRE'),
+        ('Say "Hi" - Live', '%1', 'Say "Hi"'),
+        ('Song - ', '$upper(%2)', ''),
+        ('Take %2 - Live', '%1', 'Take %2'),
+    ],
+)
+def test_text_to_tag_takes_the_text_as_it_is(title, output, expected):
+    # "Using the pattern %1/%2 and having %2 in the output means that you can
+    # retrieve the album name (Recovery)": a token gives the text it matched,
+    # whatever is in it. Synthetic titles.
+    action = [make_action('texttotag', ['comment'], '%title%', '%1 - %2', output)]
+    assert values(apply_actions(action, {'title': [title]})) == {'comment': [expected]}
+
+
+@pytest.mark.xfail(strict=True, reason='Text to Tag puts an empty value between the values')
+def test_text_to_tag_from_a_multiple_valued_field():
+    # tut3.txt: "Multiple-valued fields are shown like value1\\value2. Enter a
+    # value like that and puddletag will assume you want some multiple
+    # values." Synthetic values.
+    action = [make_action('texttotag', ['comment'], '%genre%', '%1', '%1')]
+    assert values(apply_actions(action, {'genre': ['Rap', 'Rock']})) == {'comment': ['Rap', 'Rock']}
+
+
+@pytest.mark.parametrize(
+    'text, pattern, output, expected',
+    [
+        # The output "can be any pattern": a token twice, in a function, as a
+        # field's name, and beside a field.
+        ('First Second', '%1 %2', '%1 %1', 'First First'),
+        ('First Second', '%1 %2', '$if(%1,yes,no)', 'yes'),
+        ('artist Second', '%1 %2', '$meta_sep(%1)', 'Artist'),
+        ('First Second', '%1 %2', '%artist% %1', 'Artist First'),
+        # scripting.txt: "White space before an argument is discarded",
+        # "Enclose the argument in quotes to keep leading white space"
+        ('Track - 5', '%1-%2', '$num(%2,2)', '05'),
+        ('Track - five', '%1-%2', '$upper("%2")', ' FIVE'),
+        # Docs silent on a number the pattern doesn't have: it stays, without
+        # its %, or is a shorter number and a digit.
+        ('First Second', '%1 %2', '%7 %1', '7 First'),
+        ('First Second', '%1 %2', '%12', 'First2'),
+    ],
+)
+def test_text_to_tag_output(text, pattern, output, expected):
+    # Synthetic text and tags.
+    action = [make_action('texttotag', ['comment'], text, pattern, output)]
+    assert values(apply_actions(action, {'artist': ['Artist']})) == {'comment': [expected]}
+
+
 def test_remove_fields(make_audio, tmp_path):
     # Synthetic tags.
     path = make_audio('song.flac', tmp_path, artist='Artist', genre='Genre', comment='Comment')
