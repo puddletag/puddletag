@@ -52,6 +52,34 @@ puddletag comes with these plugins. Tick one on the Plugins page of Edit->Prefer
 Plugin Examples:
 ----------------
 
-The :download:`Function plugin example <functionplugin.tar.gz>` contains a short tutorial on writing scripting functions and Functions that can be part of an action.
+To try an example, make a folder with its name in the plugins folder and save its two files there (click a file's name to download it). Then tick it on the Plugins page of Edit->Preferences and restart puddletag.
 
-The :download:`Tag Source Example <tagsource.tar.gz>` contains a tag source that answers from its own list of albums, with comments on everything a tag source can do. Extract it into the plugins folder, tick **Example Tag Source** on the Plugins page of Edit->Preferences and restart puddletag to try it.
+Function plugin example
+^^^^^^^^^^^^^^^^^^^^^^^
+
+A short tutorial on writing scripting functions and Functions that can be part of an action. Its folder is **functionplugin**, and the Plugins page lists it as **Example Functions**.
+
+:download:`functionplugin/info`
+
+.. literalinclude:: functionplugin/info
+   :language: ini
+
+:download:`functionplugin/__init__.py`
+
+.. literalinclude:: functionplugin/__init__.py
+   :language: python
+
+Tag Source Example
+^^^^^^^^^^^^^^^^^^
+
+A tag source that answers from its own list of albums, with comments on everything a tag source can do. Its folder is **tagsource_plugin**, and the Plugins page lists it as **Example Tag Source**.
+
+:download:`tagsource_plugin/info`
+
+.. literalinclude:: tagsource_plugin/info
+   :language: ini
+
+:download:`tagsource_plugin/__init__.py`
+
+.. literalinclude:: tagsource_plugin/__init__.py
+   :language: python

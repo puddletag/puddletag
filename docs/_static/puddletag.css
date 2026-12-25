@@ -1,0 +1,24 @@
+/* What the theme lacks. */
+
+/* sphinx-copybutton shows its button only while the mouse is on the block:
+   show it always. The room at the right lets the end of a long line be
+   scrolled clear of it on a small screen. */
+.highlight button.copybtn {
+  opacity: 1;
+}
+
+.highlight pre {
+  padding-right: 2.5em;
+}
+
+/* A download icon after the file's name, in the name's colour. */
+a.download code::after {
+  content: "";
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  margin-left: 0.5em;
+  vertical-align: -0.1em;
+  background: currentColor;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M7 1h2v6h3l-4 4-4-4h3zM1 11h2v2h10v-2h2v4H1z'/%3E%3C/svg%3E") center / contain no-repeat;
+}

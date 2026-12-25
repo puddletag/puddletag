@@ -9,8 +9,8 @@ import importlib
 import json
 import logging
 import os
+import shutil
 import sys
-import tarfile
 from pathlib import Path
 
 import pytest
@@ -1349,7 +1349,7 @@ def test_taken_name_is_refused_for_a_new_action(how, loaded, user, qtbot, dialog
 # didn't load, or of a newer puddletag, and a step it can't read.
 
 DOCS = Path(__file__).parents[2] / 'docs'
-FUNCTION_EXAMPLE = DOCS / 'source' / 'functionplugin.tar.gz'
+FUNCTION_EXAMPLE = DOCS / 'source' / 'functionplugin'
 
 # Synthetic steps, each as puddletag saves one: a function a newer
 # puddletag could have; the docs' Function plugin example, "Append text to
@@ -1430,12 +1430,10 @@ def tick(*folders):
 
 @pytest.fixture
 def example_plugin(clean_profile, no_plugin_functions):
-    """The docs' Function plugin example extracted into the user's plugin
+    """The docs' Function plugin example saved in the user's plugin
     folder, as plugins.txt says, not ticked. Plugins load when puddletag
     starts: list this fixture before loaded."""
-    os.makedirs(PLUGINDIR, exist_ok=True)
-    with tarfile.open(FUNCTION_EXAMPLE) as archive:
-        archive.extractall(PLUGINDIR, filter='data')
+    shutil.copytree(FUNCTION_EXAMPLE, Path(PLUGINDIR) / FUNCTION_EXAMPLE.name)
 
 
 @pytest.fixture

@@ -1,16 +1,15 @@
 """Plugins, used as plugins.txt and preferences.txt describe them: a
 folder in the user's plugin folder holding __init__.py and info, ticked on
 the Plugins page of Preferences, loaded when puddletag starts again. Each
-test writes its own synthetic plugins, except the docs' example tag
-source, which is extracted from the archive the docs offer.
+test writes its own synthetic plugins, except for the docs' two example
+plugins, copied from the folders whose files plugins.txt shows.
 """
 
-import gzip
-import importlib.util
+import importlib
 import logging
 import os
+import shutil
 import sys
-import tarfile
 from pathlib import Path
 
 import pytest
@@ -761,15 +760,14 @@ def test_preferences_that_fail_to_apply_are_logged(no_default_plugin, mainwin, u
 
 # The docs' example tag source.
 
-EXAMPLE = DOCS / 'source' / 'tagsource.tar.gz'
+EXAMPLE = DOCS / 'source' / 'tagsource_plugin'
 
 
 def example_installed(user, qtbot, mainwin, restart, new_process):
     """Installs the docs' example plugin as plugins.txt describes, ticks it
     on the Plugins page and restarts. Returns the new window and the user
     driving it."""
-    with tarfile.open(EXAMPLE) as archive:
-        archive.extractall(PLUGINDIR, filter='data')
+    shutil.copytree(EXAMPLE, Path(PLUGINDIR) / EXAMPLE.name)
     dialog = user.open_preferences('Plugins')
     page = dialog.stack.currentWidget()
     click_check_box(user, page, 'Example Tag Source')
@@ -780,11 +778,10 @@ def example_installed(user, qtbot, mainwin, restart, new_process):
 
 
 def test_example_tag_source_plugin_tags_the_files(mainwin, make_audio, tmp_path, qtbot, user, restart, new_process):
-    # plugins.txt: "The Tag Source Example contains a tag source that
-    # answers from its own list of albums, with comments on everything a
-    # tag source can do. Extract it into the plugins folder, tick **Example
-    # Tag Source** on the Plugins page of Edit->Preferences and restart
-    # puddletag to try it." The example: "In the Tag Sources window pick
+    # plugins.txt: "To try an example, make a folder with its name in the
+    # plugins folder and save its two files there (click a file's name to
+    # download it). Then tick it on the Plugins page of Edit->Preferences
+    # and restart puddletag." The example: "In the Tag Sources window pick
     # Example Source, select files whose album is First Album or Second
     # Album and click Search." tut4.txt's steps: select, Search, pick the
     # album, Write. The files are synthetic.
@@ -840,18 +837,6 @@ def test_example_source_configure_shows_its_defaults(mainwin, qtbot, user, resta
     assert [check.isChecked(), combo.currentText(), text.text(), spin.value()] == [True, 'As listed', '', 99]
     assert check.text() == 'Retrieve the year'
     user.click(button(dialog, 'Cancel'))
-
-
-def test_example_archive_is_built_from_its_folder():
-    # plugins.txt: "The Tag Source Example" download is the archive; the
-    # folder docs/source/tagsource_plugin is its source.
-    spec = importlib.util.spec_from_file_location('make_tagsource_example', DOCS / 'make_tagsource_example.py')
-    module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
-
-    assert gzip.decompress(EXAMPLE.read_bytes()) == module.tar_bytes()
-    with tarfile.open(EXAMPLE) as archive:
-        assert archive.getnames() == ['tagsource_plugin', 'tagsource_plugin/__init__.py', 'tagsource_plugin/info']
 
 
 @pytest.fixture
@@ -1008,32 +993,17 @@ def test_plugin_named_like_a_bundled_one_is_left_out(bundled_name_plugin, mainwi
 
 # The docs' example function plugin.
 
-FUNCTION_EXAMPLE = DOCS / 'source' / 'functionplugin.tar.gz'
-
-
-def test_function_example_archive_is_built_from_its_folder():
-    # plugins.txt: "The Function plugin example contains a short tutorial on
-    # writing scripting functions"; the download is built from the folder
-    # docs/source/functionplugin.
-    spec = importlib.util.spec_from_file_location(
-        'make_functionplugin_example', DOCS / 'make_functionplugin_example.py'
-    )
-    module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
-
-    assert gzip.decompress(FUNCTION_EXAMPLE.read_bytes()) == module.tar_bytes()
-    with tarfile.open(FUNCTION_EXAMPLE) as archive:
-        assert archive.getnames() == ['functionplugin', 'functionplugin/__init__.py', 'functionplugin/info']
+FUNCTION_EXAMPLE = DOCS / 'source' / 'functionplugin'
 
 
 def test_example_function_is_a_scripting_function(mainwin, make_audio, tmp_path, qtbot, user, restart, new_process):
     # The example's comments: "append_text will now be available as the
     # scripting function '$append'"; it returns the artist plus its text
-    # argument. plugins.txt: extract the archive into the plugins folder, tick
-    # the plugin on the Plugins page and restart. The file is synthetic.
+    # argument. plugins.txt: save its two files in a folder with its name in
+    # the plugins folder, tick it on the Plugins page and restart. The file
+    # is synthetic.
     path = make_audio('01.mp3', tmp_path / 'music', artist='Artist', title='Song')
-    with tarfile.open(FUNCTION_EXAMPLE) as archive:
-        archive.extractall(PLUGINDIR, filter='data')
+    shutil.copytree(FUNCTION_EXAMPLE, Path(PLUGINDIR) / FUNCTION_EXAMPLE.name)
     dialog = user.open_preferences('Plugins')
     click_check_box(user, dialog.stack.currentWidget(), 'Example Functions')
     user.close_preferences(dialog)
@@ -1067,12 +1037,10 @@ def test_example_function_appends_its_text_as_a_function(
 ):
     # The example's comments: "Use the PluginFunction class to register your
     # function as a Function"; its function returns tags['artist'] + text.
-    # plugins.txt: the example "contains a short tutorial on writing
-    # scripting functions and Functions that can be part of an action". The
-    # file is synthetic.
+    # plugins.txt: "A short tutorial on writing scripting functions and
+    # Functions that can be part of an action." The file is synthetic.
     path = make_audio('01.mp3', tmp_path / 'music', artist='Artist', title='Song')
-    with tarfile.open(FUNCTION_EXAMPLE) as archive:
-        archive.extractall(PLUGINDIR, filter='data')
+    shutil.copytree(FUNCTION_EXAMPLE, Path(PLUGINDIR) / FUNCTION_EXAMPLE.name)
     dialog = user.open_preferences('Plugins')
     click_check_box(user, dialog.stack.currentWidget(), 'Example Functions')
     user.close_preferences(dialog)

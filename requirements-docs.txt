@@ -52,7 +52,10 @@ sphinx==9.2.0
     # via
     #   -r requirements-docs.in
     #   myst-parser
+    #   sphinx-copybutton
 sphinx-bootstrap-theme==0.8.1
+    # via -r requirements-docs.in
+sphinx-copybutton==0.5.2
     # via -r requirements-docs.in
 sphinxcontrib-applehelp==2.0.0
     # via sphinx

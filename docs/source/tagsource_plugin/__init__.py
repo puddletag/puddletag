@@ -1,11 +1,12 @@
 """An example tag source plugin for puddletag.
 
 It answers from the albums listed below instead of a web service, so it
-works as soon as it's installed: extract this folder into puddletag's
-plugins folder (~/.local/share/puddletag/plugins), tick Example Tag
-Source in Edit->Preferences->Plugins and restart puddletag. In the Tag
-Sources window pick Example Source, select files whose album is First
-Album or Second Album and click Search.
+works as soon as it's installed: put this file and info in a folder
+named tagsource_plugin in puddletag's plugins folder
+(~/.local/share/puddletag/plugins), tick Example Tag Source in
+Edit->Preferences->Plugins and restart puddletag. In the Tag Sources
+window pick Example Source, select files whose album is First Album or
+Second Album and click Search.
 
 puddletag imports a plugin as puddlestuff.plugins.<folder name> and
 loads the tag sources listed in tagsources, at the bottom of this file.
