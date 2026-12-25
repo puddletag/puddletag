@@ -212,7 +212,7 @@ def check_file(path: str, resource: str) -> None:
     if version == __version__:
         try:
             check_merged(resource, mine)
-        except Exception as e:
+        except (LookupError, TypeError, ValueError) as e:
             reason = repr(e) if isinstance(e, KeyError) else str(e)
             replace_with_backup(
                 path,
@@ -254,7 +254,7 @@ def check_file(path: str, resource: str) -> None:
         merged, notes = merge_defaults(without_info(base), without_info(mine), without_info(new))
         merged = {'info': new['info'], **merged}
         check_merged(resource, merged)
-    except Exception:
+    except Exception:  # noqa: BLE001  replace_with_backup logs it
         replace_with_backup(
             path,
             resource,

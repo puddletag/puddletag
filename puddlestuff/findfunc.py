@@ -241,7 +241,7 @@ def load_macro_info(filename):
                     else:
                         func.args = arguments
                     func.section = deepcopy(cparser.data[section])
-                except Exception as e:
+                except Exception as e:  # noqa: BLE001  a plugin's function can raise anything; UnknownFunction keeps it
                     func = UnknownFunction(
                         cparser.data[section], (traceback.format_exception_only(e)[-1].strip(), traceback.format_exc())
                     )

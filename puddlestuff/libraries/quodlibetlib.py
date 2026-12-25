@@ -1,7 +1,7 @@
+import logging
 import os
 import pickle
 import time
-import traceback
 from collections import defaultdict
 from copy import deepcopy
 from functools import partial
@@ -122,8 +122,8 @@ class Tag(MockTag):
                     except TypeError, ValueError:
                         try:
                             value = str(value)  # Usually numbers
-                        except:
-                            traceback.print_exc()
+                        except Exception:
+                            logging.debug("Couldn't read the value of %s", key, exc_info=True)
                             continue
                 tags[key] = [value]
         del tags['~filename']

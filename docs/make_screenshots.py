@@ -358,7 +358,7 @@ _LOCAL_HOSTS = {None, 'localhost', '127.0.0.1', '::1'}
 class Guards:
     """Stand-ins for every modal dialog, the network and slot exceptions.
 
-    puddletag swallows some exceptions in bare ``except:`` blocks, so what
+    puddletag swallows some exceptions in ``except Exception`` blocks, so what
     went wrong is also recorded in ``problems``, and fails the run.
     """
 
@@ -1520,7 +1520,7 @@ def run(work, out, asked):
             continue
         try:
             func(studio)
-        except Exception:
+        except Exception:  # noqa: BLE001  the other scenes still run
             print(f'scene {func.__name__} failed ({", ".join(func.pictures)}):', file=sys.stderr)
             traceback.print_exc()
             failed.extend(func.pictures)

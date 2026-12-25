@@ -55,7 +55,7 @@ def check_libs():
 
             app = QApplication([])  # noqa: F841  kept alive while the message box shows
             QMessageBox.critical(None, 'puddletag', '\n'.join(errors))
-    except:
+    except ImportError:  # PyQt6 is what's missing: printed above
         pass
 
     if not found:
@@ -306,7 +306,7 @@ if __name__ == '__main__':
     app.processEvents()
     try:
         win = MainWin()
-    except Exception:
+    except Exception:  # noqa: BLE001  report_startup_error shows and logs it
         splash.close()
         errorhook.report_startup_error(*sys.exc_info())
         sys.exit(1)

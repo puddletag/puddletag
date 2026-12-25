@@ -131,7 +131,7 @@ class ErrorHook(QObject):
             details = ''.join(traceback.format_exception(exc_type, exc_value, exc_tb))
             if not self._quitting:
                 self.caught.emit(summary, details)
-        except Exception:
+        except Exception:  # noqa: BLE001  the last resort: Python's own hook shows the error
             sys.__excepthook__(exc_type, exc_value, exc_tb)
 
     def _show(self, summary, details):

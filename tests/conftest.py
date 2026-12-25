@@ -76,7 +76,7 @@ class ModalDialogs:
     ``dialogs.answer('QMessageBox.question', QMessageBox.StandardButton.Yes)``.
     A dialog with no queued answer raises, and is also recorded in
     ``unexpected`` so the test still fails if puddletag swallows the exception
-    in one of its bare ``except:`` blocks.
+    in one of its ``except Exception`` blocks.
     """
 
     def __init__(self):

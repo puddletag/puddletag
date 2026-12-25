@@ -34,7 +34,7 @@ is the launcher script, not a module.
   - Autouse guards fail a test on any modal dialog without a queued answer
     (`dialogs.answer('QMessageBox.question', ...)`) and on any network
     access. Both also record what happened, so a test still fails when
-    puddletag swallows the error in a bare `except:`.
+    puddletag swallows the error in an `except Exception`.
   - `make_audio` creates synthetic files: one second of silence (longer
     with `seconds=`) carrying only the tags the test passes (its docstring
     says how each format is made). Without a program or encoder a format

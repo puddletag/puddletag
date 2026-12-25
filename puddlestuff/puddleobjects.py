@@ -1012,7 +1012,7 @@ def getfiles(files: str | list[str], subfolders: bool = False) -> Generator[str]
 def gettag(f):
     try:
         return audioinfo.Tag(f)
-    except:
+    except Exception:
         logging.warning(QT_TRANSLATE_NOOP('Messages', "Couldn't read %s, so it isn't loaded"), f, exc_info=True)
         return
 
@@ -1254,7 +1254,7 @@ def progress(
                 try:
                     f.close()
                 except Exception:
-                    pass
+                    logging.debug('Closing the cancelled command failed', exc_info=True)
 
             if not err:
                 thread.win.emit(-1)

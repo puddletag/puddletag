@@ -510,6 +510,17 @@ def test_missing_path_stops_before_the_window(tmp_path):
     assert not window_built()
 
 
+def test_missing_pyqt6_is_named(tmp_path):
+    # The launcher names a library that isn't installed and exits with 1. The
+    # docs are silent on the message; this is what puddletag prints. A
+    # synthetic PyQt6 module that can't be imported stands in for it.
+    (tmp_path / 'PyQt6.py').write_text("raise ImportError('synthetic')\n")
+    done = run(env=dict(os.environ, PYTHONPATH=str(tmp_path)))
+    assert done.returncode == 1
+    assert "The PyQt6 module wasn't found" in done.stdout
+    assert done.stderr == ''
+
+
 def test_fontsize_that_isnt_a_number_is_refused():
     # puddletag.1, EXIT STATUS: "2  An option is unknown, or its value
     # isn't one it takes, such as a --fontsize that isn't a number."

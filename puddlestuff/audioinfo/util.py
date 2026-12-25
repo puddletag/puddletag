@@ -640,7 +640,7 @@ def tag_to_json(audio, fields=None):
     if isinstance(audio, str):
         try:
             audio = audioinfo.Tag(audio)
-        except:
+        except Exception:
             logging.debug('Invalid File: %s', audio, exc_info=True)
             return
 
