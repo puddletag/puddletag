@@ -1008,6 +1008,21 @@ def test_server_error(source, web_server):
         retrieve(source, 1)
 
 
+@pytest.mark.parametrize(
+    'body, error',
+    [('<html></html>', ValueError), ('{"title": 5}', KeyError)],
+    ids=['not JSON', 'not a release'],
+)
+def test_reply_that_isnt_a_release_keeps_its_error(source, web_server, body, error):
+    """Synthetic: Discogs answers 200 with something else. The error reaches
+    the Tag Sources window, which shows it and lists it in Messages with its
+    traceback."""
+    web_server.add('/releases/5', body, content_type='application/json')
+
+    with pytest.raises(error):
+        source.keyword_search('5')
+
+
 def test_gzipped_answer(source, web_server):
     """Synthetic: the requests ask for gzip, and a gzipped answer is read as
     the release."""

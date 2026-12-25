@@ -359,10 +359,7 @@ class Discogs:
         else:
             raise RetrievalError(translate('Discogs', 'Discogs release id should be an integer.'))
 
-        try:
-            return [self.retrieve(r_id)]
-        except Exception as e:
-            raise RetrievalError(str(e))
+        return [self.retrieve(r_id)]
 
     def search(self, album, artists):
 
