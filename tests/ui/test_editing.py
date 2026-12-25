@@ -577,11 +577,12 @@ def test_rename_error_is_logged(user, loaded, qtbot, listed, caplog, capfd):
     assert 'NoneType: None' not in capfd.readouterr().err
 
 
+@pytest.mark.skipif(os.geteuid() == 0, reason='root can write a read-only file')
 def test_write_error_is_logged_once(user, loaded, qtbot, listed, caplog, capfd):
     # A file that can't be written is listed once, with its traceback and
     # nothing empty on stderr.
     table, paths = loaded
-    os.chmod(paths[2], 0o444)  # blocks writes for the CI user, not for root
+    os.chmod(paths[2], 0o444)
     edit(user, user.cell(2, 'title'), 'New')
     user.press(Key.Key_Return)
     qtbot.waitUntil(lambda: listed() == [('ERROR', f"Couldn't write {paths[2]}: Permission denied")])

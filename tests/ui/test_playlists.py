@@ -351,11 +351,11 @@ def test_refresh_keeps_a_playlist_file_from_a_subfolder(mainwin, make_audio, use
 # Docs-silent pins -------------------------------------------------------------
 
 
+@pytest.mark.skipif(os.geteuid() == 0, reason='root reads any file')
 def test_load_playlist_unreadable(mainwin, user, dialogs, listed, tmp_path, monkeypatch):
     # menus.txt, Load playlist: "Opens a dialog to import an m3u playlist
     # into puddletag." A playlist without read permission shows the error
     # message and loads nothing (docs-silent; the maintainer's decision).
-    assert os.getuid() != 0, 'root reads any file'
     path = tmp_path / 'list.m3u'
     path.write_text('#EXTM3U\n', encoding='utf-8')
     path.chmod(0)
@@ -399,12 +399,12 @@ def test_loading_no_files_gives_no_qt_warning(mainwin, user, dialogs, qtbot, qtl
     assert not [r.message for r in qtlog.records if 'dataChanged' in r.message]
 
 
+@pytest.mark.skipif(os.geteuid() == 0, reason='root can write in a read-only folder')
 def test_save_playlist_unwritable(user, dialogs, listed, music, tmp_path, request):
     # menus.txt, Save playlist: "Save's the selected files of the File_view
     # to a playlist, or every file when none is selected." A folder it can't
     # write shows an error message and writes nothing (docs-silent; the
     # maintainer's decision).
-    assert os.getuid() != 0, 'root writes anywhere'
     table, paths = music
     locked = tmp_path / 'locked'
     locked.mkdir()
@@ -553,13 +553,13 @@ def test_save_playlist_keeps_the_permissions(music, user, dialogs, tmp_path):
     assert out.stat().st_mode & 0o777 == 0o640
 
 
+@pytest.mark.skipif(os.geteuid() == 0, reason='root can write in a read-only folder')
 def test_save_playlist_in_a_read_only_folder_leaves_the_playlist(music, user, dialogs, listed, tmp_path, request):
     # menus.txt, Save playlist: "Save's the selected files of the File_view
     # to a playlist". A playlist that may be changed, in a folder that may
     # not, is left as it was with an error message: the new list is written
     # beside it first (docs-silent; the maintainer's decision). Synthetic
     # files.
-    assert os.getuid() != 0, 'root writes anywhere'
     table, paths = music
     shared = tmp_path / 'shared'
     shared.mkdir()

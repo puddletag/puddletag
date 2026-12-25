@@ -811,12 +811,19 @@ def test_puid_is_sent(submitter, acoustid_service, make_audio):
     assert form['puid.0'] == [MBID]
 
 
-def test_zero_bitrate_is_not_sent(submitter, acoustid_service, make_audio):
+def test_zero_bitrate_is_not_sent(submitter, acoustid_service):
     # webservice, Submit: "bitrate of the audio file", 192: none isn't a bitrate of 0.
-    path = make_audio('a.flac', acoustid_fingerprint='AQABstored')
-    assert tags(path)[0]['__bitrate'] == '0 kb/s'
-    submitter.submit(tags(path))
+    # Synthetic: a plain dict, because a silent file's bitrate depends on
+    # ffmpeg's version.
+    tag = {
+        '__bitrate': '0 kb/s',
+        '__length': '00:42',
+        '__path': '/music/a.flac',
+        'acoustid_fingerprint': ['AQABdict'],
+    }
+    submitter.submit([tag])
     (form,) = submissions(acoustid_service)
+    assert form['fingerprint.0'] == ['AQABdict']
     assert 'bitrate.0' not in form
 
 
@@ -897,7 +904,8 @@ def test_fields_named_like_the_services_are_not_sent(submitter, acoustid_service
     path = make_audio('a.flac', acoustid_fingerprint='AQABstored', bitrate='999', discno='2', mbid='other', trackno='7')
     submitter.submit(tags(path))
     (form,) = submissions(acoustid_service)
-    for name in ('bitrate.0', 'discno.0', 'mbid.0', 'trackno.0'):
+    assert form.get('bitrate.0') != ['999']  # the file's own may go
+    for name in ('discno.0', 'mbid.0', 'trackno.0'):
         assert name not in form
 
 
