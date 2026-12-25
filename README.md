@@ -121,7 +121,7 @@ If you seek the bleeding edge of puddletag, or wanting to contribute (we welcome
 First, install the libraries listed under [For packagers](#for-packagers), which gives their names on Debian, Fedora and Arch. On Debian testing or unstable:
 
 ```
-apt install python3 python3-mutagen python3-pyparsing python3-pyqt6 python3-pyqt6.qtsvg python3-unidecode python3-send2trash python3-acoustid libchromaprint-tools
+apt install python3 python3-mutagen python3-pyparsing python3-pyqt6 python3-pyqt6.qtsvg qt6-svg-plugins python3-unidecode python3-send2trash python3-acoustid libchromaprint-tools
 ```
 
 Then, clone the repo and run puddletag:
@@ -152,13 +152,15 @@ puddletag is developed and tested on Python 3.14 and later: releases are built o
 | [Mutagen](https://pypi.org/project/mutagen/) | `python3-mutagen` | `python3-mutagen` | `python-mutagen` |
 | [pyacoustid](https://pypi.org/project/pyacoustid/) | `python3-acoustid` | `python3-acoustid` | `python-pyacoustid` |
 | [pyparsing](https://pypi.org/project/pyparsing/) | `python3-pyparsing` | `python3-pyparsing` | `python-pyparsing` |
-| [PyQt6](https://pypi.org/project/PyQt6/), with QtSvg | `python3-pyqt6`, `python3-pyqt6.qtsvg` | `python3-pyqt6` | `python-pyqt6`, `qt6-svg` |
+| [PyQt6](https://pypi.org/project/PyQt6/), with QtSvg and Qt's SVG plugins | `python3-pyqt6`, `python3-pyqt6.qtsvg`, `qt6-svg-plugins` | `python3-pyqt6` | `python-pyqt6`, `qt6-svg` |
 | [Send2Trash](https://pypi.org/project/Send2Trash/) | `python3-send2trash` | `python3-send2trash` | `python-send2trash` |
 | [Unidecode](https://pypi.org/project/Unidecode/) | `python3-unidecode` | `python3-unidecode` | `python-unidecode` |
 
 All of them are required. [requirements.in](https://github.com/puddletag/puddletag/blob/master/requirements.in) gives the minimum versions. The package on PyPI pins the exact versions in [requirements.txt](https://github.com/puddletag/puddletag/blob/master/requirements.txt), the only ones the tests run with: a distribution that builds with its own libraries can relax those pins to requirements.in's minimums, and run the tests against them ([CONTRIBUTING.md](https://github.com/puddletag/puddletag/blob/master/CONTRIBUTING.md#running-the-tests) says how).
 
 Recommended: Chromaprint's fpcalc program (`libchromaprint-tools` on Debian, `chromaprint-tools` on Fedora, `chromaprint` on Arch). The AcoustID tag source fingerprints files with it; without it, AcoustID is still listed, but searching with it or submitting to it says what to install.
+
+Also recommended: Qt's translations (`qt6-translations-l10n` on Debian, `qt6-qttranslations` on Fedora, `qt6-translations` on Arch). Without them, the texts of Qt's own buttons and dialogs stay in English.
 
 Besides the package, `setup.py` installs the desktop file (`share/applications/puddletag.desktop`), the AppStream metadata software centres read (`share/metainfo/net.puddletag.puddletag.metainfo.xml`, whose launchable is `puddletag.desktop`), the icon (`share/icons/hicolor/256x256/apps/puddletag.png` and `share/pixmaps/puddletag.png`) and the man page (`share/man/man1/puddletag.1`).
 

@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 # functions.py
 
-# Copyright (C) 2008-2010 concentricpuddle, GPLv2
+# Copyright (C) 2008-2010 concentricpuddle, GPL version 3 or later
 
 """A module that defines functions that are to be used throughout puddletag.
 

@@ -2,7 +2,7 @@
 
 # Function plugin tutorial
 # Last updated 11 August 2010
-# copyright concentricpuddle, GPLv2
+# copyright concentricpuddle, GPL version 3 or later
 
 # There are three types of controls that are allowed in creating a dialog
 # for an Function. TEXT, COMBO and CHECKBOX correspond to a lineedit, combobox
