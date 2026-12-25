@@ -16,11 +16,13 @@ updates:
         patterns:
           - "*"
     # Qt 6.12.0 and 6.12.1 no longer hide a line edit's completer popup when
-    # it's emptied (QTBUG-151991), which fails test_empty_output_field. A
-    # later 6.12 release still comes, and its tests show whether it's fixed.
+    # it's emptied (QTBUG-151991), which fails test_empty_output_field. PyQt6
+    # 6.12.2 installs Qt 6.12.1: drop it from the list once PyQt6-Qt6 6.12.2
+    # is out. A later 6.12 release still comes, and its tests show whether
+    # it's fixed.
     ignore:
       - dependency-name: "pyqt6"
-        versions: ["6.12.0", "6.12.1"]
+        versions: ["6.12.0", "6.12.1", "6.12.2"]
       - dependency-name: "pyqt6-qt6"
         versions: ["6.12.0", "6.12.1"]
 
