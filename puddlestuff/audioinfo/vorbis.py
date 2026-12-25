@@ -276,7 +276,7 @@ def vorbis_tag(base, name):
         def update_tag_list(self):
             l = tags_in_file(self.filepath)
             if l:
-                self.__tags['__tag'] = 'VorbisComment, ' + ', '.join(l)
+                self.__tags['__tag'] = f'VorbisComment, {", ".join(l)}'
             else:
                 self.__tags['__tag'] = 'VorbisComment'
 

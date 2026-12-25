@@ -80,7 +80,7 @@ def valid_key(key):
 def new_key(field):
     """How a key the file doesn't have yet is written: as the APEv2 spec
     writes its keys, each word capitalised (Title, Record Date)."""
-    return SPEC_KEYS.get(field.lower(), ' '.join(word[:1].upper() + word[1:] for word in field.split(' ')))
+    return SPEC_KEYS.get(field.lower(), ' '.join(f'{word[:1].upper()}{word[1:]}' for word in field.split(' ')))
 
 
 class DefaultHeaderError(RuntimeError):
@@ -238,7 +238,7 @@ def get_class(mutagen_file, filetype, attrib_fields, header_error=None):
                     apeinfo.append([k, str(getattr(info, v))])
                 except AttributeError:
                     continue
-            return [('File', fileinfo), ('%s Info' % self.filetype, apeinfo)]
+            return [('File', fileinfo), (f'{self.filetype} Info', apeinfo)]
 
         @keys_deco
         def keys(self):
@@ -324,7 +324,7 @@ def get_class(mutagen_file, filetype, attrib_fields, header_error=None):
 
             l = tag_versions.tags_in_file(self.filepath, [tag_versions.ID3_V1, tag_versions.ID3_V2])
             if l:
-                self.__tags['__tag'] = 'APEv2, ' + ', '.join(l)
+                self.__tags['__tag'] = f'APEv2, {", ".join(l)}'
             else:
                 self.__tags['__tag'] = 'APEv2'
 

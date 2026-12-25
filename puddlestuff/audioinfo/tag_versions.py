@@ -101,7 +101,7 @@ def tags_in_file(fn, to_check=(ID3_V1, ID3_V2, APEv2), known_v2=None):
             fileobj.seek(0)
             v2 = get_v2(fileobj)
             if v2:
-                tags.append('ID3v' + '.'.join(map(str, v2)))
+                tags.append(f'ID3v{".".join(map(str, v2))}')
 
         if (APEv2 in to_check) and (b'APETAGEX' in tail):
             tags.append('APEv2')

@@ -351,7 +351,7 @@ def userurl_handler(frames):
     for frame in frames:
         frame.get_value = get_factory(get_url, frame)
         frame.set_value = set_factory(set_url, frame)
-        d['www:' + frame.desc] = frame
+        d[f'www:{frame.desc}'] = frame
     return d
 
 
@@ -404,7 +404,7 @@ def create_comment(desc, value):
     frame = id3.COMM(encoding, 'XXX', desc, value)
     frame.get_value = lambda: get_text(frame)
     frame.set_value = partial(set_text, frame)
-    return {'comment:' + frame.desc: frame}
+    return {f'comment:{frame.desc}': frame}
 
 
 def set_commentattrs(frame):
@@ -419,7 +419,7 @@ def comment_handler(frames):
         if not frame.desc and 'comment' not in d:
             d['comment'] = frame
         else:
-            d['comment:' + frame.desc] = frame
+            d[f'comment:{frame.desc}'] = frame
     return d
 
 
@@ -527,7 +527,7 @@ def create_ufid(key, value):
     frame = id3.UFID(owner, value)
     frame.get_value = partial(get_ufid, frame)
     frame.set_value = partial(set_ufid, frame)
-    return {'ufid:' + frame.owner: frame}
+    return {f'ufid:{frame.owner}': frame}
 
 
 def set_ufid(frame, value):
@@ -554,7 +554,7 @@ def ufid_handler(frames):
             continue
         frame.get_value = get_factory(get_ufid, frame)
         frame.set_value = set_factory(set_ufid, frame)
-        d['ufid:' + frame.owner] = frame
+        d[f'ufid:{frame.owner}'] = frame
     return d
 
 
@@ -584,7 +584,7 @@ def create_rgain(key, value):
     frame.get_value = get_factory(get_rgain, frame)
     frame.set_value = set_factory(set_rgain, frame)
 
-    return {'rgain:' + desc: frame}
+    return {f'rgain:{desc}': frame}
 
 
 def set_rgain(frame, value):
@@ -606,7 +606,7 @@ def rgain_handler(frames):
     for f in frames:
         f.get_value = get_factory(get_rgain, f)
         f.set_value = set_factory(set_rgain, f)
-        d['rgain:' + f.desc] = f
+        d[f'rgain:{f.desc}'] = f
     return d
 
 
@@ -662,7 +662,7 @@ def get_uslt(frames):
         ret = getattr(f, attr, '')
         return ret if isinstance(ret, str) else str(ret, 'utf8', 'replace')
 
-    ret = ['%s|%s|%s' % (text(frame, 'lang'), text(frame, 'desc'), text(frame, 'text')) for frame in frames]
+    ret = [f'{text(frame, "lang")}|{text(frame, "desc")}|{text(frame, "text")}' for frame in frames]
     return lambda: ret
 
 
@@ -843,8 +843,8 @@ def tag_factory(id3_filetype):
                 ('Modified', self.modified),
             ]
             try:
-                version = self.mut_obj.tags.version
-                version = ('ID3 Version', 'ID3v%d.%d' % version[:2])
+                major, minor = self.mut_obj.tags.version[:2]
+                version = ('ID3 Version', f'ID3v{major}.{minor}')
             except AttributeError:
                 version = ('ID3 Version', 'No tags in file.')
             fileinfo.append(version)
@@ -856,7 +856,7 @@ def tag_factory(id3_filetype):
             elif isinstance(self.mut_obj, AIFFFileType):
                 mpginfo = [('Type', 'AIFF')]
             elif isinstance(self.mut_obj, ID3FileType):
-                mpginfo = [('Version', 'MPEG %i Layer %i' % (info.version, info.layer))]
+                mpginfo = [('Version', f'MPEG {int(info.version)} Layer {info.layer}')]
             else:
                 mpginfo = []
 
@@ -1041,7 +1041,8 @@ def tag_factory(id3_filetype):
             self.set_attrs(ATTRIBUTES, self.__tags)
 
             try:
-                self.__tags['__tag_read'] = 'ID3v%s.%s' % audio.tags.version[:2]
+                major, minor = audio.tags.version[:2]
+                self.__tags['__tag_read'] = f'ID3v{major}.{minor}'
             except AttributeError:
                 self.__tags['__tag_read'] = ''
             self.mut_obj = audio

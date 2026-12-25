@@ -43,7 +43,7 @@ from .constants import (
 try:
     from .. import version_string
 
-    app_name = 'puddletag v%s' % version_string
+    app_name = f'puddletag v{version_string}'
 except ImportError:
     app_name = 'puddletag'
 
@@ -255,8 +255,8 @@ def getinfo(filename):
         '__size': str(size),
         '__file_size': str_filesize(size),
         '__file_size_bytes': str(size),
-        '__file_size_kb': '%d KB' % int(size / 1024),
-        '__file_size_mb': '%.2f MB' % (size / 1024.0**2),
+        '__file_size_kb': f'{int(size / 1024)} KB',
+        '__file_size_mb': f'{size / 1024.0**2:.2f} MB',
         '__created': strtime(created),
         '__file_create_date': get_time('%Y-%m-%d', created),
         '__file_create_datetime': get_time('%Y-%m-%d %H:%M:%S', created),
@@ -400,7 +400,7 @@ def info_to_dict(info):
         pass
 
     try:
-        tags['__md5sig'] = '%032x' % info.md5_signature
+        tags['__md5sig'] = f'{info.md5_signature:032x}'
     except AttributeError:
         pass
 
@@ -538,13 +538,13 @@ def set_total(tag, value):
     value = to_string(value)
     if not (value and track):
         return False
-    tag['track'] = track[0] + '/' + value
+    tag['track'] = f'{track[0]}/{value}'
     return True
 
 
 def strbitrate(bitrate):
     """Converts the bitrate in bits/s to a string in whole kb/s."""
-    return str(int(bitrate / 1000)) + ' kb/s'
+    return f'{int(bitrate / 1000)} kb/s'
 
 
 _sizes = {0: 'B', 1: 'KB', 2: 'MB', 3: 'GB'}
@@ -563,14 +563,14 @@ def str_filesize(size):
     valid = [z for z in _sizes if size >= 1024**z]
     val = max(valid, default=0)
     if val < 2:
-        return '%d %s' % (size / (1024**val), _sizes[val])
+        return f'{int(size / (1024**val))} {_sizes[val]}'
     else:
-        return '%.2f %s' % (size / (1024.0**val), _sizes[val])
+        return f'{size / (1024.0**val):.2f} {_sizes[val]}'
 
 
 def strfrequency(value):
     """Converts the frequency Hz to a string in kHz."""
-    return '%.1f kHz' % (value / 1000.0)
+    return f'{value / 1000.0:.1f} kHz'
 
 
 def stringtags(tag, leaveNone=False):
@@ -624,9 +624,9 @@ def strlength(value):
     minutes = (value % 3600) // 60
     hours = value // 3600
     if hours > 0:
-        return '%02d:%02d:%02d' % (hours, minutes, seconds)
+        return f'{int(hours):02}:{int(minutes):02}:{int(seconds):02}'
     else:
-        return '%02d:%02d' % (minutes, seconds)
+        return f'{int(minutes):02}:{int(seconds):02}'
 
 
 def strtime(seconds):
@@ -720,7 +720,7 @@ class FieldNameError(OSError):
     write, and puts back the values the file has."""
 
     def __init__(self, field, tag, filename):
-        OSError.__init__(self, None, "%s tags can't store a field named %s" % (tag, field), filename)
+        OSError.__init__(self, None, f"{tag} tags can't store a field named {field}", filename)
         self.field = field
         self.tag = tag
 
@@ -805,7 +805,7 @@ class MockTag:
     def ext(self, val):
         if val:
             val = path_to_string(val)
-            self.filepath = '%s%s%s' % (path.splitext(self.filepath)[0], path.extsep, val)
+            self.filepath = f'{path.splitext(self.filepath)[0]}{path.extsep}{val}'
         else:
             self.filepath = path.splitext(self.filepath)[0]
 
@@ -842,7 +842,8 @@ class MockTag:
 
     @filename_no_ext.setter
     def filename_no_ext(self, value):
-        self.filename = value + '.' + self.ext
+        # The s: anything but text stays an error.
+        self.filename = f'{value:s}.{self.ext}'
 
     @property
     def parent_dir(self):
@@ -886,7 +887,7 @@ class MockTag:
     def set_attrs(self, attrs, tags=None):
         if tags is None:
             tags = self
-        [setattr(self, z, tags['__%s' % z]) for z in attrs if '__%s' % z in tags]
+        [setattr(self, z, tags[f'__{z}']) for z in attrs if f'__{z}' in tags]
 
     def stringtags(self):
         return stringtags(self)

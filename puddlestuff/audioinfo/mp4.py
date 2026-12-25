@@ -341,7 +341,7 @@ class Tag(util.MockTag):
                     self.__tags[key] = new_val
             except KeyError:
                 # User defined tags.
-                self.__freeform[key] = '----:com.apple.iTunes:%s' % key
+                self.__freeform[key] = f'----:com.apple.iTunes:{key}'
                 self.__tags[key] = settext(value)
             except ValueError:
                 pass
@@ -537,7 +537,7 @@ class Tag(util.MockTag):
     def update_tag_list(self):
         l = tag_versions.tags_in_file(self.filepath)
         if l:
-            self.__tags['__tag'] = 'MP4, ' + ', '.join(l)
+            self.__tags['__tag'] = f'MP4, {", ".join(l)}'
         else:
             self.__tags['__tag'] = 'MP4'
 
