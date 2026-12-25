@@ -189,7 +189,7 @@ def pick(user, qtbot, combo, text):
     view = combo.view()
     qtbot.waitUntil(view.isVisible)
     # A second click inside the double-click interval is read as one.
-    qtbot.wait(QApplication.doubleClickInterval() + 100)
+    qtbot.wait(QApplication.doubleClickInterval() + 10)
     index = combo.model().index(row, 0)
     view.scrollTo(index)
     user.click(view.viewport(), view.visualRect(index).center())

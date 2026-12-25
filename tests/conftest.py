@@ -20,6 +20,7 @@ import tempfile
 import threading
 import urllib.parse
 from collections import defaultdict, deque
+from copy import deepcopy
 from dataclasses import dataclass
 from email.message import Message
 from functools import cache
@@ -42,7 +43,7 @@ os.environ['XDG_STATE_HOME'] = os.path.join(_HOME, '.local', 'state')
 os.environ['XDG_CACHE_HOME'] = os.path.join(_HOME, '.cache')
 os.environ.setdefault('QT_QPA_PLATFORM', 'offscreen')
 
-from PyQt6.QtCore import QEvent, pyqtSignal  # noqa: E402
+from PyQt6.QtCore import QEvent, Qt, pyqtSignal  # noqa: E402
 from PyQt6.QtWidgets import QApplication, QDialog, QFileDialog, QInputDialog, QMessageBox  # noqa: E402
 
 import puddlestuff.resource  # noqa: E402,F401  registers the data:/icons: search paths
@@ -401,6 +402,31 @@ def _encode_video(path, seconds=1):
     )
 
 
+_encoded = {}
+
+
+def _encode(path, ext, seconds):
+    """Write silence in ext's format, encoded once per format and length in
+    a test process: running an encoder for every file a test makes slows
+    the tests down."""
+    key = shutil.which('ffmpeg'), ext, seconds
+    if key in _encoded:
+        path.write_bytes(_encoded[key])
+        return
+    if ext == 'mpc':
+        if shutil.which('mpcenc') is None:
+            _missing('mpcenc (musepack-tools) is not installed')
+        wav = path.with_name(path.name + '.wav')
+        _encode_silence(wav, 'pcm_s16le', seconds)
+        subprocess.run(['mpcenc', '--silent', str(wav), str(path)], check=True, capture_output=True)
+        wav.unlink()
+    elif ext == 'mpg':
+        _encode_video(path, seconds)
+    else:
+        _encode_silence(path, _CODECS[ext], seconds)
+    _encoded[key] = path.read_bytes()
+
+
 def _write_ape_header(path):
     """A Monkey's Audio 3.99 file with no audio: only the descriptor and the
     header of one second of mono 16-bit sound at 44.1 kHz (one frame of
@@ -493,19 +519,10 @@ def make_audio(tmp_path):
             _write_dff(path)
         elif ext == 'dsf':
             _write_dsf(path)
-        elif ext == 'mpc':
-            if shutil.which('mpcenc') is None:
-                _missing('mpcenc (musepack-tools) is not installed')
-            wav = path.with_name(path.name + '.wav')
-            _encode_silence(wav, 'pcm_s16le', seconds)
-            subprocess.run(['mpcenc', '--silent', str(wav), str(path)], check=True, capture_output=True)
-            wav.unlink()
-        elif ext == 'mpg':
-            _encode_video(path, seconds)
-            if not tags:
-                return path
         else:
-            _encode_silence(path, _CODECS[ext], seconds)
+            _encode(path, ext, seconds)
+        if ext == 'mpg' and not tags:
+            return path
 
         if ext in _APEV2_ONLY:
             apev2 = mutagen.apev2.APEv2()
@@ -662,6 +679,15 @@ def acoustid_service(acoustid_clock, monkeypatch, web_server):
 
 
 @pytest.fixture(scope='session')
+def qapp(qapp):
+    """The desktop's double-click time, 400 ms, set to 20: a drop-down list
+    ignores a click that soon after it opens, so each pick from one waits
+    it out."""
+    qapp.setDoubleClickInterval(20)
+    return qapp
+
+
+@pytest.fixture(scope='session')
 def _translated_strings():
     from puddlestuff import puddleobjects
 
@@ -763,6 +789,9 @@ def mainwin(qtbot, clean_profile, _translated_strings, dialogs):
 
     qtbot.addWidget(win, before_close_func=exit_without_writing)
     win.show()
+    # QTest's Ctrl+A never lets go of Ctrl: if the last test ended with one,
+    # Qt would take this window's first clicks for Ctrl+clicks.
+    qtbot.keyRelease(win, Qt.Key.Key_Control)
     yield win
     for emitter in _module_emitters():
         _disconnect_all(emitter)
@@ -784,6 +813,8 @@ def mainwin(qtbot, clean_profile, _translated_strings, dialogs):
     # saves into its previews while it's in Preview Mode: a later test in
     # this process would read and save files through it.
     audioinfo.Tag = tag
+    # MainWin sets the field names its profile's mappings file gives.
+    audioinfo.setmapping(deepcopy(audioinfo.DEFAULT_MAPPING))
     # pytest-qt has closed the window and called deleteLater, which would
     # run in the next test's first wait: delete it now, with the Filesystem
     # dock's folder model, so they can't answer that test's events.

@@ -45,7 +45,11 @@ SETTINGS_2_5_0 = {
 WRAPPER = """import json, os, runpy, sys, time
 sys.path.insert(0, {root!r})
 from PyQt6.QtCore import Qt
-from PyQt6.QtWidgets import QApplication
+from PyQt6.QtWidgets import QApplication, QSplashScreen, QWidget
+
+# Qt's splash screen waits up to a second to be on the screen, and
+# offscreen it never is.
+QSplashScreen.event = lambda self, event: QWidget.event(self, event)
 
 
 def shown(self=None):
@@ -157,9 +161,10 @@ runpy.run_path({launcher!r}, run_name='__main__')
 START_ERROR_WRAPPER = """import json, os, runpy, sys
 sys.path.insert(0, {root!r})
 from PyQt6.QtCore import QTimer
-from PyQt6.QtWidgets import QApplication, QMessageBox
+from PyQt6.QtWidgets import QApplication, QMessageBox, QSplashScreen, QWidget
 import puddlestuff.errorhook as errorhook
 
+QSplashScreen.event = lambda self, event: QWidget.event(self, event)  # as in WRAPPER
 install = errorhook.install
 
 

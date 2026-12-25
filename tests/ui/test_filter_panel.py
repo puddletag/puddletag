@@ -359,7 +359,7 @@ def test_picking_from_the_list_applies_it(loaded, mainwin, qtbot, user):
 
     user.press(Key.Key_Down, Alt)
     qtbot.waitUntil(box.view().isVisible)
-    qtbot.wait(QApplication.doubleClickInterval() + 50)
+    qtbot.wait(QApplication.doubleClickInterval() + 10)
     view = box.view()
     user.click(view.viewport(), view.visualRect(box.model().index(0, 0)).center())
 

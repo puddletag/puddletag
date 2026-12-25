@@ -285,7 +285,8 @@ def right_click_row(qtbot, window, text, name=None):
     window as the desktop sends it, and clicks the named item in the menu
     that opens (closing the menu when name is None). Returns the menu's
     (text, enabled) pairs. The menu runs its own event loop until an item is
-    picked, so the pick waits on a timer."""
+    picked, so the pick waits on a timer. The window gets the activation back
+    afterwards, as on a desktop."""
     [item] = [
         window.tree.topLevelItem(i)
         for i in range(window.tree.topLevelItemCount())
@@ -314,6 +315,8 @@ def right_click_row(qtbot, window, text, name=None):
     qtbot.mouseMove(window.windowHandle(), pos - QPoint(5, 5))
     qtbot.mouseClick(window.windowHandle(), Qt.MouseButton.RightButton, Qt.KeyboardModifier.NoModifier, pos)
     assert offered, 'no right-click menu opened'
+    window.activateWindow()
+    qtbot.waitUntil(window.isActiveWindow)
     return offered
 
 

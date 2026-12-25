@@ -388,14 +388,19 @@ def test_select_all(user, loaded, select_all):
 
 def test_selection_commands_enabled(mainwin, user, make_audio, tmp_path, qtbot):
     # The docs don't say; this is what puddletag does: Select All and Invert
-    # Selection work as soon as files are loaded, Select Column only once a
-    # cell is selected.
+    # Selection work as soon as files are loaded, Select Column only while a
+    # cell is selected, as the first one is by a load.
     assert not user.action('Select &All').isEnabled()
     assert not user.action('&Invert Selection').isEnabled()
     assert not user.action('&Select Column').isEnabled()
     music = tmp_path / 'music'
     make_audio('01.mp3', music, artist='Artist 1', title='Title 1')
     load(mainwin, qtbot, user, music)
+    assert user.action('Select &All').isEnabled()
+    assert user.action('&Invert Selection').isEnabled()
+    assert user.action('&Select Column').isEnabled()
+    user.click_cell(mainwin._table.model().index(0, 0), Ctrl)
+    assert selected_cells(mainwin._table) == []
     assert user.action('Select &All').isEnabled()
     assert user.action('&Invert Selection').isEnabled()
     assert not user.action('&Select Column').isEnabled()

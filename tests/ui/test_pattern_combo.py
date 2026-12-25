@@ -56,7 +56,7 @@ def pick(user, qtbot, combo, text):
     qtbot.waitUntil(view.isVisible)
     # Qt ignores a click on the list sooner than a double-click's interval
     # after it opened: it could be the end of the click that opened it.
-    qtbot.wait(QApplication.doubleClickInterval() + 100)
+    qtbot.wait(QApplication.doubleClickInterval() + 10)
     user.click(view.viewport(), view.visualRect(combo.model().index(combo.findText(text), 0)).center())
     qtbot.waitUntil(lambda: not view.isVisible())
 

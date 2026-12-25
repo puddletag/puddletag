@@ -31,9 +31,13 @@ PREVIEW_REFUSAL = 'You need to disable preview mode first.'
 def forget(monkeypatch, *modules):
     """Python keeps a module it imported, with what an earlier test's
     window left in it: the test starts as a new puddletag process does,
-    with these bundled plugins not imported yet."""
+    with these bundled plugins not imported yet, and leaves none it
+    imported to a later test (its texts may be in a test's translation)."""
     for module in modules:
-        monkeypatch.delitem(sys.modules, f'puddlestuff.plugins.{module}', raising=False)
+        name = f'puddlestuff.plugins.{module}'
+        # Set, then deleted: monkeypatch then puts back "not imported" too.
+        monkeypatch.setitem(sys.modules, name, None)
+        monkeypatch.delitem(sys.modules, name)
 
 
 def tick(monkeypatch, *modules):

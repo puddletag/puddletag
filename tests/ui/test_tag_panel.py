@@ -272,7 +272,7 @@ def test_pick_from_the_list(user, loaded, qtbot):
     assert listed(combo) == ['<keep>', '<blank>', '', 'A1', 'A2']
     # Qt ignores a click on the list sooner than a double-click's interval
     # after it opened: it could be the end of the click that opened it.
-    qtbot.wait(QApplication.doubleClickInterval() + 100)
+    qtbot.wait(QApplication.doubleClickInterval() + 10)
     user.click(view.viewport(), view.visualRect(combo.model().index(combo.findText('A2'), 0)).center())
     qtbot.waitUntil(lambda: not view.isVisible())
     assert shown(panel)['album'] == 'A2'
@@ -338,7 +338,7 @@ def pick(user, qtbot, panel, field, text):
     user.click(combo, arrow.center())
     view = combo.view()
     qtbot.waitUntil(view.isVisible)
-    qtbot.wait(QApplication.doubleClickInterval() + 100)
+    qtbot.wait(QApplication.doubleClickInterval() + 10)
     user.click(view.viewport(), view.visualRect(combo.model().index(combo.findText(text), 0)).center())
     qtbot.waitUntil(lambda: not view.isVisible())
 
