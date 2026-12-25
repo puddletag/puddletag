@@ -9,19 +9,11 @@ from . import util
 from .util import (
     FILENAME,
     PATH,
-    CaselessDict,
     FieldNameError,
-    MockTag,
-    cover_info,
-    del_deco,
     fn_hash,
     get_mime,
-    get_total,
-    getdeco,
     info_to_dict,
     isempty,
-    keys_deco,
-    parse_image,
     set_total,
     setdeco,
     str_filesize,
@@ -116,82 +108,22 @@ def pic_to_bin(pic):
 
 
 def get_class(mutagen_file, filetype, attrib_fields, header_error=None):
-    class APEv2Base(MockTag):
+    class APEv2Base(util.FormatTag):
         """Tag class for APEv2 files.
 
         Tags are used as in ogg.py"""
 
-        IMAGETAGS = (util.MIMETYPE, util.DESCRIPTION, util.DATA, util.IMAGETYPE)
-        mapping = {}
-        revmapping = {}
         apev2 = True
-
-        def __init__(self, filename=None):
-            self.__images = []
-            self.__tags = CaselessDict()
-
-            MockTag.__init__(self, filename)
-
-        @property
-        def filepath(self):
-            return MockTag.get_filepath(self)
-
-        @filepath.setter
-        def filepath(self, val):
-            self.__tags.update(MockTag.set_filepath(self, val))
-
-        @property
-        def images(self):
-            return self.__images
-
-        @images.setter
-        def images(self, images):
-            if images:
-                self.__images = [parse_image(i, self.IMAGETAGS) for i in images]
-            else:
-                self.__images = []
-            cover_info(images, self.__tags)
-
-        def __contains__(self, key):
-            if key == '__image':
-                return bool(self.images)
-
-            elif key == '__total':
-                try:
-                    return bool(get_total(self))
-                except KeyError, ValueError:
-                    return False
-
-            if self.revmapping:
-                key = self.revmapping.get(key, key)
-            return key in self.__tags
 
         def __deepcopy__(self, memo):
             cls = type(self)()
             cls.mapping = self.mapping
             cls.revmapping = self.revmapping
-            cls.set_fundamentals(deepcopy(self.__tags), self.mut_obj, self.images)
-            cls.set_attrs(attrib_fields, cls.__tags)
+            cls.set_fundamentals(deepcopy(self._tags), self.mut_obj, self.images)
+            cls.set_attrs(attrib_fields, cls._tags)
             cls.filetype = self.filetype
             cls.filepath = self.filepath
             return cls
-
-        @del_deco
-        def __delitem__(self, key):
-            if key == '__image':
-                self.images = []
-            elif key.startswith('__'):
-                return
-            else:
-                del self.__tags[key]
-
-        @getdeco
-        def __getitem__(self, key):
-            if key == '__image':
-                return self.images
-            elif key == '__total':
-                return get_total(self)
-            return self.__tags[key]
 
         @setdeco
         def __setitem__(self, key, value):
@@ -214,13 +146,7 @@ def get_class(mutagen_file, filetype, attrib_fields, header_error=None):
                 value = unicode_list(value)
                 if isempty(value):
                     return
-                self.__tags[key] = value
-
-        def delete(self):
-            self.mut_obj.delete()
-            for key in self.usertags:
-                del self.__tags[self.revmapping.get(key, key)]
-            self.images = []
+                self._tags[key] = value
 
         @property
         def info(self):
@@ -240,16 +166,12 @@ def get_class(mutagen_file, filetype, attrib_fields, header_error=None):
                     continue
             return [('File', fileinfo), (f'{self.filetype} Info', apeinfo)]
 
-        @keys_deco
-        def keys(self):
-            return list(self.__tags.keys())
-
         def link(self, filename):
             """Links the audio, filename
             returns self if successful, None otherwise."""
             no_header = DefaultHeaderError if header_error is None else header_error
 
-            self.__images = []
+            self._images = []
             try:
                 tags, audio = self.load(filename, mutagen_file)
             except no_header:  # Try loading just APEv2
@@ -261,17 +183,17 @@ def get_class(mutagen_file, filetype, attrib_fields, header_error=None):
                     if audio[key].kind == BINARY and key.lower() in COVER_KEYS:
                         images.append(bin_to_pic(audio[key].value, COVER_KEYS[key.lower()]))
                     else:
-                        self.__tags[FIELDS.get(key.lower(), key.lower())] = audio.tags[key][:]
+                        self._tags[FIELDS.get(key.lower(), key.lower())] = audio.tags[key][:]
                 except TypeError:
                     pass
 
             self.images = images
-            self.__tags.update(info_to_dict(audio.info))
-            self.__tags.update(tags)
-            self.__tags['__tag_read'] = 'APEv2'
+            self._tags.update(info_to_dict(audio.info))
+            self._tags.update(tags)
+            self._tags['__tag_read'] = 'APEv2'
             self.set_attrs(attrib_fields)
             self.filetype = filetype
-            self.__tags['__filetype'] = filetype
+            self._tags['__filetype'] = filetype
             self.update_tag_list()
             self.mut_obj = audio
             return self
@@ -291,7 +213,7 @@ def get_class(mutagen_file, filetype, attrib_fields, header_error=None):
                 for image in self.images:
                     for key, value in pic_to_bin(image).items():
                         newtag.setdefault(case.get(key.lower(), key), value)
-            for field, value in usertags(self.__tags).items():
+            for field, value in usertags(self._tags).items():
                 if field.lower() in KEYS:
                     field = next((key for key in KEYS[field.lower()] if key in audio), KEYS[field.lower()][0])
                 key = case.get(field.lower(), new_key(field))
@@ -313,20 +235,11 @@ def get_class(mutagen_file, filetype, attrib_fields, header_error=None):
             audio.save()
 
         def set_fundamentals(self, tags, mut_obj, images=None):
-            self.__tags = tags
+            self._tags = tags
             self.mut_obj = mut_obj
             if images:
                 self.images = images
             self._originaltags = list(tags.keys())
-
-        def update_tag_list(self):
-            from . import tag_versions
-
-            l = tag_versions.tags_in_file(self.filepath, [tag_versions.ID3_V1, tag_versions.ID3_V2])
-            if l:
-                self.__tags['__tag'] = f'APEv2, {", ".join(l)}'
-            else:
-                self.__tags['__tag'] = 'APEv2'
 
     return APEv2Base
 

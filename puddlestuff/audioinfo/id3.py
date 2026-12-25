@@ -16,25 +16,18 @@ from .util import (
     FILENAME,
     PATH,
     CaselessDict,
-    MockTag,
-    cover_info,
-    del_deco,
     fn_hash,
     get_mime,
     get_total,
     getdeco,
     info_to_dict,
     isempty,
-    keys_deco,
-    parse_image,
     set_total,
     setdeco,
     str_filesize,
     unicode_list,
     usertags,
 )
-
-TagBase = MockTag
 
 
 # Placed here to prohibit the circular import from tag_versions.
@@ -49,7 +42,7 @@ def handle(audio):
     methods. Some frames will also have a 'frames' attributes.
     """
 
-    # See the comment in for 'Tag.__tags' in 'Tag.__init__' for more info.
+    # See the docstring of 'Tag' in 'tag_factory' for more info.
     handlers = defaultdict(lambda: [])
 
     for frame in audio.values():
@@ -791,47 +784,13 @@ def _save_v23(tags, filename):
 
 
 def tag_factory(id3_filetype):
-    class Tag(TagBase):
-        IMAGETAGS = (util.MIMETYPE, util.DESCRIPTION, util.DATA, util.IMAGETYPE)
-        mapping = {}
-        revmapping = {}
+    class Tag(util.FormatTag):
+        """Each value in _tags is a mutagen.id3.Frame with two methods more:
+        get_value returns its values as a list of text, and set_value takes
+        such a list, or one text, and parses it into the frame.
 
-        def __init__(self, filename=None):
-            self.__images = []
-
-            self.__tags = CaselessDict()  # Used as storage.
-            # Each key as the is the field as used by puddletag, eg. 'artist'
-            # Each value contains an mutagen.id3.Frame object
-            # that have two methods, get_value and set_value.
-            # get_value returns the value stored by the frame as
-            # text/unicode list.
-            # set_value should take text/unicode list in parse it into
-            # it understands.
-
-            # When saving the frame stored will be used. If it has a 'frames'
-            # attributes, those frames will be used instead.
-
-            util.MockTag.__init__(self, filename)
-
-        @property
-        def filepath(self):
-            return util.MockTag.get_filepath(self)
-
-        @filepath.setter
-        def filepath(self, val):
-            self.__tags.update(util.MockTag.set_filepath(self, val))
-
-        @property
-        def images(self):
-            return self.__images
-
-        @images.setter
-        def images(self, images):
-            if images:
-                self.__images = [parse_image(i, self.IMAGETAGS) for i in images]
-            else:
-                self.__images = []
-            cover_info(images, self.__tags)
+        A save writes that frame, or those in its frames attribute if it has
+        one."""
 
         @property
         def info(self):
@@ -882,28 +841,13 @@ def tag_factory(id3_filetype):
 
             return [('File', fileinfo), (mpginfo[0][0], mpginfo)]
 
-        def __contains__(self, key):
-            if key == '__image':
-                return bool(self.images)
-
-            elif key == '__total':
-                try:
-                    return bool(get_total(self))
-                except KeyError, ValueError:
-                    return False
-
-            if self.revmapping:
-                key = self.revmapping.get(key, key)
-
-            return key in self.__tags
-
         def __deepcopy__(self, memo=None):
             cls = Tag()
             tags = CaselessDict()
             frames = []
             [
                 frames.append(frame) if not hasattr(frame, 'frames') else frames.extend(frame.frames)
-                for key, frame in self.__tags.items()
+                for key, frame in self._tags.items()
                 if not key.startswith('__')
             ]
             funcs = []
@@ -921,21 +865,12 @@ def tag_factory(id3_filetype):
                     frame.get_value = get_value
                 if set_value is not None:
                     frame.set_value = set_value
-            for key, value in self.__tags.items():
+            for key, value in self._tags.items():
                 if key not in tags:
                     tags[key] = deepcopy(value)
             cls.set_fundamentals(tags, self.mut_obj, deepcopy(self.images))
             cls.filepath = self.filepath
             return cls
-
-        @del_deco
-        def __delitem__(self, key):
-            if key == '__image':
-                self.images = []
-            elif key.startswith('__'):
-                return
-            else:
-                del self.__tags[key]
 
         @getdeco
         def __getitem__(self, key):
@@ -947,16 +882,16 @@ def tag_factory(id3_filetype):
                 elif key == '__total':
                     return get_total(self)
                 else:
-                    return self.__tags[key]
+                    return self._tags[key]
             elif not isinstance(key, str):
-                return self.__tags[key]
+                return self._tags[key]
             else:
-                return self.__tags[key].get_value()
+                return self._tags[key].get_value()
 
         @setdeco
         def __setitem__(self, key, value):
             if not isinstance(key, str):
-                self.__tags[key] = value
+                self._tags[key] = value
                 return
             if key.startswith('__'):
                 if key == '__image':
@@ -978,48 +913,38 @@ def tag_factory(id3_filetype):
                 # 1 or 0, as Picard and Mp3tag write TCMP and MP4's flags read.
                 value = [{'no': '0', 'yes': '1'}.get(v.strip().lower(), v) for v in value]
 
-            if key in self.__tags:
-                self.__tags[key].set_value(value)
+            if key in self._tags:
+                self._tags[key].set_value(value)
             else:
                 if key in write_frames:
-                    self.__tags.update(write_frames[key](value))
+                    self._tags.update(write_frames[key](value))
                 elif key == 'comment':
                     frame = {'comment': create_comment('', value)['comment:']}
-                    self.__tags.update(frame)
+                    self._tags.update(frame)
                 elif key.startswith('comment:'):
-                    self.__tags.update(create_comment(key[len('comment:') :], value))
+                    self._tags.update(create_comment(key[len('comment:') :], value))
                 elif key.startswith('www:'):
-                    self.__tags.update(create_userurl(key, value))
+                    self._tags.update(create_userurl(key, value))
                 elif key.startswith('ufid:'):
-                    self.__tags.update(create_ufid(key, value))
+                    self._tags.update(create_ufid(key, value))
                 elif key.startswith('rgain:'):
-                    self.__tags.update(create_rgain(key, value))
+                    self._tags.update(create_rgain(key, value))
                 else:
-                    self.__tags.update(create_usertext(key, value))
-
-        def delete(self):
-            self.mut_obj.delete()
-            for key in self.usertags:
-                del self.__tags[self.revmapping.get(key, key)]
-            self.images = []
-
-        @keys_deco
-        def keys(self):
-            return list(self.__tags.keys())
+                    self._tags.update(create_usertext(key, value))
 
         def link(self, filename):
             """Links the audio, filename
             returns self if successful, None otherwise."""
-            self.__images = []
+            self._images = []
             # Linked again (by the Tag Tools), it holds what the file holds.
-            self.__tags = CaselessDict()
+            self._tags = CaselessDict()
             tags, audio = self.load(filename, id3_filetype)
             if audio is None:
                 return
 
             if audio.tags:  # Not empty
                 audio.tags.update_to_v24()
-                self.__tags.update(handle(audio))
+                self._tags.update(handle(audio))
 
                 # Get the image data.
                 apics = audio.tags.getall('APIC')
@@ -1030,21 +955,21 @@ def tag_factory(id3_filetype):
             else:
                 self.images = []  # __num_images is 0 without a tag too
 
-            self.__tags.update(tags)
-            self.__tags.update(info_to_dict(audio.info))
+            self._tags.update(tags)
+            self._tags.update(info_to_dict(audio.info))
 
             if self.ext.lower() == 'mp3':
-                self.__tags['__filetype'] = 'MP3'
+                self._tags['__filetype'] = 'MP3'
             else:
-                self.__tags['__filetype'] = 'ID3'
+                self._tags['__filetype'] = 'ID3'
 
-            self.set_attrs(ATTRIBUTES, self.__tags)
+            self.set_attrs(ATTRIBUTES, self._tags)
 
             try:
                 major, minor = audio.tags.version[:2]
-                self.__tags['__tag_read'] = f'ID3v{major}.{minor}'
+                self._tags['__tag_read'] = f'ID3v{major}.{minor}'
             except AttributeError:
-                self.__tags['__tag_read'] = ''
+                self._tags['__tag_read'] = ''
             self.mut_obj = audio
             # A frame whose values another frame shows (TXXX:YEAR, under
             # year) is shown too.
@@ -1075,9 +1000,9 @@ def tag_factory(id3_filetype):
             audio.update(hashes)
 
             old_apics = [z for z in audio if z.startswith('APIC')]
-            if self.__images:
+            if self._images:
                 newimages = []
-                for image in [_f for _f in map(pic_to_bin, self.__images) if _f]:
+                for image in [_f for _f in map(pic_to_bin, self._images) if _f]:
                     i = 0
                     while image.HashKey in newimages:
                         i += 1
@@ -1127,7 +1052,7 @@ def tag_factory(id3_filetype):
                     c.update_to_v23()
                     c.save(v1=v1, v2_version=3)
 
-            self.__tags['__tag_read'] = 'ID3v2.4' if v2 == 4 else 'ID3v2.3'
+            self._tags['__tag_read'] = 'ID3v2.4' if v2 == 4 else 'ID3v2.3'
             self.update_tag_list()
             self._originaltags = list(hashes)
 
@@ -1135,12 +1060,12 @@ def tag_factory(id3_filetype):
             """The frames of the fields puddletag shows, by hash key: the only
             ones a save may remove, when their field is gone."""
             frames = []
-            for frame in usertags(self.__tags).values():
+            for frame in usertags(self._tags).values():
                 frames.extend(getattr(frame, 'frames', [frame]))
             return dict((frame.HashKey, frame) for frame in frames)
 
         def set_fundamentals(self, tags, mut_obj, images=None):
-            self.__tags = tags
+            self._tags = tags
             self.mut_obj = mut_obj
             if images:
                 self.images = images
@@ -1161,16 +1086,16 @@ def tag_factory(id3_filetype):
                 raise
 
         def update_tag_list(self):
-            tag = self.__tags['__tag_read']
+            tag = self._tags['__tag_read']
             known_v2 = tag if (tag and tag.startswith('ID3v2')) else None
             l = tag_versions.tags_in_file(self.filepath, known_v2=known_v2)
             if l:
                 if tag and tag in l:
                     l.remove(tag)
                     l.insert(0, tag)
-                self.__tags['__tag'] = ', '.join(l)
+                self._tags['__tag'] = ', '.join(l)
             else:
-                self.__tags['__tag'] = tag
+                self._tags['__tag'] = tag
 
     return Tag
 

@@ -137,10 +137,11 @@ user's changes to it are lost. Never rename a command's `name` in
 
 **Tag I/O (`puddlestuff/audioinfo/`).** One module per format family (`id3`,
 `vorbis`, `apev2`, `mp4`, `wma`) on top of mutagen, each registered through
-`filetype`/`filetypes`. `audioinfo.Tag(filename)` picks the class by extension,
-then by mutagen's score. A tag is dict-like: a field name maps to a list of
-strings, and `__`-prefixed keys are read-only file info (`__path`, `__length`,
-`__image`, ...). In `mp4.py`, a new atom needs an entry in both the
+`filetype`/`filetypes`. What the formats' tag classes do alike is in
+`util.FormatTag`, their base. `audioinfo.Tag(filename)` picks the class by
+extension, then by mutagen's score. A tag is dict-like: a field name maps to a
+list of strings, and `__`-prefixed keys are read-only file info (`__path`,
+`__length`, `__image`, ...). In `mp4.py`, a new atom needs an entry in both the
 atom-to-name dict and the name-to-(getter, setter) dict. Cross-format aliases
 are set by `setmapping()` at the bottom of `audioinfo/__init__.py`.
 

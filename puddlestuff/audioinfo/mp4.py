@@ -2,22 +2,18 @@ from copy import deepcopy
 
 from mutagen.mp4 import MP4, AtomDataType, MP4Cover
 
-from . import tag_versions, util
+from . import util
 from .util import (
     FILENAME,
     LYRICS_PREFIX,
     PATH,
     CaselessDict,
     FieldNameError,
-    cover_info,
-    del_deco,
     fn_hash,
     get_mime,
     getdeco,
     info_to_dict,
     isempty,
-    keys_deco,
-    parse_image,
     setdeco,
     str_filesize,
     usertags,
@@ -228,63 +224,36 @@ def pic_to_bin(image):
     return MP4Cover(data, format)
 
 
-class Tag(util.MockTag):
+class Tag(util.FormatTag):
     """Class for AAC tags."""
 
-    mapping = {}
-    revmapping = {}
     IMAGETAGS = (util.MIMETYPE, util.DATA)
 
     def __init__(self, filename=None):
-        self.__images = []
         self.__errors = set()
-        self.__tags = CaselessDict()
 
-        util.MockTag.__init__(self, filename)
-
-    @property
-    def filepath(self):
-        return util.MockTag.get_filepath(self)
-
-    @filepath.setter
-    def filepath(self, val):
-        self.__tags.update(util.MockTag.set_filepath(self, val))
+        super().__init__(filename)
 
     def __contains__(self, key):
-        if key == '__image':
-            return bool(self.images)
-
-        elif key == '__total':
-            return 'totaltracks' in self.__tags
-
-        if self.revmapping:
-            key = self.revmapping.get(key, key)
-        return key in self.__tags
+        if key == '__total':  # a field of its own here
+            return 'totaltracks' in self._tags
+        return super().__contains__(key)
 
     def __deepcopy__(self, memo=None):
         cls = Tag()
         cls.mapping = self.mapping
         cls.revmapping = self.revmapping
         cls.set_fundamentals(
-            deepcopy(self.__tags),
+            deepcopy(self._tags),
             deepcopy(self.images),
             self.mut_obj,
             deepcopy(self.__freeform),
             deepcopy(self.__errors),
         )
-        cls.set_attrs(ATTRIBUTES, cls.__tags)
+        cls.set_attrs(ATTRIBUTES, cls._tags)
         cls.filetype = self.filetype
         cls.filepath = self.filepath
         return cls
-
-    @del_deco
-    def __delitem__(self, key):
-        if key == '__image':
-            self.images = []
-        elif key.startswith('__'):
-            return
-        else:
-            del self.__tags[key]
 
     @getdeco
     def __getitem__(self, key):
@@ -292,24 +261,24 @@ class Tag(util.MockTag):
             if key == '__image':
                 return self.images
             elif key == '__total':
-                return util.to_string(FUNCS['totaltracks'][0](self.__tags['totaltracks']))
+                return util.to_string(FUNCS['totaltracks'][0](self._tags['totaltracks']))
             else:
-                return self.__tags[key]
+                return self._tags[key]
 
         try:
-            return FUNCS[key][0](self.__tags[key])
+            return FUNCS[key][0](self._tags[key])
         except KeyError:
-            return gettext(self.__tags[key])
+            return gettext(self._tags[key])
 
     @setdeco
     def __setitem__(self, key, value):
         key = OLD_NAMES.get(key, key)
-        if key == '__total' and 'track' in self.__tags:
+        if key == '__total' and 'track' in self._tags:
             key = 'totaltracks'
         if key == 'unsyncedlyrics':
             value = [LYRICS_PREFIX.sub('', text) for text in settext(value)]
         if isinstance(key, int):
-            self.__tags[key] = value
+            self._tags[key] = value
             return
         elif key.startswith('__'):
             if key == '__image':
@@ -331,38 +300,20 @@ class Tag(util.MockTag):
                 except ValueError:
                     continue
             if numbers:
-                self.__tags[key] = numbers
+                self._tags[key] = numbers
                 if totals:
-                    self.__tags[TOTALS[key]] = totals
+                    self._tags[TOTALS[key]] = totals
         else:
             try:
                 new_val = FUNCS[key][1](value)
                 if new_val != []:
-                    self.__tags[key] = new_val
+                    self._tags[key] = new_val
             except KeyError:
                 # User defined tags.
                 self.__freeform[key] = f'----:com.apple.iTunes:{key}'
-                self.__tags[key] = settext(value)
+                self._tags[key] = settext(value)
             except ValueError:
                 pass
-
-    def delete(self):
-        self.mut_obj.delete()
-        for key in self.usertags:
-            del self.__tags[self.revmapping.get(key, key)]
-        self.images = []
-
-    @property
-    def images(self):
-        return self.__images
-
-    @images.setter
-    def images(self, images):
-        if images:
-            self.__images = [parse_image(i, self.IMAGETAGS) for i in images]
-        else:
-            self.__images = []
-        cover_info(images, self.__tags)
 
     @property
     def info(self):
@@ -460,19 +411,15 @@ class Tag(util.MockTag):
             if not v and v is not False:  # a flag that's off reads No
                 del tags[k]
 
-        self.__tags.update(info_to_dict(audio.info))
-        self.__tags.update(tags)
+        self._tags.update(info_to_dict(audio.info))
+        self._tags.update(tags)
         self.revmapping, self.mapping = revmap, mapping
-        self.__tags['__tag_read'] = 'MP4'
+        self._tags['__tag_read'] = 'MP4'
         self.filetype = 'MP4'
-        self.__tags['__filetype'] = self.filetype
-        self.set_attrs(ATTRIBUTES, self.__tags)
+        self._tags['__filetype'] = self.filetype
+        self.set_attrs(ATTRIBUTES, self._tags)
         self.update_tag_list()
         self.mut_obj = audio
-
-    @keys_deco
-    def keys(self):
-        return list(self.__tags.keys())
 
     def save(self):
         if self.mut_obj.tags is None:
@@ -483,7 +430,7 @@ class Tag(util.MockTag):
 
         newtag = {}
         tuples = (('track', ['trkn', 'totaltracks']), ('discnumber', ['disk', 'totaldiscs']))
-        tags = self.__tags
+        tags = self._tags
         for tag, values in tuples:
             if tag in tags:
                 denom = tags[tag]
@@ -494,7 +441,7 @@ class Tag(util.MockTag):
                 total = tags[values[1]]
                 newtag[values[0]] = [(0, int(z)) for z in total]
 
-        tags = usertags(self.__tags)
+        tags = usertags(self._tags)
         tags = [(z, tags[z]) for z in tags if z not in ['track', 'totaltracks', 'discnumber', 'totaldiscs']]
 
         for tag, value in tags:
@@ -512,11 +459,11 @@ class Tag(util.MockTag):
                 # '\xa9wrk') must be written as strings, otherwise mutagen's
                 # text-atom renderer raises TypeError ('%r not str').
                 if atom.startswith('----'):
-                    newtag[atom] = encode(self.__tags[tag])
+                    newtag[atom] = encode(self._tags[tag])
                 elif atom in audio and all(isinstance(v, int) for v in audio[atom]):
-                    newtag[atom] = setint(self.__tags[tag])
+                    newtag[atom] = setint(self._tags[tag])
                 else:
-                    newtag[atom] = list(self.__tags[tag])
+                    newtag[atom] = list(self._tags[tag])
 
         if self.images:
             newtag['covr'] = [_f for _f in map(pic_to_bin, self.images) if _f]
@@ -530,16 +477,9 @@ class Tag(util.MockTag):
     def set_fundamentals(self, tags, images, mut_obj, freeform=None, errors=None):
         self.__freeform = CaselessDict() if freeform is None else freeform
         self.__errors = {} if errors is None else errors
-        self.__tags = tags
+        self._tags = tags
         self.mut_obj = mut_obj
         self.images = images
-
-    def update_tag_list(self):
-        l = tag_versions.tags_in_file(self.filepath)
-        if l:
-            self.__tags['__tag'] = f'MP4, {", ".join(l)}'
-        else:
-            self.__tags['__tag'] = 'MP4'
 
 
 filetype = (MP4, Tag, 'MP4', ['m4a', 'mp4', 'm4v'])

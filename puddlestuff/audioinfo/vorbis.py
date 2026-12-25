@@ -6,22 +6,14 @@ from mutagen.oggopus import OggOpus
 from mutagen.oggvorbis import OggVorbis
 
 from . import util
-from .tag_versions import tags_in_file
 from .util import (
     FILENAME,
     PATH,
-    CaselessDict,
     FieldNameError,
-    cover_info,
-    del_deco,
     fn_hash,
     get_mime,
-    get_total,
-    getdeco,
     info_to_dict,
     isempty,
-    keys_deco,
-    parse_image,
     set_total,
     setdeco,
     str_filesize,
@@ -79,80 +71,25 @@ def image_to_bin(image):
 
 
 def vorbis_tag(base, name):
-    class Tag(util.MockTag):
-        IMAGETAGS = (util.MIMETYPE, util.DESCRIPTION, util.DATA, util.IMAGETYPE)
-        mapping = {}
-        revmapping = {}
-
+    class Tag(util.FormatTag):
         def __init__(self, filename=None):
-            self.__images = []
-            self.__tags = CaselessDict()
+            super().__init__()
 
             self.filetype = name
-            self.__tags['__filetype'] = self.filetype
-            self.__tags['__tag_read'] = 'VorbisComment'
+            self._tags['__filetype'] = self.filetype
+            self._tags['__tag_read'] = 'VorbisComment'
 
-            util.MockTag.__init__(self, filename)
-
-        @property
-        def filepath(self):
-            return util.MockTag.get_filepath(self)
-
-        @filepath.setter
-        def filepath(self, val):
-            self.__tags.update(util.MockTag.set_filepath(self, val))
-
-        @property
-        def images(self):
-            return self.__images
-
-        @images.setter
-        def images(self, images):
-            if images:
-                self.__images = [parse_image(i, self.IMAGETAGS) for i in images]
-            else:
-                self.__images = []
-            cover_info(images, self.__tags)
-
-        def __contains__(self, key):
-            if key == '__image':
-                return bool(self.images)
-
-            elif key == '__total':
-                try:
-                    return bool(get_total(self))
-                except KeyError, ValueError:
-                    return False
-
-            if self.revmapping:
-                key = self.revmapping.get(key, key)
-            return key in self.__tags
+            if filename:
+                self.link(filename)
 
         def __deepcopy__(self, memo):
             cls = type(self)()
             cls.mapping = self.mapping
             cls.revmapping = self.revmapping
-            cls.set_fundamentals(deepcopy(self.__tags), self.mut_obj, self.images)
+            cls.set_fundamentals(deepcopy(self._tags), self.mut_obj, self.images)
             cls.set_attrs(ATTRIBUTES)
             cls.filepath = self.filepath
             return cls
-
-        @del_deco
-        def __delitem__(self, key):
-            if key == '__image':
-                self.images = []
-            elif key.startswith('__'):
-                return
-            else:
-                del self.__tags[key]
-
-        @getdeco
-        def __getitem__(self, key):
-            if key == '__image':
-                return self.images
-            elif key == '__total':
-                return get_total(self)
-            return self.__tags[key]
 
         @setdeco
         def __setitem__(self, key, value):
@@ -170,27 +107,20 @@ def vorbis_tag(base, name):
                     return
             else:
                 if isinstance(value, int):
-                    self.__tags[key.lower()] = [str(value)]
+                    self._tags[key.lower()] = [str(value)]
                 else:
-                    self.__tags[key.lower()] = unicode_list(value)
+                    self._tags[key.lower()] = unicode_list(value)
 
         def delete(self):
             if base == FLAC:
                 # Blocks of their own, which mutagen's delete keeps.
                 self.mut_obj.clear_pictures()
-            self.mut_obj.delete()
-            for key in self.usertags:
-                del self.__tags[self.revmapping.get(key, key)]
-            self.images = []
-
-        @keys_deco
-        def keys(self):
-            return list(self.__tags.keys())
+            super().delete()
 
         def link(self, filename):
             """Links the audio, filename
             returns self if successful, None otherwise."""
-            self.__images = []
+            self._images = []
             tags, audio = self.load(filename, base)
 
             if audio.tags is not None and audio.tags.vendor:
@@ -199,23 +129,23 @@ def vorbis_tag(base, name):
                 if key == COVER_KEY:
                     self.images = list(map(base64_to_image, audio[key]))
                 else:
-                    self.__tags[key.lower()] = audio.tags[key]
+                    self._tags[key.lower()] = audio.tags[key]
 
             if base == FLAC:
                 self.images = [_f for _f in map(bin_to_image, audio.pictures) if _f]
             elif not self.images:
                 self.images = []
 
-            self.__tags.update(info_to_dict(audio.info))
-            self.__tags.update(tags)
+            self._tags.update(info_to_dict(audio.info))
+            self._tags.update(tags)
             self.set_attrs(ATTRIBUTES)
             self.mut_obj = audio
-            self._originaltags = list(self.__tags.keys())
+            self._originaltags = list(self._tags.keys())
             self.update_tag_list()
             return self
 
         def save(self):
-            """Writes the tags in self.__tags
+            """Writes the tags in self._tags
             to self.filename if no filename is specified."""
             filepath = self.filepath
 
@@ -230,18 +160,18 @@ def vorbis_tag(base, name):
             # writes them.
             case = dict((key.lower(), key) for key, value in audio.tags)
             newtag = {}
-            for tag, value in usertags(self.__tags).items():
+            for tag, value in usertags(self._tags).items():
                 if not valid_key(tag):
                     raise FieldNameError(tag, 'VorbisComment', filepath)
                 newtag[case.get(tag, tag.upper())] = value
 
-            if self.__images:
+            if self._images:
                 if base == FLAC:
                     audio.clear_pictures()
-                    list(map(lambda p: audio.add_picture(image_to_bin(p)), self.__images))
+                    list(map(lambda p: audio.add_picture(image_to_bin(p)), self._images))
                 else:
                     newtag[case.get(COVER_KEY, COVER_KEY.upper())] = [
-                        _f for _f in map(image_to_base64, self.__images) if _f
+                        _f for _f in map(image_to_base64, self._images) if _f
                     ]
             else:
                 if base == FLAC:
@@ -265,20 +195,13 @@ def vorbis_tag(base, name):
             audio.save()
 
         def set_fundamentals(self, tags, mut_obj, images=None):
-            self.__tags = tags
+            self._tags = tags
             self.mut_obj = mut_obj
             if images:
                 self.images = images
             else:
                 self.images = []
             self._originaltags = list(tags.keys())
-
-        def update_tag_list(self):
-            l = tags_in_file(self.filepath)
-            if l:
-                self.__tags['__tag'] = f'VorbisComment, {", ".join(l)}'
-            else:
-                self.__tags['__tag'] = 'VorbisComment'
 
     return Tag
 

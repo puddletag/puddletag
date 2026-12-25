@@ -2,23 +2,16 @@ import struct
 
 from mutagen.asf import ASF, ASFBoolAttribute, ASFByteArrayAttribute, ASFUnicodeAttribute
 
-from . import tag_versions, util
+from . import util
 from .util import (
     FILENAME,
     LYRICS_PREFIX,
     PATH,
-    CaselessDict,
     FieldNameError,
-    cover_info,
-    del_deco,
     fn_hash,
     get_mime,
-    get_total,
-    getdeco,
     info_to_dict,
     isempty,
-    keys_deco,
-    parse_image,
     set_total,
     setdeco,
     str_filesize,
@@ -97,11 +90,7 @@ def pic_to_bin(image):
     return ASFByteArrayAttribute(tag_data)
 
 
-class Tag(util.MockTag):
-    IMAGETAGS = (util.MIMETYPE, util.DATA, util.IMAGETYPE, util.DESCRIPTION)
-    mapping = {}
-    revmapping = {}
-
+class Tag(util.FormatTag):
     __rtranslate = {
         'album': 'WM/AlbumTitle',
         'albumartist': 'WM/AlbumArtist',
@@ -159,60 +148,12 @@ class Tag(util.MockTag):
     }
     __translate = dict([(v, k) for k, v in __rtranslate.items()])
 
-    def __init__(self, filename=None):
-        self.__images = []
-        self.__tags = CaselessDict()
-
-        util.MockTag.__init__(self, filename)
-
     def __shown(self, name, values):
         """Whether puddletag shows the attribute as a field, so that a save
         may remove it. The others, attributes with a / in their name it
         doesn't map (WM/Provider) and those not text, are kept as they are,
         except WM/Picture, the covers."""
         return name in self.__translate or ('/' not in name and isinstance(values[0], ASFUnicodeAttribute))
-
-    @property
-    def filepath(self):
-        return util.MockTag.get_filepath(self)
-
-    @filepath.setter
-    def filepath(self, val):
-        self.__tags.update(util.MockTag.set_filepath(self, val))
-
-    @property
-    def images(self):
-        return self.__images
-
-    @images.setter
-    def images(self, images):
-        if images:
-            self.__images = list(map(parse_image, images))
-        else:
-            self.__images = []
-        cover_info(images, self.__tags)
-
-    def __contains__(self, key):
-        if key == '__image':
-            return bool(self.images)
-
-        elif key == '__total':
-            try:
-                return bool(get_total(self))
-            except KeyError, ValueError:
-                return False
-
-        if self.revmapping:
-            key = self.revmapping.get(key, key)
-        return key in self.__tags
-
-    @getdeco
-    def __getitem__(self, key):
-        if key == '__image':
-            return self.images
-        elif key == '__total':
-            return get_total(self)
-        return self.__tags[key]
 
     @setdeco
     def __setitem__(self, key, value):
@@ -229,23 +170,14 @@ class Tag(util.MockTag):
             if key in self:
                 del self[key]
         elif key == 'unsyncedlyrics':
-            self.__tags[key] = [LYRICS_PREFIX.sub('', text) for text in unicode_list(value)]
+            self._tags[key] = [LYRICS_PREFIX.sub('', text) for text in unicode_list(value)]
         else:
-            self.__tags[key] = unicode_list(value)
-
-    @del_deco
-    def __delitem__(self, key):
-        if key == '__image':
-            self.images = []
-        elif key.startswith('__'):
-            return
-        else:
-            del self.__tags[key]
+            self._tags[key] = unicode_list(value)
 
     def delete(self):
         self.mut_obj.clear()
         for key in self.usertags:
-            del self.__tags[self.revmapping.get(key, key)]
+            del self._tags[self.revmapping.get(key, key)]
         self.images = []
         self.save()
 
@@ -267,10 +199,6 @@ class Tag(util.MockTag):
         ]
         return [('File', fileinfo), ('ASF Info', wmainfo)]
 
-    @keys_deco
-    def keys(self):
-        return list(self.__tags.keys())
-
     def link(self, filename):
         """Links the audio, filename
         returns self if successful, None otherwise."""
@@ -280,27 +208,27 @@ class Tag(util.MockTag):
 
         for name, values in audio.tags.items():
             if name in FLAGS:
-                self.__tags[self.__translate[name]] = list(map(get_flag, values))
+                self._tags[self.__translate[name]] = list(map(get_flag, values))
             elif name in self.__translate:
-                self.__tags[self.__translate[name]] = list(map(str, values))
-            elif self.__shown(name, values) and name not in self.__tags:
-                self.__tags[name] = list(map(str, values))
+                self._tags[self.__translate[name]] = list(map(str, values))
+            elif self.__shown(name, values) and name not in self._tags:
+                self._tags[name] = list(map(str, values))
 
         if 'WM/Picture' in audio:
             self.images = list(map(bin_to_pic, audio['WM/Picture']))
 
-        self.__tags.update(info_to_dict(audio.info))
-        self.__tags.update(tags)
-        self.__tags['__filetype'] = 'ASF'
+        self._tags.update(info_to_dict(audio.info))
+        self._tags.update(tags)
+        self._tags['__filetype'] = 'ASF'
         self.filetype = 'ASF'
-        self.__tags['__tag_read'] = 'ASF'
+        self._tags['__tag_read'] = 'ASF'
         self.set_attrs(ATTRIBUTES)
         self.mut_obj = audio
         self.update_tag_list()
         return self
 
     def save(self):
-        """Writes the tags in self.__tags
+        """Writes the tags in self._tags
         to self.filename if no filename is specified."""
         filepath = self.filepath
 
@@ -309,7 +237,7 @@ class Tag(util.MockTag):
         audio = self.mut_obj
 
         newtag = {}
-        for field, value in usertags(self.__tags).items():
+        for field, value in usertags(self._tags).items():
             try:
                 name = self.__rtranslate[field.lower()]
                 newtag[name] = list(map(set_flag, value)) if name in FLAGS else value
@@ -327,13 +255,6 @@ class Tag(util.MockTag):
             del audio[z]
         audio.update(newtag)
         audio.save()
-
-    def update_tag_list(self):
-        l = tag_versions.tags_in_file(self.filepath)
-        if l:
-            self.__tags['__tag'] = f'ASF, {", ".join(l)}'
-        else:
-            self.__tags['__tag'] = 'ASF'
 
 
 filetype = (ASF, Tag, 'WMA', ['wma', 'wmv'])

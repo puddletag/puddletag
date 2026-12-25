@@ -28,6 +28,7 @@ from .constants import (
     IMAGE_MIMETYPE,
     IMAGE_SIZE,
     IMAGE_TYPE_FIELD,
+    IMAGETAGS,
     IMAGETYPE,
     IMAGETYPES,
     INFOTAGS,
@@ -904,3 +905,94 @@ class MockTag:
 
     def values(self):
         return [self[key] for key in self]
+
+
+class FormatTag(MockTag):
+    """Base of the formats' tag classes. The fields are in _tags, under the
+    names the file has (see mapping), and the covers in _images.
+
+    A format adds link, save, info and __setitem__, and overrides what it
+    does its own way. The table's class (model_tag in tagmodel.py) overrides
+    images and the field methods to show previews, so the methods here read
+    covers and fields through self, not from _images and _tags, wherever a
+    preview counts."""
+
+    IMAGETAGS = IMAGETAGS
+    mapping = {}
+    revmapping = {}
+
+    def __init__(self, filename=None):
+        self._images = []
+        self._tags = CaselessDict()
+
+        super().__init__(filename)
+
+    @property
+    def filepath(self):
+        return self.get_filepath()
+
+    @filepath.setter
+    def filepath(self, val):
+        self._tags.update(self.set_filepath(val))
+
+    @property
+    def images(self):
+        return self._images
+
+    @images.setter
+    def images(self, images):
+        if images:
+            self._images = [parse_image(i, self.IMAGETAGS) for i in images]
+        else:
+            self._images = []
+        cover_info(images, self._tags)
+
+    def __contains__(self, key):
+        if key == '__image':
+            return bool(self.images)
+
+        elif key == '__total':
+            try:
+                return bool(get_total(self))
+            except KeyError, ValueError:
+                return False
+
+        if self.revmapping:
+            key = self.revmapping.get(key, key)
+        return key in self._tags
+
+    @del_deco
+    def __delitem__(self, key):
+        if key == '__image':
+            self.images = []
+        elif key.startswith('__'):
+            return
+        else:
+            del self._tags[key]
+
+    @getdeco
+    def __getitem__(self, key):
+        if key == '__image':
+            return self.images
+        elif key == '__total':
+            return get_total(self)
+        return self._tags[key]
+
+    def delete(self):
+        self.mut_obj.delete()
+        for key in self.usertags:
+            del self._tags[self.revmapping.get(key, key)]
+        self.images = []
+
+    @keys_deco
+    def keys(self):
+        return list(self._tags.keys())
+
+    def update_tag_list(self):
+        """Sets __tag: the tag puddletag reads, then the others in the file."""
+        # Imported here: tag_versions imports the modules that import this one.
+        from . import tag_versions
+
+        own = self._tags['__tag_read']
+        others = [tag for tag in tag_versions.tags_in_file(self.filepath) if tag != own]
+        self._tags['__tag'] = ', '.join([own, *others])
