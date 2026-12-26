@@ -518,7 +518,7 @@ Polski: &lt;b&gt;Tomasz „Ludvick” Niedzielski&lt;/b&gt;.
     </message>
     <message>
         <source>Confirm when unsaved changes in the Tag Panel, Artwork or Extended Tags would be lost.</source>
-        <translation type="unfinished"></translation>
+        <translation>Potwierdzaj, gdy niezapisane zmiany w panelu tagów, w oknie Obrazy lub w tagach rozszerzonych miałyby zostać utracone.</translation>
     </message>
 </context>
 <context>
@@ -2465,7 +2465,7 @@ Czy chcesz kontynuować?</translation>
     </message>
     <message>
         <source>Couldn&apos;t read the plugin folder %s: %s</source>
-        <translation type="unfinished"></translation>
+        <translation>Nie udało się odczytać katalogu wtyczki %s: %s</translation>
     </message>
     <message>
         <source>Plugin %s not loaded: a plugin that comes with puddletag has its folder&apos;s name</source>
@@ -2794,19 +2794,19 @@ Czy chcesz kontynuować?</translation>
     </message>
     <message>
         <source>Music library %s could not be loaded: %s</source>
-        <translation type="unfinished"></translation>
+        <translation>Nie udało się załadować biblioteki muzycznej %s: %s</translation>
     </message>
     <message>
         <source>Tag source %s failed: %s</source>
-        <translation type="unfinished"></translation>
+        <translation>Nie powiodło się działanie źródła tagów %s: %s</translation>
     </message>
     <message>
         <source>Couldn&apos;t read %s, so its tags aren&apos;t exported: %s</source>
-        <translation type="unfinished"></translation>
+        <translation>Nie udało się odczytać pliku %s, więc nie wyeksportowano jego tagów: %s</translation>
     </message>
     <message>
         <source>Couldn&apos;t read the cover %s: %s</source>
-        <translation type="unfinished"></translation>
+        <translation>Nie udało się odczytać okładki %s: %s</translation>
     </message>
 </context>
 <context>
@@ -3672,26 +3672,26 @@ Zapisane: {}</translation>
     </message>
     <message>
         <source>Save the changes made in the Artwork window to this file?</source>
-        <translation type="unfinished"></translation>
+        <translation>Zapisać w tym pliku zmiany wprowadzone w oknie Obrazy?</translation>
     </message>
     <message numerus="yes">
         <source>Save the changes made in the Artwork window to %n files?</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>Zapisać w %n pliku zmiany wprowadzone w oknie Obrazy?</numerusform>
+            <numerusform>Zapisać w %n plikach zmiany wprowadzone w oknie Obrazy?</numerusform>
+            <numerusform>Zapisać w %n plikach zmiany wprowadzone w oknie Obrazy?</numerusform>
         </translation>
     </message>
     <message>
         <source>Save the text typed in the Tag Panel and the changes made in the Artwork window to this file?</source>
-        <translation type="unfinished"></translation>
+        <translation>Zapisać w tym pliku tekst wpisany w panelu tagów i zmiany wprowadzone w oknie Obrazy?</translation>
     </message>
     <message numerus="yes">
         <source>Save the text typed in the Tag Panel and the changes made in the Artwork window to %n files?</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>Zapisać w %n pliku tekst wpisany w panelu tagów i zmiany wprowadzone w oknie Obrazy?</numerusform>
+            <numerusform>Zapisać w %n plikach tekst wpisany w panelu tagów i zmiany wprowadzone w oknie Obrazy?</numerusform>
+            <numerusform>Zapisać w %n plikach tekst wpisany w panelu tagów i zmiany wprowadzone w oknie Obrazy?</numerusform>
         </translation>
     </message>
 </context>
