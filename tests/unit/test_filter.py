@@ -110,6 +110,29 @@ def test_reported_filters(matches, expression, tags, expected):
     assert matches(expression, **tags) is expected
 
 
+@pytest.mark.parametrize(
+    'expression, title, expected',
+    [
+        # Synthetic expressions. \D is any character but a digit, \S any but a
+        # space, \W any but a letter, digit or _: not what \d, \s and \w are.
+        pytest.param(r'title MATCHES "^\D+$"', 'Monster', True, id='not-digits'),
+        pytest.param(r'title MATCHES "^\D+$"', '1979', False, id='digits'),
+        pytest.param(r'title MATCHES "^\S+$"', 'Monster', True, id='no-space'),
+        pytest.param(r'title MATCHES "^\S+$"', 'My Monster', False, id='space'),
+        pytest.param(r'title MATCHES "\W"', 'Monster!', True, id='not-a-letter'),
+        pytest.param(r'title MATCHES "\W"', 'Monster', False, id='letters'),
+        pytest.param(r'title MATCHES "\Bster\b"', 'Monster', True, id='inside-a-word'),
+        pytest.param(r'title MATCHES "\AMON"', 'Monster', True, id='start'),
+        # "Comparisons ignore case"
+        pytest.param('title MATCHES "^MON"', 'monster', True, id='upper-in-regex'),
+        pytest.param('title MATCHES "^[A-Z]+$"', 'monster', True, id='upper-range'),
+    ],
+)
+def test_regex_with_capital_letters(matches, expression, title, expected):
+    # filter.txt: "True if the regular expression expr matches anywhere in field"
+    assert matches(expression, title=title) is expected
+
+
 def test_invalid_regex_does_not_crash(matches):
     # #665, #929: a filter the user is still typing must not crash
     # puddletag; it matches nothing. Synthetic expression, missing a "(".

@@ -49,6 +49,10 @@ announces each new release.
   `%` or a `$` in the text as part of the script: `$upper(%1)` gave
   `EARTH` for `Earth, Wind & Fire`, and `A$AP(Rocky)` stopped the action
   with an error.
+- MATCHES in the Filter reads a regular expression's `\D`, `\S`, `\W`
+  and `\B` as written. They were read as `\d`, `\s`, `\w` and `\b`, so
+  `title MATCHES "^\D+$"` showed the files whose title is only digits
+  instead of those without any.
 
 ## [3.0.0] - 2026-12-24
 

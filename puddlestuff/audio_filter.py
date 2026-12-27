@@ -170,7 +170,7 @@ class Matches(BoolOperand):
     @wrap_comparison
     def __bool__(self):
         try:
-            return not re.search(self.args[1].lower(), self.args[0].lower()) is None
+            return re.search(self.args[1], self.args[0], re.IGNORECASE) is not None
         except OverflowError, re.error:  # e.g. still being typed
             return False
 
