@@ -41,6 +41,7 @@ SDIST_DIRS = ['.github', 'docs', 'tests']
 SDIST_FILES = [
     'CHANGELOG.md',
     'CONTRIBUTING.md',
+    'Makefile',
     'THANKS',
     'release.py',
     'requirements-dev.in',

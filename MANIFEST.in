@@ -6,6 +6,7 @@ graft docs
 graft tests
 include CHANGELOG.md
 include CONTRIBUTING.md
+include Makefile
 include THANKS
 include puddlestuff/translations/*.ts
 include release.py

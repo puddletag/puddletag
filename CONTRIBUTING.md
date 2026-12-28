@@ -17,8 +17,8 @@ a feature, or improve the docs or a translation.
 
 ## Setting up
 
-You need git and Python 3.14 or later (releases are built and tested on
-3.15).
+You need git, make and Python 3.14 or later (releases are built and
+tested on 3.15).
 
     git clone https://github.com/puddletag/puddletag.git
     cd puddletag
@@ -34,10 +34,12 @@ desktop-file-utils groff-base`); without them, those tests are skipped.
 
 ## Running the tests
 
-    venv/bin/pytest                    # everything
-    venv/bin/pytest -m "not ui"        # without the main window's tests
-    venv/bin/pytest tests/ui/test_smoke.py::test_open_dir_loads_files_and_tags
-    venv/bin/pytest --cov --cov-report=term-missing
+    make test                       # everything
+    make test ARGS='-m "not ui"'    # without the main window's tests
+    make test ARGS=tests/ui/test_smoke.py::test_open_dir_loads_files_and_tags
+    make test ARGS='--cov --cov-report=term-missing'
+    make lint                       # checks the spelling and the code
+    make format                     # formats the code
 
 The tests run headless, in a temporary home folder and without the
 network, so they never touch your settings or your music. Most make
@@ -45,27 +47,29 @@ their own audio files. Expected values come from the docs or from real
 reports, not from what the code happens to do; a known bug is a strict
 `xfail` that says what differs.
 
-The spelling is checked too: run `venv/bin/codespell` from the repo
-root (its settings are `[tool.codespell]` in `pyproject.toml`). A word
-that is right but flagged (a name, an ID3 frame) goes in
+`make lint` runs codespell and ruff, both set up in `pyproject.toml`. A
+word that is right but flagged (a name, an ID3 frame) goes in
 `ignore-words-list`. A misspelling quoted from a report gets `[sic]`
 after it or, where that would change a text the code uses,
 `# codespell:ignore <word>` at the end of the line.
 
-The code is checked by ruff: run `venv/bin/ruff check` from the repo
-root (its settings are `[tool.ruff]` in `pyproject.toml`). It finds
-unused imports and variables, undefined names, syntax errors, errors
-caught and lost, files left open or opened without an encoding, unsorted
-imports and outdated syntax; `venv/bin/ruff check --fix` fixes most of
-them. An import kept only for what it does when imported gets
-`# noqa: F401` and the reason at the end of its line. An `except
-Exception` that must stay gets `# noqa: BLE001` and the reason; one that
-logs the error with `exc_info` needs none.
+ruff finds likely bugs (`pyproject.toml` says which), unsorted imports
+and outdated syntax; `venv/bin/ruff check --fix` fixes most of them. An
+import kept only for what it does when imported gets `# noqa: F401` and
+the reason at the end of its line. An `except Exception` that must stay
+gets `# noqa: BLE001` and the reason; one that logs the error with
+`exc_info` needs none.
 
-ruff also formats it: run `venv/bin/ruff format` before you commit.
-Lines go up to 120 characters, and strings take single quotes. To have
-`git blame` skip the commit that formatted everything, as GitHub does,
-run `git config blame.ignoreRevsFile .git-blame-ignore-revs` once.
+Run `make format` before you commit: lines go up to 120 characters, and
+strings take single quotes. Two commands to run once:
+
+    pre-commit install
+    git config blame.ignoreRevsFile .git-blame-ignore-revs
+
+The first needs [pre-commit](https://pre-commit.com/) installed. It has
+git format the files you commit; when that changes one, the commit stops,
+so you can add the file and commit again. The second has `git blame` skip
+the commit that formatted everything.
 
 ## Sending a pull request
 
@@ -98,8 +102,8 @@ Every pull request runs the tests on Python 3.14 and 3.15, builds the
 docs, checks the spelling and runs ruff. The required check, "All tests
 passed", passes only when all of them did. Coverage goes to
 [Codecov](https://app.codecov.io/gh/puddletag/puddletag), whose checks
-only inform. To reproduce a failure, run the same pytest command
-locally; CI installs the system packages listed in
+only inform. To reproduce a failure, run `make lint`, or `make test`
+with the test's name; CI installs the system packages listed in
 `.github/workflows/tests.yml`.
 
 ## Translations

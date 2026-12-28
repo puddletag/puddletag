@@ -15,20 +15,20 @@ is the launcher script, not a module.
   `.github/`. A push to `master` publishes a public pre-release to
   TestPyPI.
 - Tests (pytest, run headless):
-  - Linting: codespell checks the spelling and ruff the code, each run
-    from the repo root with no arguments and set up in `pyproject.toml`
-    (`[tool.codespell]`, `[tool.ruff]`): `venv/bin/codespell` and
-    `venv/bin/ruff check`. `tests/unit/test_spelling.py` and
-    `tests/unit/test_lint.py` fail on what they find. CONTRIBUTING.md
-    says how to accept a word or quote a misspelling. Read every change
-    `ruff check --fix` makes: it drops an import kept for what it does
-    on import, or a fixture imported from another test module.
-  - Format: run `venv/bin/ruff format` after changing Python code;
-    `tests/unit/test_lint.py` fails until you do.
-  - `venv/bin/pytest` runs everything. Add `-m "not ui"` to skip the tests that
-    build the main window, or name one test:
-    `venv/bin/pytest tests/ui/test_smoke.py::test_open_dir_loads_files_and_tags`.
-  - Coverage: `venv/bin/pytest --cov --cov-report=term-missing`.
+  - Linting: `make lint` checks the spelling with codespell and the code
+    with ruff, both set up in `pyproject.toml` (`[tool.codespell]`,
+    `[tool.ruff]`). `tests/unit/test_spelling.py` and
+    `tests/unit/test_lint.py` fail on what it finds. CONTRIBUTING.md says
+    how to accept a word or quote a misspelling. Read every change
+    `ruff check --fix` makes: it drops an import kept for what it does on
+    import, or a fixture imported from another test module.
+  - Format: run `make format` after changing Python code; `make lint`
+    fails until you do. Where pre-commit is installed, its hook
+    (`.pre-commit-config.yaml`) formats the files of each commit.
+  - `make test` runs everything. Add `ARGS='-m "not ui"'` to skip the tests
+    that build the main window, or name one test:
+    `make test ARGS=tests/ui/test_smoke.py::test_open_dir_loads_files_and_tags`.
+  - Coverage: `make test ARGS='--cov --cov-report=term-missing'`.
   - `tests/conftest.py` points HOME and the XDG dirs at a temp sandbox before
     puddlestuff is imported, because it fixes its config paths at import time.
     Never import puddlestuff in a test before that conftest has run.

@@ -1,0 +1,11 @@
+# The ruff that requirements-dev.txt pins, from the main checkout's venv/ (a git
+# worktree has none), not a second pin here. ruff formats the Python in
+# Markdown files too.
+repos:
+  - repo: local
+    hooks:
+      - id: ruff-format
+        name: ruff format
+        entry: sh -c '"$(git rev-parse --path-format=absolute --git-common-dir)/../venv/bin/ruff" format --force-exclude "$@"' --
+        language: system
+        types_or: [markdown, python]
