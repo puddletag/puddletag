@@ -1,13 +1,13 @@
-First off thanks to Evan Devetsis for working tirelessly in helping me make puddletag better by contributing many, many awesome ideas and for being a great bug hunter.
+First off thanks to Evan Devetzis for working tirelessly in helping me make puddletag better by contributing many, many awesome ideas and for being a great bug hunter.
 
 To the library writers of the puddletag dependencies.
 
 Paul McGuire for PyParsing and helping me out on the discussion board.
 Michael Urman and Joe Wreschnig for Mutagen (Another cool library).
-Phil Thomson and the Qt and PyQt people for PyQt4.
+Phil Thompson and Riverbank Computing for PyQt, and The Qt Company for Qt.
 Michael Foord and Nicola Larosa for ConfigObj.
 The Oxygen team for the Oxygen icons.
 
 Raphaël Rochet for the French translation.
 
-And for the people whose code I stole, those who helped be out on discussion boards and to open-source creators. Thanks a bunch.
+And for the people whose code I stole, those who helped me out on discussion boards and to open-source creators. Thanks a bunch.
