@@ -2784,6 +2784,10 @@ Vill du fortsätta?</translation>
         <source>Couldn&apos;t read the cover %s: %s</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <source>%s is busy (%s): trying once more in a few seconds.</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>Messages Window</name>

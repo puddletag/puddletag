@@ -35,7 +35,7 @@ from puddlestuff import audioinfo, messages, tagsources
 from puddlestuff.constants import CHECKBOX, COMBO, CONFIGDIR, SPINBOX, TEXT
 from puddlestuff.mainwin.tagsources import SimpleDialog, SortOptionEditor
 from puddlestuff.puddleobjects import PuddleConfig
-from puddlestuff.tagsources import CDDB, RetrievalError, SubmissionError, discogs, write_log
+from puddlestuff.tagsources import CDDB, RetrievalError, SubmissionError, discogs, musicbrainz, write_log
 
 pytestmark = pytest.mark.ui
 
@@ -3004,3 +3004,34 @@ def test_damaged_reply_is_an_error_the_window_names(mainwin, user, qtbot, web_se
 
     assert window.label.text().startswith('An error occurred: Connection Error: ')
     assert [m for m in listed() if m[0] in ('ERROR', 'WARNING')] == []
+
+
+def test_busy_server_is_asked_once_more(mainwin, user, qtbot, web_server, clock, monkeypatch, listed):
+    # tagsources.txt: "puddletag then waits a few seconds and asks once more,
+    # and says so on the line under the results." A busy MusicBrainz is
+    # synthetic.
+    busy = '127.0.0.1 is busy (HTTP Error 503: Service Unavailable): trying once more in a few seconds.'
+    monkeypatch.setattr(musicbrainz, 'SERVER', web_server.url + '/ws/2/')
+    data = Path(__file__).parent.parent / 'data' / 'musicbrainz' / 'search-abbey-road-the-beatles.xml'
+    web_server.add('/ws/2/release/', data, content_type='application/xml')
+    web_server.add('/ws/2/release/', b'', status=503, times=1)
+    shown = []
+
+    def collect(text):
+        shown.append(text)
+
+    tagsources.status_obj.statusChanged.connect(collect)
+    try:
+        window = open_tag_sources(user, qtbot)
+        pick(user, qtbot, window.sourcelist, 'MusicBrainz')
+        user.click(window.searchEdit)
+        user.type('The Beatles;Abbey Road')
+
+        search_ended(user, qtbot, window)
+    finally:
+        tagsources.status_obj.statusChanged.disconnect(collect)
+
+    assert shown == [busy]
+    assert window.label.text() == 'Searching complete.'
+    assert ('INFO', busy) in listed()
+    assert clock.sleeps == [2]

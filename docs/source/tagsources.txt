@@ -36,6 +36,8 @@ How to Search
 
 Textual searches are also supported. If the Search Box has *any* text, it'll be used to search with instead of the selected files. See the Search Box's tooltip (or read the rest of this document) for details on how each tag source does textual searches.
 
+A web site may answer that it's busy, or that it gets too many requests. puddletag then waits a few seconds and asks once more, and says so on the line under the results. If the site refuses again, or asks for a longer wait, that line shows its error: search again later.
+
 .. note:: For a more detailed explanation see the :doc:`Tag Sources tutorial <tut4>`.
 
 .. _acoustid:

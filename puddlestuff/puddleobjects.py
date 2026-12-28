@@ -2433,7 +2433,7 @@ class PicWidget(QWidget):
         for filename in filenames:
             image = QImage()
             try:
-                data = http.fetch(filename)
+                data = http.fetch(filename, wait=False)
             except (ValueError, http.RetrievalError) as url_error:
                 try:
                     with open(filename, 'rb') as f:

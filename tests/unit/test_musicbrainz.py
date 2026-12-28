@@ -773,19 +773,20 @@ def test_file_search_of_several_artists_is_various_artists(source, web_server):
 
 
 @pytest.mark.parametrize(
-    'status, reason',
+    'status, reason, asked',
     [
-        (404, 'Not Found'),
-        (503, 'Service Unavailable'),
+        (404, 'Not Found', 1),
+        # A busy server is asked once more.
+        (503, 'Service Unavailable', 2),
     ],
 )
-def test_an_album_id_that_fails_falls_back_to_the_text_search(source, web_server, log, status, reason):
+def test_an_album_id_that_fails_falls_back_to_the_text_search(source, web_server, log, status, reason, asked):
     """The docs are silent on a file whose album id fails to retrieve. The
     search logs the error and goes on with the text search instead of
     crashing."""
     web_server.add(release_path(ABBEY_ROAD), b'', status=status, content_type='text/plain')
     results = source.search('Abbey Road', {'The Beatles': [{'mbrainz_album_id': [ABBEY_ROAD]}]})
-    assert [r.path for r in web_server.requests] == [release_path(ABBEY_ROAD), '/ws/2/release/']
+    assert [r.path for r in web_server.requests] == [release_path(ABBEY_ROAD)] * asked + ['/ws/2/release/']
     assert [info['mbrainz_album_id'] for info, tracks in results] == SEARCH_RESULTS
     assert (f'Error: While retrieving Album ID {ABBEY_ROAD} (HTTP Error {status}: {reason})') in log
 
@@ -989,9 +990,9 @@ def test_every_source_shares_the_pace(source, clock):
 
 def test_a_failed_request_counts(source, web_server, clock):
     """MusicBrainz's rate limiting page: "Your per-IP average must stay at
-    about one request per second." A request that is declined was still
-    sent, so the next waits for it."""
-    web_server.add('/ws/2/release/', b'busy', status=503, content_type='text/plain')
+    about one request per second." A request that fails was still sent, so
+    the next waits for it."""
+    web_server.add('/ws/2/release/', b'error', status=500, content_type='text/plain')
     with pytest.raises(RetrievalError):
         source.search('Abbey Road', ['The Beatles'])
     web_server.add('/ws/2/release/', DATA / 'search-abbey-road-the-beatles.xml', content_type='application/xml')

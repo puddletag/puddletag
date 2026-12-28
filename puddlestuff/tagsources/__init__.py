@@ -4,11 +4,12 @@ from importlib import import_module
 
 from PyQt6.QtCore import QT_TRANSLATE_NOOP, QObject, pyqtSignal
 
+from .. import http
+
 # get_useragent, iri_to_uri and set_useragent: for the plugins that import them from here.
 from ..http import (
     RetrievalError,
     WebServiceError,
-    fetch,
     get_useragent,  # noqa: F401
     iri_to_uri,  # noqa: F401
     set_useragent,  # noqa: F401
@@ -77,6 +78,17 @@ def retrieve_cover(url):
 
 def set_status(msg):
     status_obj.statusChanged.emit(msg)
+
+
+def _say_busy(msg, *args):
+    write_log(msg, *args)
+    set_status(translated(msg, args))
+
+
+def fetch(url, headers=None, *, code=False, gap=0):
+    """http.fetch for a tag source: that a server is busy also shows in the
+    Tag Sources window and Mass Tagging's log."""
+    return http.fetch(url, headers, code=code, gap=gap, say=_say_busy)
 
 
 def urlopen(url, mask=True, code=False, headers=None):

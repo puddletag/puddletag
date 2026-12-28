@@ -19,6 +19,11 @@ from puddlestuff.tagsources import RetrievalError, parse_searchstring, write_log
 # use puddlestuff.tagsources.urlopen instead of the generic urllib
 # functions: it sends puddletag's user agent and turns every failure
 # into a RetrievalError. Pass it your url and it'll return your data.
+# A server that says it's busy is asked once more, so call it from
+# search, keyword_search or retrieve, which don't run in the window's
+# own thread. For a service that wants time between requests, use
+# puddlestuff.tagsources.fetch(url, gap=1): the requests to that host
+# then start at least a second apart.
 
 # Raise puddlestuff.tagsources.RetrievalError if an error occurs. It
 # accepts a message as its only argument (may be html), which the Tag

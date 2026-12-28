@@ -28,6 +28,10 @@ announces each new release.
   metadata moved from `setup.py` to `pyproject.toml`, so a patch to
   `setup.py` has to move there too; `python3 setup.py install` still
   works and installs the same files.
+- A tag source's web site that answers that it's busy or gets too many
+  requests (HTTP errors 503 and 429), as MusicBrainz does at times, is
+  asked once more after a few seconds, before the search ends with that
+  error.
 
 ### Fixed
 

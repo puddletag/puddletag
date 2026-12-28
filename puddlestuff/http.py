@@ -1,8 +1,11 @@
 """The one place puddletag sends web requests from: fetch. pyacoustid
 still sends AcoustID's itself."""
 
+import datetime
+import email.utils
 import gzip
 import http.client
+import logging
 import re
 import threading
 import time
@@ -10,6 +13,8 @@ import urllib.error
 import urllib.parse
 import urllib.request
 import zlib
+
+from PyQt6.QtCore import QT_TRANSLATE_NOOP
 
 from . import version_string
 from .translations import translate
@@ -30,6 +35,12 @@ DEFAULT_USERAGENT = f'puddletag/{version_string} ( https://github.com/puddletag/
 useragent = DEFAULT_USERAGENT
 # Seconds a request waits for the server before it gives up.
 TIMEOUT = 30
+# A server that answers 429 or 503 is asked once more: after the seconds
+# its Retry-After gives, or RETRY_WAIT when it gives none. One that asks for
+# more than MAX_RETRY_WAIT isn't asked again; quitting waits no longer than
+# that for a lookup (puddleobjects.QUIT_WAIT).
+RETRY_WAIT = 2
+MAX_RETRY_WAIT = 5
 
 # When each host may be asked again, by time.monotonic().
 _free_at = {}
@@ -109,18 +120,56 @@ def _send(uri, headers):
     return data, page.code
 
 
-def fetch(url, headers=None, *, code=False, gap=0):
+def _hold(host, seconds):
+    """Keeps every request to host at least seconds away."""
+    with _free_at_lock:
+        _free_at[host] = max(_free_at.get(host, 0), time.monotonic() + seconds)
+
+
+def _retry_wait(error):
+    """The seconds after which a server that refused a request may be asked
+    again (RFC 9110, 10.2.3, Retry-After), or None when it shouldn't be."""
+    if error.code not in (429, 503):
+        return None
+    value = error.headers.get('Retry-After', '')
+    try:
+        if value.isdecimal():
+            seconds = int(value)
+        else:
+            # An HTTP date is always in UTC; one of its forms doesn't say so.
+            date = email.utils.parsedate_to_datetime(value).replace(tzinfo=datetime.UTC)
+            seconds = max(0, date.timestamp() - time.time())
+    except ValueError:
+        seconds = RETRY_WAIT
+    return seconds if seconds <= MAX_RETRY_WAIT else None
+
+
+def fetch(url, headers=None, *, code=False, gap=0, wait=True, say=logging.info):
     """The bytes at url, or (bytes, HTTP code) with code=True; a failure is
     a RetrievalError.
 
     gap: seconds between the starts of two requests to url's host, whoever
-    sends them."""
+    sends them. A server that says it's busy is asked once more, which
+    say(msg, *args) tells the user. With wait=False neither happens: for
+    the window's own thread, where a wait would freeze the window."""
     uri = iri_to_uri(url)
     # Not Request.host: behind a proxy that becomes the proxy's.
     host = urllib.parse.urlsplit(uri).hostname
+    headers = headers or {}
     try:
-        _wait_for_turn(host, gap)
-        reply = _send(uri, headers or {})
+        if wait:
+            _wait_for_turn(host, gap)
+        try:
+            reply = _send(uri, headers)
+        except urllib.error.HTTPError as e:
+            seconds = _retry_wait(e) if wait else None
+            if seconds is None:
+                raise
+            e.close()
+            _hold(host, seconds)
+            say(QT_TRANSLATE_NOOP('Messages', '%s is busy (%s): trying once more in a few seconds.'), host, e)
+            _wait_for_turn(host, gap)
+            reply = _send(uri, headers)
     except urllib.error.HTTPError as e:
         raise RetrievalError(str(e), e.code) from e
     except urllib.error.URLError as e:

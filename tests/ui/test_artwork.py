@@ -836,6 +836,24 @@ def test_dropped_address_that_cant_be_fetched_is_named(mainwin, user, load, qtbo
     assert listed() == [('ERROR', "Couldn't read the cover https://example.org/a.png: Connection Error: timed out")]
 
 
+def test_dropped_address_on_a_busy_server_is_asked_once(mainwin, user, load, qtbot, listed, clock, web_server):
+    # tut3.txt says nothing of a web address on a busy server. Docs-silent: a
+    # wait here would freeze the window, so the address is asked once.
+    # Synthetic: an address dropped on the picture, and a busy server.
+    web_server.add('/a.png', b'', status=503)
+    address = web_server.url + '/a.png'
+    load('mp3', [])
+    pic = artwork(user, mainwin, qtbot)
+    select(user, 1)
+    mime = QMimeData()
+    mime.setUrls([QUrl(address)])
+    assert drag_onto(pic.label, mime)
+
+    assert listed() == [('ERROR', f"Couldn't read the cover {address}: HTTP Error 503: Service Unavailable")]
+    assert len(web_server.requests) == 1
+    assert clock.sleeps == []
+
+
 def test_click_shows_the_cover_full_size(mainwin, user, load, qtbot):
     # The docs don't say; this is what puddletag does (synthetic: clicking
     # the picture opens it full size, clicking it again closes it).

@@ -2808,6 +2808,10 @@ Czy chcesz kontynuować?</translation>
         <source>Couldn&apos;t read the cover %s: %s</source>
         <translation>Nie udało się odczytać okładki %s: %s</translation>
     </message>
+    <message>
+        <source>%s is busy (%s): trying once more in a few seconds.</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>Messages Window</name>

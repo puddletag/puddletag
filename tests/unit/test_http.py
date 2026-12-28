@@ -1,6 +1,6 @@
 """The web requests puddletag sends (puddlestuff/http.py): the user agent and
 the address they carry, the errors a download ends in, compressed replies and
-the gap between requests to a host and redirects.
+the gap between requests to a host, redirects and a server that is busy.
 
 The docs' example tag source plugin (docs/source/tagsource_plugin) asks
 plugins to "use puddlestuff.tagsources.urlopen instead of the generic urllib
@@ -12,6 +12,7 @@ synthetic.
 
 import ast
 import contextlib
+import email.utils
 import errno
 import gzip
 import socket
@@ -434,6 +435,139 @@ def test_a_redirect_on_the_same_site_keeps_the_token(web_server, clock):
     assert discogs.urlopen(web_server.url + '/page', 'synthetic-token') == b'Synthetic page'
     first, second = web_server.requests
     assert first.headers['Authorization'] == second.headers['Authorization'] == 'Discogs token=synthetic-token'
+
+
+# A server that is busy --------------------------------------------------------
+
+
+def refuse(web_server, status=503, times=1, **headers):
+    """/page answers status, times times, then the page (synthetic)."""
+    web_server.add('/page', b'Synthetic page')
+    web_server.add('/page', b'', status=status, headers=headers, times=times)
+
+
+# RFC 6585, 4: 429 "indicates that the user has sent too many requests in a
+# given amount of time"; RFC 9110, 15.6.4: 503 "will likely be alleviated
+# after some delay". Without a Retry-After the wait is docs-silent: the
+# maintainer's call.
+@pytest.mark.parametrize('opener', OPENERS)
+@pytest.mark.parametrize('status', [429, 503])
+def test_a_busy_server_is_asked_once_more(web_server, clock, opener, status):
+    refuse(web_server, status)
+    assert opener(web_server.url + '/page') == b'Synthetic page'
+    assert len(web_server.requests) == 2
+    assert clock.sleeps == [2]
+
+
+def http_date(seconds):
+    return email.utils.formatdate(seconds, usegmt=True)
+
+
+def rfc850_date(seconds):
+    return time.strftime('%A, %d-%b-%y %H:%M:%S GMT', time.gmtime(seconds))
+
+
+def asctime_date(seconds):
+    return time.asctime(time.gmtime(seconds))
+
+
+# RFC 9110, 10.2.3: Retry-After is "either an HTTP-date or a number of seconds
+# to delay after receiving the response"; 5.6.7: "MUST accept all three
+# HTTP-date formats". The clock starts at 1,000,000 s, a day in 1970: the
+# two-digit year of the second form reads as 1970.
+@pytest.mark.parametrize(
+    'value, waited',
+    [
+        ('0', []),
+        ('3', [3]),
+        ('5', [5]),
+        (lambda now: http_date(now + 3), [3]),
+        (lambda now: rfc850_date(now + 3), [3]),
+        (lambda now: asctime_date(now + 3), [3]),
+        (lambda now: http_date(now - 9), []),
+    ],
+    ids=['zero', 'three', 'five', 'imf-date', 'rfc850-date', 'asctime-date', 'date-in-the-past'],
+)
+def test_retry_after_is_waited_out(web_server, clock, value, waited):
+    refuse(web_server, **{'Retry-After': value(clock.time()) if callable(value) else value})
+    assert tagsources.urlopen(web_server.url + '/page') == b'Synthetic page'
+    assert clock.sleeps == waited
+
+
+# RFC 9110, 10.2.3: "delay-seconds = 1*DIGIT". What isn't one is as good as
+# no header.
+@pytest.mark.parametrize('value', ['', '-1', '1.5', 'soon'])
+def test_a_retry_after_that_says_nothing_is_ignored(web_server, clock, value):
+    refuse(web_server, **{'Retry-After': value})
+    assert tagsources.urlopen(web_server.url + '/page') == b'Synthetic page'
+    assert clock.sleeps == [2]
+
+
+# RFC 9110, 10.2.3: Retry-After says "how long the user agent ought to wait
+# before making a follow-up request". Docs-silent: a longer wait than a
+# lookup may take isn't made.
+@pytest.mark.parametrize(
+    'value', ['6', '120', lambda now: http_date(now + 60)], ids=['six-seconds', 'two-minutes', 'a-minute-ahead']
+)
+def test_a_server_that_asks_for_longer_is_not_asked_again(web_server, clock, value):
+    refuse(web_server, 429, None, **{'Retry-After': value(clock.time()) if callable(value) else value})
+    with pytest.raises(RetrievalError) as error:
+        tagsources.urlopen(web_server.url + '/page')
+    assert str(error.value) == 'HTTP Error 429: Too Many Requests'
+    assert error.value.code == 429
+    assert len(web_server.requests) == 1
+    assert clock.sleeps == []
+
+
+# RFC 9110, 15.6.4: a 503 "will likely be alleviated after some delay". One
+# more request is the limit: the error is then the server's last word.
+def test_a_second_refusal_is_the_error(web_server, clock):
+    refuse(web_server, 503, None)
+    with pytest.raises(RetrievalError) as error:
+        tagsources.urlopen(web_server.url + '/page')
+    assert str(error.value) == 'HTTP Error 503: Service Unavailable'
+    assert error.value.code == 503
+    assert len(web_server.requests) == 2
+
+
+# Docs-silent: only the two answers that say "later" are asked again.
+@pytest.mark.parametrize('status', [404, 500, 502])
+def test_other_errors_are_not_asked_again(web_server, clock, status):
+    refuse(web_server, status)
+    with pytest.raises(RetrievalError) as error:
+        tagsources.urlopen(web_server.url + '/page')
+    assert error.value.code == status
+    assert len(web_server.requests) == 1
+    assert clock.sleeps == []
+
+
+# Docs-silent: a caller in the window's own thread can't wait, as that freezes
+# the window.
+def test_no_wait_asks_once(web_server, clock):
+    refuse(web_server)
+    with pytest.raises(RetrievalError):
+        http.fetch(web_server.url + '/page', wait=False)
+    assert len(web_server.requests) == 1
+    assert clock.sleeps == []
+
+
+# menus.txt, Messages: "what it did for you".
+def test_the_wait_is_listed(web_server, clock, listed):
+    refuse(web_server, **{'Retry-After': '3'})
+    tagsources.urlopen(web_server.url + '/page')
+    assert listed() == [
+        ('INFO', '127.0.0.1 is busy (HTTP Error 503: Service Unavailable): trying once more in a few seconds.')
+    ]
+
+
+# menus.txt, Messages: "what it did for you". The same from http.fetch, which
+# the callers that aren't tag sources use: listed once, not twice.
+def test_the_wait_is_listed_for_a_caller_that_is_not_a_tag_source(web_server, clock, listed):
+    refuse(web_server, **{'Retry-After': '3'})
+    http.fetch(web_server.url + '/page')
+    assert listed() == [
+        ('INFO', '127.0.0.1 is busy (HTTP Error 503: Service Unavailable): trying once more in a few seconds.')
+    ]
 
 
 # Every way out ----------------------------------------------------------------

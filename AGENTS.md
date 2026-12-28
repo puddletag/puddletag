@@ -120,7 +120,10 @@ with every traceback. A question that needs an answer stays a dialog.
 
 **Web requests go through `http.fetch`** (`puddlestuff/http.py`), never
 through `urllib.request`, `requests` or another client; a test fails on
-any other way out.
+any other way out. It sends the user agent, keeps the requests to a host
+apart, asks a busy server once more and turns every failure into a
+`RetrievalError`. A tag source calls `tagsources.fetch`, which also shows
+in the window that a server is busy.
 
 **Menus, toolbar and shortcuts are data.** `puddlestuff/data/shortcuts` defines
 each action (`name`, `command`, `control`, the `enabled` signal, icon, tooltip)

@@ -1705,7 +1705,7 @@ def install_mp3tag_script(web_server, search_by):
 
 
 @pytest.fixture
-def mp3tag_script(clean_profile, web_server):
+def mp3tag_script(clean_profile, web_server, clock):
     install_mp3tag_script(web_server, '%album%')
     return web_server
 
@@ -2099,7 +2099,8 @@ def test_a_web_source_that_fails_is_logged_and_the_next_source_polled(
     assert 'Polling: Synthetic Source' in log
     for f in files:
         assert previews(mainwin)[str(f)]['genre'] == ['Synth']
-    assert [r.path for r in mp3tag_script.requests] == ['/search', '/search']
+    # Each search asks a busy server twice.
+    assert [r.path for r in mp3tag_script.requests] == ['/search'] * 4
 
 
 def test_a_failing_source_set_to_stop_ends_the_lookup(mainwin, user, album, qtbot):
