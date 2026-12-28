@@ -4,9 +4,22 @@ name: Tests
 # tests through publish-to-pypi.yml, which only publishes once they pass.
 # A pull request's checks run again only on its own activity (a push,
 # "Update branch", or closing and reopening it), never on a push to master.
+#
+# Every action, here and in the other workflows, is pinned to a commit, with
+# its version after it: a tag can be moved to other code. Dependabot updates
+# both. The commit of a new action's version:
+# gh api repos/OWNER/REPO/commits/VERSION --jq .sha
 on:
   pull_request:
   workflow_call:
+
+# A pull request's new run cancels the one still going. Any other run has a
+# group of its own, so a push or a tag never cancels another: called from
+# publish-to-pypi.yml, this workflow sees that run's github context. Not
+# github.head_ref: two forks can have branches of the same name.
+concurrency:
+  group: tests-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: true
 
 jobs:
   tests:
@@ -31,9 +44,9 @@ jobs:
           coverage: true
 
     steps:
-    - uses: actions/checkout@v7
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
     - name: Set up Python ${{ matrix.python-version }}
-      uses: actions/setup-python@v7
+      uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
       with:
         python-version: ${{ matrix.python-version }}
 
@@ -70,7 +83,7 @@ jobs:
     # required to merge.
     - name: Upload coverage to Codecov
       if: matrix.coverage
-      uses: codecov/codecov-action@v7
+      uses: codecov/codecov-action@84b928902c8a96b3233d9019a0c1384c2a593d32 # v7.2.0
       with:
         files: coverage.xml
         use_oidc: ${{ !(github.event_name == 'pull_request' && github.event.pull_request.head.repo.fork) }}
@@ -85,9 +98,9 @@ jobs:
     permissions:
       contents: read
     steps:
-    - uses: actions/checkout@v7
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
     - name: Set up Python 3.15
-      uses: actions/setup-python@v7
+      uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
       with:
         python-version: '3.15'
     - name: Install codespell
@@ -104,9 +117,9 @@ jobs:
     permissions:
       contents: read
     steps:
-    - uses: actions/checkout@v7
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
     - name: Set up Python 3.15
-      uses: actions/setup-python@v7
+      uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
       with:
         python-version: '3.15'
     - name: Install ruff
@@ -127,9 +140,9 @@ jobs:
     permissions:
       contents: read
     steps:
-    - uses: actions/checkout@v7
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
     - name: Set up Python 3.15
-      uses: actions/setup-python@v7
+      uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
       with:
         python-version: '3.15'
     - name: Install Sphinx and the theme
@@ -145,18 +158,20 @@ jobs:
     # Hidden files (Sphinx's .doctrees and .buildinfo) stay out of the site.
     - name: Upload the site for GitHub Pages
       if: github.ref == 'refs/heads/master'
-      uses: actions/upload-pages-artifact@v5
+      uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
       with:
         path: ${{ runner.temp }}/docs
 
   # master's branch protection requires this job, not the matrix jobs or the
   # docs, lint and spelling jobs, so they can change without touching the
   # protection; keep its name. always() makes it run, and fail, when a job it
-  # needs fails: a skipped required check would count as passed.
+  # needs fails or is cancelled: a skipped required check would count as
+  # passed.
   all-tests:
     name: All tests passed
     if: always()
     needs: [docs, lint, spelling, tests]
     runs-on: ubuntu-latest
+    permissions: {}
     steps:
     - run: test "${{ needs.docs.result }}" = success && test "${{ needs.lint.result }}" = success && test "${{ needs.spelling.result }}" = success && test "${{ needs.tests.result }}" = success

@@ -7,6 +7,10 @@ pytest-cov
 pytest-timeout
 pytest-xdist
 
+# building the sdist and the wheel (the publishing workflow and
+# tests/unit/test_packaging.py)
+build
+
 # compiling the lock files (venv/bin/pip-compile)
 pip-tools
 

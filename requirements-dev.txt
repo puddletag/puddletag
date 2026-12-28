@@ -5,7 +5,9 @@
 #    pip-compile requirements-dev.in
 #
 build==1.6.1
-    # via pip-tools
+    # via
+    #   -r requirements-dev.in
+    #   pip-tools
 click==8.5.1
     # via pip-tools
 codespell==2.4.3

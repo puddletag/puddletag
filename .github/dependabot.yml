@@ -31,7 +31,8 @@ updates:
       # for an application, not a library).
       - dependency-name: "setuptools"
 
-  # The actions the workflows use, in a pull request of their own.
+  # The actions the workflows use, in a pull request of their own: the
+  # commit each is pinned to, and the version in the comment after it.
   - package-ecosystem: "github-actions"
     directory: "/"
     schedule:

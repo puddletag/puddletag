@@ -100,7 +100,9 @@ out, and `tests/unit/test_release.py` fails on it.
 
 Every pull request runs the tests on Python 3.14 and 3.15, builds the
 docs, checks the spelling and runs ruff. The required check, "All tests
-passed", passes only when all of them did. Coverage goes to
+passed", passes only when all of them did. A new push cancels the checks
+still running on the commit before it, whose "All tests passed" then
+fails: only the last commit's counts. Coverage goes to
 [Codecov](https://app.codecov.io/gh/puddletag/puddletag), whose checks
 only inform. To reproduce a failure, run `make lint`, or `make test`
 with the test's name; CI installs the system packages listed in
