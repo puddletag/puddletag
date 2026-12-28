@@ -108,6 +108,14 @@ Polish by &lt;b&gt;Tomasz &quot;Ludvick&quot; Niedzielski&lt;/b&gt;
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>The server&apos;s reply isn&apos;t an AcoustID reply.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>error {}: {}</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Minimum Score</source>
         <translation>Puntuación mínima</translation>
     </message>

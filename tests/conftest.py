@@ -7,7 +7,6 @@ and before any test module imports puddlestuff.
 """
 
 import atexit
-import gzip
 import http.server
 import importlib
 import logging
@@ -186,12 +185,8 @@ class ServedRequest:
 
     @property
     def form(self):
-        """A POST's form fields, as ``urllib.parse.parse_qs`` gives them;
-        pyacoustid gzips its bodies."""
-        body = self.body
-        if self.headers.get('Content-Encoding') == 'gzip':
-            body = gzip.decompress(body)
-        return urllib.parse.parse_qs(body.decode('utf-8'), keep_blank_values=True)
+        """A POST's form fields, as ``urllib.parse.parse_qs`` gives them."""
+        return urllib.parse.parse_qs(self.body.decode('utf-8'), keep_blank_values=True)
 
 
 @dataclass
@@ -713,26 +708,12 @@ def clock(monkeypatch):
 
 
 @pytest.fixture
-def acoustid_clock(acoust_id, clock, monkeypatch):
-    import acoustid
-
-    monkeypatch.setattr(acoustid, 'time', clock)
-    # When pyacoustid last sent a request, kept on its rate limiter.
-    monkeypatch.setattr(acoustid._api_request, 'last_call', 0.0)
-    return clock
-
-
-@pytest.fixture
-def acoustid_service(acoustid_clock, monkeypatch, web_server):
+def acoustid_service(acoust_id, clock, monkeypatch, web_server):
     """The local server in place of AcoustID's and MusicBrainz's, and a
     clock that makes the sources' waits take no time."""
-    import acoustid
-
     from puddlestuff.tagsources import musicbrainz
 
-    # set_base_url changes this global: monkeypatch puts it back.
-    monkeypatch.setattr(acoustid, 'API_BASE_URL', acoustid.API_BASE_URL)
-    acoustid.set_base_url(web_server.url + '/v2')
+    monkeypatch.setattr(acoust_id, 'SERVER', web_server.url + '/v2/')
     monkeypatch.setattr(musicbrainz, 'SERVER', web_server.url + '/ws/2/')
     return web_server
 

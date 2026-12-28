@@ -198,7 +198,7 @@ Will sort the retrieved album by the order listed. Use the dialog brought up by 
 
 User-Agent:
 ^^^^^^^^^^^
-The User-Agent puddletag sends to the web sites its tag sources read (MusicBrainz, Discogs, FreeDB, Mp3tag's tag sources). The default names puddletag, its version and its address, as MusicBrainz asks of every program; leave it empty for the default.
+The User-Agent puddletag sends to the web sites its tag sources read (MusicBrainz, AcoustID, Discogs, FreeDB, Mp3tag's tag sources). The default names puddletag, its version and its address, as MusicBrainz asks of every program; leave it empty for the default.
 
 .. _auto_retrieval_prefs:
 

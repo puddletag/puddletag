@@ -420,7 +420,7 @@ def test_level_6_reply_that_is_not_utf8(web_server, cddb):
 )
 def test_requests_send_puddletags_user_agent(web_server, cddb, monkeypatch, call, setting, sent):
     # preferences.txt: "The User-Agent puddletag sends to the web sites its
-    # tag sources read (MusicBrainz, Discogs, FreeDB, Mp3tag's tag sources)."
+    # tag sources read (MusicBrainz, AcoustID, Discogs, FreeDB, Mp3tag's tag sources)."
     monkeypatch.setattr(http, 'useragent', http.useragent)
     http.set_useragent(setting)
     web_server.add(CGI, reply('202 No match for disc ID.'), content_type='text/plain')

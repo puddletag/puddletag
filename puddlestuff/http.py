@@ -1,5 +1,4 @@
-"""The one place puddletag sends web requests from: fetch. pyacoustid
-still sends AcoustID's itself."""
+"""The one place puddletag sends web requests from: fetch."""
 
 import datetime
 import email.utils
@@ -25,9 +24,12 @@ class WebServiceError(OSError):
 
 
 class RetrievalError(WebServiceError):
-    def __init__(self, msg, code=0):
+    """body: what the server sent with an HTTP error, which may say why."""
+
+    def __init__(self, msg, code=0, body=b''):
         WebServiceError.__init__(self, msg)
         self.code = code
+        self.body = body
 
 
 # MusicBrainz asks for "Application name/<version> ( contact-url )".
@@ -104,20 +106,34 @@ class _Redirects(urllib.request.HTTPRedirectHandler):
         return request
 
 
-def _send(uri, headers):
-    """Sends one request: the reply's bytes, unzipped, and its HTTP code."""
-    request = urllib.request.Request(uri)
-    request.add_header('Accept-Encoding', 'gzip')
-    request.add_header('User-Agent', get_useragent())
-    for name, value in headers.items():
-        request.add_header(name, value)
-    with urllib.request.build_opener(_Redirects).open(request, timeout=TIMEOUT) as page:
+def _read(page, headers):
+    """The bytes of a reply, unzipped."""
+    with page:
         data = page.read()
     zipped = page.headers.get('Content-Encoding', '').lower() in ('gzip', 'x-gzip')
     # A caller that sends its own Accept-Encoding unzips the reply itself.
     if zipped and 'accept-encoding' not in map(str.lower, headers):
         data = gzip.decompress(data)
-    return data, page.code
+    return data
+
+
+def _error_body(error, headers):
+    """What came with an HTTP error, or b'' when it can't be read."""
+    try:
+        return _read(error, headers)
+    except EOFError, OSError, http.client.HTTPException, zlib.error:
+        return b''
+
+
+def _send(uri, headers, form):
+    """Sends one request: the reply's bytes, unzipped, and its HTTP code."""
+    request = urllib.request.Request(uri, form)
+    request.add_header('Accept-Encoding', 'gzip')
+    request.add_header('User-Agent', get_useragent())
+    for name, value in headers.items():
+        request.add_header(name, value)
+    page = urllib.request.build_opener(_Redirects).open(request, timeout=TIMEOUT)
+    return _read(page, headers), page.code
 
 
 def _hold(host, seconds):
@@ -144,10 +160,11 @@ def _retry_wait(error):
     return seconds if seconds <= MAX_RETRY_WAIT else None
 
 
-def fetch(url, headers=None, *, code=False, gap=0, wait=True, say=logging.info):
+def fetch(url, headers=None, data=None, *, code=False, gap=0, wait=True, say=logging.info):
     """The bytes at url, or (bytes, HTTP code) with code=True; a failure is
     a RetrievalError.
 
+    data: the fields of a form, a dict, which is then sent with POST.
     gap: seconds between the starts of two requests to url's host, whoever
     sends them. A server that says it's busy is asked once more, which
     say(msg, *args) tells the user. With wait=False neither happens: for
@@ -156,11 +173,12 @@ def fetch(url, headers=None, *, code=False, gap=0, wait=True, say=logging.info):
     # Not Request.host: behind a proxy that becomes the proxy's.
     host = urllib.parse.urlsplit(uri).hostname
     headers = headers or {}
+    form = None if data is None else urllib.parse.urlencode(data).encode('ascii')
     try:
         if wait:
             _wait_for_turn(host, gap)
         try:
-            reply = _send(uri, headers)
+            reply = _send(uri, headers, form)
         except urllib.error.HTTPError as e:
             seconds = _retry_wait(e) if wait else None
             if seconds is None:
@@ -169,9 +187,9 @@ def fetch(url, headers=None, *, code=False, gap=0, wait=True, say=logging.info):
             _hold(host, seconds)
             say(QT_TRANSLATE_NOOP('Messages', '%s is busy (%s): trying once more in a few seconds.'), host, e)
             _wait_for_turn(host, gap)
-            reply = _send(uri, headers)
+            reply = _send(uri, headers, form)
     except urllib.error.HTTPError as e:
-        raise RetrievalError(str(e), e.code) from e
+        raise RetrievalError(str(e), e.code, _error_body(e, headers)) from e
     except urllib.error.URLError as e:
         raise RetrievalError(translate('Defaults', 'Connection Error: {}').format(e.reason)) from e
     except (EOFError, OSError, http.client.HTTPException, zlib.error) as e:

@@ -171,7 +171,7 @@ def silent_server():
     listener = socket.socket()
     listener.bind(('127.0.0.1', 0))
     listener.listen()
-    yield f'http://127.0.0.1:{listener.getsockname()[1]}/v2'
+    yield f'http://127.0.0.1:{listener.getsockname()[1]}/v2/'
     listener.close()
 
 
@@ -182,7 +182,7 @@ def closed_server():
     listener.bind(('127.0.0.1', 0))
     port = listener.getsockname()[1]
     listener.close()
-    return f'http://127.0.0.1:{port}/v2'
+    return f'http://127.0.0.1:{port}/v2/'
 
 
 # Loading, preferences and parsers --------------------------------------------
@@ -281,14 +281,14 @@ def test_no_results_is_no_match(acoust_id):
 
 def test_reply_without_results_is_an_error(acoust_id):
     # The docs don't say; this is what puddletag does. Synthetic reply.
-    with pytest.raises(acoustid.WebServiceError, match='^results not included$'):
+    with pytest.raises(RetrievalError, match="^The server's reply isn't an AcoustID reply\\.$"):
         acoust_id.parse_lookup_result({'status': 'ok'})
 
 
 def test_error_reply_is_an_error(acoust_id):
     # The docs don't say; this is what puddletag does. Synthetic, in the
     # shape of the service's errors.
-    with pytest.raises(acoustid.WebServiceError, match='^invalid API key$'):
+    with pytest.raises(RetrievalError, match='^invalid API key$'):
         acoust_id.parse_lookup_result(json.loads(LOOKUP_ERROR))
 
 
@@ -369,29 +369,28 @@ def test_fingerprint_comes_from_pyacoustids_public_call(acoust_id, monkeypatch):
         calls.append((path, options))
         return 42.0, b'AQABsynthetic'
 
-    monkeypatch.setattr(acoustid, 'fingerprint_file', fingerprint_file)
+    monkeypatch.setattr(acoust_id, 'run_fpcalc', fingerprint_file)
     acoust_id.fingerprint_file('/music/song.flac')
     assert calls == [('/music/song.flac', {'force_fpcalc': True})]
 
 
 @pytest.mark.timeout(10)
-def test_lookup_gives_up_on_a_silent_server(source, silent_server, monkeypatch, make_audio):
+def test_lookup_gives_up_on_a_silent_server(source, acoust_id, silent_server, monkeypatch, make_audio):
     # The docs don't say; every other source's request has this timeout.
     monkeypatch.setattr(http, 'TIMEOUT', 0.2)
-    acoustid.set_base_url(silent_server)
+    monkeypatch.setattr(acoust_id, 'SERVER', silent_server)
     path = make_audio('a.flac')  # synthetic: no tags
     with pytest.raises(RetrievalError, match='timed out'):
         list(source.search('', tags(path)))
 
 
-def test_lookups_wait_between_requests(source, acoustid_clock, acoustid_service, make_audio):
+def test_lookups_wait_between_requests(source, clock, acoustid_service, make_audio):
     # acoustid.org/webservice: "Do not make more than 3 requests per second."
-    # pyacoustid's rate limit is what keeps this.
     paths = [make_audio(f'{name}.flac') for name in 'abc']  # synthetic: no tags
     answer(acoustid_service, reply())
     list(source.search('', tags(*paths)))
-    assert len(acoustid_clock.sleeps) == 2
-    assert min(acoustid_clock.sleeps) >= 0.33
+    assert len(clock.sleeps) == 2
+    assert min(clock.sleeps) >= 0.33
 
 
 def test_source_leaves_pyacoustid_alone(acoust_id, monkeypatch):
@@ -489,7 +488,7 @@ def test_unreadable_reply_stops_the_search(source, acoustid_service, log, make_a
     acoustid_service.add(LOOKUP, 'not json', status=500, content_type='text/plain')
     with pytest.raises(RetrievalError, match='^Error retrieving data: '):
         list(source.search('', tags(path)))
-    assert 'Error retrieving data: response is not valid JSON' in log
+    assert 'Error retrieving data: HTTP Error 500: Internal Server Error' in log
 
 
 def test_match_joins_the_musicbrainz_release(source, acoustid_service, make_audio):
@@ -623,12 +622,12 @@ def test_eleventh_file_goes_in_a_second_request(submitter, acoustid_service, log
     assert sending(log) == statuses
 
 
-def test_submits_wait_between_requests(submitter, acoustid_clock, make_audio):
+def test_submits_wait_between_requests(submitter, clock, make_audio):
     # acoustid.org/webservice: "Do not make more than 3 requests per second."
     paths = [make_audio(f'{n}.flac', acoustid_fingerprint=f'AQAB{n}') for n in range(11)]
     submitter.submit(tags(*paths))
-    assert len(acoustid_clock.sleeps) == 1
-    assert min(acoustid_clock.sleeps) >= 0.33
+    assert len(clock.sleeps) == 1
+    assert min(clock.sleeps) >= 0.33
 
 
 @pytest.mark.parametrize(('duration', 'sent'), [(42, '42'), (42.9, '42')])
@@ -697,7 +696,7 @@ def test_file_fpcalc_cant_read_leaves_the_others(submitter, fpcalc, acoustid_ser
 
 @pytest.mark.parametrize(
     ('body', 'status', 'message'),
-    [(SUBMIT_ERROR, 400, REFUSAL), ('not json', 500, 'response is not valid JSON')],
+    [(SUBMIT_ERROR, 400, REFUSAL), ('not json', 500, 'HTTP Error 500: Internal Server Error')],
     ids=['refused', 'unreadable'],
 )
 def test_refusal_stops_the_submit(submitter, acoustid_service, log, make_audio, body, status, message):
@@ -722,21 +721,21 @@ def test_refusal_of_a_later_request_keeps_the_first(submitter, acoustid_service,
     assert len(submissions(acoustid_service)) == 2
 
 
-def test_dropped_connection_stops_the_submit(submitter, closed_server, log, make_audio):
+def test_dropped_connection_stops_the_submit(submitter, acoust_id, closed_server, log, make_audio, monkeypatch):
     # The docs don't say. A refused connection takes the same branch as a
     # dropped one.
     path = make_audio('a.flac', acoustid_fingerprint='AQABstored')
-    acoustid.set_base_url(closed_server)
-    with pytest.raises(SubmissionError, match='^Error submitting data: HTTP request failed: '):
+    monkeypatch.setattr(acoust_id, 'SERVER', closed_server)
+    with pytest.raises(SubmissionError, match='^Error submitting data: Connection Error: '):
         submitter.submit(tags(path))
 
 
 @pytest.mark.timeout(10)
-def test_submit_gives_up_on_a_silent_server(submitter, silent_server, monkeypatch, make_audio):
+def test_submit_gives_up_on_a_silent_server(submitter, acoust_id, silent_server, monkeypatch, make_audio):
     # The docs don't say; every other source's request has this timeout.
     path = make_audio('a.flac', acoustid_fingerprint='AQABstored')
     monkeypatch.setattr(http, 'TIMEOUT', 0.2)
-    acoustid.set_base_url(silent_server)
+    monkeypatch.setattr(acoust_id, 'SERVER', silent_server)
     with pytest.raises(SubmissionError, match='timed out'):
         submitter.submit(tags(path))
 
@@ -989,7 +988,88 @@ def test_search_calculates_a_fingerprint_without_a_length(source, fpcalc, acoust
 
 def test_requests_go_to_the_services_https_address(acoust_id):
     # acoustid.org/webservice, Submit: https://api.acoustid.org/v2/submit
-    assert acoustid.API_BASE_URL == 'https://api.acoustid.org/v2/'
+    assert acoust_id.SERVER == 'https://api.acoustid.org/v2/'
+
+
+# What the requests are like --------------------------------------------------
+
+
+@pytest.mark.parametrize('body', ['not json', '[]', '{}'])
+def test_a_reply_that_is_not_acoustids_is_an_error(source, acoustid_service, make_audio, body):
+    # The docs don't say. Synthetic replies: not JSON, not an object, and an
+    # object without a status.
+    path = make_audio('a.flac')  # synthetic: no tags
+    acoustid_service.add(LOOKUP, body, content_type='application/json')
+    with pytest.raises(RetrievalError, match="^Error retrieving data: The server's reply isn't an AcoustID reply\\.$"):
+        list(source.search('', tags(path)))
+
+
+@pytest.mark.parametrize('body', ['not json', '[]', '{}'])
+def test_a_reply_that_is_not_acoustids_stops_the_submit(submitter, acoustid_service, make_audio, body):
+    # The docs don't say. Synthetic replies, as for the search.
+    path = make_audio('a.flac', acoustid_fingerprint='AQABstored')
+    acoustid_service.add(SUBMIT, body, content_type='application/json')
+    with pytest.raises(SubmissionError, match="^Error submitting data: The server's reply isn't an AcoustID reply\\.$"):
+        submitter.submit(tags(path))
+
+
+def test_a_refused_lookup_names_acoustids_reason(source, acoustid_service, make_audio):
+    # The docs don't say. Synthetic, in the shape of the service's errors: it
+    # sends its reason with an HTTP error.
+    path = make_audio('a.flac')  # synthetic: no tags
+    acoustid_service.add(LOOKUP, LOOKUP_ERROR, status=400, content_type='application/json')
+    with pytest.raises(RetrievalError, match='^Error retrieving data: invalid API key$'):
+        list(source.search('', tags(path)))
+
+
+def sending_user_agent(monkeypatch):
+    """Sets the User-Agent the user entered in Preferences, and returns it."""
+    monkeypatch.setattr(http, 'useragent', http.useragent)
+    http.set_useragent('Synthetic/1.0 ( https://example.org )')
+    return 'Synthetic/1.0 ( https://example.org )'
+
+
+def test_lookups_send_puddletags_user_agent(source, acoustid_service, make_audio, monkeypatch):
+    # preferences.txt: "The User-Agent puddletag sends to the web sites its
+    # tag sources read (MusicBrainz, AcoustID, Discogs, FreeDB, Mp3tag's tag
+    # sources)."
+    agent = sending_user_agent(monkeypatch)
+    path = make_audio('a.flac')  # synthetic: no tags
+    answer(acoustid_service, reply())
+    list(source.search('', tags(path)))
+    lookup = next(r for r in acoustid_service.requests if r.path == LOOKUP)
+    assert lookup.headers['User-Agent'] == agent
+
+
+def test_submits_send_puddletags_user_agent(submitter, acoustid_service, make_audio, monkeypatch):
+    # preferences.txt: "The User-Agent puddletag sends to the web sites its
+    # tag sources read (MusicBrainz, AcoustID, Discogs, FreeDB, Mp3tag's tag
+    # sources)."
+    agent = sending_user_agent(monkeypatch)
+    path = make_audio('a.flac', acoustid_fingerprint='AQABstored')
+    submitter.submit(tags(path))
+    submit = next(r for r in acoustid_service.requests if r.path == SUBMIT)
+    assert submit.headers['User-Agent'] == agent
+
+
+# RFC 9110, 9.2.2, on repeating a POST: "or some means to detect that the
+# original request was never applied"; 15.6.4, 503: the server "is currently
+# unable to handle the request". A refused request wasn't carried out.
+def test_a_busy_acoustid_is_asked_once_more_for_a_lookup(source, acoustid_service, make_audio):
+    path = make_audio('a.flac')  # synthetic: no tags
+    answer(acoustid_service, reply())
+    acoustid_service.add(LOOKUP, 'busy', status=503, content_type='text/plain', times=1)
+    list(source.search('', tags(path)))
+    first, second = lookups(acoustid_service)
+    assert first == second
+
+
+def test_a_busy_acoustid_is_asked_once_more_for_a_submit(submitter, acoustid_service, make_audio):
+    path = make_audio('a.flac', acoustid_fingerprint='AQABstored')
+    acoustid_service.add(SUBMIT, 'busy', status=503, content_type='text/plain', times=1)
+    submitter.submit(tags(path))
+    first, second = submissions(acoustid_service)
+    assert first == second
 
 
 # Without fpcalc --------------------------------------------------------------

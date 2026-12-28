@@ -85,10 +85,10 @@ def _say_busy(msg, *args):
     set_status(translated(msg, args))
 
 
-def fetch(url, headers=None, *, code=False, gap=0):
+def fetch(url, headers=None, data=None, *, code=False, gap=0):
     """http.fetch for a tag source: that a server is busy also shows in the
     Tag Sources window and Mass Tagging's log."""
-    return http.fetch(url, headers, code=code, gap=gap, say=_say_busy)
+    return http.fetch(url, headers, data, code=code, gap=gap, say=_say_busy)
 
 
 def urlopen(url, mask=True, code=False, headers=None):

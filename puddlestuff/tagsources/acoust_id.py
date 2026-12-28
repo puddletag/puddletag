@@ -1,14 +1,17 @@
+import json
 import logging
 import os
 from itertools import chain, product, starmap
 
-import acoustid
+# Only to run fpcalc: AcoustID's requests go through fetch.
+from acoustid import FingerprintGenerationError, NoBackendError
+from acoustid import fingerprint_file as run_fpcalc
 from PyQt6.QtCore import QT_TRANSLATE_NOOP
 
-from puddlestuff import audioinfo, http
+from puddlestuff import audioinfo
 from puddlestuff.constants import SPINBOX, TEXT
 from puddlestuff.messages import Text, log_text
-from puddlestuff.tagsources import MissingProgramError, RetrievalError, SubmissionError, set_status, write_log
+from puddlestuff.tagsources import MissingProgramError, RetrievalError, SubmissionError, fetch, set_status, write_log
 from puddlestuff.tagsources.musicbrainz import retrieve_album
 from puddlestuff.translations import translate
 from puddlestuff.util import escape_html, isempty, to_string
@@ -30,8 +33,9 @@ FPCALC_MISSING = QT_TRANSLATE_NOOP(
 )
 
 API_KEY = 'gT8GJxhO'
-# pyacoustid's default is plain http, which would carry the user's key unencrypted.
-acoustid.set_base_url('https://api.acoustid.org/v2/')
+SERVER = 'https://api.acoustid.org/v2/'
+# Seconds between two requests: AcoustID asks for no more than 3 a second.
+GAP = 1 / 3
 
 
 def album_hash(d):
@@ -119,7 +123,7 @@ def fpcalc_missing():
 
 
 def fingerprint_file(fn):
-    duration, fingerprint = acoustid.fingerprint_file(fn, force_fpcalc=True)
+    duration, fingerprint = run_fpcalc(fn, force_fpcalc=True)
     return duration, to_string(fingerprint)
 
 
@@ -144,6 +148,45 @@ def id_in_tag(tag):
         return (duration, fp)
 
 
+def bad_reply():
+    return RetrievalError(translate('AcoustID', "The server's reply isn't an AcoustID reply."))
+
+
+def read_reply(data):
+    """AcoustID's reply as a dict, or None when it isn't one."""
+    try:
+        reply = json.loads(data)
+    except ValueError:
+        return None
+    return reply if isinstance(reply, dict) and 'status' in reply else None
+
+
+def ask(method, fields):
+    """AcoustID's reply to a form sent to method, lookup or submit."""
+    try:
+        reply = read_reply(fetch(SERVER + method, data={'format': 'json', **fields}, gap=GAP))
+    except RetrievalError as e:
+        # AcoustID's own refusals come as an HTTP error, whose body says why.
+        reply = read_reply(e.body)
+        if reply is None:
+            raise
+    if reply is None:
+        raise bad_reply()
+    return reply
+
+
+def send_fingerprints(userkey, tracks):
+    """Submits up to ten files' fields; a RetrievalError when AcoustID refuses."""
+    fields = {'client': API_KEY, 'user': userkey}
+    for i, track in enumerate(tracks):
+        fields.update((f'{name}.{i}', value) for name, value in track.items())
+        fields[f'duration.{i}'] = int(track['duration'])
+    reply = ask('submit', fields)
+    if reply['status'] != 'ok':
+        error = reply.get('error', {})
+        raise RetrievalError(translate('AcoustID', 'error {}: {}').format(error.get('code'), error.get('message')))
+
+
 def match(apikey, path, fp=None, dur=None, meta='releases recordings tracks'):
     """Look up the metadata for an audio file. If ``parse`` is true,
     then ``parse_lookup_result`` is used to return an iterator over
@@ -153,7 +196,7 @@ def match(apikey, path, fp=None, dur=None, meta='releases recordings tracks'):
     path = os.path.abspath(os.path.expanduser(path))
     if None in (fp, dur):
         dur, fp = fingerprint_file(path)
-    response = acoustid.lookup(apikey, fp, dur, meta, timeout=http.TIMEOUT)
+    response = ask('lookup', {'client': apikey, 'duration': int(dur), 'fingerprint': fp, 'meta': meta})
     return response, fp
 
 
@@ -177,9 +220,9 @@ def parse_release_data(rel):
 def parse_lookup_result(data, albums=False, fp=None):
     if data['status'] != 'ok':
         message = data.get('error', {}).get('message', f'status: {data["status"]}')
-        raise acoustid.WebServiceError(message)
+        raise RetrievalError(message)
     if 'results' not in data:
-        raise acoustid.WebServiceError('results not included')
+        raise bad_reply()
 
     if not data['results']:
         return None
@@ -309,16 +352,16 @@ class AcoustID:
                 write_log(QT_TRANSLATE_NOOP('Messages', 'Parsing Data'))
 
                 info = parse_lookup_result(data, fp=fp)
-            except acoustid.NoBackendError:
+            except NoBackendError:
                 raise MissingProgramError(fpcalc_missing()) from None
-            except acoustid.FingerprintGenerationError as e:
+            except FingerprintGenerationError as e:
                 write_log(QT_TRANSLATE_NOOP('Messages', 'Error generating fingerprint: %s'), e)
                 continue
-            except acoustid.WebServiceError as e:
+            except RetrievalError as e:
                 set_status(WEB_ERROR_MSG.format(str(e)))
                 write_log(QT_TRANSLATE_NOOP('Messages', 'Error retrieving data: %s'), e)
                 if not tracks:
-                    raise RetrievalError(WEB_ERROR_MSG.format(str(e))) from e
+                    raise RetrievalError(WEB_ERROR_MSG.format(str(e)), e.code) from e
                 break
 
             if hasattr(info, 'items'):
@@ -358,9 +401,9 @@ class AcoustID:
                 else:
                     write_log(QT_TRANSLATE_NOOP('Messages', 'Calculating ID'))
                     dur, fp = fingerprint_file(fn.filepath)
-            except acoustid.NoBackendError:
+            except NoBackendError:
                 raise SubmissionError(fpcalc_missing()) from None
-            except acoustid.FingerprintGenerationError as e:
+            except FingerprintGenerationError as e:
                 logging.debug('Fingerprint failed: %s', disp_fn, exc_info=True)
                 write_log(QT_TRANSLATE_NOOP('Messages', 'Error generating fingerprint: %s'), e)
                 continue
@@ -396,8 +439,8 @@ class AcoustID:
         )
         set_status(msg)
         try:
-            acoustid.submit(API_KEY, self.__user_key, data, timeout=http.TIMEOUT)
-        except acoustid.WebServiceError as e:
+            send_fingerprints(self.__user_key, data)
+        except RetrievalError as e:
             logging.debug('Submit failed', exc_info=True)
             message = SUBMIT_ERROR_MSG.format(str(e))
             write_log(QT_TRANSLATE_NOOP('Messages', 'Error submitting data: %s'), e)

@@ -109,7 +109,7 @@ def hanging_up_server():
 )
 def test_urlopen_sends_the_user_agent(web_server, monkeypatch, setting, sent):
     # preferences.txt: "The User-Agent puddletag sends to the web sites its
-    # tag sources read (MusicBrainz, Discogs, FreeDB, Mp3tag's tag sources).
+    # tag sources read (MusicBrainz, AcoustID, Discogs, FreeDB, Mp3tag's tag sources).
     # The default names puddletag, its version and its address, as MusicBrainz
     # asks of every program; leave it empty for the default."
     monkeypatch.setattr(http, 'useragent', http.useragent)
@@ -135,6 +135,40 @@ def test_http_error_becomes_a_retrieval_error(web_server, status, message):
         tagsources.urlopen(web_server.url + '/page')
     assert str(error.value) == message
     assert error.value.code == status
+
+
+# Docs-silent: a form is what a service's submit takes. Synthetic fields.
+def test_a_form_is_posted(web_server):
+    web_server.add('/form', b'Synthetic page')
+    assert http.fetch(web_server.url + '/form', data={'name': 'Dvořák', 'number': 3}) == b'Synthetic page'
+    [request] = web_server.requests
+    assert request.method == 'POST'
+    assert request.form == {'name': ['Dvořák'], 'number': ['3']}
+    assert request.headers['Content-Type'] == 'application/x-www-form-urlencoded'
+
+
+# RFC 9110, 15.5: "the server SHOULD send a representation containing an
+# explanation of the error situation". Synthetic reason.
+@pytest.mark.parametrize('zipped', [False, True], ids=['plain', 'gzipped'])
+def test_an_http_error_keeps_what_the_server_said(web_server, zipped):
+    body, headers = (
+        (gzip.compress(b'Synthetic reason'), {'Content-Encoding': 'gzip'}) if zipped else (b'Synthetic reason', {})
+    )
+    web_server.add('/page', body, status=400, headers=headers)
+    with pytest.raises(RetrievalError) as error:
+        http.fetch(web_server.url + '/page')
+    assert error.value.body == b'Synthetic reason'
+
+
+# Docs-silent: a reply that breaks off is still the HTTP error. Synthetic: the
+# body is shorter than its Content-Length says.
+def test_an_http_error_whose_body_breaks_off_is_still_the_error(web_server):
+    web_server.add('/page', b'Synthetic', status=400, headers={'Content-Length': '100'})
+    with pytest.raises(RetrievalError) as error:
+        http.fetch(web_server.url + '/page')
+    assert str(error.value) == 'HTTP Error 400: Bad Request'
+    assert error.value.code == 400
+    assert error.value.body == b''
 
 
 def test_refused_connection_becomes_a_retrieval_error(closed_port):
@@ -601,8 +635,9 @@ def imports_of(path):
 
 # AGENTS.md: "Web requests go through `http.fetch` (`puddlestuff/http.py`),
 # never through `urllib.request`, `requests` or another client; a test fails
-# on any other way out." pyacoustid sends AcoustID's own, and rhythmbox only
-# turns a file: address into a path.
+# on any other way out." Of pyacoustid, AcoustID's source takes only the
+# fpcalc runner and its errors, which send nothing; rhythmbox only turns a
+# file: address into a path.
 def test_nothing_else_sends_requests():
     package = Path(http.__file__).parent
     found = set()
@@ -614,5 +649,7 @@ def test_nothing_else_sends_requests():
         ('puddlestuff/http.py', 'http.client'),
         ('puddlestuff/http.py', 'urllib.request'),
         ('puddlestuff/libraries/rhythmbox.py', 'urllib.request.url2pathname'),
-        ('puddlestuff/tagsources/acoust_id.py', 'acoustid'),
+        ('puddlestuff/tagsources/acoust_id.py', 'acoustid.FingerprintGenerationError'),
+        ('puddlestuff/tagsources/acoust_id.py', 'acoustid.NoBackendError'),
+        ('puddlestuff/tagsources/acoust_id.py', 'acoustid.fingerprint_file'),
     ]
