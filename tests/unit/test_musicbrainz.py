@@ -1018,8 +1018,8 @@ def test_musicbrainz_is_told_who_to_contact(source, web_server, monkeypatch):
 
 def test_the_preferences_user_agent_is_sent(source, web_server, monkeypatch):
     """preferences.txt: "The User-Agent puddletag sends to the web sites its
-    tag sources read (MusicBrainz, Discogs, Mp3tag's tag sources)." What the
-    user entered is what is sent."""
+    tag sources read (MusicBrainz, Discogs, FreeDB, Mp3tag's tag sources)."
+    What the user entered is what is sent."""
     monkeypatch.setattr(http, 'useragent', http.useragent)
     http.set_useragent('Synthetic/1.0 ( https://example.org )')
     source.search('Abbey Road', ['The Beatles'])

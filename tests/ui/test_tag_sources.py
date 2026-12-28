@@ -35,7 +35,7 @@ from puddlestuff import audioinfo, messages, tagsources
 from puddlestuff.constants import CHECKBOX, COMBO, CONFIGDIR, SPINBOX, TEXT
 from puddlestuff.mainwin.tagsources import SimpleDialog, SortOptionEditor
 from puddlestuff.puddleobjects import PuddleConfig
-from puddlestuff.tagsources import CDDB, RetrievalError, SubmissionError, discogs, freedb, write_log
+from puddlestuff.tagsources import CDDB, RetrievalError, SubmissionError, discogs, write_log
 
 pytestmark = pytest.mark.ui
 
@@ -1143,28 +1143,10 @@ FREEDB_FILES = [
 ]
 
 
-class StillClock:
-    """The time module as freedb sees it: it moves only when the source
-    waits, so its waits take no time."""
-
-    def __init__(self):
-        self.now = 1_000_000.0
-
-    def monotonic(self):
-        return self.now
-
-    def sleep(self, seconds):
-        self.now += seconds
-
-    time = monotonic
-
-
 @pytest.fixture
-def gnudb(monkeypatch, web_server):
+def gnudb(monkeypatch, web_server, clock):
     """The local server in place of gnudb's CGI, and a clock that makes the
     FreeDB source's waits take no time."""
-    monkeypatch.setattr(freedb, 'time', StillClock())
-    monkeypatch.setattr(freedb, '_last_request', None)
     monkeypatch.setattr(CDDB, 'proto', 6)
     monkeypatch.setattr(CDDB, 'default_server', web_server.url + CGI)
     return web_server

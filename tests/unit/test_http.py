@@ -108,8 +108,8 @@ def hanging_up_server():
 )
 def test_urlopen_sends_the_user_agent(web_server, monkeypatch, setting, sent):
     # preferences.txt: "The User-Agent puddletag sends to the web sites its
-    # tag sources read (MusicBrainz, Discogs, Mp3tag's tag sources). The
-    # default names puddletag, its version and its address, as MusicBrainz
+    # tag sources read (MusicBrainz, Discogs, FreeDB, Mp3tag's tag sources).
+    # The default names puddletag, its version and its address, as MusicBrainz
     # asks of every program; leave it empty for the default."
     monkeypatch.setattr(http, 'useragent', http.useragent)
     http.set_useragent(setting)
@@ -480,6 +480,5 @@ def test_nothing_else_sends_requests():
         ('puddlestuff/http.py', 'http.client'),
         ('puddlestuff/http.py', 'urllib.request'),
         ('puddlestuff/libraries/rhythmbox.py', 'urllib.request.url2pathname'),
-        ('puddlestuff/tagsources/CDDB.py', 'urllib.request'),
         ('puddlestuff/tagsources/acoust_id.py', 'acoustid'),
     ]

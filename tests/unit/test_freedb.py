@@ -11,6 +11,7 @@ the disc id, from libdiscid's test data (github.com/metabrainz/libdiscid,
 test/test_put.c).
 """
 
+import errno
 import socket
 import struct
 
@@ -26,34 +27,14 @@ DISC_ID = '0c025603'
 TRACK_INFO = [0x0C025603, 3, 150, 15150, 30150, 600]
 
 
-class FakeClock:
-    """The time module as freedb sees it: time moves only when the source
-    waits, each wait kept in ``sleeps``, or when a test advances it."""
-
-    def __init__(self):
-        self.now = 1_000_000.0
-        self.sleeps = []
-
-    def advance(self, seconds):
-        self.now += seconds
-
-    def monotonic(self):
-        return self.now
-
-    def sleep(self, seconds):
-        self.sleeps.append(seconds)
-        self.now += seconds
-
-    time = monotonic
-
-
 @pytest.fixture
-def clock(monkeypatch):
-    fake = FakeClock()
-    monkeypatch.setattr(freedb, 'time', fake)
-    # When gnudb was last asked something: shared by every FreeDB source.
-    monkeypatch.setattr(freedb, '_last_request', None)
-    return fake
+def closed_port():
+    """A local address nothing listens on. The port stays bound, so no other
+    program takes it during the test."""
+    sock = socket.socket()
+    sock.bind(('127.0.0.1', 0))
+    yield f'http://127.0.0.1:{sock.getsockname()[1]}/'
+    sock.close()
 
 
 @pytest.fixture
@@ -433,6 +414,74 @@ def test_http_error(gnudb):
         freedb.search_by_id(TRACK_INFO)
 
     assert str(excinfo.value) == 'HTTP Error 500: Internal Server Error'
+
+
+@pytest.mark.parametrize(
+    'call',
+    [
+        pytest.param(lambda: freedb.search_by_id(TRACK_INFO), id='search'),
+        pytest.param(lambda: freedb.retrieve('data', DISC_ID), id='retrieve'),
+    ],
+)
+def test_connection_error_reads_as_the_other_sources(closed_port, monkeypatch, clock, call):
+    # Example plugin: "Raise puddlestuff.tagsources.RetrievalError if an error
+    # occurs." The docs are silent on the message and the code: it is the
+    # one the other sources give for the same refused connection.
+    monkeypatch.setattr(CDDB, 'default_server', closed_port)
+
+    with pytest.raises(RetrievalError) as excinfo:
+        call()
+
+    assert str(excinfo.value) == f'Connection Error: [Errno {errno.ECONNREFUSED}] Connection refused'
+    assert excinfo.value.code == 0
+
+
+@pytest.mark.parametrize(
+    'call',
+    [
+        pytest.param(lambda: freedb.search_by_id(TRACK_INFO), id='search'),
+        pytest.param(lambda: freedb.retrieve('data', DISC_ID), id='retrieve'),
+    ],
+)
+def test_http_error_keeps_its_code(gnudb, call):
+    # Example plugin: "Raise puddlestuff.tagsources.RetrievalError if an error
+    # occurs." Synthetic: the HTTP status stays on the error, as the other
+    # sources keep it.
+    gnudb.add(CGI, '', status=500, content_type='text/plain')
+
+    with pytest.raises(RetrievalError) as excinfo:
+        call()
+
+    assert str(excinfo.value) == 'HTTP Error 500: Internal Server Error'
+    assert excinfo.value.code == 500
+
+
+@pytest.mark.parametrize(
+    'call',
+    [
+        pytest.param(lambda: freedb.search_by_id(TRACK_INFO), id='search'),
+        pytest.param(lambda: freedb.retrieve('data', DISC_ID), id='retrieve'),
+    ],
+)
+def test_reply_that_breaks_off_is_an_error(gnudb, call):
+    # Synthetic: the server promises 100 bytes, sends 5 and hangs up. Any
+    # failed request is a RetrievalError.
+    gnudb.add(CGI, '200 d', content_type='text/plain', headers={'Content-Length': '100'})
+
+    with pytest.raises(RetrievalError, match='^Connection Error: '):
+        call()
+
+
+@pytest.mark.parametrize('line', ['200 d', '200 data 940ada0a'])
+def test_a_reply_line_that_is_too_short_is_an_error(gnudb, line):
+    # CDDBPROTO: the answer to a query is "200 categ discid dtitle". Synthetic:
+    # a reply line with fewer words.
+    answer_queries(gnudb, reply(line))
+
+    with pytest.raises(RetrievalError) as excinfo:
+        freedb.search_by_id(TRACK_INFO)
+
+    assert str(excinfo.value) == "The server's reply isn't a CDDB reply."
 
 
 @pytest.mark.timeout(10)

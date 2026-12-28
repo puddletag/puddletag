@@ -15,9 +15,14 @@ from pathlib import Path
 
 import pytest
 
+from puddlestuff import http, version_string
 from puddlestuff.tagsources import CDDB
 
 ROOT = Path(__file__).resolve().parents[2]
+
+# preferences.txt: "The default names puddletag, its version and its
+# address, as MusicBrainz asks of every program".
+DEFAULT_USERAGENT = f'puddletag/{version_string} ( https://github.com/puddletag/puddletag )'
 
 CGI = '/~cddb/cddb.cgi'
 DISC_ID = '0c025603'
@@ -33,7 +38,7 @@ USER_VARIABLES = ('EMAIL', 'LNAME', 'LOGNAME', 'USER', 'USERNAME')
 
 
 @pytest.fixture
-def cddb(monkeypatch, web_server):
+def cddb(monkeypatch, web_server, clock):
     """The CGI's address on the local server, at protocol level 6: the level
     freedb sets when it's imported, as the tagsources package always does."""
     monkeypatch.setattr(CDDB, 'proto', 6)
@@ -397,6 +402,44 @@ def test_level_6_reply_that_is_not_utf8(web_server, cddb):
     status, data = served_read(web_server, cddb, body.encode('latin-1'))
 
     assert (data['DTITLE'], data['TTITLE0']) == ('Café / Déjà vu', 'Naïve')
+
+
+@pytest.mark.parametrize(
+    'call',
+    [
+        pytest.param(lambda url: CDDB.query(TRACK_INFO, server_url=url, **HELLO), id='query'),
+        pytest.param(lambda url: CDDB.read('rock', DISC_ID, server_url=url, **HELLO), id='read'),
+    ],
+)
+@pytest.mark.parametrize(
+    ('setting', 'sent'),
+    [
+        pytest.param('', DEFAULT_USERAGENT, id='empty'),
+        pytest.param('Synthetic/1.0 ( https://example.org )', 'Synthetic/1.0 ( https://example.org )', id='set'),
+    ],
+)
+def test_requests_send_puddletags_user_agent(web_server, cddb, monkeypatch, call, setting, sent):
+    # preferences.txt: "The User-Agent puddletag sends to the web sites its
+    # tag sources read (MusicBrainz, Discogs, FreeDB, Mp3tag's tag sources)."
+    monkeypatch.setattr(http, 'useragent', http.useragent)
+    http.set_useragent(setting)
+    web_server.add(CGI, reply('202 No match for disc ID.'), content_type='text/plain')
+
+    call(cddb)
+
+    [request] = web_server.requests
+    assert request.headers['User-Agent'] == sent
+
+
+def test_requests_are_a_second_apart(web_server, cddb, clock):
+    # CHANGELOG 1.0.0beta5: "Rate limiting for FreeDB as too many requests at
+    # once causes errors."
+    web_server.add(CGI, reply('202 No match for disc ID.'), content_type='text/plain')
+
+    CDDB.query(TRACK_INFO, server_url=cddb, **HELLO)
+    CDDB.read('rock', DISC_ID, server_url=cddb, **HELLO)
+
+    assert clock.sleeps == [1]
 
 
 def test_read_keeps_the_space_where_a_line_was_split(web_server, cddb):

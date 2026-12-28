@@ -8,16 +8,19 @@
 
 import email.utils
 import getpass
+import io
 import os
 import re
 import socket
 import urllib.parse
-import urllib.request
 
-from puddlestuff import http
+from puddlestuff import tagsources
 
 name = 'CDDB.py'
 version = 1.4
+
+# Seconds between two requests: the server refuses too many at once.
+GAP = 1
 
 
 def _hello_names():
@@ -75,7 +78,7 @@ def query(track_info, server_url=None, user=None, host=None, client_name=name, c
     )
     url = f'{server_url}?{params}'
 
-    response = urllib.request.urlopen(url, timeout=http.TIMEOUT)
+    response = io.BytesIO(tagsources.fetch(url, gap=GAP))
 
     # Four elements in header: status, category, disc-id, title
     header = _decode(response.readline()).rstrip().split(' ', 3)
@@ -127,7 +130,7 @@ def read(category, disc_id, server_url=None, user=None, host=None, client_name=n
     )
     url = f'{server_url}?{params}'
 
-    response = urllib.request.urlopen(url, timeout=http.TIMEOUT)
+    response = io.BytesIO(tagsources.fetch(url, gap=GAP))
 
     header = _decode(response.readline()).rstrip().split(' ', 3)
 

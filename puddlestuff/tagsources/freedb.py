@@ -2,8 +2,6 @@ from . import CDDB
 
 CDDB.proto = 6  # utf8 instead of latin1
 
-import time
-
 from puddlestuff import audioinfo, version_string
 from puddlestuff.tagsources import RetrievalError
 from puddlestuff.util import split_by_tag, to_string, translate
@@ -129,10 +127,6 @@ def query(category, discid):
 def retrieve(category, discid):
     try:
         info, tracks = query(category, discid)
-    except RetrievalError:
-        raise
-    except OSError as e:
-        raise RetrievalError(str(e)) from e
     except ValueError as e:
         raise RetrievalError(translate('FreeDB', "The server's reply isn't a CDDB reply.")) from e
     if 'disc_id' not in info:
@@ -160,9 +154,7 @@ def search(tracklist):
 def search_by_id(discid):
     try:
         stat, discs = CDDB.query(discid, **CLIENTINFO)
-    except OSError as e:
-        raise RetrievalError(str(e)) from e
-    except ValueError as e:
+    except (IndexError, ValueError) as e:
         raise RetrievalError(translate('FreeDB', "The server's reply isn't a CDDB reply.")) from e
     if stat not in [200, 210, 211]:
         return []
@@ -171,20 +163,6 @@ def search_by_id(discid):
             discs = [discs]
         return [(convert_info(info), []) for info in discs]
     return []
-
-
-_last_request = None
-
-
-def _wait():
-    """Keeps the requests to the server a second apart: it refuses too many
-    at once."""
-    global _last_request
-    if _last_request is not None:
-        wait = _last_request + 1 - time.monotonic()
-        if wait > 0:
-            time.sleep(wait)
-    _last_request = time.monotonic()
 
 
 class FreeDB:
@@ -198,7 +176,6 @@ class FreeDB:
 
     def search(self, album, files):
         if files:
-            _wait()
             results = search(files)
             if results:
                 results[0] = self.retrieve(results[0][0])
@@ -211,7 +188,6 @@ class FreeDB:
         if discid in self.__retrieved:
             return self.__retrieved[discid]
         else:
-            _wait()
             info, tracks = retrieve_from_info(info)
             self.__retrieved[info['#discid']] = [info, tracks]
             return info, tracks
