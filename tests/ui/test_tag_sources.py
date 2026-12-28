@@ -733,6 +733,8 @@ def test_failed_retrieval_keeps_the_album_expandable(mainwin, make_audio, tmp_pa
     # source and error.
     window, paths = load(mainwin, make_audio, tmp_path, qtbot, user)
     fail_to_retrieve(user, qtbot, window, RetrievalError('Synthetic failure'), 'An error occurred: Synthetic failure')
+    # The label shows the error before the retrieval's thread ends.
+    qtbot.waitUntil(window.listbox.isEnabled)
     assert window.listbox.model().hasChildren(album_index(window, 'Alpha'))
 
 
