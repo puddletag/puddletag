@@ -7,8 +7,8 @@ a feature, or improve the docs or a translation.
   [Discussions](https://github.com/puddletag/puddletag/discussions), bugs
   to the [issue tracker](https://github.com/puddletag/puddletag/issues).
   In puddletag, Help > Report a problem fills a report in for you.
-- Issues labelled
-  [newcomers](https://github.com/puddletag/puddletag/labels/newcomers)
+- Issues labelled [good first
+  issue](https://github.com/puddletag/puddletag/labels/good%20first%20issue)
   are a good place to start.
 - For a larger change, open an issue first, so we can agree on the
   approach before you spend time on it.
