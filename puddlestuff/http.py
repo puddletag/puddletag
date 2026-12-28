@@ -80,6 +80,19 @@ def _wait_for_turn(host, gap):
         time.sleep(wait)
 
 
+class _Redirects(urllib.request.HTTPRedirectHandler):
+    """Follows a redirect without giving a caller's token to another site:
+    urllib passes on every header."""
+
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        request = super().redirect_request(req, fp, code, msg, headers, newurl)
+        # Not Request.host: behind a proxy that becomes the proxy's.
+        old, new = (urllib.parse.urlsplit(r.full_url)[:2] for r in (req, request))
+        if old != new:
+            request.remove_header('Authorization')
+        return request
+
+
 def _send(uri, headers):
     """Sends one request: the reply's bytes, unzipped, and its HTTP code."""
     request = urllib.request.Request(uri)
@@ -87,7 +100,7 @@ def _send(uri, headers):
     request.add_header('User-Agent', get_useragent())
     for name, value in headers.items():
         request.add_header(name, value)
-    with urllib.request.build_opener().open(request, timeout=TIMEOUT) as page:
+    with urllib.request.build_opener(_Redirects).open(request, timeout=TIMEOUT) as page:
         data = page.read()
     zipped = page.headers.get('Content-Encoding', '').lower() in ('gzip', 'x-gzip')
     # A caller that sends its own Accept-Encoding unzips the reply itself.
