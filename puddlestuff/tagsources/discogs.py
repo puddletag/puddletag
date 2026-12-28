@@ -1,4 +1,3 @@
-import gzip
 import json
 import numbers
 import re
@@ -294,20 +293,13 @@ def retrieve_album(info, image=LARGEIMAGE, rls_type=None):
 
 
 def urlopen(url, token=''):
-    headers = {'Accept-Encoding': 'gzip'}
+    headers = {}
     if token:
         headers['Authorization'] = f'Discogs token={token}'
 
     _wait()
 
-    data = tagsources_urlopen(url, headers=headers)
-
-    try:
-        data = gzip.decompress(data)
-    except OSError:
-        'Gzipped data not returned.'
-
-    return data
+    return tagsources_urlopen(url, headers=headers)
 
 
 class Discogs:

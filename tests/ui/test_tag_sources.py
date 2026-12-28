@@ -5,6 +5,7 @@ the network; the real sources' parsing is tested on its own. Synthetic
 files, albums and images.
 """
 
+import gzip
 import json
 import logging
 import threading
@@ -3004,3 +3005,20 @@ def test_discogs_api_key_is_saved_as_api_key(mainwin, qtbot, user, monkeypatch):
         'Retrieve Cover': True,
     }
     assert discogs.API_KEY == 'synthetic-token'
+
+
+def test_damaged_reply_is_an_error_the_window_names(mainwin, user, qtbot, web_server, monkeypatch, listed):
+    # The example plugin: "turns every failure into a RetrievalError", which
+    # the Tag Sources window shows. A gzip reply that breaks off is synthetic.
+    release = (Path(__file__).parent.parent / 'data' / 'discogs' / 'release-249504.json').read_bytes()
+    monkeypatch.setattr(discogs, 'RELEASE_URL', web_server.url + '/releases/%s')
+    web_server.add('/releases/249504', gzip.compress(release)[:-6], headers={'Content-Encoding': 'gzip'})
+    window = open_tag_sources(user, qtbot)
+    pick(user, qtbot, window.sourcelist, 'Discogs.com')
+    user.click(window.searchEdit)
+    user.type('249504')
+
+    search_ended(user, qtbot, window)
+
+    assert window.label.text().startswith('An error occurred: Connection Error: ')
+    assert [m for m in listed() if m[0] in ('ERROR', 'WARNING')] == []

@@ -111,3 +111,19 @@ def test_web_server_answers_404_to_anything_else_and_records_it(web_server):
     assert error.value.code == 404
     assert web_server.unmatched == ['GET /nothing?q=1']
     web_server.unmatched.clear()
+
+
+def test_web_server_sends_the_headers_a_test_gives(web_server):
+    web_server.add('/a', 'one', headers={'Retry-After': '3'})
+    with urllib.request.urlopen(web_server.url + '/a', timeout=5) as response:
+        assert response.headers['Retry-After'] == '3'
+
+
+def test_web_server_answers_a_number_of_times(web_server):
+    web_server.add('/a', 'later')
+    web_server.add('/a', 'first', times=1)
+    answers = []
+    for _ in range(2):
+        with urllib.request.urlopen(web_server.url + '/a', timeout=5) as response:
+            answers.append(response.read())
+    assert answers == [b'first', b'later']

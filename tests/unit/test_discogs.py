@@ -1027,7 +1027,10 @@ def test_gzipped_answer(source, web_server):
     """Synthetic: the requests ask for gzip, and a gzipped answer is read as
     the release."""
     web_server.add(
-        '/releases/249504', gzip.compress((DATA / 'release-249504.json').read_bytes()), content_type='application/json'
+        '/releases/249504',
+        gzip.compress((DATA / 'release-249504.json').read_bytes()),
+        content_type='application/json',
+        headers={'Content-Encoding': 'gzip'},
     )
 
     assert retrieve(source, NEVER_GONNA)[0]['album'] == 'Never Gonna Give You Up'

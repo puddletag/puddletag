@@ -1,11 +1,13 @@
 """The one place puddletag sends web requests from: fetch. pyacoustid
 still sends AcoustID's itself."""
 
+import gzip
 import http.client
 import re
 import urllib.error
 import urllib.parse
 import urllib.request
+import zlib
 
 from . import version_string
 from .translations import translate
@@ -62,17 +64,23 @@ def set_useragent(agent):
 def fetch(url, headers=None, *, code=False):
     """The bytes at url, or (bytes, HTTP code) with code=True; a failure is
     a RetrievalError."""
+    headers = headers or {}
     request = urllib.request.Request(iri_to_uri(url))
+    request.add_header('Accept-Encoding', 'gzip')
     request.add_header('User-Agent', get_useragent())
-    for name, value in (headers or {}).items():
+    for name, value in headers.items():
         request.add_header(name, value)
     try:
-        page = urllib.request.build_opener().open(request, timeout=TIMEOUT)
-        data = page.read()
+        with urllib.request.build_opener().open(request, timeout=TIMEOUT) as page:
+            data = page.read()
+        zipped = page.headers.get('Content-Encoding', '').lower() in ('gzip', 'x-gzip')
+        # A caller that sends its own Accept-Encoding unzips the reply itself.
+        if zipped and 'accept-encoding' not in map(str.lower, headers):
+            data = gzip.decompress(data)
     except urllib.error.HTTPError as e:
         raise RetrievalError(str(e), e.code) from e
     except urllib.error.URLError as e:
         raise RetrievalError(translate('Defaults', 'Connection Error: {}').format(e.reason)) from e
-    except (OSError, http.client.HTTPException) as e:
+    except (EOFError, OSError, http.client.HTTPException, zlib.error) as e:
         raise RetrievalError(translate('Defaults', 'Connection Error: {}').format(e)) from e
     return (data, page.code) if code else data

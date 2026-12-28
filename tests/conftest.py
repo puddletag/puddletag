@@ -194,6 +194,19 @@ class ServedRequest:
         return urllib.parse.parse_qs(body.decode('utf-8'), keep_blank_values=True)
 
 
+@dataclass
+class Answer:
+    """What the local web server sends for a path (WebServer.add)."""
+
+    path: str
+    query: dict
+    form: dict
+    status: int
+    body: bytes
+    headers: dict
+    times: int | None
+
+
 class WebServer:
     """Canned web responses on 127.0.0.1, for the tag sources' tests.
 
@@ -230,41 +243,70 @@ class WebServer:
                     self.headers,
                     self.rfile.read(length),
                 )
-                status, body, content_type = server._answer(request)
-                self.send_response(status)
-                self.send_header('Content-Type', content_type)
-                self.send_header('Content-Length', str(len(body)))
+                answer = server._answer(request)
+                self.send_response(answer.status)
+                for name, value in {'Content-Length': str(len(answer.body)), **answer.headers}.items():
+                    self.send_header(name, value)
                 self.end_headers()
-                self.wfile.write(body)
+                self.wfile.write(answer.body)
 
             do_GET = do_POST = serve
 
         self._httpd = http.server.ThreadingHTTPServer(('127.0.0.1', 0), Handler)
         self.url = f'http://127.0.0.1:{self._httpd.server_port}'
+        # The same server under another host name, for a source that asks two hosts.
+        self.other_url = self.url.replace('127.0.0.1', 'localhost')
         self._thread = threading.Thread(target=self._httpd.serve_forever, kwargs={'poll_interval': 0.05}, daemon=True)
         self._thread.start()
 
-    def add(self, path, body=b'', status=200, content_type='application/octet-stream', query=None, form=None):
-        """``body``: bytes, str (sent as UTF-8) or a Path (its bytes)."""
+    def add(
+        self,
+        path,
+        body=b'',
+        status=200,
+        content_type='application/octet-stream',
+        query=None,
+        form=None,
+        headers=None,
+        times=None,
+    ):
+        """``body``: bytes, str (sent as UTF-8) or a Path (its bytes).
+        ``headers``: a dict of headers sent with the answer, eg. Retry-After;
+        one given here replaces the server's own. ``times``: how many
+        requests it answers; the answers added before it then take over."""
         if isinstance(body, Path):
             body = body.read_bytes()
         elif isinstance(body, str):
             body = body.encode('utf-8')
         with self._lock:
-            self._routes.append((path, query or {}, form or {}, (status, body, content_type)))
+            self._routes.append(
+                Answer(
+                    path,
+                    query or {},
+                    form or {},
+                    status,
+                    body,
+                    {'Content-Type': content_type, **(headers or {})},
+                    times,
+                )
+            )
 
     def _answer(self, request):
         with self._lock:
             self.requests.append(request)
-            for path, query, form, answer in reversed(self._routes):
+            for answer in reversed(self._routes):
                 if (
-                    path == request.path
-                    and all(request.query.get(name) == [value] for name, value in query.items())
-                    and all(request.form.get(name) == [value] for name, value in form.items())
+                    answer.times != 0
+                    and answer.path == request.path
+                    and all(request.query.get(name) == [value] for name, value in answer.query.items())
+                    and all(request.form.get(name) == [value] for name, value in answer.form.items())
                 ):
+                    if answer.times is not None:
+                        answer.times -= 1
                     return answer
             self.unmatched.append(f'{request.method} {request.path}?{request.raw_query}')
-            return 404, f'no canned response for {request.method} {request.path}'.encode(), 'text/plain'
+            body = f'no canned response for {request.method} {request.path}'.encode()
+            return Answer(request.path, {}, {}, 404, body, {'Content-Type': 'text/plain'}, None)
 
     def close(self):
         self._httpd.shutdown()
@@ -274,8 +316,8 @@ class WebServer:
 @pytest.fixture
 def web_server(monkeypatch):
     # A proxy from the environment would send 127.0.0.1's requests elsewhere.
-    monkeypatch.setenv('NO_PROXY', '127.0.0.1')
-    monkeypatch.setenv('no_proxy', '127.0.0.1')
+    monkeypatch.setenv('NO_PROXY', '127.0.0.1,localhost')
+    monkeypatch.setenv('no_proxy', '127.0.0.1,localhost')
     server = WebServer()
     yield server
     server.close()

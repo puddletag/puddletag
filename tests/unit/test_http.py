@@ -1,5 +1,5 @@
 """The web requests puddletag sends (puddlestuff/http.py): the user agent and
-the address they carry, and the errors a download ends in.
+the address they carry, the errors a download ends in and compressed replies.
 
 The docs' example tag source plugin (docs/source/tagsource_plugin) asks
 plugins to "use puddlestuff.tagsources.urlopen instead of the generic urllib
@@ -11,6 +11,7 @@ synthetic.
 
 import ast
 import errno
+import gzip
 import socket
 import threading
 from pathlib import Path
@@ -270,6 +271,62 @@ def test_discogs_download_times_out(silent_server, monkeypatch, no_wait):
     with pytest.raises(RetrievalError, match='^Connection Error: timed out$') as error:
         discogs.urlopen(silent_server)
     assert error.value.code == 0
+
+
+# Compressed replies -----------------------------------------------------------
+
+ZIPPED = gzip.compress(b'Synthetic page ' * 20)
+# A download that breaks off, one whose bytes changed on the way, and one
+# whose checksum is wrong (synthetic).
+DAMAGED = {
+    'bad-checksum': ZIPPED[:-8] + bytes(8),
+    'corrupt': ZIPPED[:12] + bytes(byte ^ 0xFF for byte in ZIPPED[12:]),
+    'cut-off': ZIPPED[:-6],
+}
+
+
+# RFC 9110, 12.5.3: "When sent by a user agent in a request, Accept-Encoding
+# indicates the content codings acceptable in a response."
+@pytest.mark.parametrize('opener', OPENERS)
+def test_every_download_accepts_gzip(web_server, no_wait, opener):
+    web_server.add('/page', b'Synthetic page')
+    opener(web_server.url + '/page')
+    assert web_server.requests[-1].headers['Accept-Encoding'] == 'gzip'
+
+
+# RFC 9110, 8.4: "what decoding mechanisms have to be applied in order to
+# obtain data"; 8.4.1.3: 'A recipient SHOULD consider "x-gzip" to be
+# equivalent to "gzip".'
+@pytest.mark.parametrize('opener', OPENERS)
+@pytest.mark.parametrize('coding', ['gzip', 'x-gzip'])
+def test_a_gzipped_reply_is_unzipped(web_server, no_wait, opener, coding):
+    web_server.add('/page', ZIPPED, headers={'Content-Encoding': coding})
+    assert opener(web_server.url + '/page') == b'Synthetic page ' * 20
+
+
+# The example plugin: "turns every failure into a RetrievalError".
+@pytest.mark.parametrize('opener', OPENERS)
+@pytest.mark.parametrize('damage', sorted(DAMAGED))
+def test_a_damaged_gzip_reply_is_a_retrieval_error(web_server, no_wait, opener, damage):
+    web_server.add('/page', DAMAGED[damage], headers={'Content-Encoding': 'gzip'})
+    with pytest.raises(RetrievalError, match='^Connection Error: ') as error:
+        opener(web_server.url + '/page')
+    assert error.value.code == 0
+
+
+# RFC 9110, 8.4: "the sender that applied the encodings MUST generate a
+# Content-Encoding header field". A file that is itself a .gz has none.
+@pytest.mark.parametrize('opener', OPENERS)
+def test_a_reply_not_marked_as_gzip_is_kept(web_server, no_wait, opener):
+    web_server.add('/page', ZIPPED)
+    assert opener(web_server.url + '/page') == ZIPPED
+
+
+# Docs-silent: a plugin written before puddletag unzipped replies asks for
+# gzip itself and unzips what it gets.
+def test_a_caller_that_asks_for_gzip_unzips_it_itself(web_server):
+    web_server.add('/page', ZIPPED, headers={'Content-Encoding': 'gzip'})
+    assert tagsources.urlopen(web_server.url + '/page', headers={'accept-encoding': 'gzip'}) == ZIPPED
 
 
 # Every way out ----------------------------------------------------------------
