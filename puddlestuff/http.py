@@ -1,0 +1,78 @@
+"""The one place puddletag sends web requests from: fetch. pyacoustid
+still sends AcoustID's itself."""
+
+import http.client
+import re
+import urllib.error
+import urllib.parse
+import urllib.request
+
+from . import version_string
+from .translations import translate
+
+
+class WebServiceError(OSError):
+    pass
+
+
+class RetrievalError(WebServiceError):
+    def __init__(self, msg, code=0):
+        WebServiceError.__init__(self, msg)
+        self.code = code
+
+
+# MusicBrainz asks for "Application name/<version> ( contact-url )".
+DEFAULT_USERAGENT = f'puddletag/{version_string} ( https://github.com/puddletag/puddletag )'
+useragent = DEFAULT_USERAGENT
+# Seconds a request waits for the server before it gives up.
+TIMEOUT = 30
+
+
+def iri_to_uri(iri):
+    """The address as a URI (RFC 3987, 3.1): the host in IDNA; elsewhere
+    spaces, control characters and every non-ASCII character as their UTF-8
+    bytes, percent-encoded."""
+    parts = urllib.parse.urlsplit(iri)
+    netloc = parts.netloc.encode('idna').decode('ascii')
+    path, query, fragment = (
+        re.sub('[^\x21-\x7e]+', lambda m: urllib.parse.quote(m.group()), part)
+        for part in (parts.path, parts.query, parts.fragment)
+    )
+    return urllib.parse.urlunsplit((parts.scheme, netloc, path, query, fragment))
+
+
+def get_useragent():
+    return useragent or DEFAULT_USERAGENT
+
+
+def current_useragent(agent):
+    """DEFAULT_USERAGENT when the text is a default of some version:
+    Preferences saves the default of the day, so an older version's is
+    the default too."""
+    if re.fullmatch(r'puddletag/\S+( \( \S+ \))?', agent):
+        return DEFAULT_USERAGENT
+    return agent
+
+
+def set_useragent(agent):
+    global useragent
+    useragent = current_useragent(agent)
+
+
+def fetch(url, headers=None, *, code=False):
+    """The bytes at url, or (bytes, HTTP code) with code=True; a failure is
+    a RetrievalError."""
+    request = urllib.request.Request(iri_to_uri(url))
+    request.add_header('User-Agent', get_useragent())
+    for name, value in (headers or {}).items():
+        request.add_header(name, value)
+    try:
+        page = urllib.request.build_opener().open(request, timeout=TIMEOUT)
+        data = page.read()
+    except urllib.error.HTTPError as e:
+        raise RetrievalError(str(e), e.code) from e
+    except urllib.error.URLError as e:
+        raise RetrievalError(translate('Defaults', 'Connection Error: {}').format(e.reason)) from e
+    except (OSError, http.client.HTTPException) as e:
+        raise RetrievalError(translate('Defaults', 'Connection Error: {}').format(e)) from e
+    return (data, page.code) if code else data

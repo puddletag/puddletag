@@ -821,10 +821,10 @@ def test_dropped_address_that_cant_be_fetched_is_named(mainwin, user, load, qtbo
     # tut3.txt says nothing of a web address that can't be fetched; menus.txt,
     # Messages: "what it couldn't do ..., and why." Synthetic: an address
     # dropped on the picture, and a connection that fails.
-    def urlopen(url, *args, **kwargs):
+    def fetch(url, *args, **kwargs):
         raise RetrievalError('Connection Error: timed out')
 
-    monkeypatch.setattr('puddlestuff.tagsources.urlopen', urlopen)
+    monkeypatch.setattr('puddlestuff.http.fetch', fetch)
     load('mp3', [])
     pic = artwork(user, mainwin, qtbot)
     select(user, 1)

@@ -26,6 +26,7 @@ from .. import audioinfo, messages
 from ..constants import CHECKBOX, COMBO, CONFIGDIR, RIGHTDOCK, SPINBOX, TEXT
 from ..findfunc import FuncError
 from ..functions import replace_regex
+from ..http import DEFAULT_USERAGENT, current_useragent, set_useragent
 from ..puddleobjects import (
     ListBox,
     ListButtons,
@@ -37,12 +38,9 @@ from ..puddleobjects import (
     winsettings,
 )
 from ..tagsources import (
-    DEFAULT_USERAGENT,
     RetrievalError,
     SubmissionError,
-    current_useragent,
     mp3tag,
-    set_useragent,
     status_obj,
     tagsources,
     write_log,

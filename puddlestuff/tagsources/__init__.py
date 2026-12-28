@@ -1,26 +1,20 @@
-import http.client
 import logging
 import re
-import urllib.error
-import urllib.parse
-import urllib.request
 from importlib import import_module
 
 from PyQt6.QtCore import QT_TRANSLATE_NOOP, QObject, pyqtSignal
 
-from .. import version_string
+# get_useragent, iri_to_uri and set_useragent: for the plugins that import them from here.
+from ..http import (
+    RetrievalError,
+    WebServiceError,
+    fetch,
+    get_useragent,  # noqa: F401
+    iri_to_uri,  # noqa: F401
+    set_useragent,  # noqa: F401
+)
 from ..messages import expected, translated
 from ..util import translate
-
-
-class WebServiceError(OSError):
-    pass
-
-
-class RetrievalError(WebServiceError):
-    def __init__(self, msg, code=0):
-        WebServiceError.__init__(self, msg)
-        self.code = code
 
 
 class SubmissionError(WebServiceError):
@@ -40,11 +34,6 @@ class _SignalObject(QObject):
 
 
 status_obj = _SignalObject()
-# MusicBrainz asks for "Application name/<version> ( contact-url )".
-DEFAULT_USERAGENT = f'puddletag/{version_string} ( https://github.com/puddletag/puddletag )'
-useragent = DEFAULT_USERAGENT
-# Seconds a request waits for the server before it gives up.
-TIMEOUT = 30
 
 
 def get_encoding(page, decode=False, default=None):
@@ -72,19 +61,6 @@ def find_id(tracks, field):
             return value[0]
 
 
-def iri_to_uri(iri):
-    """The address as a URI (RFC 3987, 3.1): the host in IDNA; elsewhere
-    spaces, control characters and every non-ASCII character as their UTF-8
-    bytes, percent-encoded."""
-    parts = urllib.parse.urlsplit(iri)
-    netloc = parts.netloc.encode('idna').decode('ascii')
-    path, query, fragment = (
-        re.sub('[^\x21-\x7e]+', lambda m: urllib.parse.quote(m.group()), part)
-        for part in (parts.path, parts.query, parts.fragment)
-    )
-    return urllib.parse.urlunsplit((parts.scheme, netloc, path, query, fragment))
-
-
 def parse_searchstring(text):
     try:
         text = [z.split(';') for z in text.split('|') if z]
@@ -103,39 +79,10 @@ def set_status(msg):
     status_obj.statusChanged.emit(msg)
 
 
-def get_useragent():
-    return useragent or DEFAULT_USERAGENT
-
-
-def current_useragent(agent):
-    """DEFAULT_USERAGENT when the text is a default of some version:
-    Preferences saves the default of the day, so an older version's is
-    the default too."""
-    if re.fullmatch(r'puddletag/\S+( \( \S+ \))?', agent):
-        return DEFAULT_USERAGENT
-    return agent
-
-
-def set_useragent(agent):
-    global useragent
-    useragent = current_useragent(agent)
-
-
 def urlopen(url, mask=True, code=False, headers=None):
-    request = urllib.request.Request(iri_to_uri(url))
-    request.add_header('User-Agent', get_useragent())
-    for name, value in (headers or {}).items():
-        request.add_header(name, value)
-    try:
-        page = urllib.request.build_opener().open(request, timeout=TIMEOUT)
-        data = page.read()
-    except urllib.error.HTTPError as e:
-        raise RetrievalError(str(e), e.code) from e
-    except urllib.error.URLError as e:
-        raise RetrievalError(translate('Defaults', 'Connection Error: {}').format(e.reason)) from e
-    except (OSError, http.client.HTTPException) as e:
-        raise RetrievalError(translate('Defaults', 'Connection Error: {}').format(e)) from e
-    return (data, page.code) if code else data
+    """fetch() under the name plugins import. mask does nothing: it stays
+    for the plugins that pass it."""
+    return fetch(url, headers=headers, code=code)
 
 
 def write_log(msg, *args):

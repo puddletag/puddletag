@@ -16,7 +16,7 @@ import struct
 
 import pytest
 
-from puddlestuff import audioinfo, tagsources
+from puddlestuff import audioinfo, http
 from puddlestuff.tagsources import CDDB, RetrievalError, freedb
 
 CGI = '/~cddb/cddb.cgi'
@@ -440,7 +440,7 @@ def test_silent_gnudb_times_out(silent_server, monkeypatch, clock):
     # Synthetic: a server that accepts the connection and never answers is
     # reported, not waited on for ever.
     monkeypatch.setattr(CDDB, 'default_server', silent_server)
-    monkeypatch.setattr(tagsources, 'TIMEOUT', 0.2)
+    monkeypatch.setattr(http, 'TIMEOUT', 0.2)
 
     with pytest.raises(RetrievalError) as excinfo:
         freedb.search_by_id(TRACK_INFO)

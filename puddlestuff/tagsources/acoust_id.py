@@ -5,7 +5,7 @@ from itertools import chain, product, starmap
 import acoustid
 from PyQt6.QtCore import QT_TRANSLATE_NOOP
 
-from puddlestuff import audioinfo, tagsources
+from puddlestuff import audioinfo, http
 from puddlestuff.constants import SPINBOX, TEXT
 from puddlestuff.messages import Text, log_text
 from puddlestuff.tagsources import MissingProgramError, RetrievalError, SubmissionError, set_status, write_log
@@ -153,7 +153,7 @@ def match(apikey, path, fp=None, dur=None, meta='releases recordings tracks'):
     path = os.path.abspath(os.path.expanduser(path))
     if None in (fp, dur):
         dur, fp = fingerprint_file(path)
-    response = acoustid.lookup(apikey, fp, dur, meta, timeout=tagsources.TIMEOUT)
+    response = acoustid.lookup(apikey, fp, dur, meta, timeout=http.TIMEOUT)
     return response, fp
 
 
@@ -396,7 +396,7 @@ class AcoustID:
         )
         set_status(msg)
         try:
-            acoustid.submit(API_KEY, self.__user_key, data, timeout=tagsources.TIMEOUT)
+            acoustid.submit(API_KEY, self.__user_key, data, timeout=http.TIMEOUT)
         except acoustid.WebServiceError as e:
             logging.debug('Submit failed', exc_info=True)
             message = SUBMIT_ERROR_MSG.format(str(e))

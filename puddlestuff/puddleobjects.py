@@ -84,7 +84,7 @@ from PyQt6.QtWidgets import (
     QWidget,
 )
 
-from . import audioinfo, constants, messages, steps
+from . import audioinfo, constants, http, messages, steps
 from .audioinfo import DATA, DEFAULT_COVER, DESCRIPTION, IMAGETYPE, INFOTAGS, get_mime
 from .constants import ACTIONDIR, CONFIGDIR
 from .translations import translate
@@ -2428,22 +2428,19 @@ class PicWidget(QWidget):
 
         The filenames need to be passes as str arguments, one filename
         per argument. Lists and tuples need to be unpacked by the caller."""
-        # I really need to sort out these circular references.
-        from .tagsources import RetrievalError, urlopen
-
         images = []
 
         for filename in filenames:
             image = QImage()
             try:
-                data = urlopen(filename)
-            except (ValueError, RetrievalError) as url_error:
+                data = http.fetch(filename)
+            except (ValueError, http.RetrievalError) as url_error:
                 try:
                     with open(filename, 'rb') as f:
                         data = f.read()
                 except OSError as e:
                     # For a web address, why it couldn't be fetched.
-                    error = url_error if isinstance(url_error, RetrievalError) else e
+                    error = url_error if isinstance(url_error, http.RetrievalError) else e
                     logging.error(
                         QT_TRANSLATE_NOOP('Messages', "Couldn't read the cover %s: %s"),
                         filename,

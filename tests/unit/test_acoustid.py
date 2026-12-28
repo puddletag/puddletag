@@ -19,7 +19,7 @@ import acoustid
 import mutagen.id3
 import pytest
 
-from puddlestuff import audioinfo, messages, tagsources
+from puddlestuff import audioinfo, http, messages
 from puddlestuff.tagsources import RetrievalError, SubmissionError, musicbrainz
 
 DATA = Path(__file__).parent.parent / 'data'
@@ -377,7 +377,7 @@ def test_fingerprint_comes_from_pyacoustids_public_call(acoust_id, monkeypatch):
 @pytest.mark.timeout(10)
 def test_lookup_gives_up_on_a_silent_server(source, silent_server, monkeypatch, make_audio):
     # The docs don't say; every other source's request has this timeout.
-    monkeypatch.setattr(tagsources, 'TIMEOUT', 0.2)
+    monkeypatch.setattr(http, 'TIMEOUT', 0.2)
     acoustid.set_base_url(silent_server)
     path = make_audio('a.flac')  # synthetic: no tags
     with pytest.raises(RetrievalError, match='timed out'):
@@ -735,7 +735,7 @@ def test_dropped_connection_stops_the_submit(submitter, closed_server, log, make
 def test_submit_gives_up_on_a_silent_server(submitter, silent_server, monkeypatch, make_audio):
     # The docs don't say; every other source's request has this timeout.
     path = make_audio('a.flac', acoustid_fingerprint='AQABstored')
-    monkeypatch.setattr(tagsources, 'TIMEOUT', 0.2)
+    monkeypatch.setattr(http, 'TIMEOUT', 0.2)
     acoustid.set_base_url(silent_server)
     with pytest.raises(SubmissionError, match='timed out'):
         submitter.submit(tags(path))

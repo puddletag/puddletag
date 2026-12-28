@@ -14,8 +14,9 @@ import pytest
 from PyQt6.QtCore import QTranslator
 
 from puddlestuff import messages
+from puddlestuff.http import DEFAULT_USERAGENT
 from puddlestuff.mainwin.tagsources import load_mp3tag_sources, tag_source_search
-from puddlestuff.tagsources import DEFAULT_USERAGENT, RetrievalError, discogs, mp3tag
+from puddlestuff.tagsources import RetrievalError, discogs, mp3tag
 from puddlestuff.util import split_by_field
 from test_discogs import FakeClock
 

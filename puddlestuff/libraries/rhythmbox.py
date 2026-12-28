@@ -19,9 +19,9 @@
 # Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 
 import os
-import urllib.request
 from collections import defaultdict
 from os import path
+from urllib.request import url2pathname
 from xml.sax import make_parser
 from xml.sax.handler import ContentHandler
 
@@ -39,7 +39,7 @@ author = 'concentricpuddle'
 
 
 def getFilename(filename):
-    filename = urllib.request.url2pathname(filename)
+    filename = url2pathname(filename)
 
     if filename.startswith('file://'):
         filename = filename[len('file://') :]

@@ -13,7 +13,7 @@ from xml.dom import minidom
 
 import pytest
 
-from puddlestuff import messages, tagsources, version_string
+from puddlestuff import http, messages, version_string
 from puddlestuff.tagsources import RetrievalError, musicbrainz
 
 DATA = Path(__file__).parent.parent / 'data' / 'musicbrainz'
@@ -1041,7 +1041,7 @@ def test_musicbrainz_is_told_who_to_contact(source, web_server, monkeypatch):
     needs to include a User-Agent header, with enough information in the
     User-Agent for us (MusicBrainz) to contact the application maintainers",
     as "Application name/<version> ( contact-url )"."""
-    monkeypatch.setattr(tagsources, 'useragent', tagsources.useragent)
+    monkeypatch.setattr(http, 'useragent', http.useragent)
     source.search('Abbey Road', ['The Beatles'])
     [request] = web_server.requests
     assert request.headers['User-Agent'] == DEFAULT_USERAGENT
@@ -1051,8 +1051,8 @@ def test_the_preferences_user_agent_is_sent(source, web_server, monkeypatch):
     """preferences.txt: "The User-Agent puddletag sends to the web sites its
     tag sources read (MusicBrainz, Discogs, Mp3tag's tag sources)." What the
     user entered is what is sent."""
-    monkeypatch.setattr(tagsources, 'useragent', tagsources.useragent)
-    tagsources.set_useragent('Synthetic/1.0 ( https://example.org )')
+    monkeypatch.setattr(http, 'useragent', http.useragent)
+    http.set_useragent('Synthetic/1.0 ( https://example.org )')
     source.search('Abbey Road', ['The Beatles'])
     [request] = web_server.requests
     assert request.headers['User-Agent'] == 'Synthetic/1.0 ( https://example.org )'
@@ -1071,8 +1071,8 @@ def test_an_old_default_user_agent_becomes_the_new_one(source, web_server, monke
     address, as MusicBrainz asks of every program; leave it empty for the
     default." Pressing OK in Preferences saves the default of the day, so a
     saved puddletag/<version> is the default, not a choice."""
-    monkeypatch.setattr(tagsources, 'useragent', tagsources.useragent)
-    tagsources.set_useragent(saved)
+    monkeypatch.setattr(http, 'useragent', http.useragent)
+    http.set_useragent(saved)
     source.search('Abbey Road', ['The Beatles'])
     [request] = web_server.requests
     assert request.headers['User-Agent'] == DEFAULT_USERAGENT
@@ -1082,8 +1082,8 @@ def test_an_empty_user_agent_sends_the_default(source, web_server, monkeypatch):
     """preferences.txt: "The default names puddletag, its version and its
     address, as MusicBrainz asks of every program; leave it empty for the
     default." """
-    monkeypatch.setattr(tagsources, 'useragent', tagsources.useragent)
-    tagsources.set_useragent('')
+    monkeypatch.setattr(http, 'useragent', http.useragent)
+    http.set_useragent('')
     source.search('Abbey Road', ['The Beatles'])
     [request] = web_server.requests
     assert request.headers['User-Agent'] == DEFAULT_USERAGENT
@@ -1093,9 +1093,9 @@ def test_an_empty_user_agent_is_read_as_the_default(monkeypatch):
     """preferences.txt: "The default names puddletag, its version and its
     address, as MusicBrainz asks of every program; leave it empty for the
     default." """
-    monkeypatch.setattr(tagsources, 'useragent', tagsources.useragent)
-    tagsources.set_useragent('')
-    assert tagsources.get_useragent() == DEFAULT_USERAGENT
+    monkeypatch.setattr(http, 'useragent', http.useragent)
+    http.set_useragent('')
+    assert http.get_useragent() == DEFAULT_USERAGENT
 
 
 # Corner cases ----------------------------------------------------------------

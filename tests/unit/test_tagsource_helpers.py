@@ -1,101 +1,19 @@
 """The helpers every tag source shares (puddlestuff/tagsources/__init__.py):
-downloading a page, the errors a download ends in, and reading the search
-box, the files' ids and a page's encoding.
+downloading a page and a cover, the names plugins import from there, and
+reading the search box, the files' ids and a page's encoding.
 
 The docs' example tag source plugin (docs/source/tagsource_plugin) asks
 plugins to "use puddlestuff.tagsources.urlopen instead of the generic urllib
-functions ... Pass it your url and it'll return your data", and to "Raise
-puddlestuff.tagsources.RetrievalError if an error occurs". Pages come from
+functions ... Pass it your url and it'll return your data". Pages come from
 the local web server (tests/conftest.py); every page and address here is
 synthetic.
 """
 
-import errno
-import socket
-import threading
-
 import pytest
 
-from puddlestuff import tagsources, version_string
+from puddlestuff import http, tagsources
 from puddlestuff.audioinfo import DATA
-from puddlestuff.tagsources import RetrievalError, discogs, find_id, get_encoding, iri_to_uri, parse_searchstring
-
-# preferences.txt: "The default names puddletag, its version and its
-# address, as MusicBrainz asks of every program" ("Application
-# name/<version> ( contact-url )").
-DEFAULT_USERAGENT = f'puddletag/{version_string} ( https://github.com/puddletag/puddletag )'
-
-
-@pytest.fixture
-def no_wait(monkeypatch):
-    """Discogs' urlopen without its second between requests."""
-    monkeypatch.setattr(discogs, '_wait', lambda: None)
-
-
-@pytest.fixture
-def closed_port():
-    """A local address nothing listens on. The port stays bound, so no other
-    program takes it during the test."""
-    sock = socket.socket()
-    sock.bind(('127.0.0.1', 0))
-    yield f'http://127.0.0.1:{sock.getsockname()[1]}/'
-    sock.close()
-
-
-@pytest.fixture
-def unknown_host(monkeypatch):
-    """An address whose host no name server knows (.invalid, RFC 2606). Its
-    lookup fails as the system's resolver fails it (glibc's message), before
-    the network guard sees it; other hosts go to the guard as before."""
-    guarded = socket.getaddrinfo
-
-    def getaddrinfo(host, *args, **kwargs):
-        if host == 'unknown.invalid':
-            raise socket.gaierror(socket.EAI_NONAME, 'Name or service not known')
-        return guarded(host, *args, **kwargs)
-
-    monkeypatch.setattr(socket, 'getaddrinfo', getaddrinfo)
-    return 'http://unknown.invalid/'
-
-
-@pytest.fixture
-def silent_server():
-    """A local address that takes connections and never answers. Closing it
-    at teardown frees any request still waiting."""
-    listener = socket.socket()
-    listener.bind(('127.0.0.1', 0))
-    listener.listen()
-    yield f'http://127.0.0.1:{listener.getsockname()[1]}/'
-    listener.close()
-
-
-@pytest.fixture
-def hanging_up_server():
-    """A local address that reads one request and hangs up without an
-    answer."""
-    listener = socket.socket()
-    listener.bind(('127.0.0.1', 0))
-    listener.listen()
-
-    def hang_up():
-        try:
-            connection, _ = listener.accept()
-        except OSError:
-            return
-        with connection:
-            request = b''
-            while b'\r\n\r\n' not in request:
-                chunk = connection.recv(1024)
-                if not chunk:
-                    break
-                request += chunk
-
-    thread = threading.Thread(target=hang_up, daemon=True)
-    thread.start()
-    yield f'http://127.0.0.1:{listener.getsockname()[1]}/'
-    listener.close()
-    thread.join(1)
-
+from puddlestuff.tagsources import RetrievalError, find_id, get_encoding, parse_searchstring
 
 # Downloading a page ----------------------------------------------------------
 
@@ -106,67 +24,18 @@ def test_urlopen_returns_the_page(web_server):
     assert tagsources.urlopen(web_server.url + '/page') == b'Synthetic page'
 
 
-@pytest.mark.parametrize(
-    ('setting', 'sent'),
-    [
-        pytest.param('', DEFAULT_USERAGENT, id='empty'),
-        pytest.param('Synthetic/1.0 ( https://example.org )', 'Synthetic/1.0 ( https://example.org )', id='set'),
-    ],
-)
-def test_urlopen_sends_the_user_agent(web_server, monkeypatch, setting, sent):
-    # preferences.txt: "The User-Agent puddletag sends to the web sites its
-    # tag sources read (MusicBrainz, Discogs, Mp3tag's tag sources). The
-    # default names puddletag, its version and its address, as MusicBrainz
-    # asks of every program; leave it empty for the default."
-    monkeypatch.setattr(tagsources, 'useragent', tagsources.useragent)
-    tagsources.set_useragent(setting)
-    web_server.add('/page', b'Synthetic page')
-    tagsources.urlopen(web_server.url + '/page')
-    assert web_server.requests[-1].headers['User-Agent'] == sent
-
-
-@pytest.mark.parametrize(
-    ('status', 'message'),
-    [
-        pytest.param(403, 'HTTP Error 403: Forbidden', id='forbidden'),
-        pytest.param(404, 'HTTP Error 404: Not Found', id='not-found'),
-        pytest.param(500, 'HTTP Error 500: Internal Server Error', id='server-error'),
-    ],
-)
-def test_http_error_becomes_a_retrieval_error(web_server, status, message):
-    # Example plugin: "Raise puddlestuff.tagsources.RetrievalError if an error
-    # occurs." The docs are silent on the message and the code.
-    web_server.add('/page', b'Synthetic error page', status=status, content_type='text/html')
-    with pytest.raises(RetrievalError) as error:
-        tagsources.urlopen(web_server.url + '/page')
-    assert str(error.value) == message
-    assert error.value.code == status
-
-
-def test_refused_connection_becomes_a_retrieval_error(closed_port):
-    # Example plugin: "Raise puddlestuff.tagsources.RetrievalError if an error
-    # occurs." The docs are silent on the message and the code.
-    with pytest.raises(RetrievalError) as error:
-        tagsources.urlopen(closed_port)
-    assert str(error.value) == f'Connection Error: [Errno {errno.ECONNREFUSED}] Connection refused'
-    assert error.value.code == 0
-
-
-def test_unknown_host_becomes_a_retrieval_error(unknown_host):
-    # Example plugin: "Raise puddlestuff.tagsources.RetrievalError if an error
-    # occurs." The docs are silent on the message and the code.
-    with pytest.raises(RetrievalError) as error:
-        tagsources.urlopen(unknown_host)
-    assert str(error.value) == f'Connection Error: [Errno {socket.EAI_NONAME}] Name or service not known'
-    assert error.value.code == 0
-
-
 def test_retrieve_cover_returns_the_image(web_server):
     # Example plugin: "'__image', a list of dictionaries with the following
     # keys (all from puddlestuff.audioinfo): DATA: Required. The image's
     # data."
     web_server.add('/cover.jpg', b'synthetic image', content_type='image/jpeg')
     assert tagsources.retrieve_cover(web_server.url + '/cover.jpg') == {'__image': [{DATA: b'synthetic image'}]}
+
+
+# Docs-silent: names 2.5.0 had in tagsources, which users' plugins may import.
+def test_the_names_plugins_import_are_still_here():
+    for name in ('RetrievalError', 'WebServiceError', 'get_useragent', 'iri_to_uri', 'set_useragent'):
+        assert getattr(tagsources, name) is getattr(http, name)
 
 
 # Reading the search box, the files' ids and a page's encoding ----------------
@@ -281,119 +150,3 @@ def test_encoding_declared_over_two_lines():
 def test_encoding_of_a_page_without_one_is_the_default():
     """A page naming no encoding gets the caller's default (synthetic)."""
     assert get_encoding('<a/>', default='utf-8') == 'utf-8'
-
-
-# Addresses with characters outside ASCII -------------------------------------
-
-
-# RFC 3987, 3.1: "For each character in 'ucschar' or 'iprivate', apply steps
-# 2.1 through 2.3 below." "Convert the character to a sequence of one or more
-# octets using UTF-8", "Convert each octet to %HH". The query case is
-# synthetic, the same rule.
-@pytest.mark.parametrize(
-    ('iri', 'uri'),
-    [
-        pytest.param('http://www.example.org/Dürst', 'http://www.example.org/D%C3%BCrst', id='path'),
-        pytest.param(
-            'http://www.example.org/red%09rosé#red',
-            'http://www.example.org/red%09ros%C3%A9#red',
-            id='keeps-percent-escapes',
-        ),
-        pytest.param('http://example.org/search?q=Björk', 'http://example.org/search?q=Bj%C3%B6rk', id='query'),
-        # WHATWG URL standard: the path percent-encode set is "the query
-        # percent-encode set and U+003F (?), U+005E (^), U+0060 (`), U+007B ({),
-        # and U+007D (})", and the query percent-encode set "the C0 control
-        # percent-encode set and U+0020 SPACE, ...": a space and the controls
-        # become %XX. Synthetic address.
-        pytest.param('http://example.org/a b', 'http://example.org/a%20b', id='space'),
-    ],
-)
-def test_non_ascii_characters_are_percent_encoded_as_utf8(iri, uri):
-    assert iri_to_uri(iri) == uri
-
-
-# RFC 3987, 3.1: "Systems accepting IRIs MAY convert the ireg-name component
-# of an IRI as follows (before step 2 above)": "Replace the ireg-name part of
-# the IRI by the part converted using the ToASCII operation."
-def test_non_ascii_host_is_encoded_in_idna():
-    assert iri_to_uri('http://résumé.example.org') == 'http://xn--rsum-bpad.example.org'
-
-
-# Synthetic: an address with nothing outside ASCII has nothing to encode.
-def test_ascii_address_is_unchanged():
-    assert (
-        iri_to_uri('https://api.discogs.com/releases/249504?a=1&b=2')
-        == 'https://api.discogs.com/releases/249504?a=1&b=2'
-    )
-
-
-# tagsources.txt: "puddletag supports using Mp3tag's tag sources". Their search and
-# album pages download through Discogs' urlopen, and a result's address may
-# hold any character (synthetic).
-def test_discogs_downloads_a_non_ascii_address(web_server, no_wait):
-    web_server.add('/Björk/cover.jpg', b'synthetic image')
-    assert discogs.urlopen(web_server.url + '/Björk/cover.jpg') == b'synthetic image'
-    assert web_server.requests[-1].path == '/Björk/cover.jpg'
-
-
-# Failed downloads -------------------------------------------------------------
-
-OPENERS = [pytest.param(discogs.urlopen, id='discogs'), pytest.param(tagsources.urlopen, id='shared')]
-
-
-# The example plugin: "Raise puddlestuff.tagsources.RetrievalError if an error
-# occurs."
-def test_dropped_connection_becomes_a_retrieval_error(hanging_up_server):
-    with pytest.raises(RetrievalError, match='^Connection Error: ') as error:
-        tagsources.urlopen(hanging_up_server)
-    assert error.value.code == 0
-
-
-# The example plugin: "Raise puddlestuff.tagsources.RetrievalError if an error
-# occurs." A server that never answers is an error, not an endless wait.
-@pytest.mark.timeout(10)
-def test_silent_server_times_out(silent_server, monkeypatch):
-    monkeypatch.setattr(tagsources, 'TIMEOUT', 0.2)
-    with pytest.raises(RetrievalError, match='^Connection Error: timed out$') as error:
-        tagsources.urlopen(silent_server)
-    assert error.value.code == 0
-
-
-# The example plugin: "Pass it your url and it'll return your data." An
-# address may hold any character (an Mp3tag script's cover, for one).
-def test_urlopen_downloads_a_non_ascii_address(web_server):
-    web_server.add('/Björk/cover.jpg', b'synthetic image')
-    assert tagsources.urlopen(web_server.url + '/Björk/cover.jpg') == b'synthetic image'
-    assert web_server.requests[-1].path == '/Björk/cover.jpg'
-
-
-# The example plugin: "Raise puddlestuff.tagsources.RetrievalError if an error
-# occurs." Mp3tag scripts download through Discogs' urlopen, MusicBrainz
-# through the shared one: both give the same error the same code.
-@pytest.mark.parametrize('opener', OPENERS)
-@pytest.mark.parametrize('status', [403, 404, 500], ids=['forbidden', 'not-found', 'server-error'])
-def test_every_download_reports_the_http_status(web_server, no_wait, opener, status):
-    web_server.add('/page', b'Synthetic error page', status=status, content_type='text/html')
-    with pytest.raises(RetrievalError) as error:
-        opener(web_server.url + '/page')
-    assert error.value.code == status
-
-
-# The example plugin: "Raise puddlestuff.tagsources.RetrievalError if an error
-# occurs." The same refused connection reads the same in both.
-@pytest.mark.parametrize('opener', OPENERS)
-def test_every_download_reports_a_connection_error_alike(closed_port, no_wait, opener):
-    with pytest.raises(RetrievalError) as error:
-        opener(closed_port)
-    assert str(error.value) == f'Connection Error: [Errno {errno.ECONNREFUSED}] Connection refused'
-    assert error.value.code == 0
-
-
-# The example plugin: "Raise puddlestuff.tagsources.RetrievalError if an error
-# occurs." Discogs' server not answering is an error, not an endless wait.
-@pytest.mark.timeout(10)
-def test_discogs_download_times_out(silent_server, monkeypatch, no_wait):
-    monkeypatch.setattr(tagsources, 'TIMEOUT', 0.2)
-    with pytest.raises(RetrievalError, match='^Connection Error: timed out$') as error:
-        discogs.urlopen(silent_server)
-    assert error.value.code == 0

@@ -125,7 +125,7 @@ def restored_state(monkeypatch):
     puddletag.py registers its confirmations when first imported, which
     must not happen inside the copy."""
     import puddlestuff.puddletag  # noqa: F401
-    from puddlestuff import tagsources
+    from puddlestuff import http
     from puddlestuff.tagsources import discogs
 
     monkeypatch.setattr(audioinfo.id3, 'v1_option', audioinfo.id3.v1_option)
@@ -140,7 +140,7 @@ def restored_state(monkeypatch):
         monkeypatch.setattr(cls, 'revmapping', deepcopy(cls.revmapping))
     monkeypatch.setattr(discogs, 'API_KEY', discogs.API_KEY)
     monkeypatch.setattr(discogs, 'R_ID', discogs.R_ID)
-    monkeypatch.setattr(tagsources, 'useragent', tagsources.useragent)
+    monkeypatch.setattr(http, 'useragent', http.useragent)
     yield
     sizes = puddleobjects.winsettings.__defaults__[0]
     sizes.clear()
@@ -1020,12 +1020,12 @@ def test_user_agent_box_shows_the_default_puddletag_sends(upgraded, mainwin, use
     # preferences.txt, User-Agent: "The default names puddletag, its version
     # and its address, as MusicBrainz asks of every program; leave it empty for
     # the default." 2.5.0 saved its own default, puddletag/2.5.0, in the box.
-    from puddlestuff import tagsources
+    from puddlestuff import http
 
     dialog = user.open_preferences('Tag Sources')
     page = dialog.stack.currentWidget()
     shown = page._ua.toPlainText()
     user.close_preferences(dialog, 'Cancel')
 
-    assert tagsources.get_useragent() == tagsources.DEFAULT_USERAGENT
-    assert shown == tagsources.DEFAULT_USERAGENT
+    assert http.get_useragent() == http.DEFAULT_USERAGENT
+    assert shown == http.DEFAULT_USERAGENT

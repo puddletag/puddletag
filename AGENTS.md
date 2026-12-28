@@ -118,6 +118,10 @@ in the message's details. `messages.log_text` does so for a `messages.Text`.
 file, one per session in `constants.LOGDIR`, keeps every level in English,
 with every traceback. A question that needs an answer stays a dialog.
 
+**Web requests go through `http.fetch`** (`puddlestuff/http.py`), never
+through `urllib.request`, `requests` or another client; a test fails on
+any other way out.
+
 **Menus, toolbar and shortcuts are data.** `puddlestuff/data/shortcuts` defines
 each action (`name`, `command`, `control`, the `enabled` signal, icon, tooltip)
 and `puddlestuff/data/menus` places actions by name. `connect_actions()` in

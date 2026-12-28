@@ -14,7 +14,7 @@ import socket
 import urllib.parse
 import urllib.request
 
-from puddlestuff import tagsources
+from puddlestuff import http
 
 name = 'CDDB.py'
 version = 1.4
@@ -75,7 +75,7 @@ def query(track_info, server_url=None, user=None, host=None, client_name=name, c
     )
     url = f'{server_url}?{params}'
 
-    response = urllib.request.urlopen(url, timeout=tagsources.TIMEOUT)
+    response = urllib.request.urlopen(url, timeout=http.TIMEOUT)
 
     # Four elements in header: status, category, disc-id, title
     header = _decode(response.readline()).rstrip().split(' ', 3)
@@ -127,7 +127,7 @@ def read(category, disc_id, server_url=None, user=None, host=None, client_name=n
     )
     url = f'{server_url}?{params}'
 
-    response = urllib.request.urlopen(url, timeout=tagsources.TIMEOUT)
+    response = urllib.request.urlopen(url, timeout=http.TIMEOUT)
 
     header = _decode(response.readline()).rstrip().split(' ', 3)
 
