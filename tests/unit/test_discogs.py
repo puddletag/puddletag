@@ -29,44 +29,6 @@ THE_WALL = 367511  # two LPs: sides A1 to D7, no durations
 RELEASES = [BEATLES, DVORAK, EXISTENCE, NEVER_GONNA, THE_WALL]
 
 
-class FakeClock:
-    """The time module as discogs sees it: time moves only when the source
-    waits, each wait kept in ``sleeps``, or when a test advances it. A test
-    can also set the wall clock (``time()``) back, as a clock change does,
-    which leaves ``monotonic()`` alone."""
-
-    def __init__(self):
-        self.now = 1_000_000.0
-        self.sleeps = []
-        self.wall_offset = 0
-
-    def advance(self, seconds):
-        self.now += seconds
-
-    def monotonic(self):
-        return self.now
-
-    def set_back(self, seconds):
-        self.wall_offset -= seconds
-
-    def sleep(self, seconds):
-        self.sleeps.append(seconds)
-        self.now += seconds
-
-    def time(self):
-        return self.now + self.wall_offset
-
-
-@pytest.fixture
-def clock(monkeypatch):
-    fake = FakeClock()
-    monkeypatch.setattr(discogs, 'time', fake)
-    # When Discogs was last asked something: shared by every request, so the
-    # first doesn't wait.
-    monkeypatch.setattr(discogs, '_last_request', None)
-    return fake
-
-
 def recorded(name):
     """A recorded response as a dict, eg. recorded('release-249504')."""
     return json.loads((DATA / f'{name}.json').read_text(encoding='utf-8'))
@@ -1051,8 +1013,8 @@ def covers(web_server, release_id, sizes):
     release['images'] = [
         {
             'type': 'secondary' if i else 'primary',
-            'uri': large and f'{web_server.url}/{large}',
-            'uri150': small and f'{web_server.url}/{small}',
+            'uri': large and f'{web_server.other_url}/{large}',
+            'uri150': small and f'{web_server.other_url}/{small}',
         }
         for i, (large, small) in enumerate(sizes)
     ]
@@ -1240,7 +1202,7 @@ def test_no_api_key_sends_no_authorization(source, web_server):
 
 
 def test_api_key_is_not_sent_elsewhere(source, web_server):
-    """Synthetic: Mp3tag scripts download other sites' pages through
+    """Synthetic: a plugin may download another site's page through
     discogs.urlopen, and the key is Discogs' own."""
     source.applyPrefs([False, 1, discogs.R_ID_DEFAULT, 'synthetic-token'])
     web_server.add('/page', b'page')
@@ -1327,7 +1289,7 @@ def test_files_without_a_token_get_the_same_message(source, web_server):
 
 
 def test_refusal_of_another_page_keeps_its_error(source, web_server):
-    """Synthetic: Mp3tag scripts download other sites' pages through
+    """Synthetic: a plugin may download another site's page through
     discogs.urlopen; a page there that answers 401 isn't about Discogs'
     token."""
     source.applyPrefs([False, 1, discogs.R_ID_DEFAULT, 'synthetic-token'])
@@ -1392,6 +1354,18 @@ def test_image_without_an_address_is_skipped(source, web_server):
 
     assert info['__image'] == [{'data': data['back.jpg']}]
     assert sorted(request.path for request in web_server.requests) == ['/back.jpg', f'/releases/{NEVER_GONNA}']
+
+
+def test_images_are_a_second_apart(source, web_server, clock):
+    """Synthetic: the docs don't mention the pause. Discogs' images are on
+    another host than its API, so none waits before the first; each waits a
+    second after the one before."""
+    covers(web_server, NEVER_GONNA, COVERS)
+    source.applyPrefs([True, 1, discogs.R_ID_DEFAULT, ''])
+
+    retrieve(source, NEVER_GONNA)
+
+    assert clock.sleeps == [1]
 
 
 def test_empty_release_id_field_preference_is_discogs_id(source):

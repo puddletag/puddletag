@@ -36,37 +36,6 @@ def recorded(release_id):
     return (DATA / f'release-{release_id}.xml').read_text(encoding='utf-8')
 
 
-class FakeClock:
-    """The time module as musicbrainz sees it: time moves only when the
-    source waits, each wait kept in ``sleeps``, or when a test advances
-    it."""
-
-    def __init__(self):
-        self.now = 1_000_000.0
-        self.sleeps = []
-
-    def advance(self, seconds):
-        self.now += seconds
-
-    def monotonic(self):
-        return self.now
-
-    def sleep(self, seconds):
-        self.sleeps.append(seconds)
-        self.now += seconds
-
-    time = monotonic
-
-
-@pytest.fixture
-def clock(monkeypatch):
-    fake = FakeClock()
-    monkeypatch.setattr(musicbrainz, 'time', fake)
-    # When MusicBrainz was last asked something: shared by every source.
-    monkeypatch.setattr(musicbrainz, '_last_request', None, raising=False)
-    return fake
-
-
 @pytest.fixture
 def source(web_server, monkeypatch, clock):
     """MusicBrainz as the Tag Sources window sets it up with Retrieve Cover
@@ -113,7 +82,7 @@ def serve_covers(web_server, release_id=ABBEY_ROAD):
         for suffix in ['', '-1200', '-250', '-500']:
             path = f'{stem}{suffix}.jpg'
             web_server.add(path, cover_bytes(path), content_type='image/jpeg')
-        url = web_server.url + stem
+        url = web_server.other_url + stem
         images.append(
             {
                 'approved': True,
@@ -146,7 +115,7 @@ def serve_covers(web_server, release_id=ABBEY_ROAD):
 def covers(source, web_server, monkeypatch):
     """The source with the Cover Art Archive on the local server, serving
     serve_covers' synthetic index and images for Abbey Road."""
-    monkeypatch.setattr(musicbrainz, 'COVER_SERVER', web_server.url + '/')
+    monkeypatch.setattr(musicbrainz, 'COVER_SERVER', web_server.other_url + '/')
     serve_covers(web_server)
     return source
 

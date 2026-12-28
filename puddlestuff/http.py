@@ -4,6 +4,8 @@ still sends AcoustID's itself."""
 import gzip
 import http.client
 import re
+import threading
+import time
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -28,6 +30,10 @@ DEFAULT_USERAGENT = f'puddletag/{version_string} ( https://github.com/puddletag/
 useragent = DEFAULT_USERAGENT
 # Seconds a request waits for the server before it gives up.
 TIMEOUT = 30
+
+# When each host may be asked again, by time.monotonic().
+_free_at = {}
+_free_at_lock = threading.Lock()
 
 
 def iri_to_uri(iri):
@@ -61,26 +67,51 @@ def set_useragent(agent):
     useragent = current_useragent(agent)
 
 
-def fetch(url, headers=None, *, code=False):
-    """The bytes at url, or (bytes, HTTP code) with code=True; a failure is
-    a RetrievalError."""
-    headers = headers or {}
-    request = urllib.request.Request(iri_to_uri(url))
+def _wait_for_turn(host, gap):
+    """Returns when host may be asked, and keeps the next request to it gap
+    seconds away. The lock isn't held during a wait or a request: a server
+    that doesn't answer holds up no other lookup."""
+    while True:
+        with _free_at_lock:
+            wait = _free_at.get(host, 0) - time.monotonic()
+            if wait <= 0:
+                _free_at[host] = time.monotonic() + gap
+                return
+        time.sleep(wait)
+
+
+def _send(uri, headers):
+    """Sends one request: the reply's bytes, unzipped, and its HTTP code."""
+    request = urllib.request.Request(uri)
     request.add_header('Accept-Encoding', 'gzip')
     request.add_header('User-Agent', get_useragent())
     for name, value in headers.items():
         request.add_header(name, value)
+    with urllib.request.build_opener().open(request, timeout=TIMEOUT) as page:
+        data = page.read()
+    zipped = page.headers.get('Content-Encoding', '').lower() in ('gzip', 'x-gzip')
+    # A caller that sends its own Accept-Encoding unzips the reply itself.
+    if zipped and 'accept-encoding' not in map(str.lower, headers):
+        data = gzip.decompress(data)
+    return data, page.code
+
+
+def fetch(url, headers=None, *, code=False, gap=0):
+    """The bytes at url, or (bytes, HTTP code) with code=True; a failure is
+    a RetrievalError.
+
+    gap: seconds between the starts of two requests to url's host, whoever
+    sends them."""
+    uri = iri_to_uri(url)
+    # Not Request.host: behind a proxy that becomes the proxy's.
+    host = urllib.parse.urlsplit(uri).hostname
     try:
-        with urllib.request.build_opener().open(request, timeout=TIMEOUT) as page:
-            data = page.read()
-        zipped = page.headers.get('Content-Encoding', '').lower() in ('gzip', 'x-gzip')
-        # A caller that sends its own Accept-Encoding unzips the reply itself.
-        if zipped and 'accept-encoding' not in map(str.lower, headers):
-            data = gzip.decompress(data)
+        _wait_for_turn(host, gap)
+        reply = _send(uri, headers or {})
     except urllib.error.HTTPError as e:
         raise RetrievalError(str(e), e.code) from e
     except urllib.error.URLError as e:
         raise RetrievalError(translate('Defaults', 'Connection Error: {}').format(e.reason)) from e
     except (EOFError, OSError, http.client.HTTPException, zlib.error) as e:
         raise RetrievalError(translate('Defaults', 'Connection Error: {}').format(e)) from e
-    return (data, page.code) if code else data
+    return reply if code else reply[0]

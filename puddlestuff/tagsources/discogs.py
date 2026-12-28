@@ -1,15 +1,13 @@
 import json
 import numbers
 import re
-import time
 from copy import deepcopy
 
 from PyQt6.QtCore import QT_TRANSLATE_NOOP
 
 from puddlestuff.audioinfo import DATA, isempty
 from puddlestuff.constants import CHECKBOX, COMBO, TEXT
-from puddlestuff.tagsources import RetrievalError, find_id, write_log
-from puddlestuff.tagsources import urlopen as tagsources_urlopen
+from puddlestuff.tagsources import RetrievalError, fetch, find_id, write_log
 from puddlestuff.util import translate
 
 R_ID_DEFAULT = 'discogs_id'
@@ -81,17 +79,8 @@ RELEASE_PROPERTIES_TO_IGNORE = [
 
 TOKEN_PAGE = 'https://www.discogs.com/settings/developers'
 API_KEY = ''  # the API Key preference: sent to Discogs' API only
-_last_request = None
-
-
-def _wait():
-    """Keeps the requests to Discogs a second apart."""
-    global _last_request
-    if _last_request is not None:
-        wait = _last_request + 1 - time.monotonic()
-        if wait > 0:
-            time.sleep(wait)
-    _last_request = time.monotonic()
+# Seconds between two requests to Discogs.
+GAP = 1
 
 
 def convert_dict(d, keys=None):
@@ -293,13 +282,8 @@ def retrieve_album(info, image=LARGEIMAGE, rls_type=None):
 
 
 def urlopen(url, token=''):
-    headers = {}
-    if token:
-        headers['Authorization'] = f'Discogs token={token}'
-
-    _wait()
-
-    return tagsources_urlopen(url, headers=headers)
+    """fetch for Discogs."""
+    return fetch(url, headers={'Authorization': f'Discogs token={token}'} if token else None, gap=GAP)
 
 
 class Discogs:

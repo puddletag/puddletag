@@ -390,8 +390,8 @@ def test_lookups_wait_between_requests(source, acoustid_clock, acoustid_service,
     paths = [make_audio(f'{name}.flac') for name in 'abc']  # synthetic: no tags
     answer(acoustid_service, reply())
     list(source.search('', tags(*paths)))
-    assert len(acoustid_clock.waits) == 2
-    assert min(acoustid_clock.waits) >= 0.33
+    assert len(acoustid_clock.sleeps) == 2
+    assert min(acoustid_clock.sleeps) >= 0.33
 
 
 def test_source_leaves_pyacoustid_alone(acoust_id, monkeypatch):
@@ -627,8 +627,8 @@ def test_submits_wait_between_requests(submitter, acoustid_clock, make_audio):
     # acoustid.org/webservice: "Do not make more than 3 requests per second."
     paths = [make_audio(f'{n}.flac', acoustid_fingerprint=f'AQAB{n}') for n in range(11)]
     submitter.submit(tags(*paths))
-    assert len(acoustid_clock.waits) == 1
-    assert min(acoustid_clock.waits) >= 0.33
+    assert len(acoustid_clock.sleeps) == 1
+    assert min(acoustid_clock.sleeps) >= 0.33
 
 
 @pytest.mark.parametrize(('duration', 'sent'), [(42, '42'), (42.9, '42')])

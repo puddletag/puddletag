@@ -18,7 +18,6 @@ from puddlestuff.http import DEFAULT_USERAGENT
 from puddlestuff.mainwin.tagsources import load_mp3tag_sources, tag_source_search
 from puddlestuff.tagsources import RetrievalError, discogs, mp3tag
 from puddlestuff.util import split_by_field
-from test_discogs import FakeClock
 
 ALBUM_PARSER = 'outputto "album"\nsayrest\n'
 HEADER = {'AlbumUrl': 'https://example.org/album?id=', 'Name': 'Synthetic', 'SearchBy': '%album%'}
@@ -764,13 +763,13 @@ def test_search_sends_puddletags_user_agent(folder, server, keys):
     assert server.requests[0].headers['User-Agent'] == DEFAULT_USERAGENT
 
 
-def test_script_requests_do_not_wait_for_discogs(folder, web_server, monkeypatch):
+def test_script_requests_do_not_wait_for_discogs(folder, web_server, clock):
     # The maintainer's choice (not a quote): Discogs' second between its own
     # requests doesn't hold a script's, which asks another site. Discogs was
     # asked a moment ago; the clock moves only when something waits.
-    clock = FakeClock()
-    monkeypatch.setattr(discogs, 'time', clock)
-    monkeypatch.setattr(discogs, '_last_request', clock.monotonic())
+    web_server.add('/asked', b'')
+    discogs.urlopen(web_server.other_url + '/asked')
+    web_server.requests.clear()
     web_server.add('/search', 'u1|First Light')
     web_server.add('/album', 'Synthetic album page')
     source = load_one(folder, script(local_header(web_server), index=INDEX_PARSER))

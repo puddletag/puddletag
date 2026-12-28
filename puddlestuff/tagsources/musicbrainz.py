@@ -1,7 +1,5 @@
 import json
 import re
-import threading
-import time
 import urllib.parse
 from collections import defaultdict
 from itertools import chain
@@ -11,14 +9,14 @@ from PyQt6.QtCore import QT_TRANSLATE_NOOP
 
 from puddlestuff.audioinfo import IMAGETYPES, get_mime, strlength
 from puddlestuff.constants import CHECKBOX, COMBO
-from puddlestuff.tagsources import RetrievalError, find_id, parse_searchstring, urlopen, write_log
+from puddlestuff.tagsources import RetrievalError, fetch, find_id, parse_searchstring, urlopen, write_log
 from puddlestuff.util import isempty, translate
 
 SERVER = 'https://musicbrainz.org/ws/2/'
 COVER_SERVER = 'https://coverartarchive.org/'
-
-_last_request = None
-_request_lock = threading.Lock()
+# Seconds between two requests: MusicBrainz asks for "about one request per
+# second" from an address, whatever sends them.
+GAP = 1
 
 TEXT_NODE = Node.TEXT_NODE
 
@@ -329,18 +327,8 @@ def rec_children_to_text(node):
 
 
 def mb_urlopen(url):
-    """urlopen for MusicBrainz's web service, at most one request a
-    second, as MusicBrainz asks of every program."""
-    global _last_request
-    with _request_lock:
-        if _last_request is not None:
-            wait = _last_request + 1 - time.monotonic()
-            if wait > 0:
-                time.sleep(wait)
-        try:
-            return urlopen(url)
-        finally:
-            _last_request = time.monotonic()
+    """fetch for MusicBrainz's web service."""
+    return fetch(url, gap=GAP)
 
 
 def retrieve_album(album_id):

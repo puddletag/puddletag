@@ -672,36 +672,53 @@ def real_fpcalc():
     return importlib.import_module('puddlestuff.tagsources.acoust_id')
 
 
-class WaitClock:
-    """The time module as AcoustID and MusicBrainz see it: time moves only
-    when a source waits, each wait kept in ``waits``."""
+class FakeClock:
+    """The time module as the tag sources see it: time moves only when
+    something waits, each wait kept in ``sleeps``, or when a test advances
+    it. set_back moves the wall clock (``time()``) back, as a clock change
+    does, which leaves ``monotonic()`` alone."""
 
     def __init__(self):
         self.now = 1_000_000.0
-        self.waits = []
+        self.sleeps = []
+        self.wall_offset = 0
+
+    def advance(self, seconds):
+        self.now += seconds
 
     def monotonic(self):
         return self.now
 
+    def set_back(self, seconds):
+        self.wall_offset -= seconds
+
     def sleep(self, seconds):
-        self.waits.append(seconds)
+        self.sleeps.append(seconds)
         self.now += seconds
 
-    time = monotonic
+    def time(self):
+        return self.now + self.wall_offset
 
 
 @pytest.fixture
-def acoustid_clock(acoust_id, monkeypatch):
+def clock(monkeypatch):
+    """A clock that makes the tag sources' waits take no time, with no host
+    asked yet."""
+    from puddlestuff import http
+
+    fake = FakeClock()
+    monkeypatch.setattr(http, 'time', fake)
+    monkeypatch.setattr(http, '_free_at', {})
+    return fake
+
+
+@pytest.fixture
+def acoustid_clock(acoust_id, clock, monkeypatch):
     import acoustid
 
-    from puddlestuff.tagsources import musicbrainz
-
-    clock = WaitClock()
     monkeypatch.setattr(acoustid, 'time', clock)
     # When pyacoustid last sent a request, kept on its rate limiter.
     monkeypatch.setattr(acoustid._api_request, 'last_call', 0.0)
-    monkeypatch.setattr(musicbrainz, 'time', clock)
-    monkeypatch.setattr(musicbrainz, '_last_request', None, raising=False)
     return clock
 
 

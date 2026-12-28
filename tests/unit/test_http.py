@@ -1,5 +1,6 @@
 """The web requests puddletag sends (puddlestuff/http.py): the user agent and
-the address they carry, the errors a download ends in and compressed replies.
+the address they carry, the errors a download ends in, compressed replies and
+the gap between requests to a host.
 
 The docs' example tag source plugin (docs/source/tagsource_plugin) asks
 plugins to "use puddlestuff.tagsources.urlopen instead of the generic urllib
@@ -10,28 +11,24 @@ synthetic.
 """
 
 import ast
+import contextlib
 import errno
 import gzip
 import socket
 import threading
+import time
 from pathlib import Path
 
 import pytest
 
 from puddlestuff import http, tagsources, version_string
 from puddlestuff.http import RetrievalError, iri_to_uri
-from puddlestuff.tagsources import discogs
+from puddlestuff.tagsources import discogs, musicbrainz
 
 # preferences.txt: "The default names puddletag, its version and its
 # address, as MusicBrainz asks of every program" ("Application
 # name/<version> ( contact-url )").
 DEFAULT_USERAGENT = f'puddletag/{version_string} ( https://github.com/puddletag/puddletag )'
-
-
-@pytest.fixture
-def no_wait(monkeypatch):
-    """Discogs' urlopen without its second between requests."""
-    monkeypatch.setattr(discogs, '_wait', lambda: None)
 
 
 @pytest.fixture
@@ -201,10 +198,9 @@ def test_ascii_address_is_unchanged():
     )
 
 
-# tagsources.txt: "puddletag supports using Mp3tag's tag sources". Their search and
-# album pages download through Discogs' urlopen, and a result's address may
-# hold any character (synthetic).
-def test_discogs_downloads_a_non_ascii_address(web_server, no_wait):
+# Synthetic: a plugin may download another site's page through
+# discogs.urlopen, and a result's address may hold any character.
+def test_discogs_downloads_a_non_ascii_address(web_server, clock):
     web_server.add('/Björk/cover.jpg', b'synthetic image')
     assert discogs.urlopen(web_server.url + '/Björk/cover.jpg') == b'synthetic image'
     assert web_server.requests[-1].path == '/Björk/cover.jpg'
@@ -212,7 +208,11 @@ def test_discogs_downloads_a_non_ascii_address(web_server, no_wait):
 
 # Failed downloads -------------------------------------------------------------
 
-OPENERS = [pytest.param(discogs.urlopen, id='discogs'), pytest.param(tagsources.urlopen, id='shared')]
+OPENERS = [
+    pytest.param(discogs.urlopen, id='discogs'),
+    pytest.param(musicbrainz.mb_urlopen, id='musicbrainz'),
+    pytest.param(tagsources.urlopen, id='shared'),
+]
 
 
 # The example plugin: "Raise puddlestuff.tagsources.RetrievalError if an error
@@ -242,11 +242,11 @@ def test_urlopen_downloads_a_non_ascii_address(web_server):
 
 
 # The example plugin: "Raise puddlestuff.tagsources.RetrievalError if an error
-# occurs." Mp3tag scripts download through Discogs' urlopen, MusicBrainz
-# through the shared one: both give the same error the same code.
+# occurs." Discogs and MusicBrainz have their own openers, the other sources
+# and plugins the shared one: all give the same error the same code.
 @pytest.mark.parametrize('opener', OPENERS)
 @pytest.mark.parametrize('status', [403, 404, 500], ids=['forbidden', 'not-found', 'server-error'])
-def test_every_download_reports_the_http_status(web_server, no_wait, opener, status):
+def test_every_download_reports_the_http_status(web_server, clock, opener, status):
     web_server.add('/page', b'Synthetic error page', status=status, content_type='text/html')
     with pytest.raises(RetrievalError) as error:
         opener(web_server.url + '/page')
@@ -254,9 +254,9 @@ def test_every_download_reports_the_http_status(web_server, no_wait, opener, sta
 
 
 # The example plugin: "Raise puddlestuff.tagsources.RetrievalError if an error
-# occurs." The same refused connection reads the same in both.
+# occurs." The same refused connection reads the same in each.
 @pytest.mark.parametrize('opener', OPENERS)
-def test_every_download_reports_a_connection_error_alike(closed_port, no_wait, opener):
+def test_every_download_reports_a_connection_error_alike(closed_port, clock, opener):
     with pytest.raises(RetrievalError) as error:
         opener(closed_port)
     assert str(error.value) == f'Connection Error: [Errno {errno.ECONNREFUSED}] Connection refused'
@@ -266,7 +266,7 @@ def test_every_download_reports_a_connection_error_alike(closed_port, no_wait, o
 # The example plugin: "Raise puddlestuff.tagsources.RetrievalError if an error
 # occurs." Discogs' server not answering is an error, not an endless wait.
 @pytest.mark.timeout(10)
-def test_discogs_download_times_out(silent_server, monkeypatch, no_wait):
+def test_discogs_download_times_out(silent_server, monkeypatch, clock):
     monkeypatch.setattr(http, 'TIMEOUT', 0.2)
     with pytest.raises(RetrievalError, match='^Connection Error: timed out$') as error:
         discogs.urlopen(silent_server)
@@ -288,7 +288,7 @@ DAMAGED = {
 # RFC 9110, 12.5.3: "When sent by a user agent in a request, Accept-Encoding
 # indicates the content codings acceptable in a response."
 @pytest.mark.parametrize('opener', OPENERS)
-def test_every_download_accepts_gzip(web_server, no_wait, opener):
+def test_every_download_accepts_gzip(web_server, clock, opener):
     web_server.add('/page', b'Synthetic page')
     opener(web_server.url + '/page')
     assert web_server.requests[-1].headers['Accept-Encoding'] == 'gzip'
@@ -299,7 +299,7 @@ def test_every_download_accepts_gzip(web_server, no_wait, opener):
 # equivalent to "gzip".'
 @pytest.mark.parametrize('opener', OPENERS)
 @pytest.mark.parametrize('coding', ['gzip', 'x-gzip'])
-def test_a_gzipped_reply_is_unzipped(web_server, no_wait, opener, coding):
+def test_a_gzipped_reply_is_unzipped(web_server, clock, opener, coding):
     web_server.add('/page', ZIPPED, headers={'Content-Encoding': coding})
     assert opener(web_server.url + '/page') == b'Synthetic page ' * 20
 
@@ -307,7 +307,7 @@ def test_a_gzipped_reply_is_unzipped(web_server, no_wait, opener, coding):
 # The example plugin: "turns every failure into a RetrievalError".
 @pytest.mark.parametrize('opener', OPENERS)
 @pytest.mark.parametrize('damage', sorted(DAMAGED))
-def test_a_damaged_gzip_reply_is_a_retrieval_error(web_server, no_wait, opener, damage):
+def test_a_damaged_gzip_reply_is_a_retrieval_error(web_server, clock, opener, damage):
     web_server.add('/page', DAMAGED[damage], headers={'Content-Encoding': 'gzip'})
     with pytest.raises(RetrievalError, match='^Connection Error: ') as error:
         opener(web_server.url + '/page')
@@ -317,7 +317,7 @@ def test_a_damaged_gzip_reply_is_a_retrieval_error(web_server, no_wait, opener, 
 # RFC 9110, 8.4: "the sender that applied the encodings MUST generate a
 # Content-Encoding header field". A file that is itself a .gz has none.
 @pytest.mark.parametrize('opener', OPENERS)
-def test_a_reply_not_marked_as_gzip_is_kept(web_server, no_wait, opener):
+def test_a_reply_not_marked_as_gzip_is_kept(web_server, clock, opener):
     web_server.add('/page', ZIPPED)
     assert opener(web_server.url + '/page') == ZIPPED
 
@@ -327,6 +327,86 @@ def test_a_reply_not_marked_as_gzip_is_kept(web_server, no_wait, opener):
 def test_a_caller_that_asks_for_gzip_unzips_it_itself(web_server):
     web_server.add('/page', ZIPPED, headers={'Content-Encoding': 'gzip'})
     assert tagsources.urlopen(web_server.url + '/page', headers={'accept-encoding': 'gzip'}) == ZIPPED
+
+
+# The gap between requests -----------------------------------------------------
+
+
+# MusicBrainz's rate limiting page: "Your per-IP average must stay at about
+# one request per second." Discogs: docs-silent.
+@pytest.mark.parametrize('opener', [discogs.urlopen, musicbrainz.mb_urlopen], ids=['discogs', 'musicbrainz'])
+def test_two_threads_are_a_second_apart(web_server, clock, monkeypatch, opener):
+    read = clock.monotonic
+
+    def slow():
+        # Leaves the other thread time to read the same moment.
+        now = read()
+        time.sleep(0.05)
+        return now
+
+    monkeypatch.setattr(clock, 'monotonic', slow)
+    web_server.add('/page', b'Synthetic page')
+    threads = [threading.Thread(target=opener, args=(web_server.url + '/page',)) for _ in range(2)]
+    for thread in threads:
+        thread.start()
+    for thread in threads:
+        thread.join(5)
+    assert len(web_server.requests) == 2
+    assert clock.sleeps == [1]
+
+
+# Docs-silent: a server that doesn't answer holds up no other lookup.
+@pytest.mark.timeout(10)
+def test_a_server_that_hangs_holds_up_no_other_request(clock, monkeypatch):
+    monkeypatch.setattr(http, 'TIMEOUT', 20)
+    listener = socket.socket()
+    listener.bind(('127.0.0.1', 0))
+    listener.listen()
+    listener.settimeout(3)
+    address = f'http://127.0.0.1:{listener.getsockname()[1]}/'
+
+    def ask():
+        with contextlib.suppress(RetrievalError):
+            musicbrainz.mb_urlopen(address)
+
+    threads = [threading.Thread(target=ask) for _ in range(2)]
+    for thread in threads:
+        thread.start()
+    connections = []
+    try:
+        connections = [listener.accept()[0] for _ in range(2)]
+    finally:
+        for connection in connections:
+            connection.close()
+        listener.close()
+        for thread in threads:
+            thread.join(5)
+    assert len(connections) == 2
+
+
+# Docs-silent: each host's gap is its own.
+def test_two_hosts_do_not_wait_for_each_other(web_server, clock):
+    web_server.add('/page', b'Synthetic page')
+    musicbrainz.mb_urlopen(web_server.url + '/page')
+    discogs.urlopen(web_server.other_url + '/page')
+    assert clock.sleeps == []
+
+
+# MusicBrainz's rate limiting page: "Your per-IP average must stay at about
+# one request per second." Per IP, not per caller.
+def test_every_caller_keeps_a_hosts_gap(web_server, clock):
+    web_server.add('/page', b'Synthetic page')
+    musicbrainz.mb_urlopen(web_server.url + '/page')
+    tagsources.urlopen(web_server.url + '/page')
+    assert clock.sleeps == [1]
+
+
+# Docs-silent: the shared urlopen has no gap of its own.
+def test_a_host_without_a_gap_is_asked_at_once(web_server, clock):
+    web_server.add('/page', b'Synthetic page')
+    tagsources.urlopen(web_server.url + '/page')
+    tagsources.urlopen(web_server.url + '/page')
+    assert clock.sleeps == []
 
 
 # Every way out ----------------------------------------------------------------
