@@ -146,11 +146,11 @@ Polski: &lt;b&gt;Tomasz „Ludvick” Niedzielski&lt;/b&gt;.
     </message>
     <message>
         <source>The server&apos;s reply isn&apos;t an AcoustID reply.</source>
-        <translation type="unfinished"></translation>
+        <translation>Odpowiedź serwera nie jest odpowiedzią AcoustID.</translation>
     </message>
     <message>
         <source>error {}: {}</source>
-        <translation type="unfinished"></translation>
+        <translation>błąd {}: {}</translation>
     </message>
     <message>
         <source>Minimum Score</source>
@@ -832,7 +832,7 @@ Polski: &lt;b&gt;Tomasz „Ludvick” Niedzielski&lt;/b&gt;.
     </message>
     <message>
         <source>Not a web address: {}</source>
-        <translation type="unfinished"></translation>
+        <translation>To nie jest adres internetowy: {}</translation>
     </message>
     <message>
         <source>Connection Error: {}</source>
@@ -840,7 +840,7 @@ Polski: &lt;b&gt;Tomasz „Ludvick” Niedzielski&lt;/b&gt;.
     </message>
     <message>
         <source>{} sent more than {} MB, the most puddletag takes.</source>
-        <translation type="unfinished"></translation>
+        <translation>{} wysłał ponad {} MB, a puddletag przyjmuje najwyżej tyle.</translation>
     </message>
     <message>
         <source>1 image</source>
@@ -2710,7 +2710,7 @@ Czy chcesz kontynuować?</translation>
     </message>
     <message>
         <source>Couldn&apos;t write the debug file %s: %s</source>
-        <translation type="unfinished"></translation>
+        <translation>Nie udało się zapisać pliku debugowania %s: %s</translation>
     </message>
     <message>
         <source>Retrieving search page: %s</source>
@@ -2858,7 +2858,7 @@ Czy chcesz kontynuować?</translation>
     </message>
     <message>
         <source>%s is busy (%s): trying once more in a few seconds.</source>
-        <translation type="unfinished"></translation>
+        <translation>Serwer %s jest zajęty (%s): ponowna próba za kilka sekund.</translation>
     </message>
     <message>
         <source>The theme picked in Preferences shows the next time you start puddletag</source>
@@ -2944,15 +2944,15 @@ Czy chcesz kontynuować?</translation>
     </message>
     <message>
         <source>The loop that ends at line {} of the script was still running after {} seconds. It may never end, so puddletag stopped it.</source>
-        <translation type="unfinished"></translation>
+        <translation>Pętla kończąca się w wierszu {} skryptu nadal działała po {} s. Mogłaby nigdy się nie zakończyć, więc puddletag ją przerwał.</translation>
     </message>
     <message>
         <source>The regular expression on line {} of the script was still searching after {} seconds, so puddletag stopped it.</source>
-        <translation type="unfinished"></translation>
+        <translation>Wyszukiwanie wyrażeniem regularnym z wiersza {} skryptu trwało ponad {} s, więc puddletag je przerwał.</translation>
     </message>
     <message>
         <source>The regular expression on line {} of the script can&apos;t be used: {}</source>
-        <translation type="unfinished"></translation>
+        <translation>Nie można użyć wyrażenia regularnego z wiersza {} skryptu: {}</translation>
     </message>
     <message>
         <source>Retrieve Covers</source>
@@ -2992,7 +2992,7 @@ Czy chcesz kontynuować?</translation>
     </message>
     <message>
         <source>the process searching it ended with exit code {}</source>
-        <translation type="unfinished"></translation>
+        <translation>proces, który je przeszukiwał, zakończył się z kodem {}</translation>
     </message>
 </context>
 <context>
