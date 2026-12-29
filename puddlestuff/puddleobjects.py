@@ -2460,16 +2460,18 @@ class PicWidget(QWidget):
             if not image.loadFromData(data):
                 try:
                     import io
+
                     from PIL import Image
+
                     with Image.open(io.BytesIO(data)) as pil_img:
-                        if pil_img.mode in ("RGBA", "LA") or (pil_img.mode == "P" and "transparency" in pil_img.info):
-                            bg = Image.new("RGB", pil_img.size, (255, 255, 255))
-                            bg.paste(pil_img.convert("RGBA"), mask=pil_img.convert("RGBA").split()[3])
+                        if pil_img.mode in ('RGBA', 'LA') or (pil_img.mode == 'P' and 'transparency' in pil_img.info):
+                            bg = Image.new('RGB', pil_img.size, (255, 255, 255))
+                            bg.paste(pil_img.convert('RGBA'), mask=pil_img.convert('RGBA').split()[3])
                             pil_img = bg
-                        elif pil_img.mode != "RGB":
-                            pil_img = pil_img.convert("RGB")
+                        elif pil_img.mode != 'RGB':
+                            pil_img = pil_img.convert('RGB')
                         out = io.BytesIO()
-                        pil_img.save(out, format="PNG")
+                        pil_img.save(out, format='PNG')
                         data = out.getvalue()
                 except Exception:
                     pass
