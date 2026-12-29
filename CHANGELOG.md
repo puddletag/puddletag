@@ -58,6 +58,10 @@ announces each new release.
   `title MATCHES "^\D+$"` showed the files whose title is only digits
   instead of those without any.
 
+### Security
+
+- puddletag takes at most 100 MB from a web site for a page or a cover.
+
 ## [3.0.0] - 2026-12-24
 
 ### Added

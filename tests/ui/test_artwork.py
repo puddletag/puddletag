@@ -18,7 +18,7 @@ from PyQt6.QtCore import QBuffer, QIODevice, QMimeData, QPointF, QRect, Qt, QUrl
 from PyQt6.QtGui import QDragEnterEvent, QDragMoveEvent, QDropEvent, QImage, QPainter
 from PyQt6.QtWidgets import QApplication, QPushButton
 
-from puddlestuff import audioinfo
+from puddlestuff import audioinfo, http
 from puddlestuff.helperwin import EditField, ExTags
 from puddlestuff.mainwin.artwork import ArtworkWidget
 from puddlestuff.puddleobjects import PicWidget
@@ -852,6 +852,25 @@ def test_dropped_address_on_a_busy_server_is_asked_once(mainwin, user, load, qtb
     assert listed() == [('ERROR', f"Couldn't read the cover {address}: HTTP Error 503: Service Unavailable")]
     assert len(web_server.requests) == 1
     assert clock.sleeps == []
+
+
+def test_dropped_address_over_the_limit_is_named(mainwin, user, load, qtbot, listed, monkeypatch, web_server):
+    # tut3.txt says nothing of how large a cover may be: the limit is the
+    # maintainer's choice (not a quote). Synthetic: an address dropped on the
+    # picture, and a reply of more than 1 MB, the limit set for the test.
+    monkeypatch.setattr(http, 'MAX_REPLY', 1024 * 1024)
+    web_server.add('/a.png', bytes(1024 * 1024 + 1))
+    address = web_server.url + '/a.png'
+    load('mp3', [])
+    pic = artwork(user, mainwin, qtbot)
+    select(user, 1)
+    mime = QMimeData()
+    mime.setUrls([QUrl(address)])
+    assert drag_onto(pic.label, mime)
+
+    assert listed() == [
+        ('ERROR', f"Couldn't read the cover {address}: 127.0.0.1 sent more than 1 MB, the most puddletag takes.")
+    ]
 
 
 def test_click_shows_the_cover_full_size(mainwin, user, load, qtbot):

@@ -779,6 +779,10 @@ Double cliquer pour changer la couleur&lt;/p&gt;</translation>
         <translation>Erreur de connection: {}</translation>
     </message>
     <message>
+        <source>{} sent more than {} MB, the most puddletag takes.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>1 image</source>
         <translation type="unfinished">1 images</translation>
     </message>

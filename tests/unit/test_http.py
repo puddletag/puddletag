@@ -364,6 +364,68 @@ def test_a_caller_that_asks_for_gzip_unzips_it_itself(web_server):
     assert tagsources.urlopen(web_server.url + '/page', headers={'accept-encoding': 'gzip'}) == ZIPPED
 
 
+# Too large a reply ------------------------------------------------------------
+
+MB = 1024 * 1024
+# Synthetic replies of more than 1 MB; the last only announces its size.
+TOO_LARGE = {
+    'announced': (b'Synthetic', {'Content-Length': str(2 * MB)}),
+    'chunked': (b'%x\r\n' % (MB + 1) + b'x' * (MB + 1) + b'\r\n0\r\n\r\n', {'Transfer-Encoding': 'chunked'}),
+    'plain': (b'x' * (MB + 1), {}),
+    'zipped': (gzip.compress(bytes(MB + 1)), {'Content-Encoding': 'gzip'}),
+    'zipped-in-parts': (gzip.compress(bytes(600_000)) * 2, {'Content-Encoding': 'gzip'}),
+}
+
+
+@pytest.fixture
+def one_megabyte(monkeypatch):
+    """The largest reply fetch takes, 100 MB, set to 1."""
+    monkeypatch.setattr(http, 'MAX_REPLY', MB)
+
+
+# The example plugin: "turns every failure into a RetrievalError". The limit
+# is the maintainer's choice (not a quote).
+@pytest.mark.parametrize('opener', OPENERS)
+@pytest.mark.parametrize('form', sorted(TOO_LARGE))
+def test_a_reply_over_the_limit_is_refused(web_server, clock, one_megabyte, opener, form):
+    body, headers = TOO_LARGE[form]
+    web_server.add('/page', body, headers=headers)
+    with pytest.raises(RetrievalError) as error:
+        opener(web_server.url + '/page')
+    assert str(error.value) == '127.0.0.1 sent more than 1 MB, the most puddletag takes.'
+    assert error.value.code == 0
+
+
+# The limit is the maintainer's choice (not a quote): a reply of just that
+# size is within it.
+@pytest.mark.parametrize('zipped', [False, True], ids=['plain', 'zipped'])
+def test_a_reply_at_the_limit_is_taken(web_server, one_megabyte, zipped):
+    body, headers = (gzip.compress(bytes(MB)), {'Content-Encoding': 'gzip'}) if zipped else (bytes(MB), {})
+    web_server.add('/page', body, headers=headers)
+    assert http.fetch(web_server.url + '/page') == bytes(MB)
+
+
+# The example plugin: "Raise puddlestuff.tagsources.RetrievalError if an error
+# occurs." What the server said over the limit, the maintainer's choice (not a
+# quote), is left out. Synthetic page.
+def test_an_error_page_over_the_limit_is_still_the_error(web_server, one_megabyte):
+    web_server.add('/page', b'x' * (MB + 1), status=404)
+    with pytest.raises(RetrievalError) as error:
+        http.fetch(web_server.url + '/page')
+    assert str(error.value) == 'HTTP Error 404: Not Found'
+    assert error.value.code == 404
+    assert error.value.body == b''
+
+
+# The example plugin: "turns every failure into a RetrievalError". Synthetic:
+# the body is shorter than its Content-Length says.
+def test_a_plain_reply_that_breaks_off_is_a_retrieval_error(web_server):
+    web_server.add('/page', b'Synthetic', headers={'Content-Length': '100'})
+    with pytest.raises(RetrievalError, match='^Connection Error: ') as error:
+        http.fetch(web_server.url + '/page')
+    assert error.value.code == 0
+
+
 # The gap between requests -----------------------------------------------------
 
 
@@ -469,6 +531,24 @@ def test_a_redirect_on_the_same_site_keeps_the_token(web_server, clock):
     assert discogs.urlopen(web_server.url + '/page', 'synthetic-token') == b'Synthetic page'
     first, second = web_server.requests
     assert first.headers['Authorization'] == second.headers['Authorization'] == 'Discogs token=synthetic-token'
+
+
+# RFC 9110, 15.4: "the user agent MAY automatically redirect its request to
+# the URI referenced by the Location field value". Synthetic: the redirect's
+# own body breaks off.
+def test_a_redirects_own_body_is_not_read(web_server):
+    web_server.add('/page', status=302, headers={'Content-Length': '100', 'Location': web_server.url + '/moved'})
+    web_server.add('/moved', b'Synthetic page')
+    assert http.fetch(web_server.url + '/page') == b'Synthetic page'
+
+
+# The example plugin: "turns every failure into a RetrievalError". Synthetic:
+# a page that redirects to itself.
+def test_a_redirect_loop_is_an_http_error(web_server):
+    web_server.add('/loop', b'x' * 10, status=302, headers={'Location': web_server.url + '/loop'})
+    with pytest.raises(RetrievalError) as error:
+        http.fetch(web_server.url + '/loop')
+    assert error.value.code == 302
 
 
 # A server that is busy --------------------------------------------------------

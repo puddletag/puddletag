@@ -777,6 +777,10 @@ Polish by &lt;b&gt;Tomasz &quot;Ludvick&quot; Niedzielski&lt;/b&gt;
         <translation>連線錯誤：{}</translation>
     </message>
     <message>
+        <source>{} sent more than {} MB, the most puddletag takes.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>1 image</source>
         <translation type="unfinished">1 張圖片</translation>
     </message>

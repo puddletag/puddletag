@@ -778,6 +778,10 @@ Polish by &lt;b&gt;Tomasz &quot;Ludvick&quot; Niedzielski&lt;/b&gt;
         <translation>Chyba spojení: {}</translation>
     </message>
     <message>
+        <source>{} sent more than {} MB, the most puddletag takes.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>1 image</source>
         <translation type="unfinished">1 obrázků</translation>
     </message>

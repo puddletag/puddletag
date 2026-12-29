@@ -43,6 +43,10 @@ TIMEOUT = 30
 # that for a lookup (puddleobjects.QUIT_WAIT).
 RETRY_WAIT = 2
 MAX_RETRY_WAIT = 5
+# The most bytes fetch takes of a reply, as sent and unzipped: far above any
+# real one (MusicBrainz's reply for a box set is 9 MB, and the largest of the
+# Cover Art Archive's covers looked at 44 MB).
+MAX_REPLY = 100 * 1024 * 1024
 
 # When each host may be asked again, by time.monotonic().
 _free_at = {}
@@ -103,17 +107,31 @@ class _Redirects(urllib.request.HTTPRedirectHandler):
         old, new = (urllib.parse.urlsplit(r.full_url)[:2] for r in (req, request))
         if old != new:
             request.remove_header('Authorization')
+        fp.close()  # urllib reads the redirect's own body, whatever its size.
         return request
 
 
+class _TooLarge(OSError):
+    """A reply over MAX_REPLY."""
+
+
 def _read(page, headers):
-    """The bytes of a reply, unzipped."""
+    """The bytes of a reply, unzipped. Never more than MAX_REPLY."""
     with page:
-        data = page.read()
-    zipped = page.headers.get('Content-Encoding', '').lower() in ('gzip', 'x-gzip')
-    # A caller that sends its own Accept-Encoding unzips the reply itself.
-    if zipped and 'accept-encoding' not in map(str.lower, headers):
-        data = gzip.decompress(data)
+        # length: what is still to come, where the server says it.
+        if (getattr(page, 'length', None) or 0) > MAX_REPLY:
+            raise _TooLarge
+        zipped = page.headers.get('Content-Encoding', '').lower() in ('gzip', 'x-gzip')
+        # A caller that sends its own Accept-Encoding unzips the reply itself.
+        if zipped and 'accept-encoding' not in map(str.lower, headers):
+            data = gzip.GzipFile(fileobj=page).read(MAX_REPLY + 1)
+        else:
+            data = page.read(MAX_REPLY + 1)
+        if len(data) > MAX_REPLY:
+            raise _TooLarge
+        # read(n) says nothing of a reply that breaks off.
+        if getattr(page, 'length', None):
+            raise http.client.IncompleteRead(data, page.length)
     return data
 
 
@@ -121,7 +139,8 @@ def _error_body(error, headers):
     """What came with an HTTP error, or b'' when it can't be read."""
     try:
         return _read(error, headers)
-    except EOFError, OSError, http.client.HTTPException, zlib.error:
+    # ValueError: a redirect loop's error holds a reply already closed.
+    except EOFError, OSError, ValueError, http.client.HTTPException, zlib.error:
         return b''
 
 
@@ -192,6 +211,12 @@ def fetch(url, headers=None, data=None, *, code=False, gap=0, wait=True, say=log
         raise RetrievalError(str(e), e.code, _error_body(e, headers)) from e
     except urllib.error.URLError as e:
         raise RetrievalError(translate('Defaults', 'Connection Error: {}').format(e.reason)) from e
+    except _TooLarge as e:
+        raise RetrievalError(
+            translate('Defaults', '{} sent more than {} MB, the most puddletag takes.').format(
+                host, MAX_REPLY // (1024 * 1024)
+            )
+        ) from e
     except (EOFError, OSError, http.client.HTTPException, zlib.error) as e:
         raise RetrievalError(translate('Defaults', 'Connection Error: {}').format(e)) from e
     return reply if code else reply[0]

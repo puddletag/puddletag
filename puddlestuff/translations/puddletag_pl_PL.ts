@@ -815,6 +815,10 @@ Polski: &lt;b&gt;Tomasz „Ludvick” Niedzielski&lt;/b&gt;.
         <translation>Błąd połączenia: {}</translation>
     </message>
     <message>
+        <source>{} sent more than {} MB, the most puddletag takes.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>1 image</source>
         <translation>1 obraz</translation>
     </message>

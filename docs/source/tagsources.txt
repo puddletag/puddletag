@@ -38,6 +38,8 @@ Textual searches are also supported. If the Search Box has *any* text, it'll be 
 
 A web site may answer that it's busy, or that it gets too many requests. puddletag then waits a few seconds and asks once more, and says so on the line under the results. If the site refuses again, or asks for a longer wait, that line shows its error: search again later.
 
+puddletag takes at most 100 MB from a web site for a page or a cover. A larger page ends the search with an error that names the site. A larger cover is left out: the album still arrives, and **Messages** says why.
+
 .. note:: For a more detailed explanation see the :doc:`Tag Sources tutorial <tut4>`.
 
 .. _acoustid:
