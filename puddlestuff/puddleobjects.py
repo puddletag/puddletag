@@ -2183,8 +2183,10 @@ class PicWidget(QWidget):
         mimedata = clipboard.mimeData()
         image = clipboard.image()
         if image.isNull() and mimedata and mimedata.hasUrls():
-            exts = (".jpg", ".jpeg", ".png", ".webp", ".bmp", ".gif")
-            files = [u.toLocalFile() for u in mimedata.urls() if u.isLocalFile() and u.toLocalFile().lower().endswith(exts)]
+            exts = ('.jpg', '.jpeg', '.png', '.webp', '.bmp', '.gif')
+            files = [
+                u.toLocalFile() for u in mimedata.urls() if u.isLocalFile() and u.toLocalFile().lower().endswith(exts)
+            ]
             if files:
                 pics = self.loadPics(*files)
                 if pics:
@@ -2504,7 +2506,7 @@ class PicWidget(QWidget):
         if not has_img:
             mimedata = clipboard.mimeData()
             if mimedata and mimedata.hasUrls():
-                exts = (".jpg", ".jpeg", ".png", ".webp", ".bmp", ".gif")
+                exts = ('.jpg', '.jpeg', '.png', '.webp', '.bmp', '.gif')
                 has_img = any(u.isLocalFile() and u.toLocalFile().lower().endswith(exts) for u in mimedata.urls())
         self.pastepic.setEnabled(has_img)
 
