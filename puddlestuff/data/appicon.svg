@@ -13,11 +13,11 @@
     </mask>
   </defs>
 
-  <!-- Sauber abgerundetes Basis-Quadrat (ohne ClipPath-Treppchen) -->
+  
   <rect x="8" y="8" width="496" height="496" rx="116" ry="116" fill="url(#bg-grad)"/>
 
   <g mask="url(#icon-mask)">
-    <!-- Konzentrische Wellenringe -->
+    
     <g fill="none" stroke="#adc4e0" stroke-width="14" opacity="0.75">
       <circle cx="256" cy="256" r="56"/>
       <circle cx="256" cy="256" r="98"/>
@@ -27,14 +27,14 @@
       <circle cx="256" cy="256" r="266"/>
     </g>
 
-    <!-- Oberer Glanz -->
+    
     <path d="M 8 8 H 504 V 210 Q 256 270 8 210 Z" fill="url(#gloss-grad)"/>
   </g>
 
-  <!-- Feiner Innenrand für saubere Kante auf dunklem Hintergrund -->
+  
   <rect x="8" y="8" width="496" height="496" rx="116" ry="116" fill="none" stroke="#9bb4d4" stroke-width="4" opacity="0.6"/>
 
-  <!-- Weicher Schatten unter der Wolke -->
+  
   <g transform="translate(0, 10)" fill="#24354d" opacity="0.25">
     <circle cx="152" cy="276" r="46"/>
     <circle cx="202" cy="236" r="52"/>
@@ -48,7 +48,7 @@
     <rect x="150" y="255" width="214" height="52" rx="20"/>
   </g>
 
-  <!-- Weiße Wolke -->
+  
   <g fill="#ffffff">
     <circle cx="152" cy="276" r="46"/>
     <circle cx="202" cy="236" r="52"/>
