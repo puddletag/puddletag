@@ -1,8 +1,10 @@
 """The code, checked by ruff with the settings in pyproject.toml's
-[tool.ruff], as tests.yml's lint job checks it."""
+[tool.ruff], as tests.yml's lint job checks it, and the tests for what no
+ruff rule finds."""
 
 import importlib.util
 import os
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -30,3 +32,15 @@ def test_ruff_finds_no_errors(command):
     )
     assert done.stdout.splitlines() == []
     assert done.returncode == 0, done.stderr
+
+
+def test_no_test_waits_a_fixed_time():
+    # AGENTS.md: "Never wait a fixed time." For what must not happen, there
+    # is user.wait_until_idle (tests/ui/conftest.py).
+    waits = [
+        f'{path.relative_to(ROOT)}:{number}'
+        for path in sorted((ROOT / 'tests').rglob('*.py'))
+        for number, line in enumerate(path.read_text(encoding='utf-8').splitlines(), 1)
+        if re.search(r'qtbot\.wait\(', line)
+    ]
+    assert waits == []

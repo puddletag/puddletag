@@ -65,17 +65,6 @@ COLUMNS = [
 ]
 
 
-def load(mainwin, qtbot, user, folder):
-    """Opens the folder (and its subfolders) and gives the File-View the focus."""
-    table = mainwin._table
-    count = sum(1 for path in folder.rglob('*') if path.is_file())
-    mainwin.openDir(str(folder), False)
-    qtbot.waitUntil(lambda: table.model().rowCount() == count)
-    user.activate()
-    table.setFocus()
-    return table
-
-
 def names(table):
     return [audio['__filename'] for audio in table.model().taginfo]
 
@@ -276,7 +265,7 @@ def music(mainwin, make_audio, tmp_path, qtbot, user):
         make_audio('02.mp3', folder, album='Album B', artist='Artist B', title='two'),
         make_audio('03.mp3', folder, album='Album C', artist='Artist C', title='three'),
     ]
-    table = load(mainwin, qtbot, user, folder)
+    table = user.load(folder)
     assert names(table) == ['01.mp3', '02.mp3', '03.mp3']
     return table, paths
 
@@ -605,7 +594,7 @@ def test_a_tag_named_by_a_pattern_stays_editable(mainwin, qtbot, user, make_audi
     # Synthetic: a file that already holds a tag named by a pattern keeps it
     # editable, so nobody is locked out of it.
     path = make_audio('01.flac', tmp_path / 'held', title='one', **{PATTERN: 'junk'})
-    table = load(mainwin, qtbot, user, tmp_path / 'held')
+    table = user.load(tmp_path / 'held')
     add_pattern_column(table)
 
     def in_file():
@@ -637,7 +626,7 @@ def test_select_columns_add_a_total_column(mainwin, qtbot, user, make_audio, tmp
         make_audio('02.mp3', folder, title='two', tracknumber='4'),
         make_audio('03.m4a', folder, title='three', tracknumber='5/9'),
     ]
-    table = load(mainwin, qtbot, user, folder)
+    table = user.load(folder)
     assert names(table) == ['01.mp3', '02.mp3', '03.m4a']
     before = stamps(paths)
     window = select_columns(mainwin, qtbot, user)
@@ -920,7 +909,7 @@ def long_title(make_audio, tmp_path):
 def test_autoresize_on_loading(mainwin, qtbot, user, long_title):
     table = mainwin._table
     set_preference(mainwin, qtbot, user, AUTORESIZE, True)
-    load(mainwin, qtbot, user, long_title)
+    user.load(long_title)
     assert title_width(table) >= QFontMetrics(table.font()).horizontalAdvance('x' * 80)
 
 
@@ -928,7 +917,7 @@ def test_autoresize_on_loading(mainwin, qtbot, user, long_title):
 def test_autoresize_not_while_editing(mainwin, qtbot, user, long_title):
     table = mainwin._table
     set_preference(mainwin, qtbot, user, AUTORESIZE, True)
-    load(mainwin, qtbot, user, long_title)
+    user.load(long_title)
     width = title_width(table)
     edit_title(qtbot, user, table, 'y' * 160)
     assert title_width(table) == width
@@ -942,7 +931,7 @@ def test_autoresize_turned_off(mainwin, qtbot, user, long_title):
     set_preference(mainwin, qtbot, user, AUTORESIZE, True)
     set_preference(mainwin, qtbot, user, AUTORESIZE, True)
     set_preference(mainwin, qtbot, user, AUTORESIZE, False)
-    load(mainwin, qtbot, user, long_title)
+    user.load(long_title)
     assert title_width(table) < QFontMetrics(table.font()).horizontalAdvance('x' * 80)
 
 
@@ -952,7 +941,7 @@ def five(mainwin, make_audio, tmp_path, qtbot, user):
     folder = tmp_path / 'five'
     for n in range(5):
         make_audio(f'{n:02}.mp3', folder, title=f't{n}')
-    return load(mainwin, qtbot, user, folder)
+    return user.load(folder)
 
 
 def drag_row_border(qtbot, table):
@@ -1000,7 +989,7 @@ def folders(mainwin, make_audio, tmp_path, qtbot, user):
         make_audio('100% #1.mp3', tmp_path / 'loose', title='odd name'),
         make_audio('plain.mp3', tmp_path / 'loose', title='plain'),
     ]
-    table = load(mainwin, qtbot, user, tmp_path / 'b')
+    table = user.load(tmp_path / 'b')
     return table, tmp_path, paths
 
 
@@ -1157,7 +1146,7 @@ def sixty(mainwin, make_audio, tmp_path, qtbot, user):
     folder = tmp_path / 'sixty'
     for n in range(60):
         make_audio(f'{n:02}.mp3', folder, title=f't{n}')
-    return load(mainwin, qtbot, user, folder)
+    return user.load(folder)
 
 
 def fully_shown(table):

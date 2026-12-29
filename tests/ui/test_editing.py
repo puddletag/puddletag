@@ -17,6 +17,7 @@ from PyQt6.QtWidgets import QAbstractItemView, QApplication
 
 from puddlestuff import audioinfo
 from puddlestuff.util import RenameError
+from tag_values import in_file, in_table
 
 pytestmark = pytest.mark.ui
 
@@ -24,21 +25,6 @@ Key = Qt.Key
 Ctrl = Qt.KeyboardModifier.ControlModifier
 Keypad = Qt.KeyboardModifier.KeypadModifier
 Shift = Qt.KeyboardModifier.ShiftModifier
-
-
-@pytest.fixture
-def loaded(mainwin, make_audio, tmp_path, qtbot, user):
-    """Three MP3s in the table, in this order, with the window active and
-    the table focused, as after clicking into it."""
-    music = tmp_path / 'music'
-    paths = [make_audio(f'0{i}.mp3', music, artist=f'Artist {i}', title=f'Title {i}') for i in (1, 2, 3)]
-    mainwin.openDir(str(music), False)
-    table = mainwin._table
-    qtbot.waitUntil(lambda: table.model().rowCount() == 3)
-    assert [audio.filepath for audio in table.model().taginfo] == [str(p) for p in paths]
-    user.activate()
-    table.setFocus()
-    return table, paths
 
 
 def open_editor(table, index):
@@ -52,14 +38,6 @@ def edit(user, index, text):
     user.double_click_cell(index)
     open_editor(user.table, index).selectAll()
     user.type(text)
-
-
-def in_file(path):
-    return audioinfo.usertags(audioinfo.Tag(str(path)))
-
-
-def in_table(table):
-    return [audioinfo.usertags(audio) for audio in table.model().taginfo]
 
 
 def case_insensitive(monkeypatch, folder):
@@ -154,7 +132,7 @@ def test_edit_several_files(user, loaded, qtbot, key, modifier):
     assert [in_file(p) for p in paths] == expected
     assert in_table(table) == expected
     user.activate()
-    qtbot.wait(50)  # where the next cell would open
+    user.wait_until_idle()  # where the next cell would open
     assert table.state() == QAbstractItemView.State.NoState
     assert table.currentIndex() == user.cell(1, 'title')
     assert table.selectedRows == [0, 1]
@@ -279,7 +257,7 @@ def test_escape_writes_nothing(user, loaded, qtbot):
     edit(user, user.cell(0, 'title'), 'New')
     user.press(Key.Key_Escape)
     qtbot.waitUntil(lambda: table.state() == QAbstractItemView.State.NoState)
-    qtbot.wait(50)  # where a commit would come, as with Enter
+    user.wait_until_idle()  # where a commit would come, as with Enter
     assert in_file(paths[0]) == {'artist': ['Artist 1'], 'title': ['Title 1']}
     assert in_table(table)[0] == {'artist': ['Artist 1'], 'title': ['Title 1']}
     assert not user.action('&Undo').isEnabled()

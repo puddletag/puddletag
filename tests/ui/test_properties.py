@@ -19,19 +19,12 @@ Ctrl = Qt.KeyboardModifier.ControlModifier
 DATETIME = r'\d{4}-\d\d-\d\d \d\d:\d\d:\d\d'
 
 
-def load(mainwin, qtbot, user, folder, count):
-    mainwin.openDir(str(folder), False)
-    qtbot.waitUntil(lambda: mainwin._table.model().rowCount() == count)
-    user.activate()
-
-
 @pytest.fixture
-def loaded(mainwin, make_audio, tmp_path, qtbot, user):
+def loaded(user, make_audio, tmp_path):
     """Synthetic: three MP3 files, one second of mono silence at 44.1 kHz."""
     music = tmp_path / 'music'
     paths = [make_audio(f'0{i}.mp3', music, title=f'Title {i}') for i in (1, 2, 3)]
-    load(mainwin, qtbot, user, music, 3)
-    assert [audio.filepath for audio in mainwin._table.model().taginfo] == [str(p) for p in paths]
+    user.load(music, files=paths)
     return paths
 
 
@@ -120,7 +113,7 @@ def test_wav_format_information(mainwin, make_audio, tmp_path, qtbot, user):
     # '213 kb/s'", __frequency "'44.1 kHz'", __length "MM:SS format". Synthetic
     # file: 16 bits at 44100 a second are 705.6 kb/s, cut to whole kb/s.
     make_audio('01.wav', tmp_path / 'music', title='Song')
-    load(mainwin, qtbot, user, tmp_path / 'music', 1)
+    user.load(tmp_path / 'music')
     user.click_cell(user.cell(0, 'title'))
     window = open_properties(mainwin, qtbot, lambda: user.click_menu('&Properties'))
     groups = panel(window)
@@ -144,7 +137,7 @@ def test_mpeg_version(mainwin, qtbot, user, tmp_path, version):
     music = tmp_path / 'music'
     music.mkdir()
     (music / '01.mp3').write_bytes(FRAMES[version] * 39)
-    load(mainwin, qtbot, user, music, 1)
+    user.load(music)
     user.click_cell(user.cell(0, 'title'))
     window = open_properties(mainwin, qtbot, lambda: user.click_menu('&Properties'))
     assert panel(window)['Version']['Version'] == f'{version} Layer 3'
@@ -194,7 +187,7 @@ def test_file_name_with_angle_brackets(mainwin, make_audio, tmp_path, qtbot, use
     # "Shows the first selected file's format information": the file's name
     # and path as they are (synthetic name).
     path = make_audio('Rock <Live> & Roll.mp3', tmp_path / 'music', title='Song')
-    load(mainwin, qtbot, user, tmp_path / 'music', 1)
+    user.load(tmp_path / 'music')
     user.click_cell(user.cell(0, 'title'))
     window = open_properties(mainwin, qtbot, lambda: user.click_menu('&Properties'))
     file = panel(window)['File']

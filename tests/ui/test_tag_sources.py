@@ -36,6 +36,7 @@ from puddlestuff.constants import CHECKBOX, COMBO, CONFIGDIR, SPINBOX, TEXT
 from puddlestuff.mainwin.tagsources import SimpleDialog, SortOptionEditor
 from puddlestuff.puddleobjects import PuddleConfig
 from puddlestuff.tagsources import CDDB, RetrievalError, SubmissionError, discogs, musicbrainz, write_log
+from tag_values import in_file
 
 pytestmark = pytest.mark.ui
 
@@ -127,10 +128,6 @@ def covers(path):
     return [(p.desc, p.data) for p in mutagen.id3.ID3(str(path)).getall('APIC')]
 
 
-def in_file(path):
-    return audioinfo.usertags(audioinfo.Tag(str(path)))
-
-
 def previews(mainwin):
     return [dict(audio.preview) for audio in mainwin._table.model().taginfo]
 
@@ -149,21 +146,6 @@ def tag_sources_window():
     return status['dialogs']['Tag Sources']
 
 
-def pick(user, qtbot, combo, text):
-    row = combo.findText(text, Qt.MatchFlag.MatchFixedString)
-    assert row != -1, text
-    user.click(combo)
-    view = combo.view()
-    qtbot.waitUntil(view.isVisible)
-    # A second click inside the double-click interval is read as one.
-    qtbot.wait(QApplication.doubleClickInterval() + 10)
-    index = combo.model().index(row, 0)
-    view.scrollTo(index)
-    user.click(view.viewport(), view.visualRect(index).center())
-    qtbot.waitUntil(lambda: not view.isVisible())
-    assert combo.currentIndex() == row
-
-
 def load(mainwin, make_audio, tmp_path, qtbot, user, tags=ALBUM, cover=None, select=True):
     """Loads one MP3 per dict of tags, opens the Tag Sources window from the
     Windows menu, picks the synthetic source and selects every file. cover:
@@ -174,12 +156,11 @@ def load(mainwin, make_audio, tmp_path, qtbot, user, tags=ALBUM, cover=None, sel
         tag = mutagen.id3.ID3(str(paths[0]))
         tag.add(mutagen.id3.APIC(encoding=3, mime='image/png', type=3, desc='Old', data=cover))
         tag.save()
-    mainwin.openDir(str(music), False)
-    qtbot.waitUntil(lambda: mainwin._table.model().rowCount() == len(paths))
+    user.load(music, files=paths)
     user.click_menu('Tag Sources')
     window = tag_sources_window()
     qtbot.waitUntil(window.isVisible)
-    pick(user, qtbot, window.sourcelist, 'Synthetic')
+    user.pick(window.sourcelist, 'Synthetic')
     user.activate()
     if select:
         user.click_cell(user.cell(0, 'title'))
@@ -446,7 +427,7 @@ def test_album_tracks_are_retrieved_once(mainwin, make_audio, tmp_path, qtbot, u
     window, _, source = picked_alpha(mainwin, make_audio, tmp_path, qtbot, user)
 
     click_album(user, window, 'Alpha')
-    qtbot.wait(500)
+    user.wait_until_idle()
 
     model = window.listbox.model()
     alpha = album_index(window, 'Alpha')
@@ -543,7 +524,7 @@ def test_update_empty_fields_only_after_another_album(mainwin, make_audio, tmp_p
     click_album(user, window, 'Zeta')
     qtbot.waitUntil(lambda: [p.get('title') for p in previews(mainwin)] == ['Z1', 'Z2', 'Z3'])
     click_album(user, window, 'Alpha')
-    qtbot.wait(500)
+    qtbot.waitUntil(lambda: [p.get('title') for p in previews(mainwin)] == ['One', 'Two', 'Three'])
     assert previews(mainwin) == [
         {'title': title, 'track': str(n), 'year': '1999'} for n, title in enumerate(('One', 'Two', 'Three'), 1)
     ]
@@ -678,7 +659,7 @@ def test_long_message_wraps_in_the_window(mainwin, make_audio, tmp_path, qtbot, 
     text = ' '.join(['Synthetic failure'] * 12)
     fail_to_search(user, qtbot, window, RetrievalError(text), f'An error occurred: {text}')
     assert window.minimumSizeHint().width() <= narrowest
-    qtbot.wait(200)
+    user.wait_until_idle()
     assert mainwin.width() == width
 
 
@@ -815,7 +796,7 @@ def test_sort_option_from_preferences_is_kept_after_a_restart(mainwin, make_audi
 
     dialog = user.open_preferences('Tag Sources')
     page = dialog.stack.currentWidget()
-    pick(user, qtbot, page._sortoptions, 'album, artist')
+    user.pick(page._sortoptions, 'album, artist')
     user.close_preferences(dialog)
     assert albums(window) == ['Moe - A', 'Zed - B', 'Abe - C']
 
@@ -1078,7 +1059,7 @@ def test_mp3tag_script_is_listed_by_its_name_with_m_appended(mp3tag_script, main
     window = tag_sources_window()
     qtbot.waitUntil(window.isVisible)
     assert mp3tag_listed(window) == ['Synthetic Mp3tag [M]']
-    pick(user, qtbot, window.sourcelist, 'Synthetic Mp3tag [M]')
+    user.pick(window.sourcelist, 'Synthetic Mp3tag [M]')
     assert window.sourcelist.currentText() == 'Synthetic Mp3tag [M]'
 
 
@@ -1196,7 +1177,7 @@ def load_freedb(mainwin, make_audio, tmp_path, qtbot, user):
     user.click_menu('Tag Sources')
     window = tag_sources_window()
     qtbot.waitUntil(window.isVisible)
-    pick(user, qtbot, window.sourcelist, 'FreeDB')
+    user.pick(window.sourcelist, 'FreeDB')
     user.activate()
     user.click_cell(user.cell(0, 'title'))
     user.press(Key.Key_A, Ctrl)
@@ -1456,7 +1437,7 @@ def edit_configure(user, qtbot, dialog):
     check, combo, text, spin = dialog._controls
     # A centre click lands past the short label.
     user.click(check, QPoint(8, check.height() // 2))
-    pick(user, qtbot, combo, 'Small')
+    user.pick(combo, 'Small')
     user.activate(dialog)
     replace_text(user, text, 'Typed key')
     replace_text(user, spin, '55')
@@ -1470,7 +1451,7 @@ def test_configure_shows_each_control_with_its_default(more_sources, mainwin, ma
     # default, which is required". The defaults shown are the source's own.
     # Synthetic source.
     window, paths = load(mainwin, make_audio, tmp_path, qtbot, user, select=False)
-    pick(user, qtbot, window.sourcelist, 'Configurable')
+    user.pick(window.sourcelist, 'Configurable')
     user.activate()
     source = instance(Configurable)
 
@@ -1501,7 +1482,7 @@ def test_configure_ok_applies_the_values_and_keeps_them_after_a_restart(
     # does.
     # Synthetic source.
     window, paths = load(mainwin, make_audio, tmp_path, qtbot, user, select=False)
-    pick(user, qtbot, window.sourcelist, 'Configurable')
+    user.pick(window.sourcelist, 'Configurable')
     user.activate()
     source = instance(Configurable)
     dialog = configure_dialog(user, qtbot, window)
@@ -1531,7 +1512,7 @@ def test_configure_ok_applies_the_values_and_keeps_them_after_a_restart(
 def test_configure_cancel_applies_nothing(more_sources, mainwin, make_audio, tmp_path, qtbot, user):
     # The docs don't say; this is what puddletag does. Synthetic source.
     window, paths = load(mainwin, make_audio, tmp_path, qtbot, user, select=False)
-    pick(user, qtbot, window.sourcelist, 'Configurable')
+    user.pick(window.sourcelist, 'Configurable')
     user.activate()
     source = instance(Configurable)
     dialog = configure_dialog(user, qtbot, window)
@@ -1559,10 +1540,10 @@ def test_configure_is_offered_only_for_a_source_with_preferences(mainwin, make_a
     window, paths = load(mainwin, make_audio, tmp_path, qtbot, user, select=False)
     assert not configure_button(window).isVisible()
 
-    pick(user, qtbot, window.sourcelist, 'FreeDB')
+    user.pick(window.sourcelist, 'FreeDB')
     assert not configure_button(window).isVisible()
 
-    pick(user, qtbot, window.sourcelist, 'MusicBrainz')
+    user.pick(window.sourcelist, 'MusicBrainz')
     assert configure_button(window).isVisible()
     assert configure_button(window).toolTip() == 'Configure'
 
@@ -1593,7 +1574,7 @@ def test_configure_is_hidden_for_a_source_whose_preferences_are_none(
     # without the attribute. Synthetic source.
     window, paths = load(mainwin, make_audio, tmp_path, qtbot, user, select=False)
 
-    pick(user, qtbot, window.sourcelist, 'Unconfigurable')
+    user.pick(window.sourcelist, 'Unconfigurable')
 
     assert not configure_button(window).isVisible()
 
@@ -1613,10 +1594,10 @@ def test_submit_is_offered_only_by_a_source_that_can_submit(more_sources, mainwi
     window, paths = load(mainwin, make_audio, tmp_path, qtbot, user)
     assert not window.submitButton.isVisible()
 
-    pick(user, qtbot, window.sourcelist, 'MusicBrainz')
+    user.pick(window.sourcelist, 'MusicBrainz')
     assert not window.submitButton.isVisible()
 
-    pick(user, qtbot, window.sourcelist, 'Submitter')
+    user.pick(window.sourcelist, 'Submitter')
     assert window.submitButton.isVisible()
     assert window.submitButton.text() == 'S&ubmit Tags'
 
@@ -1624,7 +1605,7 @@ def test_submit_is_offered_only_by_a_source_that_can_submit(more_sources, mainwi
 def test_submit_sends_the_selected_files_and_says_so(more_sources, mainwin, make_audio, tmp_path, qtbot, user):
     # The docs don't say; this is what puddletag does. Synthetic source.
     window, paths = load(mainwin, make_audio, tmp_path, qtbot, user)
-    pick(user, qtbot, window.sourcelist, 'Submitter')
+    user.pick(window.sourcelist, 'Submitter')
     user.activate()
 
     submit_and_wait(user, qtbot, window, 'Submission completed.')
@@ -1637,7 +1618,7 @@ def test_unhandled_submit_error_is_shown_in_the_window(more_sources, mainwin, ma
     # The docs don't say; this is what puddletag does (Messages lists it).
     # Synthetic source and error.
     window, paths = load(mainwin, make_audio, tmp_path, qtbot, user)
-    pick(user, qtbot, window.sourcelist, 'Submitter')
+    user.pick(window.sourcelist, 'Submitter')
     user.activate()
     instance(Submitter).errors.append(RuntimeError('Synthetic crash'))
 
@@ -1654,7 +1635,7 @@ def test_search_box_is_off_for_a_source_without_text_search(more_sources, mainwi
     window, paths = load(mainwin, make_audio, tmp_path, qtbot, user)
     assert window.searchEdit.isEnabled()
 
-    pick(user, qtbot, window.sourcelist, 'Submitter')
+    user.pick(window.sourcelist, 'Submitter')
     assert not window.searchEdit.isEnabled()
     assert window.searchEdit.toolTip().startswith('Enter search parameters here.')
 
@@ -1664,7 +1645,7 @@ def test_source_without_grouping_searches_the_selected_files(more_sources, mainw
     # files themselves instead: search(self, files)." (synthetic files and
     # source)
     window, paths = load(mainwin, make_audio, tmp_path, qtbot, user)
-    pick(user, qtbot, window.sourcelist, 'Ungrouped')
+    user.pick(window.sourcelist, 'Ungrouped')
     user.activate()
 
     user.click(window.searchButton)
@@ -1715,7 +1696,7 @@ def test_sort_option_editor_adds_an_option(mainwin, make_audio, tmp_path, qtbot,
     qtbot.waitUntil(lambda: not editor.isVisible())
     assert combo_items(page._sortoptions) == ['artist, album', 'album, artist', 'album']
     user.activate(dialog)
-    pick(user, qtbot, page._sortoptions, 'album')
+    user.pick(page._sortoptions, 'album')
     user.close_preferences(dialog)
 
     assert albums(window) == ['Moe - A', 'Zed - B', 'Abe - C']
@@ -1935,7 +1916,7 @@ def test_submit_error_is_shown_in_the_window(more_sources, mainwin, make_audio, 
     # The docs don't say what the window does when a submit fails; this is what
     # puddletag does. Synthetic source and error.
     window, paths = load(mainwin, make_audio, tmp_path, qtbot, user)
-    pick(user, qtbot, window.sourcelist, 'Submitter')
+    user.pick(window.sourcelist, 'Submitter')
     user.activate()
     instance(Submitter).errors.append(SubmissionError('<b>Synthetic refusal</b>'))
 
@@ -1976,7 +1957,7 @@ def test_musicbrainz_search_box_tooltip_lists_its_searches(mainwin, make_audio, 
     # search string with **:b** ... Anything else is searched as an album
     # title."
     window, _ = load(mainwin, make_audio, tmp_path, qtbot, user, select=False)
-    pick(user, qtbot, window.sourcelist, 'MusicBrainz')
+    user.pick(window.sourcelist, 'MusicBrainz')
 
     tip = window.searchEdit.toolTip()
 
@@ -2002,7 +1983,7 @@ def test_discogs_search_box_tooltip(mainwin, make_audio, tmp_path, qtbot, user):
     # release id ... in the search box ... puddletag doesn't search Discogs by
     # artist or album."
     window, _ = load(mainwin, make_audio, tmp_path, qtbot, user, select=False)
-    pick(user, qtbot, window.sourcelist, 'Discogs.com')
+    user.pick(window.sourcelist, 'Discogs.com')
 
     tip = window.searchEdit.toolTip()
 
@@ -2093,7 +2074,7 @@ def acoustid_listed(acoust_id, acoustid_service):
 def open_acoustid(mainwin, make_audio, tmp_path, qtbot, user, tags=({},)):
     """Loads a file per dict of tags, none by default, selects them and picks AcoustID."""
     window, paths = load(mainwin, make_audio, tmp_path, qtbot, user, tags=tags)
-    pick(user, qtbot, window.sourcelist, 'AcoustID')
+    user.pick(window.sourcelist, 'AcoustID')
     user.activate()
     return window, paths
 
@@ -2337,7 +2318,7 @@ def test_click_on_the_album_keeps_the_exact_matches(mainwin, make_audio, tmp_pat
     qtbot.waitUntil(lambda: previews(mainwin) == expected)
 
     click_album(user, window, 'Alpha')
-    qtbot.wait(200)
+    user.wait_until_idle()
 
     assert previews(mainwin) == expected
 
@@ -2466,7 +2447,7 @@ def test_unhandled_submit_error_is_listed_with_its_traceback(
 ):
     # As above, for Submit Tags. Synthetic source and error.
     window, _ = load(mainwin, make_audio, tmp_path, qtbot, user)
-    pick(user, qtbot, window.sourcelist, 'Submitter')
+    user.pick(window.sourcelist, 'Submitter')
     user.activate()
     instance(Submitter).errors.append(RuntimeError('Synthetic crash'))
 
@@ -2773,7 +2754,7 @@ def test_saved_score_that_is_not_a_number_shows_the_default(
     # saved value that can't be read gives that preference its default and
     # leaves the others as saved. Synthetic source and saved values.
     window, paths = load(mainwin, make_audio, tmp_path, qtbot, user, select=False)
-    pick(user, qtbot, window.sourcelist, 'Configurable')
+    user.pick(window.sourcelist, 'Configurable')
     # A combo is applied as the index of its choice.
     assert instance(Configurable).applied == [[True, 1, 'Saved key', 80]]
 
@@ -2881,15 +2862,15 @@ def test_preferences_saved_in_german_show_after_switching_to_english(
     # Configuration icon." The docs don't say the values stay across the
     # change; the maintainer's decision: they do.
     window = open_tag_sources(user, qtbot)
-    pick(user, qtbot, window.sourcelist, 'MusicBrainz')
+    user.pick(window.sourcelist, 'MusicBrainz')
     user.activate()
     dialog = configure_dialog(user, qtbot, window)
     check, size, amount = dialog._controls
     assert check.text() == translation('de', 'MusicBrainz', 'Retrieve Cover')
     user.click(check, QPoint(8, check.height() // 2))
-    pick(user, qtbot, size, size.itemText(0))
+    user.pick(size, size.itemText(0))
     user.activate(dialog)
-    pick(user, qtbot, amount, amount.itemText(1))
+    user.pick(amount, amount.itemText(1))
     user.activate(dialog)
     user.click(push_button(dialog, QApplication.translate('QPlatformTheme', 'OK')))
     qtbot.waitUntil(lambda: not dialog.isVisible())
@@ -2899,7 +2880,7 @@ def test_preferences_saved_in_german_show_after_switching_to_english(
     win = restart()
     user = type(user)(qtbot, win)
     window = open_tag_sources(user, qtbot)
-    pick(user, qtbot, window.sourcelist, 'MusicBrainz')
+    user.pick(window.sourcelist, 'MusicBrainz')
     user.activate(win)
     dialog = configure_dialog(user, qtbot, window)
     check, size, amount = dialog._controls
@@ -2917,7 +2898,7 @@ def test_preferences_saved_in_english_show_in_a_new_translation(
     # 2.5.0 had no Italian translation. The docs don't say the values stay;
     # the maintainer's decision. Synthetic values.
     window = open_tag_sources(user, qtbot)
-    pick(user, qtbot, window.sourcelist, 'MusicBrainz')
+    user.pick(window.sourcelist, 'MusicBrainz')
     user.activate()
     dialog = configure_dialog(user, qtbot, window)
     check, size, amount = dialog._controls
@@ -2933,7 +2914,7 @@ def test_preference_with_a_name_of_its_own_is_saved_under_it(named_source, mainw
     # ~/.config/puddletag/tagsources.conf; without one, the text of 1. is
     # used." Synthetic source.
     window = open_tag_sources(user, qtbot)
-    pick(user, qtbot, window.sourcelist, 'Named')
+    user.pick(window.sourcelist, 'Named')
     user.activate()
     dialog = configure_dialog(user, qtbot, window)
     text, check = dialog._controls
@@ -2954,7 +2935,7 @@ def test_preference_with_a_name_reads_the_value_saved_under_its_label(
     # is still read." Synthetic source and values.
     assert instance(Named).applied == [['Blues', False]]
     window = open_tag_sources(user, qtbot)
-    pick(user, qtbot, window.sourcelist, 'Named')
+    user.pick(window.sourcelist, 'Named')
     user.activate()
 
     dialog = configure_dialog(user, qtbot, window)
@@ -2973,7 +2954,7 @@ def test_discogs_api_key_is_saved_as_api_key(mainwin, qtbot, user, monkeypatch):
     monkeypatch.setattr(discogs, 'API_KEY', discogs.API_KEY)
     monkeypatch.setattr(discogs, 'R_ID', discogs.R_ID)
     window = open_tag_sources(user, qtbot)
-    pick(user, qtbot, window.sourcelist, 'Discogs.com')
+    user.pick(window.sourcelist, 'Discogs.com')
     user.activate()
     dialog = configure_dialog(user, qtbot, window)
     retrieve, size, field, key = dialog._controls
@@ -2998,7 +2979,7 @@ def test_damaged_reply_is_an_error_the_window_names(mainwin, user, qtbot, web_se
     monkeypatch.setattr(discogs, 'RELEASE_URL', web_server.url + '/releases/%s')
     web_server.add('/releases/249504', gzip.compress(release)[:-6], headers={'Content-Encoding': 'gzip'})
     window = open_tag_sources(user, qtbot)
-    pick(user, qtbot, window.sourcelist, 'Discogs.com')
+    user.pick(window.sourcelist, 'Discogs.com')
     user.click(window.searchEdit)
     user.type('249504')
 
@@ -3025,7 +3006,7 @@ def test_busy_server_is_asked_once_more(mainwin, user, qtbot, web_server, clock,
     tagsources.status_obj.statusChanged.connect(collect)
     try:
         window = open_tag_sources(user, qtbot)
-        pick(user, qtbot, window.sourcelist, 'MusicBrainz')
+        user.pick(window.sourcelist, 'MusicBrainz')
         user.click(window.searchEdit)
         user.type('The Beatles;Abbey Road')
 

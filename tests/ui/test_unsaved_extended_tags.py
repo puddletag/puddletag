@@ -11,7 +11,8 @@ from PyQt6.QtWidgets import QMessageBox
 from puddlestuff.helperwin import ExTags
 from puddlestuff.mainwin.tagpanel import FrameCombo
 from puddlestuff.puddleobjects import MoveButtons
-from test_extended_tags import click_row, double_click_row, edit_field, fill_field, in_file, row_of, rows, show_dock
+from tag_values import in_file
+from test_extended_tags import click_row, double_click_row, edit_field, fill_field, row_of, rows, show_dock
 from test_extended_tags import dock as dock
 from test_extended_tags import load as load
 from test_filter_panel import enter_filter
@@ -139,7 +140,7 @@ def test_edits_stay_while_the_same_file_is_selected(dock, mainwin, load, user, q
     edit_field(user, qtbot, widget, 'title', 'New')
     user.activate()
     command(user, mainwin)
-    qtbot.wait(200)
+    user.wait_until_idle()
     assert dialogs.calls == []
     expected = [('genre', 'Rock'), ('title', 'New')]
     if artist:
@@ -177,7 +178,7 @@ def test_every_kind_of_edit_is_put_back(dock, mainwin, load, user, qtbot, dialog
     before = (rows(widget), statuses(widget))
 
     sort_by_title(user)
-    qtbot.wait(200)
+    user.wait_until_idle()
     assert (rows(widget), statuses(widget)) == before
     assert dialogs.calls == []
 
@@ -212,7 +213,7 @@ def test_commands_that_take_the_files_out_ask(edited, mainwin, user, qtbot, dial
     assert genres(paths) == ([['Rock'], None] if answer == Save else [None, None])
 
     if answer == Cancel:
-        qtbot.wait(200)
+        user.wait_until_idle()
         assert mainwin.isVisible()
         assert len(model.taginfo) == 2 and all(a is b for a, b in zip(model.taginfo, before))
         assert rows(widget) == EDITED
@@ -275,7 +276,7 @@ def test_no_edit_asks_nothing(dock, mainwin, load, user, qtbot, dialogs, change)
     change(user, qtbot, widget)
     user.activate()
     user.click_cell(user.cell(1, 'title'))
-    qtbot.wait(200)
+    user.wait_until_idle()
     assert dialogs.calls == []
 
 
@@ -304,7 +305,7 @@ def test_both_docks_edited(edited, mainwin, user, qtbot, dialogs, how, answers, 
         user.click_menu('&Exit')
     qtbot.waitUntil(lambda: questions(dialogs) == asked)
     qtbot.waitUntil(lambda: in_file(paths[0]).get('album') == album and in_file(paths[0]).get('genre') == genre)
-    qtbot.wait(200)
+    user.wait_until_idle()
     assert questions(dialogs) == asked
 
     if answers[-1] != Cancel:
@@ -401,7 +402,7 @@ def test_renamed_keep_field_keeps_each_value(dock, mainwin, load, user, qtbot, d
         )
     else:
         sort_by_title(user)
-        qtbot.wait(200)
+        user.wait_until_idle()
         assert dialogs.calls == []
         user.activate()
         user.click_menu('Save Extended')
@@ -422,7 +423,7 @@ def test_extended_tags_window_over_the_dock(edited, mainwin, user, qtbot, dialog
     if how == 'OK':
         user.click(win.okcancel.okButton)
         qtbot.waitUntil(lambda: in_file(paths[0]).get('title') == ['Win'])
-        qtbot.wait(200)
+        user.wait_until_idle()
         assert dialogs.calls == []
         assert 'genre' not in in_file(paths[0])
         assert ('genre', 'Rock') in rows(widget)
@@ -430,7 +431,8 @@ def test_extended_tags_window_over_the_dock(edited, mainwin, user, qtbot, dialog
     dialogs.answer('QMessageBox.question', Save)
     user.click(win.findChild(MoveButtons).next)
     qtbot.waitUntil(lambda: in_file(paths[0]).get('title') == ['Win'])
-    qtbot.wait(200)
+    # The question's turn comes, and it waits for the next one.
+    qtbot.waitSignal(widget._askTimer.timeout).wait()
     assert questions(dialogs) == []
     user.click(win.okcancel.cancelButton)
     qtbot.waitUntil(lambda: questions(dialogs) == [DOCK])
@@ -460,7 +462,7 @@ def test_confirmation_turned_off(edited, mainwin, user, qtbot, dialogs, monkeypa
     assert rows(widget) == EDITED
 
     user.click_cell(user.cell(1, 'title'))
-    qtbot.wait(200)
+    user.wait_until_idle()
     user.click_cell(user.cell(0, 'title'))
     assert rows(widget) == UNEDITED
     assert dialogs.calls == []
@@ -473,6 +475,6 @@ def test_files_removed_take_the_edits_with_them(edited, mainwin, user, qtbot, di
     widget, paths = edited
     user.click_menu('Remove from &List')
     qtbot.waitUntil(lambda: user.table.model().rowCount() == 1)
-    qtbot.wait(200)
+    user.wait_until_idle()
     assert dialogs.calls == []
     assert genres(paths) == [None, None]

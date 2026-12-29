@@ -29,6 +29,7 @@ from PyQt6.QtWidgets import (
 from puddlestuff import action_shortcuts, audioinfo, constants
 from puddlestuff.actiondlg import ActionWindow, CreateAction, CreateFunction, ShortcutDialog, ShortcutName
 from puddlestuff.puddleobjects import PuddleConfig
+from tag_values import in_table
 
 pytestmark = pytest.mark.ui
 
@@ -59,25 +60,17 @@ def mixed(i):
 
 
 @pytest.fixture
-def loaded(mainwin, make_audio, tmp_path, qtbot, user):
+def loaded(user, make_audio, tmp_path):
     """Two files, the first one selected."""
     music = tmp_path / 'music'
     paths = [make_audio(f'0{i}.mp3', music, **{field: f'{field} {i}' for field in FIELDS}) for i in (1, 2)]
-    mainwin.openDir(str(music), False)
-    table = mainwin._table
-    qtbot.waitUntil(lambda: table.model().rowCount() == 2)
-    assert [audio.filepath for audio in table.model().taginfo] == [str(p) for p in paths]
-    user.activate()
+    table = user.load(music, files=paths)
     user.click_cell(user.cell(0, 'title'))
     return table, paths
 
 
 def in_files(paths):
     return [audioinfo.usertags(audioinfo.Tag(str(p))) for p in paths]
-
-
-def in_table(table):
-    return [audioinfo.usertags(audio) for audio in table.model().taginfo]
 
 
 def written(qtbot, path, expected):
@@ -316,7 +309,7 @@ def edit_item(user, qtbot, editor, row):
 def nothing_ran(qtbot, user, paths):
     """A key that runs nothing: after a moment the files are as made, and
     Undo is greyed out, "when there's nothing left to undo" (menus.txt:62)."""
-    qtbot.wait(500)
+    user.wait_until_idle()
     assert in_files(paths) == [tags(1), tags(2)]
     assert not user.action('&Undo').isEnabled()
 
@@ -536,21 +529,6 @@ def test_edit_shortcuts_removes_a_shortcut(loaded, mainwin, user, qtbot, monkeyp
     assert shortcuts_on_menu(win) == []
 
 
-def pick_text(user, qtbot, combo, text):
-    row = combo.findText(text, Qt.MatchFlag.MatchFixedString)
-    assert row != -1, text
-    user.click(combo)
-    view = combo.view()
-    qtbot.waitUntil(view.isVisible)
-    # A second click inside the double-click interval is read as one.
-    qtbot.wait(QApplication.doubleClickInterval() + 10)
-    index = combo.model().index(row, 0)
-    view.scrollTo(index)
-    user.click(view.viewport(), view.visualRect(index).center())
-    qtbot.waitUntil(lambda: not view.isVisible())
-    assert combo.currentIndex() == row
-
-
 def test_shortcut_runs_the_edited_action(mainwin, loaded, user, qtbot, monkeypatch):
     # The docs don't say; this is what puddletag does: after Case Conversion
     # is edited, as tut2.txt:52-58 describes, to UPPER CASE, the shortcut
@@ -569,7 +547,7 @@ def test_shortcut_runs_the_edited_action(mainwin, loaded, user, qtbot, monkeypat
     user.click(action.buttonlist.editButton)
     qtbot.waitUntil(lambda: isinstance(QApplication.activeWindow(), CreateFunction))
     function = QApplication.activeWindow()
-    pick_text(user, qtbot, function.stack.currentWidget().controls[0], 'UPPER CASE')
+    user.pick(function.stack.currentWidget().controls[0], 'UPPER CASE')
     user.click(function.okcancel.okButton)
     qtbot.waitUntil(lambda: not function.isVisible())
     user.activate(action)
@@ -790,7 +768,7 @@ def test_edit_with_nothing_selected_opens_nothing(loaded, mainwin, user, qtbot, 
     edit = tool_button(editor, 'Edit')
     assert edit.isEnabled()
     user.click(edit)
-    qtbot.wait(300)
+    user.wait_until_idle()
     assert shown(action_shortcuts.Editor) is None
     user.click(button(editor, 'OK'))
     close(user, window)
@@ -1304,7 +1282,9 @@ def test_held_modifiers_show_in_qt_order(loaded, qtbot, user, monkeypatch, mainw
         seen.append(key_text(dialog._text))
         let_go(Key.Key_Control, Ctrl | Shift)
         let_go(Key.Key_Shift, Shift)
-        qtbot.wait(1200)
+        # Qt ends the typing a second after the first modifier held is let go,
+        # and would blank the field.
+        qtbot.waitSignal(dialog._text.editingFinished).wait()
         seen.append((key_text(dialog._text), button(dialog, 'OK').isEnabled()))
         user.click(button(dialog, "&Don't assign keyboard shortcut."))
 
@@ -1331,7 +1311,9 @@ def test_modifier_alone_is_invalid_until_cleared(loaded, mainwin, user, qtbot, m
     assert key_text(dialog._shortcut) == 'Ctrl'
     assert len(invalid_labels(dialog)) == 1
     let_go(Key.Key_Control, Ctrl)
-    qtbot.wait(1200)
+    # Qt ends the typing a second after the first modifier held is let go,
+    # and would blank the field.
+    qtbot.waitSignal(dialog._shortcut.editingFinished).wait()
     assert key_text(dialog._shortcut) == 'Ctrl'
     assert len(invalid_labels(dialog)) == 1
     user.click(button(dialog, '&Clear'))
@@ -1356,7 +1338,7 @@ def test_duplicate_with_nothing_selected_opens_nothing(loaded, mainwin, user, qt
     duplicate = tool_button(editor, 'Duplicate')
     assert duplicate.isEnabled()
     user.click(duplicate)
-    qtbot.wait(300)
+    user.wait_until_idle()
     assert shown(action_shortcuts.Editor) is None
     user.click(button(editor, 'OK'))
     close(user, window)

@@ -13,8 +13,9 @@ from PyQt6.QtWidgets import QApplication, QLabel, QMessageBox, QPushButton
 from puddlestuff import audioinfo, steps
 from puddlestuff.mainwin.storedtags import StoredTags
 from puddlestuff.mainwin.tagpanel import FrameCombo
-from puddlestuff.puddleobjects import ProgressWin, PuddleThread
+from puddlestuff.puddleobjects import ProgressWin
 from puddlestuff.puddletag import PreviewLabel
+from tag_values import in_file
 
 pytestmark = pytest.mark.ui
 
@@ -23,23 +24,6 @@ Ctrl = Qt.KeyboardModifier.ControlModifier
 Shift = Qt.KeyboardModifier.ShiftModifier
 Yes = QMessageBox.StandardButton.Yes
 No = QMessageBox.StandardButton.No
-
-
-@pytest.fixture
-def loaded(mainwin, make_audio, tmp_path, qtbot, user):
-    music = tmp_path / 'music'
-    paths = [make_audio(f'0{i}.mp3', music, artist=f'Artist {i}', title=f'Title {i}') for i in (1, 2, 3)]
-    mainwin.openDir(str(music), False)
-    table = mainwin._table
-    qtbot.waitUntil(lambda: table.model().rowCount() == 3)
-    assert [audio.filepath for audio in table.model().taginfo] == [str(p) for p in paths]
-    user.activate()
-    table.setFocus()
-    return table, paths
-
-
-def in_file(path):
-    return audioinfo.usertags(audioinfo.Tag(str(path)))
 
 
 def titles_in_files(paths):
@@ -329,8 +313,7 @@ def test_stored_tags_ignore_a_slower_earlier_file(mainwin, user, loaded, qtbot, 
     user.click_cell(user.cell(2, 'title'))
     qtbot.waitUntil(lambda: 'Title 3' in labels())
     release.set()
-    qtbot.waitUntil(lambda: not any(thread.isRunning() for thread in stored.findChildren(PuddleThread)))
-    qtbot.wait(100)
+    user.wait_until_idle()
     assert 'Title 3' in labels()
     assert 'Title 1' not in labels()
 

@@ -17,13 +17,14 @@ from PyQt6.QtCore import QModelIndex, Qt
 from PyQt6.QtGui import QTextDocument
 from PyQt6.QtWidgets import QApplication, QPushButton, QStyle, QStyleOptionViewItem, QToolBar
 
-from puddlestuff import audioinfo, tagsources
+from puddlestuff import tagsources
 from puddlestuff.actiondlg import CreateFunction
 from puddlestuff.constants import PLUGINDIR
 from puddlestuff.mainwin.tagsources import SimpleDialog
 from puddlestuff.masstag.dialogs import MassTagEdit, MassTagWindow, MTProfileEdit, TSProfileEdit
 from puddlestuff.pluginloader import InfoWidget
 from puddlestuff.puddleobjects import PuddleConfig, PuddleDock
+from tag_values import in_file
 
 pytestmark = pytest.mark.ui
 
@@ -165,21 +166,6 @@ def opened(qtbot, kind):
     return QApplication.activeModalWidget()
 
 
-def pick(user, qtbot, combo, text):
-    row = combo.findText(text, Qt.MatchFlag.MatchFixedString)
-    assert row != -1, text
-    user.click(combo)
-    view = combo.view()
-    qtbot.waitUntil(view.isVisible)
-    # A second click inside the double-click interval is read as one.
-    qtbot.wait(QApplication.doubleClickInterval() + 10)
-    index = combo.model().index(row, 0)
-    view.scrollTo(index)
-    user.click(view.viewport(), view.visualRect(index).center())
-    qtbot.waitUntil(lambda: not view.isVisible())
-    assert combo.currentIndex() == row
-
-
 def albums(window):
     """The Tag Sources window's album list, as shown."""
     model = window.listbox.model()
@@ -194,10 +180,6 @@ def click_album(user, window, album):
 
 def previews(mainwin):
     return [dict(audio.preview) for audio in mainwin._table.model().taginfo]
-
-
-def in_file(path):
-    return audioinfo.usertags(audioinfo.Tag(str(path)))
 
 
 # Loading and the Plugins page.
@@ -814,7 +796,7 @@ def test_example_tag_source_plugin_tags_the_files(mainwin, make_audio, tmp_path,
     user.click_menu('Tag Sources')
     window = tag_sources_window()
     qtbot.waitUntil(window.isVisible)
-    pick(user, qtbot, window.sourcelist, 'Example Source')
+    user.pick(window.sourcelist, 'Example Source')
     user.activate()
     user.click_cell(user.cell(0, 'title'))
     user.press(Key.Key_A, Ctrl)
@@ -844,7 +826,7 @@ def test_example_source_configure_shows_its_defaults(mainwin, qtbot, user, resta
     user.click_menu('Tag Sources')
     window = tag_sources_window()
     qtbot.waitUntil(window.isVisible)
-    pick(user, qtbot, window.sourcelist, 'Example Source')
+    user.pick(window.sourcelist, 'Example Source')
 
     user.click(window._MainWin__preferencesButton)
     dialog = opened(qtbot, SimpleDialog)
@@ -1069,7 +1051,7 @@ def test_example_function_is_a_scripting_function(mainwin, make_audio, tmp_path,
 
     user.click_menu('&Functions')
     function = opened(qtbot, CreateFunction)
-    pick(user, qtbot, function.functions, 'Format value')
+    user.pick(function.functions, 'Format value')
     user.activate(function)
     widget = function.stack.currentWidget()
     for line_edit, text in [
@@ -1106,7 +1088,7 @@ def test_example_function_appends_its_text_as_a_function(
 
     user.click_menu('&Functions')
     function = opened(qtbot, CreateFunction)
-    pick(user, qtbot, function.functions, 'Append text to artist')
+    user.pick(function.functions, 'Append text to artist')
     user.activate(function)
     widget = function.stack.currentWidget()
     for line_edit, text in [(widget.tagcombo.lineEdit(), 'genre'), (widget.controls[0].combo.lineEdit(), '_live')]:

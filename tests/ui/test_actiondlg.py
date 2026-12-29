@@ -25,6 +25,7 @@ from puddlestuff.findfunc import Macro
 from puddlestuff.helperwin import ImportTextFile
 from puddlestuff.mainwin.action_dialogs import ActionDialog
 from puddlestuff.puddleobjects import PuddleConfig
+from tag_values import in_table
 
 pytestmark = pytest.mark.ui
 
@@ -104,15 +105,11 @@ def tags(i):
 
 
 @pytest.fixture
-def loaded(mainwin, make_audio, tmp_path, qtbot, user):
+def loaded(user, make_audio, tmp_path):
     """Two synthetic MP3s, their title cells selected."""
     music = tmp_path / 'music'
     paths = [make_audio(f'0{i}.mp3', music, artist=f'artist {i}', title=f'title {i}') for i in (1, 2)]
-    mainwin.openDir(str(music), False)
-    table = mainwin._table
-    qtbot.waitUntil(lambda: table.model().rowCount() == 2)
-    user.activate()
-    table.setFocus()
+    table = user.load(music, files=paths)
     user.click_cell(user.cell(0, 'title'))
     user.click_cell(user.cell(1, 'title'), Shift)
     return table, paths
@@ -120,10 +117,6 @@ def loaded(mainwin, make_audio, tmp_path, qtbot, user):
 
 def in_files(paths):
     return [audioinfo.usertags(audioinfo.Tag(str(p))) for p in paths]
-
-
-def in_table(table):
-    return [audioinfo.usertags(audio) for audio in table.model().taginfo]
 
 
 def written(qtbot, user, path, field, value):
@@ -184,21 +177,6 @@ def check(user, window, name):
     assert item.checkState() == Qt.CheckState.Checked
 
 
-def pick(user, qtbot, combo, text):
-    row = combo.findText(text, Qt.MatchFlag.MatchFixedString)
-    assert row != -1, text
-    user.click(combo)
-    view = combo.view()
-    qtbot.waitUntil(view.isVisible)
-    # A second click inside the double-click interval is read as one.
-    qtbot.wait(QApplication.doubleClickInterval() + 10)
-    index = combo.model().index(row, 0)
-    view.scrollTo(index)
-    user.click(view.viewport(), view.visualRect(index).center())
-    qtbot.waitUntil(lambda: not view.isVisible())
-    assert combo.currentIndex() == row
-
-
 def type_into(user, line_edit, text):
     """Clicks the field, selects what's there and types over it."""
     user.click(line_edit)
@@ -212,9 +190,9 @@ def type_into(user, line_edit, text):
 
 def upper_case(user, qtbot, window, fields):
     """Sets UPPER CASE on the Case Conversion function, with these fields."""
-    pick(user, qtbot, window.functions, 'Case Conversion')
+    user.pick(window.functions, 'Case Conversion')
     function = window.stack.currentWidget()
-    pick(user, qtbot, function.controls[0], 'UPPER CASE')
+    user.pick(function.controls[0], 'UPPER CASE')
     user.activate(window)
     type_into(user, function.tagcombo.lineEdit(), fields)
 
@@ -334,7 +312,7 @@ def test_duplicate_with_two_actions_selected_does_nothing(loaded, user, qtbot, d
     select_row(user, window.listbox, 0)
     select_row(user, window.listbox, 1, Ctrl)
     user.click(window.buttonlist.duplicateButton)
-    qtbot.wait(100)
+    user.wait_until_idle()
     assert dialogs.calls == []
     assert none_shown(CreateAction)
     assert names(window.listbox) == DEFAULTS
@@ -447,7 +425,7 @@ def test_edit_and_duplicate_need_a_selected_action(kind, loaded, mainwin, user, 
     assert buttons.addButton.isEnabled()
     user.click(buttons.editButton)
     user.click(buttons.duplicateButton)
-    qtbot.wait(100)
+    user.wait_until_idle()
     assert none_shown(CreateAction)
     assert dialogs.calls == []
     select_row(user, window.listbox, 0)
@@ -641,7 +619,7 @@ def test_selected_field_refused_in_an_action(loaded, user, qtbot, listed):
     editor = edit_action(user, qtbot, window, 0)
     user.click(editor.buttonlist.addButton)
     function = opened(qtbot, CreateFunction)
-    pick(user, qtbot, function.functions, 'Case Conversion')
+    user.pick(function.functions, 'Case Conversion')
     assert function.stack.currentWidget().tagcombo.currentText() == '__selected'
     user.click(function.okcancel.okButton)
     refused(function, listed, 'Error: Using <b>__selected</b> in Actions is not allowed.')
@@ -684,7 +662,7 @@ def test_empty_fields_refused(loaded, user, qtbot, listed):
     table, paths = loaded
     user.click_menu('&Functions')
     function = opened(qtbot, CreateFunction)
-    pick(user, qtbot, function.functions, 'Case Conversion')
+    user.pick(function.functions, 'Case Conversion')
     user.activate(function)
     type_into(user, function.stack.currentWidget().tagcombo.lineEdit(), '')
     user.click(function.okcancel.okButton)
@@ -703,7 +681,7 @@ def test_function_without_fields_hides_them(loaded, user, qtbot, dialogs):
     table, paths = loaded
     user.click_menu('&Functions')
     function = opened(qtbot, CreateFunction)
-    pick(user, qtbot, function.functions, 'Remove all fields except')
+    user.pick(function.functions, 'Remove all fields except')
     widget = function.stack.currentWidget()
     assert not widget.tagcombo.isVisible()
     user.activate(function)
@@ -780,7 +758,7 @@ def test_ticked_match_case_reopens_ticked(loaded, user, qtbot):
     table, paths = loaded
     user.click_toolbar('&Functions')
     function = opened(qtbot, CreateFunction)
-    pick(user, qtbot, function.functions, 'Replace with RegExp')
+    user.pick(function.functions, 'Replace with RegExp')
     widget = function.stack.currentWidget()
     user.activate(function)
     type_into(user, widget.tagcombo.lineEdit(), 'title')
@@ -811,7 +789,7 @@ def test_action_holding_autonumbering(loaded, user, qtbot):
     editor = edit_action(user, qtbot, window, 0)
     user.click(editor.buttonlist.addButton)
     function = opened(qtbot, CreateFunction)
-    pick(user, qtbot, function.functions, 'Autonumbering')
+    user.pick(function.functions, 'Autonumbering')
     widget = function.stack.currentWidget()
     user.activate(function)
     type_into(user, widget.tagcombo.lineEdit(), 'track')
@@ -851,7 +829,7 @@ def test_plugin_function_with_a_check_box(loaded, user, qtbot, monkeypatch):
     table, paths = loaded
     user.click_menu('&Functions')
     function = opened(qtbot, CreateFunction)
-    pick(user, qtbot, function.functions, 'Synthetic exclaim')
+    user.pick(function.functions, 'Synthetic exclaim')
     widget = function.stack.currentWidget()
     assert widget.controls[0].isChecked()
     assert widget.controls[0].text() == '&Loud'
@@ -928,7 +906,7 @@ def test_replace_with_regexp_keeps_multiple_values(
     user.click_cell(user.cell(0, 'artist'))
     user.click_toolbar('&Functions')
     window = opened(qtbot, CreateFunction)
-    pick(user, qtbot, window.functions, 'Replace with RegExp')
+    user.pick(window.functions, 'Replace with RegExp')
     function = window.stack.currentWidget()
     user.activate(window)
     type_into(user, function.tagcombo.lineEdit(), 'artist')
@@ -1038,9 +1016,9 @@ def test_case_conversion_offers_sentence_case(loaded, user, qtbot):
     # #1120: make the existing sentence-case operation available without a script.
     user.click_menu('&Functions')
     window = opened(qtbot, CreateFunction)
-    pick(user, qtbot, window.functions, 'Case Conversion')
+    user.pick(window.functions, 'Case Conversion')
     mode = window.stack.currentWidget().controls[0]
-    pick(user, qtbot, mode, 'Sentence case')
+    user.pick(mode, 'Sentence case')
     user.click(window.okcancel.cancelButton)
     qtbot.waitUntil(lambda: not window.isVisible())
 
@@ -1051,7 +1029,7 @@ def test_functions_preview_no_change(loaded, user, qtbot):
     table, paths = loaded
     user.click_menu('&Functions')
     function = opened(qtbot, CreateFunction)
-    pick(user, qtbot, function.functions, 'Format value')
+    user.pick(function.functions, 'Format value')
     user.activate(function)
     widget = function.stack.currentWidget()
     type_into(user, widget.tagcombo.lineEdit(), 'genre')
@@ -1069,7 +1047,7 @@ def test_functions_window_says_when_a_function_has_no_preview(loaded, user, qtbo
     # preview of a function that can't show one.
     user.click_menu('&Functions')
     function = opened(qtbot, CreateFunction)
-    pick(user, qtbot, function.functions, 'Autonumbering')
+    user.pick(function.functions, 'Autonumbering')
     assert function.exlabel.text() == 'No preview is shown for this function.'
     user.click(function.okcancel.cancelButton)
     qtbot.waitUntil(lambda: not function.isVisible())
@@ -1164,7 +1142,7 @@ def test_new_action_cancelled_adds_nothing(answer, loaded, user, qtbot, dialogs)
     window = open_actions(user, qtbot)
     dialogs.answer('QInputDialog.getText', answer)
     user.click(window.buttonlist.addButton)
-    qtbot.wait(100)
+    user.wait_until_idle()
     assert [name for name, args, kwargs in dialogs.calls] == ['QInputDialog.getText']
     assert none_shown(CreateAction)
     assert names(window.listbox) == DEFAULTS
@@ -1211,7 +1189,7 @@ def test_wheel_scrolls_a_tall_preview_down(loaded, user, qtbot):
     # preview shows.
     user.click_menu('&Functions')
     function = opened(qtbot, CreateFunction)
-    pick(user, qtbot, function.functions, 'Format value')
+    user.pick(function.functions, 'Format value')
     user.activate(function)
     widget = function.stack.currentWidget()
     type_into(user, widget.tagcombo.lineEdit(), 'a, b, c, d, e, f, g, h, i, j, k, l')
@@ -1304,7 +1282,7 @@ def test_functions_dock_opens_on_the_first_function_once_the_last_is_gone(
     user.click_menu('Functions')
     [dock] = mainwin.findChildren(FunctionDialog)
     qtbot.waitUntil(dock.isVisible)
-    pick(user, qtbot, dock.functions, 'Synthetic exclaim')
+    user.pick(dock.functions, 'Synthetic exclaim')
     user.activate()
     type_into(user, dock.stack.currentWidget().tagcombo.lineEdit(), 'title')
     [apply] = [b for b in dock.findChildren(QPushButton) if b.text() == 'Appl&y']
@@ -1542,7 +1520,7 @@ def test_unknown_step_listed_in_edit_action(no_plugin_functions, loaded, user, q
     assert buttons.removeButton.isEnabled()
     assert buttons.moveupButton.isEnabled()
     user.double_click(editor.listbox.viewport(), editor.listbox.visualItemRect(editor.listbox.item(1)).center())
-    qtbot.wait(100)
+    user.wait_until_idle()
     assert none_shown(CreateFunction)
     select_row(user, editor.listbox, 0)
     assert buttons.editButton.isEnabled()
@@ -1749,7 +1727,7 @@ def test_apply_with_no_file_selected_says_nothing(mainwin, user, qtbot, restart,
 
     [apply] = [b for b in dock.findChildren(QPushButton) if b.text() == 'Appl&y']
     user.click(apply)
-    qtbot.wait(200)
+    user.wait_until_idle()
     assert skipped_steps(listed) == []
 
 

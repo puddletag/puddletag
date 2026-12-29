@@ -755,10 +755,11 @@ def acoustid_service(acoust_id, clock, monkeypatch, web_server):
 
 @pytest.fixture(scope='session')
 def qapp(qapp):
-    """The desktop's double-click time, 400 ms, set to 20: a drop-down list
-    ignores a click that soon after it opens, so each pick from one waits
-    it out."""
-    qapp.setDoubleClickInterval(20)
+    """The desktop's double-click time, 400 ms, set to 0: a drop-down list
+    ignores a click that soon after it opens, and nothing tells when that
+    is over (see User.pick). Two clicks sent to a window (windowHandle())
+    then never make a double-click: send one to a widget."""
+    qapp.setDoubleClickInterval(0)
     return qapp
 
 

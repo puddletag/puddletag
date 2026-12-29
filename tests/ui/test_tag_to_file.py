@@ -24,17 +24,8 @@ Shift = Qt.KeyboardModifier.ShiftModifier
 TITLES = ['Opening Hush', 'Zero Crossing', 'Room Tone']
 
 
-def load(mainwin, qtbot, user, paths):
-    mainwin.openDir(str(paths[0].parent), False)
-    table = mainwin._table
-    qtbot.waitUntil(lambda: table.model().rowCount() == len(paths))
-    user.activate()
-    table.setFocus()
-    return table
-
-
 @pytest.fixture
-def loaded(mainwin, make_audio, tmp_path, qtbot, user):
+def loaded(user, make_audio, tmp_path):
     music = tmp_path / 'The Silent Frames - Nothing to Hear'
     paths = [
         make_audio(
@@ -46,7 +37,7 @@ def loaded(mainwin, make_audio, tmp_path, qtbot, user):
         )
         for i, title in enumerate(TITLES, 1)
     ]
-    return load(mainwin, qtbot, user, paths), paths
+    return user.load(music, files=paths), paths
 
 
 def set_pattern(user, pattern):
@@ -101,7 +92,7 @@ def test_non_ascii_names(user, mainwin, make_audio, tmp_path, qtbot):
     # #131: renaming with accented letters in the tags froze; #398: no
     # name with a Λ. Synthetic tags.
     path = make_audio('song.mp3', tmp_path / 'music', artist='Café Λ', title='Ünïcode 藏經')
-    table = load(mainwin, qtbot, user, [path])
+    table = user.load(path.parent, files=[path])
     user.click_cell(user.cell(0, 'title'))
     set_pattern(user, '%artist% - %title%')
     user.press(Key.Key_F, Ctrl)
@@ -144,7 +135,7 @@ def test_folder_that_cannot_be_created(mainwin, make_audio, tmp_path, qtbot, use
     # and nothing is moved.
     music = tmp_path / 'music'
     path = make_audio('01.mp3', music / 'unsorted', album='Fans like it', title='t')
-    table = load(mainwin, qtbot, user, [path])
+    table = user.load(path.parent, files=[path])
     user.click_cell(user.cell(0, 'title'))
     set_pattern(user, '%album%/%title%')
     os.chmod(music, 0o555)
@@ -169,7 +160,7 @@ def test_move_out_of_a_read_only_folder_leaves_no_copy(mainwin, make_audio, tmp_
     # both places. The destination folder is writable, the source's isn't.
     music = tmp_path / 'music'
     path = make_audio('01.mp3', music, album='Fans like it', title='t')
-    table = load(mainwin, qtbot, user, [path])
+    table = user.load(path.parent, files=[path])
     user.click_cell(user.cell(0, 'title'))
     set_pattern(user, '%album%/%title%')
     os.chmod(music, 0o555)
@@ -210,7 +201,7 @@ def test_tag_to_file_with_an_unknown_encoding(user, mainwin, make_audio, tmp_pat
         make_audio(name, tmp_path / 'music', title=title)
         for name, title in [('1.mp3', 'Группа крови'), ('2.mp3', 'Song')]
     ]
-    table = load(mainwin, qtbot, user, paths)
+    table = user.load(paths[0].parent, files=paths)
     select_all_rows(user, 2)
     set_pattern(user, '$enconvert(%title%,cp-1251)')
     message = 'SYNTAX ERROR in $enconvert: Unknown encoding: "cp-1251"'

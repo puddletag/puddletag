@@ -19,17 +19,6 @@ Key = Qt.Key
 Ctrl = Qt.KeyboardModifier.ControlModifier
 
 
-def load(mainwin, qtbot, user, folder, count, append=False):
-    """Opens the folder (or adds it, as Add Folder does) and waits for its
-    files; the window is active and the table focused."""
-    mainwin.openDir(str(folder), append)
-    table = mainwin._table
-    qtbot.waitUntil(lambda: table.model().rowCount() == count)
-    user.activate()
-    table.setFocus()
-    return table
-
-
 def show_dirname(table):
     table.setHeaderTags(table.model().headerdata + [('__dirname', '__dirname')])
 
@@ -80,8 +69,7 @@ def test_refresh_rereads_a_folder_named_like_the_renamed_one(mainwin, make_audio
     m = tmp_path / 'm'
     make_audio('01.mp3', m / 'Album', album='New', title='One')
     make_audio('02.mp3', m / 'Album 2', album='Other', title='Two')
-    table = load(mainwin, qtbot, user, m / 'Album', 1)
-    load(mainwin, qtbot, user, m / 'Album 2', 2, append=True)
+    table = user.load(m / 'Album', m / 'Album 2')
     user.click_cell(user.cell(row_of(table, m / 'Album' / '01.mp3'), 'title'))
     set_pattern(user, '%album%')
     user.click_menu('&Rename Directories')
@@ -102,7 +90,7 @@ def test_files_deeper_down_move_along(mainwin, make_audio, tmp_path, qtbot, user
     make_audio('01.mp3', m / 'Album', title='One')
     make_audio('02.mp3', m / 'Album' / 'CD1', title='Two')
     make_audio('03.mp3', m / 'Album' / 'CD1' / 'Disc', title='Three')
-    table = load(mainwin, qtbot, user, m, 3)
+    table = user.load(m)
     show_dirname(table)
     type_dirname(user, row_of(table, m / 'Album' / '01.mp3'), 'New')
     qtbot.waitUntil((m / 'New' / '01.mp3').exists)
@@ -122,7 +110,7 @@ def test_a_hidden_file_moves_along(mainwin, make_audio, tmp_path, qtbot, user):
     music = tmp_path / 'music'
     make_audio('01.mp3', music / 'unsorted', artist='Bongo Maffin', title='Monster')
     make_audio('02.mp3', music / 'unsorted', artist='Jon Smith', title='Angel')
-    table = load(mainwin, qtbot, user, music, 2)
+    table = user.load(music)
     show_dirname(table)
     enter_filter(user, mainwin, 'Maffin')
     qtbot.waitUntil(lambda: table.model().rowCount() == 1)

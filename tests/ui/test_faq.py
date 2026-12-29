@@ -14,12 +14,13 @@ from PyQt6.QtCore import Qt
 
 from puddlestuff import audioinfo
 from puddlestuff.actiondlg import CreateFunction
+from tag_values import in_file, in_table
 from test_cut_copy_paste import empty_clipboard as empty_clipboard
 from test_extended_tags import FRONT, add_field, open_window, put, rows
 from test_filter_panel import enter_filter
 from test_filter_panel import shown as listed_files
 from test_folder_renames import set_pattern
-from test_functions import opened, pick, regexp_replace
+from test_functions import opened, regexp_replace
 from test_table import click_ok, drag, replace_text, select_columns, shown, titles, tool_button
 from test_table import drop_target as drop_target
 
@@ -28,27 +29,6 @@ pytestmark = pytest.mark.ui
 Key = Qt.Key
 Ctrl = Qt.KeyboardModifier.ControlModifier
 Shift = Qt.KeyboardModifier.ShiftModifier
-
-
-def load(mainwin, qtbot, user, *folders):
-    """Opens the first folder and adds the others, as File->Open Folder
-    and File->Add Folder do; the File-View gets the focus."""
-    table = mainwin._table
-    count = sum(1 for folder in folders for path in folder.iterdir() if path.is_file())
-    for i, folder in enumerate(folders):
-        mainwin.openDir(str(folder), bool(i))
-    qtbot.waitUntil(lambda: table.model().rowCount() == count)
-    user.activate()
-    table.setFocus()
-    return table
-
-
-def in_file(path):
-    return audioinfo.usertags(audioinfo.Tag(str(path)))
-
-
-def in_table(table):
-    return [audioinfo.usertags(audio) for audio in table.model().taginfo]
 
 
 def paths_in_table(table):
@@ -74,7 +54,7 @@ def open_function(user, qtbot, name):
     """Actions->Functions, and the function picked from the list."""
     user.click_menu('&Functions')
     window = opened(qtbot, CreateFunction)
-    pick(user, qtbot, window.functions, name)
+    user.pick(window.functions, name)
     user.activate(window)
     return window, window.stack.currentWidget()
 
@@ -132,7 +112,7 @@ def test_copy_a_field_with_format_value(mainwin, make_audio, tmp_path, qtbot, us
     paths = [music / f'0{i}.mp3' for i in range(1, 4)]
     for i, path in enumerate(paths, 1):
         make_audio(path.name, music, artist=f'Artist {i}', title=f'Title {i}')
-    table = load(mainwin, qtbot, user, music)
+    table = user.load(music)
     select_all(user)
     window, function = open_function(user, qtbot, 'Format value')
     assert function.tagcombo.currentText() == '__all'
@@ -157,7 +137,7 @@ def test_copy_cells_with_paste_onto_selection(mainwin, make_audio, tmp_path, qtb
     paths = [music / f'0{i}.mp3' for i in range(1, 4)]
     for i, path in enumerate(paths, 1):
         make_audio(path.name, music, artist=f'Artist {i}', title=f'Title {i}', album=f'Album {i}')
-    table = load(mainwin, qtbot, user, music)
+    table = user.load(music)
     user.click_cell(user.cell(0, 'title'))
     user.click_cell(user.cell(2, 'title'), Shift)
     user.press(Key.Key_C, Ctrl)
@@ -176,7 +156,7 @@ def test_tag_to_file_adds_the_extension(mainwin, make_audio, tmp_path, qtbot, us
     # Title.mp3*." Synthetic file.
     music = tmp_path / 'music'
     make_audio('01.mp3', music, artist='Artist', title='Title')
-    table = load(mainwin, qtbot, user, music)
+    table = user.load(music)
     user.click_cell(user.cell(0, 'title'))
     set_pattern(user, '%artist% - %title%')
     user.press(Key.Key_F, Ctrl)
@@ -194,7 +174,7 @@ def test_format_with_ext_keeps_the_extension(mainwin, make_audio, tmp_path, qtbo
     # Synthetic file.
     music = tmp_path / 'music'
     make_audio('01.mp3', music, artist='Artist', title='Title')
-    table = load(mainwin, qtbot, user, music)
+    table = user.load(music)
     user.click_cell(user.cell(0, '__filename'))
     set_pattern(user, '%artist% - %title%.%__ext%')
     user.click_menu('&Format')
@@ -212,7 +192,7 @@ def test_format_value_on_filename_with_ext_keeps_the_extension(mainwin, make_aud
     # file's extension, as in **%artist% - %title%.%__ext%**." Synthetic file.
     music = tmp_path / 'music'
     make_audio('01.mp3', music, artist='Artist', title='Title')
-    table = load(mainwin, qtbot, user, music)
+    table = user.load(music)
     user.click_cell(user.cell(0, 'title'))
     window, function = open_function(user, qtbot, 'Format value')
     type_over(user, function.tagcombo.lineEdit(), '__filename')
@@ -231,7 +211,7 @@ def test_filename_cell_keeps_the_extension(mainwin, make_audio, tmp_path, qtbot,
     # up to the extension, so what you type keeps it." Synthetic file.
     music = tmp_path / 'music'
     make_audio('01.mp3', music, artist='Artist', title='Title')
-    table = load(mainwin, qtbot, user, music)
+    table = user.load(music)
     user.double_click_cell(user.cell(0, '__filename'))
     user.type('New Name')
     user.press(Key.Key_Return)
@@ -251,7 +231,7 @@ def test_artist_and_album_folders(mainwin, make_audio, tmp_path, qtbot, user):
     library = tmp_path / 'library'
     make_audio('01.mp3', music, artist='Band', album='First', tracknumber='1', title='Song A')
     make_audio('02.mp3', music, artist='Band', album='Second', tracknumber='2', title='Song B')
-    table = load(mainwin, qtbot, user, music)
+    table = user.load(music)
     select_all(user)
     set_pattern(user, f'{library}/%artist%/%album%/$num(%track%,2) - %title%')
     user.press(Key.Key_F, Ctrl)
@@ -276,7 +256,7 @@ def test_disc_folder_only_for_files_with_a_disc_number(mainwin, make_audio, tmp_
     library = tmp_path / 'library'
     make_audio('01.mp3', music, artist='Band', album='Double', tracknumber='3', discnumber='2/2', title='Song C')
     make_audio('02.mp3', music, artist='Band', album='Single', tracknumber='4', title='Song D')
-    table = load(mainwin, qtbot, user, music)
+    table = user.load(music)
     select_all(user)
     set_pattern(
         user, f'{library}/%artist%/%album%/$if(%discnumber%,Disc $num(%discnumber%,1),)/$num(%track%,2) - %title%'
@@ -301,7 +281,7 @@ def test_series_folder_only_for_files_with_a_series(mainwin, make_audio, tmp_pat
     library = tmp_path / 'library'
     make_audio('a.flac', music, artist='Author', series='Saga', album='Book One', title='Chapter A')
     make_audio('b.flac', music, artist='Author', album='Book Two', title='Chapter B')
-    table = load(mainwin, qtbot, user, music)
+    table = user.load(music)
     select_all(user)
     set_pattern(user, f'{library}/%artist%/$if(%series%,%series%/,)%album%/%title%')
     user.press(Key.Key_F, Ctrl)
@@ -326,7 +306,7 @@ def test_compilation_flag(ext, mainwin, make_audio, tmp_path, qtbot, user):
     music = tmp_path / 'music'
     path = music / f'01.{ext}'
     make_audio(path.name, music, title='Song', album='Hits')
-    load(mainwin, qtbot, user, music)
+    user.load(music)
     user.click_cell(user.cell(0, 'title'))
     win = open_window(user, qtbot)
     add_field(user, qtbot, win, field, '1')
@@ -346,7 +326,7 @@ def test_compilation_flag_on_every_selected_file(mainwin, make_audio, tmp_path, 
     paths = [music / '01.mp3', music / '02.mp3']
     make_audio('01.mp3', music, title='One', album='Hits')
     make_audio('02.mp3', music, title='Two', album='Hits')
-    table = load(mainwin, qtbot, user, music)
+    table = user.load(music)
     select_all(user)
     win = open_window(user, qtbot)
     assert win.windowTitle() == 'Extended Tags: 2 files'
@@ -379,7 +359,7 @@ def test_field_from_the_folder_holding_the_file(mainwin, make_audio, tmp_path, q
     # 985's. Synthetic files.
     music = tmp_path / 'music'
     first, second = folders_with_genre(make_audio, music)
-    table = load(mainwin, qtbot, user, music / '_acoustic', music / 'misc')
+    table = user.load(music / '_acoustic', music / 'misc')
     select_all(user)
     set_pattern(user, '%genre%/%dummy%')
     user.press(Key.Key_T, Ctrl)
@@ -398,7 +378,7 @@ def test_text_around_the_field_must_match(mainwin, make_audio, tmp_path, qtbot, 
     music = tmp_path / 'music'
     first, second = folders_with_genre(make_audio, music)
     before = os.stat(second).st_mtime_ns
-    table = load(mainwin, qtbot, user, music / '_acoustic', music / 'misc')
+    table = user.load(music / '_acoustic', music / 'misc')
     select_all(user)
     set_pattern(user, '_%genre%/%dummy%')
     user.press(Key.Key_T, Ctrl)
@@ -415,7 +395,7 @@ def test_field_from_the_folder_above(mainwin, make_audio, tmp_path, qtbot, user)
     music = tmp_path / 'music'
     path = music / '_acoustic' / 'Some Album' / '01 - Song.mp3'
     make_audio(path.name, path.parent, genre='Pop', title='Old')
-    table = load(mainwin, qtbot, user, music / '_acoustic' / 'Some Album')
+    table = user.load(music / '_acoustic' / 'Some Album')
     select_all(user)
     set_pattern(user, '%genre%/%dummy%/%dummy%')
     user.press(Key.Key_T, Ctrl)
@@ -462,7 +442,7 @@ def test_add_a_column_in_preferences(mainwin, qtbot, user, two_with_album_artist
     # column to hide it." Unticking is tested in test_table.py and
     # test_bundled_plugins.py.
     folder, paths = two_with_album_artist
-    table = load(mainwin, qtbot, user, folder)
+    table = user.load(folder)
     before = file_stamps(paths)
     window = user.open_preferences('Columns')
     page = window.stack.currentWidget()
@@ -478,7 +458,7 @@ def test_add_a_column_from_the_header(mainwin, qtbot, user, two_with_album_artis
     # faq.txt: "or right-click the File-View's header and choose **Select
     # Columns**."
     folder, paths = two_with_album_artist
-    table = load(mainwin, qtbot, user, folder)
+    table = user.load(folder)
     before = file_stamps(paths)
     window = select_columns(mainwin, qtbot, user)
     add_column(user, window, 'Album Artist', 'albumartist')
@@ -499,7 +479,7 @@ SELECT_ALL = {
 def test_select_all(mainwin, qtbot, user, three, select):
     # faq.txt: "Choose **Edit->Select All** (Ctrl+A)." Synthetic files.
     folder, paths = three
-    table = load(mainwin, qtbot, user, folder)
+    table = user.load(folder)
     before = file_stamps(paths)
     user.click_cell(user.cell(1, 'title'))
     select(user)
@@ -511,7 +491,7 @@ def test_shift_click_selects_a_run(mainwin, qtbot, user, three):
     # faq.txt: "To select a run of files, click the first and Shift+click
     # the last". Synthetic files.
     folder, paths = three
-    table = load(mainwin, qtbot, user, folder)
+    table = user.load(folder)
     user.click_cell(user.cell(0, 'title'))
     user.click_cell(user.cell(2, 'title'), Shift)
     assert table.selectedRows == [0, 1, 2]
@@ -521,7 +501,7 @@ def test_ctrl_click_adds_and_takes_out(mainwin, qtbot, user, three):
     # faq.txt: "Ctrl+click adds a file to the selection or takes it out."
     # Synthetic files.
     folder, paths = three
-    table = load(mainwin, qtbot, user, folder)
+    table = user.load(folder)
     user.click_cell(user.cell(0, 'title'))
     user.click_cell(user.cell(2, 'title'), Ctrl)
     assert table.selectedRows == [0, 2]
@@ -534,7 +514,7 @@ def test_dragging_picks_the_files_up(mainwin, qtbot, user, three, drop_target):
     # files up, to drop them on another program such as a file manager."
     # Synthetic files.
     folder, paths = three
-    table = load(mainwin, qtbot, user, folder)
+    table = user.load(folder)
     before = file_stamps(paths)
     drag(qtbot, table, user, 0, 2)
     assert table.selectedRows == [0]
@@ -550,7 +530,7 @@ def test_filter_shows_the_files_without_a_cover(mainwin, qtbot, user, make_audio
     folder = tmp_path / 'music'
     paths = [make_audio('01.mp3', folder, title='Covered'), make_audio('02.mp3', folder, title='Bare')]
     put(paths[0], FRONT)
-    table = load(mainwin, qtbot, user, folder)
+    table = user.load(folder)
     before = file_stamps(paths)
     enter_filter(user, mainwin, '__num_images IS 0')
     assert listed_files(table) == ['02.mp3']
@@ -567,7 +547,7 @@ def test_cover_count_column(mainwin, qtbot, user, make_audio, tmp_path):
     folder = tmp_path / 'music'
     paths = [make_audio('01.mp3', folder, title='Covered'), make_audio('02.mp3', folder, title='Bare')]
     put(paths[0], FRONT)
-    table = load(mainwin, qtbot, user, folder)
+    table = user.load(folder)
     before = file_stamps(paths)
     window = user.open_preferences('Columns')
     add_column(user, window.stack.currentWidget(), 'Covers', '__num_images')
@@ -580,7 +560,7 @@ def test_cover_count_column(mainwin, qtbot, user, make_audio, tmp_path):
 def remove_with_regexp(mainwin, qtbot, user, make_audio, tmp_path, regexp, before, after):
     folder = tmp_path / 'music'
     paths = [make_audio(f'0{i}.mp3', folder, title=title) for i, title in enumerate(before, 1)]
-    table = load(mainwin, qtbot, user, folder)
+    table = user.load(folder)
     select_all(user)
     window, function = regexp_replace(user, qtbot, regexp, 'title')
     assert function.controls[1].combo.currentText() == ''
@@ -622,7 +602,7 @@ def test_extended_tags_names_the_fields(mainwin, qtbot, user, make_audio, tmp_pa
     # such as **albumartist** and **discnumber**." Synthetic file.
     folder = tmp_path / 'music'
     path = make_audio('01.mp3', folder, albumartist='Various Artists', discnumber='1/2', title='Song')
-    load(mainwin, qtbot, user, folder)
+    user.load(folder)
     before = file_stamps([path])
     user.click_cell(user.cell(0, 'title'))
     window = open_window(user, qtbot)
@@ -640,7 +620,7 @@ def test_season_and_episode_from_the_file_name(mainwin, qtbot, user, make_audio,
     # file with no tags.
     folder = tmp_path / 'music'
     path = make_audio('Showname - s01e02 - Pilot.mp3', folder)
-    table = load(mainwin, qtbot, user, folder)
+    table = user.load(folder)
     user.click_cell(user.cell(0, 'title'))
     set_pattern(user, '%artist% - s%discnumber%e%track% - %title%')
     user.press(Key.Key_T, Ctrl)
@@ -659,7 +639,7 @@ def test_field_missing_from_the_list_can_be_typed(mainwin, qtbot, user, make_aud
     # unsyncedlyrics.
     folder = tmp_path / 'music'
     path = make_audio('01.flac', folder, title='Song')
-    table = load(mainwin, qtbot, user, folder)
+    table = user.load(folder)
     user.click_cell(user.cell(0, 'title'))
     window = open_window(user, qtbot)
     add_field(user, qtbot, window, 'unsyncedlyrics', 'Words')

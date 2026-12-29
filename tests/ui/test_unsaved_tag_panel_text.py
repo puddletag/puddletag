@@ -14,12 +14,12 @@ from puddlestuff import confirmations
 from puddlestuff.helperwin import ExTags
 from puddlestuff.mainwin.tagpanel import FrameCombo
 from puddlestuff.puddleobjects import MoveButtons
+from tag_values import in_file
 from test_filter_panel import enter_filter
 from test_tag_panel import (
     click_row,
     fill,
     focused_field,
-    in_file,
     page_button,
     preview,
     saved,
@@ -140,7 +140,7 @@ def test_discard(user, typed, qtbot, dialogs):
     qtbot.waitUntil(lambda: len(questions(dialogs)) == 1)
     user.press(Key.Key_S, Ctrl)
     user.click_cell(user.cell(0, 'title'))
-    qtbot.wait(200)
+    user.wait_until_idle()
     assert shown(panel)['album'] == 'A1'
     assert albums(paths) == BEFORE
     assert len(questions(dialogs)) == 1
@@ -222,7 +222,7 @@ def test_text_stays_while_the_same_files_are_selected(
     user.table.tagselectionchanged.connect(lambda *args: emitted.append(args))
     command(user, mainwin, dialogs, tmp_path)
     qtbot.waitUntil(lambda: bool(emitted))
-    qtbot.wait(200)
+    user.wait_until_idle()
     assert questions(dialogs) == []
     assert [audio.filepath for audio in user.table.selectedTags] == [str(paths[2])]
     assert shown(panel)['album'] == 'Typed'
@@ -250,7 +250,7 @@ def test_commands_that_take_the_files_out_ask(
     user.click_menu(command)
 
     if answer == Cancel:
-        qtbot.wait(200)
+        user.wait_until_idle()
         assert questions(dialogs) == [THREE_FILES]
         assert len(model.taginfo) == 3 and all(a is b for a, b in zip(model.taginfo, before))
         assert shown(panel)['album'] == 'Typed'
@@ -329,7 +329,7 @@ def test_confirmation_turned_off(user, typed, qtbot, dialogs, monkeypatch):
     assert shown(panel)['album'] == 'Typed'
 
     user.click_cell(user.cell(1, 'title'))
-    qtbot.wait(200)
+    user.wait_until_idle()
     user.click_cell(user.cell(0, 'title'))
     assert shown(panel)['album'] == 'A1'
     assert dialogs.calls == []
@@ -345,7 +345,7 @@ def test_text_that_is_no_edit_asks_nothing(user, typed, qtbot, dialogs, field, t
     fill(user, panel, field, text)
     assert shown(panel)[field] == text
     user.click_cell(user.cell(1, 'title'))
-    qtbot.wait(200)
+    user.wait_until_idle()
     assert dialogs.calls == []
 
 
@@ -358,7 +358,7 @@ def test_preview_mode_turned_on_makes_a_preview(user, typed, qtbot, dialogs):
     assert [dict(audio.preview) for audio in taginfo] == [{'album': ['Typed']}, {}, {}]
 
     user.click_cell(user.cell(1, 'title'))
-    qtbot.wait(200)
+    user.wait_until_idle()
     assert dialogs.calls == []
     assert [dict(audio.preview) for audio in taginfo] == [{'album': ['Typed']}, {}, {}]
     assert albums(paths) == BEFORE
@@ -376,7 +376,7 @@ def test_files_removed_take_the_text_with_them(user, typed, qtbot, dialogs, comm
         dialogs.answer('QMessageBox.question', Yes)
     user.click_menu(command)
     qtbot.waitUntil(lambda: user.table.model().rowCount() == 2)
-    qtbot.wait(200)
+    user.wait_until_idle()
     assert questions(dialogs) == question
     assert shown(panel)['album'] == 'A2'
     if not question:
@@ -395,7 +395,8 @@ def test_question_waits_for_the_mouse_button(user, typed, qtbot, dialogs, mainwi
     pos = user.table.viewport().mapTo(mainwin, cell)
     qtbot.mousePress(mainwin.windowHandle(), Qt.MouseButton.LeftButton, pos=pos)
     qtbot.waitUntil(lambda: user.table.selectedRows == [1])
-    qtbot.wait(200)
+    # The question's turn comes, and it waits for the next one.
+    qtbot.waitSignal(panel._askTimer.timeout).wait()
     assert questions(dialogs) == []
     qtbot.mouseRelease(mainwin.windowHandle(), Qt.MouseButton.LeftButton, pos=pos)
     qtbot.waitUntil(lambda: questions(dialogs) == [ONE_FILE])
@@ -412,7 +413,8 @@ def test_question_waits_for_the_extended_tags_window(user, typed, qtbot, dialogs
     user.activate(win)
     user.click(win.findChild(MoveButtons).next)
     qtbot.waitUntil(lambda: user.table.selectedRows == [1])
-    qtbot.wait(200)
+    # The question's turn comes, and it waits for the next one.
+    qtbot.waitSignal(panel._askTimer.timeout).wait()
     assert questions(dialogs) == []
     user.click(win.okcancel.cancelButton)
     qtbot.waitUntil(lambda: questions(dialogs) == [ONE_FILE])
@@ -428,7 +430,7 @@ def test_new_panel_layout_keeps_the_text(user, typed, qtbot, dialogs, mainwin):
     user.click(page_button(page, 'Edit'))
     type_into_editor(user, 'Band')
     user.close_preferences(window)
-    qtbot.wait(100)
+    user.wait_until_idle()
     [panel] = mainwin.findChildren(FrameCombo)
     assert panel.labels['artist'].text() == 'Band'
     assert shown(panel)['album'] == 'Typed'
@@ -475,7 +477,7 @@ def test_each_file_keeps_its_own_cover_one_file(user, covered, qtbot, dialogs, m
     dialogs.answer('QMessageBox.question', Save)
     user.click_cell(user.cell(0, 'title'))
     qtbot.waitUntil(lambda: albums(paths) == [['A1'], ['Typed'], None])
-    qtbot.wait(200)
+    user.wait_until_idle()
     assert covers(paths) == own
 
 
@@ -491,5 +493,5 @@ def test_each_file_keeps_its_own_cover_two_files(user, covered, qtbot, dialogs, 
     user.click_cell(user.cell(2, 'title'))
     qtbot.waitUntil(lambda: albums(paths) == [['Typed'], ['Typed'], None])
     user.activate()
-    qtbot.wait(200)
+    user.wait_until_idle()
     assert covers(paths) == own

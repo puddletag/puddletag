@@ -10,7 +10,7 @@ import json
 
 import pytest
 from PyQt6.QtCore import QPoint, Qt
-from PyQt6.QtWidgets import QApplication, QPushButton, QStyle, QStyleOptionComboBox, QToolBar, QToolButton
+from PyQt6.QtWidgets import QApplication, QPushButton, QToolBar, QToolButton
 
 from puddlestuff import audioinfo, constants
 from puddlestuff.mainwin.patterncombo import PatternCombo
@@ -21,14 +21,11 @@ Key = Qt.Key
 
 
 @pytest.fixture
-def loaded(mainwin, make_audio, tmp_path, qtbot, user):
+def loaded(mainwin, user, make_audio, tmp_path):
     """One MP3, its Title cell clicked: the File-View has the focus."""
     music = tmp_path / 'music'
     path = make_audio('01.mp3', music, artist='Artist 1', title='Title 1')
-    mainwin.openDir(str(music), False)
-    table = mainwin._table
-    qtbot.waitUntil(lambda: table.model().rowCount() == 1)
-    user.activate()
+    table = user.load(music)
     user.click_cell(user.cell(0, 'title'))
     assert table.hasFocus()
     return mainwin.findChild(PatternCombo), path
@@ -42,23 +39,6 @@ def type_into_combo(user, text):
     """F8 goes to the combo with its text selected; the typing replaces it."""
     user.press(Key.Key_F8)
     user.type(text)
-
-
-def pick(user, qtbot, combo, text):
-    """Opens the combo's list with its arrow and clicks the pattern."""
-    option = QStyleOptionComboBox()
-    combo.initStyleOption(option)
-    arrow = combo.style().subControlRect(
-        QStyle.ComplexControl.CC_ComboBox, option, QStyle.SubControl.SC_ComboBoxArrow, combo
-    )
-    user.click(combo, arrow.center())
-    view = combo.view()
-    qtbot.waitUntil(view.isVisible)
-    # Qt ignores a click on the list sooner than a double-click's interval
-    # after it opened: it could be the end of the click that opened it.
-    qtbot.wait(QApplication.doubleClickInterval() + 10)
-    user.click(view.viewport(), view.visualRect(combo.model().index(combo.findText(text), 0)).center())
-    qtbot.waitUntil(lambda: not view.isVisible())
 
 
 def saved_patterns():
@@ -165,7 +145,7 @@ def test_picked_pattern_is_current_after_a_restart(loaded, user, qtbot, restart)
     # from the list is the current one again at the next start.
     combo, path = loaded
     before = listed(combo)
-    pick(user, qtbot, combo, '%artist% - %album%')
+    user.pick(combo, '%artist% - %album%')
     assert combo.currentText() == '%artist% - %album%'
     win = restart()
     assert win.findChild(PatternCombo).currentText() == '%artist% - %album%'
@@ -368,7 +348,7 @@ def test_preferences_ok_keeps_a_picked_pattern(loaded, user, qtbot):
     # The docs don't say; a pattern being used shouldn't be lost by saving
     # preferences.
     combo, path = loaded
-    pick(user, qtbot, combo, '%artist% - %album%')
+    user.pick(combo, '%artist% - %album%')
     dialog = user.open_preferences()
     user.close_preferences(dialog, 'OK')
     assert combo.currentText() == '%artist% - %album%'
@@ -380,7 +360,7 @@ def test_picked_pattern_feeds_format(user, loaded, qtbot):
     # files using the pattern in the Pattern Combo". The pattern is picked
     # from the list here, not typed.
     combo, path = loaded
-    pick(user, qtbot, combo, '%artist% - %title%')
+    user.pick(combo, '%artist% - %title%')
     assert combo.currentText() == '%artist% - %title%'
     user.click_toolbar('&Format')
     qtbot.waitUntil(lambda: audioinfo.Tag(str(path)).get('title') == ['Artist 1 - Title 1'])

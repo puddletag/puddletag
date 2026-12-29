@@ -13,10 +13,10 @@ from PyQt6.QtCore import QBuffer, QIODevice, Qt
 from PyQt6.QtGui import QImage
 from PyQt6.QtWidgets import QApplication, QMessageBox, QPushButton
 
-from puddlestuff import audioinfo
 from puddlestuff.helperwin import EditField, ExTags
 from puddlestuff.mainwin.artwork import ArtworkWidget
 from puddlestuff.puddleobjects import PuddleConfig
+from tag_values import in_file
 from test_translated_window import SyntheticTranslation
 
 pytestmark = pytest.mark.ui
@@ -67,12 +67,8 @@ def stored(path):
     ]
 
 
-def in_file(path):
-    return audioinfo.usertags(audioinfo.Tag(str(path)))
-
-
 @pytest.fixture
-def load(mainwin, make_audio, tmp_path, qtbot, user):
+def load(user, make_audio, tmp_path):
     """load({'title': 'T1'}, {'title': 'T2', 'covers': [FRONT]}) makes one
     MP3 per dict (01.mp3, 02.mp3, ...) with its tags and covers, loads them
     and selects them all. Synthetic."""
@@ -87,9 +83,7 @@ def load(mainwin, make_audio, tmp_path, qtbot, user):
             if covers:
                 put(path, *covers)
             paths.append(path)
-        mainwin.openDir(str(music), False)
-        qtbot.waitUntil(lambda: mainwin._table.model().rowCount() == len(paths))
-        user.activate()
+        user.load(music, files=paths)
         user.click_cell(user.cell(0, 'title'))
         if len(paths) > 1:
             user.click_cell(user.cell(len(paths) - 1, 'title'), Shift)
@@ -166,22 +160,6 @@ def fill_field(user, qtbot, field=None, value=None, button='A&dd'):
         user.type(value)
     [ok] = [b for b in dialog.findChildren(QPushButton) if b.text() == button]
     user.click(ok)
-
-
-def pick(user, qtbot, combo, text):
-    """Opens the list and clicks the entry, as test_plugins.py does."""
-    row = combo.findText(text, Qt.MatchFlag.MatchFixedString)
-    assert row != -1, text
-    user.click(combo)
-    view = combo.view()
-    qtbot.waitUntil(view.isVisible)
-    # A second click inside the double-click interval is read as one.
-    qtbot.wait(QApplication.doubleClickInterval() + 10)
-    index = combo.model().index(row, 0)
-    view.scrollTo(index)
-    user.click(view.viewport(), view.visualRect(index).center())
-    qtbot.waitUntil(lambda: not view.isVisible())
-    assert combo.currentIndex() == row
 
 
 def shown(user, row, field):
@@ -529,7 +507,7 @@ def test_picked_value_goes_to_every_file(load, user, qtbot):
     # field's list is written to every selected file.
     paths = load(*SEVERAL)
     win = open_window(user, qtbot)
-    pick(user, qtbot, win.table.cellWidget(row_of(win, 'title'), 1), 'T1')
+    user.pick(win.table.cellWidget(row_of(win, 'title'), 1), 'T1')
     user.click(win.okcancel.okButton)
     qtbot.waitUntil(lambda: [in_file(p)['title'] for p in paths] == [['T1'], ['T1']])
     assert in_file(paths[0])['genre'] == ['Rock']
@@ -543,7 +521,7 @@ def test_all_values_entry_gives_every_file_both(load, user, qtbot):
     # backslashes.
     paths = load(*SEVERAL)
     win = open_window(user, qtbot)
-    pick(user, qtbot, win.table.cellWidget(row_of(win, 'title'), 1), 'T1\\\\T2')
+    user.pick(win.table.cellWidget(row_of(win, 'title'), 1), 'T1\\\\T2')
     user.click(win.okcancel.okButton)
     qtbot.waitUntil(lambda: all(in_file(p)['title'] == ['T1', 'T2'] for p in paths))
     user.activate()
@@ -572,7 +550,7 @@ def test_edit_after_picking_a_value(load, user, qtbot):
     # replaces it.
     paths = load(*SEVERAL)
     win = open_window(user, qtbot)
-    pick(user, qtbot, win.table.cellWidget(row_of(win, 'title'), 1), 'T2')
+    user.pick(win.table.cellWidget(row_of(win, 'title'), 1), 'T2')
     double_click_row(user, win, row_of(win, 'title'))
     fill_field(user, qtbot, value='New', button='E&dit')
     user.activate(win)

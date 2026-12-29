@@ -14,6 +14,7 @@ from puddlestuff import audioinfo, constants
 from puddlestuff.mainwin import tagpanel
 from puddlestuff.mainwin.tagpanel import FrameCombo
 from puddlestuff.puddletag import status
+from tag_values import in_file
 
 pytestmark = pytest.mark.ui
 
@@ -24,7 +25,7 @@ Shift = Qt.KeyboardModifier.ShiftModifier
 
 
 @pytest.fixture
-def loaded(mainwin, make_audio, tmp_path, qtbot, user):
+def loaded(mainwin, user, make_audio, tmp_path):
     """Three MP3s, all selected: the same artist, each its own title, and
     an album in the first two only."""
     music = tmp_path / 'music'
@@ -33,11 +34,7 @@ def loaded(mainwin, make_audio, tmp_path, qtbot, user):
         make_audio('02.mp3', music, artist='Same', title='T2', album='A2'),
         make_audio('03.mp3', music, artist='Same', title='T3'),
     ]
-    mainwin.openDir(str(music), False)
-    table = mainwin._table
-    qtbot.waitUntil(lambda: table.model().rowCount() == 3)
-    assert [audio.filepath for audio in table.model().taginfo] == [str(p) for p in paths]
-    user.activate()
+    table = user.load(music, files=paths)
     user.click_cell(user.cell(0, 'title'))
     user.click_cell(user.cell(2, 'title'), Shift)
     assert table.selectedRows == [0, 1, 2]
@@ -47,10 +44,6 @@ def loaded(mainwin, make_audio, tmp_path, qtbot, user):
     user.press(Key.Key_B, Alt)
     [panel] = mainwin.findChildren(FrameCombo)
     return panel, paths
-
-
-def in_file(path):
-    return audioinfo.usertags(audioinfo.Tag(str(path)))
 
 
 def shown(panel):
@@ -130,7 +123,7 @@ def test_nothing_written_before_save(user, loaded, qtbot):
     panel, paths = loaded
     fill(user, panel, 'album', 'New album')
     user.press(Key.Key_Tab)
-    qtbot.wait(200)
+    user.wait_until_idle()
     assert [in_file(p).get('album') for p in paths] == [['A1'], ['A2'], None]
 
 
@@ -270,9 +263,7 @@ def test_pick_from_the_list(user, loaded, qtbot):
     view = combo.view()
     qtbot.waitUntil(view.isVisible)
     assert listed(combo) == ['<keep>', '<blank>', '', 'A1', 'A2']
-    # Qt ignores a click on the list sooner than a double-click's interval
-    # after it opened: it could be the end of the click that opened it.
-    qtbot.wait(QApplication.doubleClickInterval() + 10)
+    user.wait_until_idle()
     user.click(view.viewport(), view.visualRect(combo.model().index(combo.findText('A2'), 0)).center())
     qtbot.waitUntil(lambda: not view.isVisible())
     assert shown(panel)['album'] == 'A2'
@@ -287,7 +278,7 @@ def test_unchanged_save_writes_nothing(user, loaded, qtbot):
     for path in paths:
         os.utime(path, (1000000000, 1000000000))
     user.press(Key.Key_S, Ctrl)
-    qtbot.wait(200)
+    user.wait_until_idle()
     assert [os.stat(p).st_mtime for p in paths] == [1000000000] * 3
     assert not user.action('&Undo').isEnabled()
 
@@ -324,23 +315,6 @@ def test_nothing_selected(user, loaded):
 def preview(user):
     """Ctrl+Shift+P, Preview Mode's shortcut."""
     user.press(Key.Key_P, Ctrl | Shift)
-
-
-def pick(user, qtbot, panel, field, text):
-    """Opens the field's list with its arrow and clicks text, as
-    test_pick_from_the_list does."""
-    combo = panel.combos[field]
-    option = QStyleOptionComboBox()
-    combo.initStyleOption(option)
-    arrow = combo.style().subControlRect(
-        QStyle.ComplexControl.CC_ComboBox, option, QStyle.SubControl.SC_ComboBoxArrow, combo
-    )
-    user.click(combo, arrow.center())
-    view = combo.view()
-    qtbot.waitUntil(view.isVisible)
-    qtbot.wait(QApplication.doubleClickInterval() + 10)
-    user.click(view.viewport(), view.visualRect(combo.model().index(combo.findText(text), 0)).center())
-    qtbot.waitUntil(lambda: not view.isVisible())
 
 
 def settings_page(user):
@@ -533,7 +507,7 @@ def test_ok_with_a_new_layout_shows_the_selected_files(mainwin, user, loaded):
 def test_blank_in_preview_mode_removes_the_field(user, loaded, qtbot):
     panel, paths = loaded
     preview(user)
-    pick(user, qtbot, panel, 'album', '<blank>')
+    user.pick(panel.combos['album'], '<blank>')
     assert [dict(audio.preview) for audio in user.table.model().taginfo] == [{'album': ''}] * 3
     user.click_menu('&Write Previews')
     qtbot.waitUntil(lambda: all(in_file(p).get('album') is None for p in paths[:2]))
@@ -545,8 +519,8 @@ def test_keep_in_preview_mode_keeps_each_files_value(user, loaded, qtbot):
     # for each file" (tut1.txt)
     panel, paths = loaded
     preview(user)
-    pick(user, qtbot, panel, 'album', 'A1')
-    pick(user, qtbot, panel, 'album', '<keep>')
+    user.pick(panel.combos['album'], 'A1')
+    user.pick(panel.combos['album'], '<keep>')
     assert [audio.get('album') for audio in user.table.model().taginfo] == [['A1']] * 3
 
 
@@ -570,7 +544,7 @@ def test_preview_mode_toggled_connects_the_fields_once(user, loaded, qtbot):
     panel.onetomanypreview.connect(seen.append)
     for i in range(5):
         preview(user)
-    pick(user, qtbot, panel, 'album', '<blank>')
+    user.pick(panel.combos['album'], '<blank>')
     assert seen == [{'album': ''}]
 
 

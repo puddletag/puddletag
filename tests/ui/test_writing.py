@@ -22,13 +22,10 @@ Shift = Qt.KeyboardModifier.ShiftModifier
 
 
 @pytest.fixture
-def loaded(mainwin, make_audio, tmp_path, qtbot):
+def loaded(user, make_audio, tmp_path):
     music = tmp_path / 'music'
     paths = [make_audio('01.flac', music, title='One'), make_audio('02.flac', music, title='Two')]
-    mainwin.openDir(str(music), False)
-    model = mainwin._table.model()
-    qtbot.waitUntil(lambda: model.rowCount() == 2)
-    return model, paths
+    return user.load(music, files=paths).model(), paths
 
 
 @pytest.fixture

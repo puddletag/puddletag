@@ -12,6 +12,7 @@ from PyQt6.QtWidgets import QApplication, QStyle, QStyleOptionButton
 
 from puddlestuff import audioinfo
 from puddlestuff.actiondlg import CreateFunction
+from tag_values import in_table
 
 pytestmark = pytest.mark.ui
 
@@ -29,32 +30,16 @@ def tags(i):
     return {'album': [f'Album {i}'], 'artist': [f'Artist {i}'], 'title': [f'Song song {i}']}
 
 
-def load(mainwin, qtbot, user, paths):
-    mainwin.openDir(str(paths[0].parent), False)
-    table = mainwin._table
-    qtbot.waitUntil(lambda: table.model().rowCount() == len(paths))
-    assert [audio.filepath for audio in table.model().taginfo] == [str(p) for p in paths]
-    user.activate()
-    table.setFocus()
-    return table
-
-
 @pytest.fixture
-def loaded(mainwin, make_audio, tmp_path, qtbot, user):
+def loaded(user, make_audio, tmp_path):
     """Three MP3s, each with an album, an artist and a title."""
-    paths = [
-        make_audio(f'0{i}.mp3', tmp_path / 'music', **{field: value[0] for field, value in tags(i).items()})
-        for i in (1, 2, 3)
-    ]
-    return load(mainwin, qtbot, user, paths), paths
+    music = tmp_path / 'music'
+    paths = [make_audio(f'0{i}.mp3', music, **{field: value[0] for field, value in tags(i).items()}) for i in (1, 2, 3)]
+    return user.load(music, files=paths), paths
 
 
 def in_files(paths):
     return [audioinfo.usertags(audioinfo.Tag(str(p))) for p in paths]
-
-
-def in_table(table):
-    return [audioinfo.usertags(audio) for audio in table.model().taginfo]
 
 
 def open_replace(user, qtbot, replace=REPLACE['Ctrl+H']):
@@ -134,7 +119,7 @@ def test_whole_word(mainwin, make_audio, tmp_path, qtbot, user):
     # scripting.txt: "Whole is true implies that only whole word matches
     # are replaced." Synthetic file.
     path = make_audio('01.mp3', tmp_path / 'music', title='Songbook,song.(song) song!')
-    table = load(mainwin, qtbot, user, [path])
+    table = user.load(path.parent, files=[path])
     user.click_cell(user.cell(0, 'title'))
     window, function = open_replace(user, qtbot)
     fill(user, function, 'song', 'tune')
@@ -194,7 +179,7 @@ def test_replacement_with_the_separator_writes_several_values(mainwin, make_audi
     # values." The artist and the replacement are #873's: " & " replaced
     # with \\ gives two artists.
     path = make_audio('01.mp3', tmp_path / 'music', artist='Brandi Carlile & Dylan LeBlanc')
-    table = load(mainwin, qtbot, user, [path])
+    table = user.load(path.parent, files=[path])
     user.click_cell(user.cell(0, 'artist'))
     window, function = open_replace(user, qtbot)
     fill(user, function, ' & ', '\\\\')
@@ -211,7 +196,7 @@ def test_whole_word_next_to_another(mainwin, make_audio, tmp_path, qtbot, user, 
     # only caveat is that words are designated by these ,.() ![]
     # characters." Synthetic files.
     path = make_audio('01.mp3', tmp_path / 'music', title=title)
-    table = load(mainwin, qtbot, user, [path])
+    table = user.load(path.parent, files=[path])
     user.click_cell(user.cell(0, 'title'))
     window, function = open_replace(user, qtbot)
     fill(user, function, 'song', 'tune')
@@ -226,7 +211,7 @@ def test_whole_word_in_brackets(mainwin, make_audio, tmp_path, qtbot, user):
     # function.txt: "words are designated by these ,.() ![] characters."
     # Synthetic file.
     path = make_audio('01.mp3', tmp_path / 'music', title='[song]')
-    table = load(mainwin, qtbot, user, [path])
+    table = user.load(path.parent, files=[path])
     user.click_cell(user.cell(0, 'title'))
     window, function = open_replace(user, qtbot)
     fill(user, function, 'song', 'tune')

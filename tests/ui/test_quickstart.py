@@ -5,9 +5,9 @@ three MP3s."""
 import pytest
 from PyQt6.QtCore import Qt
 
-from puddlestuff import audioinfo
 from puddlestuff.mainwin.patterncombo import PatternCombo
 from puddlestuff.mainwin.tagpanel import FrameCombo
+from tag_values import in_file, in_table
 from test_editing import open_editor
 from test_file_menu import GET_DIRECTORY
 from test_folder_renames import set_pattern
@@ -47,14 +47,6 @@ def opened_album(mainwin, qtbot, user, dialogs, album):
     user.activate()
     table.setFocus()
     return table, folder, paths
-
-
-def in_file(path):
-    return audioinfo.usertags(audioinfo.Tag(str(path)))
-
-
-def in_table(table):
-    return [audioinfo.usertags(audio) for audio in table.model().taginfo]
 
 
 def names(folder):

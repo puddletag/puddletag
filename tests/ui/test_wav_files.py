@@ -14,6 +14,7 @@ from PyQt6.QtCore import Qt
 from PyQt6.QtWidgets import QApplication
 
 from puddlestuff import audioinfo
+from tag_values import in_file
 
 pytestmark = pytest.mark.ui
 
@@ -39,16 +40,6 @@ def riff(form, *chunks, size=None, name=b'RIFF'):
 FMT = chunk(b'fmt ', struct.pack('<HHIIHH', 1, 1, 8000, 8000, 1, 8))
 
 
-def load(mainwin, qtbot, user, folder, names):
-    """Opens the folder and waits for its rows."""
-    mainwin.openDir(str(folder), False)
-    table = mainwin._table
-    qtbot.waitUntil(lambda: [audio.filename for audio in table.model().taginfo] == names)
-    user.activate()
-    table.setFocus()
-    return table
-
-
 def edit(user, qtbot, row, field, text, done):
     """Types text into the row's cell, presses Enter and waits until done()."""
     user.double_click_cell(user.cell(row, field))
@@ -57,10 +48,6 @@ def edit(user, qtbot, row, field, text, done):
     user.press(Key.Key_Return)
     qtbot.waitUntil(done)
     user.press(Key.Key_Escape)  # the next row's cell, which Enter opened
-
-
-def in_file(path):
-    return audioinfo.usertags(audioinfo.Tag(str(path)))
 
 
 def in_table(table, row=0):
@@ -85,7 +72,7 @@ def test_folder_lists_its_wav_files(mainwin, make_audio, tmp_path, qtbot, user, 
     (music / 'cover.webp').write_bytes(riff(b'WEBP', chunk(b'VP8 ', bytes(100))))
     long = riff(b'WAVE', chunk(b'ds64', bytes(28)), FMT, chunk(b'data', SOUND, UNKNOWN), size=UNKNOWN, name=b'RF64')
     (music / 'long.wav').write_bytes(long)
-    table = load(mainwin, qtbot, user, music, ['01.wav', '02.mp3'])
+    table = user.load(music, files=[music / '01.wav', music / '02.mp3'])
     assert in_table(table) == {'title': ['Song']}
     [(level, text)] = listed()
     assert level == 'WARNING'
@@ -111,7 +98,7 @@ def test_edit_a_wav_file(mainwin, tmp_path, qtbot, user, listed, data):
     music.mkdir()
     path = music / '01.wav'
     path.write_bytes(data)
-    table = load(mainwin, qtbot, user, music, ['01.wav'])
+    table = user.load(music, files=[music / '01.wav'])
     assert table.model().taginfo[0]['__length'] == '00:01'
     edit(user, qtbot, 0, 'title', 'Song', lambda: in_file(path) == {'title': ['Song']})
     assert in_table(table) == {'title': ['Song']}
@@ -133,7 +120,7 @@ def test_a_wav_file_that_cant_be_tagged_is_named(mainwin, tmp_path, qtbot, user,
     path = music / '01.wav'
     data = riff(b'WAVE', FMT, chunk(b'data', SOUND, 0), size=36)
     path.write_bytes(data)
-    table = load(mainwin, qtbot, user, music, ['01.wav'])
+    table = user.load(music, files=[music / '01.wav'])
     edit(user, qtbot, 0, 'title', 'Song', lambda: listed() != [])
     assert listed() == [
         ('ERROR', f"Couldn't write {path}: its header gives wrong sizes, so the tag would land in its sound")
@@ -152,7 +139,7 @@ def test_rename_a_wav_file(mainwin, tmp_path, qtbot, user, listed):
     path = music / '01.wav'
     data = riff(b'WAVE', FMT, chunk(b'data', SOUND, 0), size=36)
     path.write_bytes(data)
-    table = load(mainwin, qtbot, user, music, ['01.wav'])
+    table = user.load(music, files=[music / '01.wav'])
     edit(user, qtbot, 0, '__filename', 'Song.wav', lambda: not path.exists())
     assert (music / 'Song.wav').read_bytes() == data
     assert table.model().taginfo[0].filename == 'Song.wav'

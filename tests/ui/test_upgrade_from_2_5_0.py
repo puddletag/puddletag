@@ -86,13 +86,11 @@ def docks(win):
     }
 
 
-def load(mainwin, qtbot, user, folder, count):
-    """Opens the folder, waits for its count files and selects the first
-    row by its artist: the Title column 2.5.0 left is wider than the part
-    of the File-View this layout shows."""
-    mainwin.openDir(str(folder), False)
-    qtbot.waitUntil(lambda: mainwin._table.model().rowCount() == count)
-    user.activate()
+def load(user, folder):
+    """Opens the folder and selects the first row by its artist: the Title
+    column 2.5.0 left is wider than the part of the File-View this layout
+    shows."""
+    user.load(folder)
     user.click_cell(user.cell(0, 'artist'))
 
 
@@ -331,7 +329,7 @@ def test_autonumbering_wizard_opens_as_2_5_0_left_it(upgraded, mainwin, user, ma
     # on group change: If checked, ...". CHANGELOG: "every window that
     # remembers its size now does so after Esc too (#379)".
     make_audio('01.mp3', tmp_path / 'music', artist='Artist', title='One')
-    load(mainwin, qtbot, user, tmp_path / 'music', 1)
+    load(user, tmp_path / 'music')
     user.press(Key.Key_K, Ctrl)
     wizard = shown_window(qtbot, AutonumberDialog)
     start_value = buddy(wizard, '&Start').value()
@@ -475,7 +473,7 @@ def test_first_start_lists_the_default_actions(first_start, mainwin, user, qtbot
     from puddlestuff.actiondlg import ActionWindow
 
     make_audio('01.mp3', tmp_path / 'music', artist='Artist')
-    load(mainwin, qtbot, user, tmp_path / 'music', 1)
+    load(user, tmp_path / 'music')
     user.click_menu('&Actions')
     qtbot.waitUntil(lambda: isinstance(QApplication.activeModalWidget(), ActionWindow))
     window = QApplication.activeModalWidget()
@@ -565,7 +563,7 @@ def test_menus_keep_the_hand_edits_and_get_the_new_commands(upgraded, mainwin, u
     # the right-click menu, with no key)". Synthetic file and tags.
     music = tmp_path / 'music'
     make_audio('01.mp3', music, artist='Artist', title='One')
-    load(mainwin, qtbot, user, music, 1)
+    load(user, music)
     # A right-click on the Title cell misses the File-View: Artist's does not.
     right_click = right_click_menu(user, qtbot, user.cell(0, 'artist'))
     toolbar = [a.text() for bar in mainwin.findChildren(QToolBar) for a in bar.actions()]
@@ -586,7 +584,7 @@ def test_toolbar_button_added_by_hand_refreshes_the_selected_folder(
     # you added ... stays as you left it"). Synthetic files and tags.
     music = tmp_path / 'music'
     make_audio('01.mp3', music, artist='Artist', title='One')
-    load(mainwin, qtbot, user, music, 1)
+    load(user, music)
     make_audio('02.mp3', music, artist='Artist', title='Two')
 
     user.click_toolbar('Refresh &Selected')
@@ -603,7 +601,7 @@ def test_key_set_in_2_5_0_preferences_refreshes_the_selected_folder(
     # Synthetic files and tags.
     music = tmp_path / 'music'
     make_audio('01.mp3', music, artist='Artist', title='One')
-    load(mainwin, qtbot, user, music, 1)
+    load(user, music)
     make_audio('02.mp3', music, artist='Artist', title='Two')
 
     user.press(Key.Key_R, Ctrl | Shift)
@@ -618,7 +616,7 @@ def test_key_changed_by_hand_opens_extended_tags(upgraded, mainwin, user, make_a
     # Dialog." The key Ctrl+Alt+E is a synthetic hand edit.
     music = tmp_path / 'music'
     make_audio('01.mp3', music, artist='Artist', title='One')
-    load(mainwin, qtbot, user, music, 1)
+    load(user, music)
 
     user.press(Key.Key_E, Ctrl | Alt)
     window = opened_window(qtbot)
@@ -663,7 +661,7 @@ def test_move_to_trash_asks_though_2_5_0_had_the_delete_question_off(
     # "puddletag asks first, unless that confirmation is turned off".
     # Synthetic file and tags.
     path = make_audio('01.mp3', tmp_path / 'music', artist='Artist', title='One')
-    load(mainwin, qtbot, user, tmp_path / 'music', 1)
+    load(user, tmp_path / 'music')
     dialogs.answer('QMessageBox.question', No)
 
     user.press(Key.Key_Delete)
@@ -678,7 +676,7 @@ def test_action_key_set_in_2_5_0_runs_the_action(upgraded, mainwin, user, make_a
     # like Ctrl+1, Ctrl+2 etc. Use the Assign Shortcut button on the
     # Actions Dialog." The action and its key Ctrl+Shift+U are synthetic.
     path = make_audio('01.mp3', tmp_path / 'music', artist='Artist', title='Title One')
-    load(mainwin, qtbot, user, tmp_path / 'music', 1)
+    load(user, tmp_path / 'music')
 
     user.press(Key.Key_U, Ctrl | Shift)
 
@@ -732,7 +730,7 @@ def test_id3_settings_from_2_5_0_apply_on_save(upgraded, mainwin, user, make_aud
     user.close_preferences(window, 'Cancel')
     path = make_audio('01.mp3', tmp_path / 'music', artist='Artist', title='One')
     mutagen.id3.ID3(str(path)).save(v1=2)
-    load(mainwin, qtbot, user, tmp_path / 'music', 1)
+    load(user, tmp_path / 'music')
 
     edit_cell(user, qtbot, 0, 'artist', 'Edited')
     qtbot.waitUntil(lambda: audioinfo.Tag(str(path))['artist'] == ['Edited'])
@@ -752,7 +750,7 @@ def test_confirmations_from_2_5_0_are_kept(upgraded, mainwin, user, make_audio, 
     boxes = {box.text(): box.isChecked() for box in page.findChildren(QCheckBox)}
     user.close_preferences(window, 'Cancel')
     path = make_audio('01.mp3', tmp_path / 'music', artist='Artist', title='One')
-    load(mainwin, qtbot, user, tmp_path / 'music', 1)
+    load(user, tmp_path / 'music')
 
     user.press(Key.Key_P, Ctrl | Shift)
     edit_cell(user, qtbot, 0, 'artist', 'Edited')
@@ -793,7 +791,7 @@ def test_mapping_from_2_5_0_renames_the_field(upgraded, mainwin, user, make_audi
     user.close_preferences(window, 'Cancel')
     saved = [line.split(',') for line in upgraded[os.path.join(constants.CONFIGDIR, 'mappings')].decode().splitlines()]
     make_audio('01.flac', tmp_path / 'music', title='One', organization='Label X')
-    load(mainwin, qtbot, user, tmp_path / 'music', 1)
+    load(user, tmp_path / 'music')
 
     assert sorted(rows) == sorted(saved)
     assert ['VorbisComment', 'organization', 'publisher'] in rows
@@ -808,7 +806,7 @@ def test_preview_colour_from_2_5_0_reaches_the_table(upgraded, mainwin, user, ma
     shown = {listbox.item(r, 0).text(): listbox.item(r, 0).background().color().getRgb()[:3] for r in range(1, 5)}
     user.close_preferences(window, 'Cancel')
     make_audio('01.mp3', tmp_path / 'music', artist='Artist', title='One')
-    load(mainwin, qtbot, user, tmp_path / 'music', 1)
+    load(user, tmp_path / 'music')
 
     user.press(Key.Key_P, Ctrl | Shift)
     edit_cell(user, qtbot, 0, 'artist', 'Edited')
@@ -850,7 +848,7 @@ def test_extended_tags_colours_2_5_0_saved_by_default_follow_the_theme(
     # edited yellow, which count as not picked: the window paints its own,
     # added yellow and edited green. The file is left as it was.
     make_audio('01.mp3', tmp_path / 'music', album='Album', artist='Artist', title='T1')
-    load(mainwin, qtbot, user, tmp_path / 'music', 1)
+    load(user, tmp_path / 'music')
     user.press(Key.Key_E, Ctrl | Alt)
     window = opened_window(qtbot)
     user.activate(window)

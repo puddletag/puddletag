@@ -16,9 +16,9 @@ from PyQt6.QtGui import QColor, QImage, QPainter, QPalette
 from PyQt6.QtSvg import QSvgRenderer
 from PyQt6.QtWidgets import QApplication
 
-from puddlestuff import audioinfo
 from puddlestuff.mainwin.artwork import ArtworkWidget
 from puddlestuff.puddleobjects import PuddleConfig
+from tag_values import in_file
 from test_artwork import BACK, FRONT, put
 from test_bundled_plugins import tick as tick_plugins
 from test_extended_tags import add_field, click_row, edit_field, open_window, row_of
@@ -151,20 +151,6 @@ def songs(make_audio, tmp_path, *artists):
     ]
 
 
-def load(mainwin, qtbot, user, tmp_path, count):
-    """Opens music/ and waits for its rows; the File-View has the focus."""
-    mainwin.openDir(str(tmp_path / 'music'), False)
-    model = mainwin._table.model()
-    qtbot.waitUntil(lambda: model.rowCount() == count)
-    user.activate()
-    mainwin._table.setFocus()
-    return model
-
-
-def in_file(path):
-    return audioinfo.usertags(audioinfo.Tag(str(path)))
-
-
 def preview(user, qtbot, row, text):
     """Preview Mode on (Ctrl+Shift+P) and text typed into the row's title.
     Enter leaves the next row's title selected."""
@@ -248,7 +234,7 @@ def test_preview_row_reads_in_a_dark_theme(mainwin, qtbot, user, make_audio, tmp
     # its text reads; a plain row keeps the theme's own, and the rest of the
     # selected row looks different.
     paths = songs(make_audio, tmp_path, 'A1', 'A2', 'A3')
-    model = load(mainwin, qtbot, user, tmp_path, 3)
+    model = user.load(tmp_path / 'music').model()
     preview(user, qtbot, 0, 'New')
     background, text = cell_colours(user, 0, 'title')
     palette = mainwin._table.palette()
@@ -264,7 +250,7 @@ def test_preview_row_follows_a_switch_to_dark(mainwin, qtbot, user, make_audio, 
     # Docs silent on a switch while running; the maintainer's call: the
     # File-View follows the desktop's switch at once.
     paths = songs(make_audio, tmp_path, 'A1', 'A2', 'A3')
-    model = load(mainwin, qtbot, user, tmp_path, 3)
+    model = user.load(tmp_path / 'music').model()
     preview(user, qtbot, 0, 'New')
     switch_to_dark(qtbot, mainwin)
     background, text = cell_colours(user, 0, 'title')
@@ -282,7 +268,7 @@ def test_rest_of_a_selected_row_reads_in_a_dark_theme(mainwin, qtbot, user, make
     # Same docs as the preview row: the dark theme's colours stay readable
     # (a guard: the start-up grey already reads).
     songs(make_audio, tmp_path, 'A1', 'A2')
-    load(mainwin, qtbot, user, tmp_path, 2)
+    user.load(tmp_path / 'music')
     user.click_cell(user.cell(0, 'title'))
     background, text = cell_colours(user, 0, 'artist')
     assert background is not None
@@ -294,7 +280,7 @@ def test_rest_of_a_selected_row_follows_a_switch_to_dark(mainwin, qtbot, user, m
     # Docs silent on a switch while running; the maintainer's call: the
     # File-View follows the desktop's switch at once.
     songs(make_audio, tmp_path, 'A1', 'A2')
-    load(mainwin, qtbot, user, tmp_path, 2)
+    user.load(tmp_path / 'music')
     user.click_cell(user.cell(0, 'title'))
     switch_to_dark(qtbot, mainwin)
     background, text = cell_colours(user, 0, 'artist')
@@ -311,7 +297,7 @@ def test_dupe_highlight_reads_in_a_dark_theme(mainwin, qtbot, user, dialogs, mak
     # file."
     paths = songs(make_audio, tmp_path, 'X', 'X', 'Y')
     before = [in_file(p) for p in paths]
-    load(mainwin, qtbot, user, tmp_path, 3)
+    user.load(tmp_path / 'music')
     user.click_cell(user.cell(0, 'title'))
     user.click_cell(user.cell(2, 'title'), Shift)
     dialogs.answer('QInputDialog.getText', ('artist', True))
@@ -333,7 +319,7 @@ def test_light_theme_keeps_the_preview_and_selection_colours(mainwin, qtbot, use
     # is today's pale green. The rest of the selected row is a shade of the
     # selection colour, tested apart.
     songs(make_audio, tmp_path, 'A1', 'A2', 'A3')
-    load(mainwin, qtbot, user, tmp_path, 3)
+    user.load(tmp_path / 'music')
     preview(user, qtbot, 0, 'New')
     assert rgb(cell_colours(user, 0, 'title')[0]) == (192, 255, 192)
 
@@ -343,7 +329,7 @@ def test_dupe_highlight_keeps_its_green_in_a_light_theme(mainwin, qtbot, user, d
     # Docs silent; the maintainer's call: in a light theme the highlight is
     # today's pure green.
     songs(make_audio, tmp_path, 'X', 'X', 'Y')
-    load(mainwin, qtbot, user, tmp_path, 3)
+    user.load(tmp_path / 'music')
     user.click_cell(user.cell(0, 'title'))
     user.click_cell(user.cell(2, 'title'), Shift)
     dialogs.answer('QInputDialog.getText', ('artist', True))
@@ -358,7 +344,7 @@ def test_picked_preview_colour_keeps_readable_text_in_a_dark_theme(mainwin, qtbo
     # which wins. Docs silent on its text; the maintainer's call: where the
     # theme's text doesn't read on it, black or white does.
     songs(make_audio, tmp_path, 'A1', 'A2')
-    load(mainwin, qtbot, user, tmp_path, 2)
+    user.load(tmp_path / 'music')
     preview(user, qtbot, 0, 'New')
     background, text = cell_colours(user, 0, 'title')
     assert rgb(background) == (255, 192, 203)
@@ -371,7 +357,7 @@ def test_colours_an_earlier_ok_saved_follow_a_dark_theme(mainwin, qtbot, user, m
     # Preferences saved with no colour picked count as not saved, so they
     # follow the theme.
     songs(make_audio, tmp_path, 'A1', 'A2')
-    load(mainwin, qtbot, user, tmp_path, 2)
+    user.load(tmp_path / 'music')
     preview(user, qtbot, 0, 'New')
     background, text = cell_colours(user, 0, 'title')
     assert rgb(background) != (192, 255, 192)
@@ -386,7 +372,7 @@ def test_rest_of_a_selected_row_takes_the_selection_hue(mainwin, qtbot, user, ma
     # cell is 25% of the selection colour blended into the theme's
     # background, so every selected file shows in the selection's hue.
     songs(make_audio, tmp_path, 'A1', 'A2')
-    load(mainwin, qtbot, user, tmp_path, 2)
+    user.load(tmp_path / 'music')
     user.click_cell(user.cell(0, 'title'))
     background, text = cell_colours(user, 0, 'artist')
     palette = mainwin._table.palette()
@@ -402,7 +388,7 @@ def test_rest_of_a_selected_row_takes_the_selection_hue_in_a_dark_theme(mainwin,
     # Docs silent; the maintainer's call: as in a light theme, a darker
     # shade of the selection colour, nearer the dark background.
     songs(make_audio, tmp_path, 'A1', 'A2')
-    load(mainwin, qtbot, user, tmp_path, 2)
+    user.load(tmp_path / 'music')
     user.click_cell(user.cell(0, 'title'))
     background, text = cell_colours(user, 0, 'artist')
     palette = mainwin._table.palette()
@@ -588,7 +574,7 @@ def open_with_status(user, qtbot, mainwin, make_audio, tmp_path, action):
     """Extended Tags on one file, with a field of the action's kind;
     returns the window, the file and the field."""
     path = make_audio('01.mp3', tmp_path / 'music', album='Album', title='T1')
-    load(mainwin, qtbot, user, tmp_path, 1)
+    user.load(tmp_path / 'music')
     user.click_cell(user.cell(0, 'title'))
     win = open_window(user, qtbot)
     if action == 'added':
@@ -632,7 +618,7 @@ def test_extended_tags_list_cell_reads_in_a_dark_theme(mainwin, user, make_audio
     # dialog." A field whose values differ between files is a list; removed,
     # its cell keeps readable text.
     paths = [make_audio(f'0{number}.mp3', tmp_path / 'music', album='Album', title=f'T{number}') for number in (1, 2)]
-    load(mainwin, qtbot, user, tmp_path, 2)
+    user.load(tmp_path / 'music')
     user.click_cell(user.cell(0, 'title'))
     user.click(mainwin._table.viewport(), mainwin._table.visualRect(user.cell(1, 'title')).center(), Shift)
     win = open_window(user, qtbot)
@@ -704,7 +690,7 @@ def test_picked_colour_keeps_readable_text_in_a_list_cell(mainwin, user, make_au
     # pink, on which the dark theme's white text doesn't read.
     profile(('extendedtags', 'remove', [255, 192, 203]))
     paths = [make_audio(f'0{number}.mp3', tmp_path / 'music', album='Album', title=f'T{number}') for number in (1, 2)]
-    load(mainwin, qtbot, user, tmp_path, 2)
+    user.load(tmp_path / 'music')
     user.click_cell(user.cell(0, 'title'))
     user.click(mainwin._table.viewport(), mainwin._table.visualRect(user.cell(1, 'title')).center(), Shift)
     win = open_window(user, qtbot)
