@@ -1331,6 +1331,36 @@ def test_several_cover_addresses_give_every_cover(folder, server):
     assert info['__image'] == [{'data': b'cover a'}, {'data': b'cover b'}]
 
 
+def test_cover_that_fails_leaves_the_others(folder, server, listed):
+    # Docs-silent: the maintainer's choice (not a quote): when one of an
+    # album's covers fails, the others are kept and the failure is named.
+    server.add('/album', 'Synthetic album page')
+    server.add('/a.jpg', b'cover a', content_type='image/jpeg')
+    server.add('/b.jpg', 'Synthetic error page', status=404)
+    server.add('/c.jpg', b'cover c', content_type='image/jpeg')
+    parser = f'outputto "coverurl"\nsay "{server.url}/a.jpg|{server.url}/b.jpg|{server.url}/c.jpg|"'
+
+    info, tracks = retrieve_page(folder, server, parser)
+
+    assert info['__image'] == [{'data': b'cover a'}, {'data': b'cover c'}]
+    assert ('INFO', "Couldn't retrieve the cover: HTTP Error 404: Not Found") in listed()
+
+
+def test_cover_address_from_the_search_page_is_used(folder, server):
+    # Docs-silent: the maintainer's choice (not a quote): a cover address that
+    # only the search page gives is downloaded too.
+    header = local_header(server, IndexFormat='%_url%|%album%|%coverurl%')
+    server.add('/search', f'u1|First|{server.url}/a.jpg')
+    server.add('/album', 'Synthetic album page')
+    server.add('/a.jpg', b'cover a', content_type='image/jpeg')
+    source = load_one(folder, script(header, index=INDEX_PARSER))
+    [(info, _)] = source.keyword_search('x')
+
+    info, tracks = source.retrieve(info)
+
+    assert info['__image'] == [{'data': b'cover a'}]
+
+
 @pytest.mark.parametrize(
     'meta',
     ['<meta charset="iso-8859-1">', '<meta http-equiv="Content-Type" content="text/html; charset=iso-8859-1">'],

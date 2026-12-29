@@ -470,13 +470,17 @@ class Mp3TagSource:
         info.update(dict((k, v) for k, v in new_info.items() if v))
 
         if self._get_cover and COVER in info:
-            cover_url = new_info[COVER]
-            try:
-                if isinstance(cover_url, str):
-                    cover_url = [cover_url]
-                info['__image'] = [image for url in cover_url for image in retrieve_cover(url)['__image']]
-            except RetrievalError as e:
-                write_log(QT_TRANSLATE_NOOP('Messages', "Couldn't retrieve the cover: %s"), e)
+            addresses = info[COVER]
+            if isinstance(addresses, str):
+                addresses = [addresses]
+            images = []
+            for address in addresses:
+                try:
+                    images += retrieve_cover(address)['__image']
+                except RetrievalError as e:
+                    write_log(QT_TRANSLATE_NOOP('Messages', "Couldn't retrieve the cover: %s"), e)
+            if images:
+                info['__image'] = images
         if not tracks:
             tracks = None
         return info, tracks
