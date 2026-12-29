@@ -1,6 +1,7 @@
 import html
 import logging
 import re
+import time
 import urllib.parse
 from copy import deepcopy
 
@@ -41,6 +42,9 @@ ARGUMENT = STRING | NUMBER
 ARGUMENT.ignore('#' + ZeroOrMore(Word(printables)))
 
 MTAG_KEYS = {'_length': '__length', '_url': '#url', 'coverurl': COVER, 'publisher': 'label', 'track temp': 'track'}
+
+# Seconds a script may loop over one page. A page takes well under one.
+PAGE_TIME = 30
 
 
 def convert_entities(s):
@@ -288,9 +292,21 @@ class Cursor:
         elif self.debug:
             logging.debug('%s', text)
 
+    def check_time(self):
+        """For While, the only command that goes back."""
+        if time.monotonic() > self.deadline:
+            raise RetrievalError(
+                translate(
+                    'Mp3tag',
+                    'The loop that ends at line {} of the script was still running after {} seconds. '
+                    'It may never end, so puddletag stopped it.',
+                ).format(self.source[self.cmd_index][1], PAGE_TIME)
+            )
+
     def parse_page(self):
         self.next_cmd = 0
         self.cmd_index = 0
+        self.deadline = time.monotonic() + PAGE_TIME
 
         while (not self.stop) and (self.next_cmd < len(self.source)):
             self.log(str(self.album))

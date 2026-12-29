@@ -2903,6 +2903,10 @@ Czy chcesz kontynuować?</translation>
         <translation>wiersz {} używa polecenia, którego puddletag nie obsługuje: {}</translation>
     </message>
     <message>
+        <source>The loop that ends at line {} of the script was still running after {} seconds. It may never end, so puddletag stopped it.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Retrieve Covers</source>
         <translation>Pobierz okładki</translation>
     </message>

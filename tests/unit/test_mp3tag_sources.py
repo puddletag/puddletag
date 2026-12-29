@@ -1789,6 +1789,41 @@ def test_nested_loops(folder):
     assert album_fields(folder, parser, page='a 1\nb 1\nb 2\na 2\nb 3\nend') == {'album': 'a 1/b 1;b 2;a 2/b 3;'}
 
 
+# A loop that never ends. Mp3tag's reference, Do ... While: "Execute the
+# command surrounded by the two commands while S occurs on current position.
+# The optional second parameter limits the execution of the loop to maximal n
+# times." Docs-silent on a loop that never ends: the maintainer's choice (not
+# a quote): it is stopped after 30 seconds.
+
+
+@pytest.mark.timeout(10)
+@pytest.mark.parametrize(
+    'command, condition',
+    [('moveline 1 1', '""'), ('gotoline 1', '"line"'), ('say "x"', '"line"')],
+    ids=['at-the-page-end', 'goes-back', 'stays'],
+)
+def test_loop_that_never_ends_is_stopped(folder, monkeypatch, command, condition):
+    monkeypatch.setattr(mp3tag, 'PAGE_TIME', 0.2)
+
+    with pytest.raises(RetrievalError) as error:
+        album_fields(folder, f'outputto "album"\ndo\n{command}\nwhile {condition}')
+
+    assert str(error.value) == (
+        'The loop that ends at line 8 of the script was still running after 0.2 seconds. '
+        'It may never end, so puddletag stopped it.'
+    )
+
+
+@pytest.mark.timeout(10)
+def test_search_page_loop_that_never_ends_is_stopped(folder, server, monkeypatch):
+    monkeypatch.setattr(mp3tag, 'PAGE_TIME', 0.2)
+    server.add('/search', PAGE)
+    source = load_one(folder, script(local_header(server), index='do\nsay "x"\nwhile "line"'))
+
+    with pytest.raises(RetrievalError, match='^The loop that ends at line '):
+        source.keyword_search('x')
+
+
 class Translated(QTranslator):
     def translate(self, context, source, disambiguation=None, n=-1):
         return {('Mp3tag', 'Retrieve Covers'): 'Synthetic covers'}.get((context, source))

@@ -342,6 +342,7 @@ def _while(cursor, condition, numtimes=None):
             if cursor.line[cursor.charno :].startswith(condition) and (
                 numtimes is None or cursor.passes[do_index] < numtimes
             ):
+                cursor.check_time()
                 cursor.next_cmd = do_index
                 return True
             cursor.passes[do_index] = 0
