@@ -1,7 +1,7 @@
 import re
 from html.parser import HTMLParser
 
-from puddlestuff.functions import replace_regex
+from puddlestuff.functions import expand_match
 
 
 def debug(cursor, flag, filename=None, maxsize=None):
@@ -217,10 +217,13 @@ def replace(cursor, s, repl):
 
 
 def regexpreplace(cursor, regexp, s):
-    text = replace_regex({}, cursor.line, regexp, s, matchcase=True)
-    # Now uses whole line instead of just from the current char onwards
-    # because Mp3tag is being a fucking idiot.
-    cursor.line = text
+    # The whole line, as Mp3tag does, not from the pointer on.
+    if regexp:
+        line, done, pieces = cursor.line, 0, []
+        for start, end, groups in cursor.matches(regexp, line):
+            pieces += [line[done:start], expand_match(s, line[start:end], groups, {})]
+            done = end
+        cursor.line = ''.join(pieces) + line[done:]
     cursor.charno = 0
 
 
@@ -271,7 +274,7 @@ def sayregexp(cursor, rexp, separator=' ', check=None):
         line = cursor.line[cursor.charno : cursor.line.find(check, cursor.charno)]
     else:
         line = cursor.line[cursor.charno :]
-    matches = [match.group() for match in re.finditer(rexp, line)]
+    matches = [line[start:end] for start, end, _ in cursor.matches(rexp, line)]
     cursor.cache += separator.join(matches)
 
 

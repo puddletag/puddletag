@@ -2839,6 +2839,14 @@ Você quer continuar?</translation>
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>The regular expression on line {} of the script was still searching after {} seconds, so puddletag stopped it.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The regular expression on line {} of the script can&apos;t be used: {}</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Retrieve Covers</source>
         <translation type="unfinished"></translation>
     </message>
@@ -2873,6 +2881,10 @@ Você quer continuar?</translation>
     <message>
         <source>Parsing album page...</source>
         <translation>Analisando o site do álbum...</translation>
+    </message>
+    <message>
+        <source>the process searching it ended with exit code {}</source>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>

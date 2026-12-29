@@ -57,6 +57,9 @@ announces each new release.
   and `\B` as written. They were read as `\d`, `\s`, `\w` and `\b`, so
   `title MATCHES "^\D+$"` showed the files whose title is only digits
   instead of those without any.
+- A regular expression in an Mp3tag tag source no longer freezes the window
+  while it searches a page. After 10 seconds it's stopped, and the lookup
+  ends with an error that names its line in the tag source.
 
 ### Security
 

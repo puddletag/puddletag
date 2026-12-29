@@ -9,14 +9,17 @@ page is synthetic, in the layout of the service its script was written for.
 import json
 import logging
 import os
+import subprocess
+import sys
 from pathlib import Path
 
 import pytest
-from PyQt6.QtCore import QTranslator
+from PyQt6.QtCore import QTimer, QTranslator
 
 from puddlestuff import constants, messages
 from puddlestuff.http import DEFAULT_USERAGENT
 from puddlestuff.mainwin.tagsources import load_mp3tag_sources, tag_source_search
+from puddlestuff.puddleobjects import PuddleThread
 from puddlestuff.tagsources import RetrievalError, discogs, mp3tag
 from puddlestuff.util import split_by_field
 
@@ -1224,6 +1227,105 @@ def test_regexpreplace_replaces_matches(folder, parser, expected):
     # in the second parameter." The group reference `$1` is the one the
     # Apple Music script in #795 uses (`RegexpReplace "...(.*)..." "$1"`).
     assert album_fields(folder, 'outputto "album"\n' + parser) == {'album': expected}
+
+
+# Synthetic: a pattern that needs hours for a line of 40 letters.
+SLOW = '(a+)+$'
+
+
+@pytest.mark.timeout(10)
+@pytest.mark.parametrize(
+    'command',
+    [
+        pytest.param(f'regexpreplace "{SLOW}" "x"', id='regexpreplace'),
+        pytest.param(f'sayregexp "{SLOW}"', id='sayregexp'),
+    ],
+)
+def test_pattern_that_takes_too_long_is_stopped(folder, monkeypatch, command):
+    # Docs-silent: the maintainer's choice (not a quote): a pattern still
+    # searching after 10 seconds is stopped, with an error naming its line.
+    monkeypatch.setattr(mp3tag, 'MATCH_TIME', 0.2)
+
+    with pytest.raises(RetrievalError) as error:
+        parse_album(folder, f'outputto "album"\n{command}\n', 'a' * 40 + 'b')
+
+    assert str(error.value) == (
+        'The regular expression on line 6 of the script was still searching after 0.2 seconds, so puddletag stopped it.'
+    )
+
+
+def test_slow_pattern_leaves_the_window_alive(folder, qtbot, monkeypatch):
+    # Docs-silent: the maintainer's choice (not a quote): the window goes on
+    # working while a script's pattern is searched for. 25 letters take
+    # seconds, and end.
+    monkeypatch.setattr(mp3tag, 'MATCH_TIME', 60)
+    source = load_one(folder, script(album=f'outputto "album"\nregexpreplace "{SLOW}" "x"\n'))
+    ticks = []
+    timer = QTimer()
+    timer.timeout.connect(lambda: ticks.append(None))
+    thread = PuddleThread(lambda: mp3tag.parse_album_page('a' * 25 + 'b', source.album_source))
+
+    timer.start(20)
+    thread.start()
+    qtbot.waitUntil(thread.isFinished, timeout=30_000)
+    timer.stop()
+
+    assert len(ticks) >= 10
+
+
+def test_pattern_re_refuses_is_named(folder):
+    # Docs-silent: the maintainer's choice (not a quote): the error names
+    # the script's line and says what is wrong with the pattern. Synthetic.
+    with pytest.raises(RetrievalError) as error:
+        parse_album(folder, 'outputto "album"\nsayregexp "("\n')
+
+    assert str(error.value) == (
+        "The regular expression on line 6 of the script can't be used: missing ), unterminated subpattern at position 0"
+    )
+
+
+def test_pattern_process_that_dies_is_not_called_slow(folder, monkeypatch):
+    # Docs-silent: the maintainer's choice (not a quote): only a search that
+    # ran out of time is reported as one. Synthetic: the process that
+    # searches ends by itself.
+    monkeypatch.setattr('puddlestuff.tagsources.mp3tag.patterns.CHILD', 'import sys; sys.exit(3)')
+
+    with pytest.raises(RetrievalError) as error:
+        parse_album(folder, 'outputto "album"\nsayregexp "a"\n')
+
+    assert str(error.value) == (
+        "The regular expression on line 6 of the script can't be used: the process searching it ended with exit code 3"
+    )
+
+
+@pytest.mark.parametrize('executable', ['/missing/python', None])
+def test_patterns_work_without_a_python_to_run(folder, monkeypatch, executable):
+    # Mp3tag's reference, RegexpReplace: "Replaces everything that is
+    # matched by the regular expression in the first parameter by the string
+    # in the second parameter." Python's docs let sys.executable be empty or
+    # None.
+    monkeypatch.setattr(sys, 'executable', executable)
+    parser = 'outputto "album"\nfindline "Year"\nregexpreplace "(\\d+)" "[$1]"\nsayrest'
+
+    assert album_fields(folder, parser) == {'album': '<b>Artist:</b> Foo Bar  Year: [1999] end'}
+
+
+def test_no_process_is_left(folder, monkeypatch):
+    # Docs-silent: the maintainer's choice (not a quote): one process serves
+    # a page's patterns, and has ended when the page is read.
+    started = []
+
+    class Popen(subprocess.Popen):
+        def __init__(self, *args, **kwargs):
+            super().__init__(*args, **kwargs)
+            started.append(self)
+
+    monkeypatch.setattr(subprocess, 'Popen', Popen)
+
+    album_fields(folder, 'outputto "album"\nfindline "Artist"\nregexpreplace "<b>" ""\nsayregexp "[A-Z][a-z]+"\n')
+
+    [process] = started
+    assert process.returncode is not None
 
 
 @pytest.mark.parametrize(

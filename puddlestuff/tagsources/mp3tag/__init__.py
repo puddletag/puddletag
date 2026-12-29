@@ -19,6 +19,7 @@ from puddlestuff.translations import translate
 from puddlestuff.util import convert_dict as _convert_dict
 
 from .funcs import FUNCTIONS
+from .patterns import Matcher
 
 
 class ParseError(Exception):
@@ -47,6 +48,9 @@ MTAG_KEYS = {'_length': '__length', '_url': '#url', 'coverurl': COVER, 'publishe
 
 # Seconds a script may loop over one page. A page takes well under one.
 PAGE_TIME = 30
+
+# Seconds a script's regular expression may search one line.
+MATCH_TIME = 10
 
 # The most MB a debug file grows to, unless the script says.
 DEBUG_MB = 10
@@ -242,6 +246,7 @@ class Cursor:
         self.passes = {}
         self.stop = False
         self.url = None
+        self.matcher = Matcher()
 
     def open_debug_file(self, filename, megabytes=None):
         """Starts Debug's file, empty, in MP3TAG_DEBUGDIR. As in Mp3tag only
@@ -339,28 +344,52 @@ class Cursor:
         self.cmd_index = 0
         self.deadline = time.monotonic() + PAGE_TIME
 
-        while (not self.stop) and (self.next_cmd < len(self.source)):
-            self.log(str(self.album))
-            cmd, lineno, args = self.source[self.cmd_index]
+        try:
+            while (not self.stop) and (self.next_cmd < len(self.source)):
+                self.log(str(self.album))
+                cmd, lineno, args = self.source[self.cmd_index]
 
-            self.log(str(self.source[self.cmd_index]))
+                self.log(str(self.source[self.cmd_index]))
 
-            # if lineno == 106 or lineno == 108:
-            # pdb.set_trace()
-            # i += 1
-            # print cmd, lineno, args
+                # if lineno == 106 or lineno == 108:
+                # pdb.set_trace()
+                # i += 1
+                # print cmd, lineno, args
 
-            # if lineno >= 436:
-            # print self.cache
-            # pdb.set_trace()
+                # if lineno >= 436:
+                # print self.cache
+                # pdb.set_trace()
 
-            if not FUNCTIONS[cmd](self, *args):
-                self.next_cmd += 1
+                if not FUNCTIONS[cmd](self, *args):
+                    self.next_cmd += 1
 
-            self.cmd_index = self.next_cmd
+                self.cmd_index = self.next_cmd
+        finally:
+            self.matcher.close()
 
         self.album[self.field] = self.cache
         self.stop = False
+
+    def matches(self, pattern, text):
+        """Matcher.find for the command being run, with a RetrievalError that
+        names its line."""
+        lineno = self.source[self.cmd_index][1]
+        try:
+            return self.matcher.find(MATCH_TIME, pattern, text)
+        except TimeoutError:
+            raise RetrievalError(
+                translate(
+                    'Mp3tag',
+                    'The regular expression on line {} of the script was still searching after {} seconds, '
+                    'so puddletag stopped it.',
+                ).format(lineno, MATCH_TIME)
+            ) from None
+        except ValueError as e:
+            raise RetrievalError(
+                translate('Mp3tag', "The regular expression on line {} of the script can't be used: {}").format(
+                    lineno, e
+                )
+            ) from e
 
 
 class Mp3TagSource:

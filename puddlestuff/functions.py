@@ -606,6 +606,21 @@ def _mark_groups(repl, groups):
     return script, {mark: groups.get(index, '') for index, mark in marks.items()}
 
 
+def expand_match(repl, group, groups, m_tags):
+    """What repl puts in place of one match, whose text is group and whose
+    bracketed parts are groups."""
+    if not group:
+        d = {}
+    elif groups:
+        d = dict([(i, z if z is not None else '') for i, z in enumerate(groups, 1)])
+        d[0] = group
+    else:
+        d = {1: group, 0: group}
+
+    script, values = _mark_groups(repl, d)
+    return findfunc.parsefunc(script, m_tags, extra=values)
+
+
 def replaceWithReg(m_tags, text, regex, repl='', matchcase=False, m_text=None, state=None):
     """Replace with RegExp, "RegReplace $0: RegExp '$1' with '$2', Match Case: $3"
     &Regular Expression, text
@@ -625,18 +640,7 @@ def replaceWithReg(m_tags, text, regex, repl='', matchcase=False, m_text=None, s
         flags = re.UNICODE
 
     def replace_tokens(match):
-        groups = match.groups()
-        group = match.group()
-        if not group:
-            d = {}
-        elif groups:
-            d = dict([(i, z if z is not None else '') for i, z in enumerate(groups, 1)])
-            d[0] = group
-        else:
-            d = {1: group, 0: group}
-
-        script, values = _mark_groups(repl, d)
-        return findfunc.parsefunc(script, m_tags, extra=values)
+        return expand_match(repl, match.group(), match.groups(), m_tags)
 
     def replace_matches(value):
         try:
