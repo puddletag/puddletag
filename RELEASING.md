@@ -76,6 +76,9 @@ Each check stops the command before anything changes, saying why:
    minute, it stops.
 5. There are notes: lines under `[Unreleased]`, or, for a final release
    after pre-releases, in their sections.
+6. On `master`, the last [weekly check for flaky
+   tests](#the-weekly-check-for-flaky-tests) passed, and is no more than
+   8 days old.
 
 ## The notes
 

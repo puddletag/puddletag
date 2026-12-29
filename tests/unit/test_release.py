@@ -600,6 +600,31 @@ class FakeGh:
             outputs=[('Synthetic run log.\n', status)],
         )
 
+    def flaky_run(self, created, conclusion='success'):
+        """The last weekly check for flaky tests on master: when it began,
+        and how it ended ('' while it runs). created None: there's none."""
+        run = {
+            'conclusion': conclusion,
+            'createdAt': created,
+            'status': 'completed' if conclusion else 'in_progress',
+            'url': f'{REPO_URL}/actions/runs/404',
+        }
+        self.answer(
+            'run',
+            'list',
+            '--repo',
+            'puddletag/puddletag',
+            '--workflow',
+            'flaky-tests.yml',
+            '--branch',
+            'master',
+            '--json',
+            'conclusion,createdAt,status,url',
+            '--limit',
+            '1',
+            outputs=[(json.dumps([run] if created else []), 0)],
+        )
+
 
 @pytest.fixture(autouse=True)
 def gh(tmp_path, monkeypatch):
@@ -1531,10 +1556,12 @@ def editor(repo, tmp_path, monkeypatch):
 @pytest.fixture
 def ready(repo, gh, pypi, editor, clock, monkeypatch):
     """What a release of 3.0.0b1 from repo needs: All tests passed on
-    HEAD, PyPI without the version, the tag's run showing up at once and
-    passing, and today 2026-12-01. Synthetic."""
+    HEAD, the weekly check for flaky tests passed the day before, PyPI
+    without the version, the tag's run showing up at once and passing, and
+    today 2026-12-01. Synthetic."""
     monkeypatch.setattr(release, 'today', lambda: '2026-12-01')
     gh.check_run(repo.head())
+    gh.flaky_run('2026-11-30T12:00:00Z')
     gh.tag_run('3.0.0b1')
     gh.watch()
     pypi.lacks('3.0.0b1')
@@ -1948,6 +1975,39 @@ def test_stops_when_the_run_ended_without_all_tests_passed(ready, capsys, gh):
     refused(ready, capsys, ['3.0.0b1', '--yes'], 'ended without All tests passed')
 
 
+# RELEASING.md, "What it checks" 6: "On `master`, the last weekly check for
+# flaky tests passed, and is no more than 8 days old." Today is 2026-12-01.
+@pytest.mark.parametrize(
+    ('created', 'conclusion', 'message'),
+    [
+        (
+            '2026-11-30T12:00:00Z',
+            'failure',
+            'ended in failure: https://github.com/puddletag/puddletag/actions/runs/404',
+        ),
+        ('2026-11-30T12:00:00Z', '', 'is still running: https://github.com/puddletag/puddletag/actions/runs/404'),
+        ('2026-11-22T12:00:00Z', 'success', 'is 9 days old: start one with `gh workflow run flaky-tests.yml`'),
+        (None, '', 'has never run: start one with `gh workflow run flaky-tests.yml`'),
+    ],
+    ids=['failed', 'running', 'old', 'none'],
+)
+def test_refuses_without_a_recent_check_for_flaky_tests(ready, capsys, gh, created, conclusion, message):
+    gh.flaky_run(created, conclusion)
+    refused(ready, capsys, ['3.0.0b1', '--yes'], f'The weekly check for flaky tests {message}')
+
+
+def test_a_check_for_flaky_tests_8_days_old_is_enough(ready, gh):
+    # RELEASING.md, "What it checks" 6: "no more than 8 days old".
+    gh.flaky_run('2026-11-23T12:00:00Z')
+    assert release.main(['3.0.0b1', '--yes']) == 0
+
+
+def test_a_fix_release_needs_no_check_for_flaky_tests(maintenance, gh):
+    # RELEASING.md, "What it checks" 6: "On `master`".
+    assert release.main(['3.0.1', '--yes']) == 0
+    assert [call for call in gh.calls if 'flaky-tests.yml' in call] == []
+
+
 def test_a_refused_push_puts_everything_back(ready, capsys):
     # RELEASING.md, "What it does": "pushes the branch and the tag, and
     # nothing else, in one atomic push: both land or neither does. If the
@@ -1982,6 +2042,7 @@ def test_a_final_after_pre_releases(ready, editor, gh, pypi, monkeypatch):
     repo.push('master', '3.0.0b1', '3.0.0b2', '3.0.0rc1')
     monkeypatch.setattr(release, 'today', lambda: '2027-01-15')
     gh.check_run(repo.head())
+    gh.flaky_run('2027-01-11T12:00:00Z')
     gh.tag_run('3.0.0')
     pypi.lacks('3.0.0')
     assert release.main(['3.0.0', '--yes']) == 0
@@ -2013,6 +2074,7 @@ def test_a_release_candidate_becomes_final_with_nothing_new(ready, editor, gh, p
     repo.push('master', '3.0.0b1', '3.0.0b2', '3.0.0rc1')
     monkeypatch.setattr(release, 'today', lambda: '2027-01-15')
     gh.check_run(repo.head())
+    gh.flaky_run('2027-01-11T12:00:00Z')
     gh.tag_run('3.0.0')
     pypi.lacks('3.0.0')
     assert release.main(['3.0.0', '--yes']) == 0

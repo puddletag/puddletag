@@ -61,6 +61,8 @@ WORKFLOW = 'publish-to-pypi.yml'
 # tests.yml's "All tests passed" job as publish-to-pypi.yml runs it on a
 # push (a pull request's run shows it without "tests / ").
 CHECK_NAME = 'tests / All tests passed'
+FLAKY_WORKFLOW = 'flaky-tests.yml'
+FLAKY_DAYS = 8  # it runs weekly, and GitHub may start it hours late
 # Keep a Changelog's kinds of change, in its order.
 HEADINGS = ('Added', 'Changed', 'Deprecated', 'Removed', 'Fixed', 'Security')
 APPEAR_SECONDS = 60  # how long a CI run may take to show up
@@ -649,6 +651,8 @@ def release_command(version_text, yes, dry_run=False):
         raise Refusal(f"There's nothing to release: {CHANGELOG}'s [Unreleased] is empty")
     if pypi_has(version):
         raise Refusal(f'PyPI already has puddletag {version}')
+    if branch == MASTER:
+        check_flaky_tests()
     head = git('rev-parse', 'HEAD')
     wait_for_tests(head, branch)
     notes = edit(text)
@@ -814,6 +818,44 @@ def pypi_has(version):
         raise Refusal(f"Couldn't ask PyPI whether it has {version}: {error}") from None
     except (urllib.error.URLError, OSError) as error:
         raise Refusal(f"Couldn't ask PyPI whether it has {version}: {error}") from None
+
+
+def check_flaky_tests():
+    """Refuses unless the last weekly check for flaky tests on master
+    passed, FLAKY_DAYS ago at most: GitHub turns a schedule off when the
+    repository is quiet, and nothing else would tell."""
+    check = 'The weekly check for flaky tests'
+    start = (
+        f'start one with `gh workflow run {FLAKY_WORKFLOW}` (if GitHub turned it off, '
+        f'`gh workflow enable {FLAKY_WORKFLOW}` first), and run this again once it has passed'
+    )
+    runs = json.loads(
+        gh(
+            'run',
+            'list',
+            '--repo',
+            REPO,
+            '--workflow',
+            FLAKY_WORKFLOW,
+            '--branch',
+            MASTER,
+            '--json',
+            'conclusion,createdAt,status,url',
+            '--limit',
+            '1',
+        )
+    )
+    if not runs:
+        raise Refusal(f'{check} has never run: {start}')
+    [last] = runs
+    if last['status'] != 'completed':
+        raise Refusal(f'{check} is still running: {last["url"]}')
+    if last['conclusion'] != 'success':
+        raise Refusal(f'{check} ended in {last["conclusion"]}: {last["url"]}')
+    ran = datetime.datetime.fromisoformat(last['createdAt']).astimezone().date()
+    days = (datetime.date.fromisoformat(today()) - ran).days
+    if days > FLAKY_DAYS:
+        raise Refusal(f'{check} is {days} days old: {start}')
 
 
 def wait_for_tests(sha, branch):
