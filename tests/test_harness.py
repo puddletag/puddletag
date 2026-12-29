@@ -1,8 +1,11 @@
 """Checks that the shared test setup in conftest.py does its job."""
 
 import os
+import subprocess
+import sys
 import urllib.error
 import urllib.request
+from pathlib import Path
 
 import pytest
 from PyQt6.QtWidgets import QMessageBox
@@ -127,3 +130,46 @@ def test_web_server_answers_a_number_of_times(web_server):
         with urllib.request.urlopen(web_server.url + '/a', timeout=5) as response:
             answers.append(response.read())
     assert answers == [b'first', b'later']
+
+
+# Synthetic: a thread whose command notes when it runs, then fails.
+_LATE_THREAD = """
+import time
+
+from puddlestuff.puddleobjects import PuddleThread
+
+
+def test_late_thread(qapp, monkeypatch):
+    monkeypatch.setattr('sys.excepthook', lambda *error: None)
+    ran = []
+
+    def command():
+        ran.append(time.monotonic())
+        raise ValueError('synthetic')
+
+    thread = PuddleThread(command)
+    begun = time.monotonic()
+    thread.start()
+    assert thread.wait(5000)
+    assert {late} >= 0.3
+"""
+
+
+# RELEASING.md: "with every thread of puddletag's starting 0.3 seconds late, and with every one
+# ending 0.3 seconds late."
+@pytest.mark.parametrize(
+    ('when', 'late'), [('start', 'ran[0] - begun'), ('end', 'time.monotonic() - ran[0]')], ids=['start', 'end']
+)
+def test_slow_threads(tmp_path, when, late):
+    test = tmp_path / 'test_late_thread.py'
+    test.write_text(_LATE_THREAD.replace('{late}', late))
+    tests = Path(__file__).parent
+    result = subprocess.run(
+        [sys.executable, '-m', 'pytest', '-p', 'no:cacheprovider', '-p', 'conftest', f'--slow-threads={when}', test],
+        cwd=tests.parent,
+        env={**os.environ, 'PYTHONPATH': str(tests)},
+        capture_output=True,
+        text=True,
+    )
+    assert result.returncode == 0, result.stdout + result.stderr
+    assert '1 passed' in result.stdout

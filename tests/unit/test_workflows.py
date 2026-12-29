@@ -52,6 +52,15 @@ def test_every_job_names_its_permissions():
     assert [job for job, ok in named.items() if not ok] == []
 
 
+# flaky-tests.yml: "the same packages as tests.yml".
+def test_the_flaky_test_check_installs_what_the_tests_need():
+    packages = re.compile(r'--no-install-recommends\n((?: {8}\S.*\n)+)')
+    installed = {path.name: found[1].split() for path in WORKFLOWS if (found := packages.search(code(path)))}
+    assert set(installed) == {'flaky-tests.yml', 'tests.yml'}
+    assert installed['flaky-tests.yml'] == installed['tests.yml']
+    assert 'ffmpeg' in installed['tests.yml']
+
+
 # tests.yml: "at the dev lock's pin"; CONTRIBUTING.md: "`requirements.txt` pins every dependency
 # exactly", "the dev tools and the docs have their own `requirements-dev.in` and
 # `requirements-docs.in`, compiled the same way."

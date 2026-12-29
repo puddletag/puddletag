@@ -17,6 +17,7 @@ import struct
 import subprocess
 import tempfile
 import threading
+import time
 import urllib.parse
 from collections import defaultdict, deque
 from copy import deepcopy
@@ -51,6 +52,37 @@ from puddlestuff import constants  # noqa: E402
 for _path in (constants.CONFIGDIR, constants.LOGDIR, constants.SAVEDIR):
     if not _path.startswith(_SANDBOX + os.sep):
         raise RuntimeError(f'refusing to run: {_path} is outside the test sandbox')
+
+
+# Slow threads ----------------------------------------------------------------
+
+
+def pytest_addoption(parser):
+    parser.addoption(
+        '--slow-threads',
+        choices=('start', 'end'),
+        help='make every PuddleThread start, or end, 0.3 seconds late, to find the tests that do not wait for one',
+    )
+
+
+def pytest_configure(config):
+    late = config.getoption('slow_threads')
+    if late is None:
+        return
+    from puddlestuff.puddleobjects import PuddleThread
+
+    run = PuddleThread.run
+
+    def slow_run(self):
+        if late == 'start':
+            time.sleep(0.3)
+        try:
+            run(self)
+        finally:
+            if late == 'end':
+                time.sleep(0.3)
+
+    PuddleThread.run = slow_run
 
 
 @pytest.fixture(scope='session')

@@ -38,6 +38,8 @@ desktop-file-utils groff-base`); without them, those tests are skipped.
     make test ARGS='-m "not ui"'    # without the main window's tests
     make test ARGS=tests/ui/test_smoke.py::test_open_dir_loads_files_and_tags
     make test ARGS='--cov --cov-report=term-missing'
+    make test ARGS='-p randomly'          # in a random order
+    make test ARGS=--slow-threads=end     # or =start: every thread is late
     make lint                       # checks the spelling and the code
     make format                     # formats the code
 

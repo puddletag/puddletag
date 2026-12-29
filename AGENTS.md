@@ -29,6 +29,13 @@ is the launcher script, not a module.
     that build the main window, or name one test:
     `make test ARGS=tests/ui/test_smoke.py::test_open_dir_loads_files_and_tags`.
   - Coverage: `make test ARGS='--cov --cov-report=term-missing'`.
+  - Flaky tests: a test waits for what it checks, not for a message that
+    comes before it (a `PuddleThread` sends its last message before it
+    ends). After writing a test of something a thread does, run it with
+    `ARGS=--slow-threads=start` and `ARGS=--slow-threads=end`.
+    `.github/workflows/flaky-tests.yml` runs the suite every week with
+    neither and with each, in the order of the files and in a random one
+    (`-p randomly`).
   - `tests/conftest.py` points HOME and the XDG dirs at a temp sandbox before
     puddlestuff is imported, because it fixes its config paths at import time.
     Never import puddlestuff in a test before that conftest has run.

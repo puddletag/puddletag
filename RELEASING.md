@@ -198,6 +198,31 @@ line, and turns the schedule off after 60 days without activity in the
 repository: its Actions page ("Enable workflow"), or `gh workflow
 enable release-installs.yml`, turns it back on.
 
+## The weekly check for flaky tests
+
+Every Monday, `flaky-tests.yml` runs the tests on `master` six times: in
+the order of the files and in a random one, each as usual, with every
+thread of puddletag's starting 0.3 seconds late, and with every one
+ending 0.3 seconds late. GitHub mails a failed run, and turns the
+schedule off, as for the daily check. `gh workflow run flaky-tests.yml`
+starts one now.
+
+What fails says what to look for:
+
+- only in the random order: probably a test that depends on the ones run
+  before it. The log of "Run the tests" has the order's number, and each
+  worker's tests in the order it ran them;
+- only with slow threads: a test that doesn't wait for a thread, or
+  puddletag itself going wrong when a disk or a server is slow;
+- only with slow threads and in one of the orders: probably a thread that
+  outlives its test and disturbs the next one;
+- in one of the six, and not when it's run again: tests that disturb
+  each other when they run at the same time.
+
+To try a fix, give `make test` the failed run's options, one or both:
+`make test ARGS='-p randomly --randomly-seed=<number>
+--slow-threads=start'` (or `=end`).
+
 ## Fix releases from a maintenance branch
 
 To release a fix of 3.0.0 while `master` holds 3.1.0b1, make a
