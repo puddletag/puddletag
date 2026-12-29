@@ -63,6 +63,9 @@ announces each new release.
 - A page an Mp3tag tag source reads can no longer give a file on your
   computer as the album's cover (a `file:` address). puddletag also takes
   at most 100 MB from a web site for a page or a cover.
+- The `Debug` command of an Mp3tag tag source writes only in
+  `~/.local/state/puddletag/mp3tag_debug`. It could empty and overwrite any
+  file it named. If you use it, look for its file there.
 
 ## [3.0.0] - 2026-12-24
 

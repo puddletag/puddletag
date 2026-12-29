@@ -196,5 +196,5 @@ I won't be supporting the creation of Mp3tag tag source nor does puddletag have 
 
 A tag source that is still looping over a page after 30 seconds is stopped, and the search ends with an error that names the loop's last line.
 
-Be sure to set 'debug off' or remove it altogether unless you're in the mood for having your filesystem being littered with junk files.
+A tag source's **Debug** command writes its file in **~/.local/state/puddletag/mp3tag_debug**. As in Mp3tag, only the file's name counts, not the folder given with it. The file starts empty each time and stops growing at 10 MB, or at the number of MB given after the name. Set Debug to 'off' once the tag source works: writing the file slows each lookup.
 

@@ -1,5 +1,7 @@
 import html
 import logging
+import ntpath
+import os
 import re
 import time
 import urllib.parse
@@ -8,7 +10,7 @@ from copy import deepcopy
 from pyparsing import Combine, Optional, QuotedString, Word, ZeroOrMore, nums, printables
 from PyQt6.QtCore import QT_TRANSLATE_NOOP
 
-from puddlestuff import findfunc
+from puddlestuff import constants, findfunc, messages
 from puddlestuff.audioinfo.util import CaselessDict
 from puddlestuff.constants import CHECKBOX
 from puddlestuff.functions import format_value
@@ -45,6 +47,9 @@ MTAG_KEYS = {'_length': '__length', '_url': '#url', 'coverurl': COVER, 'publishe
 
 # Seconds a script may loop over one page. A page takes well under one.
 PAGE_TIME = 30
+
+# The most MB a debug file grows to, unless the script says.
+DEBUG_MB = 10
 
 
 def convert_entities(s):
@@ -231,23 +236,42 @@ class Cursor:
         self.cache = ''
         self.source = source_lines
         self.debug = False
+        self.debug_file = None
         self._field = ''
         self.album = CaselessDict()
         self.passes = {}
         self.stop = False
         self.url = None
 
-    @property
-    def debug_file(self):
-        return self._debug_file
+    def open_debug_file(self, filename, megabytes=None):
+        """Starts Debug's file, empty, in MP3TAG_DEBUGDIR. As in Mp3tag only
+        the file's name counts, whatever folder comes with it."""
+        self.debug_file = None
+        if not filename:
+            return
+        # ntpath: scripts give Windows paths, and it splits at / too.
+        name = ntpath.basename(filename)
+        if name in ('', '.', '..'):
+            name = 'DEBUG.OUT'
+        self.debug_file = os.path.join(constants.MP3TAG_DEBUGDIR, name)
+        self._debug_mb = megabytes if isinstance(megabytes, int) and megabytes > 0 else DEBUG_MB
+        self._debug_room = self._debug_mb * 1024 * 1024
+        self._write_debug('wb', b'')
 
-    @debug_file.setter
-    def debug_file(self, filename):
-        self._debug_file = filename or None
-        if filename:
-            # Emptied here; log() adds to it.
-            with open(filename, 'w', encoding='utf-8'):
-                pass
+    def _write_debug(self, mode, data):
+        try:
+            os.makedirs(constants.MP3TAG_DEBUGDIR, exist_ok=True)
+            with open(self.debug_file, mode) as f:
+                f.write(data)
+        except OSError as e:
+            logging.warning(
+                QT_TRANSLATE_NOOP('Messages', "Couldn't write the debug file %s: %s"),
+                self.debug_file,
+                messages.reason(e),
+                exc_info=e,
+                extra={'expected': messages.expected(e)},
+            )
+            self.debug = False
 
     @property
     def field(self):
@@ -286,11 +310,18 @@ class Cursor:
         return self.all_lines[self.lineno :]
 
     def log(self, text):
-        if self.debug and self.debug_file:
-            with open(self.debug_file, 'a', encoding='utf-8') as f:
-                f.write(f'\n{text}')
-        elif self.debug:
+        if not self.debug:
+            return
+        if not self.debug_file:
             logging.debug('%s', text)
+            return
+        if self._debug_room <= 0:
+            return
+        data = f'\n{text}'.encode()
+        self._debug_room -= len(data)
+        if self._debug_room <= 0:
+            data = f"\nThis file reached {self._debug_mb} MB: the rest isn't written to it\n".encode()
+        self._write_debug('ab', data)
 
     def check_time(self):
         """For While, the only command that goes back."""

@@ -49,7 +49,7 @@ An option is unknown, or its value isn't one it takes, such as a \fB\-\-fontsize
 \fI\%$XDG_DATA_HOME/puddletag\fR holds puddletag's actions, plugins and translations; when the variable isn't set, or isn't a full path, \fI\%~/.local/share/puddletag\fR does.
 .TP
 .B XDG_STATE_HOME
-\fI\%$XDG_STATE_HOME/puddletag\fR holds puddletag's log files and backups; when the variable isn't set, or isn't a full path, \fI\%~/.local/state/puddletag\fR does.
+\fI\%$XDG_STATE_HOME/puddletag\fR holds puddletag's log files, backups and the debug files of Mp3tag tag sources; when the variable isn't set, or isn't a full path, \fI\%~/.local/state/puddletag\fR does.
 .TP
 .B FPCALC
 The fpcalc program, Chromaprint's, that the AcoustID tag source runs; when it isn't set, puddletag runs the fpcalc it finds on your \fBPATH\fR.
@@ -62,7 +62,7 @@ The settings: \fIpuddletag.conf\fR and the other files, among them \fImenus\fR (
 In \fIactions\fR, the actions; in \fIplugins\fR, the plugins you add; in \fItranslations\fR, the translations (\fI.qm\fR files) you add.
 .TP
 \fI~/.local/state/puddletag/\fR
-puddletag's log files, one for each start; Help \(-> Messages lists this session's messages. A start removes the ones older than 30 days, then the oldest while they total more than 50 MB. In \fIbackups\fR, the copy of each file being written, while \fBKeep a copy of each file while its tags are written\fR is checked in Edit \(-> Preferences \(-> General.
+puddletag's log files, one for each start; Help \(-> Messages lists this session's messages. A start removes the ones older than 30 days, then the oldest while they total more than 50 MB. In \fIbackups\fR, the copy of each file being written, while \fBKeep a copy of each file while its tags are written\fR is checked in Edit \(-> Preferences \(-> General. In \fImp3tag_debug\fR, what the \fBDebug\fR command of an Mp3tag tag source writes.
 .SH EXAMPLES
 Try a translation, the \fI.qm\fR file Qt Linguist makes, without copying it to the translations folder:
 .PP

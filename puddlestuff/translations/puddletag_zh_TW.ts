@@ -2609,6 +2609,10 @@ Do you want to go ahead?</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Couldn&apos;t write the debug file %s: %s</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Retrieving search page: %s</source>
         <translation type="unfinished"></translation>
     </message>

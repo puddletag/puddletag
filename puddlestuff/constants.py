@@ -66,6 +66,7 @@ SAVEDIR = os.path.join(_data_dir, 'puddletag')
 _state_dir = _xdg_folder('XDG_STATE_HOME', '.local/state')
 LOGDIR = os.path.join(_state_dir, 'puddletag')
 BACKUPDIR = join(LOGDIR, 'backups')
+MP3TAG_DEBUGDIR = join(LOGDIR, 'mp3tag_debug')
 PLUGINDIR = join(SAVEDIR, 'plugins')
 
 ACTIONDIR = join(SAVEDIR, 'actions')

@@ -8,12 +8,13 @@ page is synthetic, in the layout of the service its script was written for.
 
 import json
 import logging
+import os
 from pathlib import Path
 
 import pytest
 from PyQt6.QtCore import QTranslator
 
-from puddlestuff import messages
+from puddlestuff import constants, messages
 from puddlestuff.http import DEFAULT_USERAGENT
 from puddlestuff.mainwin.tagsources import load_mp3tag_sources, tag_source_search
 from puddlestuff.tagsources import RetrievalError, discogs, mp3tag
@@ -1415,28 +1416,110 @@ def test_if_checks_the_text_at_the_pointer(folder, commands, expected):
     assert album_fields(folder, f'outputto "album"\nfindline "line four"\n{commands}') == {'album': expected}
 
 
-def test_debug_on_writes_the_named_file(folder, tmp_path, monkeypatch):
-    # Mp3tag's reference: Debug "Debug output, S= "on" or "off", s is an
-    # optional file name." tagsources.txt: "Be sure to set 'debug off' or
-    # remove it altogether unless you're in the mood for having your
-    # filesystem being littered with junk files."
+@pytest.fixture
+def debug_folder(tmp_path, monkeypatch):
+    """The folder of the scripts' debug files, in the test's own folder."""
+    path = tmp_path / 'mp3tag_debug'
+    monkeypatch.setattr(constants, 'MP3TAG_DEBUGDIR', str(path))
     monkeypatch.chdir(tmp_path)
+    return path
 
+
+def test_debug_on_writes_the_named_file(folder, debug_folder):
+    # Mp3tag's reference: Debug "Debug output, S= "on" or "off", s is an
+    # optional file name." and "All files written by a script are saved to
+    # the data\debug subfolder of the Mp3tag configuration folder."
+    # tagsources.txt: "A tag source's **Debug** command writes its file in
+    # **~/.local/state/puddletag/mp3tag_debug**."
     fields = album_fields(folder, 'debug "on" "debug.out"\noutputto "album"\nsay "Café"')
 
     assert fields == {'album': 'Café'}
-    assert 'Café' in (tmp_path / 'debug.out').read_text(encoding='utf-8')
+    assert 'Café' in (debug_folder / 'debug.out').read_text(encoding='utf-8')
 
 
-def test_debug_off_writes_nothing(folder, tmp_path, monkeypatch):
+def test_debug_off_writes_nothing(folder, tmp_path, debug_folder):
     # Mp3tag's reference: Debug "Debug output, S= "on" or "off", s is an
     # optional file name."
-    monkeypatch.chdir(tmp_path)
-
     fields = album_fields(folder, 'debug "off"\noutputto "album"\nsay "ok"')
 
     assert fields == {'album': 'ok'}
     assert list(tmp_path.iterdir()) == [folder]
+
+
+# Mp3tag's reference, Debug: "Only a file name is allowed. If you give a path,
+# e.g., Debug "on" "C:\debug.out", Mp3tag uses just the file name (debug.out).
+# This keeps web sources from writing files anywhere else on your computer. If
+# no file name is given, or it isn't allowed, Debug writes to DEBUG.OUT [...]."
+@pytest.mark.parametrize(
+    'name, written',
+    [
+        ('..', 'DEBUG.OUT'),
+        ('../outside.out', 'outside.out'),
+        ('.hidden', '.hidden'),
+        ('/synthetic/debug.out', 'debug.out'),
+        (r'C:\debug.out', 'debug.out'),
+        ('sub/', 'DEBUG.OUT'),
+    ],
+    ids=['dots', 'parent', 'hidden', 'full-path', 'windows-path', 'folder'],
+)
+def test_debug_keeps_only_the_files_name(folder, tmp_path, debug_folder, name, written):
+    fields = album_fields(folder, f'debug "on" "{name}"\noutputto "album"\nsay "ok"')
+
+    assert fields == {'album': 'ok'}
+    files = sorted(p for p in tmp_path.rglob('*') if p.is_file())
+    assert files == sorted([debug_folder / written, folder / 'Synthetic.src'])
+
+
+def test_debug_leaves_other_files_alone(folder, tmp_path, debug_folder):
+    # Mp3tag's reference, Debug: "This keeps web sources from writing files
+    # anywhere else on your computer." Synthetic: a file of the user's.
+    notes = tmp_path / 'notes.txt'
+    notes.write_text('mine', encoding='utf-8')
+
+    album_fields(folder, f'debug "on" "{notes}"\noutputto "album"\nsay "ok"')
+
+    assert notes.read_text(encoding='utf-8') == 'mine'
+
+
+@pytest.mark.parametrize(
+    'debug, default',
+    [
+        ('debug "on" "debug.out" 1', None),
+        ('debug "on" "debug.out"', 1),
+        ('debug "on" "debug.out" 0', 1),
+    ],
+    ids=['script-size', 'no-size', 'size-zero'],
+)
+def test_debug_file_stops_growing(folder, debug_folder, monkeypatch, debug, default):
+    # Mp3tag's reference, Debug: "n is an optional maximum file size for the
+    # debug file in MB." tagsources.txt: "The file starts empty each time and
+    # stops growing at 10 MB, or at the number of MB given after the name."
+    if default:
+        monkeypatch.setattr(mp3tag, 'DEBUG_MB', default)
+    parser = f'{debug}\noutputto "album"' + '\ngotochar 1\nsayrest' * 4
+
+    album_fields(folder, parser, page='x' * 300_000)
+
+    written = debug_folder / 'debug.out'
+    assert written.stat().st_size <= 1024 * 1024 + 100
+    assert written.read_text(encoding='utf-8').endswith("This file reached 1 MB: the rest isn't written to it\n")
+
+
+def test_debug_file_that_cant_be_written_is_named(folder, debug_folder, listed):
+    # Docs-silent: the maintainer's choice (not a quote): the lookup goes on,
+    # with one warning. Synthetic: a file where the folder would be.
+    debug_folder.write_text('', encoding='utf-8')
+
+    fields = album_fields(folder, 'debug "on" "debug.out"\noutputto "album"\nsay "ok"')
+
+    assert fields == {'album': 'ok'}
+    assert listed() == [('WARNING', f"Couldn't write the debug file {debug_folder / 'debug.out'}: File exists")]
+
+
+def test_debug_files_go_in_the_log_folder():
+    # tagsources.txt: "A tag source's **Debug** command writes its file in
+    # **~/.local/state/puddletag/mp3tag_debug**."
+    assert constants.MP3TAG_DEBUGDIR == os.path.join(constants.LOGDIR, 'mp3tag_debug')
 
 
 ITEMS = 'item 1\nitem 2\nitem 3\nitem 4\nitem 5'
@@ -1755,14 +1838,13 @@ def test_album_parser_before_the_index_parser(folder):
     assert [c[0] for c in source.search_source] == ['sayrest']
 
 
-def test_debug_without_a_file_name_logs(folder, tmp_path, monkeypatch, capsys, listed):
+@pytest.mark.parametrize('debug', ['debug "on"', 'debug "on" ""'], ids=['no-name', 'empty-name'])
+def test_debug_without_a_file_name_logs(folder, tmp_path, debug_folder, capsys, listed, debug):
     # Mp3tag's reference: Debug "Debug output, S= "on" or "off", s is an
     # optional file name." Docs-silent on where it goes without one: the
     # maintainer's choice (not a quote): it is logged at DEBUG, nothing is
     # printed, and no file is written.
-    monkeypatch.chdir(tmp_path)
-
-    assert album_fields(folder, 'debug "on"\noutputto "album"\nsay "ok"') == {'album': 'ok'}
+    assert album_fields(folder, f'{debug}\noutputto "album"\nsay "ok"') == {'album': 'ok'}
     assert capsys.readouterr().out == ''
     debug = listed(logging.DEBUG)
     assert debug and {level for level, _ in debug} == {'DEBUG'}

@@ -10,7 +10,7 @@ Where puddletag keeps its files
 
 + ``~/.config/puddletag``: the settings, in ``puddletag.conf`` and other files, among them the window's layout (``qt.conf``), the menus and keys (``menus`` and ``shortcuts``), the Mass Tagging profiles (in ``masstagging``) and the :ref:`Mp3tag tag sources <mp3tag_sources>` you add (in ``mp3tag_sources``).
 + ``~/.local/share/puddletag``: the actions (in ``actions``), and the :doc:`plugins <plugins>` and :doc:`translations <translate>` you add (in ``plugins`` and ``translations``).
-+ ``~/.local/state/puddletag``: the log files, one for each time puddletag starts, and, in ``backups``, the copies that :ref:`Keep a copy of each file while its tags are written <keep_copy>` makes.
++ ``~/.local/state/puddletag``: the log files, one for each time puddletag starts, and, in ``backups``, the copies that :ref:`Keep a copy of each file while its tags are written <keep_copy>` makes; in ``mp3tag_debug``, what the ``Debug`` command of an :ref:`Mp3tag tag source <mp3tag_sources>` writes.
 
 When the environment variable ``XDG_CONFIG_HOME``, ``XDG_DATA_HOME`` or ``XDG_STATE_HOME`` is set to a full path, the folder is ``puddletag`` in that path instead: ``$XDG_CONFIG_HOME/puddletag`` for the settings, and so on. The :ref:`Flatpak <flatpak>` keeps them elsewhere.
 

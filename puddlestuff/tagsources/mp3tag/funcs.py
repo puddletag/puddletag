@@ -7,7 +7,7 @@ from puddlestuff.functions import replace_regex
 def debug(cursor, flag, filename=None, maxsize=None):
     if flag == 'on':
         cursor.debug = True
-        cursor.debug_file = filename
+        cursor.open_debug_file(filename, maxsize)
     else:
         cursor.debug = False
     return
