@@ -565,9 +565,11 @@ def test_cancel_keeps_the_previews_not_written(mainwin, user, loaded, qtbot, mon
         edit(user, qtbot, row, 'title', f'New {row + 1}')
     model = table.model()
     real, first, go = model.setRowData, threading.Event(), threading.Event()
+    second = threading.Event()
 
     def held(*args, **kwargs):
         if first.is_set():
+            second.set()
             go.wait(5)
         result = real(*args, **kwargs)
         first.set()
@@ -576,13 +578,15 @@ def test_cancel_keeps_the_previews_not_written(mainwin, user, loaded, qtbot, mon
     monkeypatch.setattr(model, 'setRowData', held)
     try:
         user.press(Key.Key_W, Ctrl)
-        qtbot.waitUntil(first.is_set)
+        qtbot.waitUntil(second.is_set)
         [win] = [w for w in mainwin.findChildren(ProgressWin) if w.isVisible()]
         [cancel] = [b for b in win.findChildren(QPushButton) if b.text() == 'Cancel']
         user.click(cancel)
     finally:
         go.set()
     user.activate()
+    # Cancel hides the window at once; Preview Mode comes back when the write ends.
+    user.wait_until_idle()
 
     # The file being written when Cancel came is finished.
     assert titles_in_files(paths) == [['New 1'], ['New 2'], ['Title 3']]
