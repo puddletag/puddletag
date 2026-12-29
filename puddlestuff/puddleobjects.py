@@ -48,7 +48,7 @@ from PyQt6.QtCore import (
     QTimer,
     pyqtSignal,
 )
-from PyQt6.QtGui import QAction, QIcon, QImage, QKeySequence, QPalette, QPixmap
+from PyQt6.QtGui import QAction, QIcon, QImage, QKeySequence, QPainter, QPalette, QPixmap
 from PyQt6.QtSvg import QSvgRenderer
 from PyQt6.QtSvgWidgets import QGraphicsSvgItem
 from PyQt6.QtWidgets import (
@@ -2190,7 +2190,16 @@ class PicWidget(QWidget):
                     if get_mime(raw) == mime and QImage.fromData(raw).size() == image.size():
                         data = raw
                         break
+            if data is not None and image.hasAlphaChannel():
+                data = None
             if data is None:
+                if image.hasAlphaChannel():
+                    clean_image = QImage(image.size(), QImage.Format.Format_RGB888)
+                    clean_image.fill(Qt.GlobalColor.white)
+                    painter = QPainter(clean_image)
+                    painter.drawImage(0, 0, image)
+                    painter.end()
+                    image = clean_image
                 ba = QByteArray()
                 buffer = QBuffer(ba)
                 buffer.open(QIODevice.OpenModeFlag.WriteOnly)
@@ -2447,6 +2456,23 @@ class PicWidget(QWidget):
                     extra={'expected': True},
                 )
                 continue
+
+            if not image.loadFromData(data):
+                try:
+                    import io
+                    from PIL import Image
+                    with Image.open(io.BytesIO(data)) as pil_img:
+                        if pil_img.mode in ("RGBA", "LA") or (pil_img.mode == "P" and "transparency" in pil_img.info):
+                            bg = Image.new("RGB", pil_img.size, (255, 255, 255))
+                            bg.paste(pil_img.convert("RGBA"), mask=pil_img.convert("RGBA").split()[3])
+                            pil_img = bg
+                        elif pil_img.mode != "RGB":
+                            pil_img = pil_img.convert("RGB")
+                        out = io.BytesIO()
+                        pil_img.save(out, format="PNG")
+                        data = out.getvalue()
+                except Exception:
+                    pass
 
             if image.loadFromData(data):
                 pic = {
