@@ -90,7 +90,7 @@ def test_start_without_pyacoustid_leaves_acoustid_out_and_says_why(tmp_path):
     # could not be loaded: No module named 'acoustid'``." The missing
     # library is synthetic.
     shown, result = start_full(tmp_path, env=without_pyacoustid(tmp_path))
-    assert shown['tag_sources'] == ['Discogs.com', 'FreeDB', 'MusicBrainz']
+    assert shown['tag_sources'] == ['Discogs.com', 'FreeDB', 'iTunes / Apple Music', 'MusicBrainz']
     assert ['WARNING', "Tag source AcoustID could not be loaded: No module named 'acoustid'"] in shown['messages']
     assert shown['messages_open'] is True
     # The terminal shows what the window lists, and the window shows no

@@ -2,6 +2,7 @@ import json
 import urllib.parse
 
 from ..constants import SPINBOX
+from ..util import translate
 from . import RetrievalError, retrieve_cover, urlopen
 
 ITUNES_API = 'https://itunes.apple.com/search'
@@ -27,7 +28,7 @@ class ItunesSource:
     tooltip = 'Search song metadata and cover art via iTunes / Apple Music'
     group_by = ['title']
     preferences = [
-        ['Cover size (px)', SPINBOX, [100, 3000, 600]],
+        [translate('Discogs', 'Cover size to retrieve'), SPINBOX, [100, 3000, 600], 'Cover size to retrieve'],
     ]
 
     def __init__(self):

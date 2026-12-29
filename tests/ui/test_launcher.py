@@ -828,7 +828,7 @@ def test_start_without_fpcalc_lists_acoustid_and_says_nothing(tmp_path, no_fpcal
     # maintainer: nothing about fpcalc is reported at start.
     no_fpcalc.hide()
     shown, result = start_full(tmp_path)
-    assert shown['tag_sources'] == ['AcoustID', 'Discogs.com', 'FreeDB', 'MusicBrainz']
+    assert shown['tag_sources'] == ['AcoustID', 'Discogs.com', 'FreeDB', 'iTunes / Apple Music', 'MusicBrainz']
     assert [m for m in shown['messages'] if m[0] != 'INFO'] == []
     assert not shown['messages_open']
     assert 'Traceback' not in result.stderr
