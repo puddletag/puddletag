@@ -74,6 +74,9 @@ announces each new release.
   JPEG or PNG picture, such as a WebP.
 - Undo brings back the ID3v1 tag that Remove ID3v1 Tag took out of an MP3
   with a cover.
+- Tools → Import Music Library opens Rhythmbox libraries again. Select
+  an artist or album to edit the files' tags. The Rhythmbox database
+  stays unchanged (#518).
 - A cover added, changed or removed in the Artwork window is no longer
   thrown away when you select other files, load or refresh a folder, or
   exit without saving it: puddletag asks whether to save it, in one

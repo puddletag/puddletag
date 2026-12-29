@@ -31,10 +31,11 @@ from PyQt6.QtWidgets import (
     QWidget,
 )
 
-from . import libraries, messages
+from . import libraries, messages, tagmodel
+from .audioinfo import PATH
 from .constants import RIGHTDOCK
 from .helperwin import RefusalLabel
-from .puddleobjects import OKCancel, ProgressWin, PuddleThread, wait_for, winsettings
+from .puddleobjects import OKCancel, ProgressWin, PuddleDock, PuddleThread, wait_for, winsettings
 from .translations import translate
 from .util import to_string
 
@@ -100,7 +101,7 @@ class ChildItem(TreeWidgetItem):
 class LibChooseDialog(QDialog):
     """Dialog used to choose a library to load."""
 
-    adddock = pyqtSignal(str, object, int, name='adddock')
+    adddock = pyqtSignal(str, object, Qt.DockWidgetArea, name='adddock')
 
     def __init__(self, parent=None):
         """Dialogs that allows users to load music libraries.
@@ -227,15 +228,26 @@ class LibChooseDialog(QDialog):
                 library,
             )
         else:
-            dialog = partial(LibraryDialog, library)
-            self.adddock.emit(translate('MusicLib', 'Music Library'), dialog, RIGHTDOCK)
+            name = translate('MusicLib', 'Music Library')
+            current = PuddleDock._controls.get(name)
+            if isinstance(current, LibraryDialog) and current.files_only and getattr(library, 'files_only', False):
+                current.loadLib(library)
+                current.parentWidget().show()
+                current.parentWidget().raise_()
+            else:
+                self.adddock.emit(name, partial(LibraryDialog, library), RIGHTDOCK)
             self.close()
 
 
 class LibraryDialog(QWidget):
-    """Widget containing a LibraryTree widget and searching options."""
+    """Browse and search a library.
+
+    A files_only library supplies paths for the File-View to load. Other
+    libraries supply their own editable tags and save their changes at exit.
+    """
 
     loadtags = pyqtSignal(list, name='loadtags')
+    loadFiles = pyqtSignal(list, name='loadFiles')
 
     def __init__(self, library, parent=None, status=None):
         """Creates a library browser widget.
@@ -248,20 +260,23 @@ class LibraryDialog(QWidget):
         if status is None:
             status = {}
 
-        self.emits = ['loadtags']
-
         self.searchtext = QLineEdit()
         searchbutton = QPushButton(translate('MusicLib', '&Search'))
         self.searchtext.returnPressed.connect(self.searchTree)
         searchbutton.clicked.connect(self.searchTree)
 
-        self._library = library
-        status['library'] = library
-
+        self._status = status
         self.tree = LibraryTree(library)
-        self.loadLib = self.tree.loadLib
-        self.tree.loadtags.connect(self.loadtags)
-        self.receives = [('deletedfromlib', self.tree.updateDeleted), ('libfilesedited', self.tree.updateEdited)]
+        self._status['library'] = library
+        self.files_only = getattr(library, 'files_only', False)
+        if self.files_only:
+            self.emits = ['loadFiles']
+            self.receives = []
+            self.tree.loadtags.connect(self._open_files)
+        else:
+            self.emits = ['loadtags']
+            self.receives = [('deletedfromlib', self.tree.updateDeleted), ('libfilesedited', self.tree.updateEdited)]
+            self.tree.loadtags.connect(self.loadtags)
 
         searchbox = QHBoxLayout()
         searchbox.addWidget(self.searchtext)
@@ -273,14 +288,25 @@ class LibraryDialog(QWidget):
         vbox.addWidget(self.tree)
         self.setLayout(vbox)
 
+    def loadLib(self, library):
+        self.searchtext.clear()
+        self.tree.loadLib(library)
+        self._status['library'] = library
+
+    def _open_files(self, tracks):
+        if tracks and not tagmodel.has_typed_text() and not tagmodel.has_previews(parent=self):
+            self.loadFiles.emit([track[PATH] for track in tracks])
+
     def saveSettings(self, parent=None):
+        if self.files_only:
+            return
         if parent is None:
-            self._library.save()
+            self.tree.library.save()
         else:
             win = ProgressWin(None, 0, translate('MusicLib', 'Saving music library...'), False)
             win.show()
             QApplication.processEvents()
-            thread = PuddleThread(lambda: self._library.save(), parent)
+            thread = PuddleThread(lambda: self.tree.library.save(), parent)
             thread.start()
             wait_for(thread)
             QApplication.processEvents()
@@ -310,7 +336,8 @@ class LibraryTree(QTreeWidget):
         self.itemExpanded.connect(lambda item: item.setIcon(0, self.OPEN_ICON))
 
         self.library = library
-        self.loadLib(library)
+        self.fillFromLib(library)
+        self.itemSelectionChanged.connect(self.getTracks)
 
     def fillFromLib(self, library, artists=None):
         select = artists
@@ -362,12 +389,10 @@ class LibraryTree(QTreeWidget):
         self.loadtags.emit(total)
 
     def loadLib(self, library):
-        if self.library:
+        if hasattr(self.library, 'close'):
             self.library.close()
-        self.fillFromLib(library)
         self.library = library
-        self.itemSelectionChanged.disconnect(self.getTracks)
-        self.itemSelectionChanged.connect(self.getTracks)
+        self.search('')
 
     def populate(self, data, select=False):
         icon = self.CLOSED_ICON

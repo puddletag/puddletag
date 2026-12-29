@@ -235,10 +235,8 @@ def test_music_library_window_picks_its_first_library(mainwin, qtbot, user):
 
 
 def test_music_library_that_fails_to_load_says_so_in_its_window(mainwin, qtbot, user, monkeypatch, listed):
-    # Synthetic: the docs (menus.txt, Tools) don't say what happens when a
-    # library can't be loaded; no library can be loaded in the tests, so
-    # the library's load returns an error text. The window says it above its
-    # buttons and stays open.
+    # Synthetic: the library's load returns an error text. The window
+    # shows it above its buttons and stays open.
     monkeypatch.setattr(LibChooseDialog, '_loadLib', lambda self: 'no such library')
     window = open_music_library(qtbot, user)
     user.click(button(window, 'OK'))
@@ -304,3 +302,97 @@ def test_music_library_load_waits_without_using_the_cpu(mainwin, qtbot, user, mo
     assert wall > 0.5
     assert cpu < wall / 4
     cancel_music_library(qtbot, user, window)
+
+
+def load_rhythmbox(mainwin, qtbot, user, dialogs, database):
+    window = open_music_library(qtbot, user)
+    user.activate(window)
+    [item] = window.listbox.findItems('Rhythmbox', Qt.MatchFlag.MatchExactly)
+    user.click(window.listbox.viewport(), window.listbox.visualItemRect(item).center())
+    dialogs.answer('QFileDialog.getOpenFileName', (str(database), ''))
+    user.click(button(window, '&Browse...'))
+    user.click(button(window, 'OK'))
+    qtbot.waitUntil(lambda: not window.isVisible())
+    user.activate()
+    [dock] = [d for d in mainwin.findChildren(QDockWidget) if d.objectName() == 'Music Library']
+    assert dock.isVisible()
+    return dock.widget()
+
+
+def test_import_rhythmbox_to_edit_the_files(mainwin, qtbot, user, make_audio, tmp_path, dialogs):
+    # Issue #518 and menus.txt (Tools): import a library to edit its files.
+    # Synthetic database with an outdated title.
+    first = make_audio('Café #1 %.flac', artist='A & B', album='One', title='On disk')
+    second = make_audio('02.mp3', artist='A & B', album='Two', title='Second')
+    database = tmp_path / 'rhythmdb.xml'
+    xml = f"""<rhythmdb version="2.0">
+        <entry type="song"><artist>A &amp; B</artist><album>One</album>
+            <title>In library</title><location>{first.as_uri()}</location></entry>
+        <entry type="song"><artist>A &amp; B</artist><album>Two</album>
+            <title>Second</title><location>{second.as_uri()}</location></entry>
+    </rhythmdb>"""
+    database.write_text(xml, encoding='utf-8')
+    modified = database.stat().st_mtime_ns
+    library = load_rhythmbox(mainwin, qtbot, user, dialogs, database)
+    tree = library.tree
+    artist = tree.topLevelItem(0)
+    assert artist.text(0) == 'A & B'
+    user.click(tree.viewport(), tree.visualItemRect(artist).center())
+    model = mainwin._table.model()
+    qtbot.waitUntil(lambda: model.rowCount() == 2)
+    assert {audio.filepath for audio in model.taginfo} == {str(first), str(second)}
+
+    user.activate()
+    tree.setFocus()
+    user.press(Key.Key_Right)
+    qtbot.waitUntil(artist.isExpanded)
+    album = artist.child(0)
+    assert album.text(0) == 'One'
+    user.click(tree.viewport(), tree.visualItemRect(album).center())
+    qtbot.waitUntil(lambda: model.rowCount() == 1)
+    assert model.taginfo[0]['title'] == ['On disk']
+    user.activate()
+    user.double_click_cell(user.cell(0, 'title'))
+    user.type('New title')
+    user.press(Key.Key_Return)
+    qtbot.waitUntil(lambda: audioinfo.Tag(str(first))['title'] == ['New title'])
+    assert audioinfo.Tag(str(second))['title'] == ['Second']
+
+    user.click(library.searchtext)
+    user.type('second')
+    user.press(Key.Key_Return)
+    result = tree.topLevelItem(0)
+    assert [result.child(i).text(0) for i in range(result.childCount())] == ['Two']
+    user.click(tree.viewport(), tree.visualItemRect(result).center())
+    qtbot.waitUntil(lambda: [audio.filepath for audio in model.taginfo] == [str(second)])
+    user.activate()
+    assert mainwin.close()
+    assert database.read_text(encoding='utf-8') == xml
+    assert database.stat().st_mtime_ns == modified
+
+
+def test_import_rhythmbox_again_reuses_the_window(mainwin, qtbot, user, make_audio, tmp_path, dialogs):
+    # Synthetic: reopen a hidden library with a search in it.
+    song = make_audio('song.flac')
+    database = tmp_path / 'rhythmdb.xml'
+
+    def load(artist):
+        database.write_text(
+            f'<rhythmdb><entry type="song"><artist>{artist}</artist><location>{song.as_uri()}</location></entry></rhythmdb>',
+            encoding='utf-8',
+        )
+        return load_rhythmbox(mainwin, qtbot, user, dialogs, database)
+
+    library = load('First')
+    user.click(library.searchtext)
+    user.type('First')
+    user.press(Key.Key_Return)
+    user.click_menu('Music Library')
+    qtbot.waitUntil(lambda: not library.isVisible())
+    assert load('Second') is library
+    assert library.searchtext.text() == ''
+    assert library.tree.topLevelItemCount() == 1
+    artist = library.tree.topLevelItem(0)
+    assert artist.text(0) == 'Second'
+    user.click(library.tree.viewport(), library.tree.visualItemRect(artist).center())
+    qtbot.waitUntil(lambda: [tag.filepath for tag in user.table.model().taginfo] == [str(song)])
