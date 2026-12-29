@@ -60,7 +60,9 @@ announces each new release.
 
 ### Security
 
-- puddletag takes at most 100 MB from a web site for a page or a cover.
+- A page an Mp3tag tag source reads can no longer give a file on your
+  computer as the album's cover (a `file:` address). puddletag also takes
+  at most 100 MB from a web site for a page or a cover.
 
 ## [3.0.0] - 2026-12-24
 

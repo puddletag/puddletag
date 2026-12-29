@@ -2433,22 +2433,20 @@ class PicWidget(QWidget):
         for filename in filenames:
             image = QImage()
             try:
-                data = http.fetch(filename, wait=False)
-            except (ValueError, http.RetrievalError) as url_error:
-                try:
+                if os.path.isabs(filename):
                     with open(filename, 'rb') as f:
                         data = f.read()
-                except OSError as e:
-                    # For a web address, why it couldn't be fetched.
-                    error = url_error if isinstance(url_error, http.RetrievalError) else e
-                    logging.error(
-                        QT_TRANSLATE_NOOP('Messages', "Couldn't read the cover %s: %s"),
-                        filename,
-                        messages.reason(error),
-                        exc_info=e,
-                        extra={'expected': True},
-                    )
-                    continue
+                else:
+                    data = http.fetch(filename, wait=False)
+            except OSError as e:
+                logging.error(
+                    QT_TRANSLATE_NOOP('Messages', "Couldn't read the cover %s: %s"),
+                    filename,
+                    messages.reason(e),
+                    exc_info=e,
+                    extra={'expected': True},
+                )
+                continue
 
             if image.loadFromData(data):
                 pic = {

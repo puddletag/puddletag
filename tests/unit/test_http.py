@@ -241,6 +241,43 @@ def test_discogs_downloads_a_non_ascii_address(web_server, clock):
     assert web_server.requests[-1].path == '/Björk/cover.jpg'
 
 
+# The example plugin: "turns every failure into a RetrievalError". Synthetic
+# addresses.
+@pytest.mark.parametrize(
+    'address',
+    [
+        pytest.param('http://a..b/x', id='bad-host'),
+        pytest.param('http://[bad/x', id='bad-ipv6'),
+        pytest.param('', id='empty'),
+        pytest.param('mailto:a@example.org', id='mail'),
+        pytest.param('cover.jpg', id='name-only'),
+        pytest.param('/images/cover.jpg', id='no-host'),
+        pytest.param('//example.org/cover.jpg', id='no-scheme'),
+    ],
+)
+def test_an_address_fetch_cant_open_is_a_retrieval_error(address):
+    with pytest.raises(RetrievalError) as error:
+        http.fetch(address)
+    assert str(error.value) == f'Not a web address: {address}'
+    assert error.value.code == 0
+
+
+# The maintainer's choice (not a quote): the address of a file on this
+# computer is not fetched. Synthetic file.
+def test_a_file_on_this_computer_is_not_fetched(tmp_path):
+    path = tmp_path / 'secret.txt'
+    path.write_text('synthetic')
+    with pytest.raises(RetrievalError) as error:
+        http.fetch(path.as_uri())
+    assert str(error.value) == f'Not a web address: {path.as_uri()}'
+
+
+# The maintainer's choice (not a quote): a picture held in its own address,
+# as a page may give its cover, is still read. Synthetic data.
+def test_a_cover_held_in_its_address_is_read():
+    assert http.fetch('data:image/png;base64,c3ludGhldGlj') == b'synthetic'
+
+
 # Failed downloads -------------------------------------------------------------
 
 OPENERS = [

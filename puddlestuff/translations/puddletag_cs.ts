@@ -774,6 +774,10 @@ Polish by &lt;b&gt;Tomasz &quot;Ludvick&quot; Niedzielski&lt;/b&gt;
         <translation>Nahrává se </translation>
     </message>
     <message>
+        <source>Not a web address: {}</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Connection Error: {}</source>
         <translation>Chyba spojení: {}</translation>
     </message>

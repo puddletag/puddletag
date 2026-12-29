@@ -775,6 +775,10 @@ Double cliquer pour changer la couleur&lt;/p&gt;</translation>
         <translation>Chargement </translation>
     </message>
     <message>
+        <source>Not a web address: {}</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Connection Error: {}</source>
         <translation>Erreur de connection: {}</translation>
     </message>

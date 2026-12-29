@@ -47,6 +47,9 @@ MAX_RETRY_WAIT = 5
 # real one (MusicBrainz's reply for a box set is 9 MB, and the largest of the
 # Cover Art Archive's covers looked at 44 MB).
 MAX_REPLY = 100 * 1024 * 1024
+# The addresses fetch opens. Not file: the page an Mp3tag script reads gives
+# its cover's address, which must not be a file on this computer.
+SCHEMES = ('data', 'ftp', 'http', 'https')
 
 # When each host may be asked again, by time.monotonic().
 _free_at = {}
@@ -188,9 +191,15 @@ def fetch(url, headers=None, data=None, *, code=False, gap=0, wait=True, say=log
     sends them. A server that says it's busy is asked once more, which
     say(msg, *args) tells the user. With wait=False neither happens: for
     the window's own thread, where a wait would freeze the window."""
-    uri = iri_to_uri(url)
-    # Not Request.host: behind a proxy that becomes the proxy's.
-    host = urllib.parse.urlsplit(uri).hostname
+    try:
+        uri = iri_to_uri(url)
+        parts = urllib.parse.urlsplit(uri)
+        # Not Request.host: behind a proxy that becomes the proxy's.
+        scheme, host = parts.scheme, parts.hostname
+    except ValueError:
+        scheme = None
+    if scheme not in SCHEMES:
+        raise RetrievalError(translate('Defaults', 'Not a web address: {}').format(url))
     headers = headers or {}
     form = None if data is None else urllib.parse.urlencode(data).encode('ascii')
     try:

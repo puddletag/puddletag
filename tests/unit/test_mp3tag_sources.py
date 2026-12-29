@@ -819,6 +819,25 @@ def test_cover_that_cannot_be_downloaded_leaves_the_album(folder, server, monkey
     assert "Couldn't retrieve the cover: HTTP Error 404: Not Found" in lines
 
 
+@pytest.mark.parametrize('address', ['/images/cover.jpg', '//example.org/cover.jpg', 'file'])
+def test_cover_address_that_is_not_a_web_address_leaves_the_album(folder, server, tmp_path, listed, address):
+    # Docs-silent: the maintainer's choice (not a quote): the album still
+    # arrives, without its cover. Synthetic page; 'file' is the address of a
+    # file on this computer.
+    if address == 'file':
+        path = tmp_path / 'secret.txt'
+        path.write_text('synthetic')
+        address = path.as_uri()
+    server.add('/album', 'Synthetic album page')
+    parser = f'outputto "coverurl"\nsay "{address}"\noutputto "album"\nsay "First"'
+
+    info, tracks = retrieve_page(folder, server, parser)
+
+    assert info['album'] == 'First'
+    assert '__image' not in info
+    assert ('INFO', f"Couldn't retrieve the cover: Not a web address: {address}") in listed()
+
+
 # The parser commands, each against Mp3tag's reference
 # (docs.mp3tag.de/tag-sources/development/). Every page is synthetic.
 
