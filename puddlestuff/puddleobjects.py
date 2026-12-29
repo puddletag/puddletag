@@ -1249,7 +1249,7 @@ def progress(
                     except StopIteration:
                         break
                     i += 1
-            except Exception:
+            except ImportError, OSError, ValueError:
                 # Close the window and finish the command, then let the
                 # error reach the error hook.
                 thread.win.emit(-1)
@@ -1258,7 +1258,7 @@ def progress(
             if win.wasCanceled:
                 try:
                     f.close()
-                except Exception:
+                except ImportError, OSError, ValueError:
                     logging.debug('Closing the cancelled command failed', exc_info=True)
 
             if not err:
