@@ -4,7 +4,7 @@ import urllib.parse
 from ..constants import SPINBOX
 from . import RetrievalError, retrieve_cover, urlopen
 
-ITUNES_API = "https://itunes.apple.com/search"
+ITUNES_API = 'https://itunes.apple.com/search'
 
 
 def _query(primary, files):
@@ -12,22 +12,22 @@ def _query(primary, files):
         return primary.strip()
     if files:
         f = files[0]
-        artist = f.get("artist", "")
-        title = f.get("title", "") or f.get("album", "")
+        artist = f.get('artist', '')
+        title = f.get('title', '') or f.get('album', '')
         if isinstance(artist, list):
-            artist = artist[0] if artist else ""
+            artist = artist[0] if artist else ''
         if isinstance(title, list):
-            title = title[0] if title else ""
-        return f"{artist} {title}".strip()
-    return ""
+            title = title[0] if title else ''
+        return f'{artist} {title}'.strip()
+    return ''
 
 
 class ItunesSource:
-    name = "iTunes / Apple Music"
-    tooltip = "Search song metadata and cover art via iTunes / Apple Music"
-    group_by = ["title"]
+    name = 'iTunes / Apple Music'
+    tooltip = 'Search song metadata and cover art via iTunes / Apple Music'
+    group_by = ['title']
     preferences = [
-        ["Cover size (px)", SPINBOX, [100, 3000, 600]],
+        ['Cover size (px)', SPINBOX, [100, 3000, 600]],
     ]
 
     def __init__(self):
@@ -45,37 +45,37 @@ class ItunesSource:
         if not q:
             return []
         try:
-            params = urllib.parse.urlencode({"term": q, "entity": "song", "limit": 20})
-            raw = urlopen(f"{ITUNES_API}?{params}")
+            params = urllib.parse.urlencode({'term': q, 'entity': 'song', 'limit': 20})
+            raw = urlopen(f'{ITUNES_API}?{params}')
             if isinstance(raw, bytes):
-                raw = raw.decode("utf-8")
-            items = json.loads(raw).get("results", [])
+                raw = raw.decode('utf-8')
+            items = json.loads(raw).get('results', [])
         except Exception as e:  # noqa: BLE001
             raise RetrievalError(str(e)) from e
 
-        size_str = f"{self.cover_size}x{self.cover_size}bb"
+        size_str = f'{self.cover_size}x{self.cover_size}bb'
         res = []
         for idx, t in enumerate(items):
-            artist = str(t.get("artistName", ""))
-            album = str(t.get("collectionName", ""))
-            title = str(t.get("trackName", ""))
-            year = str(t.get("releaseDate", ""))[:4] if t.get("releaseDate") else ""
-            genre = str(t.get("primaryGenreName", ""))
-            art = str(t.get("artworkUrl100", "")).replace("100x100bb", size_str)
+            artist = str(t.get('artistName', ''))
+            album = str(t.get('collectionName', ''))
+            title = str(t.get('trackName', ''))
+            year = str(t.get('releaseDate', ''))[:4] if t.get('releaseDate') else ''
+            genre = str(t.get('primaryGenreName', ''))
+            art = str(t.get('artworkUrl100', '')).replace('100x100bb', size_str)
 
             ai = {
-                "artist": artist,
-                "album": f"{title} — {album}" if album else title,
-                "__numtracks": "1",
-                "#exact": True,
+                'artist': artist,
+                'album': f'{title} — {album}' if album else title,
+                '__numtracks': '1',
+                '#exact': True,
             }
-            ti = {"title": title, "artist": artist, "album": album}
+            ti = {'title': title, 'artist': artist, 'album': album}
             if year:
-                ai["year"] = ti["year"] = year
+                ai['year'] = ti['year'] = year
             if genre:
-                ai["genre"] = ti["genre"] = genre
-            if t.get("trackNumber"):
-                ti["track"] = str(t["trackNumber"])
+                ai['genre'] = ti['genre'] = genre
+            if t.get('trackNumber'):
+                ti['track'] = str(t['trackNumber'])
             if idx < 3 and art and self.cover_size > 0:
                 try:
                     ti.update(retrieve_cover(art))
