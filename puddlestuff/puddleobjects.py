@@ -2473,7 +2473,7 @@ class PicWidget(QWidget):
                         out = io.BytesIO()
                         pil_img.save(out, format='PNG')
                         data = out.getvalue()
-                except Exception:
+                except (OSError, ValueError):
                     pass
 
             if image.loadFromData(data):
