@@ -2005,6 +2005,27 @@ class TagTable(QTableView):
     def mousePressEvent(self, event):
         if event.buttons() == Qt.MouseButton.LeftButton:
             self.StartPosition = [event.pos().x(), event.pos().y()]
+            index = self.indexAt(event.pos())
+            if (
+                event.modifiers() == Qt.KeyboardModifier.ControlModifier | Qt.KeyboardModifier.ShiftModifier
+                and index.isValid()
+                and self.selectionModel().isSelected(index)
+                and self.currentIndex().isValid()
+            ):
+                self._loaded_file = None
+                top = min(self.currentIndex().row(), index.row())
+                bottom = max(self.currentIndex().row(), index.row())
+                model = self.model()
+                selection = QItemSelection(
+                    model.index(top, 0),
+                    model.index(bottom, model.columnCount() - 1),
+                )
+                self.selectionModel().select(
+                    selection,
+                    QItemSelectionModel.SelectionFlag.Deselect | QItemSelectionModel.SelectionFlag.Rows,
+                )
+                self.setCurrentIndex(index)
+                return
         self._loaded_file = None  # a click on the cell a load selected changes no selection
         QTableView.mousePressEvent(self, event)
 
@@ -2071,14 +2092,6 @@ class TagTable(QTableView):
             and event.modifiers() == Qt.KeyboardModifier.ControlModifier | Qt.KeyboardModifier.ShiftModifier
         ):
             return QItemSelectionModel.SelectionFlag.SelectCurrent
-        if (
-            event is not None
-            and event.type() == QEvent.Type.MouseButtonPress
-            and event.modifiers() == Qt.KeyboardModifier.ControlModifier | Qt.KeyboardModifier.ShiftModifier
-            and index.isValid()
-            and self.selectionModel().isSelected(index)
-        ):
-            return QItemSelectionModel.SelectionFlag.Deselect | QItemSelectionModel.SelectionFlag.Rows
         return QTableView.selectionCommand(self, index, event)
 
     def keyPressEvent(self, event):
