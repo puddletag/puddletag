@@ -49,6 +49,10 @@ announces each new release.
 
 ### Fixed
 
+- In Preview Mode, `<keep>` typed in the Tag Panel over other text could
+  change the files. If Preferences names the field with other capitals than
+  the files (`Artist`), Write Previews removed the field from them; in a
+  `__filename` field, it renamed the file.
 - Files opened, added or refreshed in Preview Mode were listed without
   their covers, and writing any change to them removed the covers from
   the files.

@@ -593,3 +593,36 @@ def test_save_with_differing_genres_adds_no_keep(user, differing_genres, qtbot):
     saved(qtbot, paths, 'album', ['X'])
     assert '<keep>' not in status['genres']
     assert [in_file(p)['genre'] for p in paths] == [['Aa'], ['Bb']]
+
+
+@pytest.mark.parametrize(
+    'row, field',
+    [(0, 'Artist'), (0, '__filename'), (1, 'title')],
+    ids=['other case', 'file name', 'title'],
+)
+def test_keep_typed_in_preview_mode_leaves_the_files_alone(user, loaded, row, field):
+    # "<keep>, signifying that upon saving that field will remain unchanged
+    # for each file" (tut1.txt)
+    panel, paths = loaded
+    window, page = settings_page(user)
+    edit_cell(user, page, row, 1, field)
+    user.close_preferences(window)
+    user.table.setFocus()
+    before = [in_file(p) for p in paths]
+    preview(user)
+    fill(user, panel, field, 'z')
+    fill(user, panel, field, '<keep>')
+    user.press(Key.Key_W, Ctrl)
+    user.wait_until_idle()
+    assert sorted(paths[0].parent.iterdir()) == paths
+    assert [in_file(p) for p in paths] == before
+
+
+def test_number_field_shows_its_value(user, loaded):
+    # "The sample rate of the file in kHz, as a number: 44.1 for '44.1 kHz'."
+    # (tags.txt)
+    panel, paths = loaded
+    window, page = settings_page(user)
+    edit_cell(user, page, 0, 1, '__frequency_num')
+    user.close_preferences(window)
+    assert panel.combos['__frequency_num'].currentText() == '44.1'

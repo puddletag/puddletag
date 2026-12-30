@@ -188,8 +188,9 @@ class FrameCombo(UnsavedEdits, QGroupBox):
         self._hold(audios)
         # Only now, or Artwork's change would be gone before it's kept.
         self.showcovers.emit(None)
-        self._audios = [z.usertags for z in audios]
         combos = self.combos
+        # The files' own values, which <keep> puts back in Preview Mode.
+        self._audios = [{field: audio.get(field, '') for field in combos} for audio in audios]
 
         [combo.blockSignals(True) for combo in combos.values()]
         if not audios:
@@ -202,16 +203,11 @@ class FrameCombo(UnsavedEdits, QGroupBox):
 
         self.initCombos(True)
         tags = dict((tag, set()) for tag in combos)
-        for audio in audios:
-            for field in tags:
-                if field in audio:
-                    value = audio[field]
-                    if isinstance(value, str):
-                        tags[field].add(value)
-                    else:
-                        tags[field].add(SEPARATOR.join(value))
-                else:
-                    tags[field].add('')
+        for audio in self._audios:
+            for field, value in audio.items():
+                if isinstance(value, (float, int)):
+                    value = str(value)  # __frequency_num
+                tags[field].add(value if isinstance(value, str) else SEPARATOR.join(value))
 
         for field, values in tags.items():
             combo = combos[field]
