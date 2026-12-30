@@ -68,6 +68,7 @@ Editing artwork using Windows→Artwork or Extended Tags
 + Choose a cover type by clicking the button next to the description box.
 + Click on the cover to see it full-sized. Clicking on the newly-opened window will close it.
 + Cycle through the artwork by using the **Up** and **Down** buttons next to the picture. If the picture should **<blank>** artwork will be removed upon saving. **<keep>** will leave artwork unmodified for each file.
++ puddletag reads the covers from the file when you select it, so you see the ones it has now. If it can't read them, because the file was moved or deleted since, say, the picture says so and :ref:`Messages <messages_window>` says why. The file keeps its covers unless you add one or pick **<blank>**.
 
 
 Filesystem

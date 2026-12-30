@@ -49,6 +49,7 @@ from . import audioinfo, messages
 from .audioinfo import encode_fn, tag_versions
 from .puddleobjects import fnmatch, natural_sort_key, safe_name
 from .translations import translate
+from .util import covers_unread
 
 # What the scripts' functions return for False and True.
 _FALSE = '0'
@@ -720,10 +721,15 @@ def save_artwork(m_tags, pattern, r_tags, state=None, write=True):
     if 'artwork_data' not in state:
         state['artwork_data'] = set()
 
-    if '__image' in m_tags:
+    # m_tags is the file itself for the name Save cover to file proposes.
+    if '__image' in m_tags and m_tags is not r_tags:
         images = m_tags['__image']
     else:
-        images = r_tags.images
+        try:
+            images = r_tags.read_images()
+        except OSError as e:
+            covers_unread(r_tags, e)
+            return
 
     if not images:
         return

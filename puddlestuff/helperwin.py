@@ -3,7 +3,6 @@ one place, and aren't that complicated are put here."""
 
 import logging
 import os
-from copy import deepcopy
 
 from PyQt6.QtCore import QT_TRANSLATE_NOOP, QEvent, QItemSelectionModel, Qt, pyqtSignal
 from PyQt6.QtGui import QBrush, QPalette
@@ -51,7 +50,7 @@ from .puddleobjects import (
     winsettings,
 )
 from .translations import translate
-from .util import pprint_tag, to_string
+from .util import UNREAD, UNREAD_TEXT, pprint_tag, shown_covers, to_string
 
 ADD, EDIT, REMOVE = (1, 2, 3)
 UNCHANGED = 0
@@ -964,8 +963,7 @@ class ExTags(QDialog):
         else:
             self.setWindowTitle(translate('Extended Tags', 'Extended Tags: %n files', None, len(audios)))
 
-            common, numvalues, imagetags = commontags(audios)
-            images = common['__image']
+            common, numvalues, imagetags = commontags(audios, covers=False)
             del common['__image']
             previews = set(audios[0].preview)
             italics = set(audios[0].equal_fields())
@@ -995,17 +993,20 @@ class ExTags(QDialog):
                         row += 1
 
             self.piclabel.setImageTags(imagetags)
-            if images:
-                self.piclabel.setEnabled(True)
-                self.piclabel.setImages(images)
-            else:
-                self.piclabel.setImages(None)
-                self.piclabel.setEnabled(True)
-                if images == 0:
-                    self.coversdiffer = True
-                    self.piclabel.context = QT_TRANSLATE_NOOP('Artwork Context', 'Cover Varies')
-                    self.piclabel.removepic.setEnabled(True)
+            self._showCovers(audios)
         self._checkListBox()
+
+    def _showCovers(self, audios):
+        images = shown_covers(audios)
+        self.piclabel.setEnabled(True)
+        if images == 0 or images is UNREAD:
+            # Kept, unless the user adds a cover or removes them.
+            self.piclabel.setImages(None)
+            self.coversdiffer = True
+            self.piclabel.context = UNREAD_TEXT if images else QT_TRANSLATE_NOOP('Artwork Context', 'Cover Varies')
+            self.piclabel.removepic.setEnabled(True)
+        else:
+            self.piclabel.setImages(images)
 
     def _loadsingle(self, tags):
         items = []
@@ -1029,15 +1030,7 @@ class ExTags(QDialog):
         if not tags.library:
             self.piclabel.setImageTags(tags.IMAGETAGS)
             if tags.IMAGETAGS:
-                if '__image' in tags.preview:
-                    images = tags.preview['__image']
-                else:
-                    images = tags.images
-                self.piclabel.setEnabled(True)
-                if images:
-                    self.piclabel.setImages(deepcopy(images))
-                else:
-                    self.piclabel.setImages(None)
+                self._showCovers([tags])
         self._checkListBox()
         self.setWindowTitle(translate('Extended Tags', 'Extended Tags: {}').format(os.path.basename(tags[PATH])))
 

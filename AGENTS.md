@@ -176,7 +176,11 @@ on failure, and the docstring format generates the function's editor UI in
 
 **Main table.** `tagmodel.py` holds `TagModel`/`TagTable`: the loaded files,
 the per-file undo history, and preview mode (edits staged in memory until
-written; see also `mainwin/previews.py`).
+written; see also `mainwin/previews.py`). A listed file's covers stay in the
+file, and so does mutagen's object when there are covers: `images` and
+`mut_obj` read them back, and raise an `OSError` when they can't. To count or
+compare covers use `image_digests()`, which reads nothing; to show them,
+`read_images()`, which keeps nothing.
 
 **Tag sources (`puddlestuff/tagsources/`, UI in `mainwin/tagsources.py`).**
 Web lookups, each module exposing `info`, a class with `name`, `group_by`,

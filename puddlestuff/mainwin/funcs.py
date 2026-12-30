@@ -12,7 +12,7 @@ from ..audioinfo import DIRNAME, DIRPATH, FILETAGS, PATH, AbstractTag, decode_fn
 from ..audioinfo.util import b64_to_img
 from ..constants import HOMEDIR, SEPARATOR
 from ..puddleobjects import PuddleConfig, PuddleDock, errormsg
-from ..util import split_by_tag, to_string, translate
+from ..util import covers_unread, split_by_tag, to_string, translate
 from .tagtools import remove_apev2, remove_id3, remove_id3v1, remove_id3v2  # noqa: F401  menu commands, found by name
 
 status = {}
@@ -122,8 +122,11 @@ def copy_whole():
 
     def usertags(f, images=True):
         ret = f.usertags
-        if images and hasattr(f, 'images') and f.images:
-            ret.update({'__image': f.images})
+        if images and '__image' in f:
+            try:
+                ret['__image'] = f.read_images()
+            except OSError as e:
+                covers_unread(f, e)
         return ret
 
     tags = [usertags(f) for f in status['selectedfiles']]

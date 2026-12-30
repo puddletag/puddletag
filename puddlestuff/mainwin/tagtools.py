@@ -30,10 +30,8 @@ def _remove_tag(f, tag):
     undoable = False
     try:
         if tag.startswith('ID3') and isinstance(f, id3_tag):
-            # The tags the undo step saves are the old ones until f.link.
-            with kept_copy(f.filepath):
-                _delete[tag](f.filepath)
-            status['model'].deleteTag(audio=f, delete=False)
+            # The undo step saves the covers before they leave the file.
+            status['model'].deleteTag(audio=f, delete=lambda: _delete[tag](f.filepath))
             undoable = True
             f.link(f.filepath)
         elif tag in ('ID3', 'ID3v2') and isinstance(f, id3_chunk_tags):

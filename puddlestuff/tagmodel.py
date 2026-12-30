@@ -233,9 +233,30 @@ def model_tag(model, base=audioinfo.AbstractTag):
             # What the file has is no preview.
             self._linking = True
             try:
-                return super().link(filename)
+                ret = super().link(filename)
             finally:
                 self._linking = False
+            if self._digests is not None:
+                self.release_covers()
+            return ret
+
+        def save(self, *args, **kwargs):
+            super().save(*args, **kwargs)
+            if self._digests is not None:
+                self.release_covers()
+
+        def _file_class(self):
+            return base
+
+        def image_digests(self):
+            if model.previewMode and '__image' in self.preview:
+                return self.preview['__image']
+            return super().image_digests()
+
+        def read_images(self):
+            if model.previewMode and '__image' in self.preview:
+                return self.preview['__image']
+            return super().read_images()
 
         @property
         def images(self):
@@ -376,6 +397,14 @@ def model_tag(model, base=audioinfo.AbstractTag):
                 super().update(dictionary)
 
     return ModelTag
+
+
+def _load_tag(filename):
+    """gettag for the table, which keeps no covers in memory."""
+    tag = gettag(filename)
+    if tag is not None:
+        tag.release_covers()
+    return tag
 
 
 def _Tag(model):
@@ -883,7 +912,7 @@ class TagModel(QAbstractTableModel):
                 audio = self.taginfo[row]
                 tag = self.headerdata[index.column()][1]
                 val = self._toString(audio[tag])
-            except KeyError, IndexError:
+            except KeyError, IndexError, OSError:
                 return None
 
             if role == Qt.ItemDataRole.ToolTipRole:
@@ -938,7 +967,7 @@ class TagModel(QAbstractTableModel):
         tags['__tag'] = audio.get('__tag', '')
         if delete:
             with kept_copy(audio.filepath):
-                audio.delete()
+                (audio.delete if delete is True else delete)()
         self._addUndo(audio, tags)
 
     def flags(self, index):
@@ -1193,11 +1222,16 @@ class TagModel(QAbstractTableModel):
         oldpath = audio.dirpath
 
         if self.previewMode:
+            # Covers: None is "the file's own", which aren't read for this.
             if temporary:
                 for field in tags:
                     if field not in audio._temp:
-                        audio._temp[field] = audio.get(field, '')
-            undo_val = dict([(tag, copy(audio[tag])) if tag in audio else (tag, []) for tag in tags])
+                        audio._temp[field] = audio.preview.get(field) if field == '__image' else audio.get(field, '')
+            undo_val = dict(
+                [(tag, copy(audio[tag])) if tag in audio else (tag, []) for tag in tags if tag != '__image']
+            )
+            if '__image' in tags:
+                undo_val['__image'] = copy(audio.preview.get('__image'))
             audio.update(tags)
             if undo:
                 if audio._temp:
@@ -1339,7 +1373,8 @@ class TagModel(QAbstractTableModel):
             if self.previewMode:
                 audio.update(undo_tags)
                 for k, v in undo_tags.items():
-                    if v == [] and k in audio.preview:
+                    # Nothing was staged: [] for a field, None for covers, where [] is their staged removal.
+                    if v == (None if k == '__image' else []) and k in audio.preview:
                         del audio.preview[k]
             else:
                 try:
@@ -2193,7 +2228,7 @@ class TagTable(QTableView):
                 for fname in filenames:
                     if cancel_event.is_set():
                         break
-                    tag = gettag(fname)
+                    tag = _load_tag(fname)
                     if tag is not None:
                         tags.append(tag)
                     yield None
@@ -2209,7 +2244,7 @@ class TagTable(QTableView):
                 def _read_tag(filename):
                     if cancel_event.is_set():
                         return None
-                    return gettag(filename)
+                    return _load_tag(filename)
 
                 try:
                     for _ in range(min(window_size, num_files)):
@@ -2794,7 +2829,18 @@ class TagTable(QTableView):
 
     def showProperties(self):
         f = self.selectedTags[0]
-        win = Properties(f.info, self.parentWidget())
+        try:
+            info = f.info
+        except OSError as e:
+            logging.error(
+                QT_TRANSLATE_NOOP('Messages', "Couldn't read %s: %s"),
+                f.filepath,
+                messages.reason(e),
+                exc_info=e,
+                extra={'expected': messages.expected(e)},
+            )
+            return
+        win = Properties(info, self.parentWidget())
         win.show()
 
     def setTestData(self, data):

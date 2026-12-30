@@ -91,7 +91,7 @@ class ExTagsPlugin(UnsavedEdits, ExTags):
 
         self.listbuttons.setEnabled(True)
 
-        common, numvalues, imagetags = commontags(audios)
+        common, numvalues, imagetags = commontags(audios, covers=False)
         if '__image' in common:
             del common['__image']
         previews = set(audios[0].preview)

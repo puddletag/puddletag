@@ -338,6 +338,10 @@ Polski: &lt;b&gt;Tomasz „Ludvick” Niedzielski&lt;/b&gt;.
         <source>{}/{}</source>
         <translation>{}/{}</translation>
     </message>
+    <message>
+        <source>Can&apos;t read the covers</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>Autonumbering Wizard</name>
@@ -2625,6 +2629,10 @@ Czy chcesz kontynuować?</translation>
         <translation>Nie udało się odtworzyć zaznaczonych plików: ustawiony odtwarzacz (%s) nie istnieje</translation>
     </message>
     <message>
+        <source>Couldn&apos;t read %s: %s</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Retrieving cover: %s</source>
         <translation>Pobieranie okładki: %s</translation>
     </message>
@@ -2803,6 +2811,10 @@ Czy chcesz kontynuować?</translation>
     <message>
         <source>Not enough free space to write %s: %s needed, %s free</source>
         <translation>Za mało wolnego miejsca, aby zapisać %s: potrzeba %s, wolne %s</translation>
+    </message>
+    <message>
+        <source>Couldn&apos;t read the covers of %s: %s</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>puddletag stopped while it was writing %s: the file as it was before is kept as %s</source>

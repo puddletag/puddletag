@@ -1,5 +1,6 @@
 import base64
 import calendar
+import hashlib
 import logging
 import os
 import re
@@ -24,7 +25,6 @@ from .constants import (
     EXTENSION,
     FILENAME,
     FILENAME_NO_EXT,
-    IMAGE_FIELD,
     IMAGE_MIMETYPE,
     IMAGE_SIZE,
     IMAGE_TYPE_FIELD,
@@ -91,10 +91,11 @@ def commonimages(images):
     return x
 
 
-def commontags(audios):
+def commontags(audios, covers=True):
     """Checks the list of audios for common values.
 
-    audios is a list of Tag objects.
+    audios is a list of Tag objects. With covers False, the covers all of
+    them share aren't read from the file, only told apart (CoverDigest).
 
     Returns a 3-tuple:
         combined - A dictionary containing all the fields found
@@ -116,7 +117,7 @@ def commontags(audios):
 
     for audio in audios:
         if getattr(audio, 'IMAGETAGS', []):
-            image = audio[IMAGE_FIELD] if audio[IMAGE_FIELD] else []
+            image = audio.image_digests() or []
             imagetags = imagetags.union(audio.IMAGETAGS)
         else:
             image = []
@@ -138,7 +139,8 @@ def commontags(audios):
             else:
                 combined[field] = value
                 tags[field] = 1
-    combined['__image'] = commonimages(images)
+    common = commonimages(images)
+    combined['__image'] = audios[0].read_images() if common and covers else common
     return combined, tags, imagetags
 
 
@@ -726,6 +728,37 @@ class FieldNameError(OSError):
         self.tag = tag
 
 
+class ReadError(OSError):
+    """Raised when a loaded file's covers can't be read back from it, by an
+    error that isn't an OSError (a damaged file). An OSError, so the app
+    reports it as it does a file it can't read. wrapped is that error."""
+
+    def __init__(self, error, filename):
+        OSError.__init__(self, None, f'{type(error).__name__}: {error}', filename)
+        self.wrapped = error
+
+
+class CoverDigest:
+    """Stands for the data of a cover left in its file, and equals it, so
+    that covers compare without being read. Anything else done with it is
+    an error: a cover can't be saved or shown from here."""
+
+    __slots__ = ('digest',)
+    __hash__ = None
+
+    def __init__(self, data):
+        self.digest = hashlib.sha256(data).digest()
+
+    def __eq__(self, other):
+        if isinstance(other, bytes):
+            other = CoverDigest(other)
+        return self.digest == other.digest if isinstance(other, CoverDigest) else NotImplemented
+
+
+def cover_digests(images):
+    return [{**image, DATA: CoverDigest(image[DATA])} for image in images]
+
+
 class CaselessDict(dict):
     """Caseless dictionary. Only accepts strings as keys."""
 
@@ -778,6 +811,11 @@ class CaselessDict(dict):
 class MockTag:
     """Use as base for all tag classes."""
 
+    # The covers left in the file (FormatTag.release_covers).
+    _digests = None
+    # Whether the user was told that the covers can't be read from the file.
+    unread_told = False
+
     def __init__(self, filename=None):
         object.__init__(self)
         self._info = {}
@@ -791,7 +829,8 @@ class MockTag:
     def set_filepath(self, val):
         self.__filepath = path_to_string(val)
 
-        if hasattr(self, 'mut_obj'):
+        # Not hasattr, which would read back covers left in the file.
+        if 'mut_obj' in vars(self):
             self.mut_obj.filename = self.__filepath
 
         return get_filename_tags(to_string(val, 'replace'))
@@ -874,6 +913,12 @@ class MockTag:
     def items(self):
         return [(key, self[key]) for key in self]
 
+    def image_digests(self):
+        return self.images
+
+    def read_images(self):
+        return self.images
+
     def load(self, filename, filetype):
         filename = getfilename(filename)
         self.filepath = filename
@@ -935,6 +980,70 @@ class FormatTag(MockTag):
     def filepath(self, val):
         self._tags.update(self.set_filepath(val))
 
+    def __getattr__(self, name):
+        """Reads back what release_covers left in the file."""
+        if name not in ('_images', 'mut_obj') or self._digests is None:
+            raise AttributeError(f'{type(self).__name__!r} object has no attribute {name!r}')
+        now = self._read_file()
+        here = vars(self)
+        # What the caller has set since (new covers to save) stays.
+        here.setdefault('_images', now._images)
+        here.setdefault('mut_obj', now.mut_obj)
+        return here[name]
+
+    def _file_class(self):
+        return type(self)
+
+    def _read_file(self):
+        """The tag the file has now. Raises an OSError if it can't be read."""
+        try:
+            return self._file_class()(self.filepath)
+        except OSError:
+            raise
+        except mutagen.MutagenError as e:
+            if e.args and isinstance(e.args[0], OSError):
+                raise e.args[0] from e
+            raise ReadError(e, self.filepath) from e
+        except Exception as e:
+            raise ReadError(e, self.filepath) from e
+
+    def release_covers(self):
+        """Leaves the covers in the file, and mutagen's object, which has
+        them too: they're read back when something asks for them, and stay
+        until the next call. Only for covers the file has: after a load or
+        a save."""
+        self._digests = cover_digests(self._images)
+        if self._digests:
+            del self._images
+            del self.mut_obj
+
+    def image_digests(self):
+        """The covers, to count and compare: those left in the file have a
+        CoverDigest for their data."""
+        return vars(self).get('_images', self._digests)
+
+    def read_images(self):
+        """The covers, for a look at them: those left in the file are read
+        and not kept."""
+        images = vars(self).get('_images')
+        if images is None:
+            images = self._read_file()._images
+            # Another program may have changed them.
+            self._digests = cover_digests(images)
+        return images
+
+    def _give_covers(self, copy):
+        """Gives a copy of this tag the covers and mutagen's object, or
+        leaves them in the file as they are here."""
+        images = self.image_digests()
+        copy._digests = self._digests
+        if images is self._digests:
+            del copy._images
+        else:
+            copy._images = [image.copy() for image in images]
+        if 'mut_obj' in vars(self):
+            copy.mut_obj = self.mut_obj
+
     @property
     def images(self):
         return self._images
@@ -949,7 +1058,7 @@ class FormatTag(MockTag):
 
     def __contains__(self, key):
         if key == '__image':
-            return bool(self.images)
+            return bool(self.image_digests())
 
         elif key == '__total':
             try:

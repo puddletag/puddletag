@@ -7,6 +7,7 @@ maintainer's decisions. Synthetic values and files."""
 import os
 import time
 from copy import deepcopy
+from types import SimpleNamespace
 
 import pytest
 
@@ -209,3 +210,35 @@ def test_global_mapping_leaves_the_tag_types_own(restored_mappings, make_audio, 
     tag = audioinfo.Tag(str(make_audio('song.flac', tmp_path, comment='C', tracknumber='3')))
     assert tag['notes'] == ['C']
     assert tag['track'] == ['3']
+
+
+def test_covers_compare_by_digest():
+    # The covers of a listed file stay in it, and are told apart by a digest
+    # of their data (synthetic data).
+    covers = [{'data': b'one', 'imagetype': 3}]
+    digests = util.cover_digests(covers)
+    others = [{'data': b'two', 'imagetype': 3}]
+
+    assert util.commonimages([digests, util.cover_digests(covers)]) is digests
+    assert util.commonimages([digests, covers]) is digests
+    assert util.commonimages([covers, digests]) is covers
+    assert util.commonimages([digests, util.cover_digests(others)]) == 0
+    assert util.commonimages([digests, others]) == 0
+    assert util.commonimages([others, digests]) == 0
+    assert (util.CoverDigest(b'x') == 'x') is False
+
+
+def test_a_librarys_tag_saves(song):
+    # A music library's tags (QuodLibet's) are the table's class over MockTag,
+    # with no covers of their own.
+    from puddlestuff import tagmodel
+
+    class Library(util.MockTag):
+        IMAGETAGS = ()
+
+    tag = tagmodel.model_tag(SimpleNamespace(previewMode=False), Library)()
+    tag.filepath = str(song)
+
+    tag.save()
+
+    assert (tag.image_digests(), tag.read_images()) == ([], [])

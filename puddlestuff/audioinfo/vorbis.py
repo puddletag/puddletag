@@ -83,7 +83,8 @@ def vorbis_tag(base, name):
             cls = type(self)()
             cls.mapping = self.mapping
             cls.revmapping = self.revmapping
-            cls.set_fundamentals(deepcopy(self._tags), self.mut_obj, self.images)
+            cls.set_fundamentals(deepcopy(self._tags))
+            self._give_covers(cls)
             cls.set_attrs(ATTRIBUTES)
             cls.filepath = self.filepath
             return cls
@@ -191,13 +192,8 @@ def vorbis_tag(base, name):
                 audio[key] = newtag[key]
             audio.save()
 
-        def set_fundamentals(self, tags, mut_obj, images=None):
+        def set_fundamentals(self, tags):
             self._tags = tags
-            self.mut_obj = mut_obj
-            if images:
-                self.images = images
-            else:
-                self.images = []
             self._originaltags = list(tags.keys())
 
     return Tag

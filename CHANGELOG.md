@@ -40,6 +40,12 @@ announces each new release.
 - Edit → Preferences → General lists the languages by their own names
   (Deutsch, Français, Svenska) instead of their files' codes (`de`,
   `fr`, `sv`).
+- puddletag no longer keeps the covers of the listed files in memory: 1,000
+  files with a cover of 150 KB each take about 30 MB instead of 180 MB. It
+  reads the covers from the file when the Artwork window or Extended Tags
+  shows them and when the file is saved. A cover another program changed
+  since the file was loaded is shown, and no longer written over. If the
+  file can't be read any more, the window says so and Messages says why.
 
 ### Fixed
 

@@ -49,6 +49,8 @@ puddletag comes with these plugins. Tick one on the Plugins page of Edit->Prefer
 + **Save tags**: **Plugins->Export tags** saves the selected files' tags, as the mutagen library reads them, to a file you choose (a Python pickle), to send along with a bug report.
 + **View All Fields**: **Plugins->Show all fields** replaces the columns with one per field the loaded files have, led by the fields listed on its page in Edit->Preferences (by default the filename and the folder). Click it again to get your columns back.
 
+The covers of the files puddletag lists aren't kept in memory: **tag.images** and **tag['__image']** read them from the file the first time, and raise an OSError if it can't be read.
+
 Plugin Examples:
 ----------------
 

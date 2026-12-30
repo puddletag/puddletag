@@ -40,9 +40,12 @@ def make_files(music, count, covers):
     noise = QImage(random.Random(0).randbytes(500 * 500 * 3), 500, 500, 500 * 3, QImage.Format.Format_RGB888)
     jpeg = QBuffer()
     noise.save(jpeg, 'JPEG')
-    cover = {'data': bytes(jpeg.data()), 'mime': 'image/jpeg', 'type': 3}
+    data = bytes(jpeg.data())
+    cover = {'mime': 'image/jpeg', 'type': 3}
     for number in range(count):
         album, track = divmod(number, 12)
+        # A cover of its own for each album, told apart by bytes before the JPEG's end marker.
+        cover['data'] = data[:-2] + album.to_bytes(4) + data[-2:]
         flac = number % 4 == 3
         path = music / f'Album {album:05}' / f'{track + 1:02} Track {number:05}.{"flac" if flac else "mp3"}'
         path.parent.mkdir(parents=True, exist_ok=True)
@@ -142,7 +145,7 @@ def main(folder, count, covers, limit):
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument('files', nargs='?', type=int, default=1000, help='how many, at least 2 (default: 1000)')
-    parser.add_argument('--covers', action='store_true', help='give each file a cover of 150 KB')
+    parser.add_argument('--covers', action='store_true', help='give each album a cover of 150 KB')
     parser.add_argument('--limit', type=float, metavar='SECONDS', help='fail when Select All takes longer')
     args = parser.parse_args()
     if args.files < 2:

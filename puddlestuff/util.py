@@ -25,6 +25,7 @@ from .audioinfo import (
     PATH,
     READONLY,
     MockTag,
+    commonimages,
     decode_fn,
     encode_fn,
     fn_hash,
@@ -226,6 +227,43 @@ def _size_of_covers(images):
         64 + len(image.get('data') or b'') + len(str(image.get('description') or '').encode('utf-8', 'surrogatepass'))
         for image in images or []
     )
+
+
+# What shown_covers gives for covers it can't read, and what the window shows.
+UNREAD = object()
+UNREAD_TEXT = QT_TRANSLATE_NOOP('Artwork Context', "Can't read the covers")
+
+
+def covers_unread(audio, error, level=logging.WARNING):
+    logging.log(
+        level,
+        QT_TRANSLATE_NOOP('Messages', "Couldn't read the covers of %s: %s"),
+        audio.filepath,
+        messages.reason(error),
+        exc_info=error,
+        extra={'expected': messages.expected(error)},
+    )
+
+
+def shown_covers(audios):
+    """The covers audios share, for a window to show: 0 when theirs differ,
+    None when they have none, UNREAD when they can't be read from the file,
+    which Messages says."""
+    images = commonimages([audio.image_digests() if audio.IMAGETAGS else [] for audio in audios])
+    if not images:
+        return images
+    audio = audios[0]
+    try:
+        now = audio.read_images()
+    except OSError as e:
+        # Once per file, not each time it's selected.
+        covers_unread(audio, e, logging.DEBUG if audio.unread_told else logging.WARNING)
+        audio.unread_told = True
+        return UNREAD
+    audio.unread_told = False
+    if len(audios) > 1 and now != images:
+        return 0  # changed by another program since
+    return deepcopy(now) or None
 
 
 def room_needed(audio, changes):
@@ -567,12 +605,6 @@ def write(audio, tags, save_mtime=True, justrename=False):
         now = usertags(audio)
         return {field: before.get(field, []) for field in {**before, **now} if before.get(field) != now.get(field)}
 
-    if '__image' in tags:
-        if not audio.IMAGETAGS:
-            del tags['__image']
-        else:
-            undo['__image'] = audio.images
-
     def undo_write():
         # audio's path matches the disk after the moves back: only its
         # tags need putting back.
@@ -583,6 +615,15 @@ def write(audio, tags, save_mtime=True, justrename=False):
     filepath = audio.filepath
     moves = []
     try:
+        # Here, so that covers that can't be read back are a failed write.
+        if '__image' in tags:
+            if not audio.IMAGETAGS:
+                del tags['__image']
+            elif tags['__image'] and tags['__image'] == audio.image_digests():
+                del tags['__image']  # the file's own: nothing to read
+            else:
+                undo['__image'] = audio.images
+
         if fn_fields:
             for key in fn_fields:
                 if key in fn_hash:

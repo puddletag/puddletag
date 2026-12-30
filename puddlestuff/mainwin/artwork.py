@@ -5,9 +5,9 @@ from PyQt6.QtGui import QBrush, QFont, QFontMetrics, QPainter, QPalette
 from PyQt6.QtSvg import QSvgGenerator
 from PyQt6.QtWidgets import QHBoxLayout, QVBoxLayout, QWidget
 
-from ..audioinfo.util import commonimages
 from ..constants import BLANK, KEEP, RIGHTDOCK
 from ..puddleobjects import PicWidget
+from ..util import UNREAD, UNREAD_TEXT, shown_covers
 
 
 def svg_to_pic(data, desc):
@@ -93,26 +93,21 @@ class ArtworkWidget(QWidget):
         self.picwidget.filePattern = self._status['cover_pattern']
         pics = list(self._readOnlyPics())
         self.picwidget.setEnabled(True)
-        images = []
         imagetags = set()
         for audio in audios:
             imagetags = imagetags.union(audio.IMAGETAGS)
-            if audio.IMAGETAGS:
-                images.append(audio.images)
-            else:
-                images.append({})
 
         self.picwidget.lastfilename = audios[0].filepath
-        images = commonimages(images)
+        images = shown_covers(audios)
         self.picwidget.setImageTags(imagetags)
 
-        if images == 0:
+        if images == 0 or images is UNREAD:
             self.picwidget.setImages(pics, default=0)
-            self.picwidget.context = QT_TRANSLATE_NOOP('Artwork Context', 'Cover Varies')
+            self.picwidget.context = UNREAD_TEXT if images else QT_TRANSLATE_NOOP('Artwork Context', 'Cover Varies')
         elif images is None:
             self.picwidget.setImages(pics, default=1)
         else:
-            pics.extend(deepcopy(images))
+            pics.extend(images)
             self.picwidget.setImages(pics, default=2)
         self._original = deepcopy(self.images())
         self._changed = covers is not None
