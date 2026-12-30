@@ -17,8 +17,9 @@ from PyQt6.QtCore import QEvent, Qt
 from PyQt6.QtGui import QKeyEvent
 from PyQt6.QtWidgets import QApplication, QMessageBox, QPushButton
 
-from puddlestuff import audioinfo, tagmodel
+from puddlestuff import tagmodel
 from puddlestuff.mainwin.filterwin import FilterView
+from tag_values import in_file
 
 pytestmark = pytest.mark.ui
 
@@ -32,7 +33,7 @@ Yes = QMessageBox.StandardButton.Yes
 
 
 @pytest.fixture
-def loaded(mainwin, make_audio, tmp_path, qtbot, user):
+def loaded(user, make_audio, tmp_path):
     """Three MP3s; the first is filter.txt's example file."""
     music = tmp_path / 'music'
     paths = [
@@ -40,17 +41,7 @@ def loaded(mainwin, make_audio, tmp_path, qtbot, user):
         make_audio('02.mp3', music, artist='Jon Smith', title='Angel'),
         make_audio('03.mp3', music, artist='Bongo Maffin', title='Monster (Live)'),
     ]
-    mainwin.openDir(str(music), False)
-    table = mainwin._table
-    qtbot.waitUntil(lambda: table.model().rowCount() == 3)
-    assert [audio.filepath for audio in table.model().taginfo] == [str(p) for p in paths]
-    user.activate()
-    table.setFocus()
-    return table, paths
-
-
-def in_file(path):
-    return audioinfo.usertags(audioinfo.Tag(str(path)))
+    return user.load(music, files=paths), paths
 
 
 def shown(table):
@@ -359,7 +350,7 @@ def test_picking_from_the_list_applies_it(loaded, mainwin, qtbot, user):
 
     user.press(Key.Key_Down, Alt)
     qtbot.waitUntil(box.view().isVisible)
-    qtbot.wait(QApplication.doubleClickInterval() + 10)
+    user.wait_until_idle()
     view = box.view()
     user.click(view.viewport(), view.visualRect(box.model().index(0, 0)).center())
 

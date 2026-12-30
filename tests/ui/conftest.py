@@ -7,7 +7,7 @@ right-click menu.
 import pytest
 from PyQt6.QtCore import QPoint, Qt, QTimer, QTranslator
 from PyQt6.QtGui import QAction
-from PyQt6.QtWidgets import QApplication, QMenu, QToolBar, QWidget
+from PyQt6.QtWidgets import QApplication, QMenu, QStyle, QStyleOptionComboBox, QToolBar, QWidget
 
 LEFT = Qt.MouseButton.LeftButton
 NO_MODIFIER = Qt.KeyboardModifier.NoModifier
@@ -32,6 +32,48 @@ class User:
         window = window or self._mainwin
         window.activateWindow()
         self._qtbot.waitUntil(window.isActiveWindow)
+
+    def load(self, *folders, files=None):
+        """Opens the folder, as Open Folder does, and adds any others to it,
+        as Add Folder does. Checks that the File-View lists every file in
+        them and their subfolders or, with files, these paths, in this
+        order. The window is then active and the File-View has the focus,
+        as after a click into it. Returns the File-View."""
+        from puddlestuff import puddleobjects
+
+        for i, folder in enumerate(folders):
+            self._mainwin.openDir(str(folder), bool(i))
+            self._qtbot.waitUntil(lambda: not puddleobjects._running)
+        listed = [audio.filepath for audio in self.table.model().taginfo]
+        if files is None:
+            files = [path for folder in folders for path in folder.rglob('*') if path.is_file()]
+            assert sorted(listed) == sorted(map(str, files))
+        else:
+            assert listed == [str(path) for path in files]
+        self.activate()
+        self.table.setFocus()
+        return self.table
+
+    def wait_until_idle(self):
+        """Waits until puddletag has nothing left to do: no thread running,
+        no timer set in a window and every event handled. Use it before
+        checking that something did NOT happen, and qtbot.waitUntil for
+        what does happen. It doesn't see QTimer.singleShot or the timers Qt
+        keeps for itself, such as a key editor's: wait for what they end
+        in. While the question about unsaved edits waits its turn (a mouse
+        button is down, a window is open), puddletag is never idle: wait
+        for that timer's timeout."""
+        from puddlestuff import puddleobjects
+
+        checks = []
+
+        def idle():
+            timers = [timer for window in QApplication.topLevelWidgets() for timer in window.findChildren(QTimer)]
+            checks.append(not puddleobjects._running and not any(timer.isActive() for timer in timers))
+            # waitUntil handles events only between two checks.
+            return checks[-2:] == [True, True]
+
+        self._qtbot.waitUntil(idle)
 
     def click(self, widget, pos=QPoint(), modifier=NO_MODIFIER):
         """Clicks at pos, or at the widget's center."""
@@ -59,6 +101,28 @@ class User:
     def type(self, text):
         for char in text:
             self.press(char)
+
+    def pick(self, combo, text):
+        """Opens the combo box's list with its arrow and clicks the entry."""
+        row = combo.findText(text, Qt.MatchFlag.MatchFixedString)
+        assert row != -1, text
+        option = QStyleOptionComboBox()
+        combo.initStyleOption(option)
+        arrow = combo.style().subControlRect(
+            QStyle.ComplexControl.CC_ComboBox, option, QStyle.SubControl.SC_ComboBoxArrow, combo
+        )
+        self.click(combo, arrow.center())
+        view = combo.view()
+        self._qtbot.waitUntil(view.isVisible)
+        # Qt takes the next release for the end of the click that opened the
+        # list until a timer of its own has fired, whatever the double-click
+        # time.
+        self.wait_until_idle()
+        index = combo.model().index(row, 0)
+        view.scrollTo(index)
+        self.click(view.viewport(), view.visualRect(index).center())
+        self._qtbot.waitUntil(lambda: not view.isVisible())
+        assert combo.currentIndex() == row
 
     def action(self, name):
         """The command with this name in data/shortcuts, e.g. '&Save', not
@@ -166,6 +230,16 @@ class User:
 @pytest.fixture
 def user(qtbot, mainwin):
     return User(qtbot, mainwin)
+
+
+@pytest.fixture
+def loaded(user, make_audio, tmp_path):
+    """Three synthetic MP3s, music/01.mp3 to 03.mp3, each with its own
+    artist and title, open in the File-View: the File-View and their paths.
+    A test file that needs others has a loaded of its own."""
+    music = tmp_path / 'music'
+    paths = [make_audio(f'0{i}.mp3', music, artist=f'Artist {i}', title=f'Title {i}') for i in (1, 2, 3)]
+    return user.load(music, files=paths), paths
 
 
 @pytest.fixture

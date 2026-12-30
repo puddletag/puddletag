@@ -19,6 +19,7 @@ from PyQt6.QtGui import QImage
 from PyQt6.QtWidgets import QApplication, QMessageBox
 
 from puddlestuff import audioinfo
+from tag_values import in_file, in_table
 
 pytestmark = pytest.mark.ui
 
@@ -35,14 +36,6 @@ TOOLS = {
     'id3v1': 'Remove ID3v&1 Tag',
     'id3v2': 'Remove ID3v&2 Tag',
 }
-
-
-def in_file(path):
-    return audioinfo.usertags(audioinfo.Tag(str(path)))
-
-
-def in_table(table):
-    return [audioinfo.usertags(audio) for audio in table.model().taginfo]
 
 
 def tags_listed(path):
@@ -86,18 +79,6 @@ def covers(audio):
     return [cover['data'] for cover in audio.get('__image', [])]
 
 
-def load(mainwin, qtbot, user, paths):
-    """Opens the files' folder, with the window active and the File-View
-    focused."""
-    mainwin.openDir(str(paths[0].parent), False)
-    table = mainwin._table
-    qtbot.waitUntil(lambda: table.model().rowCount() == len(paths))
-    assert [audio.filepath for audio in table.model().taginfo] == [str(p) for p in paths]
-    user.activate()
-    table.setFocus()
-    return table
-
-
 def select(user, rows):
     """Clicks the first row's Title cell and Shift-clicks the last row's."""
     user.click_cell(user.cell(rows[0], 'title'))
@@ -132,7 +113,7 @@ def test_remove_tag_undone(mainwin, make_audio, tmp_path, qtbot, user, remove):
     # would leave.
     music = tmp_path / 'music'
     path = make_audio('01.mp3', music, artist='Artist 1', title='Title 1')
-    table = load(mainwin, qtbot, user, [path])
+    table = user.load(path.parent, files=[path])
     select(user, [0])
 
     remove(user)
@@ -156,7 +137,7 @@ def test_remove_tag_undone_in_every_format(mainwin, make_audio, tmp_path, qtbot,
     music = tmp_path / 'music'
     paths = [make_audio(f'0{i}.{ext}', music, artist=f'Artist {i}', title=f'Title {i}') for i in (1, 2)]
     original = [{'artist': [f'Artist {i}'], 'title': [f'Title {i}']} for i in (1, 2)]
-    table = load(mainwin, qtbot, user, paths)
+    table = user.load(paths[0].parent, files=paths)
     select(user, [0, 1])
 
     user.press(Key.Key_R, Ctrl)
@@ -181,7 +162,7 @@ def test_remove_tag_undone_without_unsupported_frames(mainwin, make_audio, tmp_p
     tag = mutagen.id3.ID3(str(path))
     tag.add(mutagen.id3.PRIV(owner='example.org', data=b'private'))
     tag.save()
-    table = load(mainwin, qtbot, user, [path])
+    table = user.load(path.parent, files=[path])
     assert in_table(table) == [{'artist': ['Artist 1'], 'title': ['Title 1']}]
     select(user, [0])
 
@@ -227,7 +208,7 @@ def test_official_tag_undone(mainwin, make_audio, qtbot, user, tmp_path, kind, t
         else:
             paths.append(make_audio(f'0{i}.{kind}', music, artist=f'Artist {i}', title=f'Title {i}'))
         fields.append(original)
-    table = load(mainwin, qtbot, user, paths)
+    table = user.load(paths[0].parent, files=paths)
     select(user, [0, 1])
     user.click_menu(TOOLS[tool])
     user.activate()
@@ -254,7 +235,7 @@ def test_id3_chunk_tag_undone(mainwin, user, qtbot, make_audio, tmp_path, ext, t
     music = tmp_path / 'music'
     paths = [make_audio(f'0{i}.{ext}', music, artist=f'Artist {i}', title=f'Title {i}') for i in (1, 2)]
     original = [{'artist': [f'Artist {i}'], 'title': [f'Title {i}']} for i in (1, 2)]
-    table = load(mainwin, qtbot, user, paths)
+    table = user.load(paths[0].parent, files=paths)
     select(user, [0, 1])
     user.click_menu(TOOLS[tool])
     user.activate()
@@ -291,7 +272,7 @@ def test_unofficial_tag_stays_removed(kind, tool, fields, listed, count, mainwin
     else:
         paths = [flac(make_audio, f'0{i}.flac', music, title='Vorbis title') for i in range(1, count + 1)]
         expected = [fields] * count
-    table = load(mainwin, qtbot, user, paths)
+    table = user.load(paths[0].parent, files=paths)
 
     select(user, list(range(count)))
     user.click_menu(TOOLS[tool])
@@ -336,7 +317,7 @@ def test_official_tag_undone_on_one_file(mainwin, make_audio, tmp_path, qtbot, u
     else:
         path = make_audio('01.' + kind, music, artist='Artist 1', title='Title 1')
         fields = {'artist': ['Artist 1'], 'title': ['Title 1']}
-    table = load(mainwin, qtbot, user, [path])
+    table = user.load(path.parent, files=[path])
 
     select(user, [0])
     user.click_menu(TOOLS[tool])
@@ -360,7 +341,7 @@ def test_one_file_tag_tool_undone_before_the_edit_before_it(mainwin, make_audio,
         mp3(make_audio, f'0{i}.mp3', music, artist=f'Artist {i}', composer='Composer', title=f'Title {i}')
         for i in (1, 2)
     ]
-    table = load(mainwin, qtbot, user, paths)
+    table = user.load(paths[0].parent, files=paths)
 
     edit(user, qtbot, 0, 'Edited', paths[0])
     select(user, [0])
@@ -388,7 +369,7 @@ def test_tag_tool_with_nothing_to_undo(mainwin, make_audio, tmp_path, qtbot, use
         ]
     else:
         paths = [make_audio(f'0{i}.{kind}', music, artist=f'Artist {i}', title=f'Title {i}') for i in (1, 2)]
-    load(mainwin, qtbot, user, paths)
+    user.load(paths[0].parent, files=paths)
 
     select(user, [0, 1])
     user.click_menu(TOOLS[tool])
@@ -405,7 +386,7 @@ def test_edit_undone_after_a_tag_tool_with_no_undo(mainwin, make_audio, tmp_path
         mp3(make_audio, f'0{i}.mp3', music, artist=f'Artist {i}', composer='Composer', title=f'Title {i}')
         for i in (1, 2)
     ]
-    table = load(mainwin, qtbot, user, paths)
+    table = user.load(paths[0].parent, files=paths)
 
     edit(user, qtbot, 0, 'Edited', paths[0])
     select(user, [0, 1])
@@ -446,7 +427,7 @@ def test_remove_tag_undone_with_cover(mainwin, make_audio, tmp_path, qtbot, user
     paths = [make_audio(f'0{i}.{ext}', music, artist=f'Artist {i}', title=f'Title {i}') for i in (1, 2)]
     for path in paths:
         add_cover(path)
-    table = load(mainwin, qtbot, user, paths)
+    table = user.load(paths[0].parent, files=paths)
     select(user, [0, 1])
 
     user.press(Key.Key_R, Ctrl)
@@ -475,7 +456,7 @@ def test_official_tag_undone_with_cover(mainwin, make_audio, tmp_path, qtbot, us
         paths = [make_audio(f'0{i}.{kind}', music, artist=f'Artist {i}', title=f'Title {i}') for i in (1, 2)]
     for path in paths:
         add_cover(path)
-    table = load(mainwin, qtbot, user, paths)
+    table = user.load(paths[0].parent, files=paths)
     select(user, [0, 1])
 
     user.click_menu(TOOLS[tool])
@@ -507,7 +488,7 @@ def test_remove_tag_on_a_read_only_file(mainwin, make_audio, tmp_path, qtbot, us
     # (synthetic: 0444) keeps its tag, and the user is told why.
     music = tmp_path / 'music'
     path = make_audio('01.mp3', music, artist='Artist 1', title='Title 1')
-    table = load(mainwin, qtbot, user, [path])
+    table = user.load(path.parent, files=[path])
     read_only(path)
     select(user, [0])
 
@@ -530,7 +511,7 @@ def test_remove_tag_on_read_only_files(mainwin, make_audio, tmp_path, qtbot, use
     # changed, and lists the last one without asking. Synthetic files,
     # read-only (0444).
     paths = two_files(make_audio, tmp_path)
-    table = load(mainwin, qtbot, user, paths)
+    table = user.load(paths[0].parent, files=paths)
     read_only(*paths)
     select(user, [0, 1])
     dialogs.answer('QMessageBox.exec', Yes)
@@ -555,7 +536,7 @@ def test_remove_tag_goes_on_after_a_read_only_file(mainwin, make_audio, tmp_path
     # tag once the user says to go on, the other loses it, and Undo brings
     # that one back.
     paths = two_files(make_audio, tmp_path)
-    table = load(mainwin, qtbot, user, paths)
+    table = user.load(paths[0].parent, files=paths)
     read_only(paths[0])
     select(user, [0, 1])
     dialogs.answer('QMessageBox.exec', Yes)
@@ -583,7 +564,7 @@ def test_edit_undone_after_remove_tag_failed(mainwin, make_audio, tmp_path, qtbo
     # read-only (0444).
     music = tmp_path / 'music'
     paths = [make_audio(f'0{i}.mp3', music, artist=f'Artist {i}', title=f'Title {i}') for i in (1, 2, 3)]
-    table = load(mainwin, qtbot, user, paths)
+    table = user.load(paths[0].parent, files=paths)
     edit(user, qtbot, 2, 'Edited', paths[2])
     read_only(paths[0], paths[1])
     select(user, [0, 1])

@@ -8,7 +8,7 @@ import os
 from pathlib import Path
 
 import pytest
-from PyQt6.QtCore import QEvent, QPoint, Qt
+from PyQt6.QtCore import QAbstractAnimation, QAbstractEventDispatcher, QEvent, QPoint, Qt
 from PyQt6.QtGui import QAction, QKeyEvent
 from PyQt6.QtWidgets import QAbstractItemView, QApplication, QDockWidget, QLabel, QLineEdit, QToolButton
 
@@ -354,7 +354,7 @@ def test_two_commands_saved_on_one_key_run_neither(
     make_audio('01.mp3', tmp_path / 'music', title='title 1')
     load_one(mainwin, user, qtbot, tmp_path / 'music')
     user.press(Key.Key_P, Ctrl)
-    qtbot.wait(300)
+    user.wait_until_idle()
     assert not preferences_shown(mainwin)
     assert played == []
     assert keys(user, '&Play') == ['Ctrl+P']
@@ -614,7 +614,8 @@ def test_x_shows_only_when_there_is_a_key(mainwin, user, qtbot):
     click_row(user, table, '&Play')
     qtbot.waitUntil(lambda: not editing(table))
     editor = open_key_editor(user, qtbot, table, '&Preferences')
-    qtbot.wait(300)
+    # An x fades in, by an animation that is gone when it's done.
+    qtbot.waitUntil(lambda: not editor.findChildren(QAbstractAnimation))
     assert len(colours(editor)) == 1
     click_row(user, table, '&Play')
     qtbot.waitUntil(lambda: not editing(table))
@@ -695,7 +696,8 @@ def test_held_modifiers_show_in_the_order_pressed(mainwin, user, qtbot, first, s
     seen.append(shown(editor))
     let_go(second, mod1 | mod2)
     seen.append(shown(editor))
-    qtbot.wait(1200)
+    # No timer of the editor's is left to blank the modifier still held.
+    qtbot.waitUntil(lambda: not QAbstractEventDispatcher.instance().registeredTimers(editor))
     seen.append(shown(editor))
     assert seen == texts
     let_go(first, mod1)
@@ -714,7 +716,9 @@ def test_modifier_still_held_stays_shown(mainwin, user, qtbot):
     hold(Key.Key_Shift, Ctrl)
     let_go(Key.Key_Control, Ctrl | Shift)
     assert shown(editor) == 'Shift'
-    qtbot.wait(1200)
+    # Qt ends the typing a second after the first modifier held is let go,
+    # and would blank the field.
+    qtbot.waitSignal(editor.editingFinished).wait()
     assert shown(editor) == 'Shift'
     let_go(Key.Key_Shift, Shift)
     qtbot.waitUntil(lambda: not editing(table))

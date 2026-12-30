@@ -39,25 +39,15 @@ def empty_clipboard():
     QApplication.clipboard().clear()
 
 
-def load(mainwin, qtbot, user, paths):
-    mainwin.openDir(str(paths[0].parent), False)
-    table = mainwin._table
-    qtbot.waitUntil(lambda: table.model().rowCount() == len(paths))
-    assert [audio.filepath for audio in table.model().taginfo] == [str(p) for p in paths]
-    user.activate()
-    table.setFocus()
-    return table
-
-
 @pytest.fixture
-def loaded(mainwin, make_audio, tmp_path, qtbot, user):
+def loaded(user, make_audio, tmp_path):
     """Four MP3s: the first two to copy from, the last two to paste onto."""
     music = tmp_path / 'music'
     paths = [
         make_audio(f'0{i}.mp3', music, artist=f'Artist {i}', title=f'Title {i}', album=f'Album {i}')
         for i in (1, 2, 3, 4)
     ]
-    return load(mainwin, qtbot, user, paths), paths
+    return user.load(music, files=paths), paths
 
 
 def in_file(path, *fields):
@@ -168,7 +158,7 @@ def test_paste_restarts_from_the_first_tag(mainwin, make_audio, tmp_path, qtbot,
     #   copied tags will get written to the rest of the selected files."
     music = tmp_path / 'music'
     paths = [make_audio(f'{i:02}.mp3', music, artist=f'Artist {i}', title=f'Title {i}') for i in range(25)]
-    load(mainwin, qtbot, user, paths)
+    user.load(paths[0].parent, files=paths)
     select(user, (0, 'artist'), (9, 'title'))
     user.press(Key.Key_C, Ctrl)
     select(user, (10, 'artist'), (9 + targets, 'artist'))
@@ -311,7 +301,7 @@ def test_paste_with_nothing_copied_writes_nothing(user, loaded, qtbot, dialogs, 
     user.click_cell(user.cell(3, 'title'))
     for paste in (by_key(Key.Key_V), by_key(Key.Key_Insert, Shift), by_menu('Paste &Onto Selection')):
         paste(user, None)
-        qtbot.wait(200)
+        user.wait_until_idle()
     assert in_file(paths[3], 'artist', 'title', 'album') == [['Artist 4'], ['Title 4'], ['Album 4']]
     assert dialogs.calls == []
     assert not user.action('&Undo').isEnabled()
@@ -376,7 +366,7 @@ def test_paste_runs_no_code_from_the_clipboard(user, loaded, qtbot, tmp_path):
     QApplication.clipboard().setMimeData(mime)
     user.click_cell(user.cell(3, 'title'))
     user.press(Key.Key_V, Ctrl)
-    qtbot.wait(200)
+    user.wait_until_idle()
     assert not marker.exists()
     assert in_file(paths[3], 'artist', 'title') == [['Artist 4'], ['Title 4']]
 

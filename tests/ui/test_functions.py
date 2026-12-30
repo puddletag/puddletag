@@ -15,6 +15,7 @@ from PyQt6.QtWidgets import QApplication, QPushButton, QStyle, QStyleOptionButto
 from puddlestuff import audioinfo
 from puddlestuff.actiondlg import ActionWindow, CreateFunction
 from puddlestuff.mainwin.action_dialogs import ActionDialog, FunctionDialog
+from tag_values import in_table
 
 pytestmark = pytest.mark.ui
 
@@ -44,7 +45,7 @@ def mixed(text):
 
 
 @pytest.fixture
-def loaded(mainwin, make_audio, tmp_path, qtbot, user):
+def loaded(user, make_audio, tmp_path):
     music = tmp_path / 'music'
     paths = []
     for i in (1, 2, 3):
@@ -55,21 +56,11 @@ def loaded(mainwin, make_audio, tmp_path, qtbot, user):
         id3.add(mutagen.id3.COMM(encoding=3, lang='eng', desc='', text=[f'comment {i}']))
         id3.save()
         paths.append(path)
-    mainwin.openDir(str(music), False)
-    table = mainwin._table
-    qtbot.waitUntil(lambda: table.model().rowCount() == 3)
-    assert [audio.filepath for audio in table.model().taginfo] == [str(p) for p in paths]
-    user.activate()
-    table.setFocus()
-    return table, paths
+    return user.load(music, files=paths), paths
 
 
 def in_files(paths):
     return [audioinfo.usertags(audioinfo.Tag(str(p))) for p in paths]
-
-
-def in_table(table):
-    return [audioinfo.usertags(audio) for audio in table.model().taginfo]
 
 
 def written(qtbot, user, path, field, value):
@@ -82,26 +73,11 @@ def opened(qtbot, kind):
     return QApplication.activeModalWidget()
 
 
-def pick(user, qtbot, combo, text):
-    row = combo.findText(text, Qt.MatchFlag.MatchFixedString)
-    assert row != -1, text
-    user.click(combo)
-    view = combo.view()
-    qtbot.waitUntil(view.isVisible)
-    # A second click inside the double-click interval is read as one.
-    qtbot.wait(QApplication.doubleClickInterval() + 10)
-    index = combo.model().index(row, 0)
-    view.scrollTo(index)
-    user.click(view.viewport(), view.visualRect(index).center())
-    qtbot.waitUntil(lambda: not view.isVisible())
-    assert combo.currentIndex() == row
-
-
 def upper_case(user, qtbot, window, fields):
     """Sets UPPER CASE on the Case Conversion function, with these fields."""
-    pick(user, qtbot, window.functions, 'Case Conversion')
+    user.pick(window.functions, 'Case Conversion')
     function = window.stack.currentWidget()
-    pick(user, qtbot, function.controls[0], 'UPPER CASE')
+    user.pick(function.controls[0], 'UPPER CASE')
     user.activate(window)
     user.click(function.tagcombo.lineEdit())
     user.press(Key.Key_A, Ctrl)
@@ -323,7 +299,7 @@ def select_all(user):
 
 
 def pick_autonumbering(user, qtbot, window):
-    pick(user, qtbot, window.functions, 'Autonumbering')
+    user.pick(window.functions, 'Autonumbering')
     user.activate(window)
     user.click(window.stack.currentWidget().tagcombo.lineEdit())
     user.press(Key.Key_A, Ctrl)
@@ -369,7 +345,7 @@ def test_function_editor_width_is_bounded(user, loaded, qtbot):
     select_titles(user)
     user.click_toolbar('&Functions')
     window = opened(qtbot, CreateFunction)
-    pick(user, qtbot, window.functions, 'Case Conversion')
+    user.pick(window.functions, 'Case Conversion')
     function = window.stack.currentWidget()
     function.tagcombo.setEditText(', '.join(f'field{i:04}' for i in range(250)))
     assert len(function.tagcombo.currentText()) > 2000
@@ -400,7 +376,7 @@ def test_actions_dock_long_preview(user, mainwin, make_audio, tmp_path, qtbot):
     height = mainwin.height()
     y = button.mapTo(mainwin, button.rect().bottomLeft()).y()
     check(user, dock, 'Standard')
-    qtbot.wait(200)
+    user.wait_until_idle()
     assert dock._examplelabel.isVisible()
     assert mainwin.height() == height
     assert button.mapTo(mainwin, button.rect().bottomLeft()).y() == y
@@ -424,11 +400,11 @@ def test_case_conversion_in_a_translated_window(user, loaded, qtbot, mainwin):
         user.click_menu('Functions')
         [dock] = mainwin.findChildren(FunctionDialog)
         qtbot.waitUntil(dock.isVisible)
-        pick(user, qtbot, dock.functions, translate('Functions', 'Case Conversion'))
+        user.pick(dock.functions, translate('Functions', 'Case Conversion'))
         function = dock.stack.currentWidget()
         upper = translate('Functions', 'UPPER CASE')
         assert upper != 'UPPER CASE'
-        pick(user, qtbot, function.controls[0], upper)
+        user.pick(function.controls[0], upper)
         user.activate(dock)
         user.click(function.tagcombo.lineEdit())
         user.press(Key.Key_A, Ctrl)
@@ -446,7 +422,7 @@ def regexp_replace(user, qtbot, regexp, fields, match_case=False):
     """Fills the Replace with RegExp function and leaves the window open."""
     user.click_toolbar('&Functions')
     window = opened(qtbot, CreateFunction)
-    pick(user, qtbot, window.functions, 'Replace with RegExp')
+    user.pick(window.functions, 'Replace with RegExp')
     function = window.stack.currentWidget()
     user.activate(window)
     user.click(function.tagcombo.lineEdit())
@@ -504,7 +480,7 @@ def test_functions_invalid_regexp(user, loaded, qtbot, dialogs, listed, preview)
         assert table.model().previewMode
     user.click_menu('&Functions')
     window = opened(qtbot, CreateFunction)
-    pick(user, qtbot, window.functions, 'Replace with RegExp')
+    user.pick(window.functions, 'Replace with RegExp')
     function = window.stack.currentWidget()
     user.activate(window)
     user.click(function.controls[0].combo.lineEdit())
@@ -549,7 +525,7 @@ def test_functions_window_remembers_autonumbering(user, loaded, qtbot, mainwin):
     assert in_files(paths) == expected
     assert in_table(table) == expected
     window = open_functions_window(user, qtbot, mainwin)
-    pick(user, qtbot, window.functions, 'Autonumbering')
+    user.pick(window.functions, 'Autonumbering')
     numbering = window.stack.currentWidget().widget
     assert (numbering._start.value(), numbering._restart_numbering.isChecked(), numbering._padlength.value()) == (
         5,

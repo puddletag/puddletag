@@ -74,15 +74,6 @@ def started(qtbot, mainwin):
     qtbot.waitUntil(lambda: not mainwin._messages.starting)
 
 
-def load(mainwin, qtbot, user, paths):
-    """Opens the files' folder, with the window active and the File-View
-    focused."""
-    mainwin.openDir(str(paths[0].parent), False)
-    qtbot.waitUntil(lambda: mainwin._table.model().rowCount() == len(paths))
-    user.activate()
-    mainwin._table.setFocus()
-
-
 class Translator(QTranslator):
     """A synthetic translation of a few messages."""
 
@@ -277,7 +268,7 @@ def test_hovering_a_message_too_long_shows_it_whole(mainwin, user, qtbot):
     assert shown.strip() == long_text.strip()
 
     hover(1)
-    qtbot.wait(100)
+    user.wait_until_idle()
     assert not QToolTip.isVisible() or 'Synthetic short' not in QToolTip.text()
 
 
@@ -486,7 +477,7 @@ def test_a_window_opened_right_after_a_warning_keeps_the_keyboard(mainwin, user,
     preferences = user.open_preferences()
 
     qtbot.waitUntil(mainwin._messages.isVisible)
-    qtbot.wait(200)
+    user.wait_until_idle()
     assert preferences.isActiveWindow()
 
 
@@ -737,7 +728,7 @@ def test_a_file_that_cant_be_read_is_left_out_with_a_warning(mainwin, make_audio
     empty = music / '03.flac'
     empty.write_bytes(b'')
 
-    load(mainwin, qtbot, user, [good])
+    user.load(good.parent, files=[good])
 
     # The loader reads in threads: the two reports come in either order.
     qtbot.waitUntil(lambda: len(listed()) == 2)
@@ -769,7 +760,7 @@ def test_empty_and_misnamed_audio_files_are_named(mainwin, make_audio, tmp_path,
             broken.append(music / name)
             broken[-1].write_bytes(data)
 
-    load(mainwin, qtbot, user, [good])
+    user.load(good.parent, files=[good])
 
     assert {level for level, _ in listed()} == {'WARNING'}
     assert len(listed()) == len(broken)
@@ -792,7 +783,7 @@ def test_files_of_other_kinds_are_left_out_silently(mainwin, make_audio, tmp_pat
     (music / 'notes.txt').write_bytes(b'notes')
     (music / 'song.m4a.part').write_bytes(b'')
 
-    load(mainwin, qtbot, user, [good])
+    user.load(good.parent, files=[good])
 
     assert listed() == []
     assert mainwin._table.model().rowCount() == 1
@@ -812,7 +803,7 @@ def test_a_cover_or_playlist_it_cant_open_is_named_with_the_reason(mainwin, make
         (music / name).chmod(0)
     os.symlink('nowhere', music / 'folder.jpg')
 
-    load(mainwin, qtbot, user, [good])
+    user.load(good.parent, files=[good])
 
     assert sorted(listed()) == [
         ('WARNING', f"Couldn't read {music / 'cover.png'}, so it isn't loaded: Permission denied"),
@@ -833,7 +824,7 @@ def test_macos_companion_files_are_left_out_silently(mainwin, make_audio, tmp_pa
     for ext in HEADED:
         (music / f'._01.{ext}').write_bytes(bytes.fromhex('0005160700020000') + b'Mac OS X'.ljust(16) + bytes(4072))
 
-    load(mainwin, qtbot, user, [good])
+    user.load(good.parent, files=[good])
 
     assert listed() == []
     assert mainwin._table.model().rowCount() == 1
@@ -868,7 +859,7 @@ def test_a_raw_aac_file_named_m4a_in_a_playlist_is_named(mainwin, make_audio, tm
     )
     playlist = tmp_path / 'list.m3u'
     playlist.write_text(f'{raw}\n')
-    load(mainwin, qtbot, user, [good])
+    user.load(good.parent, files=[good])
 
     dialogs.answer('QFileDialog.getOpenFileName', (str(playlist), ''))
     user.click_menu('Load &playlist')
@@ -886,7 +877,7 @@ def test_the_filter_logs_nothing_per_file(mainwin, make_audio, tmp_path, qtbot, 
     # one of them. Synthetic files.
     music = tmp_path / 'music'
     paths = [make_audio(f'0{n}.mp3', music, title=f't{n}') for n in (1, 2, 3)]
-    load(mainwin, qtbot, user, paths)
+    user.load(paths[0].parent, files=paths)
 
     user.click(filter_box(mainwin).lineEdit())
     user.press(Key.Key_A, Qt.KeyboardModifier.ControlModifier)
@@ -965,7 +956,7 @@ def test_a_write_error_opens_the_window_and_keeps_the_keyboard(mainwin, make_aud
     # synthetic read-only file, written from a cell.
     music = tmp_path / 'music'
     paths = [make_audio('01.flac', music, title='One'), make_audio('02.flac', music, title='Two')]
-    load(mainwin, qtbot, user, paths)
+    user.load(paths[0].parent, files=paths)
     started(qtbot, mainwin)
     os.chmod(paths[0], 0o444)
     user.double_click_cell(user.cell(0, 'title'))
@@ -993,7 +984,7 @@ def test_a_failure_to_put_right_is_one_line(mainwin, make_audio, tmp_path, qtbot
     # cell.
     music = tmp_path / 'music'
     path = make_audio('01.flac', music, title='One')
-    load(mainwin, qtbot, user, [path])
+    user.load(path.parent, files=[path])
     started(qtbot, mainwin)
     os.chmod(path, 0o444)
     user.double_click_cell(user.cell(0, 'title'))
@@ -1021,7 +1012,7 @@ def test_a_file_without_read_permission_is_named_with_the_reason(mainwin, make_a
     good = make_audio('01.mp3', music, title='Song')
     locked = make_audio('02.mp3', music, title='Locked')
     os.chmod(locked, 0)
-    load(mainwin, qtbot, user, [good])
+    user.load(good.parent, files=[good])
 
     assert listed() == [('WARNING', f"Couldn't read {locked}, so it isn't loaded: Permission denied")]
     [message] = listed.messages()

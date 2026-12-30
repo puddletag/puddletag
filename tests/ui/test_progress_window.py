@@ -79,17 +79,19 @@ def test_window_stays_until_the_command_ends(parent, qtbot):
     # on a busy computer. The window, which keeps the keys from the main
     # window, stays for it: Ctrl+Z pressed sooner found nothing to undo yet.
     done = []
+    ending = threading.Event()
     end = threading.Event()
 
     def func():
         yield None
         yield None
+        ending.set()
         end.wait(10)
 
     progress(func, 'Working ', 2, lambda: done.append(True))(parent)
     [win] = windows(parent)
-    qtbot.waitUntil(lambda: win.value == 2)
-    qtbot.wait(100)  # where the window would close too soon
+    qtbot.waitUntil(ending.is_set)
+    QApplication.processEvents()  # the window hears of the last file
     before_the_end = win.isVisible(), win.label.text(), bool(done)
     end.set()
     qtbot.waitUntil(lambda: bool(done))

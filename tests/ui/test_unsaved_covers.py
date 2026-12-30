@@ -13,6 +13,7 @@ from PyQt6.QtWidgets import QCheckBox, QMessageBox
 
 from puddlestuff import confirmations
 from puddlestuff.mainwin.tagpanel import FrameCombo
+from tag_values import in_file
 from test_artwork import (
     BACK,
     FRONT,
@@ -29,7 +30,7 @@ from test_artwork import (
 )
 from test_artwork import load as load
 from test_filter_panel import enter_filter
-from test_tag_panel import fill, in_file, shown
+from test_tag_panel import fill, shown
 
 pytestmark = pytest.mark.ui
 
@@ -231,7 +232,7 @@ def test_no_change_asks_nothing(user, load, mainwin, qtbot, dialogs, new_cover, 
     make_change(user, qtbot, dialogs, pic, new_cover)
     user.activate()
     user.click_cell(user.cell(1, 'title'))
-    qtbot.wait(200)
+    user.wait_until_idle()
     assert questions(dialogs) == []
     assert stored(paths[0]) == [FRONT, BACK]
 
@@ -246,7 +247,7 @@ def test_arrow_past_an_unreadable_cover_asks_nothing(user, load, mainwin, qtbot,
     user.click_cell(user.cell(0, 'title'))
     user.click(pic.next)
     user.click_cell(user.cell(1, 'title'))
-    qtbot.wait(200)
+    user.wait_until_idle()
     assert questions(dialogs) == []
     assert [cover['description'] for cover in stored(paths[0])] == ['Front', 'Broken', 'Back']
 
@@ -264,7 +265,7 @@ def test_browsing_asks_nothing(user, load, mainwin, qtbot, dialogs):
         user.click_cell(user.cell(row, 'title'))
     user.click_menu('Select &All')
     user.click_cell(user.cell(0, 'title'))
-    qtbot.wait(200)
+    user.wait_until_idle()
     assert dialogs.calls == []
     assert covers(paths) == [[FRONT, BACK], [NEW], []]
 
@@ -315,7 +316,7 @@ def test_commands_that_take_the_files_out_ask(
     if command == '&Exit':
         assert mainwin.isVisible() == (answer == Cancel)
     elif answer == Cancel:
-        qtbot.wait(200)
+        user.wait_until_idle()
         assert len(model.taginfo) == 3 and all(a is b for a, b in zip(model.taginfo, before))
     else:
         expected = {'&Open Folder': ['x.mp3'], '&Unload Everything': []}.get(command, ['01.mp3', '02.mp3', '03.mp3'])
@@ -380,7 +381,7 @@ def test_change_stays_while_the_same_files_are_selected(
     user.table.tagselectionchanged.connect(lambda *args: emitted.append(args))
     command(user, mainwin, dialogs, tmp_path)
     qtbot.waitUntil(lambda: bool(emitted))
-    qtbot.wait(200)
+    user.wait_until_idle()
     assert questions(dialogs) == []
     assert shown_cover(pic) == ('3/3', '')
 
@@ -412,7 +413,7 @@ def test_artwork_window_hidden(user, edited, qtbot, dialogs, answer, on_disk):
         assert shown_cover(pic) == ('3/3', 'Back')
     user.activate()
     user.click_menu('&Save')
-    qtbot.wait(200)
+    user.wait_until_idle()
     assert stored(paths[1]) == [BACK]
     if answer == Cancel:
         qtbot.waitUntil(lambda: covers(paths) == SAVED)
@@ -485,7 +486,7 @@ def test_confirmation_turned_off(user, edited, qtbot, dialogs, monkeypatch):
     assert shown_cover(pic) == ('3/3', 'Edited')
 
     user.click_cell(user.cell(1, 'title'))
-    qtbot.wait(200)
+    user.wait_until_idle()
     user.click_cell(user.cell(0, 'title'))
     assert shown_cover(pic) == ('3/3', 'Front')
     assert dialogs.calls == []
@@ -505,7 +506,7 @@ def test_files_removed_take_the_change_with_them(user, edited, qtbot, dialogs, c
         dialogs.answer('QMessageBox.question', Yes)
     user.click_menu(command)
     qtbot.waitUntil(lambda: user.table.model().rowCount() == 2)
-    qtbot.wait(200)
+    user.wait_until_idle()
     assert questions(dialogs) == question
     assert shown_cover(pic) == ('3/3', 'Back')
     if not question:
@@ -522,7 +523,7 @@ def test_preview_mode_turned_on_makes_a_preview(user, edited, qtbot, dialogs):
     assert [sorted(audio.preview) for audio in taginfo] == [['__image'], [], []]
 
     user.click_cell(user.cell(1, 'title'))
-    qtbot.wait(200)
+    user.wait_until_idle()
     assert dialogs.calls == []
     assert covers(paths) == BEFORE
 

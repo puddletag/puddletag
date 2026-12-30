@@ -26,7 +26,7 @@ def opened(monkeypatch):
 
 
 @pytest.fixture
-def loaded(mainwin, make_audio, tmp_path, qtbot, user):
+def loaded(user, make_audio, tmp_path):
     """Two files in folder a, then one in folder b, added after them."""
     a, b = tmp_path / 'a', tmp_path / 'b'
     paths = [
@@ -34,15 +34,7 @@ def loaded(mainwin, make_audio, tmp_path, qtbot, user):
         make_audio('02.mp3', a, title='Title 2'),
         make_audio('03.mp3', b, title='Title 3'),
     ]
-    table = mainwin._table
-    mainwin.openDir(str(a), False)
-    qtbot.waitUntil(lambda: table.model().rowCount() == 2)
-    mainwin.openDir(str(b), True)
-    qtbot.waitUntil(lambda: table.model().rowCount() == 3)
-    assert [audio.filepath for audio in table.model().taginfo] == [str(p) for p in paths]
-    user.activate()
-    table.setFocus()
-    return table, a, b
+    return user.load(a, b, files=paths), a, b
 
 
 # Each way the window offers Open Folder in File Manager.

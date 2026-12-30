@@ -22,22 +22,12 @@ Shift = Qt.KeyboardModifier.ShiftModifier
 COMMAND = 'Autonumbering &Wizard...'
 
 
-def load(mainwin, qtbot, user, folder, paths):
-    """Opens the folder, its subfolders too, and gives the table the focus."""
-    mainwin.openDir(str(folder), False)
-    table = mainwin._table
-    qtbot.waitUntil(lambda: table.model().rowCount() == len(paths))
-    user.activate()
-    table.setFocus()
-    return table
-
-
 @pytest.fixture
 def four(mainwin, make_audio, tmp_path, qtbot, user):
     """Four files in one folder, track 9 in each, in this order in the table."""
     music = tmp_path / 'music'
     paths = [make_audio(f'0{i}.mp3', music, title=f'title {i}', tracknumber='9') for i in range(1, 5)]
-    table = load(mainwin, qtbot, user, music, paths)
+    table = user.load(music)
     assert [audio.filepath for audio in table.model().taginfo] == [str(p) for p in paths]
     return table, paths
 
@@ -51,7 +41,7 @@ def discs(mainwin, make_audio, tmp_path, qtbot, user):
         make_audio(f'0{i}.mp3', music, title=f'title {i}', tracknumber='9', discnumber=disc)
         for i, disc in enumerate(['1', '1', '1', '2', '2'], 1)
     ]
-    table = load(mainwin, qtbot, user, music, paths)
+    table = user.load(music)
     assert [audio.filepath for audio in table.model().taginfo] == [str(p) for p in paths]
     return table, paths
 
@@ -73,7 +63,7 @@ def folders(mainwin, make_audio, tmp_path, qtbot, user):
             ('cd2', '04.mp3'),
         ]
     ]
-    table = load(mainwin, qtbot, user, music, paths)
+    table = user.load(music)
     assert [audio.filepath for audio in table.model().taginfo] == [str(paths[i]) for i in (0, 3, 1, 4, 2)]
     return table, paths
 
@@ -260,7 +250,7 @@ def test_discs_in_any_order(user, mainwin, make_audio, tmp_path, qtbot):
         make_audio(f'0{i}.mp3', music, title=f'title {i}', tracknumber='9', discnumber=disc)
         for i, disc in enumerate(['1', '2', '1', '2'], 1)
     ]
-    table = load(mainwin, qtbot, user, music, paths)
+    table = user.load(music)
     select_all(user)
     dialog = wizard(user, qtbot)
     tick(user, dialog._restart_numbering)

@@ -30,6 +30,7 @@ from puddlestuff.constants import CONFIGDIR, USER_SHORTCUTS
 from puddlestuff.musiclib import LibChooseDialog
 from puddlestuff.puddleobjects import PuddleConfig
 from puddlestuff.puddlesettings import SettingsDialog
+from tag_values import in_table
 
 pytestmark = pytest.mark.ui
 
@@ -45,24 +46,14 @@ def tags(i):
 
 
 @pytest.fixture
-def loaded(mainwin, make_audio, tmp_path, qtbot, user):
+def loaded(user, make_audio, tmp_path):
     music = tmp_path / 'music'
     paths = [make_audio(f'0{i}.mp3', music, **tags(i)) for i in (1, 2)]
-    mainwin.openDir(str(music), False)
-    table = mainwin._table
-    qtbot.waitUntil(lambda: table.model().rowCount() == 2)
-    assert [audio.filepath for audio in table.model().taginfo] == [str(p) for p in paths]
-    user.activate()
-    table.setFocus()
-    return table, paths
+    return user.load(music, files=paths), paths
 
 
 def in_files(paths):
     return [audioinfo.usertags(audioinfo.Tag(str(p))) for p in paths]
-
-
-def in_table(table):
-    return [audioinfo.usertags(audio) for audio in table.model().taginfo]
 
 
 def docks(win):
@@ -191,7 +182,7 @@ def test_actions_window_cancel_runs_nothing(loaded, mainwin, qtbot, user):
     user.click(window.okcancel.cancelButton)
     qtbot.waitUntil(lambda: QApplication.activeModalWidget() is None)
     user.activate()
-    qtbot.wait(200)  # nothing should be written: give a wrong write its time
+    user.wait_until_idle()
     assert in_files(paths) == [tags(1), tags(2)]
     assert in_table(table) == [tags(1), tags(2)]
     assert PuddleConfig().get('actions', 'checked', None) is None

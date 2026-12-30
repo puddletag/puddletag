@@ -67,13 +67,6 @@ def restarted(restart, qtbot, user):
     return win, type(user)(qtbot, win)
 
 
-def load(win, qtbot, folder, count):
-    """Loads the folder's files into the File-View; returns its model."""
-    win.openDir(str(folder), False)
-    qtbot.waitUntil(lambda: win._table.model().rowCount() == count)
-    return win._table.model()
-
-
 def find_box(widget, text):
     [box] = [b for b in widget.findChildren((QCheckBox, QRadioButton)) if b.text() == text]
     return box
@@ -107,21 +100,6 @@ def buddy(widget, label):
     """The box a label names (its text starts with label)."""
     [found] = [l.buddy() for l in widget.findChildren(QLabel) if l.text().startswith(label)]
     return found
-
-
-def pick(user, qtbot, combo, text):
-    row = combo.findText(text, Qt.MatchFlag.MatchFixedString)
-    assert row != -1, text
-    user.click(combo)
-    view = combo.view()
-    qtbot.waitUntil(view.isVisible)
-    # A second click inside the double-click interval is read as one.
-    qtbot.wait(QApplication.doubleClickInterval() + 10)
-    index = combo.model().index(row, 0)
-    view.scrollTo(index)
-    user.click(view.viewport(), view.visualRect(index).center())
-    qtbot.waitUntil(lambda: not view.isVisible())
-    assert combo.currentIndex() == row
 
 
 def replace_text(user, box, text):
@@ -475,10 +453,10 @@ def add_sort_option(window, qtbot, user, dialogs, text):
 def test_language_is_saved_and_shown_again(mainwin, qtbot, user, restart, shown, saved_value):
     # translate.txt:38: "you'll have the option to switch to the language in **Edit->Preferences**"
     window = user.open_preferences()
-    pick(user, qtbot, language_combo(window), 'fr')
+    user.pick(language_combo(window), 'fr')
     user.close_preferences(window)
     window = user.open_preferences()
-    pick(user, qtbot, language_combo(window), shown)
+    user.pick(language_combo(window), shown)
     user.close_preferences(window)
 
     assert saved('main', 'lang') == saved_value
@@ -549,11 +527,11 @@ def test_sort_picked_is_used_after_a_restart(mainwin, make_audio, tmp_path, qtbo
     make_audio('a.mp3', tmp_path / 'first', title='A')
     make_audio('c.mp3', tmp_path / 'second', album='Same', tracknumber='2')
     make_audio('d.mp3', tmp_path / 'second', album='Same', tracknumber='1')
-    load(mainwin, qtbot, tmp_path / 'first', 1)
+    user.load(tmp_path / 'first')
     sort_by(mainwin, qtbot, user, 'track/album')
 
-    win, user = restarted(restart, qtbot, user)
-    model = load(win, qtbot, tmp_path / 'second', 2)
+    _, user = restarted(restart, qtbot, user)
+    model = user.load(tmp_path / 'second').model()
 
     assert [os.path.basename(a.filepath) for a in model.taginfo] == ['d.mp3', 'c.mp3']
 
@@ -600,8 +578,8 @@ def test_mapping_renames_the_field_after_a_restart(mainwin, user, qtbot, restart
     add_mapping(user, page, 'ID3', 'performer', 'albumartist')
     user.close_preferences(window)
 
-    win, user = restarted(restart, qtbot, user)
-    model = load(win, qtbot, tmp_path / 'music', 1)
+    _, user = restarted(restart, qtbot, user)
+    model = user.load(tmp_path / 'music').model()
 
     assert model.taginfo[0]['albumartist'] == ['Synthetic Performer']
     # `in` follows the mapping, so 'performer' would be found as albumartist
@@ -622,8 +600,8 @@ def test_edited_mapping_renames_the_field_after_a_restart(mainwin, user, qtbot, 
     type_over(user, 'released')
     user.close_preferences(window)
 
-    win, user = restarted(restart, qtbot, user)
-    model = load(win, qtbot, tmp_path / 'music', 1)
+    _, user = restarted(restart, qtbot, user)
+    model = user.load(tmp_path / 'music').model()
 
     assert model.taginfo[0]['released'] == ['2001']
     assert 'year' not in model.taginfo[0]
@@ -640,8 +618,8 @@ def test_removed_mapping_shows_the_files_own_field(mainwin, user, qtbot, restart
     user.click(button(page, 'Remove'))
     user.close_preferences(window)
 
-    win, user = restarted(restart, qtbot, user)
-    model = load(win, qtbot, tmp_path / 'music', 1)
+    _, user = restarted(restart, qtbot, user)
+    model = user.load(tmp_path / 'music').model()
 
     assert model.taginfo[0]['date'] == ['2001']
     assert 'year' not in model.taginfo[0]
@@ -670,7 +648,7 @@ def test_duplicated_mapping_is_saved_with_its_edit(mainwin, user, qtbot, restart
     assert 'APEv2,date,year' in lines
 
 
-def test_old_musicbrainz_album_id_mapping_still_applies(mainwin, qtbot, restart, make_audio, tmp_path):
+def test_old_musicbrainz_album_id_mapping_still_applies(mainwin, qtbot, restart, make_audio, tmp_path, user):
     # tags.txt: "mbrainz_album_id TXXX:MusicBrainz Album Id". The profile is
     # synthetic: it holds the spelling older versions saved.
     path = make_audio('01.mp3', tmp_path / 'music', title='One')
@@ -680,8 +658,8 @@ def test_old_musicbrainz_album_id_mapping_still_applies(mainwin, qtbot, restart,
     with open(mappings_file(), 'w', encoding='utf-8') as f:
         f.write('ID3,MusicBrainz Album ID,mbrainz_album_id\n')
 
-    win = restart()
-    model = load(win, qtbot, tmp_path / 'music', 1)
+    _, user = restarted(restart, qtbot, user)
+    model = user.load(tmp_path / 'music').model()
 
     assert model.taginfo[0]['mbrainz_album_id'] == ['synthetic-album-id']
 
@@ -778,7 +756,7 @@ def test_new_genre_reaches_the_tag_panel_and_the_genres_file(mainwin, make_audio
     music = tmp_path / 'music'
     make_audio('01.mp3', music, title='One')
     make_audio('02.mp3', music, title='Two')
-    load(mainwin, qtbot, music, 2)
+    user.load(music)
     user.click_cell(user.cell(0, 'title'))
     window, page, texts = genres_page(user)
     user.click(button(page, 'Add'))
@@ -857,7 +835,7 @@ def test_write_id3v2_3_writes_v2_3(mainwin, user, qtbot, make_audio, tmp_path):
     # preferences.txt: "puddletag supports writing ID3v2.4 (text as UTF-8)
     # and ID3v2.3 (text as UTF-16, as it has no UTF-8)".
     path = str(one_song(make_audio, tmp_path))
-    load(mainwin, qtbot, tmp_path / 'music', 1)
+    user.load(tmp_path / 'music')
     window = user.open_preferences('Tags')
     click_box(user, find_box(window.stack.currentWidget(), 'Write ID3v2.&3'))
     user.close_preferences(window)
@@ -889,10 +867,10 @@ def test_id3v1_choice(choice, had_v1, title, mainwin, user, qtbot, make_audio, t
     path = str(one_song(make_audio, tmp_path))
     if had_v1:
         mutagen.id3.ID3(path).save(v1=2)
-    load(mainwin, qtbot, tmp_path / 'music', 1)
+    user.load(tmp_path / 'music')
     window = user.open_preferences('Tags')
     page = window.stack.currentWidget()
-    pick(user, qtbot, buddy(page, 'puddletag writes only &ID3v2 tags'), choice)
+    user.pick(buddy(page, 'puddletag writes only &ID3v2 tags'), choice)
     index = buddy(page, 'puddletag writes only &ID3v2 tags').currentIndex()
     user.close_preferences(window)
 
@@ -915,14 +893,13 @@ def test_restrict_incoming_files_loads_only_matching_files(mainwin, user, qtbot,
     replace_text(user, buddy(window.stack.currentWidget(), '&Restrict incoming files'), '*.mp3')
     user.close_preferences(window)
 
-    model = load(mainwin, qtbot, tmp_path / 'music', 1)
-    qtbot.wait(200)
+    music = tmp_path / 'music'
+    model = user.load(music, files=[music / '01.mp3']).model()
 
     assert [os.path.basename(audio.filepath) for audio in model.taginfo] == ['01.mp3']
     assert saved('table', 'filespec') == ['*.mp3']
-    win, _ = restarted(restart, qtbot, user)
-    model = load(win, qtbot, tmp_path / 'music', 1)
-    qtbot.wait(200)
+    _, user = restarted(restart, qtbot, user)
+    model = user.load(music, files=[music / '01.mp3']).model()
     assert [os.path.basename(audio.filepath) for audio in model.taginfo] == ['01.mp3']
 
 
@@ -947,7 +924,7 @@ def test_artwork_pattern_is_kept_after_a_restart(mainwin, user, qtbot, restart):
 def test_picked_colour_reaches_the_table(mainwin, user, qtbot, make_audio, tmp_path):
     # preferences.txt: "Double-click a row to pick a colour"
     one_song(make_audio, tmp_path)
-    load(mainwin, qtbot, tmp_path / 'music', 1)
+    user.load(tmp_path / 'music')
     window = user.open_preferences('Colours')
     live = pick_colour(user, qtbot, window.stack.currentWidget(), 1, '#010203')
     user.close_preferences(window)
@@ -1055,7 +1032,7 @@ def test_global_mapping_is_listed_and_saved_once(
     add_mapping(user, page, 'global', 'comment', 'notes')
     user.close_preferences(window)
 
-    win, user = restarted(restart, qtbot, user)
+    _, user = restarted(restart, qtbot, user)
     window = user.open_preferences('Mappings')
     rows = mapping_rows(window.stack.currentWidget())
     user.close_preferences(window)
@@ -1063,7 +1040,7 @@ def test_global_mapping_is_listed_and_saved_once(
     assert [r for r in rows if r[1:] == ('comment', 'notes')] == [('global', 'comment', 'notes')]
     with open(mappings_file(), encoding='utf-8') as f:
         assert [line.strip() for line in f if line.strip().endswith(',comment,notes')] == ['global,comment,notes']
-    model = load(win, qtbot, tmp_path / 'music', 1)
+    model = user.load(tmp_path / 'music').model()
     assert model.taginfo[0]['notes'] == ['Synthetic comment']
 
 

@@ -15,7 +15,8 @@ import pytest
 from PyQt6.QtCore import Qt, QTranslator
 from PyQt6.QtWidgets import QApplication, QCheckBox, QMessageBox
 
-from puddlestuff import audioinfo, confirmations, constants, steps
+from puddlestuff import confirmations, constants, steps
+from tag_values import in_file
 from test_file_menu import set_check_box
 
 pytestmark = pytest.mark.ui
@@ -48,23 +49,6 @@ def trashed(path):
         if f'Path={path}\n' in info.read_text()
     ]
     return [copy for copy in copies if copy.exists()]
-
-
-@pytest.fixture
-def loaded(mainwin, make_audio, tmp_path, qtbot, user):
-    music = tmp_path / 'music'
-    paths = [make_audio(f'0{i}.mp3', music, artist=f'Artist {i}', title=f'Title {i}') for i in (1, 2, 3)]
-    mainwin.openDir(str(music), False)
-    table = mainwin._table
-    qtbot.waitUntil(lambda: table.model().rowCount() == 3)
-    assert [audio.filepath for audio in table.model().taginfo] == [str(p) for p in paths]
-    user.activate()
-    table.setFocus()
-    return table, paths
-
-
-def in_file(path):
-    return audioinfo.usertags(audioinfo.Tag(str(path)))
 
 
 def loaded_paths(table):

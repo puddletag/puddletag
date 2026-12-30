@@ -20,11 +20,12 @@ import pytest
 from PyQt6.QtCore import QPoint, Qt, QUrl
 from PyQt6.QtWidgets import QApplication, QCheckBox, QMessageBox, QPushButton, QTextEdit
 
-from puddlestuff import about, audioinfo, errorhook
+from puddlestuff import about, errorhook
 from puddlestuff.bugreport import MAX_URL_LENGTH, ReviewWindow, sanitize
 from puddlestuff.mainwin.tagsources import TAGSOURCE_CONFIG
 from puddlestuff.puddleobjects import ProgressWin, PuddleConfig
 from puddlestuff.tagmodel import TagModel
+from tag_values import in_file
 from test_translated_window import SyntheticTranslation
 
 pytestmark = pytest.mark.ui
@@ -86,21 +87,6 @@ def button(window, text):
 
 def errors_logged(caplog):
     return [(r.exc_info[0], str(r.exc_info[1])) for r in caplog.records if r.levelno == logging.ERROR and r.exc_info]
-
-
-def in_file(path):
-    return audioinfo.usertags(audioinfo.Tag(str(path)))
-
-
-def load(mainwin, qtbot, user, paths):
-    """Opens the files' folder, with the window active and the File-View
-    focused."""
-    mainwin.openDir(str(paths[0].parent), False)
-    table = mainwin._table
-    qtbot.waitUntil(lambda: table.model().rowCount() == len(paths))
-    user.activate()
-    table.setFocus()
-    return table
 
 
 def select(user, rows):
@@ -193,7 +179,7 @@ def test_error_in_the_background_thread_reaches_the_window(
     music = tmp_path / 'music'
     paths = [make_audio(f'0{i}.mp3', music, artist=f'Artist {i}', title=f'Title {i}') for i in (1, 2)]
     before = [in_file(p) for p in paths]
-    load(mainwin, qtbot, user, paths)
+    user.load(paths[0].parent, files=paths)
     select(user, [0, 1])
     real = TagModel.deleteTag
     monkeypatch.setattr(TagModel, 'deleteTag', synthetic_error)
@@ -224,7 +210,7 @@ def test_repeated_error_shows_one_message_and_counts_the_rest(
     # another; an error that keeps happening, again and again within two
     # seconds, is only written to the log until it stops."
     path = make_audio('01.mp3', tmp_path / 'music', artist='Artist 1', title='Title 1')
-    table = load(mainwin, qtbot, user, [path])
+    table = user.load(path.parent, files=[path])
     real = TagModel.data
 
     def failing_data(self, index, role=Qt.ItemDataRole.DisplayRole):
@@ -237,7 +223,6 @@ def test_repeated_error_shows_one_message_and_counts_the_rest(
 
     def counted_in_message():
         table.viewport().update()
-        qtbot.wait(50)
         return len(shown_messages()) == 1 and bool(counted.search(shown_messages()[0].informativeText()))
 
     qtbot.waitUntil(counted_in_message)
@@ -251,12 +236,12 @@ def test_repeated_error_shows_one_message_and_counts_the_rest(
     qtbot.waitUntil(lambda: not shown_messages())
     for _ in range(3):
         table.viewport().update()
-        qtbot.wait(100)
+        user.wait_until_idle()
     assert not shown_messages()
     assert len(errors_logged(caplog)) > logged
 
     monkeypatch.setattr(TagModel, 'data', real)
-    qtbot.wait(50)
+    user.wait_until_idle()
 
 
 def test_the_message_counts_the_errors_that_follow(error_hook, mainwin, qtbot, caplog):
@@ -347,7 +332,7 @@ def test_error_that_comes_back_after_two_quiet_seconds_shows_the_message_again(
     logged = len(errors_logged(caplog))
     user.click_menu('About puddletag')
     qtbot.waitUntil(lambda: len(errors_logged(caplog)) > logged)
-    qtbot.wait(100)
+    user.wait_until_idle()
     assert not shown_messages()
 
 
@@ -359,7 +344,7 @@ def test_error_that_keeps_happening_leaves_one_step_in_the_report(
     # log until it stops", and Help: "Report a problem" lists the last steps.
     # Synthetic: the table's repaint made to raise.
     path = make_audio('01.mp3', tmp_path / 'music', artist='Artist 1', title='Title 1')
-    table = load(mainwin, qtbot, user, [path])
+    table = user.load(path.parent, files=[path])
     real = TagModel.data
 
     def failing_data(self, index, role=Qt.ItemDataRole.DisplayRole):
@@ -373,9 +358,9 @@ def test_error_that_keeps_happening_leaves_one_step_in_the_report(
     qtbot.waitUntil(lambda: not shown_messages())
     for _ in range(5):
         table.viewport().update()
-        qtbot.wait(100)
+        user.wait_until_idle()
     monkeypatch.setattr(TagModel, 'data', real)
-    qtbot.wait(50)
+    user.wait_until_idle()
 
     user.click_menu('&Report a problem')
 
@@ -409,7 +394,7 @@ def test_ctrl_c_is_left_to_python(mainwin, qtbot, user, monkeypatch):
 
     monkeypatch.setattr(about, 'AboutPuddletag', interrupted)
     user.click_menu('About puddletag')
-    qtbot.wait(100)
+    user.wait_until_idle()
 
     assert passed_on == [KeyboardInterrupt]
     assert exits == [130]
@@ -662,7 +647,7 @@ def test_error_that_cant_be_shown_goes_to_pythons_hook(error_hook, mainwin, qtbo
 
     qtbot.waitUntil(lambda: bool(passed_on))
     assert passed_on == [(ValueError, 'cannot show')]
-    qtbot.wait(200)
+    user.wait_until_idle()
     assert shown_messages() == []
 
 

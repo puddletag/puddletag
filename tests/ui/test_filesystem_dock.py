@@ -20,11 +20,11 @@ from PyQt6.QtWidgets import (
     QStyleOptionButton,
 )
 
-from puddlestuff import audioinfo
 from puddlestuff.mainwin import dirview
 from puddlestuff.mainwin.dirview import DirModel, DirView, DirViewWidget
 from puddlestuff.mainwin.tagpanel import FrameCombo
 from puddlestuff.puddleobjects import PuddleThread
+from tag_values import in_file
 from test_tag_panel import fill, shown
 
 pytestmark = pytest.mark.ui
@@ -48,10 +48,6 @@ def music(make_audio, tmp_path):
         name: make_audio(f'0{i}.mp3', tmp_path / name, artist='Artist', title=f'Title {name}')
         for i, name in enumerate(['a', 'a/sub', 'b', 'c'], 1)
     }
-
-
-def in_file(path):
-    return audioinfo.usertags(audioinfo.Tag(str(path)))
 
 
 def loaded_paths(table):
@@ -615,19 +611,21 @@ def test_refresh_directory_lists_a_new_folder_the_watcher_missed(mainwin, music,
     # network share, whose changes the watcher misses.
     view = tree(mainwin)
 
-    def names():
-        model = view.model()
+    def names(model):
         parent = model.index(str(tmp_path))
         return sorted(model.fileName(model.index(row, 0, parent)) for row in range(model.rowCount(parent)))
 
+    watching = QFileSystemModel()  # shows when a model that watches would list the folder
+    watching.setRootPath(str(tmp_path))
     folder_pos(qtbot, view, tmp_path / 'a')
-    qtbot.waitUntil(lambda: names() == ['a', 'b', 'c'])
+    qtbot.waitUntil(lambda: names(view.model()) == names(watching) == ['a', 'b', 'c'])
     view.model().setOption(QFileSystemModel.Option.DontWatchForChanges)
     (tmp_path / 'new').mkdir()
-    qtbot.wait(500)
-    assert 'new' not in names()
+    qtbot.waitUntil(lambda: 'new' in names(watching))
+    user.wait_until_idle()
+    assert 'new' not in names(view.model())
     right_click_folder(user, qtbot, view, tmp_path, 'Refresh Directory')
-    qtbot.waitUntil(lambda: 'new' in names())
+    qtbot.waitUntil(lambda: 'new' in names(view.model()))
 
 
 GO_TO_PARENT = {
@@ -741,7 +739,7 @@ def test_loaded_folder_is_in_view(mainwin, long_list, qtbot):
     qtbot.waitUntil(lambda: in_view(tree(mainwin), long_list / '58'))
 
 
-def test_tree_stays_where_the_wheel_left_it(mainwin, long_list, qtbot):
+def test_tree_stays_where_the_wheel_left_it(mainwin, long_list, qtbot, user):
     # Synthetic: the user scrolls away while the model still has a folder to
     # list, after which it sorts again.
     view = tree(mainwin)
@@ -766,7 +764,7 @@ def test_tree_stays_where_the_wheel_left_it(mainwin, long_list, qtbot):
     model = view.model()
     with qtbot.waitSignal(model.layoutChanged):
         model.fetchMore(model.index(str(long_list / '10')))
-    qtbot.wait(100)
+    user.wait_until_idle()
     assert not in_view(view, long_list / '58')
 
 
@@ -780,7 +778,7 @@ def test_tree_stays_at_a_folder_the_user_expands(mainwin, long_list, qtbot, user
     with qtbot.waitSignal(view.model().layoutChanged):
         user.click(view.viewport(), QPoint(name.left() - view.indentation() // 2, name.center().y()))
     qtbot.waitUntil(lambda: len(folders_in(view, long_list / '57')) == 60)
-    qtbot.wait(100)
+    user.wait_until_idle()
     assert in_view(view, long_list / '57')
     assert not in_view(view, long_list / '58')
 
@@ -841,7 +839,7 @@ def test_a_write_during_a_load_doesnt_load_the_folder_again(mainwin, make_audio,
     qtbot.waitUntil(lambda: in_file(path)['title'] == ['New'])
     release.set()
     qtbot.waitUntil(tree(mainwin).isEnabled)
-    qtbot.wait(200)
+    user.wait_until_idle()
     assert table.model().taginfo[0] is audio
     assert user.action('&Undo').isEnabled()
 

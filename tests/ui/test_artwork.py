@@ -23,6 +23,7 @@ from puddlestuff.helperwin import EditField, ExTags
 from puddlestuff.mainwin.artwork import ArtworkWidget
 from puddlestuff.puddleobjects import PicWidget
 from puddlestuff.tagsources import RetrievalError
+from tag_values import in_file
 
 pytestmark = pytest.mark.ui
 
@@ -107,12 +108,8 @@ def stored(path):
     return [{'data': p.data, 'description': p.desc, 'imagetype': p.type, 'mime': p.mime} for p in pictures]
 
 
-def in_file(path):
-    return audioinfo.usertags(audioinfo.Tag(str(path)))
-
-
 @pytest.fixture
-def load(mainwin, make_audio, tmp_path, qtbot, user):
+def load(user, make_audio, tmp_path):
     """load('mp3', [FRONT], []) makes one file per list of covers, each
     with album 'Album' and its own title, and loads them."""
 
@@ -123,9 +120,7 @@ def load(mainwin, make_audio, tmp_path, qtbot, user):
             path = make_audio(f'0{number}.{ext}', music, **{'album': 'Album', 'title': f'Title {number}', **tags})
             put(path, *covers)
             paths.append(path)
-        mainwin.openDir(str(music), False)
-        qtbot.waitUntil(lambda: mainwin._table.model().rowCount() == len(paths))
-        user.activate()
+        user.load(music, files=paths)
         return paths
 
     return load
@@ -244,7 +239,7 @@ def test_cover_not_saved_until_save(mainwin, user, load, qtbot, dialogs, tmp_pat
     select(user, 1)
     add_cover(user, dialogs, pic, png)
     assert pic.context == '3/3'
-    qtbot.wait(200)
+    user.wait_until_idle()
     assert stored(path) == []
 
     user.click_menu('&Save')
@@ -1203,7 +1198,7 @@ def test_cover_with_transparent_edges_added_in_extended_tags_shown_whole(load, u
     assert pic.context == '1/1'
     assert shown_whole(pic.label)
 
-    qtbot.wait(200)
+    user.wait_until_idle()
     assert shown_whole(pic.label)
     assert not pic.label.horizontalScrollBar().isVisible()
     assert not pic.label.verticalScrollBar().isVisible()
@@ -1256,3 +1251,27 @@ def test_artist_picture_added_to_a_wavpack_file_keeps_its_front_cover(
         ('Artist', 8),
         ('Front', 3),
     ]
+
+
+def test_paste_image_file_urls_from_clipboard(mainwin, make_audio, user, qtbot, tmp_path):
+    from PyQt6.QtCore import QMimeData, QUrl
+    from PyQt6.QtWidgets import QApplication
+
+    music = tmp_path / 'music'
+    make_audio('01.mp3', music, album='Album', title='Title 1')
+    mainwin.openDir(str(music), False)
+    qtbot.waitUntil(lambda: mainwin._table.model().rowCount() == 1)
+    user.activate()
+    png = tmp_path / 'cover.png'
+    png.write_bytes(image('PNG', 30))
+    pic = artwork(user, mainwin, qtbot)
+    select(user, 1)
+
+    mime = QMimeData()
+    mime.setUrls([QUrl.fromLocalFile(str(png))])
+    QApplication.clipboard().setMimeData(mime)
+    pic.clipboardChange()
+    assert pic.pastepic.isEnabled()
+    pic.pasteImage()
+    assert len(pic.images) == 1
+    assert pic.images[0]['data'] == image('PNG', 30)

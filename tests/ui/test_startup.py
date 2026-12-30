@@ -61,13 +61,10 @@ def shortcuts_with(name, **values):
 
 
 @pytest.fixture
-def loaded(mainwin, make_audio, tmp_path, qtbot, user):
+def loaded(user, make_audio, tmp_path):
     music = tmp_path / 'music'
     paths = [make_audio(f'0{i}.mp3', music, title=f'Title {i}') for i in (1, 2)]
-    mainwin.openDir(str(music), False)
-    qtbot.waitUntil(lambda: mainwin._table.model().rowCount() == 2)
-    user.activate()
-    mainwin._table.setFocus()
+    user.load(music, files=paths)
     return paths
 
 

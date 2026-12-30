@@ -69,6 +69,13 @@ is the launcher script, not a module.
   - `mainwin` builds a fresh MainWin on an empty profile. Its teardown
     disconnects the module-level signal emitters that MainWin wires to its
     own widgets.
+  - In `tests/ui/`, `user` drives the window: `user.load(folder)` opens
+    files, `user.pick(combo, text)` picks from a list, and the `loaded`
+    fixture is three MP3s already open. `in_file(path)` in `tag_values.py`
+    reads a file's tags, `in_table(table)` those the File-View lists.
+  - Never wait a fixed time. Wait for what happens with
+    `qtbot.waitUntil`. For what must not happen, call
+    `user.wait_until_idle()`, then check.
 - Import `puddlestuff.resource` before other puddlestuff modules outside the
   app. It registers the `data:`/`icons:`/`translations:` Qt search paths that
   other modules use at import time.

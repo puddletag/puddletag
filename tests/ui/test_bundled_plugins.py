@@ -18,6 +18,7 @@ from PyQt6.QtCore import Qt
 from puddlestuff import audioinfo
 from puddlestuff.constants import SAVEDIR
 from puddlestuff.puddleobjects import ListButtons, PuddleConfig
+from tag_values import in_file
 from test_plugins import click_check_box, listed_plugins, startup_errors
 from test_preferences import tick as tick_list_item
 
@@ -47,11 +48,9 @@ def tick(monkeypatch, *modules):
     PuddleConfig().set('plugins', 'to_load', list(modules))
 
 
-def load(mainwin, user, qtbot, folder, count):
-    """Opens the folder and selects its count files, as a user does."""
-    mainwin.openDir(str(folder), False)
-    qtbot.waitUntil(lambda: mainwin._table.model().rowCount() == count)
-    user.activate()
+def load(user, folder):
+    """Opens the folder and selects its files, as a user does."""
+    count = user.load(folder).model().rowCount()
     user.click_cell(user.cell(0, 'title'))
     if count > 1:
         user.click_cell(user.cell(count - 1, 'title'), Shift)
@@ -82,10 +81,6 @@ def highlighted(mainwin):
         model.data(model.index(row, 0), Qt.ItemDataRole.BackgroundRole) == model.permaColor
         for row in range(model.rowCount())
     ]
-
-
-def in_file(path):
-    return audioinfo.usertags(audioinfo.Tag(str(path)))
 
 
 # Enabling the bundled plugins.
@@ -152,7 +147,7 @@ def test_every_bundled_plugin_ticked_starts_without_errors(
     assert 'Extended Tags' in menu(mainwin, '&Windows')
 
     make_audio('01.mp3', tmp_path / 'music', title='Song')
-    load(mainwin, user, qtbot, tmp_path / 'music', 1)
+    load(user, tmp_path / 'music')
 
     assert user.action('&Update to ID3v2.4').isEnabled()
 
@@ -189,7 +184,7 @@ def test_dupe_highlight_colours_files_with_the_same_value(
     # The plugin's info: "Adds shortcut to Plugins to highlight files which
     # have the same value for a field." Files 01 and 02 share an artist.
     before = [in_file(p) for p in three_files]
-    load(mainwin, user, qtbot, tmp_path / 'music', 3)
+    load(user, tmp_path / 'music')
 
     dialogs.answer('QInputDialog.getText', ('artist', True))
     user.click_menu('Dupe highlight')
@@ -207,7 +202,7 @@ def test_dupe_highlight_clicked_again_clears_the_colour(
     # have the same value for a field." Docs silent on clearing: clicking
     # the ticked command again is the only way a user has.
     before = [in_file(p) for p in three_files]
-    load(mainwin, user, qtbot, tmp_path / 'music', 3)
+    load(user, tmp_path / 'music')
     dialogs.answer('QInputDialog.getText', ('artist', True))
     user.click_menu('Dupe highlight')
 
@@ -223,7 +218,7 @@ def test_dupe_highlight_cancelled_stays_unticked(dupe_highlight, mainwin, user, 
     # have the same value for a field." Docs silent on Cancel: a command
     # that did nothing shouldn't show as on.
     before = [in_file(p) for p in three_files]
-    load(mainwin, user, qtbot, tmp_path / 'music', 3)
+    load(user, tmp_path / 'music')
 
     dialogs.answer('QInputDialog.getText', ('', False))
     user.click_menu('Dupe highlight')
@@ -240,7 +235,7 @@ def test_dupe_highlight_with_one_file_selected_stays_unticked(
     # have the same value for a field." Docs silent: with one file there is
     # nothing to compare, so the command shouldn't show as on.
     before = [in_file(p) for p in three_files]
-    load(mainwin, user, qtbot, tmp_path / 'music', 3)
+    load(user, tmp_path / 'music')
     user.click_cell(user.cell(0, 'title'))
 
     dialogs.answer('QInputDialog.getText', ('artist', True))
@@ -260,7 +255,7 @@ def test_dupe_highlight_colours_same_values_apart(dupe_highlight, mainwin, user,
         for name, artist, title in (('01.mp3', 'X', 'T1'), ('02.mp3', 'Y', 'T2'), ('03.mp3', 'X', 'T3'))
     ]
     before = [in_file(p) for p in paths]
-    load(mainwin, user, qtbot, tmp_path / 'music', 3)
+    load(user, tmp_path / 'music')
 
     dialogs.answer('QInputDialog.getText', ('artist', True))
     user.click_menu('Dupe highlight')
@@ -285,7 +280,7 @@ def test_add_two_seconds_keeps_the_fraction(modtime, mainwin, user, qtbot, make_
     paths = [make_audio(f'0{n}.mp3', tmp_path / 'music', title=f'T{n}') for n in (1, 2)]
     for path in paths:
         os.utime(path, ns=(1_000_000_000_500_000_000, 1_000_000_000_500_000_000))
-    load(mainwin, user, qtbot, tmp_path / 'music', 2)
+    load(user, tmp_path / 'music')
 
     user.click_menu('Add 2 seconds to modified time')
 
@@ -301,7 +296,7 @@ def test_add_two_seconds_refused_in_preview_mode(modtime, mainwin, user, qtbot, 
     # synthetic.
     path = make_audio('01.mp3', tmp_path / 'music', title='Song')
     os.utime(path, (1_000_000_000, 1_000_000_000))
-    load(mainwin, user, qtbot, tmp_path / 'music', 1)
+    load(user, tmp_path / 'music')
 
     user.click_menu('Enabl&e Preview Mode')
     user.press(Qt.Key.Key_M, Qt.KeyboardModifier.ControlModifier)
@@ -317,7 +312,7 @@ def test_add_two_seconds_to_a_file_gone_from_disk(modtime, mainwin, user, qtbot,
     # on a file that is gone; the plugin reports the error. The file is
     # synthetic.
     path = make_audio('01.mp3', tmp_path / 'music', title='Song')
-    load(mainwin, user, qtbot, tmp_path / 'music', 1)
+    load(user, tmp_path / 'music')
     os.remove(path)
 
     user.click_menu('Add 2 seconds to modified time')
@@ -346,7 +341,7 @@ def exported_files(save_tags_plugin, mainwin, make_audio, tmp_path, qtbot, user)
     music = tmp_path / 'music'
     paths = [make_audio(f'0{number}.mp3', music, title=f'T{number}') for number in (1, 2)]
     contents = [path.read_bytes() for path in paths]
-    load(mainwin, user, qtbot, music, 2)
+    load(user, music)
     return paths, contents
 
 
@@ -461,7 +456,7 @@ def add_genre_on_the_page(user, dialogs):
 @pytest.fixture
 def song(all_fields, mainwin, make_audio, tmp_path, qtbot, user):
     make_audio('song.mp3', tmp_path / 'music', title='Song', artist='A', genre='Rock')
-    load(mainwin, user, qtbot, tmp_path / 'music', 1)
+    load(user, tmp_path / 'music')
 
 
 def test_show_all_fields_and_back(song, mainwin, user):
@@ -582,7 +577,7 @@ def test_update_to_id3v24(id3_tools, mainwin, user, make_audio, qtbot, tmp_path)
     ]
     before = [in_file(path) for path in paths]
     assert [version(path) for path in paths] == [(2, 3, 0)] * 2
-    load(mainwin, user, qtbot, tmp_path / 'music', 2)
+    load(user, tmp_path / 'music')
     user.click_menu(UPDATE)
     qtbot.waitUntil(lambda: [version(path) for path in paths] == [(2, 4, 0)] * 2)
     user.activate()
@@ -597,7 +592,7 @@ def test_update_to_id3v24_with_the_id3v23_preference(
     # Tag Tools menu." The command's name says what it does, whatever
     # version the preferences write by default. Synthetic file.
     path = v23(make_audio('01.mp3', tmp_path / 'music', title='T1'))
-    load(mainwin, user, qtbot, tmp_path / 'music', 1)
+    load(user, tmp_path / 'music')
     user.click_menu(UPDATE)
     qtbot.waitUntil(lambda: version(path) == (2, 4, 0))
 
@@ -612,7 +607,7 @@ def test_convert_to_utf8(id3_tools, mainwin, user, make_audio, qtbot, tmp_path):
     tags.add(mutagen.id3.TIT2(encoding=1, text=['Song']))
     tags.add(mutagen.id3.TPE1(encoding=0, text=['Artist']))
     tags.save(v2_version=3)
-    load(mainwin, user, qtbot, tmp_path / 'music', 1)
+    load(user, tmp_path / 'music')
     user.click_menu(CONVERT)
     qtbot.waitUntil(lambda: version(path) == (2, 4, 0))
     raw = mutagen.id3.ID3(str(path))
@@ -644,7 +639,7 @@ def test_id3_tools_refused_in_preview_mode(
     # not get written." ID3 Tools write at once, so they refuse, as
     # Modtime + 2sec does. Synthetic file.
     path = v23(make_audio('01.mp3', tmp_path / 'music', title='T1'))
-    load(mainwin, user, qtbot, tmp_path / 'music', 1)
+    load(user, tmp_path / 'music')
     user.click_menu('Enabl&e Preview Mode')
     user.click_menu(command)
     qtbot.waitUntil(lambda: listed() == [('WARNING', PREVIEW_REFUSAL)])
@@ -660,7 +655,7 @@ def test_id3_tools_leave_other_formats_alone(id3_tools, mainwin, user, make_audi
     mp3 = v23(make_audio('01.mp3', music, title='T1'))
     flac = make_audio('02.flac', music, title='T2')
     flac_bytes = flac.read_bytes()
-    load(mainwin, user, qtbot, music, 2)
+    load(user, music)
     user.click_menu(UPDATE)
     qtbot.waitUntil(lambda: version(mp3) == (2, 4, 0))
     user.activate()
@@ -677,7 +672,7 @@ def test_id3_tools_on_a_read_only_file(id3_tools, mainwin, user, make_audio, qtb
     path = v23(make_audio('01.mp3', tmp_path / 'music', title='T1'))
     before = in_file(path)
     os.chmod(path, 0o444)
-    load(mainwin, user, qtbot, tmp_path / 'music', 1)
+    load(user, tmp_path / 'music')
     user.click_menu(command)
     user.activate()
     qtbot.waitUntil(lambda: listed() == [('ERROR', f"Couldn't convert {path}: Permission denied")])

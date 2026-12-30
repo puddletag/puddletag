@@ -25,20 +25,6 @@ Shift = Qt.KeyboardModifier.ShiftModifier
 COLUMNS = 11  # a fresh profile's File-View columns
 
 
-def load(mainwin, qtbot, user, *folders):
-    """Opens the first folder, adds the others (as Add Folder does), and
-    gives the File-View the focus."""
-    table = mainwin._table
-    count = 0
-    for i, folder in enumerate(folders):
-        count += len(list(folder.iterdir()))
-        mainwin.openDir(str(folder), bool(i))
-        qtbot.waitUntil(lambda: table.model().rowCount() == count)
-    user.activate()
-    table.setFocus()
-    return table
-
-
 def names(table):
     return [audio['__filename'] for audio in table.model().taginfo]
 
@@ -159,7 +145,7 @@ def two_folders(mainwin, make_audio, tmp_path, qtbot, user):
         make_audio('b1.mp3', b, title='bravo'),
         make_audio('b2.mp3', b, title='delta'),
     ]
-    table = load(mainwin, qtbot, user, a, b)
+    table = user.load(a, b)
     assert names(table) == ['a1.mp3', 'a2.mp3', 'b1.mp3', 'b2.mp3']
     return table, paths
 
@@ -168,7 +154,7 @@ def two_folders(mainwin, make_audio, tmp_path, qtbot, user):
 def one_folder(mainwin, make_audio, tmp_path, qtbot, user):
     a = tmp_path / 'a'
     paths = [make_audio('a1.mp3', a, title='alpha'), make_audio('a2.mp3', a, title='charlie')]
-    return load(mainwin, qtbot, user, a), paths
+    return user.load(a), paths
 
 
 def click(user, row, field):
@@ -339,12 +325,10 @@ SELECT_COLUMN = {
 
 
 @pytest.fixture
-def loaded(mainwin, make_audio, tmp_path, qtbot, user):
+def loaded(user, make_audio, tmp_path):
     music = tmp_path / 'music'
     paths = [make_audio(f'0{i}.mp3', music, artist=f'Artist {i}', title=f'Title {i}') for i in (1, 2, 3)]
-    table = load(mainwin, qtbot, user, music)
-    assert names(table) == ['01.mp3', '02.mp3', '03.mp3']
-    return table, stamps(paths)
+    return user.load(music, files=paths), stamps(paths)
 
 
 @pytest.mark.parametrize('invert', INVERT.values(), ids=INVERT.keys())
@@ -395,7 +379,7 @@ def test_selection_commands_enabled(mainwin, user, make_audio, tmp_path, qtbot):
     assert not user.action('&Select Column').isEnabled()
     music = tmp_path / 'music'
     make_audio('01.mp3', music, artist='Artist 1', title='Title 1')
-    load(mainwin, qtbot, user, music)
+    user.load(music)
     assert user.action('Select &All').isEnabled()
     assert user.action('&Invert Selection').isEnabled()
     assert user.action('&Select Column').isEnabled()
@@ -412,7 +396,7 @@ def test_selection_commands_enabled(mainwin, user, make_audio, tmp_path, qtbot):
 def four(mainwin, make_audio, tmp_path, qtbot, user):
     music = tmp_path / 'music'
     paths = [make_audio(f'0{i}.mp3', music, artist=f'Artist {i}', title=f'Title {i}') for i in (1, 2, 3, 4)]
-    table = load(mainwin, qtbot, user, music)
+    table = user.load(music)
     assert names(table) == ['01.mp3', '02.mp3', '03.mp3', '04.mp3']
     return table, stamps(paths)
 
@@ -464,7 +448,7 @@ def test_shift_space_opens_no_editor(user, loaded):
 def music(mainwin, make_audio, tmp_path, qtbot, user):
     folder = tmp_path / 'music'
     paths = [make_audio(f'0{i}.mp3', folder, title=f'Title {i}') for i in (1, 2, 3, 4)]
-    table = load(mainwin, qtbot, user, folder)
+    table = user.load(folder)
     assert names(table) == ['01.mp3', '02.mp3', '03.mp3', '04.mp3']
     return table, paths
 
@@ -601,7 +585,7 @@ def albums(mainwin, make_audio, tmp_path, qtbot, user):
             ('d', 'delta', 'yankee', '1'),
         ]
     ]
-    table = load(mainwin, qtbot, user, music)
+    table = user.load(music)
     assert names(table) == ['a.mp3', 'b.mp3', 'c.mp3', 'd.mp3']
     return table, paths
 
@@ -746,7 +730,7 @@ def three(mainwin, make_audio, tmp_path, qtbot, user):
         make_audio(f'{name}.mp3', music, title=title)
         for name, title in [('a', 'charlie'), ('b', 'alpha'), ('c', 'bravo')]
     ]
-    table = load(mainwin, qtbot, user, music)
+    table = user.load(music)
     return table, paths
 
 
@@ -775,7 +759,7 @@ def test_header_sort_keeps_ties_in_order(user, mainwin, make_audio, tmp_path, qt
         make_audio(f'{name}.mp3', music, title=name, album=album)
         for name, album in [('a', 'xray'), ('b', 'yankee'), ('c', 'xray'), ('d', 'yankee')]
     ]
-    table = load(mainwin, qtbot, user, music)
+    table = user.load(music)
     before = stamps(paths)
     click_header(user, 'album')
     assert names(table) == ['a.mp3', 'c.mp3', 'b.mp3', 'd.mp3']
@@ -793,7 +777,7 @@ def test_header_sorts_numbers_by_value(user, mainwin, make_audio, tmp_path, qtbo
         make_audio(f'{name}.mp3', music, title=name, tracknumber=track)
         for name, track in [('a', '10'), ('b', '2'), ('c', '1')]
     ]
-    table = load(mainwin, qtbot, user, music)
+    table = user.load(music)
     before = stamps(paths)
     click_header(user, 'track')
     assert names(table) == ['c.mp3', 'b.mp3', 'a.mp3']
@@ -810,7 +794,7 @@ def test_header_sorts_length_by_time(user, mainwin, make_audio, tmp_path, qtbot)
         make_audio(f'{name}.flac', music, seconds=seconds, title=name)
         for name, seconds in [('a', 78), ('b', 3857), ('c', 599)]
     ]
-    table = load(mainwin, qtbot, user, music)
+    table = user.load(music)
     before = stamps(paths)
     click_header(user, '__length')
     assert [audio['__length'] for audio in table.model().taginfo] == ['01:18', '09:59', '01:04:17']
@@ -830,7 +814,7 @@ def test_header_sorts_file_size_by_bytes(user, mainwin, make_audio, tmp_path, qt
         make_audio('b.aiff', music, seconds=2),
         make_audio('c.flac', music, seconds=1),
     ]
-    table = load(mainwin, qtbot, user, music)
+    table = user.load(music)
     table.setHeaderTags(table.model().headerdata + [('Size', '__file_size')])
     before = stamps(paths)
     click_header(user, '__file_size')
@@ -844,7 +828,7 @@ def test_header_sorts_a_number_column(user, mainwin, make_audio, tmp_path, qtbot
     # sort by value, so 44.1 comes before 48.0.
     music = tmp_path / 'music'
     paths = [make_audio('a.opus', music, title='a'), make_audio('b.mp3', music, title='b')]
-    table = load(mainwin, qtbot, user, music)
+    table = user.load(music)
     table.setHeaderTags(table.model().headerdata + [('Rate', '__frequency_num')])
     before = stamps(paths)
     click_header(user, '__frequency_num')
@@ -881,7 +865,7 @@ DECREASE_FONT = {
 def one_file(mainwin, make_audio, tmp_path, qtbot, user):
     music = tmp_path / 'music'
     paths = [make_audio('01.mp3', music, title='Title 1')]
-    table = load(mainwin, qtbot, user, music)
+    table = user.load(music)
     return table, paths
 
 

@@ -12,6 +12,7 @@ from PyQt6.QtWidgets import QApplication, QCheckBox, QFileDialog, QLabel, QMessa
 
 from puddlestuff import audioinfo, musiclib
 from puddlestuff.puddleobjects import PuddleConfig
+from tag_values import in_file
 
 pytestmark = pytest.mark.ui
 
@@ -23,20 +24,11 @@ Yes = QMessageBox.StandardButton.Yes
 
 
 @pytest.fixture
-def loaded(mainwin, make_audio, tmp_path, qtbot, user):
+def loaded(user, make_audio, tmp_path):
     """music/01.mp3 and music/02.mp3, opened."""
     music = tmp_path / 'music'
     paths = [make_audio(f'0{i}.mp3', music, artist=f'Artist {i}', title=f'Title {i}') for i in (1, 2)]
-    mainwin.openDir(str(music), False)
-    table = mainwin._table
-    wait_for_rows(qtbot, table, paths)
-    user.activate()
-    table.setFocus()
-    return table, paths
-
-
-def in_file(path):
-    return audioinfo.usertags(audioinfo.Tag(str(path)))
+    return user.load(music, files=paths), paths
 
 
 def loaded_paths(table):

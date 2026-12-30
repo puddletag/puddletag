@@ -121,16 +121,13 @@ def calls(dialogs, name):
     return [args for call, args, kwargs in dialogs.calls if call == name]
 
 
-def load(mainwin, user, qtbot, folder, count):
-    mainwin.openDir(str(folder), False)
-    table = mainwin._table
-    qtbot.waitUntil(lambda: table.model().rowCount() == count)
-    user.activate()
-    table.setFocus()
+def load(user, folder):
+    table = user.load(folder)
+    count = table.model().rowCount()
     user.click_cell(user.cell(0, 'title'))
     if count > 1:
         user.click_cell(user.cell(count - 1, 'title'), Shift)
-        qtbot.waitUntil(lambda: len(table.selectedRows) == count)
+        assert len(table.selectedRows) == count
 
 
 @pytest.mark.skipif(os.geteuid() == 0, reason='root can write a read-only file')
@@ -153,7 +150,7 @@ def test_tag_tool_on_a_read_only_file(mainwin, user, make_audio, qtbot, dialogs,
     path = FILES[kind](make_audio)
     before = in_file(path)
     os.chmod(path, 0o444)
-    load(mainwin, user, qtbot, path.parent, 1)
+    load(user, path.parent)
     user.click_menu(MENU[tool])
     user.activate()
     qtbot.waitUntil(lambda: listed() == [('ERROR', writing_error(path))])
@@ -173,7 +170,7 @@ def test_tag_tool_on_read_only_files(mainwin, user, make_audio, qtbot, dialogs, 
     before = [in_file(path) for path in paths]
     for path in paths:
         os.chmod(path, 0o444)
-    load(mainwin, user, qtbot, tmp_path, 2)
+    load(user, tmp_path)
     dialogs.answer('QMessageBox.exec', Yes)
     user.click_menu(MENU['remove_id3'])
     user.activate()
@@ -193,7 +190,7 @@ def test_tag_tool_goes_on_after_a_read_only_file(mainwin, user, make_audio, qtbo
     paths = [make_audio(name, tmp_path, title='Title', artist='Artist') for name in ('01.mp3', '02.mp3')]
     before = [in_file(path) for path in paths]
     os.chmod(paths[0], 0o444)
-    load(mainwin, user, qtbot, tmp_path, 2)
+    load(user, tmp_path)
     dialogs.answer('QMessageBox.exec', Yes)
     user.click_menu(MENU['remove_id3'])
     user.activate()

@@ -23,7 +23,7 @@ from puddlestuff.puddleobjects import ProgressWin, language_locale
 from puddlestuff.tagmodel import Properties
 from puddlestuff.translations import translate
 from test_bundled_plugins import load, tick
-from test_functions import opened, pick
+from test_functions import opened
 from test_windows_menu import windows_menu
 
 pytestmark = pytest.mark.ui
@@ -130,7 +130,7 @@ def test_tag_removal_progress_is_translated(mainwin, user, qtbot, make_audio, tm
     # progress window of a removal is shown in the chosen language
     # (synthetic translation).
     paths = [make_audio(f'0{n}.mp3', tmp_path / 'music', title='Title', artist='Artist') for n in range(1, 4)]
-    load(mainwin, user, qtbot, tmp_path / 'music', 3)
+    load(user, tmp_path / 'music')
     translator = SyntheticTranslation({('Tag Tools', 'Removing %s tag: '): 'Synthetic removing %s: '})
     QApplication.installTranslator(translator)
     try:
@@ -316,7 +316,7 @@ def test_properties_close_reads_as_qts_own(mainwin, user, qtbot, make_audio, tmp
     # Qt, such as the file dialog's, follow the language puddletag is shown
     # in, where Qt has it." Synthetic files.
     make_audio('01.mp3', tmp_path / 'music', title='Title')
-    load(mainwin, user, qtbot, tmp_path / 'music', 1)
+    load(user, tmp_path / 'music')
     shown = lambda: [w for w in mainwin.findChildren(Properties) if w.isVisible()]
     with shown_in('it'):
         user.click_menu('&Properties')
@@ -342,10 +342,10 @@ def test_ok_and_cancel_take_no_alt_letter_from_the_window(mainwin, user, qtbot, 
     # that names them so.
     monkeypatch.setattr(puddleobjects, 'QDialogButtonBox', GnomeButtons)
     make_audio('01.mp3', tmp_path / 'music', title='Title')
-    load(mainwin, user, qtbot, tmp_path / 'music', 1)
+    load(user, tmp_path / 'music')
     user.click_menu('&Functions')
     window = opened(qtbot, CreateFunction)
-    pick(user, qtbot, window.functions, 'Replace with RegExp')
+    user.pick(window.functions, 'Replace with RegExp')
     user.activate(window)
     [case] = [box for box in window.stack.currentWidget().findChildren(QCheckBox) if box.text() == 'Match &Case']
     assert not case.isChecked()

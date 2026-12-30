@@ -37,17 +37,11 @@ def empty_clipboard():
 
 
 @pytest.fixture
-def loaded(mainwin, make_audio, tmp_path, qtbot, user):
+def loaded(user, make_audio, tmp_path):
     """Three MP3s with only a title."""
     music = tmp_path / 'music'
     paths = [make_audio(f'0{i}.mp3', music, title=f'Title {i}') for i in (1, 2, 3)]
-    mainwin.openDir(str(music), False)
-    table = mainwin._table
-    qtbot.waitUntil(lambda: table.model().rowCount() == 3)
-    assert [audio.filepath for audio in table.model().taginfo] == [str(p) for p in paths]
-    user.activate()
-    table.setFocus()
-    return table, paths
+    return user.load(music, files=paths), paths
 
 
 def text_file(tmp_path, text, name='tracks.txt'):
@@ -272,7 +266,7 @@ def test_cancel_the_file_dialog(loaded, qtbot, user, dialogs):
     dialogs.answer('QFileDialog.getOpenFileName', ('', ''))
     user.click_menu('&Text File->Tag')
     qtbot.waitUntil(lambda: len(dialogs.calls) == 1)
-    qtbot.wait(100)  # nothing to wait on: no window is expected
+    user.wait_until_idle()
     assert not [w for w in QApplication.topLevelWidgets() if isinstance(w, ImportTextFile) and w.isVisible()]
     assert in_files(paths) == UNCHANGED
 
@@ -320,7 +314,7 @@ def test_empty_clipboard(loaded, qtbot, user):
     user.activate(window)
     user.click(window.ok)
     qtbot.waitUntil(lambda: not window.isVisible())
-    qtbot.wait(300)  # nothing is written, so there's nothing to wait on
+    user.wait_until_idle()
     user.activate()
     assert in_files(paths) == UNCHANGED
     assert in_table(table) == UNCHANGED

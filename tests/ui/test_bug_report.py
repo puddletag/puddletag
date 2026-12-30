@@ -330,17 +330,6 @@ def test_a_log_too_long_for_github_keeps_its_newest_lines(mainwin, qtbot, user, 
     assert log[-1].endswith('Synthetic newest line')
 
 
-def load(mainwin, qtbot, user, paths):
-    """Opens the files' folder, with the window active and the File-View
-    focused."""
-    mainwin.openDir(str(paths[0].parent), False)
-    table = mainwin._table
-    qtbot.waitUntil(lambda: table.model().rowCount() == len(paths))
-    user.activate()
-    table.setFocus()
-    return table
-
-
 def select(user, rows):
     """Clicks the first row's Title cell and Shift-clicks the last row's."""
     user.click_cell(user.cell(rows[0], 'title'))
@@ -360,7 +349,7 @@ def test_report_lists_the_steps_that_led_there(mainwin, make_audio, tmp_path, qt
     # the user did, in order; selecting rows with the mouse isn't a command.
     music = tmp_path / 'music'
     paths = [make_audio(f'0{i}.mp3', music, artist=f'Artist {i}', title=f'Title {i}') for i in (1, 2)]
-    load(mainwin, qtbot, user, paths)
+    user.load(paths[0].parent, files=paths)
     select(user, [0, 1])
     user.press(Key.Key_R, Ctrl)
     user.activate()
@@ -384,7 +373,7 @@ def test_steps_keep_the_last_twenty(mainwin, make_audio, tmp_path, qtbot, user):
     # so the load is gone.
     music = tmp_path / 'music'
     paths = [make_audio('01.mp3', music, artist='Artist 1', title='Title 1')]
-    load(mainwin, qtbot, user, paths)
+    user.load(paths[0].parent, files=paths)
     for _ in range(20):
         user.press(Key.Key_A, Ctrl)
 
@@ -401,7 +390,7 @@ def test_steps_leave_out_tags_and_names(mainwin, make_audio, tmp_path, qtbot, us
     # report says how many files were loaded, never their names or tags.
     music = tmp_path / 'Synthetic Private Folder'
     paths = [make_audio('Synthetic Name.mp3', music, artist='Artist 1', title='Title 1')]
-    table = load(mainwin, qtbot, user, paths)
+    table = user.load(paths[0].parent, files=paths)
     index = user.cell(0, 'title')
     user.double_click_cell(index)
     table.indexWidget(index).selectAll()
@@ -438,7 +427,7 @@ def test_report_after_extended_tags_names_no_file(mainwin, make_audio, tmp_path,
     # (Ctrl+E), the window cancelled, then the report copied.
     music = tmp_path / 'Synthetic Private Folder'
     paths = [make_audio('Synthetic Private Name.mp3', music, title='Title 1')]
-    load(mainwin, qtbot, user, paths)
+    user.load(paths[0].parent, files=paths)
     select(user, [0])
     user.press(Key.Key_E, Ctrl)
     shown = lambda: [w for w in QApplication.topLevelWidgets() if isinstance(w, ExTags) and w.isVisible()]

@@ -21,14 +21,12 @@ Key = Qt.Key
 
 
 @pytest.fixture
-def loaded(mainwin, make_audio, tmp_path, qtbot, user):
+def loaded(mainwin, user, qtbot, make_audio, tmp_path):
     """Two MP3s titled One and Two, listed, with Stored Tags shown and the
     first file selected."""
     music = tmp_path / 'music'
     paths = [make_audio('01.mp3', music, title='One'), make_audio('02.mp3', music, title='Two')]
-    mainwin.openDir(str(music), False)
-    qtbot.waitUntil(lambda: mainwin._table.model().rowCount() == 2)
-    user.activate()
+    user.load(music, files=paths)
     user.click_menu('Stored Tags')
     [dock] = mainwin.findChildren(StoredTags)
     qtbot.waitUntil(dock.isVisible)

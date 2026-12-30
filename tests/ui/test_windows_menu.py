@@ -9,10 +9,10 @@ from PyQt6.QtCore import QEvent, QPoint, QPointF, QSettings, Qt
 from PyQt6.QtGui import QMouseEvent, QWheelEvent
 from PyQt6.QtWidgets import QApplication, QDockWidget, QMenu, QToolBar, QWidget
 
-from puddlestuff import audioinfo
 from puddlestuff.constants import QT_CONFIG, USER_SHORTCUTS
 from puddlestuff.mainwin.tagpanel import FrameCombo, savesettings
 from puddlestuff.puddleobjects import PuddleConfig
+from tag_values import in_file
 
 pytestmark = pytest.mark.ui
 
@@ -39,10 +39,6 @@ def double_click_title(user, dock):
     """Double-clicks the tool window's title bar, as a user does to float it
     or dock it again."""
     user.double_click(dock, QPoint(dock.width() // 2, 5))
-
-
-def in_file(path):
-    return audioinfo.usertags(audioinfo.Tag(str(path)))
 
 
 def wheel(widget, notches):
@@ -399,7 +395,7 @@ def test_locked_dock_does_not_float(lock_key, mainwin, user, qtbot):
     lock_with_key(mainwin, user, qtbot)
     fs = docks(mainwin)['Filesystem']
     user.double_click(fs, QPoint(fs.width() // 2, 2))
-    qtbot.wait(100)
+    user.wait_until_idle()
     assert not fs.isFloating()
     toggle(user, 'Filesystem')
     qtbot.waitUntil(lambda: not fs.isVisible())

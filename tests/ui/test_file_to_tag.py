@@ -22,19 +22,11 @@ TITLES = ['Opening Hush', 'Zero Crossing', 'Room Tone']
 NAMES = [f'The Silent Frames - 0{i} - {title}.mp3' for i, title in enumerate(TITLES, 1)]
 
 
-def load(mainwin, qtbot, user, paths):
-    mainwin.openDir(str(paths[0].parent), False)
-    table = mainwin._table
-    qtbot.waitUntil(lambda: table.model().rowCount() == len(paths))
-    user.activate()
-    table.setFocus()
-    return table
-
-
 @pytest.fixture
-def loaded(mainwin, make_audio, tmp_path, qtbot, user):
-    paths = [make_audio(name, tmp_path / 'The Silent Frames - Nothing to Hear') for name in NAMES]
-    return load(mainwin, qtbot, user, paths), paths
+def loaded(user, make_audio, tmp_path):
+    folder = tmp_path / 'The Silent Frames - Nothing to Hear'
+    paths = [make_audio(name, folder) for name in NAMES]
+    return user.load(folder, files=paths), paths
 
 
 def in_file(path, *fields):
@@ -87,7 +79,7 @@ def test_folder_names(user, mainwin, make_audio, tmp_path, qtbot):
     # '%artist% - %album%/%track% - %title%' to retrieve the following tag,
     # artist=Justin Bieber, album=Dunno, track=01, title=Kinda Terrible."
     path = make_audio('01 - Kinda Terrible.mp3', tmp_path / 'Music' / 'Justin Bieber - Dunno')
-    load(mainwin, qtbot, user, [path])
+    user.load(path.parent, files=[path])
     user.click_cell(user.cell(0, 'title'))
     set_pattern(user, '%artist% - %album%/%track% - %title%')
     user.press(Key.Key_T, Ctrl)
@@ -102,7 +94,7 @@ def test_mpg_video(user, mainwin, make_audio, tmp_path, qtbot):
     # points to a file over 2 GB, too large for a test.
     path = make_audio('Mozart - The Magic Flute.mpg', tmp_path / 'films')
     video = path.read_bytes()
-    table = load(mainwin, qtbot, user, [path])
+    table = user.load(path.parent, files=[path])
     user.click_cell(user.cell(0, 'title'))
     set_pattern(user, '%artist% - %title%')
     user.click_toolbar('&File->Tag')
@@ -121,7 +113,7 @@ def test_name_the_pattern_does_not_match(user, mainwin, make_audio, tmp_path, qt
         make_audio('Artist - Title.mp3', tmp_path / 'music'),
         make_audio('track01.mp3', tmp_path / 'music', title='Kept'),
     ]
-    table = load(mainwin, qtbot, user, paths)
+    table = user.load(paths[0].parent, files=paths)
     user.press(Key.Key_A, Ctrl)
     set_pattern(user, '%artist% - %title%')
     user.press(Key.Key_T, Ctrl)
