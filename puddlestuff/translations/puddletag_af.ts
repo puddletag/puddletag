@@ -902,6 +902,10 @@ Polish by &lt;b&gt;Tomasz &quot;Ludvick&quot; Niedzielski&lt;/b&gt;
         <translation>Maak oop in leêr manipuleerder</translation>
     </message>
     <message>
+        <source>Hide System Folders</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Subfolders</source>
         <translation type="unfinished"></translation>
     </message>

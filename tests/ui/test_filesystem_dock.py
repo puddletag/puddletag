@@ -545,7 +545,7 @@ def test_right_click_menu_items(mainwin, music, tmp_path, qtbot, user):
     # in File Manager** ..." (menus.txt)
     view = tree(mainwin)
     items = right_click_folder(user, qtbot, view, tmp_path / 'a', 'Show Header')
-    assert items == ['Refresh Directory', 'Show Header', 'Open in File Manager']
+    assert items == ['Refresh Directory', 'Show Header', 'Hide System Folders', 'Open in File Manager']
 
 
 def test_show_header(mainwin, music, tmp_path, qtbot, user):
@@ -570,7 +570,7 @@ def test_hide_header(mainwin, music, tmp_path, qtbot, user):
     right_click_folder(user, qtbot, view, tmp_path / 'a', 'Show Header')
     assert not view.isHeaderHidden()
     items = right_click_folder(user, qtbot, view, tmp_path / 'a', 'Hide Header')
-    assert items == ['Refresh Directory', 'Hide Header', 'Open in File Manager']
+    assert items == ['Refresh Directory', 'Hide Header', 'Hide System Folders', 'Open in File Manager']
     assert view.isHeaderHidden()
 
 
@@ -859,3 +859,18 @@ def test_untick_a_header_column(mainwin, music, tmp_path, qtbot, user):
     assert not header.isSectionHidden(1)
     right_click(user, qtbot, header.viewport(), point, 'Size')
     assert header.isSectionHidden(1)
+
+
+def test_hide_system_folders_toggle(mainwin, music, tmp_path, qtbot, user):
+    view = tree(mainwin)
+    model = view.model()
+    root = model.index('/')
+
+    right_click_folder(user, qtbot, view, tmp_path / 'a', 'Hide System Folders')
+    visible = {
+        model.fileName(model.index(r, 0, root)) for r in range(model.rowCount(root)) if not view.isRowHidden(r, root)
+    }
+    assert visible <= {'home', 'media', 'mnt'}
+
+    view.setHideSystemFolders(False)
+    assert not any(view.isRowHidden(r, root) for r in range(model.rowCount(root)))

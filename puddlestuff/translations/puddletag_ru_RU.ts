@@ -906,6 +906,10 @@ Polish by &lt;b&gt;Tomasz &quot;Ludvick&quot; Niedzielski&lt;/b&gt;
         <translation>Открыть в файловом менеджере</translation>
     </message>
     <message>
+        <source>Hide System Folders</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Subfolders</source>
         <translation>Поддиректории</translation>
     </message>

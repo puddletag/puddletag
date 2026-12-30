@@ -155,6 +155,7 @@ class DirView(QTreeView):
 
         self._select = True
         self._keep_in_view = False  # See _sorted.
+        self._hide_system_folders = False
         # Only the user's scrolling triggers it, not scrollTo.
         self.horizontalScrollBar().actionTriggered.connect(self._user_moved)
         self.verticalScrollBar().actionTriggered.connect(self._user_moved)
@@ -164,6 +165,29 @@ class DirView(QTreeView):
     def setModel(self, model):
         super().setModel(model)
         model.layoutChanged.connect(self._sorted)
+        model.directoryLoaded.connect(self._on_directory_loaded)
+
+    def _on_directory_loaded(self, path):
+        if self._hide_system_folders and path == '/':
+            self._update_system_folders()
+
+    def _update_system_folders(self):
+        model = self.model()
+        root = model.index('/')
+        if not root.isValid():
+            return
+        allowed = {'home', 'media', 'mnt'}
+        for row in range(model.rowCount(root)):
+            name = model.fileName(model.index(row, 0, root))
+            if name:
+                self.setRowHidden(row, root, self._hide_system_folders and name not in allowed)
+
+    def setHideSystemFolders(self, hide):
+        hide = bool(hide)
+        if self._hide_system_folders == hide:
+            return
+        self._hide_system_folders = hide
+        self._update_system_folders()
 
     def _sorted(self):
         """The model lists folders in a thread and sorts them once they're
@@ -224,11 +248,17 @@ class DirView(QTreeView):
             show_header = QAction(translate('Dirview', 'Hide Header'), self)
             connect(show_header, header.hide)
 
+        hide_sys = QAction(translate('Dirview', 'Hide System Folders'), self)
+        hide_sys.setCheckable(True)
+        hide_sys.setChecked(self._hide_system_folders)
+        connect(hide_sys, self.setHideSystemFolders)
+
         open_dir = QAction(translate('Dirview', 'Open in File Manager'), self)
         connect(open_dir, lambda: self.openExtern(index))
 
         menu.addAction(refresh)
         menu.addAction(show_header)
+        menu.addAction(hide_sys)
         menu.addAction(open_dir)
 
         menu.exec(event.globalPos())
@@ -327,6 +357,7 @@ class DirView(QTreeView):
             header.restoreState(settings.value('dirview/header'))
         hide = bool(settings.value('dirview/hide', True))
         self.setHeaderHidden(hide)
+        self.setHideSystemFolders(settings.value('dirview/hide_system_folders', False, type=bool))
 
         if self.isVisible() == False:
             return
@@ -436,6 +467,7 @@ class DirView(QTreeView):
         settings = QSettings(QT_CONFIG, QSettings.Format.IniFormat)
         settings.setValue('dirview/header', self.header().saveState())
         settings.setValue('dirview/hide', self.isHeaderHidden())
+        settings.setValue('dirview/hide_system_folders', self._hide_system_folders)
 
     def selectionChanged(self, selected, deselected):
         QTreeView.selectionChanged(self, selected, deselected)
