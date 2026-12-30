@@ -2074,6 +2074,7 @@ class TagTable(QTableView):
         if (
             event is not None
             and event.type() == QEvent.Type.MouseButtonPress
+            and event.button() == Qt.MouseButton.LeftButton
             and event.modifiers() == Qt.KeyboardModifier.ControlModifier | Qt.KeyboardModifier.ShiftModifier
             and index.isValid()
             and self.selectionModel().isSelected(index)

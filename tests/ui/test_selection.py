@@ -937,4 +937,5 @@ def test_ctrl_shift_click_deselects_a_block_within_a_selection(user, four):
     user.click_cell(user.cell(1, 'title'), Ctrl | Shift)
     user.click_cell(user.cell(2, 'title'), Ctrl | Shift)
     assert selected_rows(table) == [0, 3]
+    user.click_cell(user.cell(0, 'title'))
     untouched(before)
