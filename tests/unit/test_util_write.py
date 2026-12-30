@@ -10,6 +10,7 @@ import mutagen
 import pytest
 
 from puddlestuff import audioinfo, util
+from test_covers import ID3
 
 
 @pytest.mark.skipif(os.geteuid() == 0, reason='root can write a read-only file')
@@ -111,6 +112,20 @@ def test_failed_write_keeps_a_field_set_under_another_name(make_audio):
         util.write(tag, {'disc': ['2']})
     assert audioinfo.usertags(tag) == {'title': ['One'], 'discnumber': ['1']}
     assert audioinfo.usertags(audioinfo.Tag(str(path))) == {'title': ['One'], 'discnumber': ['1']}
+
+
+# menus.txt, Write Previews: "A file that can't be written is left as it
+# was", so what failed to be written doesn't come with the next write.
+@pytest.mark.skipif(os.geteuid() == 0, reason='root can write a read-only file')
+@pytest.mark.parametrize('ext', sorted([*ID3, 'flac', 'm4a']))
+def test_failed_save_leaves_nothing_for_the_next(make_audio, ext):
+    path, tag = loaded(make_audio, ext, {})
+    os.chmod(path, 0o444)
+    with pytest.raises(PermissionError):
+        util.write(tag, {'genre': ['Rock'], 'mood': ['Added']})
+    os.chmod(path, 0o644)
+    util.write(tag, {'title': ['Next']})
+    assert audioinfo.usertags(audioinfo.Tag(str(path))) == {'title': ['Next']}
 
 
 # A write that moves the file's folder and then fails, at the file's own
