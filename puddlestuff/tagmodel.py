@@ -2025,6 +2025,7 @@ class TagTable(QTableView):
                     QItemSelectionModel.SelectionFlag.Deselect | QItemSelectionModel.SelectionFlag.Rows,
                 )
                 self.selectionModel().setCurrentIndex(index, QItemSelectionModel.SelectionFlag.NoUpdate)
+                self.selectionChanged()
                 return
         self._loaded_file = None  # a click on the cell a load selected changes no selection
         QTableView.mousePressEvent(self, event)
