@@ -64,6 +64,12 @@ def test_common_values_of_plain_dicts():
     )
 
 
+def test_common_values_keep_the_first_files_repeats():
+    # Synthetic: the first file's values stay as they are, the others add new ones.
+    tags = [{'artist': ['a', 'a']}, {'artist': ['b', 'a', 'c', 'b']}]
+    assert util.commontags(tags)[0]['artist'] == ['a', 'a', 'b', 'c']
+
+
 def test_common_images():
     assert util.commonimages([]) is None
     image = {'data': b'xx', 'mime': 'image/png'}

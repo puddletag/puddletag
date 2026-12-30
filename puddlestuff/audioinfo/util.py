@@ -114,6 +114,7 @@ def commontags(audios, covers=True):
     tags = {}
     images = []
     imagetags = set()
+    seen = {}
 
     for audio in audios:
         if getattr(audio, 'IMAGETAGS', []):
@@ -135,7 +136,11 @@ def commontags(audios, covers=True):
                     tags[field] += 1
                 else:
                     values = combined[field]
-                    [values.append(v) for v in value if v not in values]
+                    known = seen.setdefault(field, set(values))
+                    for v in value:
+                        if v not in known:
+                            known.add(v)
+                            values.append(v)
             else:
                 combined[field] = value
                 tags[field] = 1
