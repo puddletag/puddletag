@@ -1821,7 +1821,7 @@ class TagTable(QTableView):
         self.model().removeFromUndo(selected)
         index = self.model().index(*last)
         if index.isValid():
-            self.selectionModel().setCurrentIndex(index, QItemSelectionModel.SelectionFlag.NoUpdate)
+            self.setCurrentIndex(index)
         else:
             self.selectionChanged()
         self.filesloaded.emit(bool(self.model().taginfo))
@@ -1914,7 +1914,7 @@ class TagTable(QTableView):
                 # `last` assumes every selected row went
                 self.restoreSelection(saved)
             elif index.isValid():
-                self.selectionModel().setCurrentIndex(index, QItemSelectionModel.SelectionFlag.NoUpdate)
+                self.setCurrentIndex(index)
             else:
                 self.selectionChanged()
             self.filesloaded.emit(bool(self.model().taginfo))
