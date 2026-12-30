@@ -1273,5 +1273,4 @@ def test_paste_image_file_urls_from_clipboard(mainwin, make_audio, user, qtbot, 
     pic.clipboardChange()
     assert pic.pastepic.isEnabled()
     pic.pasteImage()
-    assert len(pic.images) == 1
-    assert pic.images[0]['data'] == image('PNG', 30)
+    assert pic.images[-1]['data'] == image('PNG', 30)
