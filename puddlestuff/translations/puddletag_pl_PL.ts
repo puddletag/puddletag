@@ -943,6 +943,10 @@ Polski: &lt;b&gt;Tomasz „Ludvick” Niedzielski&lt;/b&gt;.
         <translation>Otwórz w menedżerze plików</translation>
     </message>
     <message>
+        <source>Hide System Folders</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Subfolders</source>
         <translation>Podkatalogi</translation>
     </message>

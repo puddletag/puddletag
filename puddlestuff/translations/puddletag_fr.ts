@@ -906,6 +906,10 @@ Double cliquer pour changer la couleur&lt;/p&gt;</translation>
         <translation>Ouvrir dans le gestionnaire de fichiers</translation>
     </message>
     <message>
+        <source>Hide System Folders</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Subfolders</source>
         <translation>Sous-dossiers</translation>
     </message>

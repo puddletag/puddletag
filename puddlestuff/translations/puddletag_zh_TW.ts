@@ -903,6 +903,10 @@ Polish by &lt;b&gt;Tomasz &quot;Ludvick&quot; Niedzielski&lt;/b&gt;
         <translation>在檔案管理員中開啟</translation>
     </message>
     <message>
+        <source>Hide System Folders</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Subfolders</source>
         <translation>子資料夾</translation>
     </message>
