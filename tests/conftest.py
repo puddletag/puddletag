@@ -699,6 +699,20 @@ def real_fpcalc():
     return importlib.import_module('puddlestuff.tagsources.acoust_id')
 
 
+@pytest.fixture
+def x_server():
+    """The DISPLAY of a private X server, for Qt's own X11 platform."""
+    xvfb = shutil.which('Xvfb')
+    if xvfb is None:
+        _missing('Xvfb is not installed')
+    # -displayfd: the server picks a free display and writes its number once it takes clients.
+    with subprocess.Popen(
+        [xvfb, '-displayfd', '1', '-nolisten', 'tcp'], stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True
+    ) as server:
+        yield ':' + server.stdout.readline().strip()
+        server.terminate()
+
+
 class FakeClock:
     """The time module as the tag sources see it: time moves only when
     something waits, each wait kept in ``sleeps``, or when a test advances

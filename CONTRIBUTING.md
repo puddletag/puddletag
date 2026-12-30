@@ -28,9 +28,10 @@ tested on 3.15).
 
 Each start writes a log of every level to `~/.local/state/puddletag/`
 (Help → Messages shows it). A few tests also need ffmpeg, mpcenc,
-fpcalc, appstreamcli, desktop-file-validate and groff (on Debian and
-Ubuntu: `ffmpeg musepack-tools libchromaprint-tools appstream
-desktop-file-utils groff-base`); without them, those tests are skipped.
+fpcalc, appstreamcli, desktop-file-validate, groff and Xvfb (on Debian
+and Ubuntu: `ffmpeg musepack-tools libchromaprint-tools appstream
+desktop-file-utils groff-base xvfb`); without them, those tests are
+skipped.
 
 ## Running the tests
 

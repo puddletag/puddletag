@@ -1087,6 +1087,43 @@ def test_theme_the_desktop_ignores_is_said_at_one_start_only(tmp_path):
     assert [text for level, text in shown['messages'] if level == 'WARNING'] == []
 
 
+DARK_STEPS = """
+palette = QApplication.palette()
+print('DARK', palette.window().color().lightness() < palette.windowText().color().lightness())
+"""
+
+
+# Qt knows KDE's desktop and changes its colours when asked; it doesn't know
+# COSMIC, where it takes another start. Each start is (dark, warnings).
+@pytest.mark.parametrize(
+    ('desktop', 'session', 'starts'),
+    [
+        pytest.param('COSMIC', {}, [(False, [NEXT_START]), (True, [])], id='COSMIC'),
+        pytest.param('KDE', {'KDE_FULL_SESSION': 'true', 'KDE_SESSION_VERSION': '6'}, [(True, [])], id='KDE'),
+    ],
+)
+def test_dark_on_a_real_x_server(tmp_path, x_server, desktop, session, starts):
+    # preferences.txt, Theme and Colours: "**Light** and **Dark** take Qt's own light or
+    # dark colours instead, whatever your desktop's". Synthetic desktop
+    # sessions: the variables each sets, on a private X server.
+    PuddleConfig().set('colours', 'theme', 'dark')
+    unset = ('QT_QPA_PLATFORMTHEME', 'QT_STYLE_OVERRIDE', 'WAYLAND_DISPLAY')
+    env = {key: value for key, value in os.environ.items() if key not in unset}
+    env.update(
+        session,
+        DBUS_SESSION_BUS_ADDRESS='disabled:',
+        DISPLAY=x_server,
+        QT_QPA_PLATFORM='xcb',
+        THEN=DARK_STEPS,
+        XDG_CURRENT_DESKTOP=desktop,
+        XDG_SESSION_TYPE='x11',
+    )
+    for dark, warnings in starts:
+        shown, out = start(tmp_path, env=env)
+        assert f'DARK {dark}' in out.splitlines()
+        assert [text for level, text in shown['messages'] if level == 'WARNING'] == warnings
+
+
 DESKTOP_FILE_STEPS = "print('DESKTOP ' + QApplication.desktopFileName(), flush=True)"
 
 
