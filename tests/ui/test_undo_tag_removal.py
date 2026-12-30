@@ -467,6 +467,25 @@ def test_official_tag_undone_with_cover(mainwin, make_audio, tmp_path, qtbot, us
     check_covers_back(table, paths, fields)
 
 
+def test_id3v1_tag_undone_with_cover(mainwin, make_audio, tmp_path, qtbot, user):
+    # Remove ID3v1 Tag: "Undoable only for mp3 files." (menus.txt)
+    music = tmp_path / 'music'
+    path = mp3(make_audio, '01.mp3', music, artist='Artist 1', title='Title 1')
+    add_cover(path)
+    table = user.load(path.parent, files=[path])
+    select(user, [0])
+    user.click_menu(TOOLS['id3v1'])
+    user.activate()
+    assert tags_listed(path) == 'ID3v2.4, APEv2'
+
+    user.press(Key.Key_Z, Ctrl)
+
+    assert tags_listed(path) == 'ID3v2.4, ID3v1.1, APEv2'
+    assert table.model().taginfo[0]['__tag'] == 'ID3v2.4, ID3v1.1, APEv2'
+    assert covers(audioinfo.Tag(str(path))) == [png()]
+    assert not user.action('&Undo').isEnabled()
+
+
 def read_only(*paths):
     for path in paths:
         os.chmod(path, 0o444)

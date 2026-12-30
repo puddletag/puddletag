@@ -933,6 +933,9 @@ class TagModel(QAbstractTableModel):
             tags['__image'] = audio['__image']
         except KeyError:
             pass
+        # What the undo writes differs from the file, then, even when the
+        # fields and the covers stayed (an ID3v1 tag removed).
+        tags['__tag'] = audio.get('__tag', '')
         if delete:
             with kept_copy(audio.filepath):
                 audio.delete()

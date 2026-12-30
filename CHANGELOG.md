@@ -46,6 +46,8 @@ announces each new release.
 - Files opened, added or refreshed in Preview Mode were listed without
   their covers, and writing any change to them removed the covers from
   the files.
+- Undo brings back the ID3v1 tag that Remove ID3v1 Tag took out of an MP3
+  with a cover.
 - A cover added, changed or removed in the Artwork window is no longer
   thrown away when you select other files, load or refresh a folder, or
   exit without saving it: puddletag asks whether to save it, in one
