@@ -10,6 +10,7 @@ from mutagen.dsdiff import DSDIFF
 from mutagen.dsf import DSF
 from mutagen.id3 import APIC, PairedTextFrame, TextFrame, TimeStampTextFrame, UrlFrame
 from mutagen.wave import WAVE, _WaveFile
+from mutagen.wave import error as WaveError
 
 from . import util
 from ._compatid3 import CompatID3, update_to_v23
@@ -789,6 +790,55 @@ class WAVFileType(WAVE):
             self.info.length = min(self.info.length, longest)
 
 
+_WAV_LIST_INFO_FIELDS = {
+    b'INAM': 'title',
+    b'IART': 'artist',
+    b'IPRD': 'album',
+    b'ICRD': 'year',
+    b'IGNR': 'genre',
+    b'ITRK': 'track',
+    b'ICMT': 'comment',
+}
+
+
+def _read_wav_list_info(filename):
+    """Reads standard RIFF LIST INFO fields from a WAV file."""
+    tags = {}
+    try:
+        with open(filename, 'rb') as f:
+            wav = _WaveFile(f)
+            for chunk in wav.root.subchunks():
+                if chunk.id != 'LIST' or chunk.data_size < 4:
+                    continue
+                f.seek(chunk.data_offset)
+                if f.read(4) != b'INFO':
+                    continue
+                end = chunk.data_offset + chunk.data_size
+                while f.tell() + 8 <= end:
+                    sub_id = f.read(4)
+                    size_bytes = f.read(4)
+                    if len(sub_id) < 4 or len(size_bytes) < 4:
+                        break
+                    sub_size = int.from_bytes(size_bytes, 'little')
+                    data_pos = f.tell()
+                    if data_pos + sub_size > end:
+                        break
+                    field = _WAV_LIST_INFO_FIELDS.get(sub_id)
+                    if field and sub_size > 0:
+                        raw = f.read(sub_size).rstrip(b'\x00')
+                        try:
+                            text = raw.decode('utf-8')
+                        except UnicodeDecodeError:
+                            text = raw.decode('cp1252')
+                        if text:
+                            tags[field] = text
+                    next_pos = data_pos + sub_size + (sub_size % 2)
+                    f.seek(next_pos)
+    except OSError, ValueError, WaveError:
+        return {}
+    return tags
+
+
 def _fit_sizes(filename):
     """Sets the sizes in a WAV's headers to what the file holds: mutagen
     adds the tag at the end they give, and doesn't find it again when that
@@ -999,6 +1049,9 @@ def tag_factory(id3_filetype):
                     self.images = []
             else:
                 self.images = []  # __num_images is 0 without a tag too
+                if isinstance(audio, WAVFileType):
+                    for key, value in _read_wav_list_info(filename).items():
+                        self[key] = [value]
 
             self._tags.update(tags)
             self._tags.update(info_to_dict(audio.info))

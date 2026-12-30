@@ -222,3 +222,40 @@ def test_wav_ffmpeg_wrote_to_a_pipe(tmp_path, make_audio):
             expected.getparams(),
             expected.readframes(expected.getnframes()),
         )
+
+
+def test_list_info_fields_read_when_no_id3_tag_and_saved_to_id3(tmp_path):
+    info_chunk = chunk(
+        b'LIST',
+        b'INFO'
+        + chunk(b'INAM', b'Info Title\0')
+        + chunk(b'IART', b'Info Artist\0')
+        + chunk(b'IPRD', b'Info Album\0')
+        + chunk(b'ICRD', b'2024\0')
+        + chunk(b'IGNR', b'Jazz\0')
+        + chunk(b'ITRK', b'3\0')
+        + chunk(b'ICMT', b'Info Comment\0'),
+    )
+    path = make(tmp_path, riff(FMT, chunk(b'data', SOUND), info_chunk))
+    tag = audioinfo.Tag(str(path))
+    expected = {
+        'title': ['Info Title'],
+        'artist': ['Info Artist'],
+        'album': ['Info Album'],
+        'year': ['2024'],
+        'genre': ['Jazz'],
+        'track': ['3'],
+        'comment': ['Info Comment'],
+    }
+    assert {k: tag[k] for k in expected} == expected
+
+    tag.save()
+    assert fields(path) == expected
+    assert any(name == b'LIST' and data.startswith(b'INFO') for name, data in chunks(path))
+
+
+def test_list_info_ignored_when_id3_tag_exists(tmp_path):
+    info_chunk = chunk(b'LIST', b'INFO' + chunk(b'INAM', b'Info Title\0') + chunk(b'IART', b'Info Artist\0'))
+    path = make(tmp_path, riff(FMT, chunk(b'data', SOUND), info_chunk))
+    save(path, title=['ID3 Title'])
+    assert fields(path) == {'title': ['ID3 Title']}
