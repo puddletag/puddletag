@@ -217,7 +217,8 @@ def pic_to_bin(image):
     data = image[util.DATA]
     format = MIME_FORMATS.get(get_mime(data))
     if format is None:
-        return
+        # Not a kind MP4 has a number for, or damaged: the file keeps its own.
+        return data if isinstance(data, MP4Cover) else None
     return MP4Cover(data, format)
 
 

@@ -46,6 +46,8 @@ announces each new release.
 - Files opened, added or refreshed in Preview Mode were listed without
   their covers, and writing any change to them removed the covers from
   the files.
+- Saving any field of an M4A file removed a cover that isn't a BMP, GIF,
+  JPEG or PNG picture, such as a WebP.
 - Undo brings back the ID3v1 tag that Remove ID3v1 Tag took out of an MP3
   with a cover.
 - A cover added, changed or removed in the Artwork window is no longer

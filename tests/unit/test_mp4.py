@@ -114,6 +114,28 @@ def test_save_keeps_itunes_composer_id(make_audio):
     assert saved['cmID'] == [1234567]
 
 
+# Synthetic: data that is no picture, and a 1x1 WebP.
+NOT_AN_IMAGE = b'not an image'
+WEBP = bytes.fromhex('524946461a000000574542505650384c0d0000002f00000010071011118888fe0700')
+
+
+@pytest.mark.parametrize('data', [NOT_AN_IMAGE, WEBP], ids=['damaged', 'webp'])
+def test_save_keeps_a_cover_mp4_has_no_number_for(make_audio, data):
+    # tags.txt: "MP4 tags also support multiple pictures per file". What the
+    # user didn't change, a save keeps.
+    path = make_audio('song.m4a', title='Before')
+    audio = mutagen.mp4.MP4(path)
+    audio['covr'] = [mutagen.mp4.MP4Cover(data), mutagen.mp4.MP4Cover(FRONT['data'], mutagen.mp4.MP4Cover.FORMAT_PNG)]
+    audio.save()
+
+    atoms, tag = save(path, {'title': ['New']})
+    assert [bytes(c) for c in atoms['covr']] == [data, FRONT['data']]
+    assert atoms['\xa9nam'] == ['New']
+
+    atoms, tag = save(path, {'__image': tag.images[:1]})
+    assert [bytes(c) for c in atoms['covr']] == [data]
+
+
 # tags.txt's field table: each field and its MP4 atom (the table leaves out
 # the © some atom names start with). Synthetic values.
 
