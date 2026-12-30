@@ -16,6 +16,7 @@ from puddlestuff.mainwin.tagpanel import FrameCombo
 from puddlestuff.puddleobjects import ProgressWin
 from puddlestuff.puddletag import PreviewLabel
 from tag_values import in_file
+from test_filter_panel import enter_filter
 
 pytestmark = pytest.mark.ui
 
@@ -607,3 +608,35 @@ def test_write_previews_with_nothing_staged(mainwin, user, loaded, qtbot):
     assert preview_mode(mainwin)
     assert titles_in_files(paths) == [['Title 1'], ['Title 2'], ['Title 3']]
     assert not [w for w in mainwin.findChildren(ProgressWin) if w.isVisible()]
+
+
+def test_undo_last_clear_of_cells(mainwin, user, loaded, qtbot):
+    # "If you've cleared any previews (but not exited Preview Mode), the last
+    # one will be undone." (menus.txt)
+    table, paths = loaded
+    toggle(user)
+    edit(user, qtbot, 0, 'title', 'New')
+    user.click_cell(user.cell(0, 'title'))
+    user.click_menu('Clear Selected &Cells')
+    user.activate()
+    user.press(Key.Key_Z, Ctrl | Shift)
+    assert shown(user, 0, 'title') == ('New', 'bold')
+    assert titles_in_files(paths) == [['Title 1'], ['Title 2'], ['Title 3']]
+
+
+def test_undo_last_clear_with_a_file_hidden_by_the_filter(mainwin, user, loaded, qtbot):
+    # "If you've cleared any previews (but not exited Preview Mode), the last
+    # one will be undone." (menus.txt)
+    table, paths = loaded
+    toggle(user)
+    edit(user, qtbot, 0, 'title', 'New 1')
+    edit(user, qtbot, 1, 'title', 'New 2')
+    user.click_cell(user.cell(0, 'artist'))
+    user.click_cell(user.cell(1, 'artist'), Shift)
+    user.press(Key.Key_F, Ctrl | Shift)
+    enter_filter(user, mainwin, 'artist is "Artist 2"')
+    user.click_cell(user.cell(0, 'artist'))
+    user.press(Key.Key_Z, Ctrl | Shift)
+    enter_filter(user, mainwin, '')
+    assert [shown(user, row, 'title') for row in (0, 1)] == [('New 1', 'bold'), ('New 2', 'bold')]
+    assert titles_in_files(paths) == [['Title 1'], ['Title 2'], ['Title 3']]

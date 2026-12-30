@@ -1252,29 +1252,27 @@ class TagModel(QAbstractTableModel):
 
         rows is the rows that you want to change
         previews -> is the tags that are to be shown."""
+        if not rows or not self.previewMode:
+            return
         taginfo = self.taginfo
-        if rows and (not previews):
-            index = taginfo.index
-            tags = rows
-            previews = []
-            rows = []
-            for audio, preview in tags.items():
-                rows.append(index(audio))
-                previews.append(preview)
-        if not rows:
-            return
-        if not self.previewMode:
-            return
-        unsetrows = rows[len(previews) :]
-
-        if unsetrows:
-            self.unSetTestData(rows=unsetrows)
-        for row, preview in zip(rows, previews):
-            taginfo[row].preview.clear()
-            taginfo[row].update(preview)
-        firstindex = self.index(min(rows), 0)
-        lastindex = self.index(max(rows), self.columnCount() - 1)
-        self.dataChanged.emit(firstindex, lastindex)
+        if previews:
+            unsetrows = rows[len(previews) :]
+            if unsetrows:
+                self.unSetTestData(rows=unsetrows)
+            changes = zip([taginfo[row] for row in rows], previews)
+        else:
+            # Hidden by the Filter, loaded again or gone since: see undo().
+            loaded = {audio.filepath: audio for audio in taginfo + self._filtered}
+            changes = [(loaded[key.filepath], preview) for key, preview in rows.items() if key.filepath in loaded]
+            changed = {id(audio) for audio, preview in changes}
+            rows = [row for row, audio in enumerate(taginfo) if id(audio) in changed]
+        for audio, preview in changes:
+            audio.preview.clear()
+            audio.update(preview)
+        if rows:
+            firstindex = self.index(min(rows), 0)
+            lastindex = self.index(max(rows), self.columnCount() - 1)
+            self.dataChanged.emit(firstindex, lastindex)
         self.fileChanged.emit()
 
     def sort(self, column, order=Qt.SortOrder.DescendingOrder):

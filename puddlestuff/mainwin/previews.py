@@ -60,7 +60,7 @@ def clear_selected_cells():
     files = status['selectedfiles']
     selected = status['selectedtags']
 
-    _previews.append(dict([(f, f.preview) for f in files]))
+    _previews.append(dict([(f, deepcopy(f.preview)) for f in files]))
 
     ret = []
     for fields, f in zip(selected, files):

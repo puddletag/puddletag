@@ -65,6 +65,8 @@ announces each new release.
 - Paste Onto Selection and Copy Selection go by the order you clicked the
   cells in also after you sort, filter or refresh the files. Before, the
   order was then random, and so were the fields the values went to.
+- Undo Last Clear brings back the previews that Clear Selected Cells
+  cleared, and works when the Filter hides one of the files.
 - Files opened, added or refreshed in Preview Mode were listed without
   their covers, and writing any change to them removed the covers from
   the files.
