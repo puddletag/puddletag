@@ -222,10 +222,20 @@ def has_typed_text(files=None):
 
 def model_tag(model, base=audioinfo.AbstractTag):
     class ModelTag(base):
+        _linking = False
+
         def __init__(self, *args, **kwargs):
             self.preview = CaselessDict()
             self.edited = None
             super().__init__(*args, **kwargs)
+
+        def link(self, filename):
+            # What the file has is no preview.
+            self._linking = True
+            try:
+                return super().link(filename)
+            finally:
+                self._linking = False
 
         @property
         def images(self):
@@ -240,7 +250,7 @@ def model_tag(model, base=audioinfo.AbstractTag):
         def images(self, value):
             if not self.IMAGETAGS:
                 return
-            if model.previewMode:
+            if model.previewMode and not self._linking:
                 self.preview['__image'] = value
             else:
                 base.images.fset(self, value)

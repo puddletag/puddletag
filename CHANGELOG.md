@@ -43,6 +43,9 @@ announces each new release.
 
 ### Fixed
 
+- Files opened, added or refreshed in Preview Mode were listed without
+  their covers, and writing any change to them removed the covers from
+  the files.
 - A cover added, changed or removed in the Artwork window is no longer
   thrown away when you select other files, load or refresh a folder, or
   exit without saving it: puddletag asks whether to save it, in one
