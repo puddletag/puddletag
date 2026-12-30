@@ -60,6 +60,9 @@ announces each new release.
 - A regular expression in an Mp3tag tag source no longer freezes the window
   while it searches a page. After 10 seconds it's stopped, and the lookup
   ends with an error that names its line in the tag source.
+- The Extended Tags plugin's window kept the colours of its added, edited
+  and removed fields when the desktop switched between light and dark,
+  which left their text unreadable.
 
 ### Security
 

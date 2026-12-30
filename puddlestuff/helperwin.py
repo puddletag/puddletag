@@ -5,7 +5,7 @@ import logging
 import os
 from copy import deepcopy
 
-from PyQt6.QtCore import QT_TRANSLATE_NOOP, QItemSelectionModel, Qt, pyqtSignal
+from PyQt6.QtCore import QT_TRANSLATE_NOOP, QEvent, QItemSelectionModel, Qt, pyqtSignal
 from PyQt6.QtGui import QBrush, QPalette
 from PyQt6.QtWidgets import (
     QAbstractItemView,
@@ -559,7 +559,7 @@ class StatusWidgetItem(QTableWidgetItem):
     @status.setter
     def status(self, status):
         if status and status in self.statusColors:
-            if self._status == ADD and status != REMOVE:
+            if self._status == ADD and status not in (ADD, REMOVE):
                 return
             self.setBackground(self.statusColors[status])
             self._status = status
@@ -674,6 +674,7 @@ class ExTags(QDialog):
 
         self.table = QTableWidget(0, 2, self)
         self._colors = self._statusColors()
+        self.table.installEventFilter(self)
         self.table.setVerticalHeader(VerticalHeader())
         self.table.verticalHeader().setVisible(False)
         self.table.setSortingEnabled(True)
@@ -901,6 +902,16 @@ class ExTags(QDialog):
 
     def loadSettings(self):
         self.get_fieldlist = gettaglist()
+        self._recolour()
+
+    def eventFilter(self, obj, event):
+        # The table's, not changeEvent: the dialog's own comes before the
+        # table has the new palette.
+        if obj is self.table and event.type() == QEvent.Type.PaletteChange:
+            self._recolour()
+        return super().eventFilter(obj, event)
+
+    def _recolour(self):
         self._colors = self._statusColors()
 
         for row in range(self.table.rowCount()):

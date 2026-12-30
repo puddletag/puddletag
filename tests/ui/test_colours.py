@@ -648,7 +648,6 @@ def test_extended_tags_list_cell_reads_in_a_dark_theme(mainwin, user, make_audio
     assert [in_file(path)['title'] for path in paths] == [['T1'], ['T2']]
 
 
-@pytest.mark.xfail(strict=True, reason='the Extended Tags tool window keeps the colours of the theme it was filled in')
 @pytest.mark.usefixtures('extended_tags_on', 'palette_restored')
 @pytest.mark.parametrize('action', sorted(STATUS))
 def test_extended_tags_tool_window_follows_a_switch_to_dark(action, mainwin, user, qtbot, make_audio, tmp_path):
