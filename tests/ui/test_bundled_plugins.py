@@ -19,6 +19,7 @@ from puddlestuff import audioinfo
 from puddlestuff.constants import SAVEDIR
 from puddlestuff.puddleobjects import ListButtons, PuddleConfig
 from tag_values import in_file
+from test_filter_panel import enter_filter
 from test_plugins import click_check_box, listed_plugins, startup_errors
 from test_preferences import tick as tick_list_item
 
@@ -262,6 +263,41 @@ def test_dupe_highlight_colours_same_values_apart(dupe_highlight, mainwin, user,
 
     assert highlighted(mainwin) == [True, False, True]
     assert [in_file(p) for p in paths] == before
+
+
+def test_dupe_highlight_stays_after_selecting_the_file(
+    dupe_highlight, mainwin, user, qtbot, dialogs, three_files, tmp_path
+):
+    # The plugin's info: "Adds shortcut to Plugins to highlight files which
+    # have the same value for a field." Files 01 and 02 share an artist.
+    load(user, tmp_path / 'music')
+    dialogs.answer('QInputDialog.getText', ('artist', True))
+    user.click_menu('Dupe highlight')
+    user.activate()
+
+    user.click_cell(user.cell(0, 'title'))
+    user.click_cell(user.cell(2, 'title'))
+
+    assert highlighted(mainwin) == [True, True, False]
+
+
+def test_dupe_highlight_cleared_for_a_file_the_filter_hides(
+    dupe_highlight, mainwin, user, qtbot, dialogs, three_files, tmp_path
+):
+    # The plugin's info: "Adds shortcut to Plugins to highlight files which
+    # have the same value for a field."
+    load(user, tmp_path / 'music')
+    dialogs.answer('QInputDialog.getText', ('artist', True))
+    user.click_menu('Dupe highlight')
+    user.activate()
+    enter_filter(user, mainwin, 'title is T1')
+    assert mainwin._table.model().rowCount() == 1
+
+    user.click_menu('Dupe highlight')
+    user.activate()
+    enter_filter(user, mainwin, '')
+
+    assert highlighted(mainwin) == [False] * 3
 
 
 # Modtime + 2sec.

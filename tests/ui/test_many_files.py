@@ -182,6 +182,19 @@ def test_sort_keeps_each_files_cells(user, five):
         assert selected_fields() == before
 
 
+def test_highlight_compares_no_two_files(user, five, monkeypatch):
+    # The docs don't say: speed isn't documented.
+    table, paths = five
+    seen = []
+    cls = type(table.model().taginfo[0])
+    monkeypatch.setattr(cls, '__eq__', lambda a, b: seen.append(1) or a is b, raising=False)
+    table.highlight(table.model().taginfo[::-1])  # as the highlight signal does
+    user.press(Key.Key_A, Ctrl)
+    user.click_cell(user.cell(0, 'title'))
+    table.highlight([])
+    assert seen == []
+
+
 @pytest.mark.parametrize('command', ['remove from list', 'trash'])
 def test_removing_files_fills_the_panels_once(user, five, qtbot, dialogs, command):
     # The docs don't say: speed isn't documented.

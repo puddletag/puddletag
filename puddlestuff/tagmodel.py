@@ -998,11 +998,12 @@ class TagModel(QAbstractTableModel):
         self._prevhighlight = rows[::]
         rows.extend(nolight)
         taginfo = self.taginfo
+        colored = set(map(id, self._colored))
 
         def set_color(row):
             if row < len(taginfo):
                 if row in nolight:
-                    if taginfo[row] in self._colored:
+                    if id(taginfo[row]) in colored:
                         taginfo[row].color = 'highlight'
                     else:
                         taginfo[row].color = None
@@ -1107,19 +1108,11 @@ class TagModel(QAbstractTableModel):
             f.color = None
         for tag in tags:
             tag.color = 'highlight'
-        index = self.taginfo.index
-
-        def row_index(tag):
-            try:
-                return index(tag)
-            except ValueError:
-                return len(self.taginfo)
-
-        rows = list(map(row_index, tags + self._colored))
+        # A file the Filter hides, or no longer listed, has no row.
+        changed = set(map(id, tags + self._colored))
+        rows = [row for row, audio in enumerate(self.taginfo) if id(audio) in changed]
         if rows:
-            top = self.index(min(rows), 0)
-            bottom = self.index(max(rows), self.columnCount() - 1)
-            self.dataChanged.emit(top, bottom)
+            self.updateTable(rows)
         self._colored = tags
 
     def removeFolders(self, folders, v=True):
