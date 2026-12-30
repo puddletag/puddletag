@@ -6,11 +6,14 @@ column header. Each is checked in the table and on disk, where none of
 them writes. Synthetic files.
 """
 
+import json
+
 import pytest
 from PyQt6.QtCore import QPoint, Qt, QTimer
 from PyQt6.QtWidgets import QApplication, QMenu
 
 from puddlestuff import audioinfo
+from puddlestuff.mainwin.patterncombo import PatternCombo
 from puddlestuff.puddleobjects import PuddleConfig
 
 pytestmark = pytest.mark.ui
@@ -926,3 +929,40 @@ def test_font_size_saved(mainwin, user, one_file):
     mainwin.close()
     assert PuddleConfig().get('table', 'fontsize', 0, True) == size + 1
     untouched(before)
+
+
+def test_sort_keeps_the_order_cells_were_clicked_in(user, make_audio, tmp_path):
+    # The docs don't say what a sort does. Paste Onto Selection goes by the
+    # order of the selected cells: "The copied value in artist field will get
+    # to written to the title field and the copied album value will get
+    # written to the originalartist field" (menus.txt). Synthetic files.
+    music = tmp_path / 'music'
+    paths = [
+        make_audio(f'0{i}.mp3', music, album=f'Al{i}', artist=f'Ar{i}', date=f'200{i}', genre=f'G{i}', title=f'T{i}')
+        for i in (1, 2)
+    ]
+    user.load(music, files=paths)
+    user.click_cell(user.cell(1, 'genre'))
+    for field in ('title', 'year', 'artist', 'album'):
+        user.click_cell(user.cell(1, field), Ctrl)
+    click_header(user, 'title')
+    user.press(Key.Key_C, Ctrl)
+    [copied] = json.loads(QApplication.clipboard().text())
+    assert list(copied) == ['genre', 'title', 'year', 'artist', 'album']
+
+
+def test_status_tip_follows_the_selection(mainwin, user, make_audio, tmp_path):
+    # The docs don't say; this is what puddletag does.
+    music = tmp_path / 'music'
+    paths = [make_audio(f'0{i}.mp3', music, album='X', artist=f'A{i}') for i in (1, 2)]
+    user.load(music, files=paths)
+    [box] = mainwin.findChildren(PatternCombo)
+    user.click(box.lineEdit())
+    user.press(Key.Key_A, Ctrl)
+    user.type('%album%')
+    user.table.setFocus()
+    user.click_cell(user.cell(0, 'title'))
+    user.click_cell(user.cell(0, 'artist'), Ctrl)
+    assert user.action('&Format').statusTip() == 'title: <b>X</b>, artist: <b>X</b>'
+    user.press(Key.Key_A, Ctrl)
+    assert user.action('&Format').statusTip().startswith('__filename: <b>X</b>, artist: <b>X</b>')

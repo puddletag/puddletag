@@ -49,6 +49,10 @@ announces each new release.
 - Removing many files from the list, or moving them to the trash, takes
   much less time: 500 of 1,000 files leave the list in 0.03 seconds
   instead of 16.
+- Selecting many files is quicker: Select All on 20,000 files takes 0.3
+  seconds instead of 2.7, and each key typed in the pattern box with that
+  many selected no longer takes a second. Selecting all of them again
+  after sorting or filtering could freeze puddletag for minutes.
 
 ### Fixed
 
@@ -58,6 +62,9 @@ announces each new release.
   `__filename` field, it renamed the file.
 - After you unselected a folder in the Filesystem window, Save could write
   what the Tag Panel showed to another file than the selected one.
+- Paste Onto Selection and Copy Selection go by the order you clicked the
+  cells in also after you sort, filter or refresh the files. Before, the
+  order was then random, and so were the fields the values went to.
 - Files opened, added or refreshed in Preview Mode were listed without
   their covers, and writing any change to them removed the covers from
   the files.

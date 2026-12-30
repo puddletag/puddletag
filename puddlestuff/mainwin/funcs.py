@@ -605,11 +605,10 @@ def update_status(enable=True):
     except findfunc.ParseError as e:
         emit('renamedirstatus', bold_error.format(e.message))
 
-    selected = status['selectedtags']
+    # Not selectedtags, which asks every selected file for its fields.
+    selected = status['firstselection'][1]
     if not selected:
         emit('formatstatus', display_tag(''))
-    else:
-        selected = selected[0]
     try:
         val = tf(pattern, tag, state=state.copy())
         newtag = dict([(key, val) for key in selected])

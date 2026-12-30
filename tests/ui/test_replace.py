@@ -13,6 +13,7 @@ from PyQt6.QtWidgets import QApplication, QStyle, QStyleOptionButton
 from puddlestuff import audioinfo
 from puddlestuff.actiondlg import CreateFunction
 from tag_values import in_table
+from test_table import click_check_box, click_ok, select_columns
 
 pytestmark = pytest.mark.ui
 
@@ -235,5 +236,20 @@ def test_window_opens_on_the_selected_text(loaded, qtbot, user):
     assert not function.controls[2].isChecked()
     assert not function.controls[3].isChecked()
     assert function.tagcombo.currentText() == '__selected'
+    user.click(window.okcancel.cancelButton)
+    assert in_files(paths) == [tags(1), tags(2), tags(3)]
+
+
+def test_starts_with_the_first_cell_shown(mainwin, loaded, qtbot, user):
+    # The docs don't say which cell Replace starts with; this is what a user
+    # expects: one that can be seen. Synthetic files.
+    table, paths = loaded
+    window = select_columns(mainwin, qtbot, user, 'title')
+    click_check_box(user, window, 'Filename')
+    click_ok(qtbot, user, window)
+    user.table.setFocus()
+    user.press(Key.Key_A, Ctrl)
+    window, function = open_replace(user, qtbot)
+    assert function.controls[0].combo.currentText() == 'Artist 1'
     user.click(window.okcancel.cancelButton)
     assert in_files(paths) == [tags(1), tags(2), tags(3)]

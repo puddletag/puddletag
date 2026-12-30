@@ -7,6 +7,7 @@ from collections import defaultdict
 from concurrent.futures import FIRST_COMPLETED, ThreadPoolExecutor, wait
 from contextlib import contextmanager
 from copy import copy, deepcopy
+from itertools import groupby
 from os import path
 from subprocess import Popen
 
@@ -1696,12 +1697,9 @@ class TagTable(QTableView):
         if not self.selectedRows:
             raise IndexError
 
-        get_index = self.model().index
-        isselected = self.selectionModel().isSelected
-
         field_mapping = self.model().columns
         row = min(self.selectedRows)
-        fields = [field_mapping[c] for c in range(self.columnCount()) if isselected(get_index(row, c))]
+        fields = [field_mapping[c] for rows, columns in self._selectedRanges() if row in rows for c in columns]
 
         audio = self.model().taginfo[row]
 
@@ -2506,7 +2504,7 @@ class TagTable(QTableView):
         return self.model().taginfo[row]
 
     def selectCurrentColumn(self):
-        if self.selectedIndexes():
+        if self.selectedRows:
             col = self.currentIndex().column()
             model = self.model()
             topLeft = model.index(0, col)
@@ -2555,13 +2553,43 @@ class TagTable(QTableView):
         Each key contains a list with the selected columns of that row.
 
         {} is returned if nothing is selected."""
-        x = {}
-        for z in self.selectedIndexes():
-            try:
-                x[z.row()].append(z.column())
-            except KeyError:
-                x[z.row()] = [z.column()]
-        return x
+        cells = {}
+        for rows, columns in self._selectedRanges():
+            for row in rows:
+                cells.setdefault(row, []).extend(columns)
+        return cells
+
+    def _selectedRanges(self):
+        """Yields the rows and the columns of each range of selected cells,
+        without the hidden ones: the cells selectedIndexes() gives, in its
+        order. That makes an index of each cell and asks the model for its
+        flags, which takes long for many rows."""
+        shown = [column for column in range(self.columnCount()) if not self.isColumnHidden(column)]
+        for cells in self.selectionModel().selection():
+            columns = [column for column in shown if cells.left() <= column <= cells.right()]
+            rows = range(cells.top(), cells.bottom() + 1)
+            if self.verticalHeader().sectionsHidden():
+                rows = [row for row in rows if not self.isRowHidden(row)]
+            if columns and rows:
+                yield rows, columns
+
+    def _cells(self, columns_of):
+        """The selection of these cells, {row: its columns}, in as few ranges
+        as it takes: Qt looks through every range for each cell it draws, and
+        compares each with each when the selection changes."""
+        index = self.model().index
+        selection = QItemSelection()
+        for columns, rows in groupby(range(self.rowCount()), columns_of.get):
+            rows = list(rows)
+            runs = []
+            for column in columns or ():
+                if runs and column == runs[-1][1] + 1:
+                    runs[-1][1] = column
+                else:
+                    runs.append([column, column])
+            for left, right in runs:
+                selection.select(index(rows[0], left), index(rows[-1], right))
+        return selection
 
     @property
     def selectedTags(self):
@@ -2620,13 +2648,13 @@ class TagTable(QTableView):
         selectedRows = set()
         selectedColumns = set()
 
-        indexes = self.selectedIndexes()
-        for z in indexes:
-            selectedRows.add(z.row())
-            selectedColumns.add(z.column())
-        self.selectedRows = sorted(list(selectedRows))
-        self.selectedColumns = sorted(list(selectedColumns))
-        if len(indexes) > 1 or indexes and self.selectedTags[0].filepath != self._loaded_file:
+        for rows, columns in self._selectedRanges():
+            selectedRows.update(rows)
+            selectedColumns.update(columns)
+        self.selectedRows = sorted(selectedRows)
+        self.selectedColumns = sorted(selectedColumns)
+        cells = len(selectedRows) * len(selectedColumns)
+        if cells > 1 or cells and self.selectedTags[0].filepath != self._loaded_file:
             self._loaded_file = None
 
         if self._select:
@@ -2652,9 +2680,10 @@ class TagTable(QTableView):
     def saveSelection(self):
         taginfo = self.model().taginfo
         fields = [field for title, field in self.model().headerdata]
-        filenames = defaultdict(lambda: set())
+        filenames = {}
         for row, columns in self.currentRowSelection().items():
-            filenames[taginfo[row].filepath] = set(fields[c] for c in columns)
+            # In the order they were clicked, each once: two columns can show the same field.
+            filenames[taginfo[row].filepath] = list(dict.fromkeys(fields[c] for c in columns))
         self.__savedSelection = filenames
         return filenames
 
@@ -2662,27 +2691,14 @@ class TagTable(QTableView):
         if data is None:
             data = self.__savedSelection
 
-        get_index = self.model().index
-        selection = QItemSelection()
-
-        def select_index(row, col):
-            model_index = get_index(row, col)
-            selection.select(model_index, model_index)
-
         columns = dict((field[1], i) for i, field in enumerate(self.model().headerdata))
-
+        cells = {}
         for row, fn in enumerate(z.filepath for z in self.model().taginfo):
-            selected_fields = data.get(fn)
-            if not selected_fields:
-                continue
-
-            for field in selected_fields:
-                column = columns.get(field)
-                if column is not None:
-                    select_index(row, column)
+            if fn in data:
+                cells[row] = [columns[field] for field in data[fn] if field in columns]
 
         self.selectionModel().clear()
-        self.selectionModel().select(selection, QItemSelectionModel.SelectionFlag.SelectCurrent)
+        self.selectionModel().select(self._cells(cells), QItemSelectionModel.SelectionFlag.SelectCurrent)
         self.model().highlight(self.selectedRows)
 
     def removeFolders(self, dirs, valid=True):
@@ -2789,17 +2805,11 @@ class TagTable(QTableView):
     def selectDir(self, previous=False):
         model = self.model()
         modelindex = model.index
-        selection = QItemSelection()
-        merge = selection.merge
         taginfo = model.taginfo
 
         selected = defaultdict(lambda: [])
-        selected_rows = set()
-
-        for index in self.selectedIndexes():
-            if index.row() not in selected_rows:
-                selected[taginfo[index.row()].dirpath].append(index.column())
-                selected_rows.add(index.row())
+        for row, columns in self.currentRowSelection().items():
+            selected[taginfo[row].dirpath].append(columns[0])
 
         dirpaths = defaultdict(lambda: set())
 
@@ -2823,11 +2833,8 @@ class TagTable(QTableView):
                 for row in dirpaths[d]:
                     to_select[row] = columns[-1]
 
-        for row, column in to_select.items():
-            index = modelindex(row, column)
-            merge(QItemSelection(index, index), QItemSelectionModel.SelectionFlag.Select)
-
-        self.selectionModel().select(selection, QItemSelectionModel.SelectionFlag.Select)
+        cells = self._cells({row: [column] for row, column in to_select.items()})
+        self.selectionModel().select(cells, QItemSelectionModel.SelectionFlag.Select)
 
     def showProperties(self):
         f = self.selectedTags[0]
