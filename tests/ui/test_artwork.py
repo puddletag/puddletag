@@ -1251,3 +1251,26 @@ def test_artist_picture_added_to_a_wavpack_file_keeps_its_front_cover(
         ('Artist', 8),
         ('Front', 3),
     ]
+
+
+def test_paste_image_file_urls_from_clipboard(mainwin, make_audio, user, qtbot, tmp_path):
+    from PyQt6.QtCore import QMimeData, QUrl
+    from PyQt6.QtWidgets import QApplication
+
+    music = tmp_path / 'music'
+    make_audio('01.mp3', music, album='Album', title='Title 1')
+    mainwin.openDir(str(music), False)
+    qtbot.waitUntil(lambda: mainwin._table.model().rowCount() == 1)
+    user.activate()
+    png = tmp_path / 'cover.png'
+    png.write_bytes(image('PNG', 30))
+    pic = artwork(user, mainwin, qtbot)
+    select(user, 1)
+
+    mime = QMimeData()
+    mime.setUrls([QUrl.fromLocalFile(str(png))])
+    QApplication.clipboard().setMimeData(mime)
+    pic.clipboardChange()
+    assert pic.pastepic.isEnabled()
+    pic.pasteImage()
+    assert pic.images[-1]['data'] == image('PNG', 30)

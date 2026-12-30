@@ -2180,7 +2180,18 @@ class PicWidget(QWidget):
 
     def pasteImage(self):
         clipboard = QApplication.clipboard()
+        mimedata = clipboard.mimeData()
         image = clipboard.image()
+        if image.isNull() and mimedata and mimedata.hasUrls():
+            exts = ('.jpg', '.jpeg', '.png', '.webp', '.bmp', '.gif')
+            files = [
+                u.toLocalFile() for u in mimedata.urls() if u.isLocalFile() and u.toLocalFile().lower().endswith(exts)
+            ]
+            if files:
+                pics = self.loadPics(*files)
+                if pics:
+                    self.addImages(pics)
+                return
         if not image.isNull():
             data = None
             mimedata = clipboard.mimeData()
@@ -2489,8 +2500,15 @@ class PicWidget(QWidget):
 
     def clipboardChange(self):
         """Test if clipboard has a valid image, and enable menu according it."""
-        image = QApplication.clipboard().image()
-        self.pastepic.setEnabled(not image.isNull())
+        clipboard = QApplication.clipboard()
+        image = clipboard.image()
+        has_img = not image.isNull()
+        if not has_img:
+            mimedata = clipboard.mimeData()
+            if mimedata and mimedata.hasUrls():
+                exts = ('.jpg', '.jpeg', '.png', '.webp', '.bmp', '.gif')
+                has_img = any(u.isLocalFile() and u.toLocalFile().lower().endswith(exts) for u in mimedata.urls())
+        self.pastepic.setEnabled(has_img)
 
 
 class PicWin(QDialog):
