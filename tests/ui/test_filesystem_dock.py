@@ -859,3 +859,27 @@ def test_untick_a_header_column(mainwin, music, tmp_path, qtbot, user):
     assert not header.isSectionHidden(1)
     right_click(user, qtbot, header.viewport(), point, 'Size')
     assert header.isSectionHidden(1)
+
+
+@pytest.mark.parametrize('row, saved', [(2, 0), (4, 2)], ids=['first file left', 'last file left'])
+def test_save_after_unloading_the_folder_above(mainwin, make_audio, tmp_path, qtbot, user, row, saved):
+    # "Save's whatever's currently entered in the Tag Panel to the selected
+    # files" (menus.txt). Unloading is docs-silent. Synthetic.
+    above = [make_audio(f'a{i}.mp3', tmp_path / 'a', title=f'A{i}') for i in (1, 2)]
+    below = [make_audio(f'b{i}.mp3', tmp_path / 'b', title=f'B{i}') for i in (1, 2, 3)]
+    table = user.load(tmp_path / 'a', tmp_path / 'b')
+    user.click_cell(user.cell(row, 'title'))
+    click_folder(user, qtbot, tree(mainwin), tmp_path / 'a', Ctrl)
+    wait_for_rows(qtbot, table, below)
+    user.activate()
+    [panel] = mainwin.findChildren(FrameCombo)
+    assert shown(panel)['title'] == f'B{saved + 1}'
+    assert table.selectedRows == [saved]
+    fill(user, panel, 'title', 'New')
+    user.press(Key.Key_S, Ctrl)
+    qtbot.waitUntil(lambda: in_file(below[saved])['title'] == ['New'])
+    user.wait_until_idle()
+    titles = [f'B{i}' for i in (1, 2, 3)]
+    titles[saved] = 'New'
+    assert [in_file(p)['title'] for p in below] == [[title] for title in titles]
+    assert [in_file(p)['title'] for p in above] == [['A1'], ['A2']]

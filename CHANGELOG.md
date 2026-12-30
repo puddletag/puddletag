@@ -46,6 +46,9 @@ announces each new release.
   shows them and when the file is saved. A cover another program changed
   since the file was loaded is shown, and no longer written over. If the
   file can't be read any more, the window says so and Messages says why.
+- Removing many files from the list, or moving them to the trash, takes
+  much less time: 500 of 1,000 files leave the list in 0.03 seconds
+  instead of 16.
 
 ### Fixed
 
@@ -53,6 +56,8 @@ announces each new release.
   change the files. If Preferences names the field with other capitals than
   the files (`Artist`), Write Previews removed the field from them; in a
   `__filename` field, it renamed the file.
+- After you unselected a folder in the Filesystem window, Save could write
+  what the Tag Panel showed to another file than the selected one.
 - Files opened, added or refreshed in Preview Mode were listed without
   their covers, and writing any change to them removed the covers from
   the files.

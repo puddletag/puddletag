@@ -1126,13 +1126,8 @@ class TagModel(QAbstractTableModel):
             f = [i for i, tag in enumerate(self.taginfo) if tag.dirpath not in folders and not tag.library]
         else:
             f = [i for i, tag in enumerate(self.taginfo) if tag.dirpath in folders and not tag.library]
-        while f:
-            try:
-                self.removeRows(f[0])
-                del f[0]
-                f = [z - 1 for z in f]
-            except IndexError:
-                break
+        for row in reversed(f):
+            self.removeRows(row)
 
     @pyqtSlot(int, result=bool)
     def removeRows(self, position, rows=1, index=QModelIndex()):
@@ -1864,6 +1859,7 @@ class TagTable(QTableView):
         selected = [self.model().taginfo[row] for row in rows]
         curindex = self.currentIndex()
         last = max(rows) - len(rows) + 1, curindex.column()
+        self.clearSelection()  # or each row removed would be a change of selection
         for row in sorted(rows, reverse=True):
             self.model().removeRows(row)
         self.model().removeFromUndo(selected)
@@ -1899,6 +1895,7 @@ class TagTable(QTableView):
         curindex = self.currentIndex()
         last = max(selectedRows) - len(selectedRows) + 1, curindex.column()
         saved = self.saveSelection()
+        self.clearSelection()  # or each row removed would be a change of selection
         libtags = []
         deleted = []
         no_trash = {}  # disk -> [the first file's error, its files in table order]
@@ -2695,7 +2692,12 @@ class TagTable(QTableView):
                 loaded = {tag.dirpath for tag in self.model().taginfo}
                 dirs = set(dirs).union(z for z in loaded if any(issubfolder(d, z, None) for d in dirs))
             self.dirs = list(set(self.dirs).difference(dirs))
-            self.model().removeFolders(dirs, valid)
+            self._select = False  # shown once, not for each row removed
+            try:
+                self.model().removeFolders(dirs, valid)
+            finally:
+                self._select = True
+            self.selectionChanged()
 
     def columns(self):
         """The user's columns and a header holding their order and the
