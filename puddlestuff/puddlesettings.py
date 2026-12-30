@@ -1,4 +1,6 @@
 import os
+import unicodedata
+from collections import Counter
 
 from PyQt6.QtCore import (
     QT_TRANSLATE_NOOP,
@@ -6,6 +8,7 @@ from PyQt6.QtCore import (
     QEvent,
     QItemSelection,
     QItemSelectionModel,
+    QLocale,
     QModelIndex,
     Qt,
     pyqtSignal,
@@ -43,6 +46,7 @@ from .puddleobjects import (
     PuddleConfig,
     create_buddy,
     get_languages,
+    language_locale,
     saved_language,
     savewinsize,
     settings_not_saved,
@@ -134,6 +138,40 @@ class SettingsLineEdit(QWidget):
         return self._desc, str(self._text.text())
 
 
+def language_name(code):
+    """What the language of a translation's code calls itself; the code
+    when it names no language."""
+    locale = language_locale(code)
+    if locale is None:
+        return code
+    # Qt's own name for es_ES is "español de España": the name most of the
+    # language's locales have leaves the country out.
+    names = Counter(
+        other.nativeLanguageName()
+        for other in QLocale.matchingLocales(locale.language(), locale.script(), QLocale.Country.AnyTerritory)
+    )
+    [(name, _)] = names.most_common(1)
+    # title(), unlike upper(), leaves Georgian's first letter as it is written;
+    # Qt 6.4 has no name at all for some languages, such as Latin.
+    return name[:1].title() + name[1:] or code
+
+
+def language_names(codes):
+    """(name, code) for each translation, in alphabetical order. Those with
+    the same name show their country too or, for the same country, their
+    code."""
+    places = {code: (language_name(code), QLocale(code).nativeTerritoryName()) for code in codes}
+    named = Counter(name for name, _ in places.values())
+    placed = Counter(places.values())
+    rows = []
+    for code, (name, country) in places.items():
+        if named[name] > 1:
+            name = f'{name} ({country if country and placed[name, country] == 1 else code})'
+        rows.append((name, code))
+    # Without the accents, Čeština sorts by its C, in every locale.
+    return sorted(rows, key=lambda row: unicodedata.normalize('NFD', row[0]).casefold())
+
+
 class GeneralSettings(QWidget):
     def __init__(self, controls, parent=None):
         QWidget.__init__(self, parent)
@@ -159,22 +197,15 @@ class GeneralSettings(QWidget):
         edit_sort_options = QPushButton(translate('GenSettings', '&Edit sort options'))
 
         self._lang_combo = QComboBox()
-        self._lang_combo.addItems([translate('GenSettings', '<Autodetect>'), translate('GenSettings', 'Default')])
-        self._lang_combo.setCurrentIndex(0)
+        self._lang_combo.addItem(translate('GenSettings', '<Autodetect>'), 'auto')
+        self._lang_combo.addItem(translate('GenSettings', 'Default'), 'default')
+        langs = get_languages([TRANSDIR])
+        for name, code in language_names(langs):
+            self._lang_combo.addItem(name, code)
 
         lang = PuddleConfig().get('main', 'lang', 'auto')
-        langs = get_languages([TRANSDIR])
-        self._lang_combo.addItems(list(langs))
-
-        # Default's text is translated with the window: row 1 stands for it
-        if lang == 'default':
-            self._lang_combo.setCurrentIndex(1)
-        elif lang != 'auto':
-            i = self._lang_combo.findText(lang, Qt.MatchFlag.MatchFixedString)
-            if i < 0:
-                i = self._lang_combo.findText(saved_language(lang, langs) or '', Qt.MatchFlag.MatchFixedString)
-            if i > 1:
-                self._lang_combo.setCurrentIndex(i)
+        row = self._lang_combo.findData(saved_language(lang, langs) or lang)
+        self._lang_combo.setCurrentIndex(max(row, 0))
 
         edit_sort_options.clicked.connect(self.editSortOptions)
 
@@ -213,13 +244,7 @@ class GeneralSettings(QWidget):
             previews.set_sort_options(self._sort_options)
             cparser.set('table', 'sortoptions', self._sort_options)
         if self._lang_combo.count() > 2:
-            index = self._lang_combo.currentIndex()
-            if index > 1:
-                cparser.set('main', 'lang', str(self._lang_combo.currentText()))
-            elif index == 0:
-                cparser.set('main', 'lang', 'auto')
-            elif index == 1:
-                cparser.set('main', 'lang', 'default')
+            cparser.set('main', 'lang', self._lang_combo.currentData())
 
         vals = dict([c.settingValue for c in self._controls])
         for c in controls:

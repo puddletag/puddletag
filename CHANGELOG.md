@@ -37,6 +37,9 @@ announces each new release.
   requests (HTTP errors 503 and 429), as MusicBrainz does at times, is
   asked once more after a few seconds, before the search ends with that
   error.
+- Edit → Preferences → General lists the languages by their own names
+  (Deutsch, Français, Svenska) instead of their files' codes (`de`,
+  `fr`, `sv`).
 
 ### Fixed
 

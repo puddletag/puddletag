@@ -408,6 +408,21 @@ def language_combo(window):
     return combo
 
 
+def shown_languages(window):
+    combo = language_combo(window)
+    return [combo.itemText(row) for row in range(combo.count())]
+
+
+def add_translation(code):
+    """Copies the shipped German file into the user's translations folder
+    as puddletag_<code>.qm (synthetic)."""
+    source = QFile('translations:puddletag_de.qm')
+    assert source.open(QIODevice.OpenModeFlag.ReadOnly)
+    os.makedirs(constants.TRANSDIR, exist_ok=True)
+    with open(os.path.join(constants.TRANSDIR, f'puddletag_{code}.qm'), 'wb') as f:
+        f.write(bytes(source.readAll()))
+
+
 def sort_by_menu(mainwin):
     [menu] = [m for m in mainwin.findChildren(QMenu) if m.title() == 'Sort &By']
     return menu
@@ -447,13 +462,14 @@ def add_sort_option(window, qtbot, user, dialogs, text):
 
 @pytest.mark.parametrize(
     'shown, saved_value',
-    [('de', 'de'), ('Default', 'default'), ('<Autodetect>', 'auto')],
-    ids=['picked', 'default', 'autodetect'],
+    [('Deutsch', 'de'), ('Nederlands', 'nl-nl'), ('Default', 'default'), ('<Autodetect>', 'auto')],
+    ids=['picked', 'picked-code-kept-as-is', 'default', 'autodetect'],
 )
 def test_language_is_saved_and_shown_again(mainwin, qtbot, user, restart, shown, saved_value):
-    # translate.txt:38: "you'll have the option to switch to the language in **Edit->Preferences**"
+    # translate.txt:38: "you'll have the option to switch to the language in **Edit->Preferences**";
+    # preferences.txt, Language: "each by its language's own name (**Deutsch**, **Français**)"
     window = user.open_preferences()
-    user.pick(language_combo(window), 'fr')
+    user.pick(language_combo(window), 'Français')
     user.close_preferences(window)
     window = user.open_preferences()
     user.pick(language_combo(window), shown)
@@ -465,33 +481,91 @@ def test_language_is_saved_and_shown_again(mainwin, qtbot, user, restart, shown,
     assert language_combo(window).currentText() == shown
 
 
-def test_saved_old_afrikaans_name_shows_and_saves_af(mainwin, qtbot, user):
+@pytest.mark.parametrize(
+    'saved_name, shown, code',
+    [('afr', 'Afrikaans', 'af'), ('NL-NL', 'Nederlands', 'nl-nl')],
+    ids=['old-afrikaans', 'other-case'],
+)
+def test_saved_name_of_the_same_language_shows_and_saves_the_files(mainwin, qtbot, user, saved_name, shown, code):
     # preferences.txt, Language: "Choose the language puddletag is shown in
     # ... the others are the translations puddletag found". The Afrikaans
     # file was renamed from afr to af (the maintainer's decision), and a
     # saved afr is read as the file for the same language (synthetic profile).
-    PuddleConfig().set('main', 'lang', 'afr')
+    # The docs don't say what another case does; this keeps what puddletag does.
+    PuddleConfig().set('main', 'lang', saved_name)
     window = user.open_preferences()
-    assert language_combo(window).currentText() == 'af'
+    assert language_combo(window).currentText() == shown
     user.close_preferences(window)
-    assert saved('main', 'lang') == 'af'
+    assert saved('main', 'lang') == code
 
 
 def test_translation_in_the_data_folder_is_offered_after_a_restart(mainwin, qtbot, user, restart):
     # translate.txt:38: "Copy the .qm to ~/.local/share/puddletag/translations ... Next time you start
-    # puddletag you'll have the option to switch to the language in Edit->Preferences". Synthetic: the
-    # shipped German file copied as puddletag_xx.qm.
-    source = QFile('translations:puddletag_de.qm')
-    assert source.open(QIODevice.OpenModeFlag.ReadOnly)
-    os.makedirs(constants.TRANSDIR, exist_ok=True)
-    with open(os.path.join(constants.TRANSDIR, 'puddletag_xx.qm'), 'wb') as f:
-        f.write(bytes(source.readAll()))
+    # puddletag you'll have the option to switch to the language in Edit->Preferences". preferences.txt,
+    # Language: "A translation whose file names no known language shows that code alone." Synthetic:
+    # the shipped German file copied as puddletag_xx.qm.
+    add_translation('xx')
 
     win, user = restarted(restart, qtbot, user)
     window = user.open_preferences()
 
-    combo = language_combo(window)
-    assert 'xx' in [combo.itemText(row) for row in range(combo.count())]
+    assert 'xx' in shown_languages(window)
+
+
+def test_languages_are_listed_by_their_own_names(mainwin, qtbot, user):
+    # preferences.txt, Language: "each by its language's own name (**Deutsch**,
+    # **Français**), in alphabetical order"
+    expected = [
+        '<Autodetect>',
+        'Default',
+        'Afrikaans',
+        'Čeština',
+        'Deutsch',
+        'Español',
+        'Français',
+        'Italiano',
+        'Nederlands',
+        'Polski',
+        'Português',
+        'Svenska',
+        'Русский',
+        '繁體中文',
+    ]
+    window = user.open_preferences()
+    listed = shown_languages(window)
+    user.close_preferences(window, 'Cancel')
+    assert [name for name in listed if name in expected] == expected
+    assert listed[:2] == expected[:2]
+
+
+def test_translations_with_the_same_name_show_their_country(mainwin, qtbot, user):
+    # preferences.txt, Language: "Translations with the same name show their
+    # country too (**Português (Brasil)**)". Synthetic: the shipped German file
+    # copied as puddletag_pt_PT.qm.
+    add_translation('pt_PT')
+    window = user.open_preferences()
+    assert [name for name in shown_languages(window) if name.startswith('Português')] == [
+        'Português (Brasil)',
+        'Português (Portugal)',
+    ]
+    user.pick(language_combo(window), 'Português (Portugal)')
+    user.close_preferences(window)
+    assert saved('main', 'lang') == 'pt_PT'
+
+
+def test_translations_for_the_same_country_show_their_code(mainwin, qtbot, user):
+    # preferences.txt, Language: "or, for the same country, the code in their
+    # file's name (**Nederlands (nl-nl)**)". Synthetic: the shipped German file
+    # copied as puddletag_nl.qm.
+    add_translation('nl')
+    window = user.open_preferences()
+    assert [name for name in shown_languages(window) if name.startswith('Nederlands')] == [
+        'Nederlands (nl)',
+        'Nederlands (nl-nl)',
+    ]
+    user.pick(language_combo(window), 'Nederlands (nl)')
+    user.close_preferences(window)
+    assert saved('main', 'lang') == 'nl'
 
 
 def test_edit_sort_options_adds_a_sort_by_item(mainwin, qtbot, user, dialogs):
