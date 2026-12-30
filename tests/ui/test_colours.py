@@ -16,8 +16,9 @@ from PyQt6.QtGui import QColor, QImage, QPainter, QPalette
 from PyQt6.QtSvg import QSvgRenderer
 from PyQt6.QtWidgets import QApplication
 
+from puddlestuff.helperwin import ExTags
 from puddlestuff.mainwin.artwork import ArtworkWidget
-from puddlestuff.puddleobjects import PuddleConfig
+from puddlestuff.puddleobjects import PuddleConfig, PuddleDock
 from tag_values import in_file
 from test_artwork import BACK, FRONT, put
 from test_bundled_plugins import tick as tick_plugins
@@ -121,6 +122,13 @@ def profile(*entries):
 def dupe_highlight(clean_profile, monkeypatch):
     """Dupe highlight, ticked on the Plugins page in an earlier session."""
     tick_plugins(monkeypatch, 'dupe_fields')
+
+
+@pytest.fixture
+def extended_tags_on(clean_profile, monkeypatch):
+    """The Extended Tags plugin, ticked on the Plugins page in an earlier
+    session: its window is a dock."""
+    tick_plugins(monkeypatch, 'extended_tags')
 
 
 @pytest.fixture
@@ -577,16 +585,22 @@ def open_with_status(user, qtbot, mainwin, make_audio, tmp_path, action):
     user.load(tmp_path / 'music')
     user.click_cell(user.cell(0, 'title'))
     win = open_window(user, qtbot)
+    return win, path, change_field(user, qtbot, win, action)
+
+
+def change_field(user, qtbot, win, action):
+    """Makes a field of the action's kind in Extended Tags; returns its
+    name."""
     if action == 'added':
         add_field(user, qtbot, win, 'genre', 'Rock')
-        return win, path, 'genre'
+        return 'genre'
     if action == 'edited':
         edit_field(user, qtbot, win, 'album', 'New')
-        return win, path, 'album'
+        return 'album'
     click_row(user, win, row_of(win, 'album'))
     user.press(Key.Key_Delete)
     qtbot.waitUntil(lambda: win.table.item(row_of(win, 'album'), 0).background().style() != NO_BRUSH)
-    return win, path, 'album'
+    return 'album'
 
 
 @pytest.mark.usefixtures('dark')
@@ -632,6 +646,36 @@ def test_extended_tags_list_cell_reads_in_a_dark_theme(mainwin, user, make_audio
     user.activate(win)
     user.click(win.okcancel.cancelButton)
     assert [in_file(path)['title'] for path in paths] == [['T1'], ['T2']]
+
+
+@pytest.mark.xfail(strict=True, reason='the Extended Tags tool window keeps the colours of the theme it was filled in')
+@pytest.mark.usefixtures('extended_tags_on', 'palette_restored')
+@pytest.mark.parametrize('action', sorted(STATUS))
+def test_extended_tags_tool_window_follows_a_switch_to_dark(action, mainwin, user, qtbot, make_audio, tmp_path):
+    # preferences.txt, Colours: "in Extended Tags, the fields added, edited
+    # and removed. Until you pick one, each comes from your desktop's theme,
+    # light or dark, with its text kept readable, and changes when the theme
+    # does." The bundled plugin's window stays open through the switch.
+    path = make_audio('01.mp3', tmp_path / 'music', album='Album', title='T1')
+    [win] = mainwin.findChildren(ExTags)
+    dock = win.parent()
+    while not isinstance(dock, PuddleDock):
+        dock = dock.parent()
+    dock.show()
+    user.load(tmp_path / 'music')
+    user.click_cell(user.cell(0, 'title'))
+    qtbot.waitUntil(lambda: win.table.rowCount() == 2)
+    field = change_field(user, qtbot, win, action)
+
+    switch_to_dark(qtbot, mainwin)
+    qtbot.waitUntil(lambda: win.table.palette().color(Role.Base) == dark_palette().color(Role.Base))
+
+    row = row_of(win, field)
+    for column in (0, 1):
+        background, text = item_colours(win.table.item(row, column), win.table)
+        assert contrast(background, text) >= READABLE
+        assert tinted(background) == STATUS[action]
+    assert in_file(path) == {'album': ['Album'], 'title': ['T1']}
 
 
 @pytest.mark.usefixtures('dark')
