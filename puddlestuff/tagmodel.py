@@ -2071,6 +2071,14 @@ class TagTable(QTableView):
             and event.modifiers() == Qt.KeyboardModifier.ControlModifier | Qt.KeyboardModifier.ShiftModifier
         ):
             return QItemSelectionModel.SelectionFlag.SelectCurrent
+        if (
+            event is not None
+            and event.type() == QEvent.Type.MouseButtonPress
+            and event.modifiers() == Qt.KeyboardModifier.ControlModifier | Qt.KeyboardModifier.ShiftModifier
+            and index.isValid()
+            and self.selectionModel().isSelected(index)
+        ):
+            return QItemSelectionModel.SelectionFlag.Deselect
         return QTableView.selectionCommand(self, index, event)
 
     def keyPressEvent(self, event):
