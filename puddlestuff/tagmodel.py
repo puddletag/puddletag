@@ -2078,7 +2078,7 @@ class TagTable(QTableView):
             and index.isValid()
             and self.selectionModel().isSelected(index)
         ):
-            return QItemSelectionModel.SelectionFlag.Deselect
+            return QItemSelectionModel.SelectionFlag.Deselect | QItemSelectionModel.SelectionFlag.Rows
         return QTableView.selectionCommand(self, index, event)
 
     def keyPressEvent(self, event):
