@@ -478,6 +478,22 @@ Polska: &lt;b&gt;Tomasz &quot;Ludvick&quot; Niedzielski&lt;/b&gt;
         <source>&amp;Default</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <source>System</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Light</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Dark</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>&amp;Theme:</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>Column Settings</name>
@@ -2808,6 +2824,14 @@ Vill du fortsätta?</translation>
         <source>%s is busy (%s): trying once more in a few seconds.</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <source>The theme picked in Preferences shows the next time you start puddletag</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Qt %s can&apos;t show the theme picked in Preferences here; puddletag keeps its colours as they are</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>Messages Window</name>
@@ -3475,8 +3499,8 @@ Vill du fortsätta?</translation>
         <translation>Spellista</translation>
     </message>
     <message>
-        <source>Colours</source>
-        <translation>Färger</translation>
+        <source>Theme and Colours</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Genres</source>

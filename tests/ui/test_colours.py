@@ -1,8 +1,8 @@
 """Colours puddletag paints itself, in a light and in a dark desktop
-theme (preferences.txt, Colours): the File-View's rows with previews,
-the rest of a row with a selected cell and the rows Dupe highlight
-marks; the Artwork window's <keep> and <blank> pictures; the Colours page
-that sets them; Extended Tags' added, edited and removed fields; and the
+theme (preferences.txt, Theme and Colours): the File-View's rows with
+previews, the rest of a row with a selected cell and the rows Dupe
+highlight marks; the Artwork window's <keep> and <blank> pictures; the
+Theme and Colours page that sets them; Extended Tags' added, edited and removed fields; and the
 Tag Panel page's refused Row cell. Readable means WCAG 2.x's contrast of
 at least 4.5 between a background and its text, computed here, not by
 puddletag. Palettes, profiles and files are synthetic."""
@@ -195,7 +195,7 @@ def sheet_colours(widget):
 
 
 def page_colours(page, row):
-    """A Colours page row's colour and the colour of its text."""
+    """A Theme and Colours page row's colour and the colour of its text."""
     return item_colours(page.listbox.item(row, 0), page.listbox)
 
 
@@ -234,7 +234,7 @@ def switch_to_dark(qtbot, mainwin):
 
 @pytest.mark.usefixtures('dark')
 def test_preview_row_reads_in_a_dark_theme(mainwin, qtbot, user, make_audio, tmp_path):
-    # preferences.txt, Colours: "Until you pick one, each comes from your
+    # preferences.txt, Theme and Colours: "Until you pick one, each comes from your
     # desktop's theme, light or dark, with its text kept readable, and
     # changes when the theme does." menus.txt: "any values you change that differ
     # from the original will be shown as emboldened text in the File-View".
@@ -348,7 +348,7 @@ def test_dupe_highlight_keeps_its_green_in_a_light_theme(mainwin, qtbot, user, d
 
 @pytest.mark.usefixtures('dark', 'picked_pink')
 def test_picked_preview_colour_keeps_readable_text_in_a_dark_theme(mainwin, qtbot, user, make_audio, tmp_path):
-    # preferences.txt, Colours: a colour picked there is the user's choice,
+    # preferences.txt, Theme and Colours: a colour picked there is the user's choice,
     # which wins. Docs silent on its text; the maintainer's call: where the
     # theme's text doesn't read on it, black or white does.
     songs(make_audio, tmp_path, 'A1', 'A2')
@@ -478,12 +478,12 @@ def test_placeholder_follows_a_switch_to_dark(palette_restored, user, mainwin, q
     assert rgb(viewport.palette().color(viewport.backgroundRole())) == rgb(palette.color(Role.Window))
 
 
-# Preferences > Colours
+# Preferences > Theme and Colours
 
 
 def colours_page(user):
-    """Edit > Preferences > Colours; the window and its page."""
-    window = user.open_preferences('Colours')
+    """Edit > Preferences > Theme and Colours; the window and its page."""
+    window = user.open_preferences('Theme and Colours')
     return window, window.stack.currentWidget()
 
 
@@ -609,7 +609,7 @@ def test_extended_tags_field_reads_in_a_dark_theme(action, mainwin, user, make_a
     # menus.txt: "Open's the Extended Tags Dialog. With it you can edit/see
     # all the supported fields in a file."; "any values you change that
     # differ from the original will be shown as emboldened text in the
-    # File-View and Extended Tags dialog." preferences.txt, Colours: "Until
+    # File-View and Extended Tags dialog." preferences.txt, Theme and Colours: "Until
     # you pick one, each comes from your desktop's theme, light or dark,
     # with its text kept readable". The added, edited and removed fields
     # keep readable text on their colour.
@@ -651,7 +651,7 @@ def test_extended_tags_list_cell_reads_in_a_dark_theme(mainwin, user, make_audio
 @pytest.mark.usefixtures('extended_tags_on', 'palette_restored')
 @pytest.mark.parametrize('action', sorted(STATUS))
 def test_extended_tags_tool_window_follows_a_switch_to_dark(action, mainwin, user, qtbot, make_audio, tmp_path):
-    # preferences.txt, Colours: "in Extended Tags, the fields added, edited
+    # preferences.txt, Theme and Colours: "in Extended Tags, the fields added, edited
     # and removed. Until you pick one, each comes from your desktop's theme,
     # light or dark, with its text kept readable, and changes when the theme
     # does." The bundled plugin's window stays open through the switch.
@@ -710,7 +710,7 @@ def test_refused_row_cell_keeps_its_red_in_a_light_theme(mainwin, user, qtbot):
 
 @pytest.mark.usefixtures('dark', 'picked_pink')
 def test_picked_field_colour_keeps_readable_text_in_a_dark_theme(mainwin, user, make_audio, tmp_path, qtbot):
-    # preferences.txt, Colours: "A colour you pick stays whatever the theme,
+    # preferences.txt, Theme and Colours: "A colour you pick stays whatever the theme,
     # and the text on it is shown in black or white, whichever reads
     # better." A colour picked in an earlier session is kept as picked.
     win, path, field = open_with_status(user, qtbot, mainwin, make_audio, tmp_path, 'added')
@@ -726,7 +726,7 @@ def test_picked_field_colour_keeps_readable_text_in_a_dark_theme(mainwin, user, 
 
 @pytest.mark.usefixtures('dark')
 def test_picked_colour_keeps_readable_text_in_a_list_cell(mainwin, user, make_audio, tmp_path, qtbot):
-    # preferences.txt, Colours: "A colour you pick stays whatever the theme,
+    # preferences.txt, Theme and Colours: "A colour you pick stays whatever the theme,
     # and the text on it is shown in black or white, whichever reads
     # better." A field whose values differ between files is a list; removed,
     # its cell takes the colour picked for removed fields. Synthetic profile:

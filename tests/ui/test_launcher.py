@@ -1071,6 +1071,22 @@ def test_copy_left_by_a_write_cut_short_is_named_at_start(tmp_path):
     assert shown['messages_open']
 
 
+NEXT_START = 'The theme picked in Preferences shows the next time you start puddletag'
+
+
+def test_theme_the_desktop_ignores_is_said_at_one_start_only(tmp_path):
+    # preferences.txt, Theme and Colours: "Where Qt can't change the colours while
+    # puddletag runs, they change the next time you start puddletag, and
+    # Messages says so." Synthetic: Dark, as picked on another desktop;
+    # offscreen, Qt ignores it.
+    PuddleConfig().set('colours', 'theme', 'dark')
+    shown, _ = start(tmp_path)
+    assert [text for level, text in shown['messages'] if level == 'WARNING'] == [NEXT_START]
+    assert shown['messages_open']
+    shown, _ = start(tmp_path)
+    assert [text for level, text in shown['messages'] if level == 'WARNING'] == []
+
+
 DESKTOP_FILE_STEPS = "print('DESKTOP ' + QApplication.desktopFileName(), flush=True)"
 
 

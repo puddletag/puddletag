@@ -130,7 +130,7 @@ def entries(window, field):
 
 
 def colour(window, row):
-    """The row's background as Preferences > Colours sets it."""
+    """The row's background as Preferences > Theme and Colours sets it."""
     return window.table.item(row, 0).background().color().getRgb()[:3]
 
 
@@ -991,9 +991,9 @@ def test_delete_removes_the_field_when_a_cover_is_shown(load, user, qtbot):
 def test_window_colours_match_preferences(mainwin, user):
     # preferences.txt: "in Extended Tags, the fields added, edited and
     # removed." The Extended Tags window paints added rows yellow,
-    # edited ones green and removed ones red on a fresh profile; the Colours
-    # page shows the same.
-    window = user.open_preferences('Colours')
+    # edited ones green and removed ones red on a fresh profile; the Theme
+    # and Colours page shows the same.
+    window = user.open_preferences('Theme and Colours')
     page = window.stack.currentWidget()
 
     assert [page.listbox.item(r, 0).background().color().getRgb()[:3] for r in (2, 3, 4)] == [ADDED, EDITED, REMOVED]

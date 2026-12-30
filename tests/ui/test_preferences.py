@@ -153,9 +153,9 @@ def colour_window(qtbot, page):
 
 
 def pick_colour(user, qtbot, page, row, html, close='OK'):
-    """Double-clicks the Colours page's row, types the colour into the
-    colour window's HTML box and clicks its OK or Cancel; returns the
-    row's colour while the window was open."""
+    """Double-clicks the Theme and Colours page's row, types the colour
+    into the colour window's HTML box and clicks its OK or Cancel; returns
+    the row's colour while the window was open."""
     listbox = page.listbox
     user.double_click(listbox.viewport(), listbox.visualItemRect(listbox.item(row, 0)).center())
     window = colour_window(qtbot, page)
@@ -215,7 +215,6 @@ def edit_tags(user, qtbot, page):
 
 
 PAGE_EDITS = {
-    'Colours': edit_colours,
     'Confirmations': edit_confirmations,
     'General': edit_general,
     'Genres': edit_genres,
@@ -224,6 +223,7 @@ PAGE_EDITS = {
     'Plugins': edit_plugins,
     'Tag Panel': edit_tag_panel,
     'Tags': edit_tags,
+    'Theme and Colours': edit_colours,
 }
 
 
@@ -925,7 +925,7 @@ def test_picked_colour_reaches_the_table(mainwin, user, qtbot, make_audio, tmp_p
     # preferences.txt: "Double-click a row to pick a colour"
     one_song(make_audio, tmp_path)
     user.load(tmp_path / 'music')
-    window = user.open_preferences('Colours')
+    window = user.open_preferences('Theme and Colours')
     live = pick_colour(user, qtbot, window.stack.currentWidget(), 1, '#010203')
     user.close_preferences(window)
 
@@ -945,7 +945,7 @@ def test_colour_window_cancel_reverts_the_colour(mainwin, user, qtbot):
     # preferences.txt: "Only the colours you pick are saved." The colour
     # window's Cancel leaves the colour as it was, and OK saves only the
     # colours picked.
-    window = user.open_preferences('Colours')
+    window = user.open_preferences('Theme and Colours')
     page = window.stack.currentWidget()
     live = pick_colour(user, qtbot, page, 1, '#010203', 'Cancel')
 
@@ -957,14 +957,14 @@ def test_colour_window_cancel_reverts_the_colour(mainwin, user, qtbot):
 
 def test_picked_colours_survive_a_restart(mainwin, user, qtbot, restart):
     # preferences.txt: "A colour you pick stays whatever the theme"
-    window = user.open_preferences('Colours')
+    window = user.open_preferences('Theme and Colours')
     page = window.stack.currentWidget()
     pick_colour(user, qtbot, page, 1, '#010203')
     pick_colour(user, qtbot, page, 2, '#040506')
     user.close_preferences(window)
 
     win, new_user = restarted(restart, qtbot, user)
-    window = new_user.open_preferences('Colours')
+    window = new_user.open_preferences('Theme and Colours')
     page = window.stack.currentWidget()
     assert page.listbox.item(1, 0).background().color().getRgb()[:3] == (1, 2, 3)
     assert page.listbox.item(2, 0).background().color().getRgb()[:3] == (4, 5, 6)

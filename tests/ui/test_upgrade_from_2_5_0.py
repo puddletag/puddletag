@@ -799,9 +799,9 @@ def test_mapping_from_2_5_0_renames_the_field(upgraded, mainwin, user, make_audi
 
 
 def test_preview_colour_from_2_5_0_reaches_the_table(upgraded, mainwin, user, make_audio, tmp_path, qtbot):
-    # preferences.txt, Colours: "in the File-View, the rows of files with
+    # preferences.txt, Theme and Colours: "in the File-View, the rows of files with
     # previews". The colours and the file are synthetic.
-    window = user.open_preferences('Colours')
+    window = user.open_preferences('Theme and Colours')
     listbox = window.stack.currentWidget().listbox
     shown = {listbox.item(r, 0).text(): listbox.item(r, 0).background().color().getRgb()[:3] for r in range(1, 5)}
     user.close_preferences(window, 'Cancel')
@@ -841,7 +841,7 @@ def tag_sources_window(user, qtbot):
 def test_extended_tags_colours_2_5_0_saved_by_default_follow_the_theme(
     upgraded, mainwin, user, make_audio, tmp_path, qtbot
 ):
-    # preferences.txt, Colours: "Until you pick one, each comes from your
+    # preferences.txt, Theme and Colours: "Until you pick one, each comes from your
     # desktop's theme, light or dark, with its text kept readable, and
     # changes when the theme does." ... "Only the colours you pick are
     # saved." 2.5.0's OK saved its own (swapped) defaults, added green and

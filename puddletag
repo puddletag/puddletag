@@ -67,7 +67,7 @@ def init(options, qapp):
 
     Parses command line options. Upgrades the settings. Loads
     Translations. Sets fontsize."""
-    from puddlestuff import changeset, logger, version_string
+    from puddlestuff import changeset, logger, theme, version_string
     from puddlestuff.logger import init_logger
     from puddlestuff.puddleobjects import check_settings_folders
     from puddlestuff.settings_upgrade import upgrade, upgrade_tag_sources
@@ -87,6 +87,7 @@ def init(options, qapp):
     check_settings_folders()
     unfinished_saves()
     upgrade()
+    theme.start()
 
     load_language(qapp, options.langfile)
     # Once the language is loaded: tagsources.conf holds labels in it.
@@ -271,6 +272,7 @@ if __name__ == '__main__':
     from puddlestuff import errorhook
 
     migrate_settings()
+    from puddlestuff import theme
     from puddlestuff.puddleobjects import (
         PuddleConfig,
         get_icon,
@@ -281,7 +283,7 @@ if __name__ == '__main__':
     )
 
     # Init.
-    app = QApplication(sys.argv)
+    app = QApplication([sys.argv[0], *theme.arguments(), *sys.argv[1:]])
     errorhook.install(app)
     init(options, app)
 

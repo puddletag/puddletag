@@ -21,6 +21,11 @@ announces each new release.
   already load lists its WAV files too; to leave them out, list the
   kinds you want in Edit → Preferences → Tags → **Restrict incoming
   files to** (#644).
+- Edit → Preferences → Theme and Colours, called Colours before, has a
+  **Theme**: Light or Dark show puddletag in Qt's own light or dark
+  colours, whatever the desktop's or where puddletag didn't follow its dark
+  theme. System, the default, follows the desktop as before. Needs Qt 6.10
+  or later (#1047).
 
 ### Changed
 

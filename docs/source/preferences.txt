@@ -114,8 +114,20 @@ Filename pattern:
 ^^^^^^^^^^^^^^^^^
 The default filename pattern to use when saving playlists.
 
-Colours
--------
+Theme and Colours
+-----------------
+
+**Theme** sets the colours puddletag is shown in. **System**, the default,
+takes your desktop's. **Light** and **Dark** take Qt's own light or dark
+colours instead, whatever your desktop's: pick one to have puddletag look
+different, or where it doesn't follow your desktop's dark theme. All of
+puddletag changes as you pick one: **OK** keeps it, **Cancel** goes back to
+the one before. Where Qt can't change the colours while puddletag runs, they
+change the next time you start puddletag, and
+:ref:`Messages <messages_window>` says so. The backgrounds below change with
+the theme, except those you picked. **Light** and **Dark** need Qt 6.10 or
+later (**Help->About Qt** shows yours): with an older one the colours may stay
+as they are, and **Messages** says so.
 
 The background colours puddletag paints itself: in the File-View, the
 rows of files with previews and the rest of a row that has a selected
