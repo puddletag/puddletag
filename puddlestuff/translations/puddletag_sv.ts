@@ -261,6 +261,43 @@ Polska: &lt;b&gt;Tomasz &quot;Ludvick&quot; Niedzielski&lt;/b&gt;
     </message>
 </context>
 <context>
+    <name>Apple Music</name>
+    <message>
+        <source>Apple Music gets too many requests. Try again in a minute.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Apple Music&apos;s reply couldn&apos;t be read.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>&lt;p&gt;Enter search parameters here. If empty, the selected files are used.&lt;/p&gt;
+        &lt;ul&gt;&lt;li&gt;&lt;b&gt;artist;album&lt;/b&gt; searches for a specific artist/album pair.&lt;/li&gt;
+        &lt;li&gt;Anything else is searched as words from the artist&apos;s name and the album&apos;s title.&lt;/li&gt;&lt;/ul&gt;</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Retrieve Cover</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Cover size in pixels (10000 gives the largest Apple has):</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Store&apos;s country:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Cover format (PNG files are about 3 times larger):</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Album or Artist required.</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>Artwork</name>
     <message>
         <source>Enter a description</source>
@@ -2666,6 +2703,10 @@ Vill du fortsätta?</translation>
     </message>
     <message>
         <source>Retrieving album %s</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Apple Music is busy: trying once more in a few seconds.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>

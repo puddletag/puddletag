@@ -873,7 +873,15 @@ def test_profile_editor_offers_the_built_in_sources(mainwin, user, qtbot):
     user.click(button(editor, 'Cancel'))
     qtbot.waitUntil(lambda: QApplication.activeModalWidget() is profiles)
     user.click(button(profiles, 'Cancel'))
-    assert listed == {'AcoustID', 'Discogs.com', 'FreeDB', 'MusicBrainz', 'Second Source', 'Synthetic Source'}
+    assert listed == {
+        'AcoustID',
+        'Apple Music',
+        'Discogs.com',
+        'FreeDB',
+        'MusicBrainz',
+        'Second Source',
+        'Synthetic Source',
+    }
 
 
 def test_profile_skips_a_tag_source_that_is_gone(mainwin, make_audio, user, qtbot, tmp_path, restart, dialogs):
