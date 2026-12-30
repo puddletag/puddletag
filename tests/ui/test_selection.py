@@ -926,3 +926,18 @@ def test_font_size_saved(mainwin, user, one_file):
     mainwin.close()
     assert PuddleConfig().get('table', 'fontsize', 0, True) == size + 1
     untouched(before)
+
+
+def test_ctrl_shift_click_deselects_a_block_within_a_selection(user, four, qtbot):
+    # Ctrl+Shift+click on an already selected row deselects the range from the
+    # anchor row instead of adding to the selection.
+    table, before = four
+    user.press(Key.Key_A, Ctrl)
+    assert selected_rows(table) == [0, 1, 2, 3]
+    user.click_cell(user.cell(1, 'title'), Ctrl | Shift)
+    user.click_cell(user.cell(2, 'title'), Ctrl | Shift)
+    assert selected_rows(table) == [0, 3]
+    qtbot.keyRelease(table.window().windowHandle(), Key.Key_Shift)
+    qtbot.keyRelease(table.window().windowHandle(), Key.Key_Control)
+    user.click_cell(user.cell(0, 'title'))
+    untouched(before)
