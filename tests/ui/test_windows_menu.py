@@ -705,9 +705,7 @@ def test_reset_layout_docks_a_window_added_later(mainwin, user, qtbot):
     # first lays them out: each docked in its place, shown or hidden as on a
     # first start, and the toolbar back at the top." Synthetic: the window
     # stands in for a music library's, which comes through addDock once
-    # Tools > Import Music Library... loads one. No library can load in the
-    # tests, and a loaded one gets no window today: Qt refuses the place
-    # addDock is given.
+    # Tools > Import Music Library... loads one.
     mainwin.addDock('Synthetic Window', SyntheticWindow, RIGHT)
     window = docks(mainwin)['Synthetic Window']
     qtbot.waitUntil(window.isVisible)

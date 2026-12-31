@@ -255,7 +255,11 @@ All tracks in the first folder will have discnumber=1. All tracks in folder 2 wi
 
 Import Music Library...
 ^^^^^^^^^^^^^^^^^^^^^^^
-Open's a dialog to allow you to import a supported Music Library into puddletag to edit its tags. Only QuodLibet is supported for now.
+Choose a supported music library to browse its artists and albums in the Music Library window. Quod Libet appears if its Python library is installed.
+
+For Rhythmbox, choose its ``rhythmdb.xml`` file, usually in ``~/.local/share/rhythmbox/``. The window lists songs whose local files exist when you import the library. It skips streams, missing files and duplicate paths. Use **Search** to narrow the list, or search with an empty box to show every artist again.
+
+Select an artist or album to load the files into the File-View. The tree uses the information in the database at import time. The File-View reads the current tags from the files and saves your edits there. puddletag leaves the Rhythmbox database unchanged.
 
 Replace :key:`Replace...`
 ^^^^^^^^^^^^^^^^^^^^^^^^^

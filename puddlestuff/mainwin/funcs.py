@@ -3,7 +3,7 @@ import logging
 from collections import OrderedDict
 from functools import partial
 
-from PyQt6.QtCore import QT_TRANSLATE_NOOP, QMimeData, QObject, pyqtSignal
+from PyQt6.QtCore import QT_TRANSLATE_NOOP, QMimeData, QObject, Qt, pyqtSignal
 from PyQt6.QtWidgets import QApplication, QMessageBox
 
 from .. import about as about
@@ -624,7 +624,7 @@ class _SignalObject(QObject):
     renamedirstatus = pyqtSignal(str, name='renamedirstatus')
     formatstatus = pyqtSignal(str, name='formatstatus')
     onetomany = pyqtSignal(dict, name='onetomany')
-    adddock = pyqtSignal(str, object, int, name='adddock')
+    adddock = pyqtSignal(str, object, Qt.DockWidgetArea, name='adddock')
     highlight = pyqtSignal(list, name='highlight')
     writeaction = pyqtSignal([object, object, dict], name='writeaction')
 

@@ -18,472 +18,93 @@
 # along with this program; if not, write to the Free Software
 # Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 
-import os
 from collections import defaultdict
 from os import path
+from urllib.error import URLError
 from urllib.request import url2pathname
-from xml.sax import make_parser
-from xml.sax.handler import ContentHandler
+from xml.etree import ElementTree
 
-from PyQt6.QtCore import QDir, QUrl
+from PyQt6.QtCore import QStandardPaths
 from PyQt6.QtWidgets import QFileDialog, QHBoxLayout, QLabel, QLineEdit, QPushButton, QVBoxLayout, QWidget
 
-from .. import audioinfo, musiclib
-from ..util import translate
-
-FILENAME, PATH = audioinfo.FILENAME, audioinfo.PATH
+from .. import musiclib
+from ..audioinfo import PATH
+from ..constants import BLANK
+from ..util import to_string, translate
 
 name = 'Rhythmbox'
 description = 'Rhythmbox Database'
 author = 'concentricpuddle'
 
 
-def getFilename(filename):
-    filename = url2pathname(filename)
+class RhythmDB:
+    """Browse a snapshot of Rhythmbox's local songs. Edits go to the files."""
 
-    if filename.startswith('file://'):
-        filename = filename[len('file://') :]
-        return {
-            '__dirpath': path.dirname(filename),
-            PATH: filename,
-            FILENAME: path.basename(filename),
-            '__ext': path.splitext(filename)[1][1:],
-            '__dirname': path.basename(path.dirname(filename)),
-        }
-
-
-getTime = lambda date: audioinfo.strtime(int(date))
-getCreated = lambda created: {'__created': getTime(created)}
-getModified = lambda modified: {'__modified': getTime(modified)}
-getLength = lambda length: {'__length': audioinfo.strlength(int(length))}
-getBitRate = lambda bitrate: {'__bitrate': f'{bitrate} kb/s'}
-
-CONVERSION = {
-    'title': 'title',
-    'genre': 'genre',
-    'artist': 'artist',
-    'album': 'album',
-    'track-number': 'track',
-    'duration': getLength,
-    'file-size': '__size',
-    'location': getFilename,
-    'first-seen': getCreated,
-    'mtime': getModified,
-    'last-seen': '__last_seen',
-    'bitrate': getBitRate,
-    'disc-number': 'discnumber',
-}
-
-setLength = lambda length: {'duration': str(audioinfo.lnglength(length))}
-setCreated = lambda created: {'first-seen': str(audioinfo.lngtime(created))}
-setBitrate = lambda bitrate: {'bitrate': str(audioinfo.lngfrequency(bitrate) / 1000)}
-setModified = lambda modified: {'last-seen': str(audioinfo.lngtime(modified))}
-setFilename = lambda filename: {'location': 'file://' + str(QUrl.toPercentEncoding(filename, '/()"\'')).encode('utf8')}
-
-RECONVERSION = {
-    'title': 'title',
-    'artist': 'artist',
-    'album': 'album',
-    'track': 'track-number',
-    'discnumber': 'disc-number',
-    'genre': 'genre',
-    '__length': setLength,
-    '__created': setCreated,
-    '__bitrate': setBitrate,
-    '__modified': setModified,
-    '__filename': setFilename,
-    '__size': 'file-size',
-}
-
-SUPPORTEDTAGS = ['artist', 'genre', 'title', 'track', '__size', 'album']
-
-
-class DBParser(ContentHandler):
-    indent = ' ' * 4
-
-    def __init__(self):
-        # Information is stored as follows:
-        # self.albums is a dictionary with each key being an artist.
-        # self.albums[key] is also a dictionary with album names as keys
-        # and an integer specifying the index of the album in self.tracks
-        # self.tracks being a list of lists, each of which contains the
-        # track metadata for an album as dictionaries.
-        self.tagval = ''
-        self.name = ''
-        self.stargetting = False
-        self.values = {}
-        self.current = '#nothing'
-        self.tracks = []
-        self.albums = defaultdict(lambda: {})
-        self.extravalues = []
-        self.extras = False
-        self.extratype = ''
-
-    def characters(self, ch):
-        try:
-            self.values[self.current] += ch
-        except KeyError:
-            self.values[self.current] = ch
-
-    def endElement(self, name):
-        if name == 'entry' and self.stargetting:
-            self.stargetting = False
-
-            if not self.extras:
-                tag = {}
-                for field, value in self.values.items():
-                    try:
-                        tag.update(CONVERSION[field](value.strip()))
-                    except TypeError:
-                        tag[CONVERSION[field]] = value.strip()
-                    except KeyError:
-                        tag[f'#{field}'] = value.strip()
-
-                f = ((k, v.strip()) for k, v in tag.items())
-                tag = dict((k, v) for k, v in f if v)
-
-                album = tag.get('album', '')
-                artist = tag.get('artist', '')
-
-                albums = self.albums[artist]
-                if album not in albums:
-                    albums[album] = len(self.tracks)
-                    self.tracks.append([tag])
-                else:
-                    self.tracks[albums[album]].append(tag)
-            else:
-                x = ((k, v.strip()) for k, v in self.values.items())
-                x = dict((k, v) for k, v in x if v)
-                x['name'] = self.extratype
-                self.extratype = ''
-                self.extravalues.append(x)
-                self.extras = False
-            self.values = {}
-
-    def _escapedText(self, txt):
-        result = txt
-        result = result.replace('&', '&amp;')
-        result = result.replace('<', '&lt;')
-        result = result.replace('>', '&gt;')
-        return result
-
-    def parse_file(self, filename):
-        parser = make_parser()
-        parser.setContentHandler(self)
-        try:
-            parser.parse(filename)
-        except ValueError as e:
-            if not os.path.exists(filename):
-                msg = f'{filename} does not exist.'
-            else:
-                msg = f'{filename} is not a valid Rhythmbox XML database.'
-            raise musiclib.MusicLibError(0, msg) from e
-        except OSError as detail:
-            if not os.path.exists(filename):
-                msg = f'{filename} does not exist.'
-            else:
-                msg = detail.strerror()
-            raise musiclib.MusicLibError(0, msg) from detail
-        self.filename = filename
-        return self.albums, self.tracks
-
-    def startElement(self, name, attrs):
-        def startelement(name, attrs):
-            if name == 'entry':
-                if attrs.get('type') == 'song':
-                    self.stargetting = True
-                else:
-                    self.extratype = attrs.get('type')
-                    self.extras = True
-                    self.stargetting = True
-            if self.stargetting and name != 'entry':
-                self.current = name
-                self.values[name] = ''
-
-        if name == 'rhythmdb':
-            version = attrs.get('version')
-            self.head = f'<?xml version="1.0" standalone="yes"?>\n  <rhythmdb version="{version}">'
-            self.startElement = startelement
-
-
-class RhythmDB(ContentHandler):
-    indent = ' ' * 4
+    files_only = True
 
     def __init__(self, filename):
-        # Information is stored as follows:
-        # self.albums is a dictionary with each key being an artist.
-        # self.albums[key] is also a dictionary with album names as keys
-        # and an integer specifying the index of the album in self.tracks
-        # self.tracks being a list of lists, each of which contains the
-        # track metadata for an album as dictionaries.
-        self.tagval = ''
-        self.name = ''
-        self.stargetting = False
-        self.values = {}
-        self.current = 'nothing'
-        self.tracks = []
-        self.albums = {}
-        self.extravalues = []
-        self.extras = False
-        self.extratype = ''
-        parser = make_parser()
-        parser.setContentHandler(self)
+        self._songs = {}
+        self._artists = defaultdict(lambda: defaultdict(list))
         try:
-            parser.parse(filename)
-        except ValueError as e:
-            if not os.path.exists(filename):
-                msg = translate('Rhythmbox', '{} does not exist.').format(filename)
-            else:
-                msg = translate('Rhythmbox', '{} is not a valid Rhythmbox XML database.').format(filename)
+            with open(filename, 'rb') as source:
+                events = ElementTree.iterparse(source, events=('start', 'end'))
+                _, root = next(events)
+                if root.tag != 'rhythmdb':
+                    raise ValueError
+                for event, entry in events:
+                    if event == 'end' and entry.tag == 'entry':
+                        if entry.get('type') == 'song':
+                            self._add_song(entry)
+                        root.clear()
+        except (ElementTree.ParseError, ValueError) as e:
+            msg = translate('Rhythmbox', '{} is not a valid Rhythmbox XML database.').format(filename)
             raise musiclib.MusicLibError(0, msg) from e
         except OSError as detail:
-            if not os.path.exists(filename):
+            if not path.exists(filename):
                 msg = translate('Rhythmbox', '{} does not exist.').format(filename)
             else:
                 msg = detail.strerror
             raise musiclib.MusicLibError(0, msg) from detail
-        self.filename = filename
 
-    def startElement(self, name, attrs):
-        def startelement(name, attrs):
-            if name == 'entry':
-                if attrs.get('type') == 'song':
-                    self.stargetting = True
-                else:
-                    self.extratype = attrs.get('type')
-                    self.extras = True
-                    self.stargetting = True
-            if self.stargetting and name != 'entry':
-                self.current = name
-                self.values[name] = ''
-
-        if name == 'rhythmdb':
-            version = attrs.get('version')
-            self.head = f'<?xml version="1.0" standalone="yes"?>\n  <rhythmdb version="{version}">'
-            self.startElement = startelement
-
-    def characters(self, ch):
+    def _add_song(self, entry):
         try:
-            self.values[self.current] += ch
-        except KeyError:
-            self.values[self.current] = ch
-
-    def endElement(self, name):
-        if name == 'entry' and self.stargetting:
-            self.stargetting = False
-            if not self.extras:
-                audio = {}
-                for tag, value in self.values.items():
-                    try:
-                        audio.update(CONVERSION[tag](value.strip()))
-                    except TypeError:
-                        audio[CONVERSION[tag]] = value.strip()
-                    except KeyError:
-                        audio[f'___{tag}'] = value.strip()
-                audio['__library'] = 'rhythmbox'
-
-                if audio['artist'] not in self.albums:
-                    self.albums[audio['artist']] = {}
-                albums = self.albums[audio['artist']]
-                if audio['album'] not in albums:
-                    albums[audio['album']] = len(self.tracks)
-                    self.tracks.append([audio])
-                else:
-                    index = albums[audio['album']]
-                    self.tracks[index].append(audio)
-            else:
-                x = dict([(z, v.strip()) for z, v in self.values.items()])
-                x['name'] = self.extratype
-                self.extratype = ''
-                self.extravalues.append(x)
-                self.extras = False
-            self.values = {}
-
-    def tracksByTag(self, parent, parentvalue, child=None, childval=None):
-        if parent not in SUPPORTEDTAGS:
+            filename = url2pathname(entry.findtext('location', '').strip(), require_scheme=True)
+        except URLError, ValueError:
             return
-        if parent == 'artist' and child == 'album':
-            return self.getTracks(parentvalue, childval)
-
-        if (childval is None) or (child is None):
-            files = []
-            for album in self.tracks:
-                for f in album:
-                    if f[parent] == parentvalue:
-                        files.append(f)
-        elif childval and child:
-            files = []
-            for album in self.tracks:
-                for f in album:
-                    if f[parent] == parentvalue and f[child] == childval:
-                        files.append(f)
-
-        return [musiclib.Tag(self, z) for z in files]
-
-    def children(self, parent, parentvalue, child):
-        if parent == 'artist' and child == 'album':
-            return self.getAlbums(parentvalue)
-        else:
-            values = set()
-            for album in self.tracks:
-                [values.add(z[child]) for z in album if z[parent] == parentvalue]
-            return list(values)
-
-    def distinctValues(self, tag):
-        if tag not in SUPPORTEDTAGS:
+        if not path.isabs(filename) or filename in self._songs or not path.isfile(filename):
             return
-        if tag == 'artist':
-            return list(self.albums.keys())
-        else:
-            values = set()
-            for album in self.tracks:
-                [values.add(z[tag]) for z in album]
-            return list(values)
+        artist = entry.findtext('artist') or entry.findtext('album-artist') or BLANK
+        album = entry.findtext('album') or BLANK
+        title = entry.findtext('title') or path.basename(filename)
+        track = {PATH: filename, 'artist': [artist], 'album': [album], 'title': [title]}
+        self._songs[filename] = track
+        self._artists[artist][album].append(track)
 
-    def getArtists(self):
-        return list(self.albums.keys())
+    @property
+    def artists(self):
+        return list(self._artists)
 
-    def getAlbums(self, artist):
-        try:
-            return list(self.albums[artist].keys())
-        except KeyError:
-            return None
+    def get_albums(self, artist):
+        return list(self._artists.get(artist, {}))
 
-    def getTracks(self, artist, albums=None):
-        ret = []
-        if albums is None:
-            albums = list(self.albums[artist].keys())
+    def get_tracks(self, field, artist, secondary=None, album=None):
+        if field != 'artist':
+            return []
+        albums = self._artists.get(artist, {})
+        if secondary == 'album':
+            return albums.get(album, [])
+        return [track for tracks in albums.values() for track in tracks]
 
-        if artist in self.albums:
-            stored = self.albums[artist]
-            for album in albums:
-                if album in stored:
-                    ret.extend(self.tracks[stored[album]])
-        return [musiclib.Tag(self, z) for z in ret]
-
-    def _escapedText(self, txt):
-        result = txt
-        result = result.replace('&', '&amp;')
-        result = result.replace('<', '&lt;')
-        result = result.replace('>', '&gt;')
-        return result
-
-    def delTracks(self, tracks):
-        prevartist = None
-        prevalbum = None
-        for track in tracks:
-            track = audioinfo.stringtags(track)
-            artist = track['artist']
-            album = track['album']
-            if artist != prevartist or album != prevalbum:
-                dbtracks = self.tracks[self.albums[artist][album]]
-                filenames = [z[FILENAME] for z in dbtracks]
-            del dbtracks[filenames.index(track[FILENAME])]
-            filenames.remove(track[FILENAME])
-            if not dbtracks:
-                del self.albums[artist][album]
-            if not self.albums[artist]:
-                del self.albums[artist]
-
-    def saveTracks(self, tracks):
-        for old, new in tracks:
-            old, new = audioinfo.stringtags(old), audioinfo.stringtags(new)
-            artist = new['artist']
-            album = new['album']
-            if old['artist'] != artist:
-                if artist in self.albums:
-                    if album in self.albums[artist]:
-                        index = self.albums[artist][album]
-                        self.tracks[index].append(new)
-                    else:
-                        self.albums[artist][album] = len(self.tracks)
-                        self.tracks.append([new])
-                else:
-                    self.albums[artist] = {album: len(self.tracks)}
-                    self.tracks.append([new])
-            elif album != old['album']:
-                if album in self.albums[artist]:
-                    self.albums[artist][album].append(new)
-                else:
-                    self.albums[artist][album] = len(self.tracks)
-                    self.tracks.append([new])
-            else:
-                self.tracks[self.albums[artist][album]].append(new)
-            self.delTracks([old])
-
-    def save(self):
-        filename = path.join(path.dirname(self.filename), 'rhythmbox.xml')
-        with open(filename, 'w', encoding='utf-8') as f:
-            entry = [f'{self.head}\n']
-            for album in self.tracks:
-                for track in album:
-                    entry.append('  <entry type="song">\n')
-                    for key, tagvalue in track.items():
-                        try:
-                            if key.startswith('___'):
-                                tagname = key[len('___') :]
-                            else:
-                                temp = RECONVERSION[key](tagvalue)
-                                tagname = list(temp.keys())[0]
-                                tagvalue = temp[tagname]
-                        except TypeError:
-                            tagname = RECONVERSION[key]
-                        except KeyError:
-                            continue
-                        element = self._escapedText(tagname)
-                        entry.append(f'    <{element}>{self._escapedText(tagvalue)}</{element}>\n')
-                    entry.append('  </entry>\n')
-                    f.write(''.join(entry))
-                    entry = []
-
-            entry = []
-            for value in self.extravalues:
-                entry.append(f'  <entry type ="{value["name"]}">\n')
-                [
-                    entry.append(
-                        f'    <{self._escapedText(val)}>{self._escapedText(value[val])}</{self._escapedText(val)}>\n'
-                    )
-                    for val in value
-                ]
-                entry.append('  </entry>\n')
-                f.write(''.join(entry))
-                entry = []
-            f.write('</rhythmdb>')
-        backup = path.join(path.dirname(self.filename), 'oldrhythmdb.xml')
-        if not path.exists(backup):
-            os.rename(self.filename, backup)
-        os.rename(filename, self.filename)
-
-    def close(self):
-        pass
-
-    def search(self, term):
-        term = term.upper()
-        ret = []
-        artists = set([z for z in self.albums if term in z.upper()])
-        [ret.extend(self.getTracks(z)) for z in artists]
-        others = set(self.albums).difference(artists)
-
-        for artist in others:
-            albums = self.albums[artist]
-            for album in albums:
-                if term in album.upper():
-                    ret.extend(self.getTracks(artist, [album]))
-                else:
-                    index = self.albums[artist][album]
-                    tracks = self.tracks[index]
-                    for track in tracks:
-                        for value in track.values():
-                            if term in value.upper():
-                                ret.append(track)
-                                break
-        return [musiclib.Tag(self, z) for z in ret]
+    def search(self, text):
+        text = text.casefold()
+        return [song for song in self._songs.values() if any(text in to_string(v).casefold() for v in song.values())]
 
 
 class InitWidget(QWidget):
     def __init__(self, parent=None):
         QWidget.__init__(self, parent)
-        self.dbpath = QLineEdit(path.join(str(QDir.homePath()), '.gnome2/rhythmbox/rhythmdb.xml'))
+        data = QStandardPaths.writableLocation(QStandardPaths.StandardLocation.GenericDataLocation)
+        self.dbpath = QLineEdit(path.join(data, 'rhythmbox', 'rhythmdb.xml'))
 
         vbox = QVBoxLayout()
         label = QLabel(translate('Rhythmbox', '&Database Path'))
