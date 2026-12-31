@@ -753,6 +753,8 @@ announces each new release.
   meanwhile, even at the same moment, and every settings file, action
   and profile is saved whole: a save cut short by a full disk or a crash
   leaves the file as it was (#987).
+- `$caps2` capitalizes only the first letter of a word: it no longer
+  turns *don't* into *Don'T* or *2nd* into *2Nd*.
 
 ### Security
 

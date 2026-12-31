@@ -38,6 +38,7 @@ import math
 import operator
 import os
 import re
+import unicodedata
 from collections import defaultdict
 
 import mutagen
@@ -117,8 +118,18 @@ def caps(text):
 def caps2(text):
     # Capitalizes the first letter of each word in string and
     # leaves all other characters unchanged.
-    upcase = set(i for i, char in enumerate(text) if char.upper() == char)
-    return ''.join(ch.upper() if i in upcase else ch for i, ch in enumerate(text.title()))
+    # Not str.title(), which starts a new word after an apostrophe, a digit and
+    # a combining accent (don't -> Don'T, 2nd -> 2Nd).
+    ret = []
+    in_word = False
+    for ch in text:
+        if ch.isalnum():
+            ret.append(ch if in_word else ch.title())
+            in_word = True
+        else:
+            ret.append(ch)
+            in_word = in_word and (ch in "'\u2019" or bool(unicodedata.combining(ch)))
+    return ''.join(ret)
 
 
 def caps3(text):

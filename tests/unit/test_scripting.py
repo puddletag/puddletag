@@ -80,6 +80,12 @@ def test_documented_rules(script, expected):
         ('$add(1.5,2)', '3.5'),
         ('$caps(hello wORLD)', 'Hello World'),
         ('$caps2(hello wORLD)', 'Hello WORLD'),
+        ("$caps2(don't stop)", "Don't Stop"),
+        ('$caps2(don\u2019t stop)', 'Don\u2019t Stop'),
+        ("$caps2(rock 'n' roll)", "Rock 'N' Roll"),
+        ('$caps2(ac/dc 2nd mcCartney)', 'Ac/Dc 2nd McCartney'),
+        ('$caps2(cafe\u0301s noirs)', 'Cafe\u0301s Noirs'),  # as macOS writes file names
+        ('$caps2(stra\u00dfe \u00dfa bcd eFG)', 'Stra\u00dfe Ssa Bcd EFG'),  # synthetic: a letter that grows
         ('$caps3(hello wORLD)', 'Hello world'),
         ('$ceiling(2.1)', '3'),
         ('$ceiling(2)', '2'),
