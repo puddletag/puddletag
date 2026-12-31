@@ -139,14 +139,8 @@ def test_remove_tag_gives_back_the_file(tmp_path, name):
     path = make(tmp_path, riff(*WHOLE[name]))
     save(path, title=['New'])
     audioinfo.Tag(str(path)).delete()
-    assert (path.read_bytes(), fields(path)) == (riff(*WHOLE[name]), {})
-
-
-def test_info_fields_arent_shown(tmp_path):
-    # tags.txt: "The fields of a WAV file's LIST INFO chunk (INAM, IART and so
-    # on), which some programs write instead, aren't shown". Synthetic file.
-    path = make(tmp_path, riff(FMT, DATA, INFO))
-    assert fields(path) == {}
+    expected = {'title': ['Info title']} if name == 'broadcast' else {}
+    assert (path.read_bytes(), fields(path)) == (riff(*WHOLE[name]), expected)
 
 
 def test_tag_chunk_in_capitals(tmp_path):
@@ -222,3 +216,43 @@ def test_wav_ffmpeg_wrote_to_a_pipe(tmp_path, make_audio):
             expected.getparams(),
             expected.readframes(expected.getnframes()),
         )
+
+
+def test_list_info_fields_read_when_no_id3_tag_and_saved_to_id3(tmp_path):
+    info_chunk = chunk(
+        b'LIST',
+        b'INFO'
+        + chunk(b'INAM', b'Info Title\0')
+        + chunk(b'IART', b'Info Artist\0')
+        + chunk(b'IPRD', b'Info Album\0')
+        + chunk(b'ICRD', b'2024\0')
+        + chunk(b'IGNR', b'Jazz\0')
+        + chunk(b'ITRK', b'3\0')
+        + chunk(b'ICMT', b'Info Comment\0'),
+    )
+    path = make(tmp_path, riff(FMT, chunk(b'data', SOUND), info_chunk))
+    tag = audioinfo.Tag(str(path))
+    expected = {
+        'title': ['Info Title'],
+        'artist': ['Info Artist'],
+        'album': ['Info Album'],
+        'year': ['2024'],
+        'genre': ['Jazz'],
+        'track': ['3'],
+        'comment': ['Info Comment'],
+    }
+    assert {k: tag[k] for k in expected} == expected
+
+    tag.save()
+    assert fields(path) == expected
+    assert any(name == b'LIST' and data.startswith(b'INFO') for name, data in chunks(path))
+
+
+def test_list_info_ignored_when_id3_tag_exists(tmp_path):
+    info_chunk = chunk(b'LIST', b'INFO' + chunk(b'INAM', b'Info Title\0') + chunk(b'IART', b'Info Artist\0'))
+    id3_bytes = BytesIO()
+    frames = mutagen.id3.ID3()
+    frames.add(mutagen.id3.TIT2(encoding=3, text=['ID3 Title']))
+    frames.save(id3_bytes)
+    path = make(tmp_path, riff(FMT, chunk(b'data', SOUND), info_chunk, chunk(b'id3 ', id3_bytes.getvalue())))
+    assert fields(path) == {'title': ['ID3 Title']}
