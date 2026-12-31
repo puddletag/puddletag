@@ -2973,6 +2973,10 @@ Esto puedo causar el bloque de su ordenador.
         <translation>Todas (tardará un rato)</translation>
     </message>
     <message>
+        <source>Add the disambiguation comment to the album</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Album or Artist required.</source>
         <translation type="unfinished"></translation>
     </message>

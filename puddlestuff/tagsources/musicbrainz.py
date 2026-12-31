@@ -114,11 +114,11 @@ def node_to_text(node):
         return text_node.data
 
 
-def parse_album(xml):
+def parse_album(xml, add_comment=True):
     doc = minidom.parseString(xml)
     release_node = doc.getElementsByTagName('release')[0]
 
-    return parse_release(release_node)
+    return parse_release(release_node, add_comment)
 
 
 def parse_album_search(xml):
@@ -236,7 +236,9 @@ def parse_recording_relation(relations):
     return info
 
 
-def parse_release(node):
+def parse_release(node, add_comment=True):
+    """The release's fields and its tracks. Its disambiguation comment is added
+    to the album's name, unless add_comment is False."""
     info = children_to_text(node)
     info.update(parse_artist_credit(node))
 
@@ -249,9 +251,9 @@ def parse_release(node):
         if k in info:
             del info[k]
 
-    if 'disambiguation' in info:
-        info['album'] = f'{info["album"]} ({info["disambiguation"]})'
-        del info['disambiguation']
+    comment = info.pop('disambiguation', None)
+    if comment and add_comment:
+        info['album'] = f'{info["album"]} ({comment})'
 
     tracks = []
     for medium in node.getElementsByTagName('medium'):
@@ -331,7 +333,7 @@ def mb_urlopen(url):
     return fetch(url, gap=GAP)
 
 
-def retrieve_album(album_id):
+def retrieve_album(album_id, add_comment=True):
     url = (
         f'{SERVER}release/{album_id}?inc=recordings+artist-credits+labels+isrcs+tags+ratings'
         '+artist-rels+recording-rels+release-rels+release-group-rels'
@@ -339,7 +341,7 @@ def retrieve_album(album_id):
     )
 
     data = mb_urlopen(url)
-    return parse_album(data)
+    return parse_album(data, add_comment)
 
 
 def retrieve_cover_links(album_id, extra=None):
@@ -447,6 +449,7 @@ class MusicBrainz:
         self.__image_size = ORIG
         self.__num_images = 0
         self.__get_images = True
+        self.__add_comment = True
 
         self.preferences = [
             [translate('MusicBrainz', 'Retrieve Cover'), CHECKBOX, True, 'Retrieve Cover'],
@@ -474,6 +477,12 @@ class MusicBrainz:
                     0,
                 ],
                 'Amount of images to retrieve:',
+            ],
+            [
+                translate('MusicBrainz', 'Add the disambiguation comment to the album'),
+                CHECKBOX,
+                True,
+                'Add the disambiguation comment to the album',
             ],
         ]
 
@@ -538,7 +547,7 @@ class MusicBrainz:
             album_id = albuminfo['#album_id']
         except TypeError:
             album_id = albuminfo
-        ret = retrieve_album(album_id)
+        ret = retrieve_album(album_id, self.__add_comment)
         image = self.retrieve_covers(album_id)
         if image:
             ret[0]['__image'] = image
@@ -562,6 +571,7 @@ class MusicBrainz:
         self.__get_images = args[0]
         self.__image_size = args[1]
         self.__num_images = args[2]
+        self.__add_comment = args[3]
 
 
 info = MusicBrainz

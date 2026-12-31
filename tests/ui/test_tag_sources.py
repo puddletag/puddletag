@@ -2865,7 +2865,7 @@ def test_preferences_saved_in_german_show_after_switching_to_english(
     user.pick(window.sourcelist, 'MusicBrainz')
     user.activate()
     dialog = configure_dialog(user, qtbot, window)
-    check, size, amount = dialog._controls
+    check, size, amount, _ = dialog._controls
     assert check.text() == translation('de', 'MusicBrainz', 'Retrieve Cover')
     user.click(check, QPoint(8, check.height() // 2))
     user.pick(size, size.itemText(0))
@@ -2883,11 +2883,16 @@ def test_preferences_saved_in_german_show_after_switching_to_english(
     user.pick(window.sourcelist, 'MusicBrainz')
     user.activate(win)
     dialog = configure_dialog(user, qtbot, window)
-    check, size, amount = dialog._controls
+    check, size, amount, _ = dialog._controls
     shown = (check.text(), check.isChecked(), size.currentText(), amount.currentText())
     user.click(push_button(dialog, 'Cancel'))
 
-    assert saved == {'Amount of images to retrieve:': 1, 'Cover size to retrieve:': 0, 'Retrieve Cover': False}
+    assert saved == {
+        'Add the disambiguation comment to the album': True,
+        'Amount of images to retrieve:': 1,
+        'Cover size to retrieve:': 0,
+        'Retrieve Cover': False,
+    }
     assert shown == ('Retrieve Cover', False, 'Small', 'All (can take a while)')
 
 
@@ -2901,7 +2906,7 @@ def test_preferences_saved_in_english_show_in_a_new_translation(
     user.pick(window.sourcelist, 'MusicBrainz')
     user.activate()
     dialog = configure_dialog(user, qtbot, window)
-    check, size, amount = dialog._controls
+    check, size, amount, _ = dialog._controls
 
     shown = (check.text(), check.isChecked(), size.currentIndex(), amount.currentIndex())
 

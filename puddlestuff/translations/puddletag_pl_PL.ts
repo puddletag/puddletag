@@ -3050,6 +3050,10 @@ Czy chcesz kontynuować?</translation>
         <translation>Wszystkie (może chwilę potrwać)</translation>
     </message>
     <message>
+        <source>Add the disambiguation comment to the album</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Album or Artist required.</source>
         <translation>Podaj album lub wykonawcę.</translation>
     </message>
