@@ -80,7 +80,7 @@ Arguments
 Description
 ^^^^^^^^^^^
 
-Saves all artwork found in an audio file using the desired **Pattern**. Extensions are added automatically.
+Saves all artwork found in an audio file using the desired **Pattern**. Extensions are added automatically. They follow the picture's type: **.jpg**, **.png**, **.gif**, **.bmp**, **.tif** or **.webp**.
 
 If a picture file already exists '_1' will be appended to the filename (before the extension). If that file already exists '_2' will be appended and so on. This will not be done for cases where two or more files contain *exactly* the same picture data and are to be written to the same filename.
 
