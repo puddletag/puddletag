@@ -712,6 +712,27 @@ def right(text, n):
     return text[-int(n) :]
 
 
+# The extension of an exported picture, by a part of its MIME type.
+_COVER_EXTENSIONS = {
+    'jpeg': '.jpg',
+    'png': '.png',
+    'gif': '.gif',
+    'bmp': '.bmp',
+    'tiff': '.tif',
+    'webp': '.webp',
+}
+
+
+def _cover_extension(data, mime):
+    """The extension for a picture whose file gives its type as mime."""
+    # The data first: the type in a file can be wrong, or only "image/" (ID3).
+    for name in audioinfo.get_mime(data), mime.lower():
+        for form, extension in _COVER_EXTENSIONS.items():
+            if form in name:
+                return extension
+    return '.jpg'
+
+
 def save_artwork(m_tags, pattern, r_tags, state=None, write=True):
     """Export artwork to file, "Export Art: pattern='$1'"
     &Pattern (extension not required), text, folder_%img_counter%"""
@@ -746,10 +767,7 @@ def save_artwork(m_tags, pattern, r_tags, state=None, write=True):
             if not mime:
                 continue
 
-        extension = '.jpg'
-        for form in 'gif', 'png':
-            if form in mime.lower():
-                extension = f'.{form}'
+        extension = _cover_extension(data, mime)
 
         new_state['img_mime'] = mime
         new_state['img_counter'] = str(i + 1)

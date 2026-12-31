@@ -102,6 +102,9 @@ announces each new release.
 - The Extended Tags plugin's window kept the colours of its added, edited
   and removed fields when the desktop switched between light and dark,
   which left their text unreadable.
+- Export Artwork to File saves BMP, TIFF and WebP covers with their own
+  extension instead of `.jpg`, and goes by the picture when the audio
+  file gives its type wrong or not at all.
 
 ### Security
 

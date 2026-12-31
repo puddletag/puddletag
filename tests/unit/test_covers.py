@@ -816,3 +816,45 @@ def test_png_with_a_nonstandard_mime_type_exported_as_png(make_audio):
     write(path, [dict(FRONT, mime='image/x-png')])
     apply_function('save_artwork', path, 'folder')
     assert pictures(path.parent) == {'folder.png': FRONT['data']}
+
+
+# Synthetic: a 1x1 WebP, and the header of a TIFF.
+WEBP = bytes.fromhex('524946461a000000574542505650384c0d0000002f00000010071011118888fe0700')
+TIFF = b'II*\x00\x08\x00\x00\x00' + bytes(6)
+
+
+@pytest.mark.parametrize(
+    'data, mime, name',
+    [
+        pytest.param(image('BMP', 10), 'image/bmp', 'folder.bmp', id='bmp'),
+        pytest.param(TIFF, 'image/tiff', 'folder.tif', id='tiff'),
+        pytest.param(WEBP, 'image/webp', 'folder.webp', id='webp'),
+        # The type in the file is wrong, or ID3's "image/", which names none.
+        pytest.param(WEBP, 'image/jpeg', 'folder.webp', id='webp-as-jpeg'),
+        pytest.param(BACK['data'], 'image/png', 'folder.jpg', id='jpeg-as-png'),
+        pytest.param(FRONT['data'], 'image/', 'folder.png', id='png-as-image'),
+        # Data that is no known picture: only its type tells.
+        pytest.param(b'Synthetic', 'image/png', 'folder.png', id='unknown-data'),
+    ],
+)
+def test_artwork_exported_with_the_pictures_extension(make_audio, data, mime, name):
+    # function.txt, Export artwork to file: "Extensions are added
+    # automatically. They follow the picture's type: .jpg, .png, .gif, .bmp,
+    # .tif or .webp."
+    path = make_audio('song.mp3', title='Song')
+    tags = mutagen.id3.ID3(str(path))
+    tags.add(mutagen.id3.APIC(encoding=3, mime=mime, type=3, desc='', data=data))
+    tags.save(str(path))
+    apply_function('save_artwork', path, 'folder')
+    assert pictures(path.parent) == {name: data}
+
+
+def test_webp_in_an_m4a_exported_as_webp(make_audio):
+    # "They follow the picture's type": MP4 has no number for WebP, so a
+    # program that puts one in names it a JPEG.
+    path = make_audio('song.m4a', title='Song')
+    tags = mutagen.mp4.MP4(str(path))
+    tags['covr'] = [mutagen.mp4.MP4Cover(WEBP, mutagen.mp4.MP4Cover.FORMAT_JPEG)]
+    tags.save()
+    apply_function('save_artwork', path, 'folder')
+    assert pictures(path.parent) == {'folder.webp': WEBP}
