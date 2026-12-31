@@ -568,6 +568,26 @@ def test_fields_box_retrieves_only_the_cover(mainwin, make_audio, tmp_path, qtbo
     assert [in_file(path)['title'] for path in paths] == [[f'Old {n}'] for n in (1, 2, 3)]
 
 
+@pytest.mark.parametrize('automatic', [False, True])
+def test_source_that_leaves_only_the_cover(automatic, mainwin, make_audio, tmp_path, qtbot, user):
+    # tagsources.txt, Apple Music: "**Retrieve only the cover, no tags**:
+    # writes the cover and leaves the files' tags as they are, whatever the
+    # **Fields** box lists." Synthetic album, files and image.
+    tags = [{'album': 'Alpha', 'artist': 'Band', 'title': t} for t in ('One', 'Two', 'Three')]
+    window, paths = load(mainwin, make_audio, tmp_path, qtbot, user, tags=tags)
+    source = the_source()
+    source.only_fields = ['__image']
+    source.albums[0][0]['__image'] = [{'data': png(9)}]
+    type_fields(user, window, '~__image')
+    if automatic:
+        user.click(box(window, 'Automatically retrieve matches.'))
+        user.click(window.searchButton)
+    else:
+        search(user, qtbot, window)
+        click_album(user, window, 'Alpha')
+    qtbot.waitUntil(lambda: [sorted(p) for p in previews(mainwin)] == [['__image']] * 3)
+
+
 def test_fields_without_the_cover_keep_the_files_cover(mainwin, make_audio, tmp_path, qtbot, user):
     # "Enter a comma separated list of fields to retrieve only those field.
     # Eg. artist, title, album, genre" (tut4.txt), so the cover isn't

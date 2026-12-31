@@ -9,7 +9,7 @@ import json
 
 import pytest
 
-from puddlestuff.tagsources import RetrievalError, apple_music
+from puddlestuff.tagsources import RetrievalError, apple_music, fields_to_write
 
 PNG = b'\x89PNG\r\n\x1a\nsynthetic'
 
@@ -63,7 +63,7 @@ def source(web_server, monkeypatch, clock):
     monkeypatch.setattr(apple_music, 'LOOKUP_URL', web_server.url + '/lookup')
     monkeypatch.setattr(apple_music, 'time', clock)
     source = apple_music.AppleMusic()
-    source.applyPrefs([False, 500, 0, 0])
+    source.applyPrefs([500, 0, 0, False, False])
     return source
 
 
@@ -194,8 +194,8 @@ def test_what_apple_leaves_out_is_no_field(source, web_server):
 @pytest.mark.parametrize(
     ('prefs', 'path', 'country'),
     [
-        ([True, 500, 0, 0], '/cover.jpg/500x500bb.jpg', 'us'),
-        ([True, 10000, apple_music.COUNTRIES.index('pl'), 1], '/cover.jpg/10000x10000bb.png', 'pl'),
+        ([500, 0, 0, True, False], '/cover.jpg/500x500bb.jpg', 'us'),
+        ([10000, apple_music.COUNTRIES.index('pl'), 1, True, False], '/cover.jpg/10000x10000bb.png', 'pl'),
     ],
 )
 def test_preferences_choose_the_cover_and_the_store(source, web_server, prefs, path, country):
@@ -212,8 +212,27 @@ def test_preferences_choose_the_cover_and_the_store(source, web_server, prefs, p
     assert web_server.requests[0].query['country'] == [country]
 
 
+def test_cover_only_retrieves_the_cover_and_leaves_the_tags_out(source, web_server):
+    """tagsources.txt: "**Retrieve only the cover, no tags**: writes the
+    cover and leaves the files' tags as they are"."""
+    source.applyPrefs([500, 0, 0, False, True])
+    web_server.add('/lookup', reply(song('One', 1)))
+    web_server.add('/500x500bb.jpg', PNG)
+    artwork = web_server.url + '/100x100bb.jpg'
+
+    info, [track] = source.retrieve(apple_music.album_info(album(7, 'Alpha', artworkUrl100=artwork)))
+
+    assert fields_to_write(source, ['~genre']) == ['__image']
+    assert info['__image'][0]['data'] == PNG
+    # Matching the tracks to the files needs them.
+    assert (track['artist'], track['title']) == ('Synthetic Band', 'One')
+
+    source.applyPrefs([500, 0, 0, True, False])
+    assert fields_to_write(source, ['~genre']) == ['~genre']
+
+
 def test_album_arrives_without_a_cover_that_fails(source, web_server, listed):
-    source.applyPrefs([True, 500, 0, 0])
+    source.applyPrefs([500, 0, 0, True, False])
     web_server.add('/lookup', reply(song('One', 1)))
     web_server.add('/500x500bb.jpg', status=404)
     artwork = web_server.url + '/100x100bb.jpg'

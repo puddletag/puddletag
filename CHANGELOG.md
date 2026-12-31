@@ -29,7 +29,8 @@ announces each new release.
 - A new tag source, Apple Music, finds albums by artist and title, or by
   the words you type, and retrieves their tags and cover. It needs no
   account. Its preferences set the cover's size and format and the
-  country of the store (#1168).
+  country of the store, and can leave everything but the cover out
+  (#1168).
 
 ### Changed
 

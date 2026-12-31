@@ -71,10 +71,11 @@ To search by hand, enter **artist;album**, or any words of the artist's name and
 
 The tag source's preferences are:
 
-+   **Retrieve Cover**: whether an album comes with its front cover. Checked by default.
 +   **Cover size in pixels**: the width and height to ask for, 500 by default. Apple never enlarges a cover, so **10000** gives the largest it has.
 +   **Store's country**: the country whose store is searched, the United States by default. An album may be missing from some stores, or have another genre or release date there.
 +   **Cover format**: JPEG (the default) or PNG, whose files are about 3 times larger.
++   **Retrieve Cover**: whether an album comes with its front cover. Checked by default.
++   **Retrieve only the cover, no tags**: writes the cover and leaves the files' tags as they are, whatever the **Fields** box lists. Unchecked by default. Mass Tagging writes the fields its profile lists instead.
 
 Apple allows about 20 requests a minute, so puddletag leaves 3 seconds between two. An album takes two, one to find it and one for its tracks. If Apple refuses a request all the same, puddletag waits a few seconds and asks once more.
 

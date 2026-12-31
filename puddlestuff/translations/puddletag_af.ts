@@ -254,6 +254,10 @@ Polish by &lt;b&gt;Tomasz &quot;Ludvick&quot; Niedzielski&lt;/b&gt;
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Retrieve only the cover, no tags</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Album or Artist required.</source>
         <translation type="unfinished"></translation>
     </message>

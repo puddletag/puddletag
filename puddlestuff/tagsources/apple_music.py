@@ -132,9 +132,8 @@ class AppleMusic:
     )
 
     def __init__(self):
-        self.applyPrefs([True, 500, 0, 0])
+        self.applyPrefs([500, 0, 0, True, False])
         self.preferences = [
-            [translate('Apple Music', 'Retrieve Cover'), CHECKBOX, True, 'Retrieve cover'],
             [
                 translate('Apple Music', 'Cover size in pixels (10000 gives the largest Apple has):'),
                 SPINBOX,
@@ -148,13 +147,18 @@ class AppleMusic:
                 [['JPEG', 'PNG'], 0],
                 'Cover format',
             ],
+            [translate('Apple Music', 'Retrieve Cover'), CHECKBOX, True, 'Retrieve cover'],
+            [translate('Apple Music', 'Retrieve only the cover, no tags'), CHECKBOX, False, 'Cover only'],
         ]
 
     def applyPrefs(self, args):
-        self._get_cover = args[0]
-        self._size = args[1]
-        self._country = COUNTRIES[args[2]]
-        self._format = FORMATS[args[3]]
+        self._size = args[0]
+        self._country = COUNTRIES[args[1]]
+        self._format = FORMATS[args[2]]
+        cover_only = args[4]
+        self._get_cover = args[3] or cover_only
+        # The album and its tracks keep their tags, which match them to files.
+        self.only_fields = ['__image'] if cover_only else []
 
     def _find(self, words):
         write_log(QT_TRANSLATE_NOOP('Messages', 'Searching for %s'), words)
