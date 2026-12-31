@@ -87,8 +87,15 @@ the commit that formatted everything.
 - Text users see goes through `translate()` (see Translations).
 - A change users will notice adds its line to `CHANGELOG.md` (see
   below).
-- Before it's merged, the branch must be up to date with `master` (the
-  pull request's "Update branch" button).
+- To bring in what changed on `master`, while you work on the pull request
+  or before it's merged (it must be up to date by then), rebase the
+  branch, never merge `master` into it: pull requests are merged by
+  rebasing, to keep the history linear. Use "Update with rebase" in the
+  menu of the pull request's "Update branch" button (its default is a
+  merge), or:
+
+      git pull --rebase https://github.com/puddletag/puddletag.git master
+      git push --force-with-lease
 
 ### Changelog
 
