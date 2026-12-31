@@ -192,14 +192,20 @@ def test_listed_with_fpcalc_installed(fpcalc):
     # "tag sources supporting lookups from Discogs, FreeDB, MusicBrainz and
     # AcoustID"; "you need to have chromaprint (specifically the fpcalc
     # binary) installed".
-    assert sources_listed(fpcalc.directory) == ['AcoustID', 'Discogs.com', 'FreeDB', 'MusicBrainz']
+    assert sources_listed(fpcalc.directory) == [
+        'AcoustID',
+        'Discogs.com',
+        'FreeDB',
+        'iTunes / Apple Music',
+        'MusicBrainz',
+    ]
 
 
 def test_listed_without_fpcalc(tmp_path):
     # "tag sources supporting lookups from Discogs, FreeDB, MusicBrainz and
     # AcoustID"; the note: "Without it, AcoustID is still listed". PATH holds
     # an empty folder, so there's no fpcalc.
-    assert sources_listed(tmp_path) == ['AcoustID', 'Discogs.com', 'FreeDB', 'MusicBrainz']
+    assert sources_listed(tmp_path) == ['AcoustID', 'Discogs.com', 'FreeDB', 'iTunes / Apple Music', 'MusicBrainz']
 
 
 def test_preferences_offer_the_minimum_score_and_the_key(acoust_id):

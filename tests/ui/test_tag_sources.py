@@ -961,7 +961,7 @@ def test_source_list_offers_the_built_in_sources(user, qtbot):
     window = tag_sources_window()
     qtbot.waitUntil(window.isVisible)
     listed = {window.sourcelist.itemText(n) for n in range(window.sourcelist.count())}
-    assert listed == {'AcoustID', 'Discogs.com', 'FreeDB', 'MusicBrainz', 'Synthetic'}
+    assert listed == {'AcoustID', 'Discogs.com', 'FreeDB', 'iTunes / Apple Music', 'MusicBrainz', 'Synthetic'}
 
 
 @pytest.fixture(params=['AllMusic.com', 'Amazon'])
@@ -2628,7 +2628,7 @@ def test_built_in_source_missing_a_module_names_it_without_a_traceback(monkeypat
 
     sources = puddlestuff.tagsources.builtin_sources()
 
-    assert [source.name for source in sources] == ['Discogs.com', 'FreeDB', 'MusicBrainz']
+    assert [source.name for source in sources] == ['Discogs.com', 'FreeDB', 'iTunes / Apple Music', 'MusicBrainz']
     [message] = [m for m in listed.messages() if m.levelname == 'WARNING']
     assert message.text() == "Tag source AcoustID could not be loaded: No module named 'acoustid'"
     assert message.details() == ''
