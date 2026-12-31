@@ -3,7 +3,7 @@ Using Tag Sources
 
 puddletag supports tagging your audio files using web based Tag Sources.
 
-Included with puddletag are tag sources supporting lookups from :ref:`Discogs <discogs>`, :ref:`FreeDB <freedb>`, :ref:`MusicBrainz <musicbrainz>` and :ref:`AcoustID <acoustid>`. The metadata returned by each tag source is detailed at the bottom of this page.
+Included with puddletag are tag sources supporting lookups from :ref:`Discogs <discogs>`, :ref:`FreeDB <freedb>`, :ref:`MusicBrainz <musicbrainz>`, :ref:`AcoustID <acoustid>` and :ref:`Apple Music <apple_music>`. The metadata returned by each tag source is detailed at the bottom of this page.
 
 The Tag Sources window
 ----------------------
@@ -57,6 +57,42 @@ AcoustID returns the same data as the :ref:`MusicBrainz tag source <musicbrainz>
 +   **acoustid_fingerprint**: The calculated AcoustID fingerprint. Can be a very large value.
 
 **Submit Tags** adds the selected files to the AcoustID database: each file's fingerprint and length, with its title, artist, album, year, track and disc numbers, bitrate and MusicBrainz ids. It needs your AcoustID user key, from your account on `acoustid.org <https://acoustid.org>`_, in the tag source's **AcoustID Key** preference. A fingerprint already in **acoustid_fingerprint** is sent as it is; otherwise one is calculated. The line under the results says when the submission has finished, or what went wrong.
+
+.. _apple_music:
+
+Using Apple Music
+-----------------
+
+The Apple Music tag source uses Apple's iTunes Search API. It needs no account or key.
+
+The selected files are searched by album, with the artist's name and the album's title, whatever the number of files. Files by several artists are searched by the album's title alone. When Apple Music has albums with exactly the files' album name, only one is listed: one by the same artist if there is one, with as many tracks as there are files if there is one. Otherwise all the albums found are listed.
+
+To search by hand, enter **artist;album**, or any words of the artist's name and the album's title, in the search box. A textual search lists all the albums found, 25 at most.
+
+The tag source's preferences are:
+
++   **Cover size in pixels**: the width and height to ask for, 500 by default. Apple never enlarges a cover, so **10000** gives the largest it has.
++   **Store's country**: the country whose store is searched, the United States by default. An album may be missing from some stores, or have another genre or release date there.
++   **Cover format**: JPEG (the default) or PNG, whose files are about 3 times larger.
++   **Retrieve Cover**: whether an album comes with its front cover. Checked by default.
++   **Retrieve only the cover, no tags**: writes the cover and leaves the files' tags as they are, whatever the **Fields** box lists. Unchecked by default. Mass Tagging writes the fields its profile lists instead.
+
+Apple allows about 20 requests a minute, so puddletag leaves 3 seconds between two. An album takes two, one to find it and one for its tracks. If Apple refuses a request all the same, puddletag waits a few seconds and asks once more.
+
+The fields returned by the Apple Music tag source are:
+
++    **__image**: The front cover, if **Retrieve Cover** is checked.
++    **__length**: The track's length.
++    **album**: The album's name.
++    **albumartist**: The album's artist.
++    **artist**: The track's artist.
++    **copyright**: The album's copyright notice.
++    **discnumber**: The number of the disc the track is on.
++    **genre**: The album's genre.
++    **itunes_album_id**: Apple's identifier for the album.
++    **title**: The track's title.
++    **track**: The track's number on its disc.
++    **year**: The year the album was released, as Apple gives it.
 
 .. _discogs:
 

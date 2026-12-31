@@ -38,7 +38,7 @@ To report a problem while puddletag still runs, use **Help->Report a problem**: 
 A tag source is missing
 -----------------------
 
-The **Tag Sources** window lists AcoustID, Discogs.com, FreeDB and MusicBrainz, then the :ref:`Mp3tag tag sources <mp3tag_sources>` and the plugins' tag sources you add. AcoustID needs the Python library `pyacoustid <https://pypi.org/project/pyacoustid/>`_: without it, puddletag leaves AcoustID out, and **Messages** opens when puddletag starts, saying ``Tag source AcoustID could not be loaded: No module named 'acoustid'``.
+The **Tag Sources** window lists AcoustID, Apple Music, Discogs.com, FreeDB and MusicBrainz, then the :ref:`Mp3tag tag sources <mp3tag_sources>` and the plugins' tag sources you add. AcoustID needs the Python library `pyacoustid <https://pypi.org/project/pyacoustid/>`_: without it, puddletag leaves AcoustID out, and **Messages** opens when puddletag starts, saying ``Tag source AcoustID could not be loaded: No module named 'acoustid'``.
 
 puddletag from PyPI (installed with pip, pipx or uv) comes with pyacoustid. Otherwise install your distribution's package, ``python3-acoustid`` on Debian and Fedora or ``python-pyacoustid`` on Arch, then start puddletag again. The other three tag sources need nothing but puddletag.
 

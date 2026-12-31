@@ -17,7 +17,7 @@ from PyQt6.QtWidgets import QAbstractItemView, QApplication, QHeaderView, QMenu,
 
 from ..findfunc import ParseError, parsefunc
 from ..puddleobjects import PuddleThread, natural_sort_key, wait_for
-from ..tagsources import RetrievalError
+from ..tagsources import RetrievalError, fields_to_write
 from ..translations import translate
 from ..util import pprint_tag, to_string
 
@@ -606,7 +606,7 @@ class ReleaseWidget(QTreeView):
         self.model().tagsource = source
 
     def cleanTrack(self, track):
-        return strip(track, self.tagsToWrite, mapping=self.mapping)
+        return strip(track, fields_to_write(self.tagSource, self.tagsToWrite), mapping=self.mapping)
 
     def emitExactMatches(self, item, files):
         if not item.hasTracks:
@@ -623,8 +623,7 @@ class ReleaseWidget(QTreeView):
         exact = match_files(copies, tracks, self.trackBound, self.matchFields, self.jfdi, False)
         ret = {}
         for f, t in exact.items():
-            t = strip(t, self.tagsToWrite, mapping=self.mapping)
-            ret[f] = t
+            ret[f] = self.cleanTrack(t)
         self.exact.emit(ret)
         return ret
 
@@ -663,8 +662,7 @@ class ReleaseWidget(QTreeView):
         items = [index.internalPointer() for index in self.selectedIndexes()]
         if len(items) == 1 and not isTrack(items[0]) and not items[0].hasTracks:
             copytag = items[0].itemData.copy
-            tags = self.tagsToWrite
-            tracks = [strip(copytag(), tags, mapping=self.mapping) for z in self._status['selectedrows']]
+            tracks = [self.cleanTrack(copytag()) for z in self._status['selectedrows']]
         else:
             singles = []
             albums = []

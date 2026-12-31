@@ -26,6 +26,11 @@ announces each new release.
   colours, whatever the desktop's or where puddletag didn't follow its dark
   theme. System, the default, follows the desktop as before. Needs Qt 6.10
   or later (#1047).
+- A new tag source, Apple Music, finds albums by artist and title, or by
+  the words you type, and retrieves their tags and cover. It needs no
+  account. Its preferences set the cover's size and format and the
+  country of the store, and can leave everything but the cover out
+  (#1168).
 
 ### Changed
 

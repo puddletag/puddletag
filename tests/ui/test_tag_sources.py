@@ -568,6 +568,26 @@ def test_fields_box_retrieves_only_the_cover(mainwin, make_audio, tmp_path, qtbo
     assert [in_file(path)['title'] for path in paths] == [[f'Old {n}'] for n in (1, 2, 3)]
 
 
+@pytest.mark.parametrize('automatic', [False, True])
+def test_source_that_leaves_only_the_cover(automatic, mainwin, make_audio, tmp_path, qtbot, user):
+    # tagsources.txt, Apple Music: "**Retrieve only the cover, no tags**:
+    # writes the cover and leaves the files' tags as they are, whatever the
+    # **Fields** box lists." Synthetic album, files and image.
+    tags = [{'album': 'Alpha', 'artist': 'Band', 'title': t} for t in ('One', 'Two', 'Three')]
+    window, paths = load(mainwin, make_audio, tmp_path, qtbot, user, tags=tags)
+    source = the_source()
+    source.only_fields = ['__image']
+    source.albums[0][0]['__image'] = [{'data': png(9)}]
+    type_fields(user, window, '~__image')
+    if automatic:
+        user.click(box(window, 'Automatically retrieve matches.'))
+        user.click(window.searchButton)
+    else:
+        search(user, qtbot, window)
+        click_album(user, window, 'Alpha')
+    qtbot.waitUntil(lambda: [sorted(p) for p in previews(mainwin)] == [['__image']] * 3)
+
+
 def test_fields_without_the_cover_keep_the_files_cover(mainwin, make_audio, tmp_path, qtbot, user):
     # "Enter a comma separated list of fields to retrieve only those field.
     # Eg. artist, title, album, genre" (tut4.txt), so the cover isn't
@@ -961,7 +981,7 @@ def test_source_list_offers_the_built_in_sources(user, qtbot):
     window = tag_sources_window()
     qtbot.waitUntil(window.isVisible)
     listed = {window.sourcelist.itemText(n) for n in range(window.sourcelist.count())}
-    assert listed == {'AcoustID', 'Discogs.com', 'FreeDB', 'MusicBrainz', 'Synthetic'}
+    assert listed == {'AcoustID', 'Apple Music', 'Discogs.com', 'FreeDB', 'MusicBrainz', 'Synthetic'}
 
 
 @pytest.fixture(params=['AllMusic.com', 'Amazon'])
@@ -2628,7 +2648,7 @@ def test_built_in_source_missing_a_module_names_it_without_a_traceback(monkeypat
 
     sources = puddlestuff.tagsources.builtin_sources()
 
-    assert [source.name for source in sources] == ['Discogs.com', 'FreeDB', 'MusicBrainz']
+    assert [source.name for source in sources] == ['Apple Music', 'Discogs.com', 'FreeDB', 'MusicBrainz']
     [message] = [m for m in listed.messages() if m.levelname == 'WARNING']
     assert message.text() == "Tag source AcoustID could not be loaded: No module named 'acoustid'"
     assert message.details() == ''

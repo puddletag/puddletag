@@ -76,6 +76,13 @@ def retrieve_cover(url):
     return {'__image': [{'data': cover}]}
 
 
+def fields_to_write(source, fields):
+    """The fields to write of what source retrieves, listed as in the Fields
+    box: those in fields, unless the source's preferences leave it only some
+    (its only_fields)."""
+    return getattr(source, 'only_fields', None) or fields
+
+
 def set_status(msg):
     status_obj.statusChanged.emit(msg)
 
@@ -106,7 +113,13 @@ def write_log(msg, *args):
 
 # The built-in tag sources' modules, with the name the Tag Sources window
 # lists, which the warning gives when a module can't be imported.
-BUILTIN_SOURCES = {'acoust_id': 'AcoustID', 'discogs': 'Discogs.com', 'freedb': 'FreeDB', 'musicbrainz': 'MusicBrainz'}
+BUILTIN_SOURCES = {
+    'acoust_id': 'AcoustID',
+    'apple_music': 'Apple Music',
+    'discogs': 'Discogs.com',
+    'freedb': 'FreeDB',
+    'musicbrainz': 'MusicBrainz',
+}
 
 
 def builtin_sources():
