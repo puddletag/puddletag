@@ -340,7 +340,7 @@ Polski: &lt;b&gt;Tomasz „Ludvick” Niedzielski&lt;/b&gt;.
     </message>
     <message>
         <source>Can&apos;t read the covers</source>
-        <translation type="unfinished"></translation>
+        <translation>Nie można odczytać okładek</translation>
     </message>
 </context>
 <context>
@@ -485,19 +485,19 @@ Polski: &lt;b&gt;Tomasz „Ludvick” Niedzielski&lt;/b&gt;.
     </message>
     <message>
         <source>System</source>
-        <translation type="unfinished"></translation>
+        <translation>Systemowy</translation>
     </message>
     <message>
         <source>Light</source>
-        <translation type="unfinished"></translation>
+        <translation>Jasny</translation>
     </message>
     <message>
         <source>Dark</source>
-        <translation type="unfinished"></translation>
+        <translation>Ciemny</translation>
     </message>
     <message>
         <source>&amp;Theme:</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Motyw:</translation>
     </message>
 </context>
 <context>
@@ -2630,7 +2630,7 @@ Czy chcesz kontynuować?</translation>
     </message>
     <message>
         <source>Couldn&apos;t read %s: %s</source>
-        <translation type="unfinished"></translation>
+        <translation>Nie udało się odczytać pliku %s: %s</translation>
     </message>
     <message>
         <source>Retrieving cover: %s</source>
@@ -2814,7 +2814,7 @@ Czy chcesz kontynuować?</translation>
     </message>
     <message>
         <source>Couldn&apos;t read the covers of %s: %s</source>
-        <translation type="unfinished"></translation>
+        <translation>Nie udało się odczytać okładek z pliku %s: %s</translation>
     </message>
     <message>
         <source>puddletag stopped while it was writing %s: the file as it was before is kept as %s</source>
@@ -2862,11 +2862,11 @@ Czy chcesz kontynuować?</translation>
     </message>
     <message>
         <source>The theme picked in Preferences shows the next time you start puddletag</source>
-        <translation type="unfinished"></translation>
+        <translation>Motyw wybrany w Preferencjach będzie widoczny po ponownym uruchomieniu puddletag</translation>
     </message>
     <message>
         <source>Qt %s can&apos;t show the theme picked in Preferences here; puddletag keeps its colours as they are</source>
-        <translation type="unfinished"></translation>
+        <translation>Qt %s nie może tu pokazać motywu wybranego w Preferencjach; kolory puddletag pozostają bez zmian</translation>
     </message>
 </context>
 <context>
@@ -3537,7 +3537,7 @@ Czy chcesz kontynuować?</translation>
     </message>
     <message>
         <source>Theme and Colours</source>
-        <translation type="unfinished"></translation>
+        <translation>Motyw i kolory</translation>
     </message>
     <message>
         <source>Genres</source>
