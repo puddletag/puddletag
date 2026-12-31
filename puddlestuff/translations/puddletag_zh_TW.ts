@@ -2966,6 +2966,10 @@ Do you want to go ahead?</source>
         <translation>全部（可能需要一段時間）</translation>
     </message>
     <message>
+        <source>Add the disambiguation comment to the album</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Album or Artist required.</source>
         <translation type="unfinished"></translation>
     </message>

@@ -3025,6 +3025,10 @@ Vill du fortsätta?</translation>
         <translation>Alla (kan ta en stund)</translation>
     </message>
     <message>
+        <source>Add the disambiguation comment to the album</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Album or Artist required.</source>
         <translation type="unfinished"></translation>
     </message>

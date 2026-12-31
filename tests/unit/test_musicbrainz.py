@@ -14,6 +14,7 @@ from xml.dom import minidom
 import pytest
 
 from puddlestuff import http, messages, version_string
+from puddlestuff.constants import CHECKBOX
 from puddlestuff.tagsources import RetrievalError, musicbrainz
 
 DATA = Path(__file__).parent.parent / 'data' / 'musicbrainz'
@@ -47,7 +48,7 @@ def source(web_server, monkeypatch, clock):
         web_server.add(release_path(path.stem.removeprefix('release-')), path, content_type='application/xml')
     web_server.add('/ws/2/release/', DATA / 'search-abbey-road-the-beatles.xml', content_type='application/xml')
     mb = musicbrainz.MusicBrainz()
-    mb.applyPrefs([False, 1, 0])
+    mb.applyPrefs([False, 1, 0, True])
     return mb
 
 
@@ -583,6 +584,41 @@ def test_album_is_not_a_discs_title(source, web_server):
     assert info['album'] == 'Abbey Road'
 
 
+@pytest.mark.parametrize('add_comment, album', [(True, 'Abbey Road (anniversary edition)'), (False, 'Abbey Road')])
+def test_disambiguation_comment(source, web_server, add_comment, album):
+    """tagsources.txt: "A release's disambiguation comment ... is added in
+    brackets to its **album**, as in **Abbey Road (anniversary edition)**.
+    Uncheck **Add the disambiguation comment to the album** ... to get the
+    name alone, as in **Abbey Road**, when you retrieve a release. The search
+    results still show the comment." Synthetic: the recorded release is given
+    the comment of another."""
+    title = '<title>Abbey Road</title>'
+    web_server.add(
+        release_path(ABBEY_ROAD),
+        recorded(ABBEY_ROAD).replace(title, title + '<disambiguation>anniversary edition</disambiguation>', 1),
+        content_type='application/xml',
+    )
+    source.applyPrefs([False, 1, 0, add_comment])
+
+    info, tracks = retrieve(source, ABBEY_ROAD)
+    results = source.search('Abbey Road', ['The Beatles'])
+
+    assert info['album'] == album
+    assert 'disambiguation' not in info
+    assert len(tracks) == 17
+    assert [found['album'] for found, _ in results] == [
+        'Abbey Road (anniversary edition)',
+        'Abbey Road (2 CD Anniversary Edition)',
+    ]
+
+
+def test_disambiguation_comment_added_by_default():
+    """tagsources.txt: "A release's disambiguation comment ... is added". The
+    preference starts checked, so an upgrade changes no album."""
+    label, kind, default, name = musicbrainz.MusicBrainz().preferences[3]
+    assert (kind, default, name) == (CHECKBOX, True, 'Add the disambiguation comment to the album')
+
+
 # Relationships and search results --------------------------------------------
 
 
@@ -835,7 +871,7 @@ def test_all_images(covers, web_server, size, suffix):
     type of its first type: Front is Cover (Front), Back is Cover (Back),
     anything else Other. Issue 622: "An unhandled error occured [sic]: string
     indices must be integers"."""
-    covers.applyPrefs([True, size, 1])
+    covers.applyPrefs([True, size, 1, True])
     info, tracks = covers.retrieve(ABBEY_ROAD)
     assert info['__image'] == all_images(suffix)
     assert [r.path for r in web_server.requests] == [
@@ -859,7 +895,7 @@ def test_front_cover(covers, web_server, size, name, suffix):
     images alike." The Cover Art Archive serves the front cover as /front,
     /front-250 and /front-500. It has no image type: puddletag saves a
     missing one as Cover (Front)."""
-    covers.applyPrefs([True, size, 0])
+    covers.applyPrefs([True, size, 0, True])
     info, tracks = covers.retrieve(ABBEY_ROAD)
     assert [r.path for r in web_server.requests] == [release_path(ABBEY_ROAD), f'/release/{ABBEY_ROAD}/{name}']
     assert [image['data'] for image in info['__image']] == [cover_bytes(f'{COVERS}1{suffix}.jpg')]
@@ -874,7 +910,7 @@ def test_no_images(covers, web_server, log, count):
     for the front cover and for All."""
     web_server.add(f'/release/{ABBEY_ROAD}', b'', status=404, content_type='text/plain')
     web_server.add(f'/release/{ABBEY_ROAD}/front', b'', status=404, content_type='text/plain')
-    covers.applyPrefs([True, 2, count])
+    covers.applyPrefs([True, 2, count, True])
     info, tracks = covers.retrieve(ABBEY_ROAD)
     assert '__image' not in info
     assert len(tracks) == 17
@@ -887,7 +923,7 @@ def test_retrieve_cover_unchecked(covers, web_server, count):
     preferences, an album comes with its covers, from the Cover Art
     Archive." Unchecked, the Cover Art Archive isn't asked, for the front
     cover or for All."""
-    covers.applyPrefs([False, 2, count])
+    covers.applyPrefs([False, 2, count, True])
     info, _ = covers.retrieve(ABBEY_ROAD)
     assert [r.path for r in web_server.requests] == [release_path(ABBEY_ROAD)]
     assert '__image' not in info
@@ -897,7 +933,7 @@ def test_an_image_that_fails_leaves_the_others(covers, web_server, log):
     """The docs are silent on an image that fails. Synthetic: the second image
     is gone (404). "All" logs the error and keeps the other two."""
     web_server.add(f'{COVERS}2.jpg', b'', status=404, content_type='text/plain')
-    covers.applyPrefs([True, 2, 1])
+    covers.applyPrefs([True, 2, 1, True])
     info, _ = covers.retrieve(ABBEY_ROAD)
     assert [i['data'] for i in info['__image']] == [cover_bytes(f'{COVERS}1.jpg'), cover_bytes(f'{COVERS}3.jpg')]
     assert 'Error retrieving image: HTTP Error 404: Not Found' in log
@@ -908,7 +944,7 @@ def test_cover_with_an_album_id_in_the_files(covers, web_server):
     want to tag. Click on Search. The album's tag's will then be used to poll
     the tag sources." Files that carry the album's MusicBrainz id get the
     album as the **:b** search retrieves it, with its cover."""
-    covers.applyPrefs([True, 2, 0])
+    covers.applyPrefs([True, 2, 0, True])
     [(info, tracks)] = covers.search('Abbey Road', {'The Beatles': [{'mbrainz_album_id': [ABBEY_ROAD]}]})
     assert [i['data'] for i in info['__image']] == [cover_bytes(f'{COVERS}1.jpg')]
 
@@ -973,7 +1009,7 @@ def test_cover_art_archive_requests_are_not_paced(covers, web_server, clock):
     """The Cover Art Archive's rate limiting page: "There are currently no
     rate limiting rules in place". The front cover is asked right after the
     release, with no wait."""
-    covers.applyPrefs([True, 2, 0])
+    covers.applyPrefs([True, 2, 0, True])
     covers.retrieve(ABBEY_ROAD)
     assert [r.path for r in web_server.requests] == [release_path(ABBEY_ROAD), f'/release/{ABBEY_ROAD}/front']
     assert clock.sleeps == []
@@ -1171,7 +1207,7 @@ def test_cover_server_error(covers, web_server, log, count):
     All."""
     web_server.add(f'/release/{ABBEY_ROAD}', b'', status=500, content_type='text/plain')
     web_server.add(f'/release/{ABBEY_ROAD}/front', b'', status=500, content_type='text/plain')
-    covers.applyPrefs([True, 2, count])
+    covers.applyPrefs([True, 2, count, True])
     info, tracks = covers.retrieve(ABBEY_ROAD)
     assert '__image' not in info
     assert len(tracks) == 17

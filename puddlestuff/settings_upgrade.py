@@ -71,6 +71,11 @@ TAG_SOURCE_PREFERENCES = {
         'Retrieve Cover': ('Discogs', ['Retrieve Cover'], ['Hämta omslag']),
     },
     'MusicBrainz': {
+        'Add the disambiguation comment to the album': (
+            'MusicBrainz',
+            ['Add the disambiguation comment to the album'],
+            [],
+        ),
         'Amount of images to retrieve:': (
             'MusicBrainz',
             ['Amount of images to retrieve:'],

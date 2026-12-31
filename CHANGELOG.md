@@ -26,6 +26,10 @@ announces each new release.
   colours, whatever the desktop's or where puddletag didn't follow its dark
   theme. System, the default, follows the desktop as before. Needs Qt 6.10
   or later (#1047).
+- The MusicBrainz tag source's preferences have **Add the disambiguation
+  comment to the album**, checked by default. Unchecked, a release you
+  retrieve gives its name alone as the album: `Abbey Road` instead of
+  `Abbey Road (anniversary edition)` (#870).
 
 ### Changed
 
