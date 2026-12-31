@@ -638,8 +638,8 @@ def test_encoding_by_another_name(encoding):
 @pytest.mark.parametrize(
     'script, message',
     [
-        ('$add(1e999999999,1)', 'SYNTAX ERROR in $add: Number too large.'),
-        ('$div(1,1e-999999999)', 'SYNTAX ERROR in $div: Number too large.'),
+        ('$add(1e99999999,1)', 'SYNTAX ERROR in $add: Number too large.'),
+        ('$div(1,1e-99999999)', 'SYNTAX ERROR in $div: Number too large.'),
         ('$mul(1e-99999999999999999999,1)', 'SYNTAX ERROR: mul expects a number at argument 1.'),
         ('$num(5,1e300)', 'SYNTAX ERROR in $num: Number too large.'),
         ('$odd(1e30)', 'SYNTAX ERROR in $odd: Number too large.'),
@@ -649,7 +649,8 @@ def test_encoding_by_another_name(encoding):
 )
 def test_number_too_large(script, message):
     # Docs silent on a number too large for a function: it is reported like
-    # any other script error. Synthetic scripts.
+    # any other script error. Synthetic scripts. The exponents for $add and
+    # $div stay under 425000000, the most a 32-bit Python's decimal reads.
     with pytest.raises(ParseError, match=re.escape(message)):
         run(script)
 
